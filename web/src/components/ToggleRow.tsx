@@ -48,9 +48,7 @@ export function ToggleRow({
       {/* data-glim-label is where the settings search scrolls to. */}
       <span
         data-glim-label={label}
-        className={`flex items-center gap-1.5 text-body text-stone-text${
-          disabled || resting || refused ? ' opacity-50' : ''
-        }`}
+        className={`flex items-center gap-1.5 text-body ${disabled || resting || refused ? 'text-off' : 'text-stone-text'}`}
       >
         {label}
         {hint && <InfoBubble tip={hint} />}

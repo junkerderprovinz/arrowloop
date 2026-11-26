@@ -82,13 +82,13 @@ describe('the OLED switch', () => {
   it('stays in reach but steps back while the light look shows', async () => {
     render(<LookPage {...props()} />)
     const name = () => document.querySelector('[data-glim-label="OLED"]') as HTMLElement
-    expect(name().className).not.toContain('opacity-50')
+    expect(name().className).not.toContain('text-off')
 
     await act(async () => {
       document.documentElement.setAttribute('data-theme', 'light')
       await Promise.resolve()
     })
-    expect(name().className).toContain('opacity-50')
+    expect(name().className).toContain('text-off')
     expect((screen.getByRole('switch', { name: 'OLED' }) as HTMLButtonElement).disabled).toBe(false)
   })
 

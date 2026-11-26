@@ -22,6 +22,22 @@ body {
   color: var(--stone-text);
 }
 
+/* Every transition utility takes its time and curve from the motion engine,
+   so the levels and reduced motion reach the app's own controls too. */
+@theme {
+  --default-transition-duration: var(--motion-content-dur);
+  --default-transition-timing-function: var(--motion-ease);
+}
+
+/* A control that is off as GlimStone draws one: a faint wash and its words at
+   38% of the text colour, never see-through. */
+@utility text-off {
+  color: color-mix(in oklab, var(--stone-text) 38%, transparent);
+}
+@utility bg-off {
+  background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.06));
+}
+
 /* The app's own dials, in the same four blocks as GlimStone's: the bare :root
    is the calm default, and every other level answers every dial
    (motion.parity.test.ts). Outside the reduced-motion gate like GlimStone's
@@ -798,7 +814,7 @@ body {
   color: var(--status-ok-text);
 }
 .al-scene-badge-text {
-  font-weight: 700;
+  font-weight: 600;
   fill: var(--status-ok-text);
 }
 .al-scene-confetti-0 {
@@ -808,10 +824,10 @@ body {
   fill: var(--status-ok-solid);
 }
 .al-scene-confetti-2 {
-  fill: #78a9ff;
+  fill: var(--chart-1);
 }
 .al-scene-confetti-3 {
-  fill: #ff7eb6;
+  fill: var(--chart-4);
 }
 /* One pointer walks over all three cards, so it lives above their grid. The
    page measures where its stops lie and hands them over as --at-*. */

@@ -255,7 +255,7 @@ function Tile({ to, label, value, tone, note }: { to: string; label: string; val
       to={to}
       className="glim-row flex min-w-0 grow basis-[calc((100%-0.75rem)/2)] flex-col gap-1 rounded-control bg-stone-surface2 px-4 py-3 @lg:basis-[calc((100%-1.5rem)/3)] @4xl:basis-0 transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
     >
-      <span className={`glim-num text-status font-bold leading-tight ${tone && value > 0 ? TONE[tone] : 'text-stone-text'}`}>
+      <span className={`glim-num text-status font-semibold leading-tight ${tone && value > 0 ? TONE[tone] : 'text-stone-text'}`}>
         {new Intl.NumberFormat(lang).format(value)}
       </span>
       <span className="text-subline leading-tight text-stone-textSub [overflow-wrap:anywhere]">{label}</span>

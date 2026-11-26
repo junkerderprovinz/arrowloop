@@ -353,7 +353,7 @@ export function Selector<T extends string>({
                   ? 'h-[calc(var(--btn-h)-0.4rem)] text-meta font-medium'
                   : 'h-[var(--btn-h)] text-meta font-medium'
                 : 'h-[var(--badge-md)] text-meta font-medium',
-              '[transition:background-color_120ms_ease]',
+              '[transition:background-color_var(--motion-content-dur)_var(--motion-ease)]',
               active
                 ? 'glim-active bg-accent text-accentContrast'
                 : variant === 'well'

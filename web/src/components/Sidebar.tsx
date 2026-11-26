@@ -21,7 +21,7 @@ import { useRainbow } from './Shell'
  * BottomBar instead.
  */
 const navBase =
-  'glim-nav-row relative flex w-full items-center rounded-[var(--radius-pill)] px-3 py-2.5 text-[15px] font-medium transition duration-150 select-none'
+  'glim-nav-row relative flex w-full items-center rounded-[var(--radius-pill)] px-3 py-2.5 transition select-none'
 const navActive = 'glim-active bg-accent text-accentContrast'
 const navInactive = 'text-[var(--sidebar-text)] hover:bg-hover hover:text-stone-text'
 
@@ -39,7 +39,7 @@ function NavLabel({ label, mode }: { label: string; mode: LabelMode }) {
   if (mode !== 'reactive') return <span className="flex-1 text-start">{label}</span>
   return (
     <span
-      className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-200
+      className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all
         group-hover:ps-3 group-hover:max-w-40 group-hover:opacity-100
         group-focus-visible:ps-3 group-focus-visible:max-w-40 group-focus-visible:opacity-100"
     >
@@ -221,7 +221,7 @@ export function Sidebar({
         >
           {flight > 0 && <LogoLoop onRelease={shake} />}
         </LogoMark>
-        {!narrow && <span className="al-wordmark text-xl font-bold tracking-tight text-stone-text">ArrowLoop</span>}
+        {!narrow && <span className="al-wordmark text-xl font-semibold tracking-tight text-stone-text">ArrowLoop</span>}
       </button>
 
       <nav className={`flex flex-1 flex-col gap-1 ${narrow ? 'p-2' : 'p-3'}`}>{list.map((d, i) => entry(d, i))}</nav>

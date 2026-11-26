@@ -5,7 +5,7 @@ import { ConnectionRow } from '@glimstone/react/ConnectionRow'
 import { PickerWindow, type PickerItem } from '@glimstone/react/PickerWindow'
 
 import { Dialog } from '../../components/Dialog'
-import { FIELD_FOCUS, FieldRow, Secret, Text } from '../../components/Field'
+import { FieldRow, Secret, Text } from '../../components/Field'
 import { IconAdd } from '../../components/glyphs'
 import { api, ApiError } from '../../lib/api'
 import { errorText } from '../../lib/errorText'
@@ -419,8 +419,7 @@ function ConfigField({ hint, saved, value, onValue }: { hint: string; saved: boo
         value={value}
         placeholder={saved ? t('vpn.field.configSaved') : '[Interface]\nPrivateKey = …\nAddress = 10.0.0.2/32\n\n[Peer]\nPublicKey = …\nEndpoint = vpn.example.net:51820'}
         onChange={(e) => onValue(e.target.value)}
-        className={`w-full resize-y bg-stone-surface2 px-3 py-2 font-mono text-meta text-stone-text outline-none transition placeholder:text-(--field-placeholder) ${FIELD_FOCUS}`}
-        style={{ borderRadius: 'var(--radius-control)' }}
+        className="glim-input glim-input--area glim-input--mono resize-y"
       />
       <input
         ref={file}
