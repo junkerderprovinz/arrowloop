@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ConnectionRow } from '@glimstone/react/ConnectionRow'
+import { Popover } from '@glimstone/react/Popover'
 
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { Empty, Rows, Stack } from '../components/Shell'
@@ -29,7 +30,6 @@ import {
 import { pickMark } from '../components/brandMarks'
 import { Choice, FieldRow, Text } from '../components/Field'
 import { replay } from '../lib/animate'
-import { DropdownListbox } from '../lib/glimstone/DropdownListbox'
 import {
   api,
   type Backend,
@@ -1059,7 +1059,7 @@ function ShareHost({
         hint={t('targets.pickShareHint')}
         onClick={toggle}
       />
-      <DropdownListbox open={open} onClose={() => setOpen(false)} triggerRef={row} label={t('targets.pickShare')}>
+      <Popover open={open} anchor={row.current} onClose={() => setOpen(false)} label={t('targets.pickShare')} className="flex flex-col p-1">
         {error ? (
           <p className="px-3 py-2 text-subline text-statusFail">{error}</p>
         ) : !shares ? (
@@ -1089,7 +1089,7 @@ function ShareHost({
             </button>
           ))
         )}
-      </DropdownListbox>
+      </Popover>
     </div>
   )
 }

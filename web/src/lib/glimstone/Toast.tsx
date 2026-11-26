@@ -1,9 +1,13 @@
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef } from "react";
 import { announce, liveRegionAttrs } from "../announce.ts";
 import { MARKS, TOAST_MARKS } from "../marks.ts";
-import { softBreaks, toastPoliteness, type ToastAction, type ToastSeverity } from "../toastEngine.ts";
+import { leaveBehind } from "../overlay.ts";
+import { softBreaks, toastAnnouncement, toastPoliteness, type ToastAction, type ToastSeverity, type ToastViewportEntry } from "../toastEngine.ts";
+import { watchToastStack } from "../toastStack.ts";
 import { Button } from "./Button.tsx";
 import { MarkSvg } from "./glyphs.tsx";
+
+export type { ToastViewportEntry } from "../toastEngine.ts";
 
 // The toast system's presentational half (design-language.md, "Toasts"). These
 // components hold no state, so a test can call them with props; the companion
@@ -19,6 +23,8 @@ import { MarkSvg } from "./glyphs.tsx";
 
 export interface ToastCardProps {
   id: string;
+  /** A short first line; the message then reads as its description. */
+  title?: string;
   message: string;
   severity: ToastSeverity;
   /** A button such as Undo. A press runs it and dismisses the toast. */
@@ -34,6 +40,7 @@ export interface ToastCardProps {
 
 export function ToastCard({
   id,
+  title,
   message,
   severity,
   action,
@@ -46,6 +53,7 @@ export function ToastCard({
 }: ToastCardProps) {
   return (
     <div
+      ref={leaveBehind}
       data-glim="ToastCard"
       // React's onFocus and onBlur bubble, so tabbing onto the dismiss button
       // pauses the countdown like a hover does.
@@ -59,10 +67,11 @@ export function ToastCard({
           onDismiss(id);
         }
       }}
-      className="glim-toast glim-toast-card"
+      className={title ? "glim-toast glim-toast-card glim-toast-card--titled" : "glim-toast glim-toast-card"}
     >
       <MarkSvg mark={TOAST_MARKS[severity]} className={`glim-toast-glyph glim-toast-glyph--${severity}`} />
       <div className="glim-toast-body">
+        {title && <p className="glim-toast-title">{title}</p>}
         <p className="glim-toast-message">
           {softBreaks(message).map((part, i) => (
             <Fragment key={i}>
@@ -96,13 +105,6 @@ export function ToastCard({
   );
 }
 
-export interface ToastViewportEntry {
-  id: string;
-  message: string;
-  severity: ToastSeverity;
-  action?: ToastAction;
-}
-
 export interface ToastViewportProps {
   toasts: ToastViewportEntry[];
   dismissLabel: string;
@@ -124,18 +126,21 @@ export function ToastViewport({ toasts, dismissLabel, onDismiss, onMouseEnter, o
     for (const t of toasts) {
       if (heard.current.has(t.id)) continue;
       heard.current.add(t.id);
-      announce(t.message, toastPoliteness(t.severity));
+      announce(toastAnnouncement(t), toastPoliteness(t.severity));
     }
   }, [toasts]);
+  const stack = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => watchToastStack(stack.current!), []);
   return (
     <>
     <div className="glim-sr-only" {...liveRegionAttrs("polite")} />
     <div className="glim-sr-only" {...liveRegionAttrs("assertive")} />
-    <div data-glim="ToastViewport" className="glim-toast-stack">
+    <div ref={stack} data-glim="ToastViewport" className="glim-toast-stack">
       {toasts.map((t) => (
         <ToastCard
           key={t.id}
           id={t.id}
+          title={t.title}
           message={t.message}
           severity={t.severity}
           action={t.action}

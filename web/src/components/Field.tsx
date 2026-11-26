@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { Select } from '@glimstone/react/Select'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { entries } from '../lib/lines'
 import { attachNumberSteppers } from '../lib/numberField'
-import { enableWheelStep, stepIndex } from '../lib/selectScroll'
-import { DropdownListbox } from '../lib/glimstone/DropdownListbox'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { useT } from '../lib/i18n'
 import { Flag } from './Flag'
@@ -83,13 +82,6 @@ export const CONTROL_H = 'h-[var(--btn-h)]'
  */
 export const KEY_CONTROL_H = 'h-[var(--btn-h-key)]'
 
-/**
- * A box's focus. It keeps its ground, since a lighter one washes out on the
- * light theme where the fields are already near white, and wears the ring
- * every other control has.
- */
-export const FIELD_FOCUS = 'focus:outline-solid focus:outline-2 focus:outline-offset-2 focus:outline-(--focus-ring)'
-
 /** A borderless, filled text box. */
 export function Text({
   value,
@@ -131,10 +123,7 @@ export function Text({
       onChange={(e) => onChange(e.target.value)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
-      className={`w-full ${CONTROL_H} bg-stone-surface2 px-3 text-meta outline-none transition placeholder:text-(--field-placeholder) ${FIELD_FOCUS} ${
-        readOnly ? 'text-stone-textMuted' : 'text-stone-text'
-      } ${mono ? 'font-mono' : ''}`}
-      style={{ borderRadius: 'var(--radius-control)' }}
+      className={`glim-input ${CONTROL_H} ${readOnly ? 'text-stone-textMuted' : ''} ${mono ? 'glim-input--mono' : ''}`}
     />
   )
 }
@@ -162,8 +151,7 @@ export function Day({
       max={max}
       aria-label={label}
       onChange={(e) => onChange(e.target.value)}
-      className={`${CONTROL_H} bg-stone-surface2 px-3 text-meta text-stone-text outline-none transition ${FIELD_FOCUS}`}
-      style={{ borderRadius: 'var(--radius-control)' }}
+      className={`glim-input w-auto ${CONTROL_H}`}
     />
   )
 }
@@ -205,8 +193,7 @@ export function NumberField({
           // schedule of "@every NaNh".
           if (Number.isFinite(next)) onChange(next)
         }}
-        className={`w-24 ${CONTROL_H} bg-stone-surface2 px-3 text-meta text-stone-text outline-none transition ${FIELD_FOCUS}`}
-        style={{ borderRadius: 'var(--radius-control)' }}
+        className={`glim-num-input glim-num-field glim-num w-24 ${CONTROL_H}`}
       />
     </span>
   )
@@ -237,111 +224,33 @@ export function Lines({
         setText(e.target.value)
         onChange(entries(e.target.value))
       }}
-      className={`w-full resize-y bg-stone-surface2 px-3 py-2 font-mono text-meta text-stone-text outline-none transition placeholder:text-(--field-placeholder) ${FIELD_FOCUS}`}
-      style={{ borderRadius: 'var(--radius-control)' }}
+      className="glim-input glim-input--area glim-input--mono resize-y"
     />
   )
 }
 
 /**
- * A picker: a button that opens GlimStone's listbox, used by every picker in
- * the app. Unlike a native `<select>` it can be styled and its options can hold
- * a real flag. Like one, a wheel roll over the closed control steps its value.
+ * A picker: GlimStone's select, used by every picker in the app. Its options
+ * can hold a real flag, and like a native `<select>` a wheel roll over the
+ * closed control steps its value.
  */
 export function Choice<T extends string>({
   value,
   onChange,
   options,
   label,
-  roomy,
 }: {
   value: T
   onChange: (next: T) => void
   /** `flag` is an ISO 3166-1 alpha-2 code, and only the language list has one. */
   options: { value: T; label: string; flag?: string }[]
   label?: string
-  /**
-   * One step up in text size, for a picker that is its card's main control,
-   * such as the language list. The flag sprite is sized in em, so it grows with
-   * the text; the height stays that of the form rows.
-   */
-  roomy?: boolean
 }) {
-  const trigger = useRef<HTMLButtonElement>(null)
-  const [open, setOpen] = useState(false)
-  const current = options.find((o) => o.value === value)
-
-  // Call sites build their options inline, so the wheel listener reads them
-  // through a ref instead of re-attaching on every render.
-  const latest = useRef({ options, value, onChange })
-  latest.current = { options, value, onChange }
-  useEffect(() => {
-    const el = trigger.current
-    if (!el) return
-    return enableWheelStep(el, (delta) => {
-      const now = latest.current
-      const at = now.options.findIndex((o) => o.value === now.value)
-      const next = stepIndex(now.options.length, at < 0 ? 0 : at, delta)
-      const landed = now.options[next]
-      if (landed && landed.value !== now.value) now.onChange(landed.value)
-    })
-  }, [])
-
-  return (
-    <div className="relative">
-      <button
-        ref={trigger}
-        type="button"
-        aria-label={label}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className={`flex w-full ${CONTROL_H} items-center ${roomy ? 'gap-2.5' : 'gap-2'} bg-stone-surface2 pl-3 pr-8 text-start ${roomy ? 'text-body' : 'text-meta'} text-stone-text outline-none transition hover:bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)`}
-        style={{ borderRadius: 'var(--radius-control)' }}
-      >
-        {current?.flag && <Flag code={current.flag} />}
-        {/* Truncated, or the longest locale name would decide the field's width. */}
-        <span className="min-w-0 flex-1 truncate">{current?.label ?? ''}</span>
-      </button>
-
-      {/* Outside the button, so its flex row reserves no space for the chevron. */}
-      <svg
-        aria-hidden
-        width="10"
-        height="10"
-        viewBox="0 0 10 10"
-        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-stone-textMuted"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      >
-        <path d="M2 4l3 3 3-3" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-
-      <DropdownListbox open={open} onClose={() => setOpen(false)} triggerRef={trigger} label={label ?? ''}>
-        {options.map((o) => (
-          <button
-            key={o.value}
-            type="button"
-            role="option"
-            aria-selected={o.value === value}
-            onClick={() => {
-              onChange(o.value)
-              setOpen(false)
-            }}
-            className={`flex w-full items-center ${roomy ? 'gap-2.5' : 'gap-2'} px-3 py-2 text-start ${roomy ? 'text-body' : 'text-meta'} transition-colors ${
-              o.value === value
-                ? 'bg-stone-surface3 text-stone-text'
-                : 'text-stone-textSub hover:bg-hover hover:text-stone-text'
-            }`}
-          >
-            {o.flag && <Flag code={o.flag} />}
-            <span className="min-w-0 truncate">{o.label}</span>
-          </button>
-        ))}
-      </DropdownListbox>
-    </div>
+  const choices = useMemo(
+    () => options.map((o) => ({ value: o.value, label: o.label, glyph: o.flag ? <Flag code={o.flag} /> : undefined })),
+    [options],
   )
+  return <Select label={label} hideLabel value={value} onChange={onChange} options={choices} />
 }
 
 /**
@@ -383,8 +292,7 @@ export function Secret({
         onChange={(e) => onChange(e.target.value)}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        className={`w-full ${CONTROL_H} bg-stone-surface2 pl-3 pr-9 font-mono text-meta text-stone-text outline-none transition placeholder:font-sans placeholder:text-(--field-placeholder) ${FIELD_FOCUS}`}
-        style={{ borderRadius: 'var(--radius-control)' }}
+        className={`glim-input glim-input--mono ${CONTROL_H} pr-9 placeholder:font-sans`}
       />
       <button
         type="button"

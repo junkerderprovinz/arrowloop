@@ -36,10 +36,14 @@ export interface ColorPickerText {
   hue: string;
 }
 
-/** The words of the ColorPicker components: the widget's two names, the hex field's and Apply. */
+/** The words of the ColorPicker components: the widget's two names, the hex field's, the ready colours', the eyedropper's and Apply. */
 export interface ColorPickerPanelText extends ColorPickerText {
   hex: string;
   apply: string;
+  /** The name of the row of ready colours. */
+  swatches: string;
+  /** The button that takes a colour from anywhere on the screen. */
+  eyedropper: string;
 }
 
 export const COLOR_PICKER_TEXT: ColorPickerPanelText = {
@@ -47,6 +51,8 @@ export const COLOR_PICKER_TEXT: ColorPickerPanelText = {
   hue: "Hue",
   hex: "Hex",
   apply: "Apply",
+  swatches: "Ready colours",
+  eyedropper: "Pick from the screen",
 };
 
 const HUE_MAX = 359.9;

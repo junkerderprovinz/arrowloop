@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { InfoAboutCard } from '../lib/glimstone/AboutCard'
+import { InfoAboutCard } from '../lib/glimstone/InfoTile'
 import { CoffeeDonate } from './CoffeeDonate'
 import { CryptoDonate } from './CryptoDonate'
 import { PaypalDonate } from './PaypalDonate'

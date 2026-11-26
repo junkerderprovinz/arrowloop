@@ -186,7 +186,6 @@ export function LookPage({
               value={lang}
               onChange={onLang}
               label={t('look.language')}
-              roomy
               options={languages.map((l) => ({ value: l.code, label: l.label, flag: l.flag }))}
             />
           </div>
