@@ -9,6 +9,7 @@
 //   Tabler Icons, https://tabler.io/icons (MIT)
 //   Material Design Icons, https://pictogrammers.com/library/mdi/ (Apache 2.0)
 //   Simple Icons, https://simpleicons.org (CC0)
+//   Lucide, https://lucide.dev (ISC, scripts/LICENSE-lucide.txt)
 //
 // Only Streamline's free 1000-icon subset is used
 // (github.com/webalys-hq/streamline-vectors, core/solid), which is CC BY 4.0
@@ -24,26 +25,53 @@
 // its accessible name. Each viewBox is a square cropped to the drawing's
 // measured ink, which makes glyphs from different sets the same size in the
 // same box.
+//
+// A glyph with a line drawing carries both on the line set's 24-unit grid, the
+// filled one scaled onto it from its own box, and the stylesheet shows the one
+// the root's data-glyphs asks for, so a switch needs no render.
 
 import type { ReactNode, SVGProps } from 'react'
 
+const fit = (n: number) => Number(n.toFixed(4))
+
 function G({
   box,
+  line,
   mirror = false,
   children,
   ...rest
-}: { box: string; mirror?: boolean; children: ReactNode } & SVGProps<SVGSVGElement>) {
+}: { box: string; line?: string; mirror?: boolean; children: ReactNode } & SVGProps<SVGSVGElement>) {
+  const drawing = line ? LINE[line] : undefined
+  const [x = 0, y = 0, side = 24] = box.split(' ').map(Number)
+  const s = 24 / side
   return (
     <svg
       width="14"
       height="14"
-      viewBox={box}
+      viewBox={drawing ? '0 0 24 24' : box}
       fill="currentColor"
       className={mirror ? 'shrink-0 rtl:-scale-x-100' : 'shrink-0'}
       aria-hidden="true"
       {...rest}
     >
-      {children}
+      {drawing ? (
+        <>
+          <g className="glim-glyph-filled" transform={`matrix(${fit(s)} 0 0 ${fit(s)} ${fit(-x * s)} ${fit(-y * s)})`}>
+            {children}
+          </g>
+          <g
+            className="glim-glyph-line"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            dangerouslySetInnerHTML={{ __html: drawing }}
+          />
+        </>
+      ) : (
+        children
+      )}
     </svg>
   )
 }
@@ -51,7 +79,7 @@ function G({
 /** Show, reveal. Streamline interface-essential/visible.svg. */
 export function IconEye(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconEye" {...props}>
       <path fillRule="evenodd" d="M2.9327 3.49099C4.0559 2.68177 5.4556 2 7 2c1.54441 0 2.9441 0.68177 4.0673 1.49099 1.1273 0.81215 2.0197 1.78397 2.5599 2.4369l0.0045 0.00553c0.2413 0.3002 0.3683 0.68062 0.3683 1.06664 0 0.38601 -0.127 0.76644 -0.3683 1.06664l-0.0045 0.00553c-0.5402 0.65292 -1.4326 1.62475 -2.5599 2.43687 -1.1232 0.8092 -2.52289 1.491 -4.0673 1.491 -1.5444 0 -2.9441 -0.6818 -4.0673 -1.491C1.80544 9.69698 0.913028 8.72515 0.37279 8.07223L0.36828 8.0667C0.127025 7.7665 0 7.38607 0 7.00006c0 -0.38602 0.127025 -0.76644 0.36828 -1.06664l0.00451 -0.00553c0.540238 -0.65293 1.43265 -1.62475 2.55991 -2.4369ZM7 9.25c1.24264 0 2.25 -1.00736 2.25 -2.25S8.24264 4.75 7 4.75 4.75 5.75736 4.75 7 5.75736 9.25 7 9.25Z" clipRule="evenodd" />
     </G>
   )
@@ -60,7 +88,7 @@ export function IconEye(props: SVGProps<SVGSVGElement>) {
 /** Hide again. Streamline interface-essential/invisible-1.svg. */
 export function IconEyeOff(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0.044 0.044 13.912 13.912" {...props}>
+    <G box="0.044 0.044 13.912 13.912" line="IconEyeOff" {...props}>
       <path fillRule="evenodd" d="M0.263638 1.32434c-0.2928929 -0.2929 -0.2928929 -0.767771 0 -1.060664 0.292894 -0.2928929 0.767772 -0.2928929 1.060662 0L3.95291 2.89228c0.90784 -0.49884 1.93998 -0.85203 3.04708 -0.85203 1.53199 0 2.92043 0.67629 4.03461 1.479 1.1182 0.80562 2.0034 1.76963 2.5393 2.41731l0.0045 0.00548c0.2393 0.29779 0.3653 0.67515 0.3653 1.05806s-0.126 0.76028 -0.3653 1.05806l-0.0045 0.00549c-0.4886 0.59054 -1.2677 1.44407 -2.2489 2.20075l2.4114 2.4113c0.2929 0.2929 0.2929 0.7678 0 1.0607 -0.2929 0.2929 -0.7678 0.2929 -1.0607 0L0.263638 1.32434ZM9.01713 7.95651c0.13771 -0.2899 0.21477 -0.61419 0.21477 -0.95649 0 -1.23264 -0.99926 -2.2319 -2.23191 -2.2319 -0.34229 0 -0.66659 0.07705 -0.95649 0.21476l2.97363 2.97363ZM0.426074 5.93656c0.319448 -0.38609 0.763036 -0.88458 1.306096 -1.39491l7.10402 7.10405c-0.58062 0.1961 -1.19587 0.3143 -1.8362 0.3143 -1.53198 0 -2.92042 -0.6763 -4.03459 -1.479C1.8472 9.67534 0.961967 8.71133 0.426074 8.06365L0.4216 8.05816C0.182285 7.76038 0.0562814 7.38301 0.0562814 7.0001S0.182285 6.23983 0.4216 5.94204l0.004474 -0.00548Z" clipRule="evenodd" />
     </G>
   )
@@ -69,7 +97,7 @@ export function IconEyeOff(props: SVGProps<SVGSVGElement>) {
 /** Reset to the default. Streamline interface-essential/arrow-round-left.svg. */
 export function IconRefresh(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0.128 0.252 13.745 13.745" {...props}>
+    <G box="0.128 0.252 13.745 13.745" line="IconRefresh" {...props}>
       <path fillRule="evenodd" d="M5.35099 1.00245c0 -0.303349 -0.18273 -0.576826 -0.46299 -0.692912 -0.28026 -0.116085 -0.60284 -0.051918 -0.81734 0.16258L1.67164 2.87114c-0.2929 0.29289 -0.2929 0.76777 0 1.06066l2.39902 2.39902c0.2145 0.2145 0.53708 0.27867 0.81734 0.16258 0.28026 -0.11608 0.46299 -0.38956 0.46299 -0.69291V4.40137h1.64902c2.0976 0 3.79809 1.70045 3.79809 3.79805 0 2.09758 -1.70049 3.79808 -3.79809 3.79808S3.20197 10.297 3.20197 8.19942c0 -0.55229 -0.44772 -1 -1 -1 -0.55229 0 -1 0.44771 -1 1 0 3.20218 2.59587 5.79808 5.79804 5.79808 3.20219 0 5.79809 -2.5959 5.79809 -5.79808 0 -3.20217 -2.5959 -5.79805 -5.79809 -5.79805H5.35099V1.00245Z" clipRule="evenodd" />
     </G>
   )
@@ -78,7 +106,7 @@ export function IconRefresh(props: SVGProps<SVGSVGElement>) {
 /** Retry, reload, refresh. Streamline interface-essential/arrow-reload-horizontal-1.svg. */
 export function IconRetry(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconRetry" {...props}>
       <path fillRule="evenodd" d="M9.35355 0.146447c-0.143 -0.14299938 -0.35805 -0.1857772 -0.54489 -0.1083868C8.62182 0.115451 8.5 0.297769 8.5 0.5V2h-6C1.11929 2 0 3.11929 0 4.5V6c0 0.55228 0.447715 1 1 1 0.55228 0 1 -0.44772 1 -1V4.5c0 -0.27614 0.22386 -0.5 0.5 -0.5h6v1.5c0 0.20223 0.12182 0.38455 0.30866 0.46194 0.18684 0.07739 0.40189 0.03461 0.54489 -0.10839l2.50005 -2.5c0.1952 -0.19526 0.1952 -0.51184 0 -0.7071L9.35355 0.146447ZM5.19134 8.03806C5.37818 8.11545 5.5 8.29777 5.5 8.5V10h6c0.2761 0 0.5 -0.22386 0.5 -0.5V8c0 -0.55228 0.4477 -1 1 -1s1 0.44772 1 1v1.5c0 1.3807 -1.1193 2.5 -2.5 2.5h-6v1.5c0 0.2022 -0.12182 0.3845 -0.30866 0.4619 -0.18684 0.0774 -0.40189 0.0347 -0.54489 -0.1083l-2.5 -2.5c-0.19527 -0.1953 -0.19527 -0.5119 0 -0.7072l2.5 -2.49995c0.143 -0.143 0.35805 -0.18578 0.54489 -0.10839Z" clipRule="evenodd" />
     </G>
   )
@@ -87,7 +115,7 @@ export function IconRetry(props: SVGProps<SVGSVGElement>) {
 /** Upload. Streamline interface-essential/upload-circle.svg. */
 export function IconUpload(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconUpload" {...props}>
       <path fillRule="evenodd" d="M7 14A7 7 0 1 0 7 0a7 7 0 0 0 0 14Zm3.146 -8.31L7.353 2.895a0.5 0.5 0 0 0 -0.707 0L3.854 5.69a0.5 0.5 0 0 0 0.353 0.854H6l0 3.707a1 1 0 0 0 2 0l0 -3.707h1.793a0.5 0.5 0 0 0 0.353 -0.854Z" clipRule="evenodd" />
     </G>
   )
@@ -96,7 +124,7 @@ export function IconUpload(props: SVGProps<SVGSVGElement>) {
 /** Import, read in. Streamline interface-essential/upload-file.svg. */
 export function IconImport(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconImport" {...props}>
       <path fillRule="evenodd" d="M1.44 0.44A1.5 1.5 0 0 1 2.5 0h6a0.5 0.5 0 0 1 0.354 0.146l4 4A0.5 0.5 0 0 1 13 4.5v8a1.5 1.5 0 0 1 -1.5 1.5h-9A1.5 1.5 0 0 1 1 12.5v-11c0 -0.398 0.158 -0.78 0.44 -1.06Zm5.747 2.993 0.104 0.104c0.116 0.076 0.216 0.176 0.292 0.292l1.854 1.854a0.625 0.625 0 0 1 -0.442 1.067h-1.25v3.625a1 1 0 1 1 -2 0V6.75h-1.25a0.625 0.625 0 0 1 -0.442 -1.067L5.907 3.83c0.076 -0.116 0.176 -0.216 0.292 -0.292l0.104 -0.104a0.625 0.625 0 0 1 0.884 0Z" clipRule="evenodd" />
     </G>
   )
@@ -105,7 +133,7 @@ export function IconImport(props: SVGProps<SVGSVGElement>) {
 /** Download. Streamline interface-essential/download-circle.svg. */
 export function IconDownload(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconDownload" {...props}>
       <path fillRule="evenodd" d="M7 14c3.866 0 7 -3.134 7 -7 0 -3.86599 -3.134 -7 -7 -7 -3.86599 0 -7 3.13401 -7 7 0 3.866 3.13401 7 7 7Zm3.1464 -5.68958L7.3535 11.1033c-0.19526 0.1953 -0.51184 0.1953 -0.7071 0L3.8535 8.31042c-0.31498 -0.31499 -0.09189 -0.85356 0.35356 -0.85356h1.79289l0 -3.70686c0 -0.55228 0.44772 -1 1 -1 0.55229 0 1 0.44772 1 1l0 3.70686h1.79289c0.44546 0 0.66856 0.53857 0.35356 0.85356Z" clipRule="evenodd" />
     </G>
   )
@@ -114,7 +142,7 @@ export function IconDownload(props: SVGProps<SVGSVGElement>) {
 /** Export. Streamline interface-essential/download-file.svg. */
 export function IconExport(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconExport" {...props}>
       <path fillRule="evenodd" d="M1.44 0.44A1.5 1.5 0 0 1 2.5 0h6a0.5 0.5 0 0 1 0.354 0.146l4 4A0.5 0.5 0 0 1 13 4.5v8a1.5 1.5 0 0 1 -1.5 1.5h-9A1.5 1.5 0 0 1 1 12.5v-11c0 -0.398 0.158 -0.78 0.44 -1.06Zm5.747 10.502 0.104 -0.104c0.116 -0.076 0.216 -0.176 0.292 -0.292l1.854 -1.854a0.625 0.625 0 0 0 -0.442 -1.067h-1.25V4a1 1 0 0 0 -2 0v3.625h-1.25a0.625 0.625 0 0 0 -0.442 1.067l1.854 1.854c0.076 0.116 0.176 0.216 0.292 0.292l0.104 0.104a0.625 0.625 0 0 0 0.884 0Z" clipRule="evenodd" />
     </G>
   )
@@ -123,7 +151,7 @@ export function IconExport(props: SVGProps<SVGSVGElement>) {
 /** Search. Streamline interface-essential/magnifying-glass.svg. */
 export function IconSearch(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="-0.001 0 13.988 13.988" {...props}>
+    <G box="-0.001 0 13.988 13.988" line="IconSearch" {...props}>
       <path fillRule="evenodd" d="M2 6a4 4 0 1 1 8 0 4 4 0 0 1 -8 0Zm4 -6a6 6 0 1 0 3.476 10.89l2.817 2.817a1 1 0 0 0 1.414 -1.414l-2.816 -2.816A6 6 0 0 0 6 0Z" clipRule="evenodd" />
     </G>
   )
@@ -132,7 +160,7 @@ export function IconSearch(props: SVGProps<SVGSVGElement>) {
 /** Start, run now, play. Streamline entertainment/button-play.svg. */
 export function IconPlay(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0.01 0.019 13.981 13.981" {...props}>
+    <G box="0.01 0.019 13.981 13.981" line="IconPlay" {...props}>
       <path fillRule="evenodd" d="M2.67593 0.019165c-0.29576 0 -0.58657 0.0753875 -0.84499 0.218948 -0.26314 0.134139 -0.48525 0.336896 -0.64277 0.58693 -0.15979 0.253627 -0.247004 0.546207 -0.252169 0.845927l-0.000075 0V12.3396H0.935852l0.000149 0.0086c0.005165 0.2997 0.092379 0.5923 0.252169 0.8459 0.15752 0.2501 0.37963 0.4528 0.64277 0.587 0.25842 0.1435 0.54923 0.2189 0.84499 0.2189 0.29995 0 0.59481 -0.0775 0.85596 -0.2251 0.00575 -0.0032 0.01143 -0.0066 0.01704 -0.0101l8.62977 -5.33745c0.2617 -0.13189 0.4826 -0.33282 0.6388 -0.5813 0.1611 -0.25659 0.2467 -0.55345 0.2467 -0.85647 0 -0.30301 -0.0856 -0.59988 -0.2467 -0.85646 -0.1563 -0.24874 -0.3776 -0.44984 -0.6396 -0.58172L3.54751 0.253465c-0.00515 -0.00316 -0.01036 -0.006227 -0.01562 -0.009199 -0.26115 -0.1475588 -0.55601 -0.225101 -0.85596 -0.225101Z" clipRule="evenodd" />
     </G>
   )
@@ -141,7 +169,7 @@ export function IconPlay(props: SVGProps<SVGSVGElement>) {
 /** Pause. Streamline entertainment/button-pause-2.svg. */
 export function IconPause(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconPause" {...props}>
       <path fillRule="evenodd" d="M0 1.5C0 0.671573 0.671573 0 1.5 0H4c0.82843 0 1.5 0.671573 1.5 1.5v11c0 0.8284 -0.67157 1.5 -1.5 1.5H1.5C0.671573 14 0 13.3284 0 12.5v-11ZM10 0c-0.82843 0 -1.5 0.671573 -1.5 1.5v11c0 0.8284 0.67157 1.5 1.5 1.5h2.5c0.8284 0 1.5 -0.6716 1.5 -1.5v-11c0 -0.828427 -0.6716 -1.5 -1.5 -1.5H10Z" clipRule="evenodd" />
     </G>
   )
@@ -150,7 +178,7 @@ export function IconPause(props: SVGProps<SVGSVGElement>) {
 /** Stop, abort. Streamline entertainment/button-stop.svg. */
 export function IconStop(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconStop" {...props}>
       <path fillRule="evenodd" d="M1.5 0C0.671573 0 0 0.671573 0 1.5v11c0 0.8284 0.671573 1.5 1.5 1.5h11c0.8284 0 1.5 -0.6716 1.5 -1.5v-11c0 -0.828427 -0.6716 -1.5 -1.5 -1.5h-11Z" clipRule="evenodd" />
     </G>
   )
@@ -159,7 +187,7 @@ export function IconStop(props: SVGProps<SVGSVGElement>) {
 /** Delete, remove. Streamline interface-essential/recycle-bin-2.svg. */
 export function IconTrash(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconTrash" {...props}>
       <path fillRule="evenodd" d="M5.76256 2.01256C6.09075 1.68437 6.53587 1.5 7 1.5c0.46413 0 0.90925 0.18437 1.23744 0.51256 0.20736 0.20737 0.35731 0.46141 0.43961 0.73744h-3.3541c0.0823 -0.27603 0.23225 -0.53007 0.43961 -0.73744ZM3.78868 2.75c0.10537 -0.67679 0.42285 -1.30773 0.91322 -1.798097C5.3114 0.34241 6.13805 0 7 0c0.86195 0 1.6886 0.34241 2.2981 0.951903 0.49037 0.490367 0.8079 1.121307 0.9132 1.798097H13c0.4142 0 0.75 0.33579 0.75 0.75 0 0.41422 -0.3358 0.75 -0.75 0.75h-1v8.25c0 0.3978 -0.158 0.7794 -0.4393 1.0607S10.8978 14 10.5 14h-7c-0.39783 0 -0.77936 -0.158 -1.06066 -0.4393C2.15804 13.2794 2 12.8978 2 12.5V4.25H1c-0.414214 0 -0.75 -0.33578 -0.75 -0.75 0 -0.41421 0.335786 -0.75 0.75 -0.75h2.78868ZM5 5.87646c0.34518 0 0.625 0.27983 0.625 0.625V10.503c0 0.3451 -0.27982 0.625 -0.625 0.625s-0.625 -0.2799 -0.625 -0.625V6.50146c0 -0.34517 0.27982 -0.625 0.625 -0.625Zm4.625 0.625c0 -0.34517 -0.27982 -0.625 -0.625 -0.625s-0.625 0.27983 -0.625 0.625V10.503c0 0.3451 0.27982 0.625 0.625 0.625s0.625 -0.2799 0.625 -0.625V6.50146Z" clipRule="evenodd" />
     </G>
   )
@@ -168,7 +196,7 @@ export function IconTrash(props: SVGProps<SVGSVGElement>) {
 /** Clear, empty a list. Streamline interface-essential/clipboard-remove.svg. */
 export function IconEmpty(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconEmpty" {...props}>
       <path fillRule="evenodd" d="M5.5 0c-0.55228 0 -1 0.447716 -1 1v0.5c0 0.55229 0.44772 1 1 1h3c0.55229 0 1 -0.44771 1 -1V1c0 -0.552285 -0.44771 -1 -1 -1h-3ZM3.24997 1H2.75c-0.82843 0 -1.5 0.67157 -1.5 1.5v10c0 0.8284 0.67157 1.5 1.5 1.5h8.5c0.8284 0 1.5 -0.6716 1.5 -1.5v-10c0 -0.82843 -0.6716 -1.5 -1.5 -1.5h-0.5v0.5c0 1.24264 -1.00739 2.25 -2.25003 2.25h-3c-1.24264 0 -2.25 -1.00736 -2.25 -2.25V1Zm0.5 7.5c0 -0.41421 0.33579 -0.75 0.75 -0.75h5c0.41421 0 0.75003 0.33579 0.75003 0.75s-0.33582 0.75 -0.75003 0.75h-5c-0.41421 0 -0.75 -0.33579 -0.75 -0.75Z" clipRule="evenodd" />
     </G>
   )
@@ -177,7 +205,7 @@ export function IconEmpty(props: SVGProps<SVGSVGElement>) {
 /** Add, create. Drawn for GlimStone. */
 export function IconAdd(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0.006 0.006 13.988 13.988" {...props}>
+    <G box="0.006 0.006 13.988 13.988" line="IconAdd" {...props}>
       <path fillRule="evenodd" d="M5.756 12.873 L5.774 12.994 L5.845 13.228 L5.961 13.444 L6.034 13.543 L6.207 13.716 L6.411 13.852 L6.522 13.905 L6.756 13.976 L6.877 13.994 L7.123 13.994 L7.244 13.976 L7.478 13.905 L7.694 13.789 L7.793 13.716 L7.966 13.543 L8.102 13.339 L8.155 13.228 L8.226 12.994 L8.25 12.75 L8.25 8.25 L12.75 8.25 L12.994 8.226 L13.228 8.155 L13.444 8.039 L13.543 7.966 L13.716 7.793 L13.789 7.694 L13.905 7.478 L13.976 7.244 L13.994 7.123 L13.994 6.877 L13.976 6.756 L13.905 6.522 L13.789 6.306 L13.634 6.116 L13.444 5.961 L13.228 5.845 L12.994 5.774 L12.75 5.75 L8.25 5.75 L8.25 1.25 L8.226 1.006 L8.155 0.772 L8.039 0.556 L7.884 0.366 L7.793 0.284 L7.589 0.148 L7.478 0.095 L7.363 0.054 L7.123 0.006 L6.877 0.006 L6.637 0.054 L6.411 0.148 L6.306 0.211 L6.116 0.366 L5.961 0.556 L5.845 0.772 L5.774 1.006 L5.75 1.25 L5.75 5.75 L1.25 5.75 L1.006 5.774 L0.887 5.804 L0.661 5.898 L0.556 5.961 L0.366 6.116 L0.211 6.306 L0.148 6.411 L0.054 6.637 L0.006 6.877 L0.006 7.123 L0.054 7.363 L0.148 7.589 L0.284 7.793 L0.457 7.966 L0.661 8.102 L0.772 8.155 L1.006 8.226 L1.25 8.25 L5.75 8.25Z" />
     </G>
   )
@@ -186,7 +214,7 @@ export function IconAdd(props: SVGProps<SVGSVGElement>) {
 /** Close, cancel, dismiss. Drawn for GlimStone. */
 export function IconClose(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconClose" {...props}>
       <path fillRule="evenodd" d="M11.957 13.716 L12.056 13.789 L12.272 13.905 L12.506 13.976 L12.75 14 L12.994 13.976 L13.228 13.905 L13.444 13.789 L13.543 13.716 L13.716 13.543 L13.789 13.444 L13.905 13.228 L13.976 12.994 L14 12.75 L13.976 12.506 L13.905 12.272 L13.852 12.161 L13.789 12.056 L13.634 11.866 L8.768 7 L13.716 2.043 L13.789 1.944 L13.905 1.728 L13.976 1.494 L14 1.25 L13.976 1.006 L13.905 0.772 L13.789 0.556 L13.716 0.457 L13.543 0.284 L13.339 0.148 L13.113 0.054 L12.873 0.006 L12.627 0.006 L12.387 0.054 L12.272 0.095 L12.056 0.211 L11.866 0.366 L7 5.232 L2.043 0.284 L1.839 0.148 L1.613 0.054 L1.494 0.024 L1.25 0 L1.127 0.006 L0.887 0.054 L0.661 0.148 L0.457 0.284 L0.284 0.457 L0.211 0.556 L0.095 0.772 L0.024 1.006 L0 1.25 L0.024 1.494 L0.095 1.728 L0.211 1.944 L0.366 2.134 L5.232 7 L0.284 11.957 L0.211 12.056 L0.095 12.272 L0.024 12.506 L0 12.75 L0.024 12.994 L0.095 13.228 L0.211 13.444 L0.284 13.543 L0.457 13.716 L0.661 13.852 L0.772 13.905 L1.006 13.976 L1.25 14 L1.494 13.976 L1.728 13.905 L1.944 13.789 L2.134 13.634 L7 8.768Z" />
     </G>
   )
@@ -195,7 +223,7 @@ export function IconClose(props: SVGProps<SVGSVGElement>) {
 /** Edit, rename, change. Streamline interface-essential/pencil.svg. */
 export function IconPencil(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="-0.002 -0.001 14.001 14.001" {...props}>
+    <G box="-0.002 -0.001 14.001 14.001" line="IconPencil" {...props}>
       <path d="M10.715 -0.000976562c-0.1998 0 -0.3976 0.039922962 -0.5818 0.117424562 -0.18301 0.07702 -0.34892 0.18961 -0.48808 0.331228L1.40732 8.64549c-0.06116 0.06086 -0.10553 0.13651 -0.12879 0.21959L0.0185299 13.3651c-0.0487051 0.1739 0.0001992 0.3606 0.1279281 0.4884 0.12773 0.1277 0.314422 0.1766 0.488369 0.1279l4.500003 -1.26c0.08308 -0.0233 0.15873 -0.0677 0.21959 -0.1288l8.19768 -8.2377 0.0014 -0.00135c0.1399 -0.13917 0.251 -0.30459 0.3269 -0.48679 0.0762 -0.18278 0.1154 -0.37884 0.1154 -0.57686 0 -0.19802 -0.0392 -0.39408 -0.1154 -0.57687 -0.0759 -0.1822 -0.187 -0.34763 -0.3269 -0.48679l-0.0014 -0.00134L11.7859 0.448721c-0.1393 -0.14211 -0.3056 -0.255064 -0.4891 -0.332273 -0.1842 -0.0775016 -0.382 -0.117424562 -0.5818 -0.117424562Z" />
     </G>
   )
@@ -204,7 +232,7 @@ export function IconPencil(props: SVGProps<SVGSVGElement>) {
 /** Copy. Tabler Icons, filled copy (MIT). */
 export function IconCopy(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="2 2 20 20" {...props}>
+    <G box="2 2 20 20" line="IconCopy" {...props}>
       <path d="M20.926 7.074a3.67 3.67 0 0 1 1.074 2.593v8.666a3.667 3.667 0 0 1 -3.667 3.667h-8.666a3.667 3.667 0 0 1 -3.667 -3.667v-8.666q 0 -.053 .005 -.102a3.66 3.66 0 0 1 3.662 -3.565h8.666c.973 0 1.905 .386 2.593 1.074" />
       <path d="M17.374 3.514a1 1 0 1 1 -1.748 .972c-.221 -.398 -.342 -.486 -.626 -.486h-10c-.548 0 -1 .452 -1 1v9.998c0 .36 .194 .692 .507 .87a1 1 0 1 1 -.99 1.738a3 3 0 0 1 -1.517 -2.606v-10c0 -1.652 1.348 -3 3 -3h10c1.094 0 1.828 .533 2.374 1.514" />
     </G>
@@ -214,7 +242,7 @@ export function IconCopy(props: SVGProps<SVGSVGElement>) {
 /** Test, verify, success. Drawn for GlimStone. */
 export function IconCheck(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0.3 0.549 13.399 13.399" {...props}>
+    <G box="0.3 0.549 13.399 13.399" line="IconCheck" {...props}>
       <path fillRule="evenodd" d="M4.381 12.219 L4.574 12.378 L4.793 12.497 L5.032 12.572 L5.155 12.592 L5.405 12.596 L5.651 12.552 L5.884 12.461 L6.096 12.328 L6.278 12.157 L13.457 3.957 L13.584 3.736 L13.666 3.495 L13.699 3.242 L13.683 2.988 L13.656 2.863 L13.566 2.625 L13.431 2.408 L13.257 2.222 L13.05 2.074 L12.936 2.016 L12.695 1.934 L12.442 1.901 L12.188 1.917 L11.942 1.983 L11.713 2.096 L11.511 2.251 L5.238 9.399 L2.519 6.681 L2.425 6.595 L2.213 6.454 L1.977 6.356 L1.854 6.325 L1.6 6.3 L1.346 6.325 L1.223 6.356 L0.987 6.454 L0.775 6.595 L0.595 6.775 L0.454 6.987 L0.399 7.103 L0.325 7.346 L0.3 7.6 L0.306 7.727 L0.356 7.977 L0.399 8.097 L0.519 8.322 L0.681 8.519Z" />
     </G>
   )
@@ -223,7 +251,7 @@ export function IconCheck(props: SVGProps<SVGSVGElement>) {
 /** Done, confirm, got it. Streamline interface-essential/like-1.svg. */
 export function IconConfirm(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0.047 0.047 13.905 13.905" {...props}>
+    <G box="0.047 0.047 13.905 13.905" line="IconConfirm" {...props}>
       <path fillRule="evenodd" d="M4.41074 12.9614c0.33597 0.1601 0.70344 0.2432 1.07562 0.2432l5.34604 0c1.2317 0 2.2798 -0.897 2.47 -2.1138l0.6259 -4.00329c0.1896 -1.213 -0.7483 -2.30892 -1.976 -2.30892l-3.28374 0 0 -2.35762c0 -0.8976 -0.72765 -1.625248 -1.62525 -1.625248 -0.5883 0 -1.13068 0.317918 -1.41809 0.831238L3.54788 5.33703c-0.12537 0.2239 -0.1912 0.47621 -0.1912 0.73282l0 5.44245c0 0.5783 0.33252 1.1052 0.85463 1.354l0.19943 0.0951ZM1.04363 5.52027c-0.264251 0 -0.517678 0.10497 -0.704531 0.29182 -0.186853 0.18686 -0.2918263 0.44028 -0.2918263 0.70453l5e-7 5.11258c0 0.2643 0.1049728 0.5177 0.2918258 0.7046 0.186852 0.1868 0.440279 0.2918 0.704531 0.2918l0.00021 0 0.49636 -0.0002c0.27606 -0.0001 0.49978 -0.224 0.49978 -0.5l0 -6.10534c0 -0.13265 -0.05271 -0.25986 -0.14652 -0.35363 -0.09382 -0.09378 -0.22105 -0.14643 -0.35369 -0.14637l-0.49614 0.00021Z" clipRule="evenodd" />
     </G>
   )
@@ -232,7 +260,7 @@ export function IconConfirm(props: SVGProps<SVGSVGElement>) {
 /** Apply, take over, use this one. Streamline interface-essential/clipboard-check.svg. */
 export function IconApply(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconApply" {...props}>
       <path fillRule="evenodd" d="M5.5 0c-0.55228 0 -1 0.447716 -1 1v0.5c0 0.55229 0.44772 1 1 1h3c0.55229 0 1 -0.44771 1 -1V1c0 -0.552285 -0.44771 -1 -1 -1h-3ZM3.24997 1H2.75c-0.82843 0 -1.5 0.67157 -1.5 1.5v10c0 0.8284 0.67157 1.5 1.5 1.5h8.5c0.8284 0 1.5 -0.6716 1.5 -1.5v-10c0 -0.82843 -0.6716 -1.5 -1.5 -1.5h-0.5v0.5c0 1.24264 -1.00739 2.25 -2.25003 2.25h-3c-1.24264 0 -2.25 -1.00736 -2.25 -2.25V1ZM9.95 5.9c0.3314 0.24853 0.3985 0.71863 0.15 1.05l-3 4c-0.23883 0.3184 -0.68483 0.3948 -1.01603 0.174l-1.5 -1c-0.34464 -0.22973 -0.43777 -0.69538 -0.20801 -1.04003 0.22977 -0.34464 0.69542 -0.43777 1.04007 -0.20801l0.90966 0.60645L8.9 6.05c0.24853 -0.33137 0.71863 -0.39853 1.05 -0.15Z" clipRule="evenodd" />
     </G>
   )
@@ -241,7 +269,7 @@ export function IconApply(props: SVGProps<SVGSVGElement>) {
 /** Undo. Streamline computer-devices/return-2.svg. */
 export function IconUndo(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0.089 0.055 13.89 13.89" {...props}>
+    <G box="0.089 0.055 13.89 13.89" line="IconUndo" {...props}>
       <path fillRule="evenodd" d="M6.545 0.998a1 1 0 0 0 0 2h2.728a2.638 2.638 0 0 1 0 5.275H4.817V6.545a1 1 0 0 0 -1.707 -0.707L0.384 8.564a1.004 1.004 0 0 0 -0.22 1.09c0.049 0.119 0.121 0.23 0.218 0.327l2.728 2.728a1 1 0 0 0 1.707 -0.707v-1.729h4.456a4.638 4.638 0 1 0 0 -9.275H6.545Z" clipRule="evenodd" />
     </G>
   )
@@ -250,7 +278,7 @@ export function IconUndo(props: SVGProps<SVGSVGElement>) {
 /** Connect, pair. Streamline interface-essential/link-chain.svg. */
 export function IconLink(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconLink" {...props}>
       <path fillRule="evenodd" d="m7.6715 2.7426 -0.00004 0.00004 -0.96431 0.96443c-0.3905 0.39054 -1.02367 0.39058 -1.41422 0.00008 -0.39054 -0.3905 -0.39058 -1.02367 -0.00008 -1.41422l0.96436 -0.96446 0.00004 -0.00004c1.77124 -1.771239 4.64295 -1.771239 6.41425 0 1.7712 1.77122 1.7712 4.64293 0 6.41417l0 0.00004 -0.9644 0.96443c-0.3905 0.39054 -1.0236 0.39058 -1.4142 0.00008 -0.39051 -0.39051 -0.39055 -1.02367 0 -1.41422l0.9643 -0.96446 0 -0.00004c0.9902 -0.99019 0.9902 -2.5956 0 -3.58579 -0.9901 -0.99017 -2.59551 -0.99019 -3.5857 -0.00004ZM3.70696 5.29285c0.39054 0.3905 0.39058 1.02367 0.00008 1.41422l-0.96436 0.96446 -0.00004 0.00004c-0.99019 0.99019 -0.99019 2.59563 0 3.58583 0.99018 0.9901 2.59555 0.9901 3.58575 0l0.00004 0 0.96431 -0.9645c0.3905 -0.39051 1.02367 -0.39055 1.41422 0 0.39054 0.3905 0.39058 1.0236 0.00008 1.4142l-0.96436 0.9644 -0.00004 0.0001c-1.77124 1.7712 -4.64298 1.7712 -6.41421 0 -1.771226 -1.7713 -1.771239 -4.64296 -0.00004 -6.4142l0.00004 -0.00004 0.96431 -0.96443c0.3905 -0.39054 1.02367 -0.39058 1.41422 -0.00008Zm5.50015 0.91426c0.39052 -0.39053 0.39052 -1.02369 0 -1.41422 -0.39053 -0.39052 -1.02369 -0.39052 -1.41422 0l-3 3c-0.39052 0.39053 -0.39052 1.02369 0 1.41422 0.39053 0.39052 1.02369 0.39052 1.41422 0l3 -3Z" clipRule="evenodd" />
     </G>
   )
@@ -259,7 +287,7 @@ export function IconLink(props: SVGProps<SVGSVGElement>) {
 /** Credentials, key, set a password, sign in with a passkey. Streamline interface-essential/key.svg. */
 export function IconKey(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconKey" {...props}>
       <path fillRule="evenodd" d="M10.2929 1.29289c0.3905 -0.390521 1.0237 -0.390521 1.4142 0l2 2c0.3905 0.39053 0.3905 1.02369 0 1.41422 -0.3905 0.39052 -1.0237 0.39052 -1.4142 0L11 3.41421l-1.08578 1.0858 1.29288 1.29288c0.3905 0.39053 0.3905 1.02369 0 1.41422 -0.3905 0.39052 -1.0237 0.39052 -1.41421 0L8.50001 5.91422 7.44619 6.96804C7.79807 7.56355 8 8.2582 8 9c0 2.2091 -1.79086 4 -4 4s-4 -1.7909 -4 -4c0 -2.20914 1.79086 -4 4 -4 0.74181 0 1.43646 0.20193 2.03198 0.55383l1.75731 -1.75732 0.0036 -0.00362 0.00362 -0.0036 2.49639 -2.4964ZM2 9c0 -1.10457 0.89543 -2 2 -2s2 0.89543 2 2c0 1.1046 -0.89543 2 -2 2s-2 -0.8954 -2 -2Z" clipRule="evenodd" />
     </G>
   )
@@ -268,7 +296,7 @@ export function IconKey(props: SVGProps<SVGSVGElement>) {
 /** Revoke a key, remove a password or passkey. Streamline key with a bar cut through it. */
 export function IconKeyRevoke(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 -0.25 14 14" {...props}>
+    <G box="0 -0.25 14 14" line="IconKeyRevoke" {...props}>
       <path fillRule="evenodd" d="M10.34 1.25L7.08 4.5L9.84 7.25L9.95 7.34L10.12 7.43L10.25 7.47L10.44 7.5L10.69 7.48L10.88 7.43L11.1 7.3L11.25 7.16L11.37 6.99L11.47 6.75L11.5 6.56L11.48 6.31L11.4 6.06L11.25 5.84L9.91 4.5L11 3.41L12.34 4.75L12.56 4.9L12.81 4.98L13.06 5L13.25 4.97L13.44 4.9L13.6 4.8L13.75 4.66L13.87 4.49L13.95 4.32L14 4.06L13.98 3.81L13.93 3.62L13.84 3.45L13.71 3.29L11.66 1.25L11.55 1.16L11.38 1.07L11.25 1.03L11.06 1L10.87 1.01L10.68 1.05L10.51 1.13ZM12.39 12.84L12.54 12.88L12.7 12.9L12.86 12.88L13.01 12.84L13.14 12.77L13.27 12.67L13.37 12.54L13.44 12.41L13.48 12.26L13.5 12.1L13.48 11.94L13.44 11.79L13.37 11.66L13.27 11.53L2.47 0.73L2.34 0.63L2.21 0.56L2.06 0.52L1.9 0.5L1.74 0.52L1.59 0.56L1.46 0.63L1.33 0.73L1.23 0.86L1.16 0.99L1.12 1.14L1.1 1.3L1.12 1.46L1.16 1.61L1.23 1.74L1.33 1.87L12.13 12.67L12.26 12.77ZM3.19 5.08L2.69 5.22L2.21 5.42L1.98 5.55L1.56 5.83L1.36 6L1 6.36L0.68 6.76L0.55 6.98L0.31 7.44L0.22 7.69L0.08 8.19L0.04 8.46L0 9L0.01 9.27L0.04 9.54L0.14 10.06L0.22 10.31L0.42 10.79L0.55 11.02L0.83 11.44L1 11.64L1.36 12L1.76 12.32L1.98 12.45L2.44 12.69L2.69 12.78L3.19 12.92L3.46 12.96L4 13L4.27 12.99L4.54 12.96L5.06 12.86L5.56 12.69L6.02 12.45L6.44 12.17L6.64 12L7 11.64L7.32 11.24L7.45 11.02L7.69 10.56L7.86 10.06L7.92 9.81L7.98 9.36L3.64 5.02ZM2.07 8.47L2.21 8.1L2.42 7.78L2.68 7.5L2.99 7.27L3.34 7.11L3.73 7.02L4.14 7L4.53 7.07L4.9 7.21L5.22 7.42L5.5 7.68L5.73 7.99L5.89 8.34L5.98 8.73L6 9.14L5.93 9.53L5.79 9.9L5.58 10.22L5.32 10.5L5.01 10.73L4.66 10.89L4.27 10.98L3.86 11L3.47 10.93L3.1 10.79L2.78 10.58L2.5 10.32L2.27 10.01L2.11 9.66L2.02 9.27L2 8.86Z" />
     </G>
   )
@@ -277,7 +305,7 @@ export function IconKeyRevoke(props: SVGProps<SVGSVGElement>) {
 /** Forgot password. Streamline interface-essential/lock-rotation.svg. */
 export function IconForgotPassword(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0.001 0 14 14" {...props}>
+    <G box="0.001 0 14 14" line="IconForgotPassword" {...props}>
       <path fillRule="evenodd" d="M1.5 7a5.5 5.5 0 0 1 9.82 -3.405l-0.966 0.965a0.5 0.5 0 0 0 0.353 0.854H13.5a0.5 0.5 0 0 0 0.5 -0.5V2.12a0.5 0.5 0 0 0 -0.854 -0.354l-0.76 0.761a7 7 0 1 0 1.427 6.086 0.75 0.75 0 0 0 -1.46 -0.344A5.5 5.5 0 0 1 1.5 7Z" clipRule="evenodd" />
       <path fillRule="evenodd" d="M6.125 5.813a0.875 0.875 0 1 1 1.75 0v0.5h-1.75v-0.5Zm-1.25 0.719v-0.72a2.125 2.125 0 1 1 4.25 0v0.72a0.998 0.998 0 0 1 0.375 0.78v2a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-2c0 -0.315 0.146 -0.597 0.375 -0.78Z" clipRule="evenodd" />
     </G>
@@ -287,7 +315,7 @@ export function IconForgotPassword(props: SVGProps<SVGSVGElement>) {
 /** Sign in. Streamline login-1 turned half a turn. */
 export function IconSignIn(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" mirror {...props}>
+    <G box="0 0 14 14" line="IconSignIn" mirror {...props}>
       <path fillRule="evenodd" d="M14 12.5C14 13.328427 13.328427 14 12.5 14h-7c-0.82843 0 -1.5 -0.671573 -1.5 -1.5v-3.24998h0.51563c0.0888 0.70641 0.54957 1.32045 1.219 1.59774c0.74735 0.30956 1.60759 0.13845 2.17958 -0.43354l2 -2c0.78105 -0.78105 0.78105 -2.04738 0 -2.82843l-2 -1.99999c-0.57199 -0.572 -1.43223 -0.7431 -2.17958 -0.4336c-0.66944 0.2773 -1.13022 0.8914 -1.219 1.59782H4V1.5c0 -0.8284 0.67157 -1.5 1.5 -1.5h7C13.328427 0 14 0.6716 14 1.5v11Zm-7.78701 -2.80711c-0.28026 -0.11609 -0.46299 -0.38957 -0.46299 -0.69291v-1H1c-0.5523 0 -1 -0.44772 -1 -1c0 -0.55229 0.4477 -1 1 -1H5.75v-1c0 -0.30335 0.18273 -0.57683 0.46299 -0.69291c0.28025 -0.11609 0.60284 -0.05192 0.81734 0.16258l2 2c0.29289 0.29289 0.29289 0.76777 0 1.06066l-2 2c-0.2145 0.2145 -0.53709 0.27866 -0.81734 0.16258Z" clipRule="evenodd" />
     </G>
   )
@@ -296,7 +324,7 @@ export function IconSignIn(props: SVGProps<SVGSVGElement>) {
 /** Sign out. Streamline interface-essential/logout-1.svg. */
 export function IconSignOut(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" mirror {...props}>
+    <G box="0 0 14 14" line="IconSignOut" mirror {...props}>
       <path fillRule="evenodd" d="M0 1.5C0 0.671573 0.671573 0 1.5 0h7c0.82843 0 1.5 0.671573 1.5 1.5v1.93863c-0.40264 0.32239 -0.66907 0.7919 -0.73437 1.31135H5.75c-1.24264 0 -2.25 1.00735 -2.25 2.25 0 1.24264 1.00736 2.25 2.25 2.25h3.51563c0.06528 0.51946 0.33172 0.98902 0.73437 1.31142V12.5c0 0.8284 -0.67157 1.5 -1.5 1.5h-7C0.671573 14 0 13.3284 0 12.5v-11Zm10.963 2.80711c-0.2803 0.11609 -0.463 0.38957 -0.463 0.69291v1H5.75c-0.55228 0 -1 0.44772 -1 1 0 0.55229 0.44772 1 1 1h4.75v1c0 0.30335 0.1827 0.57683 0.463 0.69291 0.2802 0.11609 0.6028 0.05192 0.8173 -0.16258l2 -2c0.2929 -0.29289 0.2929 -0.76777 0 -1.06066l-2 -2c-0.2145 -0.2145 -0.5371 -0.27866 -0.8173 -0.16258Z" clipRule="evenodd" />
     </G>
   )
@@ -305,7 +333,7 @@ export function IconSignOut(props: SVGProps<SVGSVGElement>) {
 /** Information. Streamline interface-essential/information-circle.svg. */
 export function IconInfo(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconInfo" {...props}>
       <path fillRule="evenodd" d="M7 14c3.866 0 7 -3.134 7 -7 0 -3.86599 -3.134 -7 -7 -7 -3.86599 0 -7 3.13401 -7 7 0 3.866 3.13401 7 7 7ZM5.5 9.375c-0.34518 0 -0.625 0.27982 -0.625 0.625 0 0.3452 0.27982 0.625 0.625 0.625h3c0.34518 0 0.625 -0.2798 0.625 -0.625 0 -0.34518 -0.27982 -0.625 -0.625 -0.625h-0.875V6.5c0 -0.34518 -0.27982 -0.625 -0.625 -0.625H6c-0.34518 0 -0.625 0.27982 -0.625 0.625s0.27982 0.625 0.625 0.625h0.375v2.25H5.5ZM8 4c0 0.55228 -0.44772 1 -1 1s-1 -0.44772 -1 -1 0.44772 -1 1 -1 1 0.44772 1 1Z" clipRule="evenodd" />
     </G>
   )
@@ -314,7 +342,7 @@ export function IconInfo(props: SVGProps<SVGSVGElement>) {
 /** More. Streamline interface-essential/horizontal-menu-circle.svg. */
 export function IconMore(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconMore" {...props}>
       <path fillRule="evenodd" d="M7 14c3.866 0 7 -3.134 7 -7 0 -3.86599 -3.134 -7 -7 -7 -3.86599 0 -7 3.13401 -7 7 0 3.866 3.13401 7 7 7ZM4 8c0.55228 0 1 -0.44772 1 -1s-0.44772 -1 -1 -1 -1 0.44772 -1 1 0.44772 1 1 1Zm4 -1c0 0.55228 -0.44772 1 -1 1s-1 -0.44772 -1 -1 0.44772 -1 1 -1 1 0.44772 1 1Zm2 1c0.5523 0 1 -0.44772 1 -1s-0.4477 -1 -1 -1c-0.55229 0 -1 0.44772 -1 1s0.44771 1 1 1Z" clipRule="evenodd" />
     </G>
   )
@@ -323,7 +351,7 @@ export function IconMore(props: SVGProps<SVGSVGElement>) {
 /** Save. Material Design Icons content-save (Apache 2.0). */
 export function IconSave(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="3 3 18 18" {...props}>
+    <G box="3 3 18 18" line="IconSave" {...props}>
       <path d="M15,9H5V5H15M12,19A3,3 0 0,1 9,16A3,3 0 0,1 12,13A3,3 0 0,1 15,16A3,3 0 0,1 12,19M17,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V7L17,3Z" />
     </G>
   )
@@ -332,7 +360,7 @@ export function IconSave(props: SVGProps<SVGSVGElement>) {
 /** Unlock, clear a lock. Drawn for GlimStone. */
 export function IconUnlock(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="-0.399 -0.797 14.797 14.797" {...props}>
+    <G box="-0.399 -0.797 14.797 14.797" line="IconUnlock" {...props}>
       <path fillRule="evenodd" d="M12.471 6.807 L12.435 6.665 L12.323 6.393 L12.16 6.148 L12.061 6.039 L11.952 5.94 L11.707 5.777 L11.574 5.714 L11.293 5.629 L11 5.6 L5 5.6 L5 3.239 L5.028 2.888 L5.101 2.583 L5.221 2.293 L5.384 2.026 L5.588 1.788 L5.826 1.584 L6.093 1.421 L6.383 1.301 L6.688 1.228 L7 1.203 L7.312 1.228 L7.617 1.301 L7.907 1.421 L8.174 1.584 L8.412 1.788 L8.616 2.026 L8.779 2.293 L8.899 2.583 L8.972 2.888 L9 3.239 L9.005 3.698 L9.076 3.983 L9.169 4.156 L9.293 4.307 L9.529 4.482 L9.71 4.557 L10 4.6 L10.29 4.557 L10.471 4.482 L10.707 4.307 L10.882 4.071 L10.957 3.89 L11 3.6 L10.997 3.122 L10.951 2.574 L10.804 1.964 L10.564 1.384 L10.236 0.849 L9.882 0.429 L9.771 0.318 L9.286 -0.08 L8.816 -0.364 L8.236 -0.604 L7.626 -0.751 L7.078 -0.797 L6.452 -0.76 L6.297 -0.735 L5.764 -0.604 L5.255 -0.397 L5.116 -0.326 L4.649 -0.036 L4.229 0.318 L3.813 0.787 L3.72 0.914 L3.436 1.384 L3.196 1.964 L3.049 2.574 L3.003 3.122 L3 5.6 L2.707 5.629 L2.426 5.714 L2.293 5.777 L2.048 5.94 L1.84 6.148 L1.677 6.393 L1.614 6.526 L1.529 6.807 L1.5 7.1 L1.5 12.5 L1.529 12.793 L1.565 12.935 L1.614 13.074 L1.753 13.333 L1.84 13.452 L2.048 13.66 L2.293 13.823 L2.565 13.935 L2.707 13.971 L3 14 L11 14 L11.147 13.993 L11.435 13.935 L11.574 13.886 L11.833 13.747 L12.061 13.561 L12.247 13.333 L12.386 13.074 L12.435 12.935 L12.493 12.647 L12.5 7.1ZM8.226 9.844 L8.155 10.078 L8.039 10.294 L7.884 10.484 L7.694 10.639 L7.478 10.755 L7.244 10.826 L7 10.85 L6.756 10.826 L6.522 10.755 L6.306 10.639 L6.116 10.484 L5.961 10.294 L5.845 10.078 L5.774 9.844 L5.75 9.6 L5.774 9.356 L5.845 9.122 L5.961 8.906 L6.116 8.716 L6.306 8.561 L6.522 8.445 L6.756 8.374 L7 8.35 L7.244 8.374 L7.478 8.445 L7.694 8.561 L7.884 8.716 L8.039 8.906 L8.155 9.122 L8.226 9.356 L8.25 9.6Z" />
     </G>
   )
@@ -341,7 +369,7 @@ export function IconUnlock(props: SVGProps<SVGSVGElement>) {
 /** Prune, reclaim space. Streamline computer-devices/shredder.svg. */
 export function IconPrune(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 -0.027 14 14" {...props}>
+    <G box="0 -0.027 14 14" line="IconPrune" {...props}>
       <path fillRule="evenodd" d="M11.0761 3.53792v-0.79453c0 -0.26522 -0.1054 -0.51957 -0.2929 -0.70711L9.03978 0.292894C8.85224 0.105357 8.59789 0 8.33267 0H3.42395c-0.27614 0 -0.5 0.223858 -0.5 0.5v3.03792h8.15215ZM0.470422 5.13255C0.755714 4.89179 1.12702 4.76749 1.5 4.76749h11c0.373 0 0.7443 0.1243 1.0296 0.36506 0.2878 0.2429 0.4704 0.59238 0.4704 0.97885v3.79759c0 0.38651 -0.1826 0.73591 -0.4704 0.97881 -0.2853 0.2408 -0.6566 0.3651 -1.0296 0.3651h-0.7005c0.0098 -0.0454 0.0149 -0.092 0.0149 -0.1391V7.9824c0 -0.18455 -0.078 -0.36155 -0.2169 -0.49205 -0.1389 -0.13051 -0.3273 -0.20382 -0.5238 -0.20382H2.92634c-0.19644 0 -0.38483 0.07331 -0.52373 0.20382 -0.13891 0.1305 -0.21694 0.3075 -0.21694 0.49205v3.1314c0 0.0471 0.00507 0.0937 0.01494 0.1391H1.5c-0.37298 0 -0.744286 -0.1243 -1.029578 -0.3651C0.182585 10.6449 0 10.2955 0 9.90899V6.1114c0 -0.38646 0.182585 -0.73595 0.470422 -0.97885ZM7.75 9c0 -0.41421 -0.33579 -0.75 -0.75 -0.75s-0.75 0.33579 -0.75 0.75v4.197c0 0.4142 0.33579 0.75 0.75 0.75s0.75 -0.3358 0.75 -0.75V9Zm-3.46102 -0.75c0.41422 0 0.75 0.33579 0.75 0.75v2.6617c0 0.5353 -0.21262 1.0486 -0.5911 1.4271 -0.37848 0.3785 -0.89181 0.5911 -1.42707 0.5911 -0.41421 0 -0.75 -0.3358 -0.75 -0.75s0.33579 -0.75 0.75 -0.75c0.13743 0 0.26923 -0.0546 0.36641 -0.1518 0.09717 -0.0971 0.15176 -0.2289 0.15176 -0.3664V9c0 -0.41421 0.33579 -0.75 0.75 -0.75ZM10.4608 9c0 -0.41421 -0.3358 -0.75 -0.74998 -0.75 -0.41422 0 -0.75 0.33579 -0.75 0.75v2.6617c0 0.5353 0.21262 1.0486 0.5911 1.4271 0.37848 0.3785 0.89178 0.5911 1.42708 0.5911 0.4142 0 0.75 -0.3358 0.75 -0.75s-0.3358 -0.75 -0.75 -0.75c-0.1374 0 -0.2692 -0.0546 -0.3664 -0.1518 -0.0972 -0.0971 -0.1518 -0.2289 -0.1518 -0.3664V9Z" clipRule="evenodd" />
     </G>
   )
@@ -350,7 +378,7 @@ export function IconPrune(props: SVGProps<SVGSVGElement>) {
 /** Back. Drawn on a 20-unit grid. */
 export function IconBack(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="4.25 3.6 12.8 12.8" mirror {...props}>
+    <G box="4.25 3.6 12.8 12.8" line="IconBack" mirror {...props}>
       <path d="M6.6 10 13 3.6l1.7 1.7L10 10l4.7 4.7-1.7 1.7L6.6 10Z" />
     </G>
   )
@@ -359,7 +387,7 @@ export function IconBack(props: SVGProps<SVGSVGElement>) {
 /** Move up one. Streamline interface-essential/arrow-up-1.svg. */
 export function IconMoveUp(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconMoveUp" {...props}>
       <path fillRule="evenodd" d="M6.64645 0.146447c0.19526 -0.1952625 0.51184 -0.1952625 0.7071 0L10.8536 3.64645c0.143 0.143 0.1857 0.35805 0.1083 0.54489 -0.0774 0.18684 -0.2597 0.30866 -0.4619 0.30866H8V13c0 0.5523 -0.44772 1 -1 1 -0.55229 0 -1 -0.4477 -1 -1V4.5H3.5c-0.20223 0 -0.38455 -0.12182 -0.46194 -0.30866 -0.07739 -0.18684 -0.03461 -0.40189 0.10839 -0.54489l3.5 -3.500003Z" clipRule="evenodd" />
     </G>
   )
@@ -368,7 +396,7 @@ export function IconMoveUp(props: SVGProps<SVGSVGElement>) {
 /** Move down one. Streamline arrow-up-1 mirrored. */
 export function IconMoveDown(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconMoveDown" {...props}>
       <g transform="matrix(1 0 0 -1 0 14)">
         <g>
           <path fillRule="evenodd" d="M6.64645 0.146447c0.19526 -0.1952625 0.51184 -0.1952625 0.7071 0L10.8536 3.64645c0.143 0.143 0.1857 0.35805 0.1083 0.54489 -0.0774 0.18684 -0.2597 0.30866 -0.4619 0.30866H8V13c0 0.5523 -0.44772 1 -1 1 -0.55229 0 -1 -0.4477 -1 -1V4.5H3.5c-0.20223 0 -0.38455 -0.12182 -0.46194 -0.30866 -0.07739 -0.18684 -0.03461 -0.40189 0.10839 -0.54489l3.5 -3.500003Z" clipRule="evenodd" />
@@ -381,7 +409,7 @@ export function IconMoveDown(props: SVGProps<SVGSVGElement>) {
 /** Expand. Drawn on a 20-unit grid. */
 export function IconExpand(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="3.6 2.95 12.8 12.8" {...props}>
+    <G box="3.6 2.95 12.8 12.8" line="IconExpand" {...props}>
       <path d="M10 13.4 3.6 7l1.7-1.7L10 10l4.7-4.7L16.4 7 10 13.4Z" />
     </G>
   )
@@ -390,7 +418,7 @@ export function IconExpand(props: SVGProps<SVGSVGElement>) {
 /** Keep both versions. Streamline interface-essential/layers-1.svg. */
 export function IconKeepBoth(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconKeepBoth" {...props}>
       <path fillRule="evenodd" d="M6.99999 0.00231934c-0.23022 0 -0.45798 0.04731736 -0.66915 0.13901466L0.61855 2.80687l-0.013727 0.00666c-0.1752 0.08837 -0.322433 0.22363 -0.425303 0.39073 -0.102869 0.1671 -0.1573365 0.35948 -0.1573365 0.5557 0 0.19623 0.0544675 0.3886 0.1573365 0.5557 0.102869 0.1671 0.250102 0.30236 0.425303 0.39073l0.015035 0.00727L6.3198 7.35379l0.01104 0.0048c0.21117 0.09169 0.43893 0.13901 0.66915 0.13901 0.23022 0 0.45806 -0.04715 0.66923 -0.13885l5.71218 -2.6657 0.0138 -0.00666c0.1752 -0.08837 0.3224 -0.22363 0.4253 -0.39073 0.1028 -0.1671 0.1573 -0.35947 0.1573 -0.5557 0 -0.19622 -0.0545 -0.3886 -0.1573 -0.5557 -0.1029 -0.1671 -0.2501 -0.30236 -0.4253 -0.39073l-0.0151 -0.00727L7.68019 0.14613 7.66915 0.141334C7.45798 0.0496367 7.23021 0.00231934 6.99999 0.00231934ZM13.9312 6.89616c0.1733 0.37622 0.0088 0.82169 -0.3674 0.995L7.69841 10.5931l-0.00255 0.0012c-0.22298 0.1017 -0.4652 0.1543 -0.71029 0.1543 -0.24508 0 -0.4873 -0.0526 -0.71028 -0.1544l-0.00383 -0.0017L0.434922 7.89057c-0.3758899 -0.17401 -0.539544 -0.6198 -0.3655329 -0.99568 0.1740119 -0.37589 0.6197939 -0.53955 0.9956809 -0.36554l5.83395 2.70073c0.02722 0.0122 0.05671 0.01851 0.08655 0.01851 0.02999 0 0.05964 -0.00637 0.08697 -0.0187l0.00082 -0.00037 5.86284 -2.70076c0.3762 -0.1733 0.8217 -0.00881 0.995 0.3674Zm-0.3674 4.24504c0.3762 -0.1733 0.5407 -0.6188 0.3674 -0.995 -0.1733 -0.37625 -0.6188 -0.54074 -0.995 -0.36744L7.07336 12.4795l-0.00082 0.0004c-0.02733 0.0123 -0.05698 0.0187 -0.08697 0.0187 -0.02984 0 -0.05933 -0.0063 -0.08655 -0.0185L1.06507 9.77935C0.689183 9.60534 0.2434 9.769 0.0693891 10.1449c-0.1740111 0.3759 -0.0103569 0.8217 0.3655329 0.9957l5.836538 2.7019 0.00383 0.0017c0.22298 0.1018 0.4652 0.1544 0.71028 0.1544 0.24509 0 0.48731 -0.0526 0.71029 -0.1543l0.00255 -0.0012 5.86539 -2.7019Z" clipRule="evenodd" />
     </G>
   )
@@ -399,7 +427,7 @@ export function IconKeepBoth(props: SVGProps<SVGSVGElement>) {
 /** Keep the left version. Streamline interface-essential/align-left.svg. */
 export function IconKeepLeft(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconKeepLeft" {...props}>
       <path fillRule="evenodd" d="M0 1C0 0.585786 0.335786 0.25 0.75 0.25h12.5c0.4142 0 0.75 0.335786 0.75 0.75 0 0.41421 -0.3358 0.75 -0.75 0.75H0.75C0.335786 1.75 0 1.41421 0 1Zm0.75 2.25C0.335786 3.25 0 3.58579 0 4s0.335786 0.75 0.75 0.75h10c0.4142 0 0.75 -0.33579 0.75 -0.75s-0.3358 -0.75 -0.75 -0.75h-10ZM0 7c0 -0.41421 0.335786 -0.75 0.75 -0.75h7c0.41421 0 0.75 0.33579 0.75 0.75s-0.33579 0.75 -0.75 0.75h-7C0.335786 7.75 0 7.41421 0 7Zm0 3c0 -0.41421 0.335786 -0.75 0.75 -0.75h10c0.4142 0 0.75 0.33579 0.75 0.75 0 0.4142 -0.3358 0.75 -0.75 0.75h-10c-0.414214 0 -0.75 -0.3358 -0.75 -0.75Zm0.75 2.25c-0.414214 0 -0.75 0.3358 -0.75 0.75s0.335786 0.75 0.75 0.75h12.5c0.4142 0 0.75 -0.3358 0.75 -0.75s-0.3358 -0.75 -0.75 -0.75H0.75Z" clipRule="evenodd" />
     </G>
   )
@@ -408,7 +436,7 @@ export function IconKeepLeft(props: SVGProps<SVGSVGElement>) {
 /** Keep the right version. Streamline interface-essential/align-right.svg. */
 export function IconKeepRight(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconKeepRight" {...props}>
       <path fillRule="evenodd" d="M0 1C0 0.585786 0.335786 0.25 0.75 0.25h12.5c0.4142 0 0.75 0.335786 0.75 0.75 0 0.41421 -0.3358 0.75 -0.75 0.75H0.75C0.335786 1.75 0 1.41421 0 1Zm3.25 2.25c-0.41421 0 -0.75 0.33579 -0.75 0.75s0.33579 0.75 0.75 0.75h10c0.4142 0 0.75 -0.33579 0.75 -0.75s-0.3358 -0.75 -0.75 -0.75h-10ZM5.5 7c0 -0.41421 0.33579 -0.75 0.75 -0.75h7c0.4142 0 0.75 0.33579 0.75 0.75s-0.3358 0.75 -0.75 0.75h-7c-0.41421 0 -0.75 -0.33579 -0.75 -0.75Zm-3 3c0 -0.41421 0.33579 -0.75 0.75 -0.75h10c0.4142 0 0.75 0.33579 0.75 0.75 0 0.4142 -0.3358 0.75 -0.75 0.75h-10c-0.41421 0 -0.75 -0.3358 -0.75 -0.75ZM0.75 12.25c-0.414214 0 -0.75 0.3358 -0.75 0.75s0.335786 0.75 0.75 0.75h12.5c0.4142 0 0.75 -0.3358 0.75 -0.75s-0.3358 -0.75 -0.75 -0.75H0.75Z" clipRule="evenodd" />
     </G>
   )
@@ -417,7 +445,7 @@ export function IconKeepRight(props: SVGProps<SVGSVGElement>) {
 /** Filter. Streamline interface-essential/filter-2.svg. */
 export function IconFilter(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconFilter" {...props}>
       <path fillRule="evenodd" d="M0.5 0C0.312706 0 0.141118 0.104674 0.0554162 0.271209 -0.030286 0.437745 -0.015729 0.638212 0.0931333 0.790619L5 7.66023V13.5c0 0.1844 0.10149 0.3538 0.26407 0.4408 0.16258 0.087 0.35985 0.0775 0.51328 -0.0248l3 -2C8.91645 11.8233 9 11.6672 9 11.5V7.66023L13.9069 0.790619c0.1088 -0.152407 0.1234 -0.352874 0.0377 -0.51941C13.8589 0.104674 13.6873 0 13.5 0H0.5Z" clipRule="evenodd" />
     </G>
   )
@@ -426,7 +454,7 @@ export function IconFilter(props: SVGProps<SVGSVGElement>) {
 /** Drag to reorder. Drawn for GlimStone. */
 export function IconGrip(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="1 1 12 12" {...props}>
+    <G box="1 1 12 12" line="IconGrip" {...props}>
       <path d="M4.5 1a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0 -3ZM9.5 1a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0 -3ZM4.5 5.5a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0 -3ZM9.5 5.5a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0 -3ZM4.5 10a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0 -3ZM9.5 10a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0 -3Z" />
     </G>
   )
@@ -435,7 +463,7 @@ export function IconGrip(props: SVGProps<SVGSVGElement>) {
 /** Write to us. Streamline mail/mail-send-envelope.svg. */
 export function IconMail(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconMail" {...props}>
       <path fillRule="evenodd" d="M0 2.75a1.5 1.5 0 0 1 1.5 -1.5h11a1.5 1.5 0 0 1 1.5 1.5v0.342L7.383 7.504A0.72 0.72 0 0 1 7 7.607a0.72 0.72 0 0 1 -0.383 -0.103L0 3.092V2.75Zm0 1.844v6.656a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5 -1.5V4.594L8.073 8.546l-0.005 0.004A1.966 1.966 0 0 1 7 8.857c-0.375 0 -0.753 -0.102 -1.068 -0.307l-0.005 -0.004L0 4.594Z" clipRule="evenodd" />
     </G>
   )
@@ -444,7 +472,7 @@ export function IconMail(props: SVGProps<SVGSVGElement>) {
 /** Send a test. Streamline mail/mail-send-email-message.svg. */
 export function IconSendTest(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconSendTest" {...props}>
       <path fillRule="evenodd" d="M13.8536 0.146461c0.1397 0.13972 0.184 0.348619 0.1131 0.533043L8.96667 13.6795c-0.07232 0.188 -0.25043 0.3143 -0.45181 0.3203 -0.20138 0.006 -0.38667 -0.1095 -0.47004 -0.2929L5.95386 9.1068l3.07647 -3.07647c0.29289 -0.29289 0.29289 -0.76777 0 -1.06066s-0.76777 -0.29289 -1.06066 0L4.89319 8.04615 0.2931 5.9552c-0.183409 -0.08337 -0.29886581 -0.26867 -0.292877753 -0.47005C0.00621034 5.28378 0.132474 5.10566 0.320512 5.03334L13.3205 0.0333416c0.1844 -0.0709322 0.3933 -0.02660085 0.5331 0.1131194Z" clipRule="evenodd" />
     </G>
   )
@@ -453,7 +481,7 @@ export function IconSendTest(props: SVGProps<SVGSVGElement>) {
 /** Buy the author a coffee. Simple Icons buymeacoffee (CC0, a trademark used descriptively). */
 export function IconCoffee(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 24 24" {...props}>
+    <G box="0 0 24 24" line="IconCoffee" {...props}>
       <path d="M20.216 6.415l-.132-.666c-.119-.598-.388-1.163-1.001-1.379-.197-.069-.42-.098-.57-.241-.152-.143-.196-.366-.231-.572-.065-.378-.125-.756-.192-1.133-.057-.325-.102-.69-.25-.987-.195-.4-.597-.634-.996-.788a5.723 5.723 0 00-.626-.194c-1-.263-2.05-.36-3.077-.416a25.834 25.834 0 00-3.7.062c-.915.083-1.88.184-2.75.5-.318.116-.646.256-.888.501-.297.302-.393.77-.177 1.146.154.267.415.456.692.58.36.162.737.284 1.123.366 1.075.238 2.189.331 3.287.37 1.218.05 2.437.01 3.65-.118.299-.033.598-.073.896-.119.352-.054.578-.513.474-.834-.124-.383-.457-.531-.834-.473-.466.074-.96.108-1.382.146-1.177.08-2.358.082-3.536.006a22.228 22.228 0 01-1.157-.107c-.086-.01-.18-.025-.258-.036-.243-.036-.484-.08-.724-.13-.111-.027-.111-.185 0-.212h.005c.277-.06.557-.108.838-.147h.002c.131-.009.263-.032.394-.048a25.076 25.076 0 013.426-.12c.674.019 1.347.067 2.017.144l.228.031c.267.04.533.088.798.145.392.085.895.113 1.07.542.055.137.08.288.111.431l.319 1.484a.237.237 0 01-.199.284h-.003c-.037.006-.075.01-.112.015a36.704 36.704 0 01-4.743.295 37.059 37.059 0 01-4.699-.304c-.14-.017-.293-.042-.417-.06-.326-.048-.649-.108-.973-.161-.393-.065-.768-.032-1.123.161-.29.16-.527.404-.675.701-.154.316-.199.66-.267 1-.069.34-.176.707-.135 1.056.087.753.613 1.365 1.37 1.502a39.69 39.69 0 0011.343.376.483.483 0 01.535.53l-.071.697-1.018 9.907c-.041.41-.047.832-.125 1.237-.122.637-.553 1.028-1.182 1.171-.577.131-1.165.2-1.756.205-.656.004-1.31-.025-1.966-.022-.699.004-1.556-.06-2.095-.58-.475-.458-.54-1.174-.605-1.793l-.731-7.013-.322-3.094c-.037-.351-.286-.695-.678-.678-.336.015-.718.3-.678.679l.228 2.185.949 9.112c.147 1.344 1.174 2.068 2.446 2.272.742.12 1.503.144 2.257.156.966.016 1.942.053 2.892-.122 1.408-.258 2.465-1.198 2.616-2.657.34-3.332.683-6.663 1.024-9.995l.215-2.087a.484.484 0 01.39-.426c.402-.078.787-.212 1.074-.518.455-.488.546-1.124.385-1.766zm-1.478.772c-.145.137-.363.201-.578.233-2.416.359-4.866.54-7.308.46-1.748-.06-3.477-.254-5.207-.498-.17-.024-.353-.055-.47-.18-.22-.236-.111-.71-.054-.995.052-.26.152-.609.463-.646.484-.057 1.046.148 1.526.22.577.088 1.156.159 1.737.212 2.48.226 5.002.19 7.472-.14.45-.06.899-.13 1.345-.21.399-.072.84-.206 1.08.206.166.281.188.657.162.974a.544.544 0 01-.169.364zm-6.159 3.9c-.862.37-1.84.788-3.109.788a5.884 5.884 0 01-1.569-.217l.877 9.004c.065.78.717 1.38 1.5 1.38 0 0 1.243.065 1.658.065.447 0 1.786-.065 1.786-.065.783 0 1.434-.6 1.499-1.38l.94-9.95a3.996 3.996 0 00-1.322-.238c-.826 0-1.491.284-2.26.613z" />
     </G>
   )
@@ -462,7 +490,7 @@ export function IconCoffee(props: SVGProps<SVGSVGElement>) {
 /** A protection is on, turn it on. Drawn for GlimStone. */
 export function IconShieldOn(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 -0.018 14 14" {...props}>
+    <G box="0 -0.018 14 14" line="IconShieldOn" {...props}>
       <path fillRule="evenodd" d="M14 4.809 L14 1.504 L13.957 1.142 L13.834 0.812 L13.711 0.615 L13.561 0.44 L13.386 0.29 L13.189 0.167 L12.86 0.043 L12.499 0 L1.396 0.004 L1.157 0.039 L0.932 0.111 L0.724 0.216 L0.536 0.351 L0.371 0.512 L0.233 0.697 L0.124 0.903 L0.047 1.125 L0 1.486 L0.001 5.032 L0.018 5.517 L0.075 6.116 L0.217 6.938 L0.429 7.737 L0.708 8.509 L1.053 9.25 L1.277 9.658 L1.521 10.054 L1.784 10.437 L2.066 10.807 L2.366 11.163 L2.683 11.503 L3.017 11.828 L3.368 12.137 L3.735 12.429 L4.117 12.702 L4.513 12.958 L4.924 13.194 L5.349 13.41 L5.787 13.605 L6.238 13.779 L6.7 13.929 L6.933 13.964 L7.168 13.954 L7.284 13.933 L7.63 13.825 L8.085 13.657 L8.527 13.468 L8.955 13.258 L9.37 13.027 L10.062 12.578 L10.708 12.073 L11.305 11.515 L11.623 11.175 L11.923 10.82 L12.405 10.165 L12.83 9.47 L13.193 8.739 L13.492 7.977 L13.725 7.186 L13.889 6.37 L13.972 5.655ZM3.428 7.272 L3.262 7.048 L3.191 6.876 L3.15 6.6 L3.168 6.415 L3.262 6.152 L3.366 5.997 L3.497 5.866 L3.736 5.722 L4.007 5.655 L4.193 5.655 L4.464 5.722 L4.628 5.81 L4.772 5.928 L6.174 7.331 L9.303 3.954 L9.443 3.831 L9.603 3.737 L9.779 3.676 L9.964 3.651 L10.241 3.681 L10.416 3.746 L10.646 3.903 L10.769 4.043 L10.863 4.203 L10.941 4.471 L10.938 4.75 L10.891 4.93 L10.757 5.174 L6.897 9.346 L6.754 9.472 L6.588 9.567 L6.313 9.643 L6.123 9.647 L5.935 9.612 L5.676 9.492 L5.528 9.372Z" />
     </G>
   )
@@ -471,7 +499,7 @@ export function IconShieldOn(props: SVGProps<SVGSVGElement>) {
 /** A protection is off, turn it off. Drawn for GlimStone. */
 export function IconShieldOff(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 -0.018 14 14" {...props}>
+    <G box="0 -0.018 14 14" line="IconShieldOff" {...props}>
       <path fillRule="evenodd" d="M14 4.691 L14 1.504 L13.981 1.26 L13.883 0.918 L13.711 0.615 L13.561 0.44 L13.386 0.29 L13.084 0.118 L12.742 0.019 L12.499 0 L2.475 0 L12.498 10.024 L12.83 9.47 L13.145 8.846 L13.413 8.198 L13.634 7.528 L13.804 6.839 L13.923 6.134 L13.987 5.414ZM0 2.475 L0.001 5.032 L0.037 5.758 L0.091 6.235 L0.169 6.706 L0.27 7.169 L0.429 7.737 L0.622 8.291 L0.848 8.83 L1.107 9.353 L1.397 9.858 L1.717 10.343 L2.066 10.807 L2.444 11.249 L2.848 11.668 L3.279 12.061 L3.735 12.429 L4.214 12.768 L4.717 13.078 L5.242 13.358 L5.787 13.605 L6.353 13.819 L6.816 13.952 L7.05 13.965 L7.284 13.933 L7.745 13.785 L8.307 13.565 L8.743 13.365 L9.268 13.087 L9.672 12.842 L10.086 12.561ZM12.561 13.757 L12.775 13.885 L12.934 13.934 L13.1 13.95 L13.266 13.934 L13.425 13.885 L13.572 13.807 L13.701 13.701 L13.807 13.572 L13.885 13.425 L13.934 13.266 L13.95 13.1 L13.934 12.934 L13.885 12.775 L13.807 12.628 L13.701 12.499 L1.501 0.299 L1.372 0.193 L1.225 0.115 L1.066 0.066 L0.9 0.05 L0.734 0.066 L0.575 0.115 L0.428 0.193 L0.299 0.299 L0.193 0.428 L0.115 0.575 L0.066 0.734 L0.05 0.9 L0.066 1.066 L0.115 1.225 L0.193 1.372 L0.299 1.501Z" />
     </G>
   )
@@ -480,7 +508,7 @@ export function IconShieldOff(props: SVGProps<SVGSVGElement>) {
 /** Dark look. Streamline interface-essential/waning-cresent-moon.svg. */
 export function IconMoon(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="-0.015 0 14 14" {...props}>
+    <G box="-0.015 0 14 14" line="IconMoon" {...props}>
       <path fillRule="evenodd" d="M9 0a7 7 0 0 0 0 14l0.004 0a7.079 7.079 0 0 0 2.657 -0.538 0.5 0.5 0 0 0 0.061 -0.894A6.5 6.5 0 0 1 8.5 7a6.5 6.5 0 0 1 3.194 -5.568 0.5 0.5 0 0 0 -0.063 -0.893A7.08 7.08 0 0 0 9.006 0H9Z" clipRule="evenodd" />
     </G>
   )
@@ -489,7 +517,7 @@ export function IconMoon(props: SVGProps<SVGSVGElement>) {
 /** Light look. Streamline interface-essential/brightness-1.svg. */
 export function IconSun(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconSun" {...props}>
       <path fillRule="evenodd" d="M7 0c0.41421 0 0.75 0.335786 0.75 0.75v1c0 0.41421 -0.33579 0.75 -0.75 0.75s-0.75 -0.33579 -0.75 -0.75v-1C6.25 0.335786 6.58579 0 7 0Zm2.25 7c0 1.24264 -1.00736 2.25 -2.25 2.25S4.75 8.24264 4.75 7 5.75736 4.75 7 4.75 9.25 5.75736 9.25 7Zm-1.5 5.25c0 -0.4142 -0.33579 -0.75 -0.75 -0.75s-0.75 0.3358 -0.75 0.75v1c0 0.4142 0.33579 0.75 0.75 0.75s0.75 -0.3358 0.75 -0.75v-1ZM11.5 7c0 -0.41421 0.3358 -0.75 0.75 -0.75h1c0.4142 0 0.75 0.33579 0.75 0.75s-0.3358 0.75 -0.75 0.75h-1c-0.4142 0 -0.75 -0.33579 -0.75 -0.75ZM0.75 6.25C0.335786 6.25 0 6.58579 0 7s0.335786 0.75 0.75 0.75h1c0.41421 0 0.75 -0.33579 0.75 -0.75s-0.33579 -0.75 -0.75 -0.75h-1Zm1.30024 -4.19976c0.29289 -0.2929 0.76776 -0.2929 1.06066 0l0.86066 0.86066c0.29289 0.29289 0.29289 0.76776 0 1.06066 -0.2929 0.29289 -0.76777 0.29289 -1.06066 0l-0.86066 -0.86066c-0.2929 -0.2929 -0.2929 -0.76777 0 -1.06066Zm9.03886 7.97806c-0.2929 -0.29293 -0.7678 -0.29293 -1.0607 0 -0.29285 0.2929 -0.29285 0.7677 0 1.0606l0.8607 0.8607c0.2929 0.2929 0.7678 0.2929 1.0607 0 0.2929 -0.2929 0.2929 -0.7678 0 -1.0607l-0.8607 -0.8606Zm0.8607 -7.97806c0.2929 0.29289 0.2929 0.76776 0 1.06066l-0.8607 0.86066c-0.2929 0.29289 -0.7678 0.29289 -1.0607 0 -0.29285 -0.2929 -0.29285 -0.76777 0 -1.06066l0.8607 -0.86066c0.2929 -0.2929 0.7678 -0.2929 1.0607 0ZM3.97156 11.0889c0.29289 -0.2929 0.29289 -0.7677 0 -1.0606 -0.2929 -0.29293 -0.76777 -0.29293 -1.06066 0l-0.86066 0.8606c-0.2929 0.2929 -0.2929 0.7678 0 1.0607 0.29289 0.2929 0.76776 0.2929 1.06066 0l0.86066 -0.8607Z" clipRule="evenodd" />
     </G>
   )
@@ -498,7 +526,7 @@ export function IconSun(props: SVGProps<SVGSVGElement>) {
 /** The look follows the device, light or dark. Drawn for GlimStone. */
 export function IconThemeSystem(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconThemeSystem" {...props}>
       <path fillRule="evenodd" clipRule="evenodd" d="M7 0a7 7 0 1 0 0 14A7 7 0 1 0 7 0ZM7 2A5 5 0 0 0 7 12Z" />
     </G>
   )
@@ -507,7 +535,7 @@ export function IconThemeSystem(props: SVGProps<SVGSVGElement>) {
 /** Round corners. Drawn for GlimStone. */
 export function IconCornerRound(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconCornerRound" {...props}>
       <path fillRule="evenodd" clipRule="evenodd" d="M6 0H8A6 6 0 0 1 14 6V8A6 6 0 0 1 8 14H6A6 6 0 0 1 0 8V6A6 6 0 0 1 6 0ZM6 2H8A4 4 0 0 1 12 6V8A4 4 0 0 1 8 12H6A4 4 0 0 1 2 8V6A4 4 0 0 1 6 2Z" />
     </G>
   )
@@ -516,7 +544,7 @@ export function IconCornerRound(props: SVGProps<SVGSVGElement>) {
 /** Softly rounded corners. Drawn for GlimStone. */
 export function IconCornerSoft(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconCornerSoft" {...props}>
       <path fillRule="evenodd" clipRule="evenodd" d="M3 0H11A3 3 0 0 1 14 3V11A3 3 0 0 1 11 14H3A3 3 0 0 1 0 11V3A3 3 0 0 1 3 0ZM3 2H11A1 1 0 0 1 12 3V11A1 1 0 0 1 11 12H3A1 1 0 0 1 2 11V3A1 1 0 0 1 3 2Z" />
     </G>
   )
@@ -525,7 +553,7 @@ export function IconCornerSoft(props: SVGProps<SVGSVGElement>) {
 /** Square corners. Drawn for GlimStone. */
 export function IconCornerSquare(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconCornerSquare" {...props}>
       <path fillRule="evenodd" clipRule="evenodd" d="M0 0H14V14H0ZM2 2H12V12H2Z" />
     </G>
   )
@@ -534,7 +562,7 @@ export function IconCornerSquare(props: SVGProps<SVGSVGElement>) {
 /** The leaf: two opposite corners round, the other two square. Drawn for GlimStone. */
 export function IconCornerLeaf(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconCornerLeaf" {...props}>
       <path fillRule="evenodd" clipRule="evenodd" d="M6 0H14V8A6 6 0 0 1 8 14H0V6A6 6 0 0 1 6 0ZM6 2H12V8A4 4 0 0 1 8 12H2V6A4 4 0 0 1 6 2Z" />
     </G>
   )
@@ -543,7 +571,7 @@ export function IconCornerLeaf(props: SVGProps<SVGSVGElement>) {
 /** No motion. Drawn for GlimStone. */
 export function IconMotionOff(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconMotionOff" {...props}>
       <path fillRule="evenodd" clipRule="evenodd" d="M1 6H13A1 1 0 0 1 13 8H1A1 1 0 0 1 1 6Z" />
     </G>
   )
@@ -552,7 +580,7 @@ export function IconMotionOff(props: SVGProps<SVGSVGElement>) {
 /** Gentle motion. Drawn for GlimStone. */
 export function IconMotionSubtle(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconMotionSubtle" {...props}>
       <path fillRule="evenodd" clipRule="evenodd" d="M1.48 7.88 2.63 6.98 3.24 6.6 3.51 6.49 3.79 6.42 4.04 6.4 4.3 6.44 4.76 6.6 5.24 6.89 5.78 7.29 7.3 8.52 7.73 8.83 8.18 9.1 8.73 9.36 9.24 9.51 9.77 9.59 10.23 9.59 10.76 9.51 11.37 9.32 11.93 9.04 12.54 8.65 13.26 8.09 13.78 7.63 13.89 7.46 13.96 7.28 14 7.09 13.99 6.89 13.95 6.7 13.88 6.52 13.77 6.36 13.63 6.22 13.46 6.11 13.28 6.04 13.09 6 12.89 6.01 12.7 6.05 12.52 6.12 11.44 6.97 11.05 7.23 10.76 7.4 10.49 7.51 10.21 7.58 9.96 7.6 9.7 7.56 9.24 7.4 8.76 7.11 8.22 6.71 6.7 5.48 6.27 5.17 5.82 4.9 5.27 4.64 4.76 4.49 4.23 4.41 3.77 4.41 3.34 4.47 2.86 4.6 2.44 4.77 2 5 1.46 5.35 0.82 5.85 0.36 6.23 0.22 6.37 0.11 6.54 0.04 6.72 0 6.91 0.01 7.11 0.05 7.3 0.12 7.48 0.23 7.64 0.37 7.78 0.54 7.89 0.72 7.96 0.91 8 1.11 7.99 1.3 7.95Z" />
     </G>
   )
@@ -561,7 +589,7 @@ export function IconMotionSubtle(props: SVGProps<SVGSVGElement>) {
 /** Wild motion. Drawn for GlimStone. */
 export function IconMotionWild(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconMotionWild" {...props}>
       <path fillRule="evenodd" clipRule="evenodd" d="M1.86 7.51 2.6 5.56 3 4.7 3.24 5.18 3.52 5.86 4.73 9.14 5.04 9.87 5.32 10.39 5.7 10.94 5.88 11.12 6.1 11.3 6.39 11.47 6.61 11.55 6.84 11.59 7.08 11.6 7.32 11.56 7.53 11.5 7.73 11.41 7.97 11.25 8.18 11.07 8.37 10.85 8.7 10.36 8.96 9.87 9.27 9.14 10.48 5.86 10.76 5.18 11 4.7 11.19 5.08 11.47 5.73 12.06 7.33 12.14 7.51 12.26 7.67 12.4 7.8 12.57 7.9 12.75 7.97 12.95 8 13.14 7.99 13.33 7.94 13.51 7.86 13.67 7.74 13.8 7.6 13.9 7.43 13.97 7.25 14 7.05 13.99 6.86 13.94 6.67 13.25 4.81 12.84 3.91 12.44 3.25 12.21 2.97 12 2.77 11.74 2.6 11.54 2.5 11.24 2.42 11 2.4 10.76 2.42 10.53 2.48 10.14 2.67 9.84 2.92 9.49 3.35 9.19 3.85 8.93 4.37 8.62 5.13 7.42 8.38 7.22 8.87 7 9.3 6.78 8.87 6.51 8.2 5.3 4.93 4.98 4.19 4.71 3.66 4.33 3.11 4.16 2.92 3.95 2.73 3.68 2.56 3.47 2.48 3.24 2.42 3 2.4 2.76 2.42 2.54 2.48 2.16 2.66 1.79 2.97 1.45 3.4 1.08 4.05 0.75 4.79 0.28 6.03 0.06 6.67 0.01 6.86 0 7.05 0.03 7.25 0.1 7.43 0.2 7.6 0.33 7.74 0.49 7.86 0.67 7.94 0.86 7.99 1.05 8 1.25 7.97 1.43 7.9 1.6 7.8 1.74 7.67Z" />
     </G>
   )
@@ -570,7 +598,7 @@ export function IconMotionWild(props: SVGProps<SVGSVGElement>) {
 /** The storm, the hidden level above wild. Drawn for GlimStone. */
 export function IconMotionStorm(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 -0.006 14 14" {...props}>
+    <G box="0 -0.006 14 14" line="IconMotionStorm" {...props}>
       <path fillRule="evenodd" clipRule="evenodd" d="M2.5 4.72 3.44 9.26 3.82 10.77 4.03 11.42 4.25 11.91 4.52 12.32 4.76 12.55 5.01 12.69 5.34 12.79 5.66 12.79 5.99 12.69 6.24 12.55 6.42 12.39 6.61 12.15 6.81 11.79 6.97 11.42 7.12 10.99 7.43 9.81 8.5 4.72 9.32 8.69 9.63 10.06 9.95 11.19 10.09 11.57 10.25 11.91 10.45 12.23 10.7 12.5 11.01 12.69 11.34 12.79 11.66 12.79 11.99 12.69 12.3 12.5 12.55 12.23 12.75 11.91 12.97 11.42 13.18 10.79 13.37 10.06 13.62 8.97 13.98 7.2 14 7 13.98 6.81 13.92 6.62 13.83 6.44 13.71 6.29 13.56 6.17 13.38 6.08 13.2 6.02 13 6 12.81 6.02 12.62 6.08 12.44 6.17 12.29 6.29 12.17 6.44 12.08 6.62 12.02 6.8 11.5 9.28 10.56 4.74 10.18 3.23 9.97 2.58 9.75 2.09 9.48 1.68 9.24 1.45 8.99 1.31 8.66 1.21 8.34 1.21 8.01 1.31 7.76 1.45 7.58 1.61 7.39 1.85 7.19 2.21 7.03 2.58 6.88 3.01 6.57 4.19 5.5 9.28 4.49 4.46 4.24 3.44 3.98 2.61 3.72 2.03 3.55 1.77 3.42 1.61 3.24 1.45 2.99 1.31 2.72 1.22 2.5 1.2 2.28 1.22 1.95 1.33 1.7 1.5 1.52 1.68 1.34 1.93 1.19 2.21 1.03 2.58 0.88 3.01 0.69 3.7 0.44 4.74 0.02 6.8 0 7 0.02 7.19 0.08 7.38 0.17 7.56 0.29 7.71 0.44 7.83 0.62 7.92 0.8 7.98 1 8 1.19 7.98 1.38 7.92 1.56 7.83 1.71 7.71 1.83 7.56 1.92 7.38 1.98 7.2Z" />
     </G>
   )
@@ -579,7 +607,7 @@ export function IconMotionStorm(props: SVGProps<SVGSVGElement>) {
 /** Label mode, the words alone. Drawn for GlimStone. */
 export function IconLabelText(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconLabelText" {...props}>
       <path fillRule="evenodd" clipRule="evenodd" d="M0 3.5A1 1 0 0 1 1 2.5H13A1 1 0 0 1 13 4.5H1A1 1 0 0 1 0 3.5ZM0 7A1 1 0 0 1 1 6H13A1 1 0 0 1 13 8H1A1 1 0 0 1 0 7ZM0 10.5A1 1 0 0 1 1 9.5H8A1 1 0 0 1 8 11.5H1A1 1 0 0 1 0 10.5Z" />
     </G>
   )
@@ -588,7 +616,7 @@ export function IconLabelText(props: SVGProps<SVGSVGElement>) {
 /** Label mode, glyph and words. Drawn for GlimStone. */
 export function IconLabelTextGlyph(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconLabelTextGlyph" {...props}>
       <path fillRule="evenodd" clipRule="evenodd" d="M3 4A3 3 0 1 1 3 10 3 3 0 1 1 3 4ZM7 5A1 1 0 0 1 8 4H13A1 1 0 0 1 13 6H8A1 1 0 0 1 7 5ZM7 9A1 1 0 0 1 8 8H11A1 1 0 0 1 11 10H8A1 1 0 0 1 7 9Z" />
     </G>
   )
@@ -597,7 +625,7 @@ export function IconLabelTextGlyph(props: SVGProps<SVGSVGElement>) {
 /** Label mode, the glyph alone. Drawn for GlimStone. */
 export function IconLabelGlyph(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="1.5 1.5 11 11" {...props}>
+    <G box="1.5 1.5 11 11" line="IconLabelGlyph" {...props}>
       <path fillRule="evenodd" clipRule="evenodd" d="M7 1.5A5.5 5.5 0 1 1 7 12.5 5.5 5.5 0 1 1 7 1.5Z" />
     </G>
   )
@@ -606,7 +634,7 @@ export function IconLabelGlyph(props: SVGProps<SVGSVGElement>) {
 /** Label mode, the glyph that opens to its words. Drawn for GlimStone. */
 export function IconLabelReactive(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0.25 0.5 14 14" {...props}>
+    <G box="0.25 0.5 14 14" line="IconLabelReactive" {...props}>
       <path fillRule="evenodd" clipRule="evenodd" d="M4.5 0.5A4 4 0 1 1 4.5 8.5 4 4 0 1 1 4.5 0.5ZM8.8 8.8 14 11 11.7 11.7 13.2 13.9 12.2 14.5 10.8 12.3 9.2 13.9Z" />
     </G>
   )
@@ -615,7 +643,7 @@ export function IconLabelReactive(props: SVGProps<SVGSVGElement>) {
 /** The accent takes the system's colour. Drawn for GlimStone. */
 export function IconAccentSystem(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0.5 0.5 13 13" {...props}>
+    <G box="0.5 0.5 13 13" line="IconAccentSystem" {...props}>
       <path d="M0.793 11.793L6.893 5.693A1 1 0 0 1 8.307 7.107L2.207 13.207A1 1 0 0 1 0.793 11.793ZM10.5 0.5Q11 3 13.5 3.5Q11 4 10.5 6.5Q10 4 7.5 3.5Q10 3 10.5 0.5ZM3.75 2.25Q4.1 3.65 5.5 4Q4.1 4.35 3.75 5.75Q3.4 4.35 2 4Q3.4 3.65 3.75 2.25ZM11 9Q11.35 10.4 12.75 10.75Q11.35 11.1 11 12.5Q10.65 11.1 9.25 10.75Q10.65 10.4 11 9Z" />
     </G>
   )
@@ -624,7 +652,7 @@ export function IconAccentSystem(props: SVGProps<SVGSVGElement>) {
 /** Settings, open a setting. Streamline interface-essential/cog.svg. */
 export function IconGear(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="-0.001 0 14 14" {...props}>
+    <G box="-0.001 0 14 14" line="IconGear" {...props}>
       <path fillRule="evenodd" d="m5.557 0.69 -0.463 1.195 -1.594 0.904 -1.27 -0.194a1.077 1.077 0 0 0 -1.078 0.528l-0.43 0.754a1.077 1.077 0 0 0 0.086 1.217l0.807 1.001v1.81L0.83 8.906a1.077 1.077 0 0 0 -0.086 1.217l0.43 0.754a1.077 1.077 0 0 0 1.078 0.528l1.27 -0.194 1.573 0.904 0.463 1.196a1.076 1.076 0 0 0 1 0.689h0.905a1.076 1.076 0 0 0 1.002 -0.69l0.463 -1.195 1.572 -0.904 1.27 0.194a1.077 1.077 0 0 0 1.078 -0.528l0.43 -0.754a1.077 1.077 0 0 0 -0.086 -1.217l-0.807 -1.001v-1.81l0.786 -1.001a1.077 1.077 0 0 0 0.086 -1.217l-0.43 -0.754a1.076 1.076 0 0 0 -1.078 -0.528l-1.27 0.194 -1.573 -0.904L8.443 0.689A1.077 1.077 0 0 0 7.442 0h-0.884a1.077 1.077 0 0 0 -1.001 0.69ZM7 9.25a2.25 2.25 0 1 0 0 -4.5 2.25 2.25 0 0 0 0 4.5Z" clipRule="evenodd" />
     </G>
   )
@@ -633,7 +661,7 @@ export function IconGear(props: SVGProps<SVGSVGElement>) {
 /** Dashboard, overview. Streamline interface-essential/dashboard-3.svg. */
 export function IconDashboard(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconDashboard" {...props}>
       <path fillRule="evenodd" d="M1 0C0.447715 0 0 0.447715 0 1v6c0 0.55229 0.447715 1 1 1h4c0.55229 0 1 -0.44771 1 -1V1c0 -0.552285 -0.44771 -1 -1 -1H1Zm7 1c0 -0.552285 0.44771 -1 1 -1h4c0.5523 0 1 0.447715 1 1v2.01c0 0.55228 -0.4477 1 -1 1H9c-0.55229 0 -1 -0.44772 -1 -1V1Zm0 6c0 -0.55228 0.44771 -1 1 -1h4c0.5523 0 1 0.44772 1 1v6c0 0.5523 -0.4477 1 -1 1H9c-0.55228 0 -1 -0.4477 -1 -1V7Zm-8 3.99c0 -0.5523 0.447715 -1.00001 1 -1.00001h4c0.55229 0 1 0.44771 1 1.00001V13c0 0.5523 -0.44771 1 -1 1H1c-0.552285 0 -1 -0.4477 -1 -1v-2.01Z" clipRule="evenodd" />
     </G>
   )
@@ -642,7 +670,7 @@ export function IconDashboard(props: SVGProps<SVGSVGElement>) {
 /** A folder. Streamline interface-essential/new-folder.svg. */
 export function IconFolder(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconFolder" {...props}>
       <path d="M6.12675 0.805269c-0.2708 -0.205804 -0.60343 -0.313418 -0.9433 -0.305333H1.5c-0.39782 0 -0.779356 0.158035 -1.06066 0.43934C0.158035 1.22058 0 1.60211 0 1.99994v9.99996c0 0.3979 0.158035 0.7794 0.43934 1.0607 0.281304 0.2813 0.66283 0.4393 1.06066 0.4393h11c0.3978 0 0.7794 -0.158 1.0607 -0.4393S14 12.3978 14 11.9999V3.99994c0 -0.39783 -0.158 -0.77936 -0.4393 -1.06066 -0.2813 -0.28131 -0.6629 -0.43934 -1.0607 -0.43934H6.89039l-0.21495 -0.85979c-0.08224 -0.33249 -0.27599 -0.62762 -0.54869 -0.834881Z" />
     </G>
   )
@@ -651,7 +679,7 @@ export function IconFolder(props: SVGProps<SVGSVGElement>) {
 /** New folder. Streamline interface-essential/folder-add.svg. */
 export function IconFolderAdd(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconFolderAdd" {...props}>
       <path fillRule="evenodd" d="M5.183 0.5a1.5 1.5 0 0 1 1.492 1.14l0.215 0.86h5.61A1.5 1.5 0 0 1 14 4v8a1.5 1.5 0 0 1 -1.5 1.5h-11A1.5 1.5 0 0 1 0 12V2A1.5 1.5 0 0 1 1.5 0.5h3.683ZM7 4.75a0.75 0.75 0 0 1 0.75 0.75v1.75H9.5a0.75 0.75 0 0 1 0 1.5H7.75v1.75a0.75 0.75 0 0 1 -1.5 0V8.75H4.5a0.75 0.75 0 0 1 0 -1.5h1.75V5.5A0.75 0.75 0 0 1 7 4.75Z" clipRule="evenodd" />
     </G>
   )
@@ -660,7 +688,7 @@ export function IconFolderAdd(props: SVGProps<SVGSVGElement>) {
 /** Phone. Streamline phone/phone-mobile-phone.svg. */
 export function IconPhone(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconPhone" {...props}>
       <path fillRule="evenodd" d="M3.5 1.75c0 -0.13807 0.11193 -0.25 0.25 -0.25h6.5c0.1381 0 0.25 0.11193 0.25 0.25v10.5c0 0.1381 -0.1119 0.25 -0.25 0.25H3.80187c-0.00499 -0.0021 -0.01076 -0.0046 -0.01724 -0.0076 -0.04612 -0.0217 -0.10526 -0.0581 -0.16134 -0.106 -0.0566 -0.0482 -0.09333 -0.0937 -0.11253 -0.1264 -0.0059 -0.0101 -0.00911 -0.0171 -0.01076 -0.0212V1.75ZM3.75 0C2.7835 0 2 0.783502 2 1.75v10.5c0 0.5919 0.36126 1.0316 0.65 1.2778 0.15613 0.1331 0.32809 0.2431 0.49782 0.3227 0.15436 0.0724 0.36996 0.1495 0.60218 0.1495h6.5c0.9665 0 1.75 -0.7835 1.75 -1.75V1.75C12 0.783502 11.2165 0 10.25 0h-6.5ZM6.5 9.75c-0.41421 0 -0.75 0.3358 -0.75 0.75s0.33579 0.75 0.75 0.75h1c0.41421 0 0.75 -0.3358 0.75 -0.75s-0.33579 -0.75 -0.75 -0.75h-1Z" clipRule="evenodd" />
     </G>
   )
@@ -669,7 +697,7 @@ export function IconPhone(props: SVGProps<SVGSVGElement>) {
 /** A server, the box an app runs on. Drawn for GlimStone. */
 export function IconServer(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconServer" {...props}>
       <path fillRule="evenodd" d="M1.5 0.5h11A1.5 1.5 0 0 1 14 2v2.75A1.5 1.5 0 0 1 12.5 6.25h-11A1.5 1.5 0 0 1 0 4.75V2A1.5 1.5 0 0 1 1.5 0.5ZM2 3.375a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM6 2.625h5.5v1.5H6ZM1.5 7.75h11A1.5 1.5 0 0 1 14 9.25V12A1.5 1.5 0 0 1 12.5 13.5h-11A1.5 1.5 0 0 1 0 12V9.25A1.5 1.5 0 0 1 1.5 7.75ZM2 10.625a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM6 9.875h5.5v1.5H6Z" />
     </G>
   )
@@ -678,7 +706,7 @@ export function IconServer(props: SVGProps<SVGSVGElement>) {
 /** A laptop. Drawn for GlimStone. */
 export function IconLaptop(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0.25 14 14" {...props}>
+    <G box="0 0.25 14 14" line="IconLaptop" {...props}>
       <path fillRule="evenodd" d="M2.5 1.5h9A1.5 1.5 0 0 1 13 3v6.25H1V3A1.5 1.5 0 0 1 2.5 1.5ZM2.5 3v4.75h9V3ZM0 10.75h14v0.75A1.5 1.5 0 0 1 12.5 13h-11A1.5 1.5 0 0 1 0 11.5Z" />
     </G>
   )
@@ -687,7 +715,7 @@ export function IconLaptop(props: SVGProps<SVGSVGElement>) {
 /** Open or show the app. Streamline programming/application-add.svg. */
 export function IconApp(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconApp" {...props}>
       <path fillRule="evenodd" d="M1.07692 0h3.76923c0.59477 0 1.07693 0.482155 1.07693 1.07692v3.76923c0 0.59477 -0.48216 1.07693 -1.07693 1.07693H1.07692C0.482155 5.92308 0 5.44092 0 4.84615V1.07692C0 0.482155 0.482155 0 1.07692 0Zm8.07691 8.0769h3.76927c0.5947 0 1.0769 0.48216 1.0769 1.07693v3.76927C14 13.5178 13.5178 14 12.9231 14H9.15383c-0.59477 0 -1.07693 -0.4822 -1.07693 -1.0769V9.15383c0 -0.59477 0.48216 -1.07693 1.07693 -1.07693Zm-4.30768 0H1.07692C0.482155 8.0769 0 8.55906 0 9.15383v3.76927C0 13.5178 0.482155 14 1.07692 14h3.76923c0.59477 0 1.07693 -0.4822 1.07693 -1.0769V9.15383c0 -0.59477 -0.48216 -1.07693 -1.07693 -1.07693ZM10.7607 0c0.4143 0 0.75 0.335786 0.75 0.75v1.73273h1.7325c0.4143 0 0.75 0.33578 0.75 0.75 0 0.41421 -0.3357 0.75 -0.75 0.75h-1.7325v1.73269c0 0.41421 -0.3357 0.75 -0.75 0.75 -0.4142 0 -0.75 -0.33579 -0.75 -0.75V3.98273H8.27783c-0.41421 0 -0.75 -0.33579 -0.75 -0.75 0 -0.41422 0.33579 -0.75 0.75 -0.75h1.73287V0.75c0 -0.414214 0.3358 -0.75 0.75 -0.75Z" clipRule="evenodd" />
     </G>
   )
@@ -696,7 +724,7 @@ export function IconApp(props: SVGProps<SVGSVGElement>) {
 /** Restore. Streamline interface-essential/arrow-reload-vertical-1.svg. */
 export function IconRestore(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconRestore" {...props}>
       <path fillRule="evenodd" d="M8 0c-0.55228 0 -1 0.447715 -1 1 0 0.55228 0.44772 1 1 1h1.5c0.27614 0 0.5 0.22386 0.5 0.5v6H8.5c-0.20223 0 -0.38455 0.12182 -0.46194 0.30866 -0.07739 0.18684 -0.03461 0.40189 0.10839 0.54489l2.49995 2.50005c0.1953 0.1952 0.5119 0.1952 0.7072 0l2.5 -2.50005c0.143 -0.143 0.1857 -0.35805 0.1083 -0.54489C13.8845 8.62182 13.7022 8.5 13.5 8.5H12v-6C12 1.11929 10.8807 0 9.5 0H8ZM3.35355 2.14645c-0.19526 -0.19527 -0.51184 -0.19527 -0.7071 0l-2.500003 2.5c-0.14299938 0.143 -0.1857772 0.35805 -0.1083868 0.54489C0.115451 5.37818 0.297769 5.5 0.5 5.5H2v6C2 12.8807 3.11929 14 4.5 14H6c0.55228 0 1 -0.4477 1 -1s-0.44772 -1 -1 -1H4.5c-0.27614 0 -0.5 -0.2239 -0.5 -0.5v-6h1.5c0.20223 0 0.38455 -0.12182 0.46194 -0.30866 0.07739 -0.18684 0.03461 -0.40189 -0.10839 -0.54489l-2.5 -2.5Z" clipRule="evenodd" />
     </G>
   )
@@ -705,7 +733,7 @@ export function IconRestore(props: SVGProps<SVGSVGElement>) {
 /** Replicate, synchronise, check for updates, update now. Streamline interface-essential/arrow-reload-horizontal-2.svg. */
 export function IconSync(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconSync" {...props}>
       <path fillRule="evenodd" d="M4 5.5429 4 4.25l-1 0c-0.55229 0 -1 0.44772 -1 1l0 3.5c0 0.55229 0.44772 1 1 1l1 0c0.55228 0 1 0.4477 1 1s-0.44772 1 -1 1l-1 0C1.34315 11.75 -1.371e-7 10.4069 -2.095e-7 8.75l-1.53e-7 -3.5C-4.35e-7 3.59315 1.34314 2.25 3 2.25l1 0L4 0.95711c0 -0.445452 0.53857 -0.668537 0.85355 -0.353555l2.2929 2.292895c0.19526 0.19526 0.19526 0.51184 0 0.70711l-2.2929 2.29289C4.53857 6.21143 4 5.98835 4 5.5429Zm6 6.2071 0 1.2929c0 0.4454 -0.53857 0.6685 -0.85355 0.3536l-2.2929 -2.2929c-0.19526 -0.1953 -0.19526 -0.5119 0 -0.7072l2.2929 -2.29284c0.31498 -0.31499 0.85355 -0.0919 0.85355 0.35355L10 9.75l1 0c0.5523 0 1 -0.44771 1 -1l0 -3.5c0 -0.55228 -0.4477 -1 -1 -1l-1 0c-0.55229 0 -1 -0.44771 -1 -1 0 -0.55228 0.44771 -1 1 -1l1 0c1.6569 0 3 1.34315 3 3l0 3.5c0 1.6569 -1.3431 3 -3 3l-1 0Z" clipRule="evenodd" />
     </G>
   )
@@ -714,7 +742,7 @@ export function IconSync(props: SVGProps<SVGSVGElement>) {
 /** Anomalies. Drawn: four columns, the third far above the rest. */
 export function IconAnomalies(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="1.4 1.4 11.2 11.2" {...props}>
+    <G box="1.4 1.4 11.2 11.2" line="IconAnomalies" {...props}>
       <rect x="1.4" y="8.6" width="2.2" height="4" rx="1.1" />
       <rect x="4.4" y="7.4" width="2.2" height="5.2" rx="1.1" />
       <rect x="7.4" y="1.4" width="2.2" height="11.2" rx="1.1" />
@@ -726,7 +754,7 @@ export function IconAnomalies(props: SVGProps<SVGSVGElement>) {
 /** General tab. Drawn for GlimStone. */
 export function IconTabGeneral(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0.1 0.106 13.797 13.797" {...props}>
+    <G box="0.1 0.106 13.797 13.797" line="IconTabGeneral" {...props}>
       <path fillRule="evenodd" d="M0.597 1.73 L0.47 1.783 L0.305 1.905 L0.218 2.011 L0.153 2.132 L0.103 2.331 L0.103 2.469 L0.13 2.603 L0.218 2.789 L0.305 2.895 L0.411 2.982 L0.532 3.047 L0.663 3.087 L0.8 3.1 L1.491 3.1 L1.418 2.713 L1.401 2.361 L1.418 2.087 L1.491 1.7 L0.8 1.7ZM13.468 3.047 L13.589 2.982 L13.695 2.895 L13.817 2.73 L13.887 2.537 L13.897 2.331 L13.847 2.132 L13.782 2.011 L13.695 1.905 L13.53 1.783 L13.337 1.713 L13.2 1.7 L6.909 1.7 L6.982 2.087 L6.999 2.361 L6.982 2.713 L6.909 3.1 L13.2 3.1 L13.337 3.087ZM6.114 1.819 L5.964 1.457 L5.746 1.131 L5.469 0.854 L5.143 0.636 L4.781 0.486 L4.396 0.41 L4.004 0.41 L3.619 0.486 L3.257 0.636 L2.931 0.854 L2.654 1.131 L2.436 1.457 L2.286 1.819 L2.21 2.204 L2.21 2.596 L2.286 2.981 L2.436 3.343 L2.654 3.669 L2.931 3.946 L3.257 4.164 L3.619 4.314 L4.004 4.39 L4.396 4.39 L4.781 4.314 L5.143 4.164 L5.469 3.946 L5.746 3.669 L5.964 3.343 L6.114 2.981 L6.19 2.596 L6.19 2.204ZM0.597 6.33 L0.411 6.418 L0.259 6.556 L0.153 6.732 L0.113 6.863 L0.1 7 L0.113 7.137 L0.153 7.268 L0.259 7.444 L0.356 7.541 L0.47 7.617 L0.663 7.687 L0.8 7.7 L7.091 7.7 L7.018 7.313 L7.001 6.961 L7.018 6.687 L7.091 6.3 L0.8 6.3ZM11.714 6.419 L11.564 6.057 L11.346 5.731 L11.069 5.454 L10.743 5.236 L10.381 5.086 L9.996 5.01 L9.604 5.01 L9.219 5.086 L8.857 5.236 L8.531 5.454 L8.254 5.731 L8.036 6.057 L7.886 6.419 L7.81 6.804 L7.81 7.196 L7.886 7.581 L8.036 7.943 L8.254 8.269 L8.531 8.546 L8.857 8.764 L9.219 8.914 L9.604 8.99 L9.996 8.99 L10.381 8.914 L10.743 8.764 L11.069 8.546 L11.346 8.269 L11.564 7.943 L11.714 7.581 L11.79 7.196 L11.79 6.804ZM13.468 7.647 L13.589 7.582 L13.695 7.495 L13.817 7.33 L13.87 7.203 L13.897 7.069 L13.887 6.863 L13.847 6.732 L13.782 6.611 L13.695 6.505 L13.589 6.418 L13.468 6.353 L13.337 6.313 L13.2 6.3 L12.509 6.3 L12.582 6.687 L12.599 6.961 L12.582 7.313 L12.509 7.7 L13.269 7.697ZM0.597 10.93 L0.411 11.018 L0.259 11.156 L0.153 11.332 L0.103 11.531 L0.113 11.737 L0.183 11.93 L0.305 12.095 L0.47 12.217 L0.663 12.287 L0.8 12.3 L3.091 12.3 L3.018 11.913 L3.001 11.639 L3.018 11.287 L3.091 10.9 L0.8 10.9ZM7.648 10.835 L7.463 10.489 L7.214 10.186 L6.911 9.937 L6.565 9.752 L6.19 9.638 L5.8 9.6 L5.41 9.638 L5.035 9.752 L4.689 9.937 L4.386 10.186 L4.137 10.489 L3.952 10.835 L3.838 11.21 L3.8 11.6 L3.838 11.99 L3.952 12.365 L4.137 12.711 L4.386 13.014 L4.689 13.263 L5.035 13.448 L5.41 13.562 L5.8 13.6 L6.19 13.562 L6.565 13.448 L6.911 13.263 L7.214 13.014 L7.463 12.711 L7.648 12.365 L7.762 11.99 L7.8 11.6 L7.762 11.21ZM13.53 12.217 L13.695 12.095 L13.817 11.93 L13.887 11.737 L13.897 11.531 L13.847 11.332 L13.741 11.156 L13.589 11.018 L13.403 10.93 L13.2 10.9 L8.509 10.9 L8.582 11.287 L8.599 11.561 L8.582 11.913 L8.509 12.3 L13.2 12.3 L13.337 12.287Z" />
     </G>
   )
@@ -735,7 +763,7 @@ export function IconTabGeneral(props: SVGProps<SVGSVGElement>) {
 /** Look tab. Streamline interface-essential/paint-palette.svg. */
 export function IconTabLook(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0.003 0 14 14" {...props}>
+    <G box="0.003 0 14 14" line="IconTabLook" {...props}>
       <path fillRule="evenodd" d="M4.34961 0.577145C5.52686 0.06699 6.82167 -0.109798 8.09258 0.0660955 9.3635 0.241989 10.5616 0.763799 11.5561 1.57451c0.9942 0.81059 1.7467 1.87881 2.175 3.08799 0.2694 0.75771 0.1496 1.62554 -0.315 2.28192C12.9516 7.6006 12.1733 8.002 11.3693 8H9.50002l-0.00139 0c-0.35707 -0.00099 -0.70278 0.12544 -0.97498 0.35655 -0.27219 0.23111 -0.45302 0.55173 -0.50996 0.90424 -0.05695 0.3525 0.01373 0.71376 0.19931 1.01881 0.18559 0.3051 0.47391 0.5339 0.81313 0.6454 0.00606 0.002 0.01208 0.0041 0.01806 0.0063 0.55007 0.2044 0.93482 0.7019 0.97181 1.2857 0.0807 0.6707 -0.35687 1.3407 -1.01018 1.5242 -0.6104 0.1734 -1.24207 0.2605 -1.87662 0.2588 -1.28282 -0.0007 -2.5408 -0.3539 -3.63652 -1.021C1.27918 11.6313 -0.0290515 9.1028 0.149587 6.51747 0.328225 3.93215 1.97179 1.60757 4.34961 0.577145ZM4.5 7C5.32843 7 6 6.32843 6 5.5S5.32843 4 4.5 4 3 4.67157 3 5.5 3.67157 7 4.5 7Zm5.9999 -2.99951c0 0.82843 -0.67159 1.5 -1.50002 1.5 -0.82843 0 -1.5 -0.67157 -1.5 -1.5s0.67157 -1.5 1.5 -1.5 1.50002 0.67157 1.50002 1.5ZM4.49988 10.4995c0.55228 0 1 -0.4477 1 -0.99999 0 -0.55228 -0.44772 -1 -1 -1 -0.55229 0 -1 0.44772 -1 1 0 0.55229 0.44771 0.99999 1 0.99999Z" clipRule="evenodd" />
     </G>
   )
@@ -744,7 +772,7 @@ export function IconTabLook(props: SVGProps<SVGSVGElement>) {
 /** Security tab. Streamline interface-essential/shield-1.svg. */
 export function IconTabSecurity(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 -0.017 14 14" {...props}>
+    <G box="0 -0.017 14 14" line="IconTabSecurity" {...props}>
       <path fillRule="evenodd" d="M14 4.92744c0 4.1262 -2.6911 7.76986 -6.63487 8.98336 -0.23792 0.0732 -0.49234 0.0732 -0.73026 0C2.69114 12.6973 0 9.05364 0 4.92744V1.5C0 0.671573 0.671573 0 1.5 0h11c0.8284 0 1.5 0.671572 1.5 1.5v3.42744Z" clipRule="evenodd" />
     </G>
   )
@@ -753,7 +781,7 @@ export function IconTabSecurity(props: SVGProps<SVGSVGElement>) {
 /** App tab, the other forms of the product. Streamline computer-devices/computer-pc-desktop.svg. */
 export function IconTabApp(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 1 14 14" {...props}>
+    <G box="0 1 14 14" line="IconTabApp" {...props}>
       <path fillRule="evenodd" d="M8 2c-0.55229 0 -1 0.44772 -1 1v0.46875h0.5c1.51878 0 2.75 1.23122 2.75 2.75V6.375l3.75 0V3c0 -0.55228 -0.4477 -1 -1 -1H8Zm-0.10887 11.8713C7.96169 13.6668 8 13.4472 8 13.2188c0 -0.0991 -0.0072 -0.1964 -0.0211 -0.2916 1.29049 -0.2266 2.2711 -1.353 2.2711 -2.7084V7.625l3.75 0V13c0 0.5523 -0.4477 1 -1 1H8.5c-0.21677 0 -0.4228 -0.046 -0.60887 -0.1287Zm4.78077 -9.6838c0 0.42284 -0.3428 0.76562 -0.7657 0.76562 -0.4228 0 -0.7656 -0.34278 -0.7656 -0.76562s0.3428 -0.76562 0.7656 -0.76562c0.4229 0 0.7657 0.34278 0.7657 0.76562ZM0 6.21875c0 -0.82843 0.671573 -1.5 1.5 -1.5h6c0.82843 0 1.5 0.67157 1.5 1.5v4.00005c0 0.8284 -0.67157 1.5 -1.5 1.5H5.25v0.75H6c0.41421 0 0.75 0.3357 0.75 0.75 0 0.4142 -0.33579 0.75 -0.75 0.75H3c-0.41421 0 -0.75 -0.3358 -0.75 -0.75 0 -0.4143 0.33579 -0.75 0.75 -0.75h0.75v-0.75H1.5c-0.828427 0 -1.5 -0.6716 -1.5 -1.5V6.21875Z" clipRule="evenodd" />
     </G>
   )
@@ -762,7 +790,7 @@ export function IconTabApp(props: SVGProps<SVGSVGElement>) {
 /** Paths and storage tab. Streamline computer-devices/database-server-1.svg. */
 export function IconTabStorage(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconTabStorage" {...props}>
       <path fillRule="evenodd" d="M1.50003 0.407196c-0.828426 0 -1.4999976347 0.671574 -1.5000003765 1.499994v0.00001L0 4.83177c0 0.82843 0.671573 1.5 1.5 1.5h11c0.8284 0 1.5 -0.67157 1.5 -1.49999l0 -2.92458c0 -0.82843 -0.6715 -1.500004 -1.5 -1.500004H1.50003ZM0.0000296235 9.16822C0.0000323653 8.3398 0.671604 7.66823 1.50003 7.66823H12.5c0.8285 0 1.5 0.67157 1.5 1.5l0 2.92457c0 0.8284 -0.6716 1.5 -1.5 1.5h-11c-0.828427 0 -1.5 -0.6716 -1.5 -1.5l0.0000296235 -2.92458ZM2.04645 3.36949c0 -0.62132 0.50368 -1.125 1.125 -1.125s1.125 0.50368 1.125 1.125 -0.50368 1.125 -1.125 1.125 -1.125 -0.50368 -1.125 -1.125Zm0 7.26101c0 -0.6213 0.50368 -1.12498 1.125 -1.12498s1.125 0.50368 1.125 1.12498c0 0.6213 -0.50368 1.125 -1.125 1.125s-1.125 -0.5037 -1.125 -1.125ZM6.875 3.36949c0 -0.34518 0.27982 -0.625 0.625 -0.625H11c0.3452 0 0.625 0.27982 0.625 0.625s-0.2798 0.625 -0.625 0.625H7.5c-0.34518 0 -0.625 -0.27982 -0.625 -0.625ZM7.5 10.0055c-0.34518 0 -0.625 0.2798 -0.625 0.625s0.27982 0.625 0.625 0.625H11c0.3452 0 0.625 -0.2798 0.625 -0.625s-0.2798 -0.625 -0.625 -0.625H7.5Z" clipRule="evenodd" />
     </G>
   )
@@ -771,7 +799,7 @@ export function IconTabStorage(props: SVGProps<SVGSVGElement>) {
 /** Schedules, automation. Streamline interface-essential/circle-clock.svg. */
 export function IconSchedules(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconSchedules" {...props}>
       <path fillRule="evenodd" d="M7 14c3.866 0 7 -3.134 7 -7 0 -3.86599 -3.134 -7 -7 -7 -3.86599 0 -7 3.13401 -7 7 0 3.866 3.13401 7 7 7Zm0.625 -9.5c0 -0.34518 -0.27982 -0.625 -0.625 -0.625s-0.625 0.27982 -0.625 0.625V7c0 0.14621 0.05126 0.28779 0.14486 0.40012l2.5 2.99998c0.22098 0.2652 0.61508 0.301 0.88026 0.08 0.26518 -0.2209 0.30098 -0.61504 0.08002 -0.88022L7.625 6.77372V4.5Z" clipRule="evenodd" />
     </G>
   )
@@ -780,7 +808,7 @@ export function IconSchedules(props: SVGProps<SVGSVGElement>) {
 /** Notifications. Streamline interface-essential/ringing-bell-notification.svg. */
 export function IconNotifications(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconNotifications" {...props}>
       <path fillRule="evenodd" d="M3.76302 0.3125c0.24163 0.336438 0.16476 0.80505 -0.17167 1.04667 -0.64676 0.46449 -1.17372 1.07619 -1.53736 1.78457 -0.36365 0.70838 -0.55354 1.49311 -0.55399 2.28938 -0.00023 0.41421 -0.33621 0.74981 -0.750425 0.74957C0.335362 6.18246 -0.000234425 5.84648 0 5.43227c0.000585794 -1.03423 0.247225 -2.05348 0.719545 -2.97356C1.19186 1.53863 1.87631 0.744126 2.71635 0.140825c0.33643 -0.241624 0.80505 -0.1647628 1.04667 0.171675Zm0.055 2.25552C4.66193 1.72411 5.80653 1.25 7 1.25c1.19347 0 2.33807 0.47411 3.182 1.31802 0.8439 0.84391 1.318 1.98851 1.318 3.18198v3.5c0 0.26522 0.1054 0.51957 0.2929 0.70711 0.1875 0.18749 0.4419 0.29289 0.7071 0.29289 0.2761 0 0.5 0.2239 0.5 0.5s-0.2239 0.5 -0.5 0.5h-11c-0.27614 0 -0.5 -0.2239 -0.5 -0.5s0.22386 -0.5 0.5 -0.5c0.26522 0 0.51957 -0.1054 0.70711 -0.29289C2.39464 9.76957 2.5 9.51522 2.5 9.25v-3.5c0 -1.19347 0.47411 -2.33807 1.31802 -3.18198ZM5.25 13.25c0 -0.4142 0.33579 -0.75 0.75 -0.75h2c0.41421 0 0.75 0.3358 0.75 0.75S8.41421 14 8 14H6c-0.41421 0 -0.75 -0.3358 -0.75 -0.75ZM11.2837 0.140825c-0.3365 -0.241624 -0.8051 -0.1647628 -1.0467 0.171675 -0.24164 0.336438 -0.1648 0.80505 0.1717 1.04667 0.6467 0.46449 1.1737 1.07619 1.5373 1.78457 0.3637 0.70838 0.5536 1.49311 0.554 2.28938 0.0002 0.41421 0.3362 0.74981 0.7504 0.74957 0.4142 -0.00023 0.7498 -0.33621 0.7496 -0.75042 -0.0006 -1.03423 -0.2472 -2.05348 -0.7195 -2.97356 -0.4724 -0.92008 -1.1568 -1.714584 -1.9968 -2.317885Z" clipRule="evenodd" />
     </G>
   )
@@ -789,7 +817,7 @@ export function IconNotifications(props: SVGProps<SVGSVGElement>) {
 /** Diagnostics. Streamline programming/bug.svg. */
 export function IconDiagnostics(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0.05 0.05 13.9 13.9" {...props}>
+    <G box="0.05 0.05 13.9 13.9" line="IconDiagnostics" {...props}>
       <path fillRule="evenodd" d="M10.1346 1.71069c0.0001 -0.41421 -0.33558 -0.750107 -0.74979 -0.750241 -0.41421 -0.000133 -0.75011 0.335541 -0.75024 0.749761 -0.00009 0.2881 -0.07634 0.57107 -0.22101 0.82022 -0.10982 0.18914 -0.25611 0.35369 -0.42966 0.48451 -0.31826 -0.06272 -0.64724 -0.0956 -0.98389 -0.0956 -0.33664 0 -0.6656 0.03288 -0.98385 0.09559 -0.17354 -0.13081 -0.31983 -0.29536 -0.42965 -0.4845 -0.14466 -0.24915 -0.22091 -0.53212 -0.221 -0.82022 -0.00013 -0.41422 -0.33603 -0.749894 -0.75024 -0.749761 -0.41422 0.000134 -0.74989 0.336031 -0.74976 0.750241 0.00018 0.5525 0.14639 1.09515 0.42382 1.57294 0.06078 0.10469 0.12739 0.20544 0.1994 0.30185 -0.47748 0.27348 -0.90612 0.62255 -1.26961 1.03089 -0.22639 -0.16753 -0.47029 -0.31148 -0.72801 -0.42907 -0.53139 -0.24246 -1.10894 -0.36711 -1.693029 -0.36541 -0.414212 0.0012 -0.7490202 0.33796 -0.7478154 0.75217 0.0012048 0.41422 0.3379664 0.74902 0.7521784 0.74782 0.367766 -0.00107 0.731426 0.07742 1.066006 0.23008 0.18909 0.08628 0.36637 0.19509 0.52815 0.32367 -0.18431 0.40261 -0.31734 0.83359 -0.39077 1.28459H0.800262c-0.414213 0 -0.7499995 0.33578 -0.7499995 0.75 0 0.41421 0.3357865 0.75 0.7499995 0.75H1.98524c0.06223 0.46278 0.18702 0.90575 0.36557 1.32009 -0.14925 0.11319 -0.31095 0.20989 -0.48236 0.28809 -0.33458 0.1527 -0.69824 0.2312 -1.066006 0.2301 -0.414212 -0.0012 -0.7509736 0.3336 -0.7521784 0.7478 -0.0012048 0.4142 0.3336034 0.751 0.7478154 0.7522 0.584089 0.0017 1.161639 -0.1229 1.693029 -0.3654 0.22985 -0.1049 0.44871 -0.2307 0.65395 -0.3756 0.92816 1.0905 2.31077 1.7822 3.85495 1.7822 1.54417 0 2.92679 -0.6917 3.85499 -1.7822 0.2052 0.1449 0.4241 0.2707 0.6539 0.3756 0.5314 0.2425 1.109 0.3671 1.6931 0.3654 0.4142 -0.0012 0.749 -0.338 0.7478 -0.7522 -0.0012 -0.4142 -0.338 -0.749 -0.7522 -0.7478 -0.3678 0.0011 -0.7314 -0.0774 -1.066 -0.2301 -0.1714 -0.0782 -0.3331 -0.1749 -0.4824 -0.2881 0.1786 -0.41434 0.3033 -0.8573 0.3656 -1.32008h1.185c0.4142 0 0.75 -0.33579 0.75 -0.75 0 -0.41422 -0.3358 -0.75 -0.75 -0.75h-1.2056c-0.0734 -0.45099 -0.2065 -0.88197 -0.3908 -1.28458 0.1618 -0.12859 0.3391 -0.2374 0.5282 -0.32368 0.3346 -0.15266 0.6982 -0.23115 1.066 -0.23008 0.4142 0.0012 0.751 -0.3336 0.7522 -0.74782 0.0012 -0.41421 -0.3336 -0.75097 -0.7478 -0.75217 -0.5841 -0.0017 -1.1617 0.12295 -1.6931 0.36541 -0.2577 0.11759 -0.5016 0.26155 -0.728 0.42908 -0.3635 -0.40833 -0.79211 -0.75739 -1.26958 -1.03087 0.07202 -0.09642 0.13864 -0.19718 0.19943 -0.30188 0.27743 -0.47779 0.42365 -1.02043 0.42385 -1.57294ZM7.00001 4.41934c1.42372 0 2.65224 0.83571 3.22179 2.04334H3.77821c0.56955 -1.20763 1.79808 -2.04334 3.2218 -2.04334Z" clipRule="evenodd" />
     </G>
   )
@@ -798,7 +826,7 @@ export function IconDiagnostics(props: SVGProps<SVGSVGElement>) {
 /** Sort direction. Streamline interface-essential/ascending-number-order.svg. */
 export function IconSort(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0.042 0 14 14" {...props}>
+    <G box="0.042 0 14 14" line="IconSort" {...props}>
       <path fillRule="evenodd" d="M3.75002 0c0.55229 0 1 0.447715 1 1v9h1.5c0.30335 0 0.57683 0.1827 0.69291 0.463 0.11609 0.2802 0.05192 0.6028 -0.16258 0.8173l-2.5 2.5c-0.29289 0.2929 -0.76776 0.2929 -1.06066 0l-2.499998 -2.5c-0.214499 -0.2145 -0.278665 -0.5371 -0.16258 -0.8173 0.116086 -0.2803 0.389563 -0.463 0.692908 -0.463h1.5V1c0 -0.552285 0.44772 -1 1 -1Zm8.16678 0.75c0 -0.414214 -0.3358 -0.75 -0.75 -0.75s-0.75 0.335786 -0.75 0.75c0 0.27614 -0.2239 0.5 -0.50001 0.5h-0.41667c-0.41421 0 -0.75 0.33579 -0.75 0.75s0.33579 0.75 0.75 0.75h0.41667c0.17261 0 0.34021 -0.02188 0.50001 -0.06301V5h-0.91668c-0.41421 0 -0.75 0.33579 -0.75 0.75s0.33579 0.75 0.75 0.75h3.33338c0.4142 0 0.75 -0.33579 0.75 -0.75s-0.3358 -0.75 -0.75 -0.75h-0.9167V0.75Zm-0.8384 9.3438 -0.6563 0c-0.371 0 -0.67185 -0.30085 -0.67185 -0.67191s0.30085 -0.67187 0.67185 -0.67187l0.6562 -0.00001c0.3695 0 0.6692 0.29811 0.6719 0.66689v0.00997c-0.0027 0.36877 -0.3024 0.66693 -0.6718 0.66693Zm-0.0001 -2.84379c1.1105 -0.00001 2.0264 0.83342 2.1562 1.9089 0.0103 0.04958 0.0157 0.10095 0.0157 0.15359v0.10042l0 0.00897 0 0.00896v2.50665c0 1.1391 -0.9234 2.0625 -2.0625 2.0625h-0.875c-0.89918 0 -1.66215 -0.575 -1.94492 -1.3751 -0.13804 -0.3905 0.06666 -0.819 0.45719 -0.957 0.39054 -0.1381 0.81903 0.0666 0.95707 0.4572 0.07757 0.2194 0.28696 0.3749 0.53066 0.3749h0.875c0.3107 0 0.5625 -0.2518 0.5625 -0.5625v-0.4497c-0.2116 0.0688 -0.4374 0.106 -0.6718 0.106l-0.6563 0c-1.19947 0 -2.17185 -0.9724 -2.17185 -2.17192 0 -1.19948 0.97237 -2.17186 2.17185 -2.17186l0.6562 -0.00001Z" clipRule="evenodd" />
     </G>
   )
@@ -807,7 +835,7 @@ export function IconSort(props: SVGProps<SVGSVGElement>) {
 /** Up one folder. Material Design Icons folder-arrow-up (Apache 2.0). */
 export function IconFolderUp(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="2 3 20 20" {...props}>
+    <G box="2 3 20 20" line="IconFolderUp" {...props}>
       <path d="M22 8V13.81C21.12 13.3 20.1 13 19 13C15.69 13 13 15.69 13 19C13 19.34 13.04 19.67 13.09 20H4C2.9 20 2 19.11 2 18V6C2 4.89 2.89 4 4 4H10L12 6H20C21.1 6 22 6.89 22 8M16 18H18V22H20V18H22L19 15L16 18Z" />
     </G>
   )
@@ -816,7 +844,7 @@ export function IconFolderUp(props: SVGProps<SVGSVGElement>) {
 /** What's new. Streamline money-shopping/gift.svg. */
 export function IconWhatsNew(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0.255 14 14" {...props}>
+    <G box="0 0.255 14 14" line="IconWhatsNew" {...props}>
       <g>
         <path d="M4.657 0.626a0.75 0.75 0 1 0 -0.804 1.267l0.958 0.607H1.5C0.778 2.5 0 2.989 0 3.806v1.416c0 0.762 0.677 1.24 1.354 1.3a0.497 0.497 0 0 0 -0.017 0.005h5.038V3.884h1.25v2.643h5.038a0.493 0.493 0 0 0 -0.018 -0.006C13.324 6.461 14 5.984 14 5.222V3.806c0 -0.817 -0.778 -1.306 -1.5 -1.306H9.189l0.958 -0.607A0.75 0.75 0 0 0 9.344 0.626L7 2.112 4.657 0.626Z" />
         <path d="M13 7.777H7.625l0 6.223 3.875 0a1.5 1.5 0 0 0 1.5 -1.5V7.777Z" />
@@ -830,7 +858,7 @@ export function IconWhatsNew(props: SVGProps<SVGSVGElement>) {
 /** Write to us, under the pointer or a finger. Material Design Icons email-open (Apache 2.0). */
 export function IconMailOpen(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="2 0.32 20 20" {...props}>
+    <G box="2 0.32 20 20" line="IconMailOpen" {...props}>
       <path d="M4,8L12,13L20,8V8L12,3L4,8V8M22,8V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V8C2,7.27 2.39,6.64 2.97,6.29L12,0.64L21.03,6.29C21.61,6.64 22,7.27 22,8Z" />
     </G>
   )
@@ -839,7 +867,7 @@ export function IconMailOpen(props: SVGProps<SVGSVGElement>) {
 /** Manual. Drawn for GlimStone. */
 export function IconManual(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0 14 14" {...props}>
+    <G box="0 0 14 14" line="IconManual" {...props}>
       <path fillRule="evenodd" d="M3 0a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9.25a.75.75 0 0 0 0-1.5H3a.5.5 0 0 1 0-1h9.25A.75.75 0 0 0 13 10.75V1a1 1 0 0 0-1-1H3Zm1.75 3a.75.75 0 0 0 0 1.5h4.5a.75.75 0 0 0 0-1.5h-4.5Z" />
     </G>
   )
@@ -848,7 +876,7 @@ export function IconManual(props: SVGProps<SVGSVGElement>) {
 /** Manual, under the pointer, a finger or the focus. Drawn for GlimStone. */
 export function IconManualOpen(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0.125 14 14" {...props}>
+    <G box="0 0.125 14 14" line="IconManualOpen" {...props}>
       <path fillRule="evenodd" d="M1 1.5H3.25C4.63 1.5 5.77 2.19 6.25 3.25V12.75C5.6 11.93 4.55 11.5 3.25 11.5H1A1 1 0 0 1 0 10.5V2.5A1 1 0 0 1 1 1.5ZM2.25 4.25a.75.75 0 0 0 0 1.5H4a.75.75 0 0 0 0-1.5H2.25ZM2.25 7.25a.75.75 0 0 0 0 1.5H4a.75.75 0 0 0 0-1.5H2.25ZM13 1.5H10.75C9.37 1.5 8.23 2.19 7.75 3.25V12.75C8.4 11.93 9.45 11.5 10.75 11.5H13A1 1 0 0 0 14 10.5V2.5A1 1 0 0 0 13 1.5ZM10 4.25a.75.75 0 0 0 0 1.5h1.75a.75.75 0 0 0 0-1.5H10ZM10 7.25a.75.75 0 0 0 0 1.5h1.75a.75.75 0 0 0 0-1.5H10Z" />
     </G>
   )
@@ -857,7 +885,7 @@ export function IconManualOpen(props: SVGProps<SVGSVGElement>) {
 /** An updates tab or section. Streamline programming/cloud-refresh.svg. */
 export function IconUpdate(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0.013 0.013 13.974 13.974" {...props}>
+    <G box="0.013 0.013 13.974 13.974" line="IconUpdate" {...props}>
       <path fillRule="evenodd" d="M7.88332 0.0461506c-0.99185 -0.1202249 -1.99495 0.1032134 -2.842 0.6330544C4.253 1.17231 3.64418 1.90305 3.30086 2.76333c-0.42873 0.0473 -0.84627 0.1694 -1.23354 0.36115 -0.43457 0.21516 -0.8225 0.51382 -1.141648 0.87891 -0.644549 0.73733 -0.9697938 1.70051 -0.904186 2.67764 0.0656077 0.97714 0.516694 1.88819 1.254024 2.53274 0.38065 0.33275 0.8215 0.5804 1.29338 0.73311C2.94178 7.83768 4.78379 6.2356 7 6.2356c0.8376 0 1.62279 0.22956 2.29462 0.62841 0.65599 -0.24741 1.40648 -0.13529 1.96588 0.31874 0.6634 0.53852 0.9115 1.43908 0.6173 2.24137l-0.2064 0.56274c0.4578 -0.1352 0.8836 -0.37126 1.2443 -0.69532 0.588 -0.52837 0.9618 -1.254 1.0507 -2.03949 0.0889 -0.7855 -0.1133 -1.57633 -0.5684 -2.22274 -0.4174 -0.593 -1.021 -1.02671 -1.7119 -1.23428 -0.1253 -0.92329 -0.543 -1.78423 -1.1943 -2.45516C9.79584 0.622997 8.87518 0.166376 7.88332 0.0461506ZM7 8.9856c-0.9665 0 -1.75 0.7835 -1.75 1.75s0.7835 1.75 1.75 1.75c0.43241 0 0.82649 -0.1559 1.13202 -0.4154 0.3157 -0.2681 0.78901 -0.2296 1.05717 0.0861 0.26815 0.3157 0.22961 0.789 -0.08609 1.0572 -0.56647 0.4811 -1.30177 0.7721 -2.1031 0.7721 -1.79493 0 -3.25 -1.4551 -3.25 -3.25 0 -1.79493 1.45507 -3.25 3.25 -3.25 0.85134 0 1.62578 0.32711 2.20498 0.86245l0.39752 -0.24845c0.27174 -0.16984 0.6214 -0.14827 0.8702 0.05368 0.2488 0.20194 0.3418 0.53965 0.2315 0.84051l-0.5455 1.48751c-0.01 0.0289 -0.0218 0.057 -0.0352 0.0843 -0.0357 0.073 -0.0823 0.1383 -0.13726 0.1944 -0.0849 0.087 -0.19164 0.1542 -0.31391 0.1919 -0.05606 0.0175 -0.11447 0.0284 -0.17414 0.0322 -0.06555 0.0043 -0.13016 -0.0001 -0.19252 -0.0123l-1.4331 -0.2471c-0.30649 -0.0529 -0.54857 -0.2894 -0.60851 -0.5946 -0.05994 -0.30515 0.0747 -0.61567 0.33844 -0.7805l0.23845 -0.14903C7.59128 9.06353 7.30463 8.9856 7 8.9856Z" clipRule="evenodd" />
     </G>
   )
@@ -866,7 +894,7 @@ export function IconUpdate(props: SVGProps<SVGSVGElement>) {
 /** Up to date after an update check. Streamline programming/cloud-check.svg. */
 export function IconUpToDate(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0.013 -0.306 13.974 13.974" {...props}>
+    <G box="0.013 -0.306 13.974 13.974" line="IconUpToDate" {...props}>
       <path fillRule="evenodd" d="M7.88332 0.11451c-0.99185 -0.12022494 -1.99495 0.103213 -2.842 0.633054C4.253 1.24066 3.64418 1.97141 3.30086 2.83169c-0.42873 0.0473 -0.84627 0.1694 -1.23354 0.36115 -0.43457 0.21516 -0.8225 0.51382 -1.141648 0.87891 -0.644549 0.73733 -0.9697938 1.7005 -0.904186 2.67764 0.0656077 0.97714 0.516694 1.88819 1.254024 2.53274 0.31549 0.27578 0.67232 0.49311 1.0539 0.64638 0.02237 -0.03391 0.04589 -0.06735 0.07059 -0.10028 0.66274 -0.88366 1.91634 -1.06274 2.8 -0.4l0.52779 0.39584L8.50518 6.6995c0.73384 -0.82556 1.99802 -0.89993 2.82352 -0.16609 0.8256 0.73384 0.9 1.99798 0.1661 2.82355l-0.7382 0.83044h0.0163l0.003 0c0.7905 -0.0047 1.5518 -0.29913 2.1398 -0.8275 0.588 -0.52837 0.9618 -1.254 1.0507 -2.03949 0.0889 -0.7855 -0.1133 -1.57633 -0.5684 -2.22274 -0.4174 -0.59301 -1.021 -1.02671 -1.7119 -1.23428 -0.1253 -0.92329 -0.543 -1.78423 -1.1943 -2.45516C9.79584 0.691356 8.87518 0.234735 7.88332 0.11451ZM10.5606 8.5265c0.2751 -0.30959 0.2473 -0.78364 -0.0623 -1.05883 -0.3096 -0.27519 -0.78367 -0.2473 -1.05886 0.06229L5.89792 11.5142 4.45 10.4282c-0.33137 -0.2485 -0.80147 -0.1813 -1.05 0.15 -0.24853 0.3314 -0.18137 0.8015 0.15 1.05l2 1.5c0.31205 0.2341 0.75141 0.1898 1.01056 -0.1017l4.00004 -4.5Z" clipRule="evenodd" />
     </G>
   )
@@ -875,7 +903,7 @@ export function IconUpToDate(props: SVGProps<SVGSVGElement>) {
 /** An update is available. Streamline interface-essential/megaphone-2.svg. */
 export function IconUpdateAvailable(props: SVGProps<SVGSVGElement>) {
   return (
-    <G box="0 0.096 14 14" {...props}>
+    <G box="0 0.096 14 14" line="IconUpdateAvailable" {...props}>
       <path fillRule="evenodd" d="M5.25 3.49994 11.9563 0.794702C12.9396 0.412306 14 1.13767 14 2.19271v8.22609c0 1.0238 -1.003 1.7468 -1.9743 1.423L5.25 9.49994v-6ZM3 3.5h1v7c0 0.5523 0.44772 1 1 1h0.5c0.55228 0 1 0.4477 1 1s-0.44772 1 -1 1H5c-1.65685 0 -3 -1.3431 -3 -3V9.32929C0.834808 8.91746 0 7.80622 0 6.5c0 -1.65685 1.34315 -3 3 -3Z" clipRule="evenodd" />
     </G>
   )
@@ -1017,4 +1045,99 @@ export function IconCheckDraw(props: SVGProps<SVGSVGElement>) {
       <path d="M2.4 7.4L5.6 10.9L11.6 3.4" pathLength="1" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </G>
   )
+}
+
+// The line drawings, by glyph name.
+const LINE: Record<string, string> = {
+  IconEye: "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />",
+  IconEyeOff: "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\" /><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" /><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" /><path d=\"m2 2 20 20\" />",
+  IconRefresh: "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" />",
+  IconRetry: "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" /><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /><path d=\"M8 16H3v5\" />",
+  IconUpload: "<path d=\"M12 3v12\" /><path d=\"m17 8-5-5-5 5\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />",
+  IconImport: "<path d=\"M12 3v12\" /><path d=\"m8 11 4 4 4-4\" /><path d=\"M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4\" />",
+  IconDownload: "<path d=\"M12 15V3\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><path d=\"m7 10 5 5 5-5\" />",
+  IconExport: "<path d=\"M4.226 20.925A2 2 0 0 0 6 22h12a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v3.127\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /><path d=\"m5 11-3 3\" /><path d=\"m5 17-3-3h10\" />",
+  IconSearch: "<path d=\"m21 21-4.34-4.34\" /><circle cx=\"11\" cy=\"11\" r=\"8\" />",
+  IconPlay: "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" />",
+  IconPause: "<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" /><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" />",
+  IconStop: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />",
+  IconTrash: "<path d=\"M10 11v6\" /><path d=\"M14 11v6\" /><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /><path d=\"M3 6h18\" /><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />",
+  IconEmpty: "<path d=\"M16 5H3\" /><path d=\"M11 12H3\" /><path d=\"M16 19H3\" /><path d=\"m15.5 9.5 5 5\" /><path d=\"m20.5 9.5-5 5\" />",
+  IconAdd: "<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />",
+  IconClose: "<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />",
+  IconPencil: "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />",
+  IconCopy: "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />",
+  IconCheck: "<path d=\"M20 6 9 17l-5-5\" />",
+  IconConfirm: "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16 9-5.5 5.5L8 12\" />",
+  IconApply: "<path d=\"M18 6 7 17l-5-5\" /><path d=\"m22 10-7.5 7.5L13 16\" />",
+  IconUndo: "<path d=\"M9 14 4 9l5-5\" /><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\" />",
+  IconLink: "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\" /><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\" />",
+  IconKey: "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />",
+  IconKeyRevoke: "<path d=\"M12.4 2.7a2.5 2.5 0 0 1 3.4 0l5.5 5.5a2.5 2.5 0 0 1 0 3.4l-3.7 3.7a2.5 2.5 0 0 1-3.4 0L8.7 9.8a2.5 2.5 0 0 1 0-3.4z\" /><path d=\"m14 7 3 3\" /><path d=\"m9.4 10.6-6.814 6.814A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814\" />",
+  IconForgotPassword: "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />",
+  IconSignIn: "<path d=\"m10 17 5-5-5-5\" /><path d=\"M15 12H3\" /><path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\" />",
+  IconSignOut: "<path d=\"m16 17 5-5-5-5\" /><path d=\"M21 12H9\" /><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />",
+  IconInfo: "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" />",
+  IconMore: "<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"19\" cy=\"12\" r=\"1\" /><circle cx=\"5\" cy=\"12\" r=\"1\" />",
+  IconSave: "<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" /><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" /><path d=\"M7 3v4a1 1 0 0 0 1 1h7\" />",
+  IconUnlock: "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 9.9-1\" />",
+  IconPrune: "<circle cx=\"6\" cy=\"6\" r=\"3\" /><path d=\"M8.12 8.12 12 12\" /><path d=\"M20 4 8.12 15.88\" /><circle cx=\"6\" cy=\"18\" r=\"3\" /><path d=\"M14.8 14.8 20 20\" />",
+  IconBack: "<path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" />",
+  IconMoveUp: "<path d=\"m5 12 7-7 7 7\" /><path d=\"M12 19V5\" />",
+  IconMoveDown: "<path d=\"M12 5v14\" /><path d=\"m19 12-7 7-7-7\" />",
+  IconExpand: "<path d=\"m6 9 6 6 6-6\" />",
+  IconKeepBoth: "<line x1=\"15\" x2=\"15\" y1=\"12\" y2=\"18\" /><line x1=\"12\" x2=\"18\" y1=\"15\" y2=\"15\" /><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />",
+  IconKeepLeft: "<path d=\"M3 19V5\" /><path d=\"m13 6-6 6 6 6\" /><path d=\"M7 12h14\" />",
+  IconKeepRight: "<path d=\"M17 12H3\" /><path d=\"m11 18 6-6-6-6\" /><path d=\"M21 5v14\" />",
+  IconFilter: "<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\" />",
+  IconGrip: "<circle cx=\"9\" cy=\"12\" r=\"1\" /><circle cx=\"9\" cy=\"5\" r=\"1\" /><circle cx=\"9\" cy=\"19\" r=\"1\" /><circle cx=\"15\" cy=\"12\" r=\"1\" /><circle cx=\"15\" cy=\"5\" r=\"1\" /><circle cx=\"15\" cy=\"19\" r=\"1\" />",
+  IconMail: "<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\" /><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" />",
+  IconSendTest: "<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\" /><path d=\"m21.854 2.147-10.94 10.939\" />",
+  IconCoffee: "<path d=\"M10 2v2\" /><path d=\"M14 2v2\" /><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\" /><path d=\"M6 2v2\" />",
+  IconShieldOn: "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />",
+  IconShieldOff: "<path d=\"m2 2 20 20\" /><path d=\"M5 5a1 1 0 0 0-1 1v7c0 5 3.5 7.5 7.67 8.94a1 1 0 0 0 .67.01c2.35-.82 4.48-1.97 5.9-3.71\" /><path d=\"M9.309 3.652A12.252 12.252 0 0 0 11.24 2.28a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v7a9.784 9.784 0 0 1-.08 1.264\" />",
+  IconMoon: "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />",
+  IconSun: "<circle cx=\"12\" cy=\"12\" r=\"4\" /><path d=\"M12 2v2\" /><path d=\"M12 20v2\" /><path d=\"m4.93 4.93 1.41 1.41\" /><path d=\"m17.66 17.66 1.41 1.41\" /><path d=\"M2 12h2\" /><path d=\"M20 12h2\" /><path d=\"m6.34 17.66-1.41 1.41\" /><path d=\"m19.07 4.93-1.41 1.41\" />",
+  IconThemeSystem: "<path d=\"M12 2v2\" /><path d=\"M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715\" /><path d=\"M16 12a4 4 0 0 0-4-4\" /><path d=\"m19 5-1.256 1.256\" /><path d=\"M20 12h2\" />",
+  IconCornerRound: "<circle cx=\"12\" cy=\"12\" r=\"10\" />",
+  IconCornerSoft: "<path d=\"M21 11a8 8 0 0 0-8-8\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />",
+  IconCornerSquare: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />",
+  IconCornerLeaf: "<path d=\"M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20\" /><path d=\"M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13\" />",
+  IconMotionOff: "<path d=\"m2 2 20 20\" /><path d=\"M8.35 2.69A10 10 0 0 1 21.3 15.65\" /><path d=\"M19.08 19.08A10 10 0 1 1 4.92 4.92\" />",
+  IconMotionSubtle: "<path d=\"M12.8 19.6A2 2 0 1 0 14 16H2\" /><path d=\"M17.5 8a2.5 2.5 0 1 1 2 4H2\" /><path d=\"M9.8 4.4A2 2 0 1 1 11 8H2\" />",
+  IconMotionWild: "<path d=\"M21 4H3\" /><path d=\"M18 8H6\" /><path d=\"M19 12H9\" /><path d=\"M16 16h-6\" /><path d=\"M11 20H9\" />",
+  IconMotionStorm: "<path d=\"M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973\" /><path d=\"m13 12-3 5h4l-3 5\" />",
+  IconLabelText: "<path d=\"M12 4v16\" /><path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\" /><path d=\"M9 20h6\" />",
+  IconLabelTextGlyph: "<path d=\"M12 20h-1a2 2 0 0 1-2-2 2 2 0 0 1-2 2H6\" /><path d=\"M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7\" /><path d=\"M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1\" /><path d=\"M6 4h1a2 2 0 0 1 2 2 2 2 0 0 1 2-2h1\" /><path d=\"M9 6v12\" />",
+  IconLabelGlyph: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /><circle cx=\"9\" cy=\"9\" r=\"2\" /><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />",
+  IconLabelReactive: "<path d=\"M14 4.1 12 6\" /><path d=\"m5.1 8-2.9-.8\" /><path d=\"m6 12-1.9 2\" /><path d=\"M7.2 2.2 8 5.1\" /><path d=\"M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z\" />",
+  IconAccentSystem: "<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\" /><path d=\"m14 7 3 3\" /><path d=\"M5 6v4\" /><path d=\"M19 14v4\" /><path d=\"M10 2v2\" /><path d=\"M7 8H3\" /><path d=\"M21 16h-4\" /><path d=\"M11 3H9\" />",
+  IconGear: "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />",
+  IconDashboard: "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" /><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />",
+  IconFolder: "<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\" />",
+  IconFolderAdd: "<path d=\"M12 10v6\" /><path d=\"M9 13h6\" /><path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\" />",
+  IconPhone: "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\" /><path d=\"M12 18h.01\" />",
+  IconServer: "<rect width=\"20\" height=\"8\" x=\"2\" y=\"2\" rx=\"2\" ry=\"2\" /><rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\" ry=\"2\" /><line x1=\"6\" x2=\"6.01\" y1=\"6\" y2=\"6\" /><line x1=\"6\" x2=\"6.01\" y1=\"18\" y2=\"18\" />",
+  IconLaptop: "<path d=\"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z\" /><path d=\"M20.054 15.987H3.946\" />",
+  IconApp: "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\" /><path d=\"M6 8h.01\" /><path d=\"M10 8h.01\" /><path d=\"M14 8h.01\" />",
+  IconRestore: "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" />",
+  IconSync: "<path d=\"M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" /><path d=\"M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16\" /><path d=\"M16 16h5v5\" />",
+  IconAnomalies: "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />",
+  IconTabGeneral: "<path d=\"M10 5H3\" /><path d=\"M12 19H3\" /><path d=\"M14 3v4\" /><path d=\"M16 17v4\" /><path d=\"M21 12h-9\" /><path d=\"M21 19h-5\" /><path d=\"M21 5h-7\" /><path d=\"M8 10v4\" /><path d=\"M8 12H3\" />",
+  IconTabLook: "<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\" /><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\" /><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\" /><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\" /><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />",
+  IconTabSecurity: "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" />",
+  IconTabApp: "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\" /><path d=\"M12 18h.01\" />",
+  IconTabStorage: "<path d=\"M10 16h.01\" /><path d=\"M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" /><path d=\"M21.946 12.013H2.054\" /><path d=\"M6 16h.01\" />",
+  IconSchedules: "<path d=\"M16 2v3\" /><path d=\"M17 15.5v1.7l1 .625\" /><path d=\"M21 8.936V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.935\" /><path d=\"M3 9h9.873\" /><path d=\"M8 2v3\" /><circle cx=\"17\" cy=\"17\" r=\"5\" />",
+  IconNotifications: "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />",
+  IconDiagnostics: "<path d=\"M11 2v2\" /><path d=\"M5 2v2\" /><path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\" /><path d=\"M8 15a6 6 0 0 0 12 0v-3\" /><circle cx=\"20\" cy=\"10\" r=\"2\" />",
+  IconSort: "<path d=\"m21 16-4 4-4-4\" /><path d=\"M17 20V4\" /><path d=\"m3 8 4-4 4 4\" /><path d=\"M7 4v16\" />",
+  IconFolderUp: "<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\" /><path d=\"M12 10v6\" /><path d=\"m9 13 3-3 3 3\" />",
+  IconWhatsNew: "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /><path d=\"M20 2v4\" /><path d=\"M22 4h-4\" /><circle cx=\"4\" cy=\"20\" r=\"2\" />",
+  IconMailOpen: "<path d=\"M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z\" /><path d=\"m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10\" />",
+  IconManual: "<path d=\"M12 5v16\" /><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\" />",
+  IconManualOpen: "<path d=\"M12 5v16\" /><path d=\"M16 13h2\" /><path d=\"M16 9h2\" /><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\" /><path d=\"M6 13h2\" /><path d=\"M6 9h2\" />",
+  IconUpdate: "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" /><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /><path d=\"M8 16H3v5\" />",
+  IconUpToDate: "<path d=\"M21.801 10A10 10 0 1 1 17 3.335\" /><path d=\"m9 11 3 3L22 4\" />",
+  IconUpdateAvailable: "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16 12-4-4-4 4\" /><path d=\"M12 16V8\" />",
 }

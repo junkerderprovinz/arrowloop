@@ -2,7 +2,8 @@
 
 Run from anywhere:  python scripts/gen_glyphs.py
 
-scripts/glyphs.json is GlimStone's reference/glyphs.json, copied unchanged.
+scripts/glyphs.json is GlimStone's glyphs.json, copied unchanged, and
+scripts/glyphs-line.json its line drawings, keyed by the same names.
 Each entry is one meaning: its drawing, where the drawing comes from, the
 measured ink box and a square viewBox cropped to that ink, so glyphs from
 different sets and grids fill their box alike. Refresh the copy from GlimStone
@@ -22,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "web" / "src" / "components" / "glyphs.tsx"
 ASSORTMENT = {e["name"]: e for e in json.loads((ROOT / "scripts" / "glyphs.json").read_text(encoding="utf-8"))}
+LINES = {e["name"]: e for e in json.loads((ROOT / "scripts" / "glyphs-line.json").read_text(encoding="utf-8"))}
 
 # The assortment covers every app that speaks GlimStone; these are the meanings
 # ArrowLoop has, some of them for pages that are still being built.
@@ -301,6 +303,7 @@ LICENCES = [
     ("Tabler Icons", "Tabler Icons, https://tabler.io/icons (MIT)"),
     ("Material Design Icons", "Material Design Icons, https://pictogrammers.com/library/mdi/ (Apache 2.0)"),
     ("Simple Icons", "Simple Icons, https://simpleicons.org (CC0)"),
+    ("Lucide", "Lucide, https://lucide.dev (ISC, scripts/LICENSE-lucide.txt)"),
 ]
 NO_LICENCE = ("Drawn", "KnightLoader's drawing")
 
@@ -327,26 +330,53 @@ HEADER = """// ArrowLoop's icon set.
 // its accessible name. Each viewBox is a square cropped to the drawing's
 // measured ink, which makes glyphs from different sets the same size in the
 // same box.
+//
+// A glyph with a line drawing carries both on the line set's 24-unit grid, the
+// filled one scaled onto it from its own box, and the stylesheet shows the one
+// the root's data-glyphs asks for, so a switch needs no render.
 
 import type { ReactNode, SVGProps } from 'react'
 
+const fit = (n: number) => Number(n.toFixed(4))
+
 function G({
   box,
+  line,
   mirror = false,
   children,
   ...rest
-}: { box: string; mirror?: boolean; children: ReactNode } & SVGProps<SVGSVGElement>) {
+}: { box: string; line?: string; mirror?: boolean; children: ReactNode } & SVGProps<SVGSVGElement>) {
+  const drawing = line ? LINE[line] : undefined
+  const [x = 0, y = 0, side = 24] = box.split(' ').map(Number)
+  const s = 24 / side
   return (
     <svg
       width="14"
       height="14"
-      viewBox={box}
+      viewBox={drawing ? '0 0 24 24' : box}
       fill="currentColor"
       className={mirror ? 'shrink-0 rtl:-scale-x-100' : 'shrink-0'}
       aria-hidden="true"
       {...rest}
     >
-      {children}
+      {drawing ? (
+        <>
+          <g className="glim-glyph-filled" transform={`matrix(${fit(s)} 0 0 ${fit(s)} ${fit(-x * s)} ${fit(-y * s)})`}>
+            {children}
+          </g>
+          <g
+            className="glim-glyph-line"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            dangerouslySetInnerHTML={{ __html: drawing }}
+          />
+        </>
+      ) : (
+        children
+      )}
     </svg>
   )
 }
@@ -389,16 +419,17 @@ def jsx(svg):
 def component(entry):
     name = entry["name"]
     mirror = " mirror" if name in MIRRORED else ""
+    line = ' line="%s"' % name if name in LINES else ""
     body = "\n".join("      " + line for line in jsx(entry["svg"]))
     return (
         "\n/** %s. %s. */\n"
         "export function %s(props: SVGProps<SVGSVGElement>) {\n"
         "  return (\n"
-        '    <G box="%s"%s {...props}>\n'
+        '    <G box="%s"%s%s {...props}>\n'
         "%s\n"
         "    </G>\n"
         "  )\n"
-        "}\n" % (entry["means"], entry["source"].rstrip("."), name, entry["viewBox"], mirror, body)
+        "}\n" % (entry["means"], entry["source"].rstrip("."), name, entry["viewBox"], line, mirror, body)
     )
 
 
@@ -426,7 +457,7 @@ def main():
     entries = [e for e in ASSORTMENT.values() if e["name"] in STANDARD] + APP
 
     used = []
-    for e in entries:
+    for e in entries + [LINES[e["name"]] for e in entries if e["name"] in LINES]:
         line = licence(e["name"], e["source"])
         if line and line not in used:
             used.append(line)
@@ -444,6 +475,11 @@ def main():
 
     out = [HEADER % {"licences": licences, "trademarks": trademarks}]
     out.extend(component(e) for e in entries)
+    lines = {e["name"]: LINES[e["name"]]["svg"] for e in entries if e["name"] in LINES}
+    out.append(
+        "\n// The line drawings, by glyph name.\nconst LINE: Record<string, string> = {\n%s}\n"
+        % "".join("  %s: %s,\n" % (n, json.dumps(svg)) for n, svg in lines.items())
+    )
     OUT.write_text("".join(out), encoding="utf-8", newline="")
     print("wrote %d glyphs to %s" % (len(entries), OUT.relative_to(ROOT)))
 
