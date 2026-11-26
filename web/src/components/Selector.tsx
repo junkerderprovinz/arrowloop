@@ -296,7 +296,6 @@ export function Selector<T extends string>({
       }
       style={{
         borderRadius: variant === 'well' ? 'var(--radius-pill)' : undefined,
-        opacity: disabled ? 0.45 : undefined,
         pointerEvents: disabled ? 'none' : undefined,
       }}
     >
@@ -354,7 +353,11 @@ export function Selector<T extends string>({
                   : 'h-[var(--btn-h)] text-meta font-medium'
                 : 'h-[var(--badge-md)] text-meta font-medium',
               '[transition:background-color_var(--motion-content-dur)_var(--motion-ease)]',
-              active
+              disabled
+                ? active
+                  ? 'bg-off text-off'
+                  : 'bg-transparent text-off'
+                : active
                 ? 'glim-active bg-accent text-accentContrast'
                 : variant === 'well'
                   ? 'bg-transparent text-stone-textSub hover:bg-hover hover:text-stone-text'
