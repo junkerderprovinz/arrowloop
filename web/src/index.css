@@ -702,7 +702,7 @@ body {
    surface colour. Without motion every part rests at its end frame. Text in
    the pictures is sized in their own units, in welcomeArt.tsx. */
 .al-scene-frame {
-  --pic: color-mix(in srgb, var(--accent) calc((var(--ink-mix) + 100%) / 2), black);
+  --pic: color-mix(in oklab, var(--accent), var(--accent-ink));
   width: 100%;
 }
 .al-scene-pic {
