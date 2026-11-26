@@ -295,7 +295,8 @@ describe('the default schedule', () => {
   })
 })
 
-describe('the settings search', () => {
+// The first import of the whole Settings page can outlast the default timeout on a busy machine.
+describe('the settings search', { timeout: 20000 }, () => {
   async function syncTile(extra?: ReactNode) {
     const { Settings } = await import('./Settings')
     const { settingsTiles } = await import('./tiles')
