@@ -3504,7 +3504,7 @@ export const de: Translations = {
   'look.light': 'Hell',
   'look.corners': 'Ecken',
   'look.cornersHint':
-    'Wie rund jede Ecke der App ist. Karten, Knoepfe, Felder und Schalter folgen alle dieser einen Einstellung.',
+    'Wie rund jede Ecke der App ist. Karten, Knöpfe, Felder und Schalter folgen alle dieser einen Einstellung.',
   'look.round': 'Rund',
   'look.soft': 'Abgerundet',
   'look.square': 'Eckig',

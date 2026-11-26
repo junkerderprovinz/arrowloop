@@ -728,7 +728,7 @@ const fi: Translations = {
   'look.motionOff': 'Ei mitään',
   'look.motionSubtle': 'Lempeä',
   'look.motionWild': 'Villi',
-  'look.motionStorm': 'Myörsky',
+  'look.motionStorm': 'Myrsky',
   'look.lighting': 'Valo',
   'look.lightingHint': 'Miten valo osuu kortteihin ja painikkeisiin. Reuna antaa niille vaalean yläreunan, ja Hehku valaisee myös korostusvärin ja päällä olevat kytkimet.',
   'look.lightOff': 'Pois',
