@@ -94,8 +94,8 @@ function ResetDone({ removed, onDone }: { removed: SignInRemoved; onDone: () => 
   const { t } = useT()
   return (
     <div className="glim-signin-form" role="status">
-      <h2 className="text-body font-semibold text-carbon-text">{t('reset.doneTitle')}</h2>
-      <div className="flex flex-col gap-1.5 text-body text-carbon-text">
+      <h2 className="text-body font-semibold text-stone-text">{t('reset.doneTitle')}</h2>
+      <div className="flex flex-col gap-1.5 text-body text-stone-text">
         <p>{t('reset.doneIntro')}</p>
         <ul className="flex list-disc flex-col gap-1 ps-5">
           <li>{t('reset.doneSessions')}</li>
@@ -105,7 +105,7 @@ function ResetDone({ removed, onDone }: { removed: SignInRemoved; onDone: () => 
           {removed.services > 0 && <li>{t('reset.doneServices')}</li>}
         </ul>
       </div>
-      {removed.passkeys > 0 && <p className="text-subline text-carbon-textSub">{t('reset.doneAddPasskeys')}</p>}
+      {removed.passkeys > 0 && <p className="text-subline text-stone-textSub">{t('reset.doneAddPasskeys')}</p>}
       <Button label={t('reset.done')} labelKey="reset.done" glyph={<IconConfirm />} tone="accent" onClick={onDone} />
     </div>
   )

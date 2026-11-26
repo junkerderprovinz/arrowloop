@@ -43,7 +43,7 @@ export function MinAge({ value, onChange }: { value?: number; onChange: (days: n
             onChange={(days) => onChange(days > 0 ? days : undefined)}
             label={t('edit.minAgeUnit')}
           />
-          <span className="text-body text-carbon-textSub">{t('edit.minAgeUnit')}</span>
+          <span className="text-body text-stone-textSub">{t('edit.minAgeUnit')}</span>
         </span>
       )}
     </span>

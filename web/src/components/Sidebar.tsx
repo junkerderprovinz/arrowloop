@@ -23,7 +23,7 @@ import { useRainbow } from './Shell'
 const navBase =
   'glim-nav-row relative flex w-full items-center rounded-[var(--radius-pill)] px-3 py-2.5 text-[15px] font-medium transition duration-150 select-none'
 const navActive = 'glim-active bg-accent text-accentContrast'
-const navInactive = 'text-[var(--sidebar-text)] hover:bg-hover hover:text-carbon-text'
+const navInactive = 'text-[var(--sidebar-text)] hover:bg-hover hover:text-stone-text'
 
 // In rainbow mode each glyph carries its entry's own hue.
 const navHued = 'glim-hue glim-hue-icon'
@@ -191,7 +191,7 @@ export function Sidebar({
       ref={rail}
       data-nav-rail
       data-new="navigation"
-      className={`flex h-full shrink-0 flex-col overflow-x-hidden overflow-y-auto rounded-card bg-carbon-sidebar ${
+      className={`flex h-full shrink-0 flex-col overflow-x-hidden overflow-y-auto rounded-card bg-stone-sidebar ${
         narrow ? 'w-(--rail-narrow)' : 'w-56'
       }`}
     >
@@ -221,7 +221,7 @@ export function Sidebar({
         >
           {flight > 0 && <LogoLoop onRelease={shake} />}
         </LogoMark>
-        {!narrow && <span className="al-wordmark text-xl font-bold tracking-tight text-carbon-text">ArrowLoop</span>}
+        {!narrow && <span className="al-wordmark text-xl font-bold tracking-tight text-stone-text">ArrowLoop</span>}
       </button>
 
       <nav className={`flex flex-1 flex-col gap-1 ${narrow ? 'p-2' : 'p-3'}`}>{list.map((d, i) => entry(d, i))}</nav>

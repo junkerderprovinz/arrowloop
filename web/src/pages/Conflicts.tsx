@@ -292,16 +292,16 @@ function ConflictCard({
   const { drives } = usePlaces()
   const newer = newerSide(c)
   return (
-    <li className="flex min-w-0 flex-col gap-3 rounded-card bg-carbon-surface2 px-4 pb-3.5 pt-3 max-sm:px-3">
+    <li className="flex min-w-0 flex-col gap-3 rounded-card bg-stone-surface2 px-4 pb-3.5 pt-3 max-sm:px-3">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span dir="ltr" className="min-w-0 flex-1 text-start font-mono text-title font-semibold text-carbon-text [overflow-wrap:anywhere]">
+        <span dir="ltr" className="min-w-0 flex-1 text-start font-mono text-title font-semibold text-stone-text [overflow-wrap:anywhere]">
           {c.plain}
         </span>
-        <span className="shrink-0 text-subline text-carbon-textMuted">
+        <span className="shrink-0 text-subline text-stone-textMuted">
           {t('conflict.metAt')} <Since when={c.at} />
         </span>
       </div>
-      <p className="text-body text-carbon-text">{t(WHY[c.why ?? ''] ?? 'conflict.why.unknown')}</p>
+      <p className="text-body text-stone-text">{t(WHY[c.why ?? ''] ?? 'conflict.why.unknown')}</p>
 
       <div className="grid gap-2 sm:grid-cols-2">
         {(['left', 'right'] as const).map((side) => (
@@ -337,25 +337,25 @@ function SideHolds({ label, place, version, newer }: { label: string; place?: st
   const { t, locale } = useT()
   const modified = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeStyle: 'short' }).format(new Date(version.mod))
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-control bg-carbon-surface px-3 py-2">
+    <div className="flex min-w-0 flex-col gap-1 rounded-control bg-stone-surface px-3 py-2">
       <div className="flex flex-wrap items-center gap-2">
         <span className="glim-eyebrow">{label}</span>
         {newer && <Badge tone="ok">{t('conflict.newer')}</Badge>}
       </div>
       {place && (
-        <p dir="ltr" className="text-start text-subline text-carbon-textSub [overflow-wrap:anywhere]">
+        <p dir="ltr" className="text-start text-subline text-stone-textSub [overflow-wrap:anywhere]">
           {place}
         </p>
       )}
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-subline">
-        <dt className="text-carbon-textSub">{t('conflict.size')}</dt>
-        <dd className="text-carbon-text">
+        <dt className="text-stone-textSub">{t('conflict.size')}</dt>
+        <dd className="text-stone-text">
           <Num>{bytes(version.size)}</Num>
         </dd>
-        <dt className="text-carbon-textSub">{t('conflict.changed')}</dt>
-        <dd className="text-carbon-text">{modified}</dd>
-        <dt className="text-carbon-textSub">{t('conflict.namedNow')}</dt>
-        <dd dir="ltr" className="text-start font-mono text-carbon-text [overflow-wrap:anywhere]">
+        <dt className="text-stone-textSub">{t('conflict.changed')}</dt>
+        <dd className="text-stone-text">{modified}</dd>
+        <dt className="text-stone-textSub">{t('conflict.namedNow')}</dt>
+        <dd dir="ltr" className="text-start font-mono text-stone-text [overflow-wrap:anywhere]">
           {version.path.split('/').pop()}
         </dd>
       </dl>

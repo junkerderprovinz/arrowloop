@@ -92,7 +92,7 @@ export function SafetyPage() {
                     label={t('anomaly.overdueDays')}
                     onChange={(v) => setAnomalies({ overdueDays: v })}
                   />
-                  <span className="text-body text-carbon-textSub">{t('anomaly.daysLate')}</span>
+                  <span className="text-body text-stone-textSub">{t('anomaly.daysLate')}</span>
                 </span>
               </SettingsRow>
               <ToggleRow

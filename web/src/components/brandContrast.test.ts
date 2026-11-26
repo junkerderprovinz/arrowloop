@@ -15,7 +15,7 @@ const themed = readFileSync(join(here, '..', 'brandGlyphs.css'), 'utf8')
 const picker = readFileSync(join(here, 'ProviderPicker.tsx'), 'utf8')
 const tokens = readFileSync(join(here, '..', 'tokens.css'), 'utf8')
 
-/** The resting tile, --carbon-surface2, by theme. */
+/** The resting tile, --stone-surface2, by theme. */
 const GROUNDS = {
   dunkel: ['#393939'],
   hell: ['#e8e8e8'],

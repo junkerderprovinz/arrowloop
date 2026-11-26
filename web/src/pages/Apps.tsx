@@ -277,7 +277,7 @@ function ServerCard({ version }: { version: string }) {
 /** The version every download on a card gives, linked to its release where it is one. */
 function ReleaseVersion({ version }: { version: string }) {
   const plain = /^v\d+\.\d+\.\d+$/.test(version)
-  const cls = 'glim-num absolute end-5 top-3 text-meta text-carbon-textMuted'
+  const cls = 'glim-num absolute end-5 top-3 text-meta text-stone-textMuted'
   if (!plain) return <span className={cls}>{shownVersion(version)}</span>
   return (
     <a
@@ -285,7 +285,7 @@ function ReleaseVersion({ version }: { version: string }) {
       target="_blank"
       rel="noreferrer noopener"
       onClick={followExternal}
-      className={`${cls} no-underline hover:text-carbon-text`}
+      className={`${cls} no-underline hover:text-stone-text`}
     >
       {shownVersion(version)}
     </a>

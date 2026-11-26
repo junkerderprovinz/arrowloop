@@ -6,8 +6,8 @@ const TONE: Record<RunTone, string> = {
   ok: 'bg-statusOkSolid',
   warn: 'bg-statusWarnSolid',
   fail: 'bg-statusFailSolid',
-  stopped: 'bg-carbon-textMuted',
-  none: 'bg-carbon-surface3',
+  stopped: 'bg-stone-textMuted',
+  none: 'bg-stone-surface3',
 }
 
 /**

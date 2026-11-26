@@ -73,7 +73,7 @@ export function HistoryCard({ hueIndex }: { hueIndex: number }) {
                 disabled={busy}
                 onClick={() => setAsking(true)}
               />
-              <span className="text-meta text-carbon-textMuted">{t('history.deleteOldStays')}</span>
+              <span className="text-meta text-stone-textMuted">{t('history.deleteOldStays')}</span>
             </span>
           </SettingsRow>
         </>

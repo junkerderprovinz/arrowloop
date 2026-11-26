@@ -220,10 +220,10 @@ export function SettingsSearch({ tiles, tile }: { tiles: Tile[]; tile: TileId })
       className="relative mb-6 w-full"
     >
       <div
-        className="flex h-[var(--btn-h)] items-center gap-2 bg-carbon-surface2 ps-3 pe-1"
+        className="flex h-[var(--btn-h)] items-center gap-2 bg-stone-surface2 ps-3 pe-1"
         style={{ borderRadius: 'var(--radius-control)' }}
       >
-        <span className="shrink-0 text-carbon-textMuted">
+        <span className="shrink-0 text-stone-textMuted">
           <IconSearch />
         </span>
         <input
@@ -246,7 +246,7 @@ export function SettingsSearch({ tiles, tile }: { tiles: Tile[]; tile: TileId })
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
-          className="h-full min-w-0 flex-1 bg-transparent text-body text-carbon-text outline-none placeholder:text-(--field-placeholder) [&::-webkit-search-cancel-button]:hidden"
+          className="h-full min-w-0 flex-1 bg-transparent text-body text-stone-text outline-none placeholder:text-(--field-placeholder) [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <button
@@ -257,7 +257,7 @@ export function SettingsSearch({ tiles, tile }: { tiles: Tile[]; tile: TileId })
               setQuery('')
               field.current?.focus()
             }}
-            className="glim-btn-bare flex h-8 w-8 items-center justify-center rounded-control text-carbon-textSub"
+            className="glim-btn-bare flex h-8 w-8 items-center justify-center rounded-control text-stone-textSub"
           >
             <IconClose />
           </button>
@@ -273,11 +273,11 @@ export function SettingsSearch({ tiles, tile }: { tiles: Tile[]; tile: TileId })
           aria-label={t('settings.searchResults')}
           // A press on a result would blur the field and close the list first.
           onMouseDown={(e) => e.preventDefault()}
-          className="glim-fade absolute inset-x-0 top-full z-30 mt-2 max-h-[60vh] overflow-y-auto rounded-card bg-carbon-surface py-1.5"
+          className="glim-fade absolute inset-x-0 top-full z-30 mt-2 max-h-[60vh] overflow-y-auto rounded-card bg-stone-surface py-1.5"
           style={{ boxShadow: 'var(--elevation)' }}
         >
           {shown.length === 0 && (
-            <p className="px-4 py-6 text-center text-subline text-carbon-textMuted">{t('settings.searchNone')}</p>
+            <p className="px-4 py-6 text-center text-subline text-stone-textMuted">{t('settings.searchNone')}</p>
           )}
           {groups.map((g) => (
             <div key={g.tile} role="group" aria-label={g.name} className="py-1">
@@ -291,12 +291,12 @@ export function SettingsSearch({ tiles, tile }: { tiles: Tile[]; tile: TileId })
                   onMouseEnter={() => setActive(index)}
                   onClick={() => pick(hit)}
                   className={`flex cursor-pointer flex-col gap-0.5 px-4 py-2 text-body ${
-                    index === active ? 'bg-hover text-carbon-text' : 'text-carbon-textSub'
+                    index === active ? 'bg-hover text-stone-text' : 'text-stone-textSub'
                   }`}
                 >
                   <span className="truncate">{hit.item.name}</span>
                   {(hit.item.cardName || hit.inHint || hit.item.tier === 0) && (
-                    <span className="flex min-w-0 gap-2 text-meta text-carbon-textMuted">
+                    <span className="flex min-w-0 gap-2 text-meta text-stone-textMuted">
                       <span className="truncate">
                         {hit.item.former
                           ? t('settings.searchFormer', { tile: hit.item.tileName })

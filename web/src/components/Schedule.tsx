@@ -184,7 +184,7 @@ export function ScheduleDetails({
                     className={`glim-hue grow px-2.5 py-1 text-meta font-medium transition-colors ${
                       on
                         ? 'bg-accent text-accentContrast hover:bg-accentHover'
-                        : 'bg-transparent text-carbon-textMuted hover:bg-hover hover:text-carbon-text'
+                        : 'bg-transparent text-stone-textMuted hover:bg-hover hover:text-stone-text'
                     }`}
                   >
                     {t(`schedule.day.${key}` as const)}
@@ -234,7 +234,7 @@ function DetailRow({
 }) {
   return (
     <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-      <span className="flex min-w-0 flex-[1_1_12.5rem] items-center gap-1.5 text-body text-carbon-text">
+      <span className="flex min-w-0 flex-[1_1_12.5rem] items-center gap-1.5 text-body text-stone-text">
         {label}
         {hint && <InfoBubble tip={hint} />}
       </span>

@@ -73,7 +73,7 @@ export function Held({
       <div inert className={`min-w-0 max-w-full opacity-50 grayscale ${block ? 'flex-[1_1_20rem]' : 'flex'}`}>
         {children}
       </div>
-      <span className="shrink-0 text-subline text-carbon-textMuted" data-tip={t('edit.globalTip')}>
+      <span className="shrink-0 text-subline text-stone-textMuted" data-tip={t('edit.globalTip')}>
         {t('edit.global')}
       </span>
     </div>
@@ -98,7 +98,7 @@ export function SettingRow({
   return (
     <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
       {/* Not a flex box, so a label that wraps keeps its (i) after its last word. */}
-      <span data-glim-label={label} className="min-w-0 flex-[1_1_12.5rem] text-body text-carbon-text">
+      <span data-glim-label={label} className="min-w-0 flex-[1_1_12.5rem] text-body text-stone-text">
         {label}
         {hint && (
           <span className="ms-1.5 inline-flex align-middle">

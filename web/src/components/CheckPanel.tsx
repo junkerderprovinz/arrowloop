@@ -94,7 +94,7 @@ export function CheckPanel({ job, start = false }: { job: string; start?: boolea
           {rows.map((r) => (
             <li key={r.key} className="flex items-start gap-2 text-subline">
               <Badge tone={r.bad ? 'fail' : 'warn'}>{r.bad ? '!' : '?'}</Badge>
-              <span className="min-w-0 flex-1 break-words text-carbon-text">{r.text}</span>
+              <span className="min-w-0 flex-1 break-words text-stone-text">{r.text}</span>
             </li>
           ))}
         </ul>

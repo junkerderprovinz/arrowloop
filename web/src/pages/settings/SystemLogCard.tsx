@@ -36,10 +36,10 @@ export function SystemLogCard({ hueIndex }: { hueIndex: number }) {
   return (
     <Card title={t('systemLog.title')} hint={t('systemLog.hint')} hueIndex={hueIndex}>
       {lines.length === 0 ? (
-        <p className="text-subline text-carbon-textMuted">{t('systemLog.empty')}</p>
+        <p className="text-subline text-stone-textMuted">{t('systemLog.empty')}</p>
       ) : (
         <ul
-          className="flex max-h-96 flex-col divide-y divide-carbon-border/60 overflow-y-auto"
+          className="flex max-h-96 flex-col divide-y divide-stone-border/60 overflow-y-auto"
           aria-label={t('systemLog.title')}
           // A list that scrolls on its own has to be reachable without a mouse.
           tabIndex={0}
@@ -48,7 +48,7 @@ export function SystemLogCard({ hueIndex }: { hueIndex: number }) {
             <li key={line.ID} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <Badge tone="neutral">{t(SOURCE[line.Source])}</Badge>
-                <span className="glim-num text-subline text-carbon-textSub" title={new Date(line.At).toLocaleString(locale)}>
+                <span className="glim-num text-subline text-stone-textSub" title={new Date(line.At).toLocaleString(locale)}>
                   {dayTime(line.At, locale, (p) => t('list.when', p))}
                 </span>
                 {line.Count > 1 && (
@@ -57,7 +57,7 @@ export function SystemLogCard({ hueIndex }: { hueIndex: number }) {
                   </Badge>
                 )}
               </span>
-              <span className="text-subline text-carbon-text [overflow-wrap:anywhere]">{line.Text}</span>
+              <span className="text-subline text-stone-text [overflow-wrap:anywhere]">{line.Text}</span>
             </li>
           ))}
         </ul>

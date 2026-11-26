@@ -39,7 +39,7 @@ const HEADLINE: Record<Exclude<Headline, 'needs'>, TranslationKey> = {
 }
 
 const MARK: Record<Headline, string> = {
-  empty: 'text-carbon-textMuted',
+  empty: 'text-stone-textMuted',
   needs: 'text-statusWarn',
   running: 'text-accentGlyph',
   notes: 'text-statusOk',
@@ -136,7 +136,7 @@ export function Overview({
       {empty ? (
         <Card title={t('nav.jobs')} hueIndex={0}>
           <div className="flex flex-col items-center gap-4 py-4 text-center">
-            <p className="max-w-prose text-body text-carbon-textSub">{t('phone.noJobs')}</p>
+            <p className="max-w-prose text-body text-stone-textSub">{t('phone.noJobs')}</p>
             <Button label={t('edit.add')} labelKey="edit.add" glyph={<IconAdd />} tone="accent" disabled={!config.jobs} onClick={add} />
           </div>
         </Card>
@@ -227,14 +227,14 @@ function Head({ headline, needs, jobs, paused }: { headline: Headline; needs: nu
     .join(' · ')
   return (
     <div data-testid="overview-head" data-new="overview" className="flex items-center gap-4 pt-2 md:gap-5">
-      <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-carbon-surface ${MARK[headline]}`}>
+      <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-stone-surface ${MARK[headline]}`}>
         <LogoMark size={36} className={headline === 'running' ? 'al-turning shrink-0' : 'shrink-0'} />
       </span>
       <div className="min-w-0 flex-1">
-        <h1 className="text-status font-semibold leading-tight text-carbon-text">
+        <h1 className="text-status font-semibold leading-tight text-stone-text">
           {headline === 'needs' ? t('overview.head.needs', { count: needs }) : t(HEADLINE[headline])}
         </h1>
-        {line && <p className="glim-num mt-1 text-subline text-carbon-textSub">{line}</p>}
+        {line && <p className="glim-num mt-1 text-subline text-stone-textSub">{line}</p>}
       </div>
     </div>
   )
@@ -253,13 +253,13 @@ function Tile({ to, label, value, tone, note }: { to: string; label: string; val
   return (
     <Link
       to={to}
-      className="glim-row flex min-w-0 grow basis-[calc((100%-0.75rem)/2)] flex-col gap-1 rounded-control bg-carbon-surface2 px-4 py-3 @lg:basis-[calc((100%-1.5rem)/3)] @4xl:basis-0 transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+      className="glim-row flex min-w-0 grow basis-[calc((100%-0.75rem)/2)] flex-col gap-1 rounded-control bg-stone-surface2 px-4 py-3 @lg:basis-[calc((100%-1.5rem)/3)] @4xl:basis-0 transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
     >
-      <span className={`glim-num text-status font-bold leading-tight ${tone && value > 0 ? TONE[tone] : 'text-carbon-text'}`}>
+      <span className={`glim-num text-status font-bold leading-tight ${tone && value > 0 ? TONE[tone] : 'text-stone-text'}`}>
         {new Intl.NumberFormat(lang).format(value)}
       </span>
-      <span className="text-subline leading-tight text-carbon-textSub [overflow-wrap:anywhere]">{label}</span>
-      {note && <span className="text-meta leading-tight text-carbon-textMuted [overflow-wrap:anywhere]">{note}</span>}
+      <span className="text-subline leading-tight text-stone-textSub [overflow-wrap:anywhere]">{label}</span>
+      {note && <span className="text-meta leading-tight text-stone-textMuted [overflow-wrap:anywhere]">{note}</span>}
     </Link>
   )
 }
@@ -314,12 +314,12 @@ function JobLine({
           <Link
             to={`/jobs/${encodeURIComponent(job.name)}`}
             onClick={keepInLine}
-            className="min-w-0 truncate text-body font-medium text-carbon-text hover:underline"
+            className="min-w-0 truncate text-body font-medium text-stone-text hover:underline"
           >
             {job.name}
           </Link>
           {(last || next) && (
-            <span className="glim-num flex flex-wrap gap-x-3 text-subline text-carbon-textSub">
+            <span className="glim-num flex flex-wrap gap-x-3 text-subline text-stone-textSub">
               {last && <span>{t('jobs.lastRun', { when: when(last.Finished) })}</span>}
               {next && <span>{t('jobs.fact.next', { when: when(next) })}</span>}
             </span>

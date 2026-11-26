@@ -177,7 +177,7 @@ function MenuPanel({
       aria-label={label}
       onKeyDown={move}
       onContextMenu={(e) => e.preventDefault()}
-      className={`fixed z-50 flex min-w-48 flex-col rounded-card bg-carbon-surface py-1 shadow-xl glim-fade${
+      className={`fixed z-50 flex min-w-48 flex-col rounded-card bg-stone-surface py-1 shadow-xl glim-fade${
         hue.className ? ` ${hue.className}` : ''
       }`}
       style={{ left: at?.left ?? -9999, top: at?.top ?? -9999, ...(hue.style ?? {}) } as CSSProperties}
@@ -195,9 +195,9 @@ function MenuPanel({
             onClose()
             item.onSelect()
           }}
-          className="flex w-full items-center gap-2.5 px-3 py-2 text-start text-body text-carbon-textSub transition-colors hover:bg-hover hover:text-carbon-text focus-visible:bg-hover focus-visible:text-carbon-text disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex w-full items-center gap-2.5 px-3 py-2 text-start text-body text-stone-textSub transition-colors hover:bg-hover hover:text-stone-text focus-visible:bg-hover focus-visible:text-stone-text disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <span className="flex w-4 shrink-0 justify-center text-carbon-textMuted" aria-hidden>
+          <span className="flex w-4 shrink-0 justify-center text-stone-textMuted" aria-hidden>
             {glyphFor(item.labelKey)}
           </span>
           {item.label}

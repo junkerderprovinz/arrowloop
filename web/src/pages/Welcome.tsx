@@ -89,10 +89,10 @@ export function Welcome({ fresh }: { fresh: boolean | null }) {
   return (
     <div className="mx-auto mt-[6vh] flex w-full max-w-[47.5rem] flex-col items-center gap-[22px] pb-6 text-center">
       <LogoMark size={120} style={{ color: LOGO_GOLD }} />
-      <h1 className="text-status font-semibold leading-tight text-carbon-text">{t('welcome.title')}</h1>
-      <p className="text-body text-carbon-textSub">{t('welcome.lead')}</p>
+      <h1 className="text-status font-semibold leading-tight text-stone-text">{t('welcome.title')}</h1>
+      <p className="text-body text-stone-textSub">{t('welcome.lead')}</p>
       {line && (
-        <p data-testid="welcome-found" className="flex items-center gap-2 text-subline text-carbon-textSub">
+        <p data-testid="welcome-found" className="flex items-center gap-2 text-subline text-stone-textSub">
           <span className="flex flex-none text-accentGlyph [&_svg]:h-4 [&_svg]:w-4">
             <IconSearch />
           </span>
@@ -118,7 +118,7 @@ export function Welcome({ fresh }: { fresh: boolean | null }) {
                 data-state={state}
                 aria-current={state === 'next' ? 'step' : undefined}
                 style={hueVars(i) as CSSProperties}
-                className="glim-hue relative flex flex-col gap-3 rounded-card bg-carbon-surface p-[18px]"
+                className="glim-hue relative flex flex-col gap-3 rounded-card bg-stone-surface p-[18px]"
               >
                 <div className="flex gap-3">
                   <StepMark n={i + 1} state={state} />
@@ -127,14 +127,14 @@ export function Welcome({ fresh }: { fresh: boolean | null }) {
                     {to && state !== 'done' ? (
                       <Link
                         to={to}
-                        className="text-body font-semibold text-carbon-text hover:underline after:absolute after:inset-0 after:rounded-card"
+                        className="text-body font-semibold text-stone-text hover:underline after:absolute after:inset-0 after:rounded-card"
                       >
                         {name}
                       </Link>
                     ) : (
-                      <span className="text-body font-semibold text-carbon-text">{name}</span>
+                      <span className="text-body font-semibold text-stone-text">{name}</span>
                     )}
-                    <span className="text-subline text-carbon-textMuted">{t(sub)}</span>
+                    <span className="text-subline text-stone-textMuted">{t(sub)}</span>
                   </div>
                 </div>
                 <div data-step-frame className="al-scene-frame mx-auto mt-auto max-w-[280px]">
@@ -161,7 +161,7 @@ export function Welcome({ fresh }: { fresh: boolean | null }) {
           onClick={() => navigate('/jobs')}
         />
       </div>
-      <p className="text-body text-carbon-textSub">{t('welcome.before')}</p>
+      <p className="text-body text-stone-textSub">{t('welcome.before')}</p>
     </div>
   )
 }

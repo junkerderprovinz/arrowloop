@@ -40,7 +40,7 @@ export function Tiles<T extends string>({
   const { lang } = useT()
   const format = new Intl.NumberFormat(lang)
   return (
-    <div role="group" aria-label={label} className="rounded-card bg-carbon-surface p-3 max-[600px]:p-2">
+    <div role="group" aria-label={label} className="rounded-card bg-stone-surface p-3 max-[600px]:p-2">
       <div className="flex flex-wrap gap-2 max-[860px]:grid max-[860px]:grid-cols-2 max-[600px]:flex max-[600px]:flex-nowrap max-[600px]:gap-1.5 max-[600px]:overflow-x-auto max-[600px]:[scrollbar-width:none]">
         {tiles.map((tile, i) => {
           const on = tile.id === chosen
@@ -52,7 +52,7 @@ export function Tiles<T extends string>({
               onClick={() => onChoose(tile.id)}
               style={hueVars(i) as CSSProperties}
               className={`glim-hue glim-hue-icon grid min-w-max flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 rounded-card px-3 py-2 text-start transition-colors max-[860px]:min-w-0 max-[600px]:flex max-[600px]:flex-none max-[600px]:gap-x-1.5 max-[600px]:rounded-[var(--radius-pill)] max-[600px]:py-1.5 ${
-                on ? 'glim-active bg-accent text-accentContrast' : 'bg-carbon-surface2 text-carbon-text hover:bg-hover'
+                on ? 'glim-active bg-accent text-accentContrast' : 'bg-stone-surface2 text-stone-text hover:bg-hover'
               }`}
             >
               <span className="row-span-2 flex [&_svg]:h-[22px] [&_svg]:w-[22px] max-[600px]:[&_svg]:h-4 max-[600px]:[&_svg]:w-4" aria-hidden>

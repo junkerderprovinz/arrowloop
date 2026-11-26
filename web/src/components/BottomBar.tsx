@@ -23,7 +23,7 @@ const slotBase =
   'glim-nav-row glim-hue glim-hue-icon flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-control text-meta'
 
 function slotClass(active: boolean): string {
-  return `${slotBase} ${active ? 'glim-active bg-accent text-accentContrast font-semibold' : 'text-carbon-textMuted'}`
+  return `${slotBase} ${active ? 'glim-active bg-accent text-accentContrast font-semibold' : 'text-stone-textMuted'}`
 }
 
 /** The glyph over its word; in the hiding modes the word is the accessible name. */
@@ -100,7 +100,7 @@ export function BottomBar({
 
   return (
     <nav aria-label={t('nav.label')} className="shrink-0 pt-2">
-      <div data-new="navigation" className="flex h-12 gap-1 rounded-card bg-carbon-sidebar p-1">
+      <div data-new="navigation" className="flex h-12 gap-1 rounded-card bg-stone-sidebar p-1">
         {slots.map((d, i) => {
           const active = onDestination(pathname, d)
           const label = t(d.labelKey)
@@ -190,15 +190,15 @@ function MoreSheet({
         aria-modal="true"
         aria-label={t('nav.more')}
         data-nav-rail
-        className="glim-page-enter relative m-2 flex flex-col gap-1 rounded-card bg-carbon-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        className="glim-page-enter relative m-2 flex flex-col gap-1 rounded-card bg-stone-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
         <div className="flex items-center justify-between ps-3">
-          <h2 className="text-title font-semibold text-carbon-text">{t('nav.more')}</h2>
+          <h2 className="text-title font-semibold text-stone-text">{t('nav.more')}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={t('common.close')}
-            className="glim-btn-bare flex h-10 w-10 items-center justify-center rounded-control text-carbon-textSub"
+            className="glim-btn-bare flex h-10 w-10 items-center justify-center rounded-control text-stone-textSub"
           >
             <IconClose />
           </button>
@@ -213,7 +213,7 @@ function MoreSheet({
               to={d.to}
               onClick={onClose}
               aria-current={active ? 'page' : undefined}
-              className={`${row} glim-hue glim-hue-icon ${active ? 'glim-active bg-accent text-accentContrast' : 'text-carbon-text'}`}
+              className={`${row} glim-hue glim-hue-icon ${active ? 'glim-active bg-accent text-accentContrast' : 'text-stone-text'}`}
               style={hueVars(hueOffset + i) as CSSProperties}
             >
               <span className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5">
@@ -228,7 +228,7 @@ function MoreSheet({
           <button
             type="button"
             onClick={signOutHere}
-            className={`${row} mt-2 text-carbon-textMuted`}
+            className={`${row} mt-2 text-stone-textMuted`}
           >
             <span className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5">
               <IconSignOut />

@@ -55,7 +55,7 @@ describe('the VPN a job goes through', () => {
   it('says where to set one up while none is, in the colour of any other description', async () => {
     render(<Job />)
     const line = await screen.findByText(/No VPN is set up yet/)
-    expect(line.className).toContain('text-carbon-textSub')
+    expect(line.className).toContain('text-stone-textSub')
     expect(line.className).not.toContain('text-statusWarn')
   })
 

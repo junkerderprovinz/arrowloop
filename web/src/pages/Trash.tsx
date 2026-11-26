@@ -382,7 +382,7 @@ function SideList({
       <div className="glim-row flex min-h-9 items-center gap-3">
         <h3 className="glim-eyebrow">{t(side.side === 'left' ? 'edit.left' : 'edit.right')}</h3>
         {!side.error && !side.unchecked && (
-          <span className="glim-num text-meta text-carbon-textMuted">
+          <span className="glim-num text-meta text-stone-textMuted">
             {t('trash.holding', { count: side.total, size: bytes(side.bytes) })}
           </span>
         )}
@@ -406,7 +406,7 @@ function SideList({
                 key={e.remote}
                 className="glim-row flex min-h-10 items-center gap-3 rounded-control px-2 text-subline hover:bg-hover"
               >
-                <span className="min-w-0 flex-1 truncate font-mono text-carbon-text" title={e.remote}>
+                <span className="min-w-0 flex-1 truncate font-mono text-stone-text" title={e.remote}>
                   {e.path}
                 </span>
                 {/* A file somebody put there by hand has no run, and the engine
@@ -425,12 +425,12 @@ function SideList({
                     onClick={() => onRestore(e)}
                   />
                 </span>
-                <span className="w-20 shrink-0 whitespace-nowrap text-carbon-textMuted max-sm:hidden">
+                <span className="w-20 shrink-0 whitespace-nowrap text-stone-textMuted max-sm:hidden">
                   <Num>{bytes(e.size)}</Num>
                 </span>
                 {/* No date when the run id cannot be read; such an entry is never
                     pruned by age. */}
-                <span className="w-28 shrink-0 text-end text-carbon-textMuted">
+                <span className="w-28 shrink-0 text-end text-stone-textMuted">
                   {e.filed ? <Since when={e.filed} /> : t('trash.unknownAge')}
                 </span>
               </li>
@@ -440,7 +440,7 @@ function SideList({
       )}
 
       {side.total > side.entries.length && (
-        <p className="text-subline text-carbon-textMuted">{t('trash.more', { total: side.total, shown: side.entries.length })}</p>
+        <p className="text-subline text-stone-textMuted">{t('trash.more', { total: side.total, shown: side.entries.length })}</p>
       )}
     </section>
   )
@@ -451,7 +451,7 @@ export function Unchecked({ onCheck }: { onCheck: () => void }) {
   const { t } = useT()
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="text-subline text-carbon-textSub">{t('vpn.unchecked')}</p>
+      <p className="text-subline text-stone-textSub">{t('vpn.unchecked')}</p>
       <Button label={t('vpn.checkNow')} labelKey="vpn.checkNow" onClick={onCheck} />
     </div>
   )

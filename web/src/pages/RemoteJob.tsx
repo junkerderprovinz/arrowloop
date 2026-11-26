@@ -102,7 +102,7 @@ export function RemoteJob({ instance, name, back }: { instance: string; name: st
           />
 
           {edited.unread && (
-            <p className={`text-subline ${edited.unread === 'older' ? 'text-carbon-textSub' : 'text-statusFail'}`}>
+            <p className={`text-subline ${edited.unread === 'older' ? 'text-stone-textSub' : 'text-statusFail'}`}>
               {edited.unread === 'older' ? t('job.updateThere', { name: owner }) : edited.unread}
             </p>
           )}

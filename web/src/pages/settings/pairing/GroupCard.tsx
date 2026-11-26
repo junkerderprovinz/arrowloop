@@ -29,7 +29,7 @@ function glyphFor(deployment: Deployment) {
 /** Paired is a state and nothing to press, so it is a dot and a word. */
 function Approved({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap text-subline text-carbon-textSub">
+    <span className="inline-flex items-center gap-2 whitespace-nowrap text-subline text-stone-textSub">
       <i aria-hidden="true" className="h-[7px] w-[7px] flex-none rounded-full bg-statusOkSolid" />
       {label}
     </span>
@@ -82,7 +82,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
     <Card title={t('nav.instances')} hint={t('pairing.groupHint')} hueIndex={hueIndex}>
       <div className="flex min-w-0 flex-col gap-4" data-stage={stage}>
         {group.awaiting && (
-          <p role="status" className="rounded-control bg-statusWarnBgSoft px-3 py-2.5 text-subline text-carbon-text">
+          <p role="status" className="rounded-control bg-statusWarnBgSoft px-3 py-2.5 text-subline text-stone-text">
             {t('pairing.awaiting')}
           </p>
         )}

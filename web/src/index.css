@@ -18,8 +18,8 @@ body,
    browser's 16px. */
 body {
   margin: 0;
-  background: var(--carbon-bg);
-  color: var(--carbon-text);
+  background: var(--stone-ground);
+  color: var(--stone-text);
 }
 
 /* The app's own dials, in the same four blocks as GlimStone's: the bare :root
@@ -321,7 +321,7 @@ body {
 [role='menu'][data-pointer] > [role='menuitem']:focus-visible:not(:hover) {
   outline: none;
   background-color: transparent;
-  color: var(--carbon-text-sub);
+  color: var(--stone-text-sub);
 }
 
 /* A list row (GlimStone, "Lists"): one height, the whole row opens its
@@ -345,7 +345,7 @@ body {
 /* The tile at a row's start takes the accent as its ground and the accent's
    ink for its glyph while the row is hovered, focused or picked. */
 .glim-row-glyph {
-  background-color: var(--carbon-surface2);
+  background-color: var(--stone-surface2);
   color: var(--accent-glyph);
   transition: background-color 120ms ease, color 120ms ease;
 }
@@ -442,8 +442,8 @@ body {
   color: var(--accent);
 }
 .glim-nav-count--quiet {
-  background: var(--carbon-text-muted);
-  color: var(--carbon-sidebar);
+  background: var(--stone-text-muted);
+  color: var(--stone-sidebar);
 }
 
 /* The green dots of what is new (components/WhatsNewDots.tsx). They lie over
@@ -463,7 +463,7 @@ body {
   border-radius: 50%;
   background-color: var(--status-ok-solid);
   box-shadow:
-    0 0 0 2px var(--carbon-bg),
+    0 0 0 2px var(--stone-ground),
     0 0 10px 3px color-mix(in srgb, var(--status-ok-solid) 80%, transparent);
   pointer-events: auto;
   cursor: pointer;
@@ -489,13 +489,13 @@ body {
   pointer-events: none;
 }
 .glim-new-dot-seen {
-  background-color: var(--carbon-text-muted);
+  background-color: var(--stone-text-muted);
   box-shadow: none;
 }
 @keyframes glim-new-glow {
   50% {
     box-shadow:
-      0 0 0 2px var(--carbon-bg),
+      0 0 0 2px var(--stone-ground),
       0 0 18px 7px color-mix(in srgb, var(--status-ok-solid) 50%, transparent);
   }
 }
@@ -509,21 +509,21 @@ body {
    would otherwise hide it. Fields and the buttons that share their surface
    take the next step inside, so they still stand out. */
 .glim-subcard {
-  background-color: var(--carbon-surface2);
+  background-color: var(--stone-surface2);
   border-radius: var(--radius-card);
 }
 .glim-subcard input,
 .glim-subcard textarea,
-.glim-subcard button.bg-carbon-surface2 {
-  background-color: var(--carbon-surface3);
+.glim-subcard button.bg-stone-surface2 {
+  background-color: var(--stone-surface3);
 }
-.glim-subcard button.bg-carbon-surface2:hover {
+.glim-subcard button.bg-stone-surface2:hover {
   background-color: var(--hover);
 }
 /* Inside a subcard a groove takes the next surface, or it vanishes into the
    subcard's own. */
 .glim-subcard .glim-well {
-  background-color: var(--carbon-surface3);
+  background-color: var(--stone-surface3);
 }
 
 /* The job window's switch answers a click on a field it holds: it wiggles,
@@ -699,7 +699,7 @@ body {
 .al-scene-tile,
 .al-scene-button,
 .al-scene-chip {
-  fill: var(--carbon-surface3);
+  fill: var(--stone-surface3);
 }
 .al-scene-tile,
 .al-scene-field,
@@ -718,36 +718,36 @@ body {
   fill: var(--pic);
 }
 .al-scene-cut {
-  color: var(--carbon-surface);
+  color: var(--stone-surface);
 }
 .al-scene-cut-line {
   fill: none;
-  stroke: var(--carbon-surface);
+  stroke: var(--stone-surface);
   stroke-width: 1.4;
   stroke-linecap: round;
 }
 .al-scene-title {
   font-weight: 600;
-  fill: var(--carbon-text);
+  fill: var(--stone-text);
 }
 .al-scene-chip-text {
   font-weight: 600;
-  fill: var(--carbon-text);
+  fill: var(--stone-text);
 }
 .al-scene-face {
-  color: var(--carbon-text-sub);
+  color: var(--stone-text-sub);
 }
 .al-scene-face text {
   font-weight: 600;
-  fill: var(--carbon-text);
+  fill: var(--stone-text);
 }
 .al-scene-press {
   fill: #000;
   opacity: 0;
 }
 .al-scene-field {
-  fill: var(--carbon-surface3);
-  stroke: var(--carbon-text-muted);
+  fill: var(--stone-surface3);
+  stroke: var(--stone-text-muted);
   stroke-opacity: 0.5;
   stroke-dasharray: 3 4;
 }
@@ -758,7 +758,7 @@ body {
   opacity: 0;
 }
 .al-scene-path {
-  fill: var(--carbon-text-muted);
+  fill: var(--stone-text-muted);
   opacity: 0.6;
 }
 .al-scene-arrow {
@@ -770,7 +770,7 @@ body {
 }
 .al-scene-blocked {
   fill: none;
-  stroke: var(--carbon-text-muted);
+  stroke: var(--stone-text-muted);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-dasharray: 3 5;
@@ -829,8 +829,8 @@ body {
   display: block;
 }
 .al-scene-pointer-ink {
-  fill: var(--carbon-text);
-  stroke: var(--carbon-surface);
+  fill: var(--stone-text);
+  stroke: var(--stone-surface);
   stroke-width: 1.2;
   stroke-linejoin: round;
 }
@@ -954,10 +954,10 @@ body {
    answers with Copied for a while, and the field's hint gives way to the
    pasted words. */
 .al-scene-chip-field {
-  fill: var(--carbon-surface2);
+  fill: var(--stone-surface2);
 }
 .al-scene-hole {
-  fill: var(--carbon-surface);
+  fill: var(--stone-surface);
 }
 .al-scene-face-done {
   color: var(--status-ok-text);
@@ -967,7 +967,7 @@ body {
   fill: var(--status-ok-text);
 }
 .al-scene-hint {
-  fill: var(--carbon-text-muted);
+  fill: var(--stone-text-muted);
   opacity: 0;
 }
 @keyframes al-scene-face-plain {
@@ -1015,28 +1015,28 @@ body {
 }
 .al-route-box {
   rx: var(--radius-card);
-  fill: var(--carbon-surface2);
-  stroke: var(--carbon-text-muted);
+  fill: var(--stone-surface2);
+  stroke: var(--stone-text-muted);
   stroke-opacity: 0.35;
   stroke-dasharray: 3 5;
 }
 .al-route-caption {
-  fill: var(--carbon-text-sub);
+  fill: var(--stone-text-sub);
 }
 .al-route-name {
   font-weight: 600;
-  fill: var(--carbon-text);
+  fill: var(--stone-text);
 }
 .al-route-pill {
   rx: var(--radius-pill);
-  fill: var(--carbon-surface3);
+  fill: var(--stone-surface3);
 }
 .al-route-pill-text {
   font-weight: 600;
-  fill: var(--carbon-text);
+  fill: var(--stone-text);
 }
 .al-route-ground {
-  fill: var(--carbon-surface3);
+  fill: var(--stone-surface3);
 }
 .al-route-shackle {
   fill: none;
@@ -1059,7 +1059,7 @@ body {
 }
 .al-route-blocked {
   fill: none;
-  stroke: var(--carbon-text-muted);
+  stroke: var(--stone-text-muted);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-dasharray: 3 5;

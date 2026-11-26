@@ -154,7 +154,7 @@ export function FolderPicker({
           that row does not wrap. */}
       <div className="w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
         <Card title={title}>
-          <p className="mb-3 truncate font-mono text-subline text-carbon-text" title={place}>
+          <p className="mb-3 truncate font-mono text-subline text-stone-text" title={place}>
             {place || t('pick.roots')}
           </p>
 
@@ -175,7 +175,7 @@ export function FolderPicker({
                   className="flex w-full items-center gap-2 px-2 py-1.5 text-start text-meta transition hover:bg-hover"
                   style={{ borderRadius: 'var(--radius-control)' }}
                 >
-                  <span className="shrink-0 text-carbon-textMuted" aria-hidden>
+                  <span className="shrink-0 text-stone-textMuted" aria-hidden>
                     <IconTabStorage />
                   </span>
                   <span className="truncate">{k.label}</span>
@@ -188,7 +188,7 @@ export function FolderPicker({
                 <button
                   type="button"
                   onClick={() => void go(parent, false)}
-                  className="flex w-full items-center gap-2 px-2 py-1.5 text-start text-meta text-carbon-textMuted transition hover:bg-hover hover:text-carbon-text"
+                  className="flex w-full items-center gap-2 px-2 py-1.5 text-start text-meta text-stone-textMuted transition hover:bg-hover hover:text-stone-text"
                   style={{ borderRadius: 'var(--radius-control)' }}
                 >
                   <IconBack />
@@ -199,9 +199,9 @@ export function FolderPicker({
             {/* A target can take a while to answer, and the folder just left
                 or an empty list would meanwhile pass for the answer. */}
             {busy ? (
-              <li className="px-2 py-3 text-subline text-carbon-textMuted">{t('pick.loading')}</li>
+              <li className="px-2 py-3 text-subline text-stone-textMuted">{t('pick.loading')}</li>
             ) : entries.length === 0 ? (
-              <li className="px-2 py-3 text-subline text-carbon-textMuted">{t('pick.empty')}</li>
+              <li className="px-2 py-3 text-subline text-stone-textMuted">{t('pick.empty')}</li>
             ) : (
               entries.map((e) => (
                 <li key={e.path}>
@@ -211,7 +211,7 @@ export function FolderPicker({
                     className="flex w-full items-center gap-2 px-2 py-1.5 text-start text-meta transition hover:bg-hover"
                     style={{ borderRadius: 'var(--radius-control)' }}
                   >
-                    <span className="shrink-0 text-carbon-textMuted" aria-hidden>
+                    <span className="shrink-0 text-stone-textMuted" aria-hidden>
                       <IconFolder />
                     </span>
                     <span className="truncate">{e.name}</span>

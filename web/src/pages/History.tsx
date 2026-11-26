@@ -498,7 +498,7 @@ function RunList({
           window scrolls, not a box of the list's own. Only present when the
           answer filled the limit. */}
       {all.length >= limit && (
-        <div ref={sentinel} className="flex justify-center py-2 text-meta text-carbon-textMuted">
+        <div ref={sentinel} className="flex justify-center py-2 text-meta text-stone-textMuted">
           {loading ? t('history.working') : ''}
         </div>
       )}
@@ -542,7 +542,7 @@ export function RunRow({
           e.stopPropagation()
           onOpen()
         }}
-        className={`min-w-0 flex-1 text-start text-body text-carbon-text [overflow-wrap:anywhere]${columns ? ' md:truncate' : ''}`}
+        className={`min-w-0 flex-1 text-start text-body text-stone-text [overflow-wrap:anywhere]${columns ? ' md:truncate' : ''}`}
       >
         {withJob ? (
           <span className="font-medium">{r.Job}</span>
@@ -570,7 +570,7 @@ export function RunRow({
         <span
           data-new={length ? 'run-length' : undefined}
           style={columns?.cell('took')}
-          className="glim-num shrink-0 whitespace-nowrap text-subline text-carbon-textSub"
+          className="glim-num shrink-0 whitespace-nowrap text-subline text-stone-textSub"
         >
           {length}
         </span>
@@ -581,7 +581,7 @@ export function RunRow({
             key={id}
             data-col={id}
             style={columns.cell(id)}
-            className="glim-num shrink-0 whitespace-nowrap text-subline text-carbon-textSub max-md:hidden"
+            className="glim-num shrink-0 whitespace-nowrap text-subline text-stone-textSub max-md:hidden"
           >
             {value}
           </span>
@@ -589,7 +589,7 @@ export function RunRow({
       {withJob && (
         <span
           style={columns?.cell('when')}
-          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap text-subline text-carbon-textSub${columns ? ' md:justify-end' : ''}`}
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap text-subline text-stone-textSub${columns ? ' md:justify-end' : ''}`}
         >
           {fine && <span aria-hidden className="h-[7px] w-[7px] rounded-full bg-statusOkSolid" />}
           <span className="glim-num">{dayTime(r.Started, locale, (p) => t('list.when', p))}</span>

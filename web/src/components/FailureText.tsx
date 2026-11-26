@@ -18,7 +18,7 @@ export function FailureText({ raw, failure, className = '' }: { raw: string; fai
         </p>
       ))}
       {engine && (
-        <p dir="ltr" className="text-start font-mono text-carbon-textMuted [overflow-wrap:anywhere]">
+        <p dir="ltr" className="text-start font-mono text-stone-textMuted [overflow-wrap:anywhere]">
           {engine}
         </p>
       )}

@@ -26,7 +26,7 @@ export function SettingsRow({ label, hint, children }: { label: string; hint?: s
       {/* data-glim-label is where the settings search scrolls to. */}
       <span
         data-glim-label={label}
-        className="flex min-w-0 flex-[1_1_12.5rem] items-center gap-1.5 text-body text-carbon-text"
+        className="flex min-w-0 flex-[1_1_12.5rem] items-center gap-1.5 text-body text-stone-text"
       >
         {label}
         {hint && <InfoBubble tip={hint} />}
@@ -69,7 +69,7 @@ export function SecretRow({
     return (
       <SettingsRow label={label} hint={hint}>
         <span className="flex items-center gap-3">
-          <span className="text-subline text-carbon-textSub">{t('notify.saved')}</span>
+          <span className="text-subline text-stone-textSub">{t('notify.saved')}</span>
           <Button label={t('notify.change')} labelKey="notify.change" onClick={() => setChanging(true)} />
         </span>
       </SettingsRow>

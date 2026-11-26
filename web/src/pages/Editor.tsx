@@ -460,7 +460,7 @@ export function JobForm({
             type="button"
             aria-expanded={advanced}
             onClick={() => setAdvanced((was) => !was)}
-            className="glim-btn-subtle flex h-[var(--btn-h)] items-center gap-1.5 self-start rounded-control bg-carbon-surface2 px-3 text-body font-semibold text-carbon-text outline-none transition hover:bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+            className="glim-btn-subtle flex h-[var(--btn-h)] items-center gap-1.5 self-start rounded-control bg-stone-surface2 px-3 text-body font-semibold text-stone-text outline-none transition hover:bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
           >
             <svg
               aria-hidden
@@ -496,7 +496,7 @@ export function JobForm({
                       .filter(([, command]) => command)
                       .map(([key, command]) => (
                         <Fragment key={key}>
-                          <dt className="text-carbon-textMuted">{t(key)}</dt>
+                          <dt className="text-stone-textMuted">{t(key)}</dt>
                           <dd className="min-w-0 break-all font-mono">{command}</dd>
                         </Fragment>
                       ))}
@@ -545,7 +545,7 @@ export function VpnChoice({ value, network, onChange }: { value: string; network
         </SettingRow>
       </div>
       {note && (
-        <p role="status" className={`text-subline ${note.fails ? 'text-statusWarn' : 'text-carbon-textSub'}`}>
+        <p role="status" className={`text-subline ${note.fails ? 'text-statusWarn' : 'text-stone-textSub'}`}>
           {t(note.said)}
         </p>
       )}

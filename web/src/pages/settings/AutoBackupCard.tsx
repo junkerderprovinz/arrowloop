@@ -86,7 +86,7 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
           </>
         )}
         <SettingsRow label={t('autoBackup.latest')}>
-          <span className="text-body text-carbon-textSub">{latest ? <Since when={latest.made} /> : t('autoBackup.none')}</span>
+          <span className="text-body text-stone-textSub">{latest ? <Since when={latest.made} /> : t('autoBackup.none')}</span>
         </SettingsRow>
         {failed && <p className="text-subline text-statusFail">{t('autoBackup.failed', { error: failed })}</p>}
       </Card>

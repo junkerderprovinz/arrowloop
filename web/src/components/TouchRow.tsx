@@ -69,7 +69,7 @@ export function TouchRow({ touch: e, withJob, columns }: { touch: Touch; withJob
         className={`flex w-[35rem] min-w-0 shrink-0 items-center gap-2 max-md:w-72 max-sm:w-auto max-sm:max-w-full${grid}`}
       >
         {sides && !on && (
-          <span className="min-w-0 shrink truncate text-carbon-textSub" title={sides[0]}>
+          <span className="min-w-0 shrink truncate text-stone-textSub" title={sides[0]}>
             {sides[0]}
           </span>
         )}
@@ -81,24 +81,24 @@ export function TouchRow({ touch: e, withJob, columns }: { touch: Touch; withJob
             {columns ? <span className="truncate leading-tight">{label}</span> : label}
           </Badge>
           {sides && !on && (
-            <span className="flex shrink-0 text-carbon-textMuted" title={translateSide(t, toward)}>
+            <span className="flex shrink-0 text-stone-textMuted" title={translateSide(t, toward)}>
               {toward === 'right' ? <IconToRight /> : <IconToLeft />}
               <span className="sr-only">{translateSide(t, toward)}</span>
             </span>
           )}
         </span>
         {sides && !on && (
-          <span className="min-w-0 shrink truncate text-carbon-textSub" title={sides[1]}>
+          <span className="min-w-0 shrink truncate text-stone-textSub" title={sides[1]}>
             {sides[1]}
           </span>
         )}
         {on && (
-          <span className="min-w-0 shrink truncate text-carbon-textSub" title={on}>
+          <span className="min-w-0 shrink truncate text-stone-textSub" title={on}>
             {t('entry.inPlace', { place: on })}
           </span>
         )}
       </span>
-      <span style={columns?.cell('when')} className={`glim-num w-40 min-w-0 shrink-0 truncate whitespace-nowrap text-carbon-textMuted max-sm:hidden${grid}`}>
+      <span style={columns?.cell('when')} className={`glim-num w-40 min-w-0 shrink-0 truncate whitespace-nowrap text-stone-textMuted max-sm:hidden${grid}`}>
         {dayTime(e.When, locale, (p) => t('list.when', p))}
       </span>
       {jobColumn && (
@@ -109,14 +109,14 @@ export function TouchRow({ touch: e, withJob, columns }: { touch: Touch; withJob
           {e.Job}
         </span>
       )}
-      <span style={columns?.cell('size')} className={`w-14 shrink-0 whitespace-nowrap tabular-nums text-carbon-textMuted max-sm:hidden${grid}`}>
+      <span style={columns?.cell('size')} className={`w-14 shrink-0 whitespace-nowrap tabular-nums text-stone-textMuted max-sm:hidden${grid}`}>
         {e.Size > 0 ? bytes(e.Size) : ''}
       </span>
       {/* A long path wraps rather than losing its end outside the grid; in it
           the whole path is in the bubble. */}
       <span
         style={columns?.cell('path')}
-        className={`min-w-0 flex-1 font-mono text-carbon-text [overflow-wrap:anywhere] max-sm:basis-full${columns ? ' md:truncate' : ''}`}
+        className={`min-w-0 flex-1 font-mono text-stone-text [overflow-wrap:anywhere] max-sm:basis-full${columns ? ' md:truncate' : ''}`}
         title={[note, columns ? e.Path : ''].filter(Boolean).join('\n') || undefined}
       >
         {e.Path}

@@ -143,7 +143,7 @@ export function NotifyCard({
 
   return (
     <Card title={t('settings.notifications')} hueIndex={hueIndex}>
-      {channels.length === 0 && <p className="text-subline text-carbon-textSub">{t('notify.empty')}</p>}
+      {channels.length === 0 && <p className="text-subline text-stone-textSub">{t('notify.empty')}</p>}
 
       {channels.map((c, i) => (
         <ChannelRow

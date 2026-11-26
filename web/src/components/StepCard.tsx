@@ -25,7 +25,7 @@ export function StepCard({
   const hued = hueIndex !== undefined
   return (
     <div
-      className={`glim-notch-card relative rounded-card bg-carbon-surface p-4 pt-7${hued ? ' glim-hue' : ''}`}
+      className={`glim-notch-card relative rounded-card bg-stone-surface p-4 pt-7${hued ? ' glim-hue' : ''}`}
       style={hued ? (hueVars(hueIndex) as CSSProperties) : undefined}
     >
       {/* Both badges sit in the flow of one positioned heading, so the pair
@@ -40,7 +40,7 @@ export function StepCard({
           {hint && <InfoBubble tip={hint} onAccent />}
         </Badge>
       </h2>
-      <div className="flex flex-col gap-2 text-body text-carbon-textMuted">{children}</div>
+      <div className="flex flex-col gap-2 text-body text-stone-textMuted">{children}</div>
     </div>
   )
 }

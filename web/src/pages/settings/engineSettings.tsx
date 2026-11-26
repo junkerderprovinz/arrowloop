@@ -133,7 +133,7 @@ export function Reading({ title, error, hueIndex = 0 }: { title: string; error: 
   const { t } = useT()
   return (
     <Card title={title} hueIndex={hueIndex}>
-      <p className="text-subline text-carbon-textMuted">{error ?? t('engine.loading')}</p>
+      <p className="text-subline text-stone-textMuted">{error ?? t('engine.loading')}</p>
     </Card>
   )
 }

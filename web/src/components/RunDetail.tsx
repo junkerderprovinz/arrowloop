@@ -77,8 +77,8 @@ export function RunDetail({
   }, [run, tick])
 
   if (error) return <p className="py-2 text-subline text-statusFail">{error}</p>
-  if (entries === null) return <p className="py-2 text-subline text-carbon-textMuted">{t('history.loading')}</p>
-  if (entries.length === 0) return <p className="py-2 text-subline text-carbon-textMuted">{t('history.nothing')}</p>
+  if (entries === null) return <p className="py-2 text-subline text-stone-textMuted">{t('history.loading')}</p>
+  if (entries.length === 0) return <p className="py-2 text-subline text-stone-textMuted">{t('history.nothing')}</p>
 
   const keptBoth = entries.filter((e) => e.Kind === 'conflict' && e.Note === KEPT_BOTH).length
 
@@ -94,11 +94,11 @@ export function RunDetail({
               <Badge tone={tone(e)} className="justify-self-start">
                 {entryLabel(t, e, config, drives)}
               </Badge>
-              <span className="min-w-0 break-all font-mono text-carbon-text" title={e.Path}>
+              <span className="min-w-0 break-all font-mono text-stone-text" title={e.Path}>
                 {e.Path}
               </span>
               {note && (
-                <span className="min-w-0 text-carbon-textMuted" title={note}>
+                <span className="min-w-0 text-stone-textMuted" title={note}>
                   {note}
                 </span>
               )}
@@ -111,7 +111,7 @@ export function RunDetail({
           still open; this run's record stays as it was. */}
       {keptBoth > 0 && (
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <span className="flex items-center gap-1.5 text-subline text-carbon-textMuted">
+          <span className="flex items-center gap-1.5 text-subline text-stone-textMuted">
             {t('history.keptBoth', { count: keptBoth })}
             <InfoBubble tip={t('history.keptBothHint')} />
           </span>

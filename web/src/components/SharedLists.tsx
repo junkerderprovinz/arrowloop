@@ -80,7 +80,7 @@ export function SharedListEditor({
 
   return (
     <div className="flex flex-col gap-4">
-      {names.length === 0 && <p className="text-subline text-carbon-textMuted">{t('sets.none')}</p>}
+      {names.length === 0 && <p className="text-subline text-stone-textMuted">{t('sets.none')}</p>}
 
       {names.map((name) => (
         <div key={name} className="flex flex-col gap-1.5">
@@ -181,7 +181,7 @@ export function SharedListField({
   const available = lists ? Object.keys(lists.sets).sort() : names
   if (available === null) return null
   if (available.length === 0 && !editable) {
-    return <p className="text-subline text-carbon-textMuted">{t('sets.noneYet')}</p>
+    return <p className="text-subline text-stone-textMuted">{t('sets.noneYet')}</p>
   }
 
   const picked = (way === 'include' ? job.includeSets : job.excludeSets) ?? []
@@ -328,7 +328,7 @@ function ListPatterns({
       </label>
       {edited && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-subline text-carbon-textSub">{t('sets.usedBy', { count: jobs })}</p>
+          <p className="text-subline text-stone-textSub">{t('sets.usedBy', { count: jobs })}</p>
           <Button
             label={t('sets.saveList')}
             labelKey="sets.saveList"

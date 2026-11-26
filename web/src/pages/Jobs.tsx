@@ -347,7 +347,7 @@ function JobCard({
             <span className="glim-row-glyph flex h-10 w-10 shrink-0 items-center justify-center rounded-control [&_svg]:h-5 [&_svg]:w-5">
               <DirectionGlyph direction={job.direction} flowing={job.running} />
             </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-subline text-carbon-textSub">
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-subline text-stone-textSub">
               <span className="flex min-w-0 flex-wrap items-center gap-x-2">
                 <span className="min-w-0 [overflow-wrap:anywhere]">{sideName(job.left, drives)}</span>
                 <DirectionMark direction={job.direction} />
@@ -457,7 +457,7 @@ function JobRow({
       onClick={(e) => endsDrag(e) || open(job.name)}
       onKeyDown={onStep}
       style={hueVars(hueIndex) as CSSProperties}
-      className={`glim-hue relative flex cursor-pointer items-center gap-3 rounded-card bg-carbon-surface py-2 ps-2 pe-3 ${look}`}
+      className={`glim-hue relative flex cursor-pointer items-center gap-3 rounded-card bg-stone-surface py-2 ps-2 pe-3 ${look}`}
     >
       <CardName name={job.name} />
       <Grip name={job.name} onGrab={onGrab} />
@@ -472,7 +472,7 @@ function JobRow({
         </span>
       </span>
       {last && (
-        <span className="glim-num hidden shrink-0 whitespace-nowrap text-subline text-carbon-textSub sm:inline">
+        <span className="glim-num hidden shrink-0 whitespace-nowrap text-subline text-stone-textSub sm:inline">
           {t('jobs.lastRun', { when: dayTime(last.Finished, locale, (p) => t('list.when', p)) })}
         </span>
       )}
@@ -523,7 +523,7 @@ function Grip({ name, onGrab }: { name: string; onGrab: (e: PointerEvent<HTMLEle
       draggable={false}
       onPointerDown={onGrab}
       onClick={keepInCard}
-      className="glim-btn-bare flex h-10 w-6 shrink-0 cursor-grab select-none items-center justify-center rounded-control text-carbon-textMuted transition-colors [-webkit-touch-callout:none] hover:text-carbon-text [&_svg]:h-4 [&_svg]:w-4"
+      className="glim-btn-bare flex h-10 w-6 shrink-0 cursor-grab select-none items-center justify-center rounded-control text-stone-textMuted transition-colors [-webkit-touch-callout:none] hover:text-stone-text [&_svg]:h-4 [&_svg]:w-4"
     >
       <IconGrip />
     </button>

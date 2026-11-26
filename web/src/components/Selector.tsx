@@ -357,9 +357,9 @@ export function Selector<T extends string>({
               active
                 ? 'glim-active bg-accent text-accentContrast'
                 : variant === 'well'
-                  ? 'bg-transparent text-carbon-textSub hover:bg-hover hover:text-carbon-text'
+                  ? 'bg-transparent text-stone-textSub hover:bg-hover hover:text-stone-text'
                   : // With no groove behind it, an idle chip needs its own fill.
-                    'bg-carbon-surface2 text-carbon-textSub hover:bg-hover hover:text-carbon-text',
+                    'bg-stone-surface2 text-stone-textSub hover:bg-hover hover:text-stone-text',
             ].join(' ')}
           >
             {o.icon && (

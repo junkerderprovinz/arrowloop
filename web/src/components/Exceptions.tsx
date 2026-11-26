@@ -63,7 +63,7 @@ export function ExceptionsCard({
   return (
     <div data-new="exceptions">
       <Card title={t('defaults.exceptions')} hint={t('defaults.exceptionsHint')} hueIndex={hueIndex}>
-        <ul className="flex flex-col divide-y divide-carbon-border/60">
+        <ul className="flex flex-col divide-y divide-stone-border/60">
           {list.map((exception) => {
             const job = jobs.find((j) => j.name === exception.name) ?? {}
             return (
@@ -75,11 +75,11 @@ export function ExceptionsCard({
                 <span className="flex min-w-0 flex-[1_1_16rem] flex-col gap-0.5">
                   <Link
                     to={`/jobs/${encodeURIComponent(exception.name)}`}
-                    className="min-w-0 break-words text-body text-carbon-text hover:underline"
+                    className="min-w-0 break-words text-body text-stone-text hover:underline"
                   >
                     {exception.name}
                   </Link>
-                  <span className="break-words text-subline text-carbon-textMuted">
+                  <span className="break-words text-subline text-stone-textMuted">
                     {exception.own.map((setting) => describeOwn(job, setting, t)).join(' · ')}
                   </span>
                 </span>

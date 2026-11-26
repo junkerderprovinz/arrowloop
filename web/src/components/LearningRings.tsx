@@ -41,9 +41,9 @@ function Ring({ learning, onOpen }: { learning: JobLearning; onOpen: () => void 
         aria-describedby={tooltip.describedBy}
         {...tooltip.handlers}
         onClick={onOpen}
-        className="flex min-h-11 min-w-0 flex-1 flex-col items-center gap-1.5 rounded-control px-1 pb-2 pt-2.5 text-carbon-text hover:bg-hover"
+        className="flex min-h-11 min-w-0 flex-1 flex-col items-center gap-1.5 rounded-control px-1 pb-2 pt-2.5 text-stone-text hover:bg-hover"
       >
-        <span className="relative flex h-[54px] w-[54px] items-center justify-center text-carbon-textSub [&>svg:last-child]:h-5 [&>svg:last-child]:w-5">
+        <span className="relative flex h-[54px] w-[54px] items-center justify-center text-stone-textSub [&>svg:last-child]:h-5 [&>svg:last-child]:w-5">
           {/* A circle's stroke starts at three o'clock; the turn puts the first
               part at the top. */}
           <svg viewBox="0 0 54 54" aria-hidden="true" className="absolute inset-0 h-full w-full -rotate-90 fill-none stroke-[3.5]">
@@ -59,7 +59,7 @@ function Ring({ learning, onOpen }: { learning: JobLearning; onOpen: () => void 
                   strokeDasharray={`${(PART - GAP).toFixed(2)} ${ROUND.toFixed(2)}`}
                   strokeDashoffset={(-(i * PART + GAP / 2)).toFixed(2)}
                   style={grows ? ({ '--ring-i': i - grown.from } as CSSProperties) : undefined}
-                  className={`${i < lit ? (done ? 'stroke-statusOkSolid' : 'stroke-statusInfoSolid') : 'stroke-carbon-surface3'}${
+                  className={`${i < lit ? (done ? 'stroke-statusOkSolid' : 'stroke-statusInfoSolid') : 'stroke-stone-surface3'}${
                     grows ? ' glim-ring-grow' : ''
                   }`}
                 />
@@ -86,7 +86,7 @@ export function LearningRings({ learning, onOpen }: { learning: JobLearning[]; o
           <Ring key={l.job} learning={l} onOpen={() => onOpen(l.job)} />
         ))}
       </ul>
-      <p className="flex flex-wrap justify-end gap-x-4 gap-y-1 text-meta text-carbon-textMuted">
+      <p className="flex flex-wrap justify-end gap-x-4 gap-y-1 text-meta text-stone-textMuted">
         <span className="inline-flex items-center gap-1.5">
           <i aria-hidden="true" className="h-2.5 w-2.5 rounded-full shadow-[inset_0_0_0_2.5px_var(--status-info-solid)]" />
           {t('anomaly.learn.learning')}

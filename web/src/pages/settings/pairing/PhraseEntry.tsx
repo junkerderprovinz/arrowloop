@@ -56,7 +56,7 @@ export function usePhraseEntry({ id, label, busy, onPair }: {
 
   const field = (
     <div className="flex flex-col gap-2">
-      <span className={`glim-num self-end text-meta ${complete ? 'text-statusOk' : 'text-carbon-textMuted'}`} aria-live="polite">
+      <span className={`glim-num self-end text-meta ${complete ? 'text-statusOk' : 'text-stone-textMuted'}`} aria-live="polite">
         {t('pairing.wordCount', { n: words.length })}
       </span>
       <textarea
@@ -74,7 +74,7 @@ export function usePhraseEntry({ id, label, busy, onPair }: {
           setText(e.target.value)
           setRefusal(null)
         }}
-        className={`min-h-16 w-full resize-y bg-carbon-surface2 px-3 py-2.5 font-mono text-subline text-carbon-text outline-none transition placeholder:font-sans placeholder:text-(--field-placeholder) ${FIELD_FOCUS}`}
+        className={`min-h-16 w-full resize-y bg-stone-surface2 px-3 py-2.5 font-mono text-subline text-stone-text outline-none transition placeholder:font-sans placeholder:text-(--field-placeholder) ${FIELD_FOCUS}`}
         style={{ borderRadius: 'var(--radius-control)' }}
       />
       <WordSlots words={words} unknown={unknown} />

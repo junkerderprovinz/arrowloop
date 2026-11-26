@@ -16,7 +16,7 @@ const RING = ['outline-solid', 'outline-2', 'outline-offset-2', 'outline-(--focu
 function wearsTheRing(el: Element, on: 'focus' | 'focus-visible') {
   const classes = [...el.classList]
   expect(classes.filter((c) => c.includes('brightness')), el.outerHTML).toEqual([])
-  expect(classes).toContain('bg-carbon-surface2')
+  expect(classes).toContain('bg-stone-surface2')
   for (const ring of RING) expect(classes, el.outerHTML).toContain(`${on}:${ring}`)
 }
 

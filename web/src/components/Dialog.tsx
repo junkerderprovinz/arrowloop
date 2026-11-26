@@ -122,7 +122,7 @@ export function Dialog({
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`glim-modal-card relative flex w-full flex-col rounded-card bg-carbon-surface shadow-2xl outline-none ${
+        className={`glim-modal-card relative flex w-full flex-col rounded-card bg-stone-surface shadow-2xl outline-none ${
           sized ? 'max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)]' : `max-h-[85vh] ${WIDTH[width]}`
         }${hueIndex !== undefined ? ' glim-hue' : ''}`}
         style={{
@@ -149,7 +149,7 @@ export function Dialog({
           <span
             data-testid="dialog-grip"
             aria-hidden
-            className="absolute bottom-1 end-1 flex h-4 w-4 touch-none items-end justify-end text-carbon-textMuted hover:text-carbon-text ltr:cursor-nwse-resize rtl:cursor-nesw-resize"
+            className="absolute bottom-1 end-1 flex h-4 w-4 touch-none items-end justify-end text-stone-textMuted hover:text-stone-text ltr:cursor-nwse-resize rtl:cursor-nesw-resize"
             onPointerDown={(e) => {
               const box = card.current!.getBoundingClientRect()
               drag.current = { x: e.clientX, y: e.clientY, w: box.width, h: box.height }

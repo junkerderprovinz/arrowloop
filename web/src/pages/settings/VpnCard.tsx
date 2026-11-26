@@ -89,7 +89,7 @@ export function VpnCard({ hueIndex }: { hueIndex: number }) {
   if (!vpn) {
     return (
       <Card title={t('vpn.title')} hint={t('vpn.hint')} hueIndex={hueIndex}>
-        <p className="text-subline text-carbon-textSub">{error ?? t('vpn.reading')}</p>
+        <p className="text-subline text-stone-textSub">{error ?? t('vpn.reading')}</p>
       </Card>
     )
   }
@@ -99,7 +99,7 @@ export function VpnCard({ hueIndex }: { hueIndex: number }) {
   return (
     <Card title={t('vpn.title')} hint={t('vpn.hint')} hueIndex={hueIndex}>
       {vpn.tunnels.length === 0 ? (
-        <p className="text-subline text-carbon-textSub">{t('vpn.none')}</p>
+        <p className="text-subline text-stone-textSub">{t('vpn.none')}</p>
       ) : (
         vpn.tunnels.map((tunnel) => (
           <TunnelRow
@@ -230,7 +230,7 @@ function TunnelRow({
     >
       {line}
       <span className="flex min-w-0 items-center gap-1.5 text-meta">
-        <span data-glim-label={t('vpn.jobs')} className="shrink-0 text-carbon-textMuted">
+        <span data-glim-label={t('vpn.jobs')} className="shrink-0 text-stone-textMuted">
           {t('vpn.jobs')}
         </span>
         <InfoBubble tip={t('vpn.jobsHint')} />
@@ -363,8 +363,8 @@ function VpnForm({
         <span className="flex h-9 w-11 shrink-0">
           <VpnMark id={p.id} />
         </span>
-        {note && <p className="text-subline text-carbon-textSub">{t(note, { name })}</p>}
-        {tunnel && <p className="text-meta text-carbon-textSub">{vpnKeepHint(t, p.fields)}</p>}
+        {note && <p className="text-subline text-stone-textSub">{t(note, { name })}</p>}
+        {tunnel && <p className="text-meta text-stone-textSub">{vpnKeepHint(t, p.fields)}</p>}
         {p.fields.map((f) => (
           <div key={f} className="flex flex-col gap-1.5">
             {f === 'config' ? (
@@ -405,7 +405,7 @@ function ConfigField({ hint, saved, value, onValue }: { hint: string; saved: boo
   return (
     <>
       <span className="flex flex-wrap items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 text-body text-carbon-text">
+        <span className="flex items-center gap-1.5 text-body text-stone-text">
           {label}
           <InfoBubble tip={hint} />
         </span>
@@ -419,7 +419,7 @@ function ConfigField({ hint, saved, value, onValue }: { hint: string; saved: boo
         value={value}
         placeholder={saved ? t('vpn.field.configSaved') : '[Interface]\nPrivateKey = …\nAddress = 10.0.0.2/32\n\n[Peer]\nPublicKey = …\nEndpoint = vpn.example.net:51820'}
         onChange={(e) => onValue(e.target.value)}
-        className={`w-full resize-y bg-carbon-surface2 px-3 py-2 font-mono text-meta text-carbon-text outline-none transition placeholder:text-(--field-placeholder) ${FIELD_FOCUS}`}
+        className={`w-full resize-y bg-stone-surface2 px-3 py-2 font-mono text-meta text-stone-text outline-none transition placeholder:text-(--field-placeholder) ${FIELD_FOCUS}`}
         style={{ borderRadius: 'var(--radius-control)' }}
       />
       <input

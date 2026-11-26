@@ -45,7 +45,7 @@ export function DirectionMark({ direction, size }: { direction: Direction; size?
   const name = t(directionKey[direction])
   return (
     <span
-      className="inline-flex shrink-0 items-center text-carbon-textMuted"
+      className="inline-flex shrink-0 items-center text-stone-textMuted"
       data-tip={name}
       aria-label={name}
       role="img"

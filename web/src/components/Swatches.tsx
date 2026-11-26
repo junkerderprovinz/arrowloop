@@ -32,7 +32,7 @@ function Disc({
       style={{
         borderRadius: 'var(--radius-pill)',
         border: '2px solid',
-        borderColor: active ? 'var(--carbon-text)' : 'var(--carbon-border)',
+        borderColor: active ? 'var(--stone-text)' : 'var(--stone-border)',
       }}
     >
       <button
@@ -72,7 +72,7 @@ function SystemDisc({
       style={{
         borderRadius: 'var(--radius-pill)',
         border: '2px solid',
-        borderColor: active ? 'var(--carbon-text)' : 'var(--carbon-border)',
+        borderColor: active ? 'var(--stone-text)' : 'var(--stone-border)',
       }}
       onClick={onSelect}
     >

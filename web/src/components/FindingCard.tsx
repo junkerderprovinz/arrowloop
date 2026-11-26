@@ -172,19 +172,19 @@ export function FindingCard({
   }
 
   return (
-    <li id={`finding-${f.id}`} className="flex min-w-0 scroll-mt-10 flex-col gap-2 rounded-card bg-carbon-surface2 px-4 pb-3.5 pt-3 max-sm:px-3">
+    <li id={`finding-${f.id}`} className="flex min-w-0 scroll-mt-10 flex-col gap-2 rounded-card bg-stone-surface2 px-4 pb-3.5 pt-3 max-sm:px-3">
       <div className="flex flex-wrap items-center gap-2">
         {!f.open && f.outcome && <Badge tone="neutral">{t(`anomaly.outcome.${f.outcome}`)}</Badge>}
         <Badge tone={BADGE_TONE[f.severity]}>{t(`anomaly.severity.${f.severity}`)}</Badge>
-        <span className="min-w-0 text-title font-semibold text-carbon-text [overflow-wrap:anywhere]">{f.job}</span>
-        <span className="text-subline text-carbon-textSub">{t(`anomaly.kind.${f.kind}`)}</span>
+        <span className="min-w-0 text-title font-semibold text-stone-text [overflow-wrap:anywhere]">{f.job}</span>
+        <span className="text-subline text-stone-textSub">{t(`anomaly.kind.${f.kind}`)}</span>
         {f.open && f.held && (
           <span className="inline-flex items-center gap-1">
             <Badge tone="warn">{t('status.held')}</Badge>
             <InfoBubble tip={t('anomaly.heldHint')} />
           </span>
         )}
-        <span className="ms-auto shrink-0 text-subline text-carbon-textMuted">
+        <span className="ms-auto shrink-0 text-subline text-stone-textMuted">
           {t(f.open ? 'anomaly.sinceLabel' : 'anomaly.closedLabel')} <Since when={!f.open && f.closed ? f.closed : f.since} />
         </span>
       </div>
@@ -193,7 +193,7 @@ export function FindingCard({
           on a phone, where a single line would say too little. */}
       <p
         ref={said}
-        className={`text-body text-carbon-text [overflow-wrap:anywhere] ${expanded ? '' : 'line-clamp-1 max-sm:line-clamp-2 max-sm:min-h-[2lh]'}`}
+        className={`text-body text-stone-text [overflow-wrap:anywhere] ${expanded ? '' : 'line-clamp-1 max-sm:line-clamp-2 max-sm:min-h-[2lh]'}`}
       >
         {sentence(f, t, places)}
       </p>
@@ -204,15 +204,15 @@ export function FindingCard({
             <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 text-subline">
               {shown.map(([term, value]) => (
                 <div key={term} className="inline-flex items-baseline gap-1.5">
-                  <dt className="text-carbon-textSub">{term}</dt>
-                  <dd className="glim-num font-medium text-carbon-text">{value}</dd>
+                  <dt className="text-stone-textSub">{term}</dt>
+                  <dd className="glim-num font-medium text-stone-text">{value}</dd>
                 </div>
               ))}
             </dl>
           )}
 
           {/* What the last failure was about, which names the cause. */}
-          {failure && f.detail && <FailureText raw={f.detail} failure={f.failure} className="text-carbon-text" />}
+          {failure && f.detail && <FailureText raw={f.detail} failure={f.failure} className="text-stone-text" />}
 
           {files && (
             <section className="flex flex-col gap-1">
@@ -222,11 +222,11 @@ export function FindingCard({
               </h3>
               <ul className="flex flex-col gap-0.5">
                 {paths.map((path) => (
-                  <li key={path} dir="ltr" className="text-start font-mono text-subline text-carbon-text [overflow-wrap:anywhere]">
+                  <li key={path} dir="ltr" className="text-start font-mono text-subline text-stone-text [overflow-wrap:anywhere]">
                     {path}
                   </li>
                 ))}
-                {unnamed > 0 && <li className="text-subline text-carbon-textMuted">{t('anomaly.filesMore', { count: unnamed })}</li>}
+                {unnamed > 0 && <li className="text-subline text-stone-textMuted">{t('anomaly.filesMore', { count: unnamed })}</li>}
               </ul>
             </section>
           )}

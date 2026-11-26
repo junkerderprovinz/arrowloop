@@ -47,5 +47,5 @@ export function TargetsTile({ page }: { page: ReactNode }) {
 
 /** A failed read leaves the number out; the page says what went wrong. */
 function Count({ value }: { value: number | undefined }) {
-  return <span className="glim-num text-body text-carbon-textSub">{value ?? ''}</span>
+  return <span className="glim-num text-body text-stone-textSub">{value ?? ''}</span>
 }

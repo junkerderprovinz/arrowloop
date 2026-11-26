@@ -42,17 +42,17 @@ export function Stats({ job }: { job?: string }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-meta">
-        <span className="text-carbon-text">
+        <span className="text-stone-text">
           {t('stats.runs', { count: stats.totals.runs })}
         </span>
-        <span className="text-carbon-textMuted">
+        <span className="text-stone-textMuted">
           {t('stats.copied', { count: stats.totals.copied })}
         </span>
-        <span className="text-carbon-textMuted">
+        <span className="text-stone-textMuted">
           {t('stats.trashed', { count: stats.totals.trashed })}
         </span>
         {stats.totals.deleted > 0 && (
-          <span className="text-carbon-textMuted">
+          <span className="text-stone-textMuted">
             {t('stats.deleted', { count: stats.totals.deleted })}
           </span>
         )}
@@ -87,7 +87,7 @@ export function Stats({ job }: { job?: string }) {
         ))}
       </div>
 
-      <p className="text-subline text-carbon-textMuted">
+      <p className="text-subline text-stone-textMuted">
         {t('stats.window', { days: stats.days })}
       </p>
     </div>

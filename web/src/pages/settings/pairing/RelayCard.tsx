@@ -175,7 +175,7 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
                   checked={relay.serve}
                   onChange={(serve) => save({ serve }, () => {})}
                 />
-                {relay.serve && <p className="text-meta text-carbon-textMuted">{t('relay.serveClients', { count: relay.serveClients })}</p>}
+                {relay.serve && <p className="text-meta text-stone-textMuted">{t('relay.serveClients', { count: relay.serveClients })}</p>}
               </div>
             )}
             {ownAddress && (
@@ -185,7 +185,7 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
                 </FieldRow>
                 {addressError && <p className="text-end text-meta text-statusFail">{addressError}</p>}
                 {!addressError && PLAINTEXT_RELAY.test(address.trim()) && (
-                  <p className="mt-2 rounded-control bg-statusWarnBg px-3 py-2.5 text-body leading-relaxed text-carbon-text">
+                  <p className="mt-2 rounded-control bg-statusWarnBg px-3 py-2.5 text-body leading-relaxed text-stone-text">
                     {t('relay.plaintextWarning')}
                   </p>
                 )}
@@ -202,7 +202,7 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
               </Fact>
             )}
             {stage !== 'unpaired' && form !== 'off' && !relay.connected && (
-              <section className="flex flex-col gap-2 rounded-control bg-carbon-surface2 p-3.5 text-body text-carbon-textSub" data-testid="relay-check">
+              <section className="flex flex-col gap-2 rounded-control bg-stone-surface2 p-3.5 text-body text-stone-textSub" data-testid="relay-check">
                 <h3 className="glim-eyebrow">{t('pairing.relayCheckOpen')}</h3>
                 <p>{t('pairing.relayCheckLead')}</p>
                 <ul className="flex list-disc flex-col gap-1 ps-5">
@@ -210,7 +210,7 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
                     {form === 'project' ? (
                       <>
                         {beforeHost}
-                        <span dir="ltr" className="font-mono text-carbon-text">
+                        <span dir="ltr" className="font-mono text-stone-text">
                           {hostOf(relay.projectRelayUrl)}
                         </span>
                         {afterHost}

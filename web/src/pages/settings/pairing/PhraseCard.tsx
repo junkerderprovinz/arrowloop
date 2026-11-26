@@ -133,8 +133,8 @@ export function PhraseCard({
         <PhraseGlyph kind="warn" size={22} />
       </span>
       <div className="min-w-0 flex-[1_1_18rem]">
-        <p className="text-title font-semibold text-carbon-text">{t('pairing.noPasswordTitle')}</p>
-        <p className="mt-0.5 text-body leading-relaxed text-carbon-text">{t('pairing.noPassword')}</p>
+        <p className="text-title font-semibold text-stone-text">{t('pairing.noPasswordTitle')}</p>
+        <p className="mt-0.5 text-body leading-relaxed text-stone-text">{t('pairing.noPassword')}</p>
       </div>
       <Button
         label={t('password.saveFirst')}
@@ -172,7 +172,7 @@ export function PhraseCard({
         {noPassword}
         {stage === 'new' ? (
           <>
-            <div className="flex flex-wrap items-center justify-end gap-2 text-subline text-carbon-textMuted">
+            <div className="flex flex-wrap items-center justify-end gap-2 text-subline text-stone-textMuted">
               {t('pairing.notFirst')}
               <Button
                 label={t('pairing.enter')}
@@ -185,7 +185,7 @@ export function PhraseCard({
             <NextStep />
           </>
         ) : (
-          <p className="text-body text-carbon-textSub">{t(lead)}</p>
+          <p className="text-body text-stone-textSub">{t(lead)}</p>
         )}
       </>
     )
@@ -227,7 +227,7 @@ export function PhraseCard({
         >
           <div className="flex flex-col gap-2">
             <WordSlots words={phrase.phrase.split(/\s+/)} label={t('pairing.wordsLabel')} code={phrase.code} />
-            <p className="text-center text-meta text-carbon-textMuted sm:text-end">{t('pairing.qrCaption')}</p>
+            <p className="text-center text-meta text-stone-textMuted sm:text-end">{t('pairing.qrCaption')}</p>
           </div>
         </Dialog>
       )}
@@ -297,14 +297,14 @@ function Choice({ glyph, title, sub, disabled = false, shaking = false, onClick 
       data-choice
       disabled={disabled}
       onClick={onClick}
-      className={`grid grid-cols-[44px_minmax(0,1fr)] items-center gap-3.5 rounded-control bg-carbon-surface2 p-4 text-start transition-colors enabled:hover:bg-hover disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--focus-ring)]${
+      className={`grid grid-cols-[44px_minmax(0,1fr)] items-center gap-3.5 rounded-control bg-stone-surface2 p-4 text-start transition-colors enabled:hover:bg-hover disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--focus-ring)]${
         shaking ? ' glim-shake' : ''
       }`}
     >
       <span className="grid h-11 w-11 place-items-center rounded-control bg-accent text-accentContrast">{glyph}</span>
       <span>
-        <span className="block text-title font-semibold leading-snug text-carbon-text">{title}</span>
-        <span className="mt-0.5 block text-subline leading-snug text-carbon-textSub">{sub}</span>
+        <span className="block text-title font-semibold leading-snug text-stone-text">{title}</span>
+        <span className="mt-0.5 block text-subline leading-snug text-stone-textSub">{sub}</span>
       </span>
     </button>
   )
@@ -319,13 +319,13 @@ function NextStep() {
       <span className="row-span-2 grid h-7 w-7 place-items-center rounded-full bg-accent text-accentContrast">
         <PhraseGlyph kind="arrow" />
       </span>
-      <strong className="text-body font-semibold text-carbon-text">{t('pairing.nextTitle')}</strong>
-      <p className="text-body text-carbon-textSub">
-        <span className="font-semibold text-carbon-text">
+      <strong className="text-body font-semibold text-stone-text">{t('pairing.nextTitle')}</strong>
+      <p className="text-body text-stone-textSub">
+        <span className="font-semibold text-stone-text">
           {path.map((step, i) => (
             <span key={i}>
               {i > 0 && (
-                <span className="mx-1 inline-block align-[-1px] text-carbon-textMuted">
+                <span className="mx-1 inline-block align-[-1px] text-stone-textMuted">
                   <PhraseGlyph kind="chevron" size={12} />
                 </span>
               )}

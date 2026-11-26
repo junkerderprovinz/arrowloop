@@ -237,7 +237,7 @@ export function ListHead({
           e.stopPropagation()
         }}
         ref={row}
-        className={`flex items-center gap-x-3 border-b border-carbon-border/60 pb-1.5 ${
+        className={`flex items-center gap-x-3 border-b border-stone-border/60 pb-1.5 ${
           columns ? 'select-none md:grid md:[grid-template-columns:var(--list-cols)]' : ''
         }`}
       >
@@ -255,7 +255,7 @@ export function ListHead({
                   used()
                 }}
                 className={`glim-btn-bare flex min-w-0 items-center gap-1 truncate text-meta font-medium transition-colors ${
-                  on || active ? 'text-carbon-text' : 'text-carbon-textMuted'
+                  on || active ? 'text-stone-text' : 'text-stone-textMuted'
                 }`}
               >
                 <span className="truncate">{head.label}</span>
@@ -265,7 +265,7 @@ export function ListHead({
               <span
                 {...grab(head.id)}
                 tabIndex={columns ? 0 : undefined}
-                className={`min-w-0 truncate text-meta font-medium ${active ? 'text-carbon-text' : 'text-carbon-textMuted'}`}
+                className={`min-w-0 truncate text-meta font-medium ${active ? 'text-stone-text' : 'text-stone-textMuted'}`}
               >
                 {head.label}
               </span>
@@ -299,7 +299,7 @@ export function ListHead({
                     used()
                   }}
                   className={`glim-btn-bare relative grid h-5 w-5 shrink-0 place-items-center rounded-control ${
-                    active ? 'text-carbon-text' : 'text-carbon-textMuted'
+                    active ? 'text-stone-text' : 'text-stone-textMuted'
                   }`}
                 >
                   <IconExpand width={11} height={11} />
@@ -317,7 +317,7 @@ export function ListHead({
                     e.currentTarget.dispatchEvent(new CustomEvent(OPEN_SEARCH, { bubbles: true }))
                     used()
                   }}
-                  className="glim-btn-bare ms-auto grid h-8 w-8 shrink-0 place-items-center rounded-control text-carbon-textMuted"
+                  className="glim-btn-bare ms-auto grid h-8 w-8 shrink-0 place-items-center rounded-control text-stone-textMuted"
                 >
                   <IconSearch />
                 </button>
@@ -335,7 +335,7 @@ export function ListHead({
       </div>
 
       {tipShown || pressed ? (
-        <div role="note" className="flex items-center gap-2 py-1.5 text-meta text-carbon-textSub">
+        <div role="note" className="flex items-center gap-2 py-1.5 text-meta text-stone-textSub">
           <span className="min-w-0 flex-1">{tip}</span>
           <button
             type="button"
@@ -351,7 +351,7 @@ export function ListHead({
         // Under the pointer only; a touch screen has the long press instead.
         <div
           role="note"
-          className="pointer-events-none absolute start-0 top-full z-10 mt-1 hidden rounded-control bg-carbon-surface2 px-2.5 py-1 text-meta text-carbon-textSub shadow-sm [@media(hover:hover)]:group-hover/head:block"
+          className="pointer-events-none absolute start-0 top-full z-10 mt-1 hidden rounded-control bg-stone-surface2 px-2.5 py-1 text-meta text-stone-textSub shadow-sm [@media(hover:hover)]:group-hover/head:block"
         >
           {tip}
         </div>
@@ -404,7 +404,7 @@ function ResizeHandle({
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 end-[3px] w-px bg-transparent transition-colors group-hover/head:bg-carbon-border"
+        className="pointer-events-none absolute inset-y-0 end-[3px] w-px bg-transparent transition-colors group-hover/head:bg-stone-border"
       />
     </span>
   )
@@ -476,7 +476,7 @@ function FilterPanel({
         ref={panel}
         role="dialog"
         aria-label={label}
-        className={`fixed z-50 flex w-max min-w-[16rem] max-w-[min(90vw,26rem)] flex-col gap-4 overflow-y-auto rounded-card bg-carbon-surface p-4 shadow-2xl glim-fade${
+        className={`fixed z-50 flex w-max min-w-[16rem] max-w-[min(90vw,26rem)] flex-col gap-4 overflow-y-auto rounded-card bg-stone-surface p-4 shadow-2xl glim-fade${
           hue.className ? ` ${hue.className}` : ''
         }`}
         style={
@@ -513,7 +513,7 @@ export function FilterChoice<T extends string>({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-meta text-carbon-textMuted">{label}</span>
+      <span className="text-meta text-stone-textMuted">{label}</span>
       <Selector<T> label={label} options={options} value={value} onChange={onChange} scale="small" variant="chip" hug stack dense={options.length > DENSE_FROM} />
     </div>
   )
@@ -601,9 +601,9 @@ export function ListSearch({
     // A box of no height that sticks to the top of the window while the list
     // scrolls under it, so the search floats over the rows and moves none.
     <div className="pointer-events-none sticky top-3 z-20 h-0">
-      <div role="search" className="glim-fade pointer-events-auto absolute end-0 top-0 flex items-center gap-2 rounded-card bg-carbon-surface p-2 shadow-xl">
-        <label className="flex h-[var(--btn-h)] w-72 max-w-[calc(100vw-6rem)] items-center gap-2 rounded-control bg-carbon-surface2 px-3">
-          <span className="shrink-0 text-carbon-textMuted" aria-hidden>
+      <div role="search" className="glim-fade pointer-events-auto absolute end-0 top-0 flex items-center gap-2 rounded-card bg-stone-surface p-2 shadow-xl">
+        <label className="flex h-[var(--btn-h)] w-72 max-w-[calc(100vw-6rem)] items-center gap-2 rounded-control bg-stone-surface2 px-3">
+          <span className="shrink-0 text-stone-textMuted" aria-hidden>
             <IconSearch />
           </span>
           <input
@@ -622,7 +622,7 @@ export function ListSearch({
               e.preventDefault()
               close()
             }}
-            className="min-w-0 flex-1 bg-transparent text-body text-carbon-text outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="min-w-0 flex-1 bg-transparent text-body text-stone-text outline-none [&::-webkit-search-cancel-button]:hidden"
           />
         </label>
         <IconAction title={t('common.close')} labelKey="common.close" onClick={close} />
@@ -642,7 +642,7 @@ export function Narrowed({ what, onClear }: { what: string[]; onClear: () => voi
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-subline">
       <Badge tone="active">{t('list.filtered')}</Badge>
-      <span className="min-w-0 flex-1 text-carbon-textSub [overflow-wrap:anywhere]">{what.join(' · ')}</span>
+      <span className="min-w-0 flex-1 text-stone-textSub [overflow-wrap:anywhere]">{what.join(' · ')}</span>
       <Button label={t('list.showAll')} labelKey="list.showAll" tone="subtle" onClick={onClear} />
     </div>
   )

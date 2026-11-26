@@ -341,7 +341,7 @@ export function LookPage({
         {/* The reset belongs to this row rather than to the card's action
             slot: it resets only the accent. */}
         <div className="flex flex-wrap items-center gap-3">
-          <span data-glim-label={t('look.accent')} className={`text-body text-carbon-text${rainbow.on ? ' opacity-50' : ''}`}>
+          <span data-glim-label={t('look.accent')} className={`text-body text-stone-text${rainbow.on ? ' opacity-50' : ''}`}>
             {t('look.accent')}
           </span>
           <div data-new="system-accent" className="ms-auto flex flex-wrap items-center gap-2">
@@ -405,7 +405,7 @@ export function LookPage({
               />
             )}
             <div className="flex flex-wrap items-center gap-3">
-              <span className="flex items-center gap-1.5 text-body text-carbon-text">
+              <span className="flex items-center gap-1.5 text-body text-stone-text">
                 {t('look.palette')}
                 <InfoBubble tip={t('look.paletteHint')} />
               </span>
@@ -473,10 +473,10 @@ function ResetBadge({ tip, onClick, disabled }: { tip: string; onClick: () => vo
       data-tip={tip}
       aria-label={tip}
       // Built like a swatch, a border around a fill, so it reads the same size.
-      className="inline-flex h-7 w-7 items-center justify-center bg-carbon-surface2 text-carbon-textSub transition disabled:cursor-not-allowed disabled:opacity-50"
+      className="inline-flex h-7 w-7 items-center justify-center bg-stone-surface2 text-stone-textSub transition disabled:cursor-not-allowed disabled:opacity-50"
       style={{
         borderRadius: 'var(--radius-pill)',
-        border: '2px solid var(--carbon-border)',
+        border: '2px solid var(--stone-border)',
       }}
     >
       <IconRefresh />

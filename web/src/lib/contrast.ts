@@ -125,7 +125,7 @@ export function accentInks(hex: string): { light: string | undefined; dark: stri
   };
 }
 
-// --carbon-text of each ramp in tokens.css, which a filled control's hover
+// --stone-text of each ramp in tokens.css, which a filled control's hover
 // moves toward.
 const LIGHT_TEXT = '#161616';
 const DARK_TEXT = '#F4F4F4';

@@ -64,7 +64,7 @@ export function InheritButton({
 export function InheritedMark() {
   const { t } = useT()
   return (
-    <span className="inline-flex shrink-0 text-carbon-textMuted" data-tip={t('defaults.locked')} aria-label={t('defaults.locked')} role="img">
+    <span className="inline-flex shrink-0 text-stone-textMuted" data-tip={t('defaults.locked')} aria-label={t('defaults.locked')} role="img">
       <IconLock />
     </span>
   )
@@ -92,7 +92,7 @@ export function InheritedRow({
 }) {
   return (
     <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2" data-inherited={own ? undefined : ''}>
-      <span className="flex min-w-0 flex-[1_1_12.5rem] items-center gap-1.5 text-body text-carbon-text">
+      <span className="flex min-w-0 flex-[1_1_12.5rem] items-center gap-1.5 text-body text-stone-text">
         {label}
         {hint && <InfoBubble tip={hint} />}
       </span>

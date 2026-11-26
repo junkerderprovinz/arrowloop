@@ -55,7 +55,7 @@ export function JobStatusLine({
       return (
         <span className="flex w-full flex-col items-end gap-1 max-[600px]:items-start">
           {badge}
-          <span className="glim-meter h-1 w-24 overflow-hidden rounded-[var(--radius-pill)] bg-carbon-surface3" aria-hidden>
+          <span className="glim-meter h-1 w-24 overflow-hidden rounded-[var(--radius-pill)] bg-stone-surface3" aria-hidden>
             <span className="block h-full bg-accent" style={{ width: `${Math.min(1, (event?.done ?? 0) / total) * 100}%` }} />
           </span>
         </span>
@@ -111,7 +111,7 @@ export function JobStatusLine({
       return <Badge tone="neutral">{t('status.never')}</Badge>
     default:
       return (
-        <span className="flex items-center gap-1.5 whitespace-nowrap text-subline text-carbon-textSub">
+        <span className="flex items-center gap-1.5 whitespace-nowrap text-subline text-stone-textSub">
           <span aria-hidden className="h-[7px] w-[7px] shrink-0 rounded-full bg-statusOkSolid" />
           <span className="glim-num">{dayTime(job.recent[0].Finished, locale, (p) => t('list.when', p))}</span>
         </span>

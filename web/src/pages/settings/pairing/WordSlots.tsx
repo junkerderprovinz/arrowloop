@@ -14,13 +14,13 @@ export function WordSlots({ words, unknown = [], label, code }: { words: string[
         const w = words[i]
         const tone =
           w === undefined
-            ? 'ring-1 ring-inset ring-carbon-border text-carbon-textMuted'
+            ? 'ring-1 ring-inset ring-stone-border text-stone-textMuted'
             : bad.has(i)
               ? 'bg-statusFailBg text-statusFail'
-              : 'bg-carbon-surface2 text-carbon-text'
+              : 'bg-stone-surface2 text-stone-text'
         return (
           <li key={i} data-slot={i + 1} className={`flex min-w-0 items-center gap-2 rounded-control px-3 py-1.5 text-subline ${tone}`}>
-            <span className={`glim-num w-[1.125rem] shrink-0 text-end text-meta${bad.has(i) ? '' : ' text-carbon-textMuted'}`}>{i + 1}</span>
+            <span className={`glim-num w-[1.125rem] shrink-0 text-end text-meta${bad.has(i) ? '' : ' text-stone-textMuted'}`}>{i + 1}</span>
             <span dir="ltr" className="truncate font-mono">
               {w ?? '·'}
             </span>

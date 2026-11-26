@@ -12,7 +12,7 @@ export function emphasize(text: string, token: string, what: string): ReactNode 
   return parts.map((part, i) => (
     <Fragment key={i}>
       {part}
-      {i < parts.length - 1 && <strong className="font-semibold text-carbon-text">{what}</strong>}
+      {i < parts.length - 1 && <strong className="font-semibold text-stone-text">{what}</strong>}
     </Fragment>
   ))
 }

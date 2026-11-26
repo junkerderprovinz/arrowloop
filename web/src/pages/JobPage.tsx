@@ -298,7 +298,7 @@ export function JobHead({
       </span>
       <div className="flex min-w-0 flex-1 basis-[28rem] flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <h1 className="min-w-0 text-status font-semibold text-carbon-text [overflow-wrap:anywhere]">{job.name}</h1>
+          <h1 className="min-w-0 text-status font-semibold text-stone-text [overflow-wrap:anywhere]">{job.name}</h1>
           {mark}
           {/* A count leads to what it counts. */}
           {notes > 0 && (
@@ -307,7 +307,7 @@ export function JobHead({
             </button>
           )}
         </span>
-        <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-0.5 text-subline text-carbon-textSub">
+        <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-0.5 text-subline text-stone-textSub">
           <span className="flex min-w-0 flex-wrap items-center gap-x-2">
             <span className="min-w-0 [overflow-wrap:anywhere]">{sideName(job.left, drives)}</span>
             <DirectionMark direction={job.direction} />
@@ -348,7 +348,7 @@ function UsualCard({ job, lastRun }: { job: string; lastRun?: number }) {
   if (!learned?.usual?.length) return null
   return (
     <Card title={t('job.usual')} hint={t('job.usualHint')} hueIndex={6}>
-      <ul className="flex flex-col gap-1 text-body text-carbon-text">
+      <ul className="flex flex-col gap-1 text-body text-stone-text">
         {learned.usual.map((u) => (
           <li key={u.figure} className="glim-num">
             {t(`job.usual.${u.figure}`, { low: amount(u.figure, u.low, t), high: amount(u.figure, u.high, t) })}
@@ -450,9 +450,9 @@ function Now({ event, speed, queued }: { event?: RunEvent; speed?: number; queue
 
   return (
     <section className="glim-well flex flex-col gap-1.5 rounded-card p-4" aria-live="polite">
-      {event?.stage && <p className="text-subline text-carbon-textSub">{t(stageKey(event.stage, event.side))}</p>}
+      {event?.stage && <p className="text-subline text-stone-textSub">{t(stageKey(event.stage, event.side))}</p>}
       {event?.path && (
-        <p className="flex min-w-0 items-center gap-1.5 text-subline text-carbon-textMuted">
+        <p className="flex min-w-0 items-center gap-1.5 text-subline text-stone-textMuted">
           <span className="truncate font-mono" title={event.path}>
             {event.path}
           </span>
@@ -461,7 +461,7 @@ function Now({ event, speed, queued }: { event?: RunEvent; speed?: number; queue
       )}
       <div className="flex items-center gap-2">
         <div
-          className="glim-meter h-1 min-w-0 flex-1 overflow-hidden rounded-[var(--radius-pill)] bg-carbon-surface3"
+          className="glim-meter h-1 min-w-0 flex-1 overflow-hidden rounded-[var(--radius-pill)] bg-stone-surface3"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={known ? total : undefined}
@@ -472,7 +472,7 @@ function Now({ event, speed, queued }: { event?: RunEvent; speed?: number; queue
             style={{ width: known ? `${share * 100}%` : '35%' }}
           />
         </div>
-        <span className="shrink-0 text-meta tabular-nums text-carbon-textMuted">{words}</span>
+        <span className="shrink-0 text-meta tabular-nums text-stone-textMuted">{words}</span>
       </div>
       <Pace event={event} speed={speed} />
     </section>

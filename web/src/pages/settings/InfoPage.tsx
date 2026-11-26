@@ -202,7 +202,7 @@ export function InfoPage({
       {/* Built here rather than with the reference Help card so the bug
           report's mark takes GitHub's colour beside the issue button. */}
       <Card title={t('info.help')} hint={t('info.helpHint')} hueIndex={2}>
-        <p className="text-body text-carbon-textSub">{t('about.report')}</p>
+        <p className="text-body text-stone-textSub">{t('about.report')}</p>
         <div className="glim-readme-btn-rows">
           <ReadmeButton
             brand="github"

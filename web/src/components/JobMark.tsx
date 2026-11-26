@@ -24,8 +24,8 @@ export function statusOf(job: Job, lastFailed: boolean): JobStatus {
 const INK: Record<JobStatus, string> = {
   running: 'text-accentGlyph',
   failed: 'text-statusFail',
-  paused: 'text-carbon-textMuted',
-  stopped: 'text-carbon-textMuted',
+  paused: 'text-stone-textMuted',
+  stopped: 'text-stone-textMuted',
   ok: 'text-statusOk',
 }
 

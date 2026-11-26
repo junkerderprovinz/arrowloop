@@ -26,7 +26,7 @@ export function Field({
   const Box = plain ? 'div' : 'label'
   return (
     <Box className="flex flex-col gap-1.5">
-      <span className="flex items-center gap-1.5 text-meta font-medium uppercase tracking-wider text-carbon-textMuted">
+      <span className="flex items-center gap-1.5 text-meta font-medium uppercase tracking-wider text-stone-textMuted">
         {label}
         {hint && <InfoBubble tip={hint} />}
       </span>
@@ -59,7 +59,7 @@ export function FieldRow({
       {/* data-glim-label is where the settings search scrolls to. */}
       <span
         data-glim-label={label}
-        className="flex min-w-0 flex-[1_1_12.5rem] items-center gap-1.5 text-body text-carbon-text"
+        className="flex min-w-0 flex-[1_1_12.5rem] items-center gap-1.5 text-body text-stone-text"
       >
         {label}
         {hint && <InfoBubble tip={hint} />}
@@ -131,8 +131,8 @@ export function Text({
       onChange={(e) => onChange(e.target.value)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
-      className={`w-full ${CONTROL_H} bg-carbon-surface2 px-3 text-meta outline-none transition placeholder:text-(--field-placeholder) ${FIELD_FOCUS} ${
-        readOnly ? 'text-carbon-textMuted' : 'text-carbon-text'
+      className={`w-full ${CONTROL_H} bg-stone-surface2 px-3 text-meta outline-none transition placeholder:text-(--field-placeholder) ${FIELD_FOCUS} ${
+        readOnly ? 'text-stone-textMuted' : 'text-stone-text'
       } ${mono ? 'font-mono' : ''}`}
       style={{ borderRadius: 'var(--radius-control)' }}
     />
@@ -162,7 +162,7 @@ export function Day({
       max={max}
       aria-label={label}
       onChange={(e) => onChange(e.target.value)}
-      className={`${CONTROL_H} bg-carbon-surface2 px-3 text-meta text-carbon-text outline-none transition ${FIELD_FOCUS}`}
+      className={`${CONTROL_H} bg-stone-surface2 px-3 text-meta text-stone-text outline-none transition ${FIELD_FOCUS}`}
       style={{ borderRadius: 'var(--radius-control)' }}
     />
   )
@@ -205,7 +205,7 @@ export function NumberField({
           // schedule of "@every NaNh".
           if (Number.isFinite(next)) onChange(next)
         }}
-        className={`w-24 ${CONTROL_H} bg-carbon-surface2 px-3 text-meta text-carbon-text outline-none transition ${FIELD_FOCUS}`}
+        className={`w-24 ${CONTROL_H} bg-stone-surface2 px-3 text-meta text-stone-text outline-none transition ${FIELD_FOCUS}`}
         style={{ borderRadius: 'var(--radius-control)' }}
       />
     </span>
@@ -237,7 +237,7 @@ export function Lines({
         setText(e.target.value)
         onChange(entries(e.target.value))
       }}
-      className={`w-full resize-y bg-carbon-surface2 px-3 py-2 font-mono text-meta text-carbon-text outline-none transition placeholder:text-(--field-placeholder) ${FIELD_FOCUS}`}
+      className={`w-full resize-y bg-stone-surface2 px-3 py-2 font-mono text-meta text-stone-text outline-none transition placeholder:text-(--field-placeholder) ${FIELD_FOCUS}`}
       style={{ borderRadius: 'var(--radius-control)' }}
     />
   )
@@ -296,7 +296,7 @@ export function Choice<T extends string>({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className={`flex w-full ${CONTROL_H} items-center ${roomy ? 'gap-2.5' : 'gap-2'} bg-carbon-surface2 pl-3 pr-8 text-start ${roomy ? 'text-body' : 'text-meta'} text-carbon-text outline-none transition hover:bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)`}
+        className={`flex w-full ${CONTROL_H} items-center ${roomy ? 'gap-2.5' : 'gap-2'} bg-stone-surface2 pl-3 pr-8 text-start ${roomy ? 'text-body' : 'text-meta'} text-stone-text outline-none transition hover:bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)`}
         style={{ borderRadius: 'var(--radius-control)' }}
       >
         {current?.flag && <Flag code={current.flag} />}
@@ -310,7 +310,7 @@ export function Choice<T extends string>({
         width="10"
         height="10"
         viewBox="0 0 10 10"
-        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-carbon-textMuted"
+        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-stone-textMuted"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.5"
@@ -331,8 +331,8 @@ export function Choice<T extends string>({
             }}
             className={`flex w-full items-center ${roomy ? 'gap-2.5' : 'gap-2'} px-3 py-2 text-start ${roomy ? 'text-body' : 'text-meta'} transition-colors ${
               o.value === value
-                ? 'bg-carbon-surface3 text-carbon-text'
-                : 'text-carbon-textSub hover:bg-hover hover:text-carbon-text'
+                ? 'bg-stone-surface3 text-stone-text'
+                : 'text-stone-textSub hover:bg-hover hover:text-stone-text'
             }`}
           >
             {o.flag && <Flag code={o.flag} />}
@@ -383,7 +383,7 @@ export function Secret({
         onChange={(e) => onChange(e.target.value)}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        className={`w-full ${CONTROL_H} bg-carbon-surface2 pl-3 pr-9 font-mono text-meta text-carbon-text outline-none transition placeholder:font-sans placeholder:text-(--field-placeholder) ${FIELD_FOCUS}`}
+        className={`w-full ${CONTROL_H} bg-stone-surface2 pl-3 pr-9 font-mono text-meta text-stone-text outline-none transition placeholder:font-sans placeholder:text-(--field-placeholder) ${FIELD_FOCUS}`}
         style={{ borderRadius: 'var(--radius-control)' }}
       />
       <button
@@ -392,7 +392,7 @@ export function Secret({
         data-tip={eye}
         aria-label={eye}
         aria-pressed={shown}
-        className="glim-btn-bare absolute right-2 top-1/2 -translate-y-1/2 text-carbon-textMuted transition"
+        className="glim-btn-bare absolute right-2 top-1/2 -translate-y-1/2 text-stone-textMuted transition"
       >
         {shown ? <IconEyeOff /> : <IconEye />}
       </button>

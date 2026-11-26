@@ -13,7 +13,7 @@ export function JobChip({ job, onClear }: { job: string; onClear: () => void }) 
   return (
     <div className="flex">
       <span
-        className="inline-flex min-w-0 items-center gap-1 bg-carbon-surface2 py-0.5 pe-0.5 ps-3 text-subline text-carbon-text"
+        className="inline-flex min-w-0 items-center gap-1 bg-stone-surface2 py-0.5 pe-0.5 ps-3 text-subline text-stone-text"
         style={{ borderRadius: 'var(--radius-pill)' }}
       >
         <span className="min-w-0 [overflow-wrap:anywhere]">{t('list.onlyJob', { job })}</span>

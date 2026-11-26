@@ -482,7 +482,7 @@ function UsageBar({ usage, label }: { usage: Usage; label: string }) {
       aria-valuemax={100}
       aria-valuenow={percent}
       title={label}
-      className="mt-1.5 block h-1.5 w-full max-w-64 overflow-hidden rounded-full bg-carbon-surface3"
+      className="mt-1.5 block h-1.5 w-full max-w-64 overflow-hidden rounded-full bg-stone-surface3"
     >
       <span className="glim-slosh-edge block h-full rounded-full bg-accent" style={{ width: `${percent}%` }}>
         <span className="glim-slosh-pop-bar" />
@@ -759,7 +759,7 @@ function useRemoteForm({
           engine's machine, which this interface cannot open, so the form
           names the command that produces one. */}
       {backend?.needsToken && (
-        <p className="flex items-start gap-2 text-subline text-carbon-textMuted">
+        <p className="flex items-start gap-2 text-subline text-stone-textMuted">
           <InfoBubble tip={t('targets.tokenHowTo', { backend: backend.name })} />
           <span>{t('targets.tokenNeeded', { backend: backend.name })}</span>
         </p>
@@ -812,12 +812,12 @@ function useRemoteForm({
       {/* Shown to compare with the fingerprint the provider publishes:
           saving holds the target to this key. */}
       {tried?.hostKey && (
-        <p data-new="sftp-host-key" className="flex flex-wrap items-center gap-x-2 text-subline text-carbon-textMuted">
+        <p data-new="sftp-host-key" className="flex flex-wrap items-center gap-x-2 text-subline text-stone-textMuted">
           <span className="flex items-center gap-1.5">
             {t('targets.hostKey')}
             <InfoBubble tip={t('targets.hostKeyHint')} />
           </span>
-          <span className="font-mono text-carbon-text [overflow-wrap:anywhere]">{tried.hostKey}</span>
+          <span className="font-mono text-stone-text [overflow-wrap:anywhere]">{tried.hostKey}</span>
         </p>
       )}
       {refusedCert ? (
@@ -836,7 +836,7 @@ function useRemoteForm({
               />
             }
           >
-            <p className="font-mono text-subline text-carbon-text [overflow-wrap:anywhere]">{pinned}</p>
+            <p className="font-mono text-subline text-stone-text [overflow-wrap:anywhere]">{pinned}</p>
           </SubCard>
         )
       )}
@@ -846,7 +846,7 @@ function useRemoteForm({
             type="button"
             aria-expanded={moreShown}
             onClick={() => setMoreOpen(!moreShown)}
-            className="glim-btn-subtle flex h-[var(--btn-h)] items-center gap-1.5 self-start rounded-control bg-carbon-surface2 px-3 text-body font-semibold text-carbon-text outline-none transition hover:bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+            className="glim-btn-subtle flex h-[var(--btn-h)] items-center gap-1.5 self-start rounded-control bg-stone-surface2 px-3 text-body font-semibold text-stone-text outline-none transition hover:bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
           >
             <svg
               aria-hidden
@@ -950,14 +950,14 @@ function CertificateOffer({ cert, busy, onTrust }: { cert: RefusedCertificate; b
   if (cert.notAfter) rows.push([t('targets.certificate.validUntil'), new Date(cert.notAfter).toLocaleDateString(lang)])
   return (
     <SubCard title={t(cert.changed ? 'targets.certificate.changed' : 'targets.certificate.untrusted')}>
-      <p className="text-subline text-carbon-textMuted">
+      <p className="text-subline text-stone-textMuted">
         {t(cert.changed ? 'targets.certificate.changedHint' : 'targets.certificate.untrustedHint')}
       </p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-subline">
         {rows.map(([label, value, mono]) => (
           <div key={label} className="contents">
-            <dt className="text-carbon-textMuted">{label}</dt>
-            <dd className={`text-carbon-text [overflow-wrap:anywhere] ${mono ? 'font-mono' : ''}`}>{value}</dd>
+            <dt className="text-stone-textMuted">{label}</dt>
+            <dd className={`text-stone-text [overflow-wrap:anywhere] ${mono ? 'font-mono' : ''}`}>{value}</dd>
           </div>
         ))}
       </dl>
@@ -1063,9 +1063,9 @@ function ShareHost({
         {error ? (
           <p className="px-3 py-2 text-subline text-statusFail">{error}</p>
         ) : !shares ? (
-          <p className="px-3 py-2 text-subline text-carbon-textMuted">{t('pick.loading')}</p>
+          <p className="px-3 py-2 text-subline text-stone-textMuted">{t('pick.loading')}</p>
         ) : shares.length === 0 ? (
-          <p className="px-3 py-2 text-subline text-carbon-textMuted">{t('targets.noShares')}</p>
+          <p className="px-3 py-2 text-subline text-stone-textMuted">{t('targets.noShares')}</p>
         ) : (
           shares.map((sh) => (
             <button
@@ -1077,12 +1077,12 @@ function ShareHost({
                 onShare(sh)
                 setOpen(false)
               }}
-              className="flex w-full items-center gap-2 px-3 py-2 text-start text-meta text-carbon-textSub transition-colors hover:bg-hover hover:text-carbon-text"
+              className="flex w-full items-center gap-2 px-3 py-2 text-start text-meta text-stone-textSub transition-colors hover:bg-hover hover:text-stone-text"
             >
-              <span className="shrink-0 text-carbon-textMuted" aria-hidden>
+              <span className="shrink-0 text-stone-textMuted" aria-hidden>
                 <IconFolder />
               </span>
-              {sh.letter && <span className="shrink-0 font-medium text-carbon-text">{sh.letter}</span>}
+              {sh.letter && <span className="shrink-0 font-medium text-stone-text">{sh.letter}</span>}
               <span className="min-w-0 truncate font-mono" title={sh.path}>
                 {sh.path}
               </span>
@@ -1155,7 +1155,7 @@ function DriveRow({ volume, onChanged }: { volume: Volume; onChanged: () => void
         </IconAction>
       </span>
       {!volume.attached && volume.lastSeen && (
-        <span className="shrink-0 text-subline text-carbon-textMuted max-sm:hidden">
+        <span className="shrink-0 text-subline text-stone-textMuted max-sm:hidden">
           {t('targets.lastSeen')}: <Since when={volume.lastSeen} />
         </span>
       )}

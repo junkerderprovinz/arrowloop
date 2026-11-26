@@ -65,7 +65,7 @@ export function InstanceCard({
           {error && <p className="text-end text-meta text-statusFail">{error}</p>}
         </div>
         {group.fingerprint && (
-          <p className="flex items-center justify-end gap-1.5 text-subline text-carbon-textMuted">
+          <p className="flex items-center justify-end gap-1.5 text-subline text-stone-textMuted">
             <span dir="ltr">
               {t('pairing.ownKey', { fingerprint: group.fingerprint })}
             </span>

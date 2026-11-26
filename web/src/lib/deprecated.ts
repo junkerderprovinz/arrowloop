@@ -21,7 +21,7 @@ export const DEPRECATED: Record<string, Deprecation> = {
     use: 'Use `form`. Only shape="circle" has an effect, and form="circle" draws the same badge.',
     find: String.raw`<Badge\b[^>]*?\s:?shape=`,
   },
-  BadgeShape: { since: "4.4.0", removal: "5.0.0", use: "Use `BadgeForm`." },
+  BadgeForm: { since: "4.4.0", removal: "5.0.0", use: "Use `BadgeForm`." },
   AboutCard: {
     since: "3.3.0",
     removal: "5.0.0",

@@ -60,7 +60,7 @@ export function DupesPanel({ job }: { job: string }) {
 
       {found && found.groups.length > 0 && (
         <>
-          <p className="text-subline text-carbon-textMuted">
+          <p className="text-subline text-stone-textMuted">
             {t('dupes.summary', {
               sets: found.groups.length,
               wasted: bytes(found.wasted),
@@ -79,7 +79,7 @@ export function DupesPanel({ job }: { job: string }) {
               <li key={g.hash} className="flex flex-col gap-0.5">
                 <div className="flex items-baseline gap-2 text-subline">
                   <Badge tone="warn">{g.paths.length}&times;</Badge>
-                  <span className="tabular-nums text-carbon-textMuted">
+                  <span className="tabular-nums text-stone-textMuted">
                     {t('dupes.each', { size: bytes(g.size), wasted: bytes(g.wasted) })}
                   </span>
                 </div>
@@ -87,7 +87,7 @@ export function DupesPanel({ job }: { job: string }) {
                   {g.paths.map((p) => (
                     <li
                       key={p}
-                      className="break-all font-mono text-subline text-carbon-text"
+                      className="break-all font-mono text-subline text-stone-text"
                       title={p}
                     >
                       {p}

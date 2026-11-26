@@ -92,10 +92,10 @@ function ChangeRow({ change, seen, onClose }: { change: Change; seen: boolean; o
     <li
       data-change={change.id}
       data-seen={seen || undefined}
-      className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control bg-carbon-surface px-3 py-2.5${seen ? ' opacity-55' : ''}`}
+      className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control bg-stone-surface px-3 py-2.5${seen ? ' opacity-55' : ''}`}
     >
       <i aria-hidden className={`glim-new-dot glim-new-dot-still${seen ? ' glim-new-dot-seen' : ''}`} />
-      <span className="min-w-0 flex-[1_1_12rem] text-subline text-carbon-text">{sentenceOf(t, change)}</span>
+      <span className="min-w-0 flex-[1_1_12rem] text-subline text-stone-text">{sentenceOf(t, change)}</span>
       {placed(change) && (
         <Button
           label={t('new.go')}
@@ -120,7 +120,7 @@ function ReleaseCard({ shown, hueIndex, seen, onClose }: { shown: Shown; hueInde
     <section
       data-release={shown.name}
       aria-labelledby={id}
-      className="relative glim-notch-card glim-hue flex flex-col gap-4 rounded-card bg-carbon-surface2 p-5"
+      className="relative glim-notch-card glim-hue flex flex-col gap-4 rounded-card bg-stone-surface2 p-5"
       style={hueVars(hueIndex) as CSSProperties}
     >
       <h3 id={id} className="flex items-center">
@@ -206,10 +206,10 @@ function WhatsNewWindow({ news, onClose }: { news: WhatsNew; onClose: () => void
       }
     >
       {notes === null ? (
-        <p className="py-2 text-subline text-carbon-textMuted">{t('new.loading')}</p>
+        <p className="py-2 text-subline text-stone-textMuted">{t('new.loading')}</p>
       ) : (
         <div className="flex flex-col gap-6 pt-3">
-          {notes === 'failed' && <p className="text-body text-carbon-textSub">{t('new.loadFailed')}</p>}
+          {notes === 'failed' && <p className="text-body text-stone-textSub">{t('new.loadFailed')}</p>}
           {listed.length > 0 && (
             <div className="flex justify-end">
               <Button

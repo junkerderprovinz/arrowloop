@@ -164,7 +164,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
         <Empty>{t('preview.nothing')}</Empty>
       ) : (
         <>
-          <p className="mb-2 flex items-center gap-1.5 text-subline text-carbon-textMuted">
+          <p className="mb-2 flex items-center gap-1.5 text-subline text-stone-textMuted">
             {t('preview.explain')}
           </p>
           <Rows className="glim-selecting flex flex-col">
@@ -183,7 +183,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
           </Rows>
         </>
       )}
-      <p className="text-subline text-carbon-textMuted">
+      <p className="text-subline text-stone-textMuted">
         {t('preview.unchanged', { count: plan.unchanged })}
         {plan.agreed > 0 && <> {' · '} {t('preview.identical', { count: plan.agreed })}</>}
         {!!plan.young && <> {' · '} {t('preview.young', { count: plan.young })}</>}
@@ -204,7 +204,7 @@ function Skips({ title, skips }: { title: string; skips: Skip[] }) {
         {skips.map((s) => (
           <li key={s.path} className="text-subline">
             <span className="font-medium">{s.path}</span>
-            <span className="text-carbon-textMuted">, {reason(s.reason)}</span>
+            <span className="text-stone-textMuted">, {reason(s.reason)}</span>
           </li>
         ))}
       </ul>
@@ -268,8 +268,8 @@ function Row({
           {actionName(action)}
         </span>
 
-        <span className="hidden shrink-0 text-subline text-carbon-textMuted sm:inline">{label}</span>
-        <span className="shrink-0 text-subline text-carbon-textMuted">{reason(action.reason)}</span>
+        <span className="hidden shrink-0 text-subline text-stone-textMuted sm:inline">{label}</span>
+        <span className="shrink-0 text-subline text-stone-textMuted">{reason(action.reason)}</span>
       </div>
 
       {action.kind === 'conflict' && ticked && (
@@ -327,21 +327,21 @@ export function Version({ side, version, newer }: { side: string; version?: Side
   const { t, locale } = useT()
   if (!version) {
     return (
-      <div className="bg-carbon-surface2 px-3 py-2 text-subline text-carbon-textMuted" style={{ borderRadius: 'var(--radius-control)' }}>
+      <div className="bg-stone-surface2 px-3 py-2 text-subline text-stone-textMuted" style={{ borderRadius: 'var(--radius-control)' }}>
         {side}: {t('conflict.missing')}
       </div>
     )
   }
   return (
-    <div className="bg-carbon-surface2 px-3 py-2" style={{ borderRadius: 'var(--radius-control)' }}>
+    <div className="bg-stone-surface2 px-3 py-2" style={{ borderRadius: 'var(--radius-control)' }}>
       <div className="flex items-center gap-2">
-        <span className="text-meta font-medium uppercase tracking-wider text-carbon-textMuted">{side}</span>
+        <span className="text-meta font-medium uppercase tracking-wider text-stone-textMuted">{side}</span>
         {newer && <Badge tone="ok">{t('conflict.newer')}</Badge>}
       </div>
       <p className="mt-1 truncate font-mono text-subline" title={version.path}>
         {version.path}
       </p>
-      <p className="mt-0.5 text-subline text-carbon-textMuted">
+      <p className="mt-0.5 text-subline text-stone-textMuted">
         {t('conflict.size')}: <Num>{bytes(version.size)}</Num>
         {' · '}
         {t('conflict.changed')}: <Num>{dayTime(version.mod, locale, (p) => t('list.when', p))}</Num>
