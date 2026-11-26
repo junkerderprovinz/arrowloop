@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useState } from "react";
-import { DEFAULT_SHAPE, SHAPES_STORED, type Shape } from "../../web/src/lib/appearance";
+import { DEFAULT_LIGHT, DEFAULT_SHAPE, LIGHT_STORED, SHAPES_STORED, type Light, type Shape } from "../../web/src/lib/appearance";
+import { DEFAULT_GLYPHS, GLYPH_STYLES, type GlyphStyle } from "../../web/src/lib/glyphStyle";
 import { engineHeaders, ORIGIN } from "./api";
 
 // Appearance belongs to the phone and lives in AsyncStorage. Behaviour, such
@@ -23,7 +24,7 @@ export const LABEL_MODES = ["text", "textGlyph", "glyph"] as const;
  */
 export type BarLabelMode = LabelMode | "same";
 
-export type { Shape };
+export type { GlyphStyle, Light, Shape };
 
 /**
  * How much the interface moves. Declared here rather than in motion.ts, which
@@ -56,6 +57,10 @@ export interface Appearance {
   /** The bottom bar's label mode; "same" follows `labels`. */
   barLabels: BarLabelMode;
   motion: MotionIntensity;
+  /** How light falls on the cards; `stone` is hidden until found (see eggs.tsx). */
+  light: Light;
+  /** Whether the app's glyphs are drawn filled or as lines. */
+  glyphs: GlyphStyle;
   /**
    * Whether the app asks for the phone's lock before showing anything. Kept
    * with the appearance so a settings backup does not switch it on elsewhere.
@@ -86,6 +91,8 @@ export const DEFAULT_APPEARANCE: Appearance = {
   labels: "textGlyph",
   barLabels: "glyph",
   motion: "subtle",
+  light: DEFAULT_LIGHT,
+  glyphs: DEFAULT_GLYPHS,
   lock: false,
   jobView: "cards",
   instancesInMore: false,
@@ -110,6 +117,8 @@ export async function loadAppearance(): Promise<Appearance> {
       // Checked against the stored set rather than the picker's, so a found
       // leaf survives a restart.
       if (!SHAPES_STORED.includes(stored.shape as Shape)) delete stored.shape;
+      if (!LIGHT_STORED.includes(stored.light as Light)) delete stored.light;
+      if (!GLYPH_STYLES.includes(stored.glyphs as GlyphStyle)) delete stored.glyphs;
       cache = { ...DEFAULT_APPEARANCE, ...stored };
     }
   } catch {

@@ -44,8 +44,10 @@ import {
   useAppearance,
   type BarLabelMode,
   type EngineSettings,
+  type GlyphStyle,
   type JobView,
   type LabelMode,
+  type Light,
   type Shape,
   type ThemeChoice,
 } from "../settings";
@@ -62,7 +64,7 @@ import { describeValue, inForce, type Defaults } from "../../../web/src/lib/foll
 import { oledRefusal } from "../../../web/src/lib/theme";
 import { errorText } from "../../../web/src/lib/errorText";
 import { importSections } from "../../../web/src/lib/importPlan";
-import { useClosingLoop, useDiscoUnlock, useLeafUnlock, useStormUnlock } from "../eggs";
+import { useClosingLoop, useDiscoUnlock, useLeafUnlock, useStoneUnlock, useStormUnlock } from "../eggs";
 import { animateNext, useMotion, useSystemReduced, type MotionIntensity } from "../motion";
 import { ColorPicker, EditableSwatch, ResetMark } from "../ColorPicker";
 import { CryptoDonate } from "../donate";
@@ -114,6 +116,7 @@ export function Settings() {
   const waiting = useWaiting();
   const storm = useStormUnlock();
   const leaf = useLeafUnlock();
+  const stone = useStoneUnlock();
   const disco = useDiscoUnlock();
   const loop = useClosingLoop();
 
@@ -419,7 +422,7 @@ export function Settings() {
     `engine:   ${version ?? "?"}`,
     `android:  ${Platform.Version}`,
     `language: ${lang}`,
-    `look:     design=${look.theme}${look.theme === "system" ? ` (${scheme})` : ""} corners=${look.shape} rainbow=${look.rainbow ? "on" : "off"} labels=${look.labels} bar=${barLabels} motion=${look.motion}${reduced ? " (reduced)" : ""}`,
+    `look:     design=${look.theme}${look.theme === "system" ? ` (${scheme})` : ""} corners=${look.shape} rainbow=${look.rainbow ? "on" : "off"} labels=${look.labels} bar=${barLabels} motion=${look.motion}${reduced ? " (reduced)" : ""} light=${look.light} glyphs=${look.glyphs}`,
     `glimstone: ${GLIMSTONE_VERSION}`,
   ].join("\n");
 
@@ -726,6 +729,33 @@ export function Settings() {
               { value: "soft", label: t("look.soft"), glyph: "IconCornerSoft" },
               { value: "square", label: t("look.square"), glyph: "IconCornerSquare" },
               ...(leaf.offered ? [{ value: "leaf" as Shape, label: t("look.leaf"), glyph: "IconCornerLeaf" }] : []),
+            ]}
+          />
+
+          <AxisLabel hint={t("look.lightingHint")}>{t("look.lighting")}</AxisLabel>
+          <Choice<Light>
+            hue={4}
+            value={look.light}
+            onChange={(light) => {
+              setAppearance({ light });
+              stone.tap(light);
+            }}
+            options={[
+              { value: "off", label: t("look.lightOff") },
+              { value: "edge", label: t("look.lightEdge") },
+              { value: "glow", label: t("look.lightGlow") },
+              ...(stone.offered ? [{ value: "stone" as Light, label: t("look.lightStone") }] : []),
+            ]}
+          />
+
+          <AxisLabel hint={t("look.glyphsHint")}>{t("look.glyphs")}</AxisLabel>
+          <Choice<GlyphStyle>
+            hue={5}
+            value={look.glyphs}
+            onChange={(glyphs) => setAppearance({ glyphs })}
+            options={[
+              { value: "filled", label: t("look.glyphsFilled") },
+              { value: "line", label: t("look.glyphsLine") },
             ]}
           />
 

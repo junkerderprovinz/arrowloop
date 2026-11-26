@@ -23,6 +23,7 @@ BRANDS_TSX = ROOT / "web" / "src" / "components" / "brandGlyphs.tsx"
 BRANDS_CSS = ROOT / "web" / "src" / "brandGlyphs.css"
 DONATE_TSX = ROOT / "web" / "src" / "components" / "donateMarks.tsx"
 DONATE_CSS = ROOT / "web" / "src" / "donateMarks.css"
+LINE_JSON = ROOT / "scripts" / "glyphs-line.json"
 OUT = ROOT / "web" / "src" / "lib" / "glyphs.data.ts"
 
 
@@ -519,6 +520,46 @@ def unlink(body: str, name: str) -> str:
     return body
 
 
+def line_glyphs(names: set[str]) -> dict[str, list[dict]]:
+    """The line drawings of the app's glyphs, each element as path data on the
+    24-unit grid, since the phone draws paths and stroked shapes alike."""
+    out: dict[str, list[dict]] = {}
+    for entry in json.loads(LINE_JSON.read_text(encoding="utf-8")):
+        if entry["name"] not in names:
+            continue
+        parts = []
+        for tag, attrs in re.findall(r"<(\w+)\s([^>]*?)\s*/>", entry["svg"]):
+            a = {k: float(v) if re.fullmatch(r"-?[\d.]+", v) else v for k, v in re.findall(r'([\w-]+)="([^"]*)"', attrs)}
+            parts.append({"d": outline(tag, a, entry["name"])})
+        out[entry["name"]] = parts
+    return out
+
+
+def outline(tag: str, a: dict, name: str) -> str:
+    n = lambda v: ("%g" % v)
+    if tag == "path":
+        return a["d"]
+    if tag in ("circle", "ellipse"):
+        rx, ry = (a["r"], a["r"]) if tag == "circle" else (a["rx"], a["ry"])
+        cx, cy = a["cx"], a["cy"]
+        return "M%s %sa%s %s 0 1 0 %s 0a%s %s 0 1 0 %s 0" % (n(cx - rx), n(cy), n(rx), n(ry), n(2 * rx), n(rx), n(ry), n(-2 * rx))
+    if tag == "line":
+        return "M%s %sL%s %s" % (n(a["x1"]), n(a["y1"]), n(a["x2"]), n(a["y2"]))
+    if tag in ("polyline", "polygon"):
+        pts = a["points"].replace(",", " ").split()
+        d = "M" + " L".join("%s %s" % (pts[i], pts[i + 1]) for i in range(0, len(pts), 2))
+        return d + ("Z" if tag == "polygon" else "")
+    if tag == "rect":
+        x, y, w, h = a.get("x", 0), a.get("y", 0), a["width"], a["height"]
+        r = min(a.get("rx", a.get("ry", 0)), w / 2, h / 2)
+        if not r:
+            return "M%s %sh%sv%sh%sZ" % (n(x), n(y), n(w), n(h), n(-w))
+        return "M%s %sh%sa%s %s 0 0 1 %s %sv%sa%s %s 0 0 1 %s %sh%sa%s %s 0 0 1 %s %sv%sa%s %s 0 0 1 %s %sZ" % (
+            n(x + r), n(y), n(w - 2 * r), n(r), n(r), n(r), n(r), n(h - 2 * r), n(r), n(r), n(-r), n(r),
+            n(-(w - 2 * r)), n(r), n(r), n(-r), n(-r), n(-(h - 2 * r)), n(r), n(r), n(r), n(-r))
+    raise SystemExit("gen_glyph_data: a <%s> in the line drawing of %s" % (tag, name))
+
+
 def inner(svg: str, name: str) -> str:
     """Everything inside the <svg>, kept as markup rather than parsed, since a
     parser covering only today's marks would silently drop part of the next
@@ -561,6 +602,9 @@ export interface GlyphGroup {
   parts: GlyphPart[]
 }
 
+/** A glyph's line drawing: stroked paths on the 24-unit grid. */
+export type GlyphLine = { d: string }[]
+
 /** One of the app's own marks: one grid, one convention, no colour of its own. */
 export interface GlyphData {
   box: string
@@ -601,6 +645,7 @@ def main() -> int:
         raise SystemExit("gen_glyph_data: only %d brand marks parsed" % len(brands))
     coins = coin_marks(colours)
     links = link_marks()
+    lines = line_glyphs(set(glyphs))
 
     body = [
         HEADER,
@@ -612,12 +657,14 @@ def main() -> int:
         json.dumps(coins, indent=2, ensure_ascii=False),
         "\n\nexport const DONATE_GLYPHS: Record<string, GlyphData> = ",
         json.dumps(links, indent=2, ensure_ascii=False),
+        "\n\nexport const GLYPH_LINES: Record<string, GlyphLine> = ",
+        json.dumps(lines, indent=2, ensure_ascii=False),
         "\n",
     ]
     io.open(OUT, "w", encoding="utf-8", newline="\n").write("".join(body))
     print(
-        "wrote %s: %d glyphs, %d brand marks, %d coin marks, %d link marks"
-        % (OUT, len(glyphs), len(brands), len(coins), len(links))
+        "wrote %s: %d glyphs (%d with a line drawing), %d brand marks, %d coin marks, %d link marks"
+        % (OUT, len(glyphs), len(lines), len(brands), len(coins), len(links))
     )
     return 0
 

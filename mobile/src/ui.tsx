@@ -34,9 +34,8 @@ import {
   DEFAULT_ACCENT,
   inkFor,
   mixHex,
-  palettes,
+  paletteFor,
   RAINBOW,
-  raised,
   resolveAccent,
   cornersFor,
   softOn,
@@ -64,8 +63,19 @@ import { useFrame } from "./frame";
 // are separated by shade, never by borders, and every radius is read from the
 // shape setting at render time.
 
+/** A state button's wash: the share of its hue that tokens.css mixes in. */
+const STATE_WASH = 0.17;
+
+/** The light top edge a raised surface takes under GlimStone's light engine, unless the light is off. */
+function lightEdge(light: string, scheme: "dark" | "light"): ViewStyle | null {
+  if (light === "off") return null;
+  return { borderTopWidth: 1, borderTopColor: scheme === "light" ? "rgba(255, 255, 255, 0.9)" : "rgba(255, 255, 255, 0.075)" };
+}
+
 export interface Theme {
   p: Palette;
+  /** The top edge of a card, from the light setting. */
+  edge: ViewStyle | null;
   corners: Record<keyof Radii, Corners>;
   labels: LabelMode;
   /** The bottom bar's label mode, resolved from its own setting. */
@@ -87,12 +97,13 @@ export function useTheme(): Theme {
   const scheme = a.theme === "system" ? system : a.theme;
   // OLED counts whenever dark shows, chosen or from the phone, and waits
   // through light without being switched off.
-  const base = palettes[scheme === "dark" && a.oled ? "oled" : scheme];
   // A system accent on a phone without Material You shows the default.
   const accent = resolveAccent(a.accent, useSystemAccent(scheme)) ?? DEFAULT_ACCENT;
+  const base = useMemo(() => paletteFor(scheme === "dark" && a.oled ? "oled" : scheme, accent), [scheme, a.oled, accent]);
   return {
     scheme,
     p: base,
+    edge: lightEdge(a.light, scheme),
     corners: cornersFor(a.shape),
     // A stored `reactive` resolves to symbols; see settings.ts.
     labels: a.labels === "reactive" ? "glyph" : a.labels,
@@ -340,11 +351,11 @@ export function Card({
   style?: StyleProp<ViewStyle>;
   hue?: string;
 } & Pick<PressableProps, "accessibilityHint" | "accessibilityActions" | "onAccessibilityAction">) {
-  const { p, corners } = useTheme();
+  const { p, corners, edge } = useTheme();
   const arrival = useArrival();
   const press = usePress();
   const body = (
-    <View style={[styles.card, { backgroundColor: p.surface, ...corners.card }, style]}>
+    <View style={[styles.card, { backgroundColor: p.surface, ...corners.card }, edge, style]}>
       {children}
     </View>
   );
@@ -406,13 +417,13 @@ export function Section({
   onTitlePress?: () => void;
   children: ReactNode;
 }) {
-  const { p, corners, accent, accentContrast, hueAt } = useTheme();
+  const { p, corners, accent, accentContrast, hueAt, edge } = useTheme();
   const fill = (hue !== undefined ? hueAt(hue) : undefined) ?? accent;
   const ink = contrastOn(fill) || accentContrast;
   const arrival = useArrival();
   return (
     <Animated.View style={[styles.notchWrap, arrival]}>
-      <View style={[styles.notchCard, { backgroundColor: p.surface, ...corners.card }]}>
+      <View style={[styles.notchCard, { backgroundColor: p.surface, ...corners.card }, edge]}>
         {children}
       </View>
       {step !== undefined ? (
@@ -534,7 +545,7 @@ export function Sheet({
     <Modal visible={open} transparent animationType={ms.fade ? "fade" : "none"} onRequestClose={onClose}>
       <View style={ground}>
         <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: p.scrim }]} onPress={onClose} />
-        <View style={[shape, { backgroundColor: p.surface, ...corners.card }, raised(p)]}>
+        <View style={[shape, { backgroundColor: p.surface, ...corners.card }]}>
           <View style={styles.sheetHead}>
             <View style={[styles.sheetTitle, { backgroundColor: accent, ...corners.pill }]}>
               <Text style={[styles.notchText, { color: contrastOn(accent) }]} numberOfLines={2}>
@@ -983,18 +994,20 @@ export function Button({
     : tone === "accent"
       ? fill
       : tone === "ok"
-        ? p.okSolid
+        ? softOn(p.okSolid, STATE_WASH)
         : tone === "fail"
-          ? p.failSolid
+          ? softOn(p.failSolid, STATE_WASH)
           : inWell
             ? p.surface3
             : p.surface2;
   const ink =
-    tone === "accent" || tone === "ok" || tone === "fail"
+    tone === "accent"
       ? contrastOn(ground)
-      : tone === "danger"
-        ? p.failInk
-        : p.text;
+      : tone === "ok"
+        ? p.okInk
+        : tone === "fail" || tone === "danger"
+          ? p.failInk
+          : p.text;
 
   // The wobble runs on the native driver, since it fires while the screen
   // re-renders with the result. At `off` its durations are zero.

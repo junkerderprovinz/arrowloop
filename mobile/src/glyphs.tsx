@@ -3,12 +3,14 @@ import {
   BRANDS,
   COINS,
   DONATE_GLYPHS,
+  GLYPH_LINES,
   GLYPHS,
   type BrandData,
   type GlyphData,
 } from "../../web/src/lib/glyphs.data";
 import { COFFEE_BUTTON_SVG, MANUAL_SVG } from "../../web/src/lib/appMarks";
 import { glyphNameFor } from "../../web/src/lib/glyphName";
+import { useAppearance } from "./settings";
 import { BRAND } from "./theme";
 import { markXml, vpnMark } from "./vpn";
 
@@ -38,7 +40,17 @@ export function Glyph({
   part?: number;
 }) {
   const glyph = GLYPHS[name];
+  const line = useAppearance().glyphs === "line" && part === undefined ? GLYPH_LINES[name] : undefined;
   if (!glyph) return null;
+  if (line) {
+    return (
+      <Svg width={width ?? size} height={height ?? size} viewBox="0 0 24 24">
+        {line.map((stroke, i) => (
+          <Path key={i} d={stroke.d} fill="none" stroke={color} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
+        ))}
+      </Svg>
+    );
+  }
   const drawn = part === undefined ? glyph : { ...glyph, groups: glyph.groups.slice(part, part + 1) };
   return <Drawn glyph={drawn} color={color} width={width ?? size} height={height ?? size} />;
 }

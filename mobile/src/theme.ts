@@ -2,10 +2,11 @@
 // web/src/tokens.css, which are CSS custom properties; the accent presets and
 // the rainbow are plain data and imported directly.
 
-import { I18nManager, type ViewStyle } from "react-native";
+import { I18nManager } from "react-native";
 
 import { DEFAULT_SHAPE, type Shape } from "../../web/src/lib/appearance";
 import { accentInks } from "../../web/src/lib/contrast";
+import { darkenTo, INK_LIGHTNESS, lightenTo, stoneOf } from "../../web/src/lib/oklab";
 
 export { ACCENTS, DEFAULT_ACCENT, RAINBOW, SYSTEM_ACCENT, contrastOn, rainbowAt, resolveAccent } from "../../web/src/lib/appearance";
 
@@ -36,81 +37,118 @@ export interface Palette {
   /** The dimming behind a floating window, GlimStone's `--glim-scrim`. A phone
    *  has no backdrop blur, so this carries the whole separation. */
   scrim: string;
-  /** The line around a raised surface where its shadow would vanish, as on black. */
-  ring?: string;
 }
 
-const dark: Palette = {
-  background: "#161616",
-  surface: "#262626",
-  surface2: "#393939",
-  surface3: "#525252",
-  hover: "#353535",
-  border: "#393939",
-  text: "#f4f4f4",
-  textSub: "#c6c6c6",
-  textMuted: "#8d8d8d",
-  infoInk: "#FCC419",
-  infoSolid: "#FCC419",
-  okInk: "#6fdc8c",
-  okSolid: "#6fdc8c",
-  failInk: "#ff8389",
-  failSolid: "#ff8389",
-  warnInk: "#FF832B",
-  warnSolid: "#FF832B",
-  neutralInk: "#a8a8a8",
-  neutralSolid: "#8d8d8d",
-  scrim: "rgba(0, 0, 0, 0.72)",
+/** A stone step as tokens.css writes it: the OKLab lightness, and the share of the accent's chroma with its cap. */
+type Step = [lightness: number, share: number, cap: number];
+
+/** The share and cap most steps take. */
+const SHARE = [0.07, 0.011] as const;
+
+interface Ramp {
+  background: Step | string;
+  surface: Step;
+  surface2: Step;
+  surface3: Step;
+  border: Step;
+  text: Step;
+  textSub: Step;
+  textMuted: Step;
+  /** The lightness the one hover takes, with a fixed share of the accent's chroma. */
+  hover: number;
+}
+
+const RAMPS: Record<Scheme | "oled", Ramp> = {
+  dark: {
+    background: [0.175, ...SHARE],
+    surface: [0.235, ...SHARE],
+    surface2: [0.29, ...SHARE],
+    surface3: [0.36, ...SHARE],
+    border: [0.3, ...SHARE],
+    text: [0.95, 0.03, 0.005],
+    textSub: [0.8, 0.05, 0.009],
+    textMuted: [0.67, ...SHARE],
+    hover: 0.345,
+  },
+  light: {
+    background: [0.975, 0.03, 0.005],
+    surface: [0.997, 0.01, 0.002],
+    surface2: [0.955, 0.03, 0.005],
+    surface3: [0.905, 0.035, 0.006],
+    border: [0.905, 0.035, 0.006],
+    text: [0.2, 0.05, 0.009],
+    textSub: [0.43, ...SHARE],
+    textMuted: [0.52, ...SHARE],
+    hover: 0.885,
+  },
+  // GlimStone's rule 43: every surface one stone step down on true black, the
+  // text and the state colours as dark has them.
+  oled: {
+    background: "#000000",
+    surface: [0.175, ...SHARE],
+    surface2: [0.235, ...SHARE],
+    surface3: [0.29, ...SHARE],
+    border: [0.235, ...SHARE],
+    text: [0.95, 0.03, 0.005],
+    textSub: [0.8, 0.05, 0.009],
+    textMuted: [0.67, ...SHARE],
+    hover: 0.27,
+  },
 };
 
-const light: Palette = {
-  // Off-white, since surfaces are separated by shade and white cards would
-  // vanish on a white page.
-  background: "#f4f4f4",
-  surface: "#ffffff",
-  surface2: "#e8e8e8",
-  surface3: "#d1d1d1",
-  hover: "#e0e0e0",
-  border: "#d1d1d1",
-  text: "#161616",
-  textSub: "#525252",
-  textMuted: "#6f6f6f",
-  infoInk: "#7C5E07",
-  infoSolid: "#A87D00",
-  okInk: "#0e6027",
-  okSolid: "#198038",
-  failInk: "#da1e28",
-  failSolid: "#da1e28",
-  warnInk: "#ba4e00",
-  warnSolid: "#ba4e00",
-  neutralInk: "#6f6f6f",
-  neutralSolid: "#8d8d8d",
-  scrim: "rgba(0, 0, 0, 0.62)",
+const HOVER_CHROMA = 0.22;
+
+/** The state colours of tokens.css as hex, which keep their hue whatever the accent. */
+const STATES: Record<Scheme, Omit<Palette, keyof Ramp | "scrim">> = {
+  dark: {
+    infoInk: "#FCC419",
+    infoSolid: "#FCC419",
+    okInk: "#78d694",
+    okSolid: "#78d694",
+    failInk: "#fb9795",
+    failSolid: "#f68482",
+    warnInk: "#fb9d59",
+    warnSolid: "#fb9d59",
+    neutralInk: "#a8a8a8",
+    neutralSolid: "#8d8d8d",
+  },
+  light: {
+    infoInk: "#7c5e07",
+    infoSolid: "#A87D00",
+    okInk: "#176938",
+    okSolid: "#1a763f",
+    failInk: "#a92227",
+    failSolid: "#be2e31",
+    warnInk: "#904607",
+    warnSolid: "#b2580b",
+    neutralInk: "#6f6f6f",
+    neutralSolid: "#8d8d8d",
+  },
 };
 
 /**
- * The dark ramp on true black for OLED and AMOLED screens (GlimStone's rule
- * 43): every surface one Carbon step down, the hover kept between the card and
- * surface2, and a ring where a shadow would be. The text and state colours
- * stay as dark has them.
+ * The palette on the stone of `accent`: each step takes a faint share of the
+ * accent's hue, so a saturated accent warms or cools the ground and a grey one
+ * leaves it grey, as the browser draws it.
  */
-const oled: Palette = {
-  ...dark,
-  background: "#000000",
-  surface: "#161616",
-  surface2: "#262626",
-  surface3: "#393939",
-  hover: "#232323",
-  border: "#262626",
-  ring: "#262626",
-};
-
-export const palettes: Record<Scheme | "oled", Palette> = { dark, light, oled };
-
-/** The ring a floating surface draws in place of a shadow, on a palette that has one. */
-export function raised(p: Palette): ViewStyle | null {
-  return p.ring ? { borderWidth: 1, borderColor: p.ring } : null;
+export function paletteFor(kind: Scheme | "oled", accent: string): Palette {
+  const ramp = RAMPS[kind];
+  const at = (step: Step | string) => (typeof step === "string" ? step : stoneOf(accent, ...step));
+  return {
+    ...STATES[kind === "light" ? "light" : "dark"],
+    background: at(ramp.background),
+    surface: at(ramp.surface),
+    surface2: at(ramp.surface2),
+    surface3: at(ramp.surface3),
+    border: at(ramp.border),
+    text: at(ramp.text),
+    textSub: at(ramp.textSub),
+    textMuted: at(ramp.textMuted),
+    hover: stoneOf(accent, ramp.hover, HOVER_CHROMA, Infinity),
+    scrim: kind === "light" ? "rgba(0, 0, 0, 0.42)" : "rgba(0, 0, 0, 0.5)",
+  };
 }
+
 
 /**
  * The About card's brand marks per theme, adjusted from the published brand
@@ -154,24 +192,13 @@ export const PLATFORM: Record<Scheme, { windows: string; docker: string; flatpak
 };
 
 /**
- * The accent as text on a theme. The light theme darkens it by tokens.css's
- * `--ink-mix`, applied as `color-mix(in srgb, accent 55%, black)`, so both
- * apps produce the same colour. Where that or the plain accent would fall
- * short of 4.5:1, as a picked or a system colour can, GlimStone's contrast
- * engine pushes it on until it reads.
+ * The accent as text on a theme: tokens.css's `--accent-ink`, the accent moved
+ * to the theme's OKLab ink step, and where that would fall short of 4.5:1, as a
+ * picked or a system colour can, pushed on by GlimStone's contrast engine.
  */
 export function inkFor(hex: string, scheme: Scheme): string {
-  const pushed = accentInks(hex)[scheme];
-  if (pushed) return pushed;
-  if (scheme === "dark") return hex;
-  const m = /^#([0-9a-fA-F]{6})$/.exec(hex);
-  if (!m) return hex;
-  const n = parseInt(m[1]!, 16);
-  const mix = (c: number) => Math.round(c * 0.55);
-  const r = mix((n >> 16) & 255);
-  const g = mix((n >> 8) & 255);
-  const b = mix(n & 255);
-  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, "0").toUpperCase()}`;
+  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return hex;
+  return accentInks(hex)[scheme] ?? (scheme === "light" ? darkenTo(hex, INK_LIGHTNESS.light) : lightenTo(hex, INK_LIGHTNESS.dark));
 }
 
 /**

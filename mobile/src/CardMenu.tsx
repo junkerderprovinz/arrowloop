@@ -4,7 +4,7 @@ import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from "r
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { menuRoom } from "./layout";
-import { endEdge, raised, space, text, TOUCH } from "./theme";
+import { endEdge, space, text, TOUCH } from "./theme";
 import { Button, Press, useTheme } from "./ui";
 
 /**
@@ -76,7 +76,6 @@ export function CardMenu({
             style={[
               styles.sheet,
               { backgroundColor: p.surface, ...corners.card, top: at?.top, ...at?.edge, maxWidth: at?.room },
-              raised(p),
             ]}
             onPress={() => {}}
           >

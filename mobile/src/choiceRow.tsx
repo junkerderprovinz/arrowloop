@@ -13,7 +13,7 @@ import Svg, { Path } from "react-native-svg";
 
 import { Glyph } from "./glyphs";
 import { menuRoom } from "./layout";
-import { contrastOn, endEdge, raised, space, text, TOUCH } from "./theme";
+import { contrastOn, endEdge, space, text, TOUCH } from "./theme";
 import { AxisLabel, Choice, InfoBubble, Press, Row, useTheme } from "./ui";
 import { perRowFor } from "../../web/src/lib/segmentLayout";
 
@@ -191,7 +191,6 @@ export function Dropdown<T extends string>({
             style={[
               styles.list,
               { backgroundColor: p.surface, ...corners.card, top: at?.top, ...at?.edge, minWidth: Math.max(200, at?.width ?? 0), maxWidth: at?.room },
-              raised(p),
             ]}
             onPress={() => {}}
           >

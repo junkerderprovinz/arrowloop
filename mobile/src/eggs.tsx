@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, Easing, StyleSheet, View } from "react-native";
 
-import { leafTap } from "../../web/src/lib/appearance";
+import { leafTap, stoneTap } from "../../web/src/lib/appearance";
 import { discoTap } from "../../web/src/lib/disco";
 import { Glyph } from "./glyphs";
 import { setAppearance, useAppearance } from "./settings";
@@ -145,6 +145,24 @@ export function useLeafUnlock(): { offered: boolean; tap: (shape: string) => voi
       if (!leafTap(taps.current, shape, look.shape)) return;
       setFound(true);
       setAppearance({ shape: "leaf" });
+    },
+  };
+}
+
+/**
+ * Unlocks the hidden `stone` light after five more taps on an already chosen
+ * "glow", the storm's gesture on the light picker, offered by the same rule.
+ */
+export function useStoneUnlock(): { offered: boolean; tap: (light: string) => void } {
+  const look = useAppearance();
+  const [found, setFound] = useState(false);
+  const taps = useRef({ taps: 0 });
+  return {
+    offered: found || look.light === "stone",
+    tap: (light: string) => {
+      if (stoneTap(taps.current, light, look.light) !== "stone") return;
+      setFound(true);
+      setAppearance({ light: "stone" });
     },
   };
 }

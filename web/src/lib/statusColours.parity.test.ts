@@ -10,11 +10,11 @@ import { describe, expect, it } from 'vitest'
 const tokens = readFileSync(new URL('../tokens.css', import.meta.url), 'utf8')
 const theme = readFileSync(new URL('../../../mobile/src/theme.ts', import.meta.url), 'utf8')
 
-/** The lines of the block that opens on `opening`, up to its closing brace. */
-function block(source: string, opening: string): string {
+/** The lines of the block that opens on `opening`, up to `closing`. */
+function block(source: string, opening: string, closing = '\n}'): string {
   const from = source.indexOf(opening)
   expect(from, `no block opens with ${opening}`).toBeGreaterThan(-1)
-  return source.slice(from, source.indexOf('\n}', from))
+  return source.slice(from, source.indexOf(closing, from))
 }
 
 /** An oklch() colour as the hex the phone writes for it, which React Native needs. */
@@ -63,14 +63,11 @@ function colour(palette: string, name: string): string {
 
 const STATES = ['info', 'ok', 'fail', 'warn', 'neutral']
 
-describe.each([
-  ['dark', 'const dark: Palette = {'],
-  ['light', 'const light: Palette = {'],
-] as const)('the phone on the %s ramp', (ramp, phone) => {
+describe.each(['dark', 'light'] as const)('the phone on the %s ramp', (ramp) => {
   // Both themes are one light-dark() value, and the first one in the file is
   // the theme's own; the contrast levels follow further down.
   const css = tokens
-  const palette = block(theme, phone)
+  const palette = block(block(theme, 'const STATES'), `  ${ramp}: {`, '\n  },')
 
   it.each(STATES)('draws %s as the web does', (state) => {
     expect(colour(palette, `${state}Ink`)).toBe(token(css, `--status-${state}-text`, ramp))
