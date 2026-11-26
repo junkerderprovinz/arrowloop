@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Backend, CheckAnswer, Provider, Remote } from '../lib/api'
 import { en } from '../lib/i18n.data'
 import { ToastProvider } from '../lib/toast'
+import { pick } from '../testPick'
 
 globalThis.ResizeObserver ??= class {
   observe() {}
@@ -151,10 +152,8 @@ describe('the target form', () => {
     expect(within(dialog).queryByRole('switch', { name: 'Implicit TLS' })).toBeNull()
     expect(within(dialog).queryByRole('switch', { name: 'Explicit TLS' })).toBeNull()
 
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Encryption' }))
-    fireEvent.click(screen.getByRole('option', { name: 'Implicit TLS on port 990' }))
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Encryption' }))
-    fireEvent.click(screen.getByRole('option', { name: 'Explicit TLS' }))
+    await pick(dialog, 'Encryption', 'Implicit TLS on port 990')
+    await pick(dialog, 'Encryption', 'Explicit TLS')
 
     const settings = await saved(dialog)
     expect(settings.explicit_tls).toBe('true')
@@ -166,8 +165,8 @@ describe('a sign-in that opens more than one drive', () => {
   it('asks which drive at the test and sends the one picked', async () => {
     const dialog = await add('OneDrive')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Test connection' }))
-    fireEvent.click(await within(dialog).findByRole('button', { name: 'Drive' }))
-    fireEvent.click(screen.getByRole('option', { name: 'Team files' }))
+    await within(dialog).findByRole('combobox', { name: 'Drive' })
+    await pick(dialog, 'Drive', 'Team files')
     fireEvent.click(within(dialog).getByRole('button', { name: /Test connection|Not connected/ }))
     await waitFor(() => expect(tryRemote).toHaveBeenCalledTimes(2))
     expect(tryRemote.mock.calls[1][1]).toMatchObject({ config_driveid: 'team' })
@@ -177,7 +176,7 @@ describe('a sign-in that opens more than one drive', () => {
     saveRemote.mockImplementation(() => Promise.reject(Object.assign(new Error('choose'), { code: 'setup-question' })))
     const dialog = await add('OneDrive')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
-    expect(await within(dialog).findByRole('button', { name: 'Drive' })).toBeTruthy()
+    expect(await within(dialog).findByRole('combobox', { name: 'Drive' })).toBeTruthy()
   })
 })
 
@@ -225,22 +224,19 @@ describe('a save whose sign-in is refused', () => {
 describe('the kDrive root folder', () => {
   const others = (dialog: HTMLElement) => within(within(dialog).getByRole('region', { name: 'Other settings' }))
   const unfold = (dialog: HTMLElement) => fireEvent.click(within(dialog).getByRole('button', { name: 'Other settings' }))
-  const pick = (dialog: HTMLElement, name: string) => {
-    fireEvent.click(others(dialog).getByRole('button', { name: 'Root folder' }))
-    fireEvent.click(screen.getByRole('option', { name }))
-  }
+  const choose = (dialog: HTMLElement, name: string) => pick(within(dialog).getByRole('region', { name: 'Other settings' }), 'Root folder', name)
 
   it("leaves rclone's default, the private folder, when nothing is picked", async () => {
     const dialog = await add('Infomaniak kDrive')
     unfold(dialog)
-    expect(others(dialog).getByRole('button', { name: 'Root folder' }).textContent).toBe('Private folder')
+    expect(others(dialog).getByRole('combobox', { name: 'Root folder' }).textContent).toBe('Private folder')
     expect((await saved(dialog)).root_folder_id).toBeUndefined()
   })
 
   it('saves the shared folder as common', async () => {
     const dialog = await add('Infomaniak kDrive')
     unfold(dialog)
-    pick(dialog, 'Shared folder')
+    await choose(dialog, 'Shared folder')
     expect((await saved(dialog)).root_folder_id).toBe('common')
   })
 
@@ -262,8 +258,8 @@ describe('the kDrive root folder', () => {
     )
     fireEvent.click((await screen.findAllByRole('button', { name: 'Edit' }))[0])
     const dialog = await screen.findByRole('dialog')
-    expect(others(dialog).getByRole('button', { name: 'Root folder' }).textContent).toBe('Shared folder')
-    pick(dialog, 'Another folder, by ID')
+    expect(others(dialog).getByRole('combobox', { name: 'Root folder' }).textContent).toBe('Shared folder')
+    await choose(dialog, 'Another folder, by ID')
     expect((await saved(dialog)).root_folder_id).toBe('')
   })
 
@@ -271,7 +267,7 @@ describe('the kDrive root folder', () => {
     const dialog = await add('Infomaniak kDrive')
     unfold(dialog)
     expect(within(dialog).queryByRole('textbox', { name: 'Folder ID' })).toBeNull()
-    pick(dialog, 'Another folder, by ID')
+    await choose(dialog, 'Another folder, by ID')
     fireEvent.change(within(dialog).getByRole('textbox', { name: 'Folder ID' }), { target: { value: '98765' } })
     expect((await saved(dialog)).root_folder_id).toBe('98765')
   })

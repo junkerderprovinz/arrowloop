@@ -2,12 +2,13 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { pick } from '../testPick'
 import { Choice } from './Field'
 
 const options = [
   { value: 'a', label: 'Alpha' },
   { value: 'b', label: 'Beta' },
-  { value: 'c', label: 'Gamma' },
+  { value: 'c', label: 'Gamma', flag: 'gb' },
 ]
 
 afterEach(cleanup)
@@ -16,7 +17,7 @@ describe('a closed dropdown', () => {
   it('steps on the wheel while it has focus', () => {
     const onChange = vi.fn()
     render(<Choice value="a" options={options} onChange={onChange} label="Pick" />)
-    const trigger = screen.getByRole('button', { name: 'Pick' })
+    const trigger = screen.getByRole('combobox', { name: 'Pick' })
     trigger.focus()
     fireEvent.wheel(trigger, { deltaY: 100 })
     expect(onChange).toHaveBeenCalledWith('b')
@@ -25,19 +26,18 @@ describe('a closed dropdown', () => {
   it('lets the page scroll past it without focus', () => {
     const onChange = vi.fn()
     render(<Choice value="a" options={options} onChange={onChange} label="Pick" />)
-    const trigger = screen.getByRole('button', { name: 'Pick' })
-    const passed = fireEvent.wheel(trigger, { deltaY: 100 })
+    const passed = fireEvent.wheel(screen.getByRole('combobox', { name: 'Pick' }), { deltaY: 100 })
     expect(onChange).not.toHaveBeenCalled()
     expect(passed).toBe(true)
   })
 })
 
 describe('an open dropdown', () => {
-  it('jumps to the option a typed letter starts', () => {
-    render(<Choice value="a" options={options} onChange={() => {}} label="Pick" />)
-    fireEvent.click(screen.getByRole('button', { name: 'Pick' }))
-    const listbox = screen.getByRole('listbox')
-    fireEvent.keyDown(listbox, { key: 'g' })
-    expect(document.activeElement?.textContent).toContain('Gamma')
+  it('takes the option clicked, with its flag', async () => {
+    const onChange = vi.fn()
+    render(<Choice value="a" options={options} onChange={onChange} label="Pick" />)
+    await pick(document.body, 'Pick', 'Gamma')
+    expect(onChange).toHaveBeenCalledWith('c')
+    expect(document.querySelector('.fi-gb')).not.toBeNull()
   })
 })

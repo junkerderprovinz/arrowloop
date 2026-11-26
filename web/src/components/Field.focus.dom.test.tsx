@@ -9,19 +9,16 @@ import { Choice, Day, Lines, NumberField, Secret, Text } from './Field'
 
 afterEach(cleanup)
 
-// A lighter ground washes a focused box out on the light theme, where the
-// fields are already near white, so a box keeps its ground and gains the ring.
-const RING = ['outline-solid', 'outline-2', 'outline-offset-2', 'outline-(--focus-ring)']
-
-function wearsTheRing(el: Element, on: 'focus' | 'focus-visible') {
+// The fields take GlimStone's shell, whose stylesheet draws their rest, hover,
+// focus and ring, so nothing of the app's own may sit on top of it.
+function wearsTheShell(el: Element, shell: string) {
   const classes = [...el.classList]
-  expect(classes.filter((c) => c.includes('brightness')), el.outerHTML).toEqual([])
-  expect(classes).toContain('bg-stone-surface2')
-  for (const ring of RING) expect(classes, el.outerHTML).toContain(`${on}:${ring}`)
+  expect(classes, el.outerHTML).toContain(shell)
+  expect(classes.filter((c) => /^(bg-|focus|outline)/.test(c)), el.outerHTML).toEqual([])
 }
 
-describe('a focused field', () => {
-  it('keeps its box and wears the focus ring, whatever it holds', () => {
+describe('a field', () => {
+  it("wears GlimStone's field shell, whatever it holds", () => {
     render(
       <>
         <Text value="Nextcloud" onChange={() => {}} label="Name" />
@@ -31,20 +28,15 @@ describe('a focused field', () => {
         <Secret value="" onChange={() => {}} label="Password" />
       </>,
     )
-    for (const box of [
-      screen.getByLabelText('Name'),
-      screen.getByLabelText('Day'),
-      screen.getByLabelText('Count'),
-      document.querySelector('textarea')!,
-      screen.getByLabelText('Password'),
-    ]) {
-      wearsTheRing(box, 'focus')
+    for (const box of [screen.getByLabelText('Name'), screen.getByLabelText('Day'), document.querySelector('textarea')!, screen.getByLabelText('Password')]) {
+      wearsTheShell(box, 'glim-input')
     }
+    wearsTheShell(screen.getByLabelText('Count'), 'glim-num-field')
   })
 
-  it('rings a picker when the keyboard reaches it', () => {
+  it("is GlimStone's select where it picks one of a list", () => {
     render(<Choice label="Mode" value="a" onChange={() => {}} options={[{ value: 'a', label: 'A' }]} />)
-    wearsTheRing(screen.getByRole('button', { name: 'Mode' }), 'focus-visible')
+    wearsTheShell(screen.getByRole('combobox', { name: 'Mode' }), 'glim-select-trigger')
   })
 
   it('is drawn the same way everywhere else in the app', () => {

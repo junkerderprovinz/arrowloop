@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -21,6 +22,7 @@ export default defineConfig({
   // Relative, so that the same build works under any path the server names.
   base: './',
   build: { outDir: 'dist', emptyOutDir: true },
+  test: { setupFiles: ['./src/testSetup.ts'] },
   server: {
     proxy: {
       '/api': { target: 'http://127.0.0.1:8422', changeOrigin: true },

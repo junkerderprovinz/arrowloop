@@ -16,14 +16,15 @@ const here = dirname(fileURLToPath(import.meta.url))
 const src = join(here, '..')
 
 /** A hover to a grey step of the surface ramp. */
-const GREY = /hover:bg-carbon-(?:hover|hoverRaised|surface\d)(?![A-Za-z0-9-])/
+const GREY = /hover:bg-(?:carbon|stone)-(?:hover|hoverRaised|surface\d)(?![A-Za-z0-9-])/
 
 function sourceFiles(dir: string): string[] {
   const found: string[] = []
   for (const entry of readdirSync(dir)) {
     const path = join(dir, entry)
     if (statSync(path).isDirectory()) found.push(...sourceFiles(path))
-    else if (/\.tsx?$/.test(entry) && !entry.endsWith('.test.ts')) found.push(path)
+    // deprecated.ts is GlimStone's list of the old names, which it has to spell out.
+    else if (/\.tsx?$/.test(entry) && !entry.endsWith('.test.ts') && entry !== 'deprecated.ts') found.push(path)
   }
   return found
 }

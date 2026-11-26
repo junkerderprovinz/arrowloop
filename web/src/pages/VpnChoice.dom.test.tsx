@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { VPN_PROVIDERS, type VpnTunnelState } from '../lib/vpn'
+import { pick } from '../testPick'
 
 let offered = true
 let tunnels: VpnTunnelState[] = []
@@ -46,10 +47,10 @@ describe('the VPN a job goes through', () => {
   it('is one of the VPNs set up, or none', async () => {
     tunnels = two
     render(<Job />)
-    fireEvent.click(await screen.findByRole('button', { name: 'VPN' }))
-    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['No VPN', 'WireGuard (home.example)', 'Mullvad VPN (se-got)'])
+    fireEvent.click(await screen.findByRole('combobox', { name: 'VPN' }))
+    expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual(['No VPN', 'WireGuard (home.example)', 'Mullvad VPN (se-got)'])
     fireEvent.click(screen.getByRole('option', { name: 'Mullvad VPN (se-got)' }))
-    expect(screen.getByTestId('vpn').textContent).toBe('mullvad')
+    await waitFor(() => expect(screen.getByTestId('vpn').textContent).toBe('mullvad'))
   })
 
   it('says where to set one up while none is, in the colour of any other description', async () => {
@@ -74,28 +75,27 @@ describe('the VPN a job goes through', () => {
     offered = false
     render(<Job />)
     await settle()
-    expect(screen.queryByRole('button', { name: 'VPN' })).toBeNull()
+    expect(screen.queryByRole('combobox', { name: 'VPN' })).toBeNull()
   })
 
   it('is left out on a job between two folders on this device', async () => {
     tunnels = two
     render(<Job network={false} />)
     await settle()
-    expect(screen.queryByRole('button', { name: 'VPN' })).toBeNull()
+    expect(screen.queryByRole('combobox', { name: 'VPN' })).toBeNull()
   })
 
   it('stays, so it can be set to none, on a job between two folders that names a VPN', async () => {
     tunnels = two
     render(<Job start="custom" network={false} />)
-    expect(await screen.findByRole('button', { name: 'VPN' })).toBeTruthy()
+    expect(await screen.findByRole('combobox', { name: 'VPN' })).toBeTruthy()
   })
 
   it('stays, so it can be set to none, on a job with a VPN where there is none', async () => {
     offered = false
     render(<Job start="custom" />)
     expect(await screen.findByText(/no built-in VPN on this device/)).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'VPN' }))
-    fireEvent.click(screen.getByRole('option', { name: 'No VPN' }))
+    await pick(document.body, 'VPN', 'No VPN')
     await waitFor(() => expect(screen.getByTestId('vpn').textContent).toBe(''))
   })
 })

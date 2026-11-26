@@ -3,7 +3,7 @@
 // luckyBackup. The cases worth guarding: the other programs' files show what
 // they add before anything is saved, and our own backup still asks before it
 // replaces everything.
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const checkImport = vi.fn()
@@ -114,7 +114,10 @@ describe('the one Import button', () => {
     await importFile()
 
     const dialog = await screen.findByRole('dialog')
-    expect(dialog.textContent).toContain(en['backup.confirm'].replace('{file}', backup.name))
+    // The window sets the question apart from what follows it.
+    const [question, detail] = en['backup.confirm'].replace('{file}', backup.name).split('? ')
+    expect(within(dialog).getByText(`${question}?`)).toBeTruthy()
+    expect(within(dialog).getByText(detail!)).toBeTruthy()
     expect(applyImport).not.toHaveBeenCalled()
   })
 

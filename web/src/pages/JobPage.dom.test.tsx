@@ -297,7 +297,7 @@ describe('a job page', () => {
     expect(editor.querySelector('[data-held]')).toBeNull()
     fireEvent.click(within(own).getByRole('tab', { name: 'Every day' }))
     expect(within(own).getByRole('tab', { name: 'Every day' }).getAttribute('aria-selected')).toBe('true')
-    expect(within(editor).getByRole('button', { name: /^At: / })).toBeTruthy()
+    expect(within(editor).getByRole('group', { name: 'At' })).toBeTruthy()
   })
 
   it('writes the values in force as the job\'s own when the switch goes off', async () => {
