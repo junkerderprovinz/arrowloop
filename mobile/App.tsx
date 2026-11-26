@@ -71,7 +71,7 @@ import { useMotion } from "./src/motion";
 import { loadAppearance, useAppearance } from "./src/settings";
 import { pluginLook } from "./src/pluginLook";
 import { useSystemTones, watchSystemAccent } from "./src/systemAccent";
-import { contrastOn, radiusFor, raised, space, text, TOUCH } from "./src/theme";
+import { contrastOn, radiusFor, space, text, TOUCH } from "./src/theme";
 import { Glyph } from "./src/glyphs";
 import { Badge, Body, Button, Heading, Press, Screen, usePress, useSideRoom, useTheme } from "./src/ui";
 import { engine } from "./src/engine";
@@ -715,7 +715,7 @@ function MoreSheet({
     <Modal visible={open} transparent animationType={ms.fade ? "fade" : "none"} onRequestClose={onClose}>
       <Pressable style={[styles.ground, { backgroundColor: p.scrim, paddingHorizontal: room, paddingBottom: above }]} onPress={onClose}>
         {/* Swallows presses, so a tap between the rows does not close it. */}
-        <Pressable onPress={() => {}} style={[styles.sheet, { backgroundColor: p.surface, ...corners.card }, raised(p)]}>
+        <Pressable onPress={() => {}} style={[styles.sheet, { backgroundColor: p.surface, ...corners.card }]}>
           {MORE.filter(
             (place) =>
               (place.screen !== "Anomalies" || anomaliesOn !== false) &&
