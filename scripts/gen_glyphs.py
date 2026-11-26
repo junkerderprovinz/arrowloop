@@ -114,7 +114,7 @@ STANDARD = [
     "IconTabLook",
     "IconTabSecurity",
     "IconTabStorage",
-    # The Look page's choices: design, corners, motion and labels.
+    # The Look page's choices: design, corners, motion, labels and the job view.
     "IconMoon",
     "IconSun",
     "IconThemeSystem",
@@ -130,6 +130,8 @@ STANDARD = [
     "IconLabelTextGlyph",
     "IconLabelGlyph",
     "IconLabelReactive",
+    "IconRowComfortable",
+    "IconRowCompact",
 ]
 
 # Meanings only ArrowLoop has. The Streamline drawings come from the free Core

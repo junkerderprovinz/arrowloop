@@ -16,6 +16,8 @@ import {
   IconMotionSubtle,
   IconMotionWild,
   IconRefresh,
+  IconRowComfortable,
+  IconRowCompact,
   IconSun,
   IconThemeSystem,
 } from '../../components/glyphs'
@@ -319,8 +321,8 @@ export function LookPage({
               value={jobView}
               onChange={setJobView}
               options={[
-                { value: 'cards', label: t('jobs.view.cards') },
-                { value: 'compact', label: t('jobs.view.compact') },
+                { value: 'cards', label: t('jobs.view.cards'), icon: <IconRowComfortable /> },
+                { value: 'compact', label: t('jobs.view.compact'), icon: <IconRowCompact /> },
               ]}
             />
           </SettingsRow>

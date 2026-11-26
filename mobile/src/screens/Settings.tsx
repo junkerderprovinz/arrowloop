@@ -809,8 +809,8 @@ export function Settings() {
             value={look.jobView}
             onChange={(jobView) => setAppearance({ jobView })}
             options={[
-              { value: "cards", label: t("jobs.view.cards") },
-              { value: "compact", label: t("jobs.view.compact") },
+              { value: "cards", label: t("jobs.view.cards"), glyph: "IconRowComfortable" },
+              { value: "compact", label: t("jobs.view.compact"), glyph: "IconRowCompact" },
             ]}
           />
 
