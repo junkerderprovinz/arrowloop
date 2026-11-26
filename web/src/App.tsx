@@ -43,7 +43,8 @@ import { GoTo, type Place } from './lib/goTo'
 import { LiveJobs } from './lib/live'
 import { OpenJob } from './lib/openJob'
 import { Places } from './lib/places'
-import { applyAccent, applyRainbow, applyShape, cacheAppearance, DEFAULT_SHAPE, rainbowState, type RainbowState, type Shape } from './lib/appearance'
+import { applyAccent, applyLight, applyRainbow, applyShape, cacheAppearance, DEFAULT_LIGHT, DEFAULT_SHAPE, rainbowState, type Light, type RainbowState, type Shape } from './lib/appearance'
+import { applyGlyphs, DEFAULT_GLYPHS, type GlyphStyle } from './lib/glyphStyle'
 import { storedLook, storedSlots, storeSlots } from './lib/look'
 import { applyDisco } from './lib/disco'
 import { getDisco, setDisco } from './lib/discoSetting'
@@ -171,6 +172,8 @@ export function App({ signOut = false }: { signOut?: boolean }) {
   const [theme, setTheme] = useState<ThemeChoice>(storedTheme)
   const [shape, setShape] = useState<Shape>(() => storedLook().shape ?? DEFAULT_SHAPE)
   const [accent, setAccent] = useState<string>(() => storedLook().accent ?? DEFAULT_ACCENT)
+  const [light, setLight] = useState<Light>(() => storedLook().light ?? DEFAULT_LIGHT)
+  const [glyphs, setGlyphs] = useState<GlyphStyle>(() => storedLook().glyphs ?? DEFAULT_GLYPHS)
   const [slots, setSlots] = useState(() => storedSlots(PRESET_HEXES))
   const [rainbow, setRainbow] = useState<RainbowState>(rainbowState)
   const [motion, setMotionState] = useState<MotionIntensity>(getMotion)
@@ -394,8 +397,10 @@ export function App({ signOut = false }: { signOut?: boolean }) {
   useEffect(() => {
     applyShape(shape)
     applyAccent(accent)
-    cacheAppearance(shape, accent, rainbow)
-  }, [shape, accent, rainbow])
+    applyLight(light)
+    applyGlyphs(glyphs)
+    cacheAppearance(shape, accent, rainbow, undefined, light, glyphs)
+  }, [shape, accent, rainbow, light, glyphs])
 
   useEffect(() => {
     applyRainbow(rainbow)
@@ -458,6 +463,10 @@ export function App({ signOut = false }: { signOut?: boolean }) {
     onShape: setShape,
     accent,
     onAccent: setAccent,
+    light,
+    onLight: setLight,
+    glyphs,
+    onGlyphs: setGlyphs,
     slots,
     onSlots: (next) => {
       setSlots(next)

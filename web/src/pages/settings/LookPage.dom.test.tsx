@@ -27,6 +27,10 @@ function props(over: Partial<LookProps> = {}): LookProps {
     onShape: vi.fn(),
     accent: PRESET_HEXES[0]!,
     onAccent: vi.fn(),
+    light: 'edge',
+    onLight: vi.fn(),
+    glyphs: 'filled',
+    onGlyphs: vi.fn(),
     slots: PRESET_HEXES,
     onSlots: vi.fn(),
     rainbow: { ...rainbowState(), palette: [...RAINBOW] },
@@ -53,6 +57,34 @@ afterEach(() => {
   localStorage.clear()
   document.documentElement.removeAttribute('data-oled')
   document.documentElement.removeAttribute('data-theme')
+})
+
+describe('the light', () => {
+  it('offers off, edge and glow', () => {
+    render(<LookPage {...props()} />)
+    const strip = screen.getByRole('tablist', { name: 'Lighting' })
+    expect([...strip.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)).toEqual(['Off', 'Edge', 'Glow'])
+  })
+
+  it('finds the stone after five more clicks on a chosen glow', () => {
+    const onLight = vi.fn()
+    render(<LookPage {...props({ light: 'glow', onLight })} />)
+    const glow = screen.getByRole('tab', { name: 'Glow' })
+    for (let i = 0; i < 4; i++) fireEvent.click(glow)
+    expect(onLight).not.toHaveBeenCalledWith('stone')
+    fireEvent.click(glow)
+    expect(onLight).toHaveBeenLastCalledWith('stone')
+    expect(screen.getByRole('tab', { name: 'Stone' })).toBeTruthy()
+  })
+})
+
+describe('the icons', () => {
+  it('switch between filled and line drawings', () => {
+    const onGlyphs = vi.fn()
+    render(<LookPage {...props({ onGlyphs })} />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Line' }))
+    expect(onGlyphs).toHaveBeenCalledWith('line')
+  })
 })
 
 describe('the OLED switch', () => {

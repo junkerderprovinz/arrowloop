@@ -24,12 +24,13 @@ import { Stack } from '../../components/Shell'
 import { AccentSwatches, PaletteSwatches } from '../../components/Swatches'
 import { ToggleRow } from '../../components/ToggleRow'
 import { wipeColours } from '../../lib/animate'
-import { ACCENTS, leafTap, RAINBOW, subscribeSystemAccent, systemAccent, type RainbowState, type Shape } from '../../lib/appearance'
+import { ACCENTS, leafTap, LIGHT_LEVELS, RAINBOW, stoneTap, subscribeSystemAccent, systemAccent, type Light, type RainbowState, type Shape } from '../../lib/appearance'
 import { BOTTOM_BAR_AXIS, CONTROL_AXES, LABEL_MODES, type LabelAxis, type LabelMode } from '../../lib/controls'
 import { discoTap } from '../../lib/disco'
 import { Button } from '../../lib/glimstone/Button'
 import { Card } from '../../lib/glimstone/Card'
 import { InfoBubble } from '../../lib/glimstone/InfoBubble'
+import { GLYPH_STYLES, type GlyphStyle } from '../../lib/glyphStyle'
 import { useT } from '../../lib/i18n'
 import { useJobView, type JobView } from '../../lib/jobView'
 import { MOTION_INTENSITIES, type MotionIntensity } from '../../lib/motion'
@@ -50,6 +51,10 @@ export interface LookProps {
   onShape: (next: Shape) => void
   accent: string
   onAccent: (next: string) => void
+  light: Light
+  onLight: (next: Light) => void
+  glyphs: GlyphStyle
+  onGlyphs: (next: GlyphStyle) => void
   /** The colour each accent swatch holds. */
   slots: string[]
   onSlots: (next: string[]) => void
@@ -115,6 +120,23 @@ function useLeafUnlock(shape: Shape, onShape: (next: Shape) => void) {
 }
 
 /**
+ * The stone, a hidden fourth light found the storm's way: with the light on
+ * "glow", click "glow" five more times. Offered by the same rule.
+ */
+function useStoneUnlock(light: Light, onLight: (next: Light) => void) {
+  const [found, setFound] = useState(false)
+  const taps = useRef({ taps: 0 })
+  return {
+    offered: found || light === 'stone',
+    click: (tapped: Light) => {
+      if (stoneTap(taps.current, tapped, light) !== 'stone') return
+      setFound(true)
+      onLight('stone')
+    },
+  }
+}
+
+/**
  * Disco, the colour engine's easter egg: turn Rainbow Mode on five times, each
  * within three seconds of the last, and the palette starts to walk. Like the
  * storm, the discovery is not stored; the switch shows while disco is on and
@@ -142,6 +164,10 @@ export function LookPage({
   onShape,
   accent,
   onAccent,
+  light,
+  onLight,
+  glyphs,
+  onGlyphs,
   slots,
   onSlots,
   rainbow,
@@ -164,6 +190,7 @@ export function LookPage({
   const pins = useNavPins()
   const storm = useStormUnlock(motion, onMotion)
   const leaf = useLeafUnlock(shape, onShape)
+  const stone = useStoneUnlock(light, onLight)
   const discoUnlock = useDiscoUnlock(disco, onDisco)
   const [jobView, setJobView] = useJobView()
   const selectorHue = counter()
@@ -227,6 +254,38 @@ export function LookPage({
               { value: 'square', label: t('look.square'), icon: <IconCornerSquare /> },
               ...(leaf.offered ? [{ value: 'leaf' as Shape, label: t('look.leaf'), icon: <IconCornerLeaf /> }] : []),
             ]}
+          />
+        </SettingsRow>
+
+        <SettingsRow label={t('look.lighting')} hint={t('look.lightingHint')}>
+          <Selector<Light>
+            scale="small"
+            low
+            hug
+            label={t('look.lighting')}
+            hue={selectorHue()}
+            value={light}
+            onChange={(next) => {
+              onLight(next)
+              stone.click(next)
+            }}
+            options={[
+              ...LIGHT_LEVELS.map((l) => ({ value: l, label: t(lightKey[l]) })),
+              ...(stone.offered ? [{ value: 'stone' as Light, label: t(lightKey.stone) }] : []),
+            ]}
+          />
+        </SettingsRow>
+
+        <SettingsRow label={t('look.glyphs')} hint={t('look.glyphsHint')}>
+          <Selector<GlyphStyle>
+            scale="small"
+            low
+            hug
+            label={t('look.glyphs')}
+            hue={selectorHue()}
+            value={glyphs}
+            onChange={onGlyphs}
+            options={GLYPH_STYLES.map((g) => ({ value: g, label: t(glyphsKey[g]) }))}
           />
         </SettingsRow>
 
@@ -496,6 +555,18 @@ const motionGlyph = {
   wild: <IconMotionWild />,
   storm: <IconMotionStorm />,
 }
+
+const lightKey = {
+  off: 'look.lightOff',
+  edge: 'look.lightEdge',
+  glow: 'look.lightGlow',
+  stone: 'look.lightStone',
+} as const
+
+const glyphsKey = {
+  filled: 'look.glyphsFilled',
+  line: 'look.glyphsLine',
+} as const
 
 const axisKey = {
   buttons: 'look.labelsButtons',
