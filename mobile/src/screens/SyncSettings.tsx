@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 
+import { SettingsBack } from "../settingsNav";
 import { heldKey } from "../deviceConditions";
 import { engine, type DeviceConditions, type DevicePolicy } from "../engine";
 import { useT } from "../i18n";
@@ -67,6 +68,7 @@ export function SyncSettings() {
 
   return (
     <Page>
+      <SettingsBack />
       <Section title={t("engine.defaults")} hint={t("defaults.followHint")} hue={0}>
         <AxisLabel>{t("direction.label")}</AxisLabel>
         {/* No job is in sight here, so the sides go by what the job form
@@ -316,7 +318,7 @@ function SharedListsSection({ hue }: { hue: number }) {
       { text: t("confirm.cancel"), style: "cancel" },
       {
         text: t("sets.remove"),
-        style: "destructive",
+        // Not "destructive": GlimStone paints no delete red, dialogs included.
         onPress: () =>
           void api.writeConfig({ ...config, jobs: handOver(config.jobs, name, sets[name] ?? []) }).then(
             () => save(rest),

@@ -225,13 +225,15 @@ export function softOn(hex: string, alpha = 0.14): string {
 }
 
 /**
- * GlimStone's five type sizes, one per role and the same numbers as the web's
- * --text-* tokens: the status head, an emphasised title, body text, the
- * sub-line beside or under a name, and the notch and meta size.
+ * GlimStone's six type sizes, one per role and the same numbers as the web's
+ * --text-* tokens: the status head, an emphasised title, a group's title on a
+ * card, body text, the sub-line beside or under a name, and the notch and meta
+ * size.
  */
 export const text = {
   status: 22,
   title: 16,
+  section: 15,
   body: 14,
   subline: 13,
   meta: 12,

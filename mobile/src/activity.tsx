@@ -9,7 +9,7 @@ import { STEPS_KEPT, type Progress } from "./progress";
 import { remoteOf } from "./sides";
 import { bytes } from "./usage";
 import { space, text } from "./theme";
-import { AxisLabel, Caption, Meter, Press, useHue, useTheme } from "./ui";
+import { Caption, Meter, Press, SubCard, useHue, useTheme } from "./ui";
 
 /**
  * How often the rows may change. A run over many small files finishes dozens a
@@ -75,19 +75,17 @@ export function Activity({
   onOpen: (job: string) => void;
 }) {
   const { t } = useT();
-  const { p, corners } = useTheme();
   const lines = useCalm(useMemo(() => activityLines(progress, jobs), [progress, jobs]));
   if (lines.length === 0) return null;
   return (
-    <View style={[styles.well, { backgroundColor: p.surface2, ...corners.card }]}>
-      <AxisLabel>{t("history.files")}</AxisLabel>
+    <SubCard title={t("history.files")}>
       {lines.map((line) => {
         const index = jobs.findIndex((j) => j.name === line.job);
         return (
           <Row key={line.key} line={line} job={jobs[index]} index={Math.max(index, 0)} onOpen={() => onOpen(line.job)} />
         );
       })}
-    </View>
+    </SubCard>
   );
 }
 
@@ -206,7 +204,6 @@ function landing(side: string | undefined, job: Job | undefined): string | undef
 const GLYPH = 16;
 
 const styles = StyleSheet.create({
-  well: { padding: space.md, gap: space.sm },
   row: { gap: 2, paddingVertical: space.xs },
   top: { flexDirection: "row", alignItems: "center", gap: space.sm },
   // Under the name rather than under the mark.

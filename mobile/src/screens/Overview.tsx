@@ -1,6 +1,8 @@
 import { useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { SvgXml } from "react-native-svg";
+import type { Mark } from "@glimstone/core/marks";
 import { entryLabel } from "../../../web/src/lib/entryLabel";
 import { Activity } from "../activity";
 import { api, failed, type Job, type Remote, type Run, type Tally } from "../api";
@@ -16,18 +18,19 @@ import { SideRow, sideMark } from "../sideRow";
 import { useFrame } from "../frame";
 import { sidePair } from "../sides";
 import { isAccount, ReachBadge, Room, useReach, type Reach, useRoom } from "../space";
-import { bytes } from "../usage";
-import { space, text } from "../theme";
+import { overviewSummary } from "../overviewSummary";
+import { mixHex, space, text, TOUCH } from "../theme";
 import { useEngineEvents, useEngineStream } from "../useEngine";
 import { useWaiting } from "../waiting";
 import { WayGlyph, wayLabel, wayOf } from "../way";
-import { headOf, lastAndNext, type Headline } from "../../../web/src/lib/overviewHead";
+import { failing, headOf, lastAndNext, type Headline } from "../../../web/src/lib/overviewHead";
 import { runLength } from "../../../web/src/lib/runLength";
 import {
-  AxisLabel,
   Badge,
   Body,
+  Button,
   Caption,
+  Card,
   CardHead,
   Empty,
   Fab,
@@ -36,6 +39,7 @@ import {
   Pair,
   Press,
   Section,
+  SubCard,
   Title,
   useHue,
   useTheme,
@@ -45,10 +49,10 @@ import {
 const NEXT_SHOWN = 3;
 
 /**
- * The start screen: one sentence on how everything stands, the counts of what
- * waits, what runs and runs next with the files at work, the last run, how
- * full each target is and the jobs of the paired instances. Every line that
- * counts something leads to it.
+ * The start screen: one sentence on how everything stands with only what
+ * waits under it, what runs and runs next with the files at work, the last
+ * run, how full each target is and the jobs of the paired instances. Every
+ * line that counts something leads to it.
  */
 export function Overview() {
   const nav = useNavigation<Nav<OverviewStack>>();
@@ -110,33 +114,13 @@ export function Overview() {
 
   const runAll = async () => all((await mayRunAll(ready, t)).map((j) => api.run(j.name)));
 
-  const toTab = (tab: string) => nav.getParent()?.navigate(tab);
   // The job's own screen sits in the jobs tab.
   const openJob = (name: string) => nav.getParent()?.navigate("JobsTab", { screen: "JobDetail", params: { name } });
   // Over the job list, so saving the new job lands there.
 
   const doing = (
     <>
-      <Section title={t("overview.numbers")} hint={t("overview.numbersHint")} hue={0}>
-        <View style={styles.tiles}>
-          <Tile value={waiting.conflicts} label={t("nav.conflicts")} onPress={() => toTab("ConflictsTab")} />
-          {waiting.anomaliesOn !== false ? (
-            <Tile
-              value={waiting.findings === null ? null : waiting.findings.length}
-              label={t("nav.anomalies")}
-              onPress={() => nav.navigate("Anomalies")}
-            />
-          ) : null}
-          <Tile
-            value={waiting.trash}
-            label={t("nav.trash")}
-            detail={waiting.trash && waiting.trashBytes !== null ? bytes(waiting.trashBytes) : undefined}
-            onPress={() => nav.navigate("TrashAll")}
-          />
-        </View>
-      </Section>
-
-      <Section title={t("overview.running")} hint={t("overview.idleHint")} hue={1}>
+      <Section title={t("overview.running")} hint={t("overview.idleHint")} hue={0}>
         {running.length === 0 ? <Body>{t("overview.idle")}</Body> : null}
         {running.map((job) => (
           <RunningJob
@@ -156,18 +140,18 @@ export function Overview() {
 
   const standing = (
     <>
-      <Section title={t("overview.status")} hue={2}>
+      <Section title={t("overview.status")} hue={1}>
         <LastRun run={recent.newest} tally={recent.tally} jobs={jobs} />
       </Section>
 
       {/* Left out without a target elsewhere; adding one is the targets page's work. */}
       {accounts === null || accounts.length > 0 ? (
-        <Section title={t("nav.targets")} hue={3}>
+        <Section title={t("nav.targets")} hue={2}>
           <Accounts accounts={accounts} />
         </Section>
       ) : null}
 
-      <OtherInstances firstHue={4} />
+      <OtherInstances firstHue={3} />
     </>
   );
 
@@ -176,7 +160,7 @@ export function Overview() {
       <Page fab spread>
         {access === false ? <AccessNotice /> : null}
 
-        <Head jobs={jobs} />
+        <Summary jobs={jobs} />
 
         {wide ? (
           // Side by side where there is room, as on the web: what runs on the
@@ -214,18 +198,23 @@ export function Overview() {
 }
 
 /**
- * The sentence on how everything stands, as the web's Overview opens with,
- * beside a dot in its colour, and under it when the last run ended and the
- * next one starts. It stands a step below the status size, since the phone's
- * header already names the screen at that size right above it.
+ * GlimStone's status summary, as the web's Overview opens with: the sentence
+ * beside its mark with when the last run ended and the next starts, and under
+ * it each count that wants something. The sentence stands a step below the
+ * status size, since the phone's header names the screen at that size above.
  */
-function Head({ jobs }: { jobs: Job[] }) {
+function Summary({ jobs }: { jobs: Job[] }) {
   const { t, lang } = useT();
-  const { p, accent } = useTheme();
+  const nav = useNavigation<Nav<OverviewStack>>();
+  const { p, corners, accent } = useTheme();
   const waiting = useWaiting();
   const findings = waiting.anomaliesOn === false ? [] : (waiting.findings ?? []);
   const held = findings.filter((f) => f.held).length;
-  const { headline, needs } = headOf({ jobs, conflicts: waiting.conflicts ?? 0, held, notes: findings.length - held });
+  const conflicts = waiting.conflicts ?? 0;
+  const { headline, needs } = headOf({ jobs, conflicts, held, notes: findings.length - held });
+  const view = overviewSummary({ headline, failing: jobs.filter(failing).length, conflicts, findings: findings.length }, t, (place) =>
+    "tab" in place ? nav.getParent()?.navigate(place.tab) : nav.navigate(place.screen),
+  );
   const { last, next } = lastAndNext(jobs);
   const paused = !!useEngineSettings(true).settings?.pauseAutomatic;
   const line = [
@@ -234,13 +223,6 @@ function Head({ jobs }: { jobs: Job[] }) {
   ]
     .filter(Boolean)
     .join(" · ");
-  const ink: Record<Headline, string> = {
-    empty: p.textMuted,
-    needs: p.warnSolid,
-    running: accent,
-    notes: p.okSolid,
-    allGood: p.okSolid,
-  };
   const said: Record<Headline, string> = {
     empty: t("overview.head.empty"),
     needs: t("overview.head.needs", { count: needs }),
@@ -248,15 +230,49 @@ function Head({ jobs }: { jobs: Job[] }) {
     notes: t("overview.head.notes"),
     allGood: t("overview.head.allGood"),
   };
+  // A run in progress takes the accent, the hue that marks activity.
+  const solid = headline === "running" ? accent : { ok: p.okSolid, warn: p.warnSolid, fail: p.failSolid }[view.tone];
+  const ink = headline === "running" ? accent : { ok: p.okInk, warn: p.warnInk, fail: p.failInk }[view.tone];
+  const ground = mixHex(p.background, solid, 0.12);
   return (
-    <View style={styles.head} accessible accessibilityRole="header">
-      <View style={styles.headLine}>
-        <View style={[styles.headDot, { backgroundColor: ink[headline] }]} />
-        <Title>{said[headline]}</Title>
+    // The needs card keeps a card's room above it, so the line needs no gap.
+    <View>
+      <View style={styles.summaryLine} accessible accessibilityRole="header">
+        <View style={[styles.summaryMark, { backgroundColor: ground }]}>
+          <SvgXml xml={markXml(view.mark, ink, ground)} width={20} height={20} />
+        </View>
+        <View style={styles.summaryText}>
+          <Title>{said[headline]}</Title>
+          {line ? <Caption>{line}</Caption> : null}
+        </View>
       </View>
-      {line ? <Caption>{line}</Caption> : null}
+      {view.needs.length > 0 ? (
+        <Card style={styles.needs}>
+          {view.needs.map((need) => {
+            const tone = need.tone === "fail" ? { solid: p.failSolid, ink: p.failInk } : { solid: p.warnSolid, ink: p.warnInk };
+            return (
+              // The whole row leads there; the button is its target for TalkBack.
+              <Press key={need.label} onPress={need.action.onClick} android_ripple={{ color: p.hover }} style={[styles.need, corners.control]}>
+                <View style={[styles.count, { backgroundColor: mixHex(p.surface, tone.solid, 0.16), ...corners.pill }]}>
+                  <Text style={[styles.countText, { color: tone.ink }]}>{new Intl.NumberFormat(lang).format(need.count)}</Text>
+                </View>
+                <Text style={[styles.needLabel, { color: p.text }]} numberOfLines={2}>
+                  {need.label}
+                </Text>
+                <Button label={need.action.label} labelKey="action.open" wide={false} snug onPress={need.action.onClick} />
+              </Press>
+            );
+          })}
+        </Card>
+      ) : null}
     </View>
   );
+}
+
+/** A GlimStone mark as SVG for SvgXml, its cut-out parts in the colour it lies on. */
+function markXml(mark: Mark, ink: string, ground: string): string {
+  const body = mark.body.replace(/var\(--stone-surface, transparent\)/g, ground);
+  return `<svg viewBox="${mark.viewBox}" fill="${ink}">${body}</svg>`;
 }
 
 /**
@@ -292,9 +308,9 @@ function useRecentRuns() {
 }
 
 /**
- * One running job as a sub-card: its two sides with the arrows moving the way
- * the files go and the run's bar. The files themselves stand in one list
- * under all running jobs, so that each file is shown once.
+ * One running job as a sub-card that opens it: its two sides with the arrows
+ * moving the way the files go and the run's bar. The files themselves stand
+ * in one list under all running jobs, so that each file is shown once.
  */
 function RunningJob({
   job,
@@ -311,13 +327,12 @@ function RunningJob({
   onOpen: () => void;
 }) {
   const { t } = useT();
-  const { p, corners } = useTheme();
+  const { p } = useTheme();
   const hue = useHue(index);
   const [upper, lower] = sidePair(job.left, job.right, t);
   const way = wayOf(job.direction);
   return (
-    <Press onPress={onOpen} accessibilityRole="button" style={[styles.well, { backgroundColor: p.surface2, ...corners.card }]}>
-      <AxisLabel>{job.name}</AxisLabel>
+    <SubCard title={job.name} onPress={onOpen}>
       <SideRow path={upper} mark={sideMark(job.left, remotes)} />
       <View style={styles.way} accessible accessibilityLabel={wayLabel(way, upper, lower, t("direction.both"))}>
         <WayGlyph way={way} color={p.textSub} flowing />
@@ -329,7 +344,7 @@ function RunningJob({
       {at && at.moving.length === 0 && at.rate > 0 ? (
         <Caption>{t("overview.manySmall", { count: Math.round(at.rate) })}</Caption>
       ) : null}
-    </Press>
+    </SubCard>
   );
 }
 
@@ -339,21 +354,19 @@ function RunningJob({
  */
 function NextRuns({ jobs, onOpen }: { jobs: Job[]; onOpen: (name: string) => void }) {
   const { t, lang } = useT();
-  const { p, corners } = useTheme();
   const due = jobs
     .filter((j): j is Job & { nextRun: string } => Boolean(j.nextRun))
     .sort((a, b) => a.nextRun.localeCompare(b.nextRun))
     .slice(0, NEXT_SHOWN);
   if (due.length === 0) return <Pair label={t("overview.nextSync")} value={t("overview.byHand")} />;
   return (
-    <View style={[styles.well, { backgroundColor: p.surface2, ...corners.card }]}>
-      <AxisLabel>{t("overview.nextSync")}</AxisLabel>
+    <SubCard title={t("overview.nextSync")}>
       {due.map((job) => (
         <Press key={job.name} onPress={() => onOpen(job.name)} accessibilityRole="button" style={styles.nextRow}>
           <Pair label={job.name} value={clock(job.nextRun, lang)} />
         </Press>
       ))}
-    </View>
+    </SubCard>
   );
 }
 
@@ -363,7 +376,6 @@ function NextRuns({ jobs, onOpen }: { jobs: Job[]; onOpen: (name: string) => voi
  */
 function LastRun({ run, tally, jobs }: { run: Run | null | "none"; tally: Tally | null; jobs: Job[] }) {
   const { t, lang } = useT();
-  const { p, corners } = useTheme();
   if (run === null) return <Caption>{t("history.working")}</Caption>;
   if (run === "none") return <Body>{t("history.empty")}</Body>;
 
@@ -380,14 +392,13 @@ function LastRun({ run, tally, jobs }: { run: Run | null | "none"; tally: Tally 
       {run.Finished ? <Pair label={t("overview.finishedAt")} value={clock(run.Finished, lang)} /> : null}
       {length !== null ? <Pair label={t("overview.duration")} value={length} /> : null}
       {failed(run) ? <Body>{run.Err}</Body> : null}
-      <View style={[styles.well, { backgroundColor: p.surface2, ...corners.card }]}>
-        <AxisLabel>{t("overview.changes")}</AxisLabel>
+      <SubCard title={t("overview.changes")}>
         {tally ? (
           <Changes tally={tally} job={jobs.find((j) => j.name === run.Job)} />
         ) : (
           <Caption>{t("history.working")}</Caption>
         )}
-      </View>
+      </SubCard>
     </>
   );
 }
@@ -415,38 +426,6 @@ function Changes({ tally, job }: { tally: Tally; job: Job | undefined }) {
       <Pair label={label("trash", "left")} value={String(tally.trashedLeft)} />
       <Pair label={label("trash", "right")} value={String(tally.trashedRight)} />
     </>
-  );
-}
-
-/** A count that leads to what it counts. */
-function Tile({
-  value,
-  label,
-  detail,
-  onPress,
-}: {
-  /** Null until the engine has answered. */
-  value: number | null;
-  label: string;
-  detail?: string;
-  onPress: () => void;
-}) {
-  const { p, corners } = useTheme();
-  const { lang } = useT();
-  return (
-    <Press
-      onPress={onPress}
-      accessibilityRole="button"
-      style={[styles.tile, { backgroundColor: p.surface2, ...corners.card }]}
-    >
-      <Text style={[styles.tileValue, { color: p.text }]} numberOfLines={1} adjustsFontSizeToFit>
-        {value === null ? "…" : new Intl.NumberFormat(lang).format(value)}
-      </Text>
-      <Text style={[styles.tileLabel, { color: p.textSub }]} numberOfLines={2}>
-        {label}
-      </Text>
-      {detail ? <Caption>{detail}</Caption> : null}
-    </Press>
   );
 }
 
@@ -479,11 +458,11 @@ function Account({
   reach: Reach | undefined;
 }) {
   const { t } = useT();
-  const { p, corners } = useTheme();
   const hue = useHue(index);
   // Only the name and the space; the account details are on the targets page.
+  // Each lies on the card as a group of its own, without a ground.
   return (
-    <View style={[styles.well, { backgroundColor: p.surface2, ...corners.card }]}>
+    <View style={styles.group}>
       <CardHead mark={remote.mark} title={remote.label || remote.name}>
         <View style={styles.badgeSlot}>
           <ReachBadge reach={reach} />
@@ -496,11 +475,15 @@ function Account({
 }
 
 const styles = StyleSheet.create({
-  head: { gap: space.xs, paddingHorizontal: space.xs },
-  headLine: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  headDot: { width: 10, height: 10, borderRadius: 5 },
-  // A sub-card: a flat inset group one step above the card, without a shadow.
-  well: { padding: space.md, gap: space.sm },
+  summaryLine: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.xs },
+  summaryMark: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  summaryText: { flex: 1, minWidth: 0, gap: 2 },
+  needs: { padding: space.sm, gap: 0 },
+  need: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: TOUCH, paddingStart: space.sm },
+  count: { minWidth: 28, height: 24, paddingHorizontal: space.sm, alignItems: "center", justifyContent: "center" },
+  countText: { fontSize: text.subline, fontWeight: "600", fontVariant: ["tabular-nums", "lining-nums"] },
+  needLabel: { flex: 1, minWidth: 0, fontSize: text.body },
+  group: { gap: space.sm },
   way: { flexDirection: "row", alignItems: "center", gap: space.sm },
   line: { flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" },
   nextRow: { minHeight: 32, justifyContent: "center" },
@@ -508,9 +491,5 @@ const styles = StyleSheet.create({
   columns: { flexDirection: "row", alignItems: "flex-start", gap: space.xl },
   major: { flex: 3, minWidth: 0, gap: space.md },
   minor: { flex: 2, minWidth: 0, gap: space.md },
-  tiles: { flexDirection: "row", gap: space.sm },
-  tile: { flex: 1, minWidth: 0, padding: space.md, gap: 2 },
-  tileValue: { fontSize: text.status, fontWeight: "600", fontVariant: ["tabular-nums", "lining-nums"] },
-  tileLabel: { fontSize: text.subline },
   badgeSlot: { marginStart: "auto" },
 });

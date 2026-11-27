@@ -66,7 +66,7 @@ export interface Appearance {
    * with the appearance so a settings backup does not switch it on elsewhere.
    */
   lock: boolean;
-  /** The job list as cards or as one row per job. */
+  /** The job list as cards, as one row per job, or every instance's jobs under column heads. */
   jobView: JobView;
   /** Whether Instances stands in the More sheet, pinned on the Pairing screen. */
   instancesInMore: boolean;
@@ -76,7 +76,7 @@ export interface Appearance {
   hiddenFolders: boolean;
 }
 
-export type JobView = "cards" | "compact";
+export type JobView = "cards" | "compact" | "list";
 
 export const DEFAULT_APPEARANCE: Appearance = {
   theme: "system",

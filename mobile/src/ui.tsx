@@ -56,12 +56,13 @@ import { arrivalDelay, arrivalSide, edgeReach } from "./motionNative";
 import { COLUMN, floatingInset, GUTTER, pageRoom, pageTop, panelWidth, titleRow } from "./layout";
 import { revealScroll } from "./reveal";
 import { useFrame } from "./frame";
+import { selectionOf, type Selection } from "./selection";
 
 // GlimStone's controls for React Native, with the design language's shapes
-// and sizes: a notch 22 tall overlapping its card by half, a well whose chosen
-// segment is the only filled one, a 36 by 20 switch with a 16 knob. Surfaces
-// are separated by shade, never by borders, and every radius is read from the
-// shape setting at render time.
+// and sizes: a notch 22 tall overlapping its card by half, a groove whose
+// chosen segment takes the accent's tint, a 36 by 20 switch with a 16 knob.
+// Surfaces are separated by shade, never by borders, and every radius is read
+// from the shape setting at render time.
 
 /** A state button's wash: the share of its hue that tokens.css mixes in. */
 const STATE_WASH = 0.17;
@@ -88,6 +89,8 @@ export interface Theme {
   accentInk: string;
   /** The colour for one position in a set, or undefined with the mode off. */
   hueAt: (index: number) => string | undefined;
+  /** How a chosen row, tile, segment or bar place is tinted, at its rainbow position where it has one. */
+  selection: (index?: number) => Selection;
 }
 
 export function useTheme(): Theme {
@@ -100,6 +103,16 @@ export function useTheme(): Theme {
   // A system accent on a phone without Material You shows the default.
   const accent = resolveAccent(a.accent, useSystemAccent(scheme)) ?? DEFAULT_ACCENT;
   const base = useMemo(() => paletteFor(scheme === "dark" && a.oled ? "oled" : scheme, accent), [scheme, a.oled, accent]);
+  const hueAt = (index: number) => {
+    if (!a.rainbow) return undefined;
+    // Disco's colours already carry the rotation.
+    if (walked) return walked[((Math.trunc(index) % walked.length) + walked.length) % walked.length];
+    const set = a.palette.length ? a.palette : RAINBOW;
+    // Zero unless rotation is on, so switching it off restores every colour.
+    const off = a.rainbowRotate ? a.rainbowSeed : 0;
+    const n = ((Math.trunc(index) % set.length) + set.length) % set.length;
+    return set[(n + off) % set.length];
+  };
   return {
     scheme,
     p: base,
@@ -112,15 +125,10 @@ export function useTheme(): Theme {
     accent,
     accentContrast: contrastOn(accent),
     accentInk: inkFor(accent, scheme),
-    hueAt: (index: number) => {
-      if (!a.rainbow) return undefined;
-      // Disco's colours already carry the rotation.
-      if (walked) return walked[((Math.trunc(index) % walked.length) + walked.length) % walked.length];
-      const set = a.palette.length ? a.palette : RAINBOW;
-      // Zero unless rotation is on, so switching it off restores every colour.
-      const off = a.rainbowRotate ? a.rainbowSeed : 0;
-      const n = ((Math.trunc(index) % set.length) + set.length) % set.length;
-      return set[(n + off) % set.length];
+    hueAt,
+    selection: (index?: number) => {
+      const hue = index === undefined ? undefined : hueAt(index);
+      return selectionOf(accent, scheme, hue ? { hue, hueInk: inkFor(hue, scheme), text: base.text } : undefined);
     },
   };
 }
@@ -332,7 +340,11 @@ export function Screen({ children }: { children: ReactNode }) {
   return <View style={[styles.screen, { backgroundColor: p.background }]}>{children}</View>;
 }
 
-/** A plain surface one shade above the page, without border or title. */
+/**
+ * A plain surface one shade above the page, without border or title. It keeps
+ * a titled card's room above it, so stacked cards of either kind stand 32
+ * apart, unless it is one `row` of a list, which keeps the list's own gap.
+ */
 export function Card({
   children,
   onPress,
@@ -340,9 +352,11 @@ export function Card({
   onRelease,
   style,
   hue,
+  row = false,
   ...a11y
 }: {
   children: ReactNode;
+  row?: boolean;
   onPress?: () => void;
   /** A long press, which lifts a card that can be moved, never a menu. */
   onLongPress?: (e: GestureResponderEvent) => void;
@@ -359,10 +373,12 @@ export function Card({
       {children}
     </View>
   );
-  if (!onPress) return <Animated.View style={arrival}>{body}</Animated.View>;
+  const room = row ? null : styles.cardRoom;
+  if (!onPress) return <Animated.View style={[room, arrival]}>{body}</Animated.View>;
   return (
     <Animated.View
       style={[
+        room,
         arrival,
         {
           opacity: arrival ? Animated.multiply(arrival.opacity, press.dim) : press.dim,
@@ -692,15 +708,58 @@ export function Pair({ label, value, hint }: { label: string; value: ReactNode; 
   );
 }
 
-/** A small uppercase label naming an axis above its control. */
+/**
+ * A small label naming an axis above its control, in sentence case and the
+ * muted colour, since spaced capitals read slower than words.
+ */
 export function AxisLabel({ children, hint }: { children: ReactNode; hint?: string }) {
   const { p } = useTheme();
-  if (!hint) return <Text style={[styles.axis, { color: p.textSub }]}>{children}</Text>;
+  if (!hint) return <Text style={[styles.axis, { color: p.textMuted }]}>{children}</Text>;
   return (
     <View style={styles.axisRow}>
-      <Text style={[styles.axis, { color: p.textSub }]}>{children}</Text>
+      <Text style={[styles.axis, { color: p.textMuted }]}>{children}</Text>
       <InfoBubble tip={hint} />
     </View>
+  );
+}
+
+/**
+ * GlimStone's sub-card: a titled group lying on its card with no ground of its
+ * own, for each of several things a card lists. Whatever belongs to the whole
+ * group, such as its badge, stands at the end of the title's line. With
+ * `onPress` the whole group opens its object.
+ */
+export function SubCard({
+  title,
+  hint,
+  end,
+  onPress,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  end?: ReactNode;
+  onPress?: () => void;
+  children?: ReactNode;
+}) {
+  const { p } = useTheme();
+  const body = (
+    <>
+      <View style={styles.subHead}>
+        <Text style={[styles.subTitle, { color: p.text }]} numberOfLines={2}>
+          {title}
+        </Text>
+        {hint ? <InfoBubble tip={hint} /> : null}
+        {end}
+      </View>
+      {children}
+    </>
+  );
+  if (!onPress) return <View style={styles.sub}>{body}</View>;
+  return (
+    <Press onPress={onPress} accessibilityRole="button" android_ripple={{ color: p.hover }} style={styles.sub}>
+      {body}
+    </Press>
   );
 }
 
@@ -1374,9 +1433,10 @@ export function Toggle({
 
 /**
  * The horizontal selector: a groove one surface deeper with equal segments,
- * where only the chosen segment is filled. Under the rainbow the selectors on
- * a screen count through the palette in the order they stand, so `hue` is
- * this one's place among them.
+ * where the chosen segment is tinted with the accent and lifted onto the
+ * card's ground on the light theme. Under the rainbow the selectors on a
+ * screen count through the palette in the order they stand, so `hue` is this
+ * one's place among them.
  */
 export function Choice<T extends string>({
   options,
@@ -1398,7 +1458,6 @@ export function Choice<T extends string>({
   options: {
     value: T;
     label: string;
-    colour?: string;
     hint?: string;
     mark?: (ink: string) => ReactNode;
     glyph?: string;
@@ -1424,8 +1483,8 @@ export function Choice<T extends string>({
   byContent?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const { p, corners, accent, hueAt } = useTheme();
-  const mine = (hue !== undefined ? hueAt(hue) : undefined) ?? accent;
+  const { p, corners, selection } = useTheme();
+  const chosen = selection(hue);
   // A share of the row that leaves room for the gaps; growing fills the rest.
   const share: DimensionValue | undefined = perRow ? `${Math.floor(100 / perRow) - 4}%` : undefined;
   return (
@@ -1441,13 +1500,12 @@ export function Choice<T extends string>({
     >
       {options.map((option) => {
         const on = option.value === value;
-        const fill = option.colour ?? mine;
         return (
           <Segment
             key={option.value}
             option={option}
             on={on}
-            fill={fill}
+            chosen={chosen}
             share={share}
             byContent={byContent}
             onPress={() => onChange(option.value)}
@@ -1462,22 +1520,22 @@ export function Choice<T extends string>({
 function Segment({
   option,
   on,
-  fill,
+  chosen,
   share,
   byContent,
   onPress,
 }: {
   option: { label: string; hint?: string; mark?: (ink: string) => ReactNode; glyph?: string; disabled?: boolean };
   on: boolean;
-  fill: string;
+  chosen: Selection;
   share?: DimensionValue;
   byContent?: boolean;
   onPress: () => void;
 }) {
-  const { p, corners, labels } = useTheme();
+  const { p, corners, labels, scheme } = useTheme();
   const press = usePress();
-  const ink = on ? contrastOn(fill) : p.textSub;
-  const glyph = option.glyph && labels !== "text" ? <Glyph name={option.glyph} color={ink} /> : null;
+  const ink = on ? chosen.ink : p.textSub;
+  const glyph = option.glyph && labels !== "text" ? <Glyph name={option.glyph} color={on ? chosen.glyph : ink} /> : null;
   const word = !option.mark && (!glyph || labels !== "glyph");
   return (
     <AnimatedPressable
@@ -1493,18 +1551,21 @@ function Segment({
         option.hint || (glyph && word) ? styles.segmentRow : null,
         corners.pill,
         share ? [styles.segmentWrapped, { minWidth: share }] : byContent ? styles.segmentWrapped : styles.segmentShared,
-        on ? { backgroundColor: fill } : null,
+        // On the light theme the tint lies on the card's ground, which lifts
+        // the segment out of the grey groove; on dark the groove is its ground.
+        on ? { backgroundColor: scheme === "light" ? p.surface : "transparent" } : null,
         { opacity: press.dim, transform: [{ scale: press.scale }] },
         option.disabled ? styles.dimmed : null,
       ]}
     >
+      {on ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, corners.pill, { backgroundColor: chosen.ground }]} /> : null}
       {option.mark ? option.mark(ink) : glyph}
       {word ? (
         <Text
           // adjustsFontSizeToFit would shrink a long label, but on Android it
           // breaks the word onto a second line instead.
           numberOfLines={1}
-          style={[styles.segmentText, { color: ink }]}
+          style={[styles.segmentText, { color: ink }, on ? styles.chosenText : null]}
         >
           {option.label}
         </Text>
@@ -1566,8 +1627,9 @@ export function SelectMark({ on }: { on: boolean }) {
 }
 
 /**
- * A row that is picked by tapping it, its mark at the start. A picked row is a
- * deeper fill and nothing else, so no edge line marks it.
+ * A row that is picked by tapping it, its mark at the start. At rest it has no
+ * ground of its own; a picked row takes the selection's tint and nothing else,
+ * so no edge line marks it.
  */
 export function PickRow({
   on,
@@ -1583,7 +1645,7 @@ export function PickRow({
   disabled?: boolean;
   children: ReactNode;
 }) {
-  const { p, corners } = useTheme();
+  const { p, corners, selection } = useTheme();
   return (
     <Press
       onPress={onPress}
@@ -1592,7 +1654,7 @@ export function PickRow({
       accessibilityState={{ checked: on, disabled: !!disabled }}
       accessibilityLabel={label}
       android_ripple={{ color: p.hover }}
-      style={[styles.pickRow, { backgroundColor: on ? p.surface2 : p.surface, ...corners.control }]}
+      style={[styles.pickRow, { backgroundColor: on ? selection().ground : "transparent", ...corners.control }]}
     >
       <SelectMark on={on} />
       <View style={styles.pickBody}>{children}</View>
@@ -1849,10 +1911,12 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   page: { padding: space.lg, gap: space.md },
   card: { padding: space.lg, gap: space.sm, overflow: "hidden" },
+  cardRoom: { marginTop: space.xxl - space.md },
   edge: { position: "absolute", left: 0, top: 0, bottom: 0, width: 4 },
 
-  // Room for the notch above: the badge is 22 tall and overlaps by 11.
-  notchWrap: { marginTop: space.md + 11 },
+  // With the page's gap, 32 between stacked cards, which clears the notch:
+  // the badge is 22 tall and overlaps the edge by 11.
+  notchWrap: { marginTop: space.xxl - space.md },
   notchCard: { paddingTop: space.xl, paddingBottom: space.md, paddingHorizontal: space.lg, gap: space.sm },
   notch: {
     position: "absolute",
@@ -1879,7 +1943,8 @@ const styles = StyleSheet.create({
   // The title badge stands after the number badge, a small gap apart.
   notchAfterStep: { left: space.lg + 37, maxWidth: "76%" },
 
-  row: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.sm },
+  // A finger's height from end to end, on the 4px grid whatever the row holds.
+  row: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: TOUCH, paddingVertical: space.xs },
   rowText: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: space.sm },
 
   heading: { fontSize: text.status, fontWeight: "600" },
@@ -1889,7 +1954,10 @@ const styles = StyleSheet.create({
   pair: { flexDirection: "row", alignItems: "flex-start", gap: space.md },
   pairLabel: { fontSize: text.body, flexShrink: 0 },
   pairValue: { fontSize: text.body, fontWeight: "600", flex: 1, textAlign: "right" },
-  axis: { fontSize: text.meta, fontWeight: "500", textTransform: "uppercase", letterSpacing: 1.2 },
+  axis: { fontSize: text.meta, fontWeight: "500" },
+  sub: { gap: space.sm },
+  subHead: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 24 },
+  subTitle: { flexShrink: 1, fontSize: text.section, fontWeight: "600" },
   axisRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
   mono: { fontFamily: "monospace", fontSize: text.meta },
 
@@ -1982,11 +2050,11 @@ const styles = StyleSheet.create({
 
   // The segments divide the card's width rather than sizing to their words,
   // so none runs off the edge.
-  well: { flexDirection: "row", padding: 3, gap: 2, alignSelf: "stretch" },
+  well: { flexDirection: "row", padding: 2, gap: 2, alignSelf: "stretch" },
   wrapped: { flexWrap: "wrap" },
   // Centred for when the groove stretches to a neighbouring button's height.
   segment: {
-    paddingVertical: 7,
+    paddingVertical: space.sm,
     paddingHorizontal: 6,
     alignItems: "center",
     justifyContent: "center",
@@ -1994,7 +2062,9 @@ const styles = StyleSheet.create({
   segmentShared: { flex: 1, minWidth: 0 },
   // Not `flex`, which would set the basis to zero and let a label be squeezed.
   segmentWrapped: { flexGrow: 1, flexShrink: 0, flexBasis: "auto" },
-  segmentText: { fontSize: text.meta, fontWeight: "500", flexShrink: 1 },
+  // 16 high in a 32 segment, 36 with the groove, as GlimStone pins it.
+  segmentText: { fontSize: text.meta, lineHeight: 16, fontWeight: "500", flexShrink: 1 },
+  chosenText: { fontWeight: "600" },
   segmentRow: { flexDirection: "row", gap: 4 },
 
   swatchRing: { flex: 1, maxWidth: 32, aspectRatio: 1, alignItems: "center", justifyContent: "center" },

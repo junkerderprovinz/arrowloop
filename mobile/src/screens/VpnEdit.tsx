@@ -70,7 +70,10 @@ export function VpnEdit() {
         nav.goBack();
       } else {
         await api.addVpn(id, values);
-        nav.popTo("SettingsHome");
+        // Back to the page the VPN was added from, which beside the side bar
+        // is the settings themselves.
+        if (nav.getState().routes.some((r) => r.name === "SettingsPage")) nav.popTo("SettingsPage", { tile: "integrations" });
+        else nav.popTo("SettingsHome");
       }
     } catch (e) {
       const read = e instanceof EngineError ? vpnRefusal(t, e, name) : null;

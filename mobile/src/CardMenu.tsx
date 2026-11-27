@@ -8,8 +8,8 @@ import { endEdge, space, text, TOUCH } from "./theme";
 import { Button, Press, useTheme } from "./ui";
 
 /**
- * One row of the menu. There is no danger style: every delete asks first, and
- * the question is the warning.
+ * One row of the menu. There is no danger style and no line before a delete:
+ * every delete asks first, and the question is the warning (GlimStone rule 54).
  */
 export interface CardAction {
   label: string;
@@ -26,10 +26,13 @@ export interface CardAction {
 export function CardMenu({
   items,
   glyphOnly,
+  snug,
 }: {
   items: CardAction[];
   /** An ordinary button showing its glyph alone, where a row has no room for words. */
   glyphOnly?: boolean;
+  /** Half the side padding, for a row that shares a narrow screen between its buttons. */
+  snug?: boolean;
 }) {
   const { t } = useT();
   const { p, corners } = useTheme();
@@ -44,7 +47,7 @@ export function CardMenu({
   // the top left for a frame.
   const open = () => {
     button.current?.measureInWindow((x, y, w, h) => {
-      const height = items.length * (TOUCH + space.xs) + space.sm * 2;
+      const height = items.length * TOUCH + space.sm * 2;
       const edge = endEdge(x, w, screen.width);
       setAt({
         // Above the button when there is no room below it.
@@ -56,14 +59,14 @@ export function CardMenu({
   };
 
   if (only) {
-    return <Button label={only.label} glyph={only.glyph} glyphOnly={glyphOnly} wide={false} onPress={only.onPress} />;
+    return <Button label={only.label} glyph={only.glyph} glyphOnly={glyphOnly} snug={snug} wide={false} onPress={only.onPress} />;
   }
 
   return (
     <>
       {/* Measured through this view, since the button does not hand out its own. */}
       <View ref={button} collapsable={false}>
-        <Button label={t("more.title")} glyph="IconMore" glyphOnly={glyphOnly} wide={false} onPress={open} />
+        <Button label={t("more.title")} glyph="IconMore" glyphOnly={glyphOnly} snug={snug} wide={false} onPress={open} />
       </View>
       <Modal
         visible={at !== null}
@@ -89,9 +92,9 @@ export function CardMenu({
                   setAt(null);
                   item.onPress();
                 }}
-                style={[styles.row, { backgroundColor: p.surface2, ...corners.control }]}
+                style={[styles.row, corners.control]}
               >
-                <Glyph name={item.glyph} color={p.text} size={18} />
+                <Glyph name={item.glyph} color={p.textSub} size={18} />
                 <Text style={[styles.rowText, { color: p.text }]} numberOfLines={2}>
                   {item.label}
                 </Text>
@@ -111,7 +114,6 @@ const styles = StyleSheet.create({
     position: "absolute",
     minWidth: 200,
     padding: space.sm,
-    gap: space.xs,
     elevation: 8,
   },
   row: {

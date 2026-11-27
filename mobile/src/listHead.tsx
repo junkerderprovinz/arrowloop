@@ -63,6 +63,7 @@ export function ListHead({
   onSort,
   page,
   onSearch,
+  endRoom,
 }: {
   heads: Head[];
   sort?: { by: string; dir: SortDir };
@@ -70,11 +71,15 @@ export function ListHead({
   page: string;
   /** Opens the list's search; a list without one has no magnifier. */
   onSearch?: () => void;
+  /** The width the rows' buttons take at their end, which the heads leave free. */
+  endRoom?: number;
 }) {
   const { t } = useT();
   const { p, accent } = useTheme();
   const [tip, closeTip] = useFirstVisit(page);
   const [held, setHeld] = useState(false);
+  // A list whose heads neither sort nor filter has nothing to explain.
+  const said = tipText(t, heads, !!onSearch);
   const used = () => {
     closeTip();
     setHeld(false);
@@ -141,10 +146,11 @@ export function ListHead({
             <Glyph name="IconSearch" color={p.textMuted} size={16} />
           </Press>
         ) : null}
+        {endRoom ? <View style={{ width: endRoom }} /> : null}
       </View>
-      {tip || held ? (
+      {said && (tip || held) ? (
         <View style={styles.tip}>
-          <Text style={[styles.tipText, { color: p.textSub }]}>{tipText(t, heads, !!onSearch)}</Text>
+          <Text style={[styles.tipText, { color: p.textSub }]}>{said}</Text>
           <Press accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={used} hitSlop={8}>
             <Glyph name="IconClose" color={p.textSub} size={12} />
           </Press>

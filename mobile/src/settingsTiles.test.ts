@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { TILE_IDS } from "../../web/src/lib/routes.ts";
-import { SECTION_TILE, TILE_COLUMN, paneWidth, settingsTiles, shownTile, type SectionId } from "./settingsTiles.ts";
-import { WIDE_ROOM } from "./layout.ts";
+import { NAV_COLUMN, NAV_GAP, SECTION_TILE, paneWidth, settingsGroups, settingsTiles, shownTile, type SectionId } from "./settingsTiles.ts";
 
 const ids = (pairable: boolean, vpn = true) => settingsTiles({ pairable, vpn }).map((tile) => tile.id);
 const every = { pairable: true, vpn: true };
@@ -86,7 +85,37 @@ test("a tile that went away gives way to General", () => {
   assert.equal(shownTile(settingsTiles({ pairable: false, vpn: true }), "pairing"), "general");
 });
 
-test("the page beside the tiles gets what the tile column and its gutter leave", () => {
-  assert.equal(paneWidth(1040), 1040 - WIDE_ROOM - TILE_COLUMN);
-  assert.equal(TILE_COLUMN, 204);
+test("the page beside the navigation gets what its column, the gap and the gutter leave", () => {
+  assert.equal(paneWidth(1040), 1040 - NAV_COLUMN - NAV_GAP);
+  assert.equal(NAV_COLUMN, 216);
+  assert.equal(NAV_GAP, 32);
+});
+
+const titles = (can: { pairable: boolean; vpn: boolean }) => settingsGroups(settingsTiles(can)).map((g) => g.title);
+
+test("the pages stand in the web's four groups under short titles, Info alone at the end", () => {
+  const groups = settingsGroups(settingsTiles(every));
+  assert.deepEqual(
+    groups.map((g) => [g.title, g.tiles.map((tile) => tile.id)]),
+    [
+      ["settings.app", ["general", "look"]],
+      ["settings.sync", ["sync", "targets", "integrations"]],
+      ["targets.access", ["pairing", "apps"]],
+      ["about.title", ["info"]],
+    ],
+  );
+});
+
+test("the groups keep every page, in the order the pages stand", () => {
+  const tiles = settingsTiles(every);
+  assert.deepEqual(
+    settingsGroups(tiles).flatMap((g) => g.tiles),
+    tiles,
+  );
+});
+
+test("a group keeps only the pages that are offered", () => {
+  const sync = settingsGroups(settingsTiles({ pairable: false, vpn: false })).find((g) => g.title === "settings.sync");
+  assert.deepEqual(sync?.tiles.map((tile) => tile.id), ["sync", "targets"]);
+  assert.deepEqual(titles({ pairable: false, vpn: false }), ["settings.app", "settings.sync", "targets.access", "about.title"]);
 });

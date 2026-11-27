@@ -1,6 +1,7 @@
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
+import { SettingsBack } from "../settingsNav";
 import { api, EngineError, type Remote, type Usage } from "../api";
 import { useT } from "../i18n";
 import type { Nav, MoreStack } from "../nav";
@@ -46,6 +47,7 @@ export function Targets() {
   return (
     <Floating>
       <Page fab spread>
+      <SettingsBack />
       {!rows ? <Empty title={t("history.working")} detail={error || undefined} /> : null}
       {rows?.length === 0 ? <Empty title={t("phone.targetsNone")} /> : null}
       {(rows ?? []).map(({ remote }, index) => (

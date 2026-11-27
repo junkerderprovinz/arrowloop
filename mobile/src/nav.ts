@@ -1,5 +1,6 @@
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { TranslationKey } from "./i18n";
+import type { TileId } from "./settingsTiles";
 
 // One stack per tab, so back from a detail returns to that tab's list and not
 // to whatever was open in another tab.
@@ -35,7 +36,10 @@ export type HistoryStack = {
 
 /** The settings and the pages they open, which live behind More. */
 export type SettingsStack = {
+  /** The settings navigation on a phone, the navigation beside its page on a wide window. */
   SettingsHome: undefined;
+  /** One page of the settings, opened from the navigation on a phone. */
+  SettingsPage: { tile: TileId };
   Language: undefined;
   /** The defaults every job starts from, visited while setting the app up. */
   Sync: undefined;

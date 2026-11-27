@@ -13,14 +13,14 @@ import Svg, { Path } from "react-native-svg";
 
 import { Glyph } from "./glyphs";
 import { menuRoom } from "./layout";
-import { contrastOn, endEdge, space, text, TOUCH } from "./theme";
+import { endEdge, space, text, TOUCH } from "./theme";
 import { AxisLabel, Choice, InfoBubble, Press, Row, useTheme } from "./ui";
 import { perRowFor } from "../../web/src/lib/segmentLayout";
 
 type Option<T extends string> = { value: T; label: string; hint?: string };
 
 /** The groove and segment sizes of Choice, which the ruler has to repeat to measure it. */
-const WELL_PAD = 3;
+const WELL_PAD = 2;
 const WELL_GAP = 2;
 const SEGMENT_PAD = 6;
 const BUBBLE = 18;
@@ -149,16 +149,16 @@ export function Dropdown<T extends string>({
   disabled?: boolean;
   wide?: boolean;
 }) {
-  const { p, corners, accent, hueAt } = useTheme();
+  const { p, corners, selection } = useTheme();
   const screen = useWindowDimensions();
   const button = useRef<View>(null);
   const [at, setAt] = useState<{ top: number; edge: { left?: number; right?: number }; width: number; room: number } | null>(null);
   const current = options.find((o) => o.value === value);
-  const fill = (hue !== undefined ? hueAt(hue) : undefined) ?? accent;
+  const chosen = selection(hue);
 
   const open = () => {
     button.current?.measureInWindow((x, y, w, h) => {
-      const height = options.length * (TOUCH + space.xs) + space.sm * 2;
+      const height = options.length * TOUCH + space.sm * 2;
       const edge = endEdge(x, w, screen.width);
       setAt({
         top: y + h + space.xs + height > screen.height ? Math.max(space.sm, y - height - space.xs) : y + h + space.xs,
@@ -196,7 +196,7 @@ export function Dropdown<T extends string>({
           >
             {options.map((o) => {
               const on = o.value === value;
-              const ink = on ? contrastOn(fill) : p.text;
+              const ink = on ? chosen.ink : p.text;
               return (
                 <Press
                   key={o.value}
@@ -207,13 +207,13 @@ export function Dropdown<T extends string>({
                     setAt(null);
                     if (!on) onChange(o.value);
                   }}
-                  style={[styles.option, { backgroundColor: on ? fill : p.surface2, ...corners.control }]}
+                  style={[styles.option, { backgroundColor: on ? chosen.ground : "transparent", ...corners.control }]}
                 >
-                  <Text style={[styles.optionText, { color: ink }]} numberOfLines={2}>
+                  <Text style={[styles.optionText, { color: ink }, on ? styles.chosenText : null]} numberOfLines={2}>
                     {o.label}
                   </Text>
-                  {o.hint ? <InfoBubble tip={o.hint} on={on ? ink : undefined} /> : null}
-                  {on ? <Glyph name="IconCheck" color={ink} /> : null}
+                  {o.hint ? <InfoBubble tip={o.hint} /> : null}
+                  {on ? <Glyph name="IconCheck" color={chosen.glyph} /> : null}
                 </Press>
               );
             })}
@@ -268,7 +268,8 @@ const styles = StyleSheet.create({
   rulerLine: { flexDirection: "row", alignItems: "center", gap: space.sm },
   rulerSegment: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: SEGMENT_PAD },
   name: { fontSize: text.body },
-  segmentText: { fontSize: text.meta, fontWeight: "500" },
+  // At the chosen weight, the widest a label gets.
+  segmentText: { fontSize: text.meta, fontWeight: "600" },
   bubble: { width: BUBBLE, height: BUBBLE },
 
   bar: { gap: space.xs },
@@ -285,8 +286,9 @@ const styles = StyleSheet.create({
   dimmed: { opacity: 0.4 },
 
   ground: { flex: 1 },
-  list: { position: "absolute", padding: space.sm, gap: space.xs, elevation: 8 },
+  list: { position: "absolute", padding: space.sm, elevation: 8 },
   option: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: TOUCH, paddingHorizontal: space.md },
   // Its own width as the basis, as in CardMenu, so the list grows to the label.
   optionText: { flexGrow: 1, flexShrink: 1, fontSize: text.body },
+  chosenText: { fontWeight: "600" },
 });

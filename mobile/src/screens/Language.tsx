@@ -3,7 +3,8 @@ import { StyleSheet, Text, View } from "react-native";
 import { LANGUAGES, useT } from "../i18n";
 import { flagEmoji } from "../../../web/src/lib/flagEmoji";
 import { Glyph } from "../glyphs";
-import { space, text } from "../theme";
+import { SELECT_SHARE } from "../selection";
+import { mixHex, space, text } from "../theme";
 import { Page, Press, useTheme } from "../ui";
 
 /**
@@ -15,7 +16,8 @@ import { Page, Press, useTheme } from "../ui";
 export function Language() {
   const nav = useNavigation();
   const { lang, setLang } = useT();
-  const { p, corners, accentInk } = useTheme();
+  const { p, corners, selection } = useTheme();
+  const chosen = selection();
 
   return (
     <Page>
@@ -32,15 +34,15 @@ export function Language() {
                 nav.goBack();
               }}
               android_ripple={{ color: p.hover }}
-              // The chosen row is a deeper fill rather than an outline, since
-              // surfaces are told apart by shade.
-              style={[styles.row, { backgroundColor: on ? p.surface2 : p.surface, ...corners.card }]}
+              // The chosen card takes the selection's tint rather than an
+              // outline, since surfaces are told apart by shade.
+              style={[styles.row, { backgroundColor: on ? mixHex(p.surface, chosen.hue, SELECT_SHARE) : p.surface, ...corners.card }]}
             >
               {/* Android draws the regional-indicator pair as a flag. The web
                   needs a sprite because Windows shows it as two letters. */}
               <Text style={styles.flag}>{flagEmoji(language.flag)}</Text>
-              <Text style={[styles.label, { color: p.text }]}>{language.label}</Text>
-              {on ? <Glyph name="IconCheck" color={accentInk} size={18} /> : null}
+              <Text style={[styles.label, on ? { color: chosen.ink, fontWeight: "600" } : { color: p.text }]}>{language.label}</Text>
+              {on ? <Glyph name="IconCheck" color={chosen.glyph} size={18} /> : null}
             </Press>
           );
         })}

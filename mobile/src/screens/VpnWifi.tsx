@@ -25,7 +25,7 @@ const BACKGROUND = PermissionsAndroid.PERMISSIONS.ACCESS_BACKGROUND_LOCATION;
 export function VpnWifi() {
   const route = useRoute<RouteProp<MoreStack, "VpnWifi">>();
   const { t } = useT();
-  const { p, corners } = useTheme();
+  const { p } = useTheme();
   const { id } = route.params;
   const [vpn, setVpn] = useState<VpnState | null>(null);
   const [reading, setReading] = useState<WifiReading | null>(null);
@@ -120,7 +120,7 @@ export function VpnWifi() {
 
       <Section title={name}>
         {list.map((wifi) => (
-          <View key={wifi} style={[styles.row, { backgroundColor: p.surface2, ...corners.card }]}>
+          <View key={wifi} style={styles.row}>
             <Text style={[styles.name, { color: p.text }]} numberOfLines={1}>
               {wifi}
             </Text>
@@ -128,7 +128,6 @@ export function VpnWifi() {
               label={t("edit.remove")}
               labelKey="edit.remove"
               glyphOnly
-              inWell
               wide={false}
               spoken={`${t("edit.remove")}: ${wifi}`}
               onPress={() => void save(list.filter((x) => x !== wifi))}
@@ -161,7 +160,7 @@ export function VpnWifi() {
 
 const styles = StyleSheet.create({
   note: { gap: space.sm },
-  row: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingVertical: space.xs, paddingHorizontal: space.md },
+  row: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingVertical: space.xs },
   name: { flex: 1, minWidth: 0, fontSize: text.body },
   actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: space.sm },
 });
