@@ -8,7 +8,7 @@ import { Refusal } from "./fields";
 import { useT } from "./i18n";
 import { kindName, seenAt } from "./pairing";
 import { space, text } from "./theme";
-import { AxisLabel, Badge, Body, Button, Caption, Section, useTheme } from "./ui";
+import { Badge, Body, Button, Caption, Section, SubCard, useTheme } from "./ui";
 
 // How often the overview asks the other instances again. Their runs reach the
 // phone only by asking.
@@ -26,22 +26,7 @@ const RECENT = 3;
  */
 export function OtherInstances({ firstHue, empty = null }: { firstHue: number; empty?: ReactNode }) {
   const { t, lang } = useT();
-  const [instances, setInstances] = useState<OtherInstance[] | null>(null);
-
-  const load = useCallback(() => {
-    api.instances().then(
-      setInstances,
-      () => setInstances([]),
-    );
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      load();
-      const id = setInterval(load, REFRESH_MS);
-      return () => clearInterval(id);
-    }, [load]),
-  );
+  const { instances, load } = useOtherInstances();
 
   if (!instances) return null;
   if (instances.length === 0) return empty;
@@ -76,10 +61,35 @@ export function OtherInstances({ firstHue, empty = null }: { firstHue: number; e
   );
 }
 
-/** One job of another instance: its name, its status and Run now or Cancel the run. */
-function OtherJob({ instance, job, onChanged }: { instance: OtherInstance; job: Job; onChanged: () => void }) {
+/**
+ * The instances paired with this phone, asked again while the screen is in
+ * view. Null until the engine has answered, and empty outside a group or with
+ * an engine that cannot pair.
+ */
+export function useOtherInstances(): { instances: OtherInstance[] | null; load: () => void } {
+  const [instances, setInstances] = useState<OtherInstance[] | null>(null);
+
+  const load = useCallback(() => {
+    api.instances().then(
+      setInstances,
+      () => setInstances([]),
+    );
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      load();
+      const id = setInterval(load, REFRESH_MS);
+      return () => clearInterval(id);
+    }, [load]),
+  );
+
+  return { instances, load };
+}
+
+/** Starts or stops a job of another instance, and what came of it. */
+export function useRemoteRun(instance: OtherInstance, job: Job, onChanged: () => void) {
   const { t } = useT();
-  const { p, corners } = useTheme();
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<{ text: string; ok: boolean } | null>(null);
 
@@ -101,8 +111,17 @@ function OtherJob({ instance, job, onChanged }: { instance: OtherInstance; job: 
     }
   }
 
+  return { busy, said, press };
+}
+
+/** One job of another instance as a row on its card: its name, its status and Run now or Cancel the run. */
+function OtherJob({ instance, job, onChanged }: { instance: OtherInstance; job: Job; onChanged: () => void }) {
+  const { t } = useT();
+  const { p } = useTheme();
+  const { busy, said, press } = useRemoteRun(instance, job, onChanged);
+
   return (
-    <View style={[styles.well, { backgroundColor: p.surface2, ...corners.card }]}>
+    <View style={styles.job}>
       <View style={styles.row}>
         <View style={styles.text}>
           <Text style={[styles.name, { color: p.text }]} numberOfLines={1}>
@@ -167,10 +186,9 @@ function Status({ job }: { job: Job }) {
  */
 function LatestRuns({ runs }: { runs: Run[] }) {
   const { t, lang } = useT();
-  const { p, corners } = useTheme();
+  const { p } = useTheme();
   return (
-    <View style={[styles.well, { backgroundColor: p.surface2, ...corners.card }]}>
-      <AxisLabel>{t("activity.recent")}</AxisLabel>
+    <SubCard title={t("activity.recent")}>
       {runs.length === 0 ? <Caption>{t("history.empty")}</Caption> : null}
       {runs.map((run) => (
         <View key={run.ID} style={styles.run}>
@@ -187,12 +205,12 @@ function LatestRuns({ runs }: { runs: Run[] }) {
           <Caption>{clock(run.Finished || run.Started, lang)}</Caption>
         </View>
       ))}
-    </View>
+    </SubCard>
   );
 }
 
 const styles = StyleSheet.create({
-  well: { padding: space.md, gap: space.sm },
+  job: { gap: space.xs, paddingVertical: space.xs },
   row: { flexDirection: "row", alignItems: "center", gap: space.md },
   text: { flex: 1, minWidth: 0, gap: space.xs, alignItems: "flex-start" },
   name: { fontSize: text.body, fontWeight: "600" },

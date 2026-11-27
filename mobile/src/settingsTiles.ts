@@ -1,18 +1,17 @@
 import type { TranslationKey } from "./i18n";
-import { WIDE_ROOM } from "./layout.ts";
-import type { MoreStack } from "./nav";
 
 export type TileId = "general" | "look" | "sync" | "targets" | "integrations" | "pairing" | "apps" | "info";
 
 /**
- * A page of the settings as the web's tiles divide them. A tile whose web page
- * is a screen of its own on the phone shows that `screen` beside the tiles.
+ * A page of the settings as the web divides them. A page that is a screen of
+ * its own on the phone opens that `screen`, which a wide window shows beside
+ * the navigation.
  */
 export interface SettingsTile {
   id: TileId;
   label: TranslationKey;
   glyph: string;
-  screen?: keyof MoreStack;
+  screen?: "Sync" | "TargetList" | "Pairing";
 }
 
 const TILES: SettingsTile[] = [
@@ -27,20 +26,43 @@ const TILES: SettingsTile[] = [
 ];
 
 /**
- * The tiles a wide window shows beside the settings, in the web's order. The
- * web's Safety and Security have no phone counterpart: the phone's lock sits
- * with the phone's other permissions under General.
+ * The settings pages in the web's order. The web's Safety and Security have
+ * no phone counterpart: the phone's lock sits with the phone's other
+ * permissions under General.
  */
 export function settingsTiles(can: { pairable: boolean; vpn: boolean }): SettingsTile[] {
   return TILES.filter((tile) => (tile.id !== "pairing" || can.pairable) && (tile.id !== "integrations" || can.vpn));
 }
 
-/** The cards of the phone's settings page, in the order a phone shows them. */
+/** The name of a page, which titles it on a phone. */
+export function tileLabel(id: TileId): TranslationKey {
+  return TILES.find((tile) => tile.id === id)!.label;
+}
+
+export interface SettingsGroup {
+  /** A short name in sentence case, which names the group and is no heading. */
+  title: TranslationKey;
+  tiles: SettingsTile[];
+}
+
+// The web's groups, less the pages the phone has no counterpart for. Info
+// is the last page, in a group of its own.
+const GROUPS: { title: TranslationKey; ids: TileId[] }[] = [
+  { title: "settings.app", ids: ["general", "look"] },
+  { title: "settings.sync", ids: ["sync", "targets", "integrations"] },
+  { title: "targets.access", ids: ["pairing", "apps"] },
+  { title: "about.title", ids: ["info"] },
+];
+
+/** The pages under the small titles of GlimStone's settings navigation, in the order of `tiles`. */
+export function settingsGroups(tiles: SettingsTile[]): SettingsGroup[] {
+  return GROUPS.map((group) => ({ title: group.title, tiles: tiles.filter((tile) => group.ids.includes(tile.id)) }));
+}
+
+/** The cards of the settings pages, in the order a phone shows them. */
 export type SectionId =
   | "language"
-  | "sync"
   | "integrations"
-  | "pairing"
   | "thisPhone"
   | "root"
   | "appearance"
@@ -59,15 +81,13 @@ export type SectionId =
   | "danger";
 
 /**
- * The tile each card goes to, where the web keeps the same thing: the language
+ * The page each card goes on, where the web keeps the same thing: the language
  * with the look, as on the web's Look tile, and the danger zone with what
  * concerns the app as a whole.
  */
 export const SECTION_TILE: Record<SectionId, TileId> = {
   language: "look",
-  sync: "sync",
   integrations: "integrations",
-  pairing: "pairing",
   thisPhone: "general",
   root: "general",
   appearance: "look",
@@ -86,15 +106,20 @@ export const SECTION_TILE: Record<SectionId, TileId> = {
   danger: "general",
 };
 
-/** The tile to show: the one picked last while it is offered, General otherwise. */
+/** The page to show beside the navigation: the one picked last while it is offered, General otherwise. */
 export function shownTile(tiles: SettingsTile[], picked: TileId | null): TileId {
   return tiles.some((tile) => tile.id === picked) ? picked! : "general";
 }
 
-/** The web's column of tiles, 12.75rem. */
-export const TILE_COLUMN = 204;
+/** The settings navigation's column, 13.5rem, and the 2rem between it and the page. */
+export const NAV_COLUMN = 216;
+export const NAV_GAP = 32;
 
-/** How wide the page beside the tiles is, which its cards centre in. */
+/**
+ * How wide the page beside the navigation is, which its cards centre in. The
+ * column's box takes the page's room before the list and, after it, the part
+ * of the gap that the page's own room leaves.
+ */
 export function paneWidth(page: number): number {
-  return page - WIDE_ROOM - TILE_COLUMN;
+  return page - NAV_COLUMN - NAV_GAP;
 }

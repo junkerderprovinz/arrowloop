@@ -1,5 +1,5 @@
 import { useNavigation } from "@react-navigation/native";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   AccessibilityInfo,
   Alert,
@@ -11,24 +11,29 @@ import {
   type AccessibilityActionEvent,
   type GestureResponderEvent,
 } from "react-native";
-import { api, type Job, type Remote, type Run } from "../api";
+import { api, type Job, type OtherInstance, type Remote, type Run } from "../api";
 import { CardMenu, type CardAction } from "../CardMenu";
 import { clock } from "../clock";
 import { GLYPH, Glyph } from "../glyphs";
 import { markForSide } from "../jobMark";
 import { groupFindings, shortLine, type Finding } from "../../../web/src/lib/anomalies";
+import { describeCadence, readCadence } from "../../../web/src/lib/cadence";
 import { failureLine } from "../../../web/src/lib/failure";
 import { jobCopy } from "../../../web/src/lib/jobCopy.data";
-import { jobStatus } from "../../../web/src/lib/jobList";
+import { jobStatus, type JobStatus } from "../../../web/src/lib/jobList";
 import { byJobOrder, stepJob } from "../../../web/src/lib/jobOrder";
 import { mayRun, mayRunAll } from "../fileAccess";
 import { barFit, jobsBar, type BarButton } from "../jobsBar";
 import { useT } from "../i18n";
+import { listOffered, MARK_WORD, markTone, shownJobView, type MarkTone } from "../jobView";
+import { ListHead, type Head } from "../listHead";
 import { animateNext, useMotion } from "../motion";
 import type { Nav, JobsStack } from "../nav";
 import { RunProgress, useRunProgress, type Progress } from "../progress";
 import { MoveScope, MovingCell, useHoldToMove } from "../reorder";
 import { useFrame } from "../frame";
+import { useOtherInstances, useRemoteRun } from "../otherInstances";
+import { kindName } from "../pairing";
 import { floatingInset } from "../layout";
 import { useAppearance, useEngineSettings } from "../settings";
 import { sidePair } from "../sides";
@@ -39,7 +44,6 @@ import { useWaiting } from "../waiting";
 import { WayGlyph, wayLabel, wayOf } from "../way";
 import {
   Badge,
-  Body,
   Button,
   Caption,
   Card,
@@ -47,6 +51,9 @@ import {
   Empty,
   FAB_ROOM,
   Floating,
+  ListEnd,
+  ListPiece,
+  ListTop,
   MovingList,
   Press,
   useHue,
@@ -54,10 +61,26 @@ import {
   useTheme,
 } from "../ui";
 
+/** The last run's column on a phone, and the two buttons at a row's end. */
+const LAST_COLUMN = 84;
+const ROW_BUTTONS = 68;
+
+/** Beside the side bar, the schedule's column and the last run's. */
+const WIDE_SCHEDULE = 200;
+const WIDE_LAST = 160;
+
+/** A line of the list by instance: a job of this phone, one of another instance, or the title of an instance's section. */
+type Line =
+  | { key: string; kind: "section"; title: string }
+  | { key: string; kind: "local"; job: Job; index: number }
+  | { key: string; kind: "remote"; job: Job; instance: OtherInstance; index: number };
+
 /**
- * The job list: one card per job with its sides, its one status and the two
- * buttons a phone needs most, or one row per job in the compact view. A long
- * press lifts a job and the finger carries it to its new place.
+ * The job list: one card per job with its sides, its one status, Run now and
+ * More, or one row per job in the compact view. Once another instance
+ * answers, the list by instance can be chosen too: every job under column
+ * heads, a section per instance. A long press lifts a job and the finger
+ * carries it to its new place.
  */
 export function Jobs() {
   const nav = useNavigation<Nav<JobsStack>>();
@@ -84,8 +107,9 @@ export function Jobs() {
   // A moved job keeps its new place until the engine has the order and the
   // list has been read again.
   const [order, setOrder] = useState<string[] | null>(null);
-  const [holding, setHolding] = useState<string | null>(null);
   const { refresh } = waiting;
+  const others = useOtherInstances();
+  const { wide } = useFrame();
 
   const load = useCallback(async () => {
     try {
@@ -132,7 +156,6 @@ export function Jobs() {
    * as settings.
    */
   const hold = async (job: Job) => {
-    setHolding(job.name);
     try {
       const config = await api.config();
       await api.writeConfig({
@@ -142,8 +165,6 @@ export function Jobs() {
       await load();
     } catch (e) {
       setError((e as Error).message);
-    } finally {
-      setHolding(null);
     }
   };
 
@@ -222,11 +243,17 @@ export function Jobs() {
 
   if (jobs === null) return <Empty title={t("jobs.historyLoading")} detail={error || undefined} />;
 
-  /** Everything the job screen offers besides Run now and the hold, so nothing needs the job opened first. */
+  /** Everything the job screen offers besides Run now, so nothing needs the job opened first. */
   const menuFor = (job: Job): CardAction[] => {
     const [upper, lower] = sidePair(job.left, job.right, t);
     const trash = (side: "left" | "right", place: string) => nav.navigate("Trash", { name: job.name, side, place });
     return [
+      // As on the web, Pause stops a run too.
+      {
+        label: job.disabled ? t("jobs.resume") : t("jobs.pause"),
+        glyph: job.disabled ? "IconPlay" : "IconPause",
+        onPress: () => void hold(job),
+      },
       // Open is listed although tapping the card does the same, so it can be found.
       { label: t("action.open"), glyph: "IconSync", onPress: () => nav.navigate("JobDetail", { name: job.name }) },
       // Opening and editing reach the same screen but stay two rows, so
@@ -269,7 +296,8 @@ export function Jobs() {
     add: () => nav.navigate("JobEdit", {}),
   };
 
-  const compact = jobView === "compact";
+  const view = shownJobView(jobView, listOffered(others.instances));
+  const listed = view === "list";
 
   const renderJob = ({ item, index }: { item: Job; index: number }) => {
     const waits = {
@@ -290,26 +318,17 @@ export function Jobs() {
     };
     return (
       <Animated.View style={drag.style(item.name)}>
-        {compact ? (
-          <JobRow
-            {...common}
-            onNote={() => nav.navigate("Anomalies", { job: item.name })}
-            menu={[
-              {
-                label: item.disabled ? t("jobs.resume") : t("jobs.pause"),
-                glyph: item.disabled ? "IconPlay" : "IconPause",
-                onPress: () => void hold(item),
-              },
-              ...menuFor(item),
-            ]}
-          />
+        {view === "list" ? (
+          <ListPiece>
+            <ListedRow {...common} menu={menuFor(item)} />
+          </ListPiece>
+        ) : view === "compact" ? (
+          <JobRow {...common} onNote={() => nav.navigate("Anomalies", { job: item.name })} menu={menuFor(item)} />
         ) : (
           <JobCard
             {...common}
             finding={groupFindings(findings.filter((f) => f.job === item.name))[0]?.findings[0]}
             onFinding={() => nav.navigate("Anomalies", { job: item.name })}
-            holding={holding === item.name}
-            onHold={() => hold(item)}
             menu={menuFor(item)}
             // Either side can be the target; the right is the usual one.
             mark={markForSide(item.right, remotes) ?? markForSide(item.left, remotes)}
@@ -321,18 +340,77 @@ export function Jobs() {
     );
   };
 
+  // The list by instance's lines: this phone's jobs, then a section for each
+  // instance that answers, the sections titled only once there are two.
+  const away = (others.instances ?? []).filter((other) => other.state === "ok" && (other.jobs ?? []).length > 0);
+  // Every row counts on through the palette, the other instances' after this phone's.
+  let rank = shown.length;
+  const lines: Line[] = [
+    ...(away.length > 0 ? [{ key: "section:", kind: "section" as const, title: t("phone.thisPhone") }] : []),
+    ...shown.map((job, index) => ({ key: job.name, kind: "local" as const, job, index })),
+    ...away.flatMap((other) => [
+      { key: `section:${other.id}`, kind: "section" as const, title: other.name || kindName(t, other.deployment) },
+      ...(other.jobs ?? []).map((job) => ({
+        key: `${other.id}/${job.name}`,
+        kind: "remote" as const,
+        job,
+        instance: other,
+        index: rank++,
+      })),
+    ]),
+  ];
+
+  const renderLine = ({ item }: { item: Line }) => {
+    if (item.kind === "local") return renderJob({ item: item.job, index: item.index });
+    if (item.kind === "section") {
+      return (
+        <ListPiece>
+          <Text style={[styles.section, { color: p.text }]} accessibilityRole="header">
+            {item.title}
+          </Text>
+        </ListPiece>
+      );
+    }
+    return (
+      <ListPiece>
+        <RemoteRow instance={item.instance} job={item.job} index={item.index} onChanged={others.load} />
+      </ListPiece>
+    );
+  };
+
+  // Beside the side bar the schedule has a column of its own; on a phone it
+  // is the line under the job's name.
+  const heads: Head[] = wide
+    ? [
+        { id: "job", label: t("phone.job"), grow: true },
+        { id: "schedule", label: t("edit.schedule"), width: WIDE_SCHEDULE },
+        { id: "last", label: t("overview.lastSync"), width: WIDE_LAST },
+      ]
+    : [
+        { id: "job", label: `${t("phone.job")} · ${t("edit.schedule")}`, grow: true },
+        { id: "last", label: t("overview.lastSync"), width: LAST_COLUMN },
+      ];
+  const head = (
+    <>
+      <ListTop title={t("jobs.title")} hue={0} />
+      <ListPiece>
+        <ListHead page="jobs-list" heads={heads} endRoom={ROW_BUTTONS} />
+      </ListPiece>
+    </>
+  );
+
   return (
     <Floating>
       {/* Takes the finger over from a card once it is lifted. */}
       <View style={styles.fill} {...drag.catcher}>
         <MoveScope cells={drag.cells}>
-          <MovingList
+          <MovingList<Job | Line>
             style={{ backgroundColor: p.background }}
-            data={shown}
-            keyExtractor={(j) => j.name}
+            data={listed ? lines : shown}
+            keyExtractor={(item) => ("kind" in item ? item.key : item.name)}
             CellRendererComponent={MovingCell}
             scrollEnabled={drag.held === null}
-            contentContainerStyle={[styles.list, compact && styles.compactList]}
+            contentContainerStyle={[styles.list, view === "compact" && styles.compactList, listed && styles.listedList]}
             refreshControl={
               <RefreshControl
                 refreshing={false}
@@ -343,9 +421,15 @@ export function Jobs() {
                 tintColor={accent}
               />
             }
-            ListEmptyComponent={<Empty title={t("phone.jobsNone")} />}
-            ListFooterComponent={error ? <Caption>{error}</Caption> : null}
-            renderItem={renderJob}
+            ListHeaderComponent={listed ? head : null}
+            ListEmptyComponent={listed ? <ListPiece><Empty title={t("phone.jobsNone")} /></ListPiece> : <Empty title={t("phone.jobsNone")} />}
+            ListFooterComponent={
+              <>
+                {listed ? <ListEnd /> : null}
+                {error ? <Caption>{error}</Caption> : null}
+              </>
+            }
+            renderItem={({ item, index }) => ("kind" in item ? renderLine({ item }) : renderJob({ item, index }))}
           />
         </MoveScope>
       </View>
@@ -435,8 +519,6 @@ function JobCard({
   busy,
   onOpen,
   onAct,
-  holding,
-  onHold,
   menu,
   mark,
   leftMark,
@@ -460,9 +542,6 @@ function JobCard({
   busy: boolean;
   onOpen: () => void;
   onAct: () => void;
-  /** Whether the hold is being written right now. */
-  holding: boolean;
-  onHold: () => void;
   menu: CardAction[];
   /** The target's logo, if the engine could name its product. */
   mark?: string;
@@ -519,24 +598,12 @@ function JobCard({
       {jobStatus(job, { held, conflict, notes: noted }) === "failed" ? <FailedBecause run={job.recent[0]!} lines={2} /> : null}
       {jobStatus(job, { held, conflict, notes: noted }) === "empty" ? <TakesNothing lines={3} /> : null}
 
-      {/* Two buttons, since a held job can still be started by hand. A
-          running job's button cancels the run rather than pausing, which is
-          what the hold button does. The control that goes ahead sits on the
-          right. Both are quiet, since Add at the foot is the screen's one
-          accent. */}
-      <View style={[styles.actions, wide ? styles.actionsAcross : null]}>
+      {/* The one action people come to the card for, quiet, since Add at the
+          foot is the screen's one accent. A running job's button cancels the
+          run; the hold and the rest are in More at the card's top. */}
+      <View style={styles.actions}>
         <Button
-          wide={!wide}
-          label={job.disabled ? t("jobs.resume") : t("jobs.pause")}
-          labelKey={job.disabled ? "jobs.resume" : "jobs.pause"}
-          // As on the web: Pause stops a run too, and Resume only needs
-          // explaining while a paused job runs anyway.
-          hint={job.disabled ? (job.running ? t("jobs.resumeRunningHint") : undefined) : t("jobs.pauseHint")}
-          busy={holding}
-          onPress={onHold}
-        />
-        <Button
-          wide={!wide}
+          wide={false}
           label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
           labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
           busy={busy}
@@ -580,9 +647,9 @@ type Moving = {
 };
 
 /**
- * One job on one row: its colour, its name over its status and last run, and
- * More beside Run now as glyphs, so the name keeps the room. The hold moves
- * into More. A tap opens the job, as on the card.
+ * One job on one row of the compact view, a card of its own: its name over
+ * its status and last run, then Run now and More as glyphs, so the name keeps
+ * the room. The hold is in More. A tap opens the job, as on the card.
  */
 function JobRow({
   job,
@@ -644,26 +711,24 @@ function JobRow({
   );
   const lastRun = last && !quiet ? <Caption>{t("jobs.lastRun", { when: clock(last.Finished, lang) })}</Caption> : null;
   return (
-    <Card onPress={onOpen} hue={hue} style={styles.row} {...moving}>
-      <View style={[styles.mark, { backgroundColor: hue }]} />
+    <Card onPress={onOpen} hue={hue} row style={styles.compact} {...moving}>
       {/* Beside the side bar the status and the last run take columns of
           their own, as on the web's compact row. */}
       {wide ? (
-        <View style={styles.rowAcross}>
-          <View style={styles.rowText}>{name}</View>
-          <View style={styles.rowStatusCell}>{statusLine}</View>
-          <View style={styles.rowLastCell}>{lastRun}</View>
+        <View style={styles.compactAcross}>
+          <View style={styles.compactText}>{name}</View>
+          <View style={styles.compactStatus}>{statusLine}</View>
+          <View style={styles.compactLast}>{lastRun}</View>
         </View>
       ) : (
-        <View style={styles.rowText}>
+        <View style={styles.compactText}>
           {name}
-          <View style={styles.rowStatus}>
+          <View style={styles.compactLine}>
             {statusLine}
             {lastRun}
           </View>
         </View>
       )}
-      <CardMenu items={menu} glyphOnly />
       <Button
         label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
         labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
@@ -672,8 +737,175 @@ function JobRow({
         busy={busy}
         onPress={onAct}
       />
+      <CardMenu items={menu} glyphOnly />
     </Card>
   );
+}
+
+/**
+ * One job on one row of the list by instance: its status mark, its name over
+ * its schedule, its last run, then Run now and More, both always in view. A
+ * tap opens the job, as on the card.
+ */
+function ListedRow({
+  job,
+  index,
+  held,
+  noted,
+  conflict,
+  busy,
+  onOpen,
+  onAct,
+  menu,
+  moving,
+}: {
+  job: Job;
+  index: number;
+  held: boolean;
+  noted: boolean;
+  conflict: boolean;
+  busy: boolean;
+  onOpen: () => void;
+  onAct: () => void;
+  menu: CardAction[];
+  moving: Moving;
+}) {
+  const { t } = useT();
+  return (
+    <ListRowFrame
+      job={job}
+      index={index}
+      status={jobStatus(job, { held, conflict, notes: noted })}
+      onOpen={onOpen}
+      moving={moving}
+      action={
+        <Button
+          label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
+          labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
+          glyphOnly
+          snug
+          wide={false}
+          busy={busy}
+          onPress={onAct}
+        />
+      }
+      menu={<CardMenu items={menu} glyphOnly snug />}
+    />
+  );
+}
+
+/**
+ * A job of another instance in the list by instance. It can be started or stopped
+ * from here and is changed on the instance itself, so its More holds nothing
+ * and the place stays free. Holds, conflicts and notes there are not seen here.
+ */
+function RemoteRow({ instance, job, index, onChanged }: { instance: OtherInstance; job: Job; index: number; onChanged: () => void }) {
+  const { t } = useT();
+  const { busy, said, press } = useRemoteRun(instance, job, onChanged);
+  return (
+    <>
+      <ListRowFrame
+        job={job}
+        index={index}
+        status={jobStatus(job, { held: false, conflict: false, notes: false })}
+        action={
+          <Button
+            label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
+            labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
+            glyphOnly
+            snug
+            wide={false}
+            busy={busy}
+            disabled={job.disabled && !job.running}
+            onPress={() => void press()}
+          />
+        }
+      />
+      {said ? <Caption>{said.text}</Caption> : null}
+    </>
+  );
+}
+
+/** A row of the list by instance, which has no ground of its own and lights up under a finger. */
+function ListRowFrame({
+  job,
+  index,
+  status,
+  onOpen,
+  moving,
+  action,
+  menu,
+}: {
+  job: Job;
+  index: number;
+  status: JobStatus;
+  onOpen?: () => void;
+  moving?: Moving;
+  action: ReactNode;
+  menu?: ReactNode;
+}) {
+  const { t, lang } = useT();
+  const { p, corners } = useTheme();
+  const { wide } = useFrame();
+  const hue = useHue(index);
+  const last = job.recent[0];
+  const schedule = describeCadence(readCadence(job.schedule, job.watch), t);
+  const lastRun = last ? clock(last.Finished || last.Started, lang) : t("status.never");
+  const said = status === "last" ? t("jobs.lastRun", { when: lastRun }) : t(MARK_WORD[status]);
+  const { onRelease, ...lift } = moving ?? {};
+  return (
+    <Press
+      onPress={onOpen}
+      onPressOut={onRelease}
+      {...lift}
+      disabled={!onOpen}
+      accessibilityRole={onOpen ? "button" : undefined}
+      android_ripple={{ color: p.hover }}
+      style={[styles.row, corners.control]}
+    >
+      <View style={styles.rowMain}>
+        <StatusMark tone={markTone(status)} hue={hue} said={said} />
+        <View style={styles.rowText}>
+          <Text style={[styles.rowName, { color: p.text }]} numberOfLines={1}>
+            {job.name}
+          </Text>
+          {wide ? null : (
+            <Text style={[styles.rowSub, { color: p.textSub }]} numberOfLines={1}>
+              {schedule}
+            </Text>
+          )}
+        </View>
+      </View>
+      {wide ? (
+        <Text style={[styles.rowSub, styles.cell, { width: WIDE_SCHEDULE, color: p.textSub }]} numberOfLines={1}>
+          {schedule}
+        </Text>
+      ) : null}
+      <Text style={[styles.rowSub, styles.cell, { width: wide ? WIDE_LAST : LAST_COLUMN, color: p.textSub }]} numberOfLines={2}>
+        {lastRun}
+      </Text>
+      <View style={styles.rowButtons}>
+        {action}
+        {menu ?? <View style={styles.menuPlace} />}
+      </View>
+    </Press>
+  );
+}
+
+/**
+ * The small mark that says how a job stands, in GlimStone's state hues. A
+ * running job's mark takes the job's own colour, as its bar does on the card.
+ */
+function StatusMark({ tone, hue, said }: { tone: MarkTone; hue: string; said: string }) {
+  const { p } = useTheme();
+  const colour: Record<MarkTone, string> = {
+    ok: p.okSolid,
+    accent: hue,
+    warn: p.warnSolid,
+    fail: p.failSolid,
+    neutral: p.neutralSolid,
+  };
+  return <View accessible accessibilityLabel={said} style={[styles.dot, { backgroundColor: colour[tone] }]} />;
 }
 
 /**
@@ -781,19 +1013,29 @@ export function arrow(direction: string): string {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   menuSlot: { marginStart: "auto" },
+  // A compact row keeps the list's own gap rather than a card's room.
   compactList: { gap: space.sm },
-  row: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.sm },
-  mark: { width: 6, alignSelf: "stretch", minHeight: 24, borderRadius: 3 },
-  rowText: { flex: 1, minWidth: 0, gap: space.xs },
+  compact: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.sm },
+  compactText: { flex: 1, minWidth: 0, gap: space.xs },
+  compactLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm },
+  compactAcross: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: space.lg },
+  compactStatus: { width: 200, alignItems: "flex-start" },
+  compactLast: { width: 180, alignItems: "flex-end" },
+  // The list by instance's pieces join into one card.
+  listedList: { gap: 0 },
+  // The heads' gap between the columns, and a finger's height on the 4px grid.
+  row: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 56, paddingVertical: space.xs },
+  rowMain: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: space.sm },
+  rowText: { flex: 1, minWidth: 0, gap: 2 },
   rowName: { fontSize: text.body, fontWeight: "600" },
-  rowStatus: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm },
-  rowAcross: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: space.lg },
-  rowStatusCell: { width: 200, alignItems: "flex-start" },
-  rowLastCell: { width: 180, alignItems: "flex-end" },
+  rowSub: { fontSize: text.subline, lineHeight: 16 },
+  cell: { flexShrink: 0 },
+  rowButtons: { width: ROW_BUTTONS, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: space.xs },
+  menuPlace: { width: 32 },
+  section: { fontSize: text.section, fontWeight: "600", paddingTop: space.lg, paddingBottom: space.xs },
   across: { flexDirection: "row", alignItems: "center", gap: space.xl },
   joins: { flex: 1, minWidth: 0, gap: space.sm },
   state: { flexShrink: 0, maxWidth: "45%", alignItems: "flex-end", gap: space.sm },
-  actionsAcross: { justifyContent: "flex-end" },
   way: { flexDirection: "row", alignItems: "center", gap: space.sm },
   finding: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 44 },
   findingText: { flex: 1, fontSize: text.subline, lineHeight: 18 },
@@ -805,7 +1047,8 @@ const styles = StyleSheet.create({
   statusPress: { alignSelf: "flex-start", minHeight: TOUCH, justifyContent: "center" },
   quiet: { flexDirection: "row", alignItems: "center", gap: space.sm },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  actions: { flexDirection: "row", gap: space.sm, marginTop: space.xs },
+  // The action that goes ahead sits on the right.
+  actions: { flexDirection: "row", justifyContent: "flex-end", marginTop: space.xs },
   bar: { position: "absolute", left: 0, right: 0, bottom: 0, paddingTop: space.sm },
   barRow: { flexDirection: "row", gap: space.sm },
   barRowWide: { alignSelf: "flex-end", width: 480 },

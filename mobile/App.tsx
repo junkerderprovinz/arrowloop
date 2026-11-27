@@ -70,8 +70,9 @@ import { useDiscoWalk } from "./src/disco";
 import { useMotion } from "./src/motion";
 import { loadAppearance, useAppearance } from "./src/settings";
 import { pluginLook } from "./src/pluginLook";
+import { tileLabel } from "./src/settingsTiles";
 import { useSystemTones, watchSystemAccent } from "./src/systemAccent";
-import { contrastOn, radiusFor, space, text, TOUCH } from "./src/theme";
+import { radiusFor, space, text, TOUCH } from "./src/theme";
 import { Glyph } from "./src/glyphs";
 import { Badge, Body, Button, Heading, Press, Screen, usePress, useSideRoom, useTheme } from "./src/ui";
 import { engine } from "./src/engine";
@@ -198,11 +199,16 @@ function Shell() {
   // A tab's first page carries the app's mark where a page opened from it
   // has its back arrow. Beside the side bar, which carries the mark, the
   // first page has no title row at all.
-  const header = ({ navigation, route }: { navigation: { getState(): { routes: { key: string }[] } }; route: { key: string } }) => {
-    const first = navigation.getState().routes[0]?.key === route.key;
+  // A page opened from the settings on a phone leads back with the link it
+  // starts with, so its title row carries no second way back.
+  const header = ({ navigation, route }: { navigation: { getState(): { routes: { key: string; name: string }[] } }; route: { key: string } }) => {
+    const routes = navigation.getState().routes;
+    const at = routes.findIndex((r) => r.key === route.key);
+    const first = at === 0;
     const title = titleRow(wide, first, inset.top);
     return {
       headerShown: title.shown,
+      headerBackVisible: !wide && at > 0 && routes[at - 1]?.name === "SettingsHome" ? false : undefined,
       headerStyle: { backgroundColor: p.background },
       headerTitleStyle: { color: p.text, fontSize: text.status, fontWeight: "600" },
       headerTintColor: p.text,
@@ -323,6 +329,11 @@ function Shell() {
                   <MoreNav.Screen name="Instances" component={Instances} options={{ title: t("nav.instances") }} />
                   <MoreNav.Screen name="Anomalies" component={Anomalies} options={{ title: t("nav.anomalies") }} />
                   <MoreNav.Screen name="SettingsHome" component={Settings} options={{ title: t("nav.settings") }} />
+                  <MoreNav.Screen
+                    name="SettingsPage"
+                    component={Settings}
+                    options={({ route }) => ({ title: t(tileLabel(route.params.tile)) })}
+                  />
                   <MoreNav.Screen name="Language" component={Language} options={{ title: t("look.language") }} />
                   <MoreNav.Screen name="Sync" component={SyncSettings} options={{ title: t("settings.sync") }} />
                   <MoreNav.Screen name="Pairing" component={Pairing} options={{ title: t("settings.pairing") }} />
@@ -344,13 +355,13 @@ const BAR_H = 48;
 
 /**
  * The bottom bar, drawn by hand because react-navigation's bar cannot follow
- * the label setting, fill the current tab, or centre a glyph when no label is
- * drawn. It is a well, GlimStone's horizontal selector, with four equal places
- * and More, which opens the rest as a sheet. Without the overview, Settings
+ * the label setting, tint the current tab, or centre a glyph when no label is
+ * drawn. It is a card inset from the edges, with four equal places and More,
+ * which opens the rest as a sheet. Without the overview, Settings
  * leaves the sheet for the fourth place, as on the web.
  */
 function TabBar({ state, navigation }: MaterialTopTabBarProps) {
-  const { p, corners } = useTheme();
+  const { p, corners, edge } = useTheme();
   const { t } = useT();
   const { running, conflicts } = useWaiting();
   const { overviewOnBar } = useAppearance();
@@ -384,7 +395,7 @@ function TabBar({ state, navigation }: MaterialTopTabBarProps) {
       {/* The app's ground under the bar, or Android's near-white window
           background shows through around it. */}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: p.background }]} />
-      <View style={[styles.bar, { backgroundColor: p.surface2, ...corners.pill, marginHorizontal: room, marginBottom: below }]}>
+      <View style={[styles.bar, { backgroundColor: p.surface, ...corners.pill, marginHorizontal: room, marginBottom: below }, edge]}>
         <View style={styles.well}>
           {places.map((place, index) => (
             <BarSegment
@@ -406,7 +417,7 @@ function TabBar({ state, navigation }: MaterialTopTabBarProps) {
               onPress={() => openMore("SettingsHome")}
             />
           ) : null}
-          {/* Filled while its sheet is open, since that is where the person is. */}
+          {/* Tinted while its sheet is open, since that is where the person is. */}
           <BarSegment
             label={t("more.title")}
             glyph="IconMore"
@@ -464,7 +475,7 @@ function tabMoves(state: MaterialTopTabBarProps["state"], navigation: MaterialTo
 
 /**
  * The web's navigation rail for a wide window, a card with the gutter around
- * it. The current place is filled like the bar's; with the bar set to glyphs
+ * it. The current place is tinted like the bar's; with the bar set to glyphs
  * it narrows to the web's glyph rail.
  */
 function SideBar({ state, navigation }: MaterialTopTabBarProps) {
@@ -553,15 +564,13 @@ function RailEntry({
   narrow: boolean;
   onPress: () => void;
 }) {
-  const { p, corners, barLabels, accent, accentInk, hueAt } = useTheme();
+  const { p, corners, barLabels, selection } = useTheme();
   const press = usePress();
-  const hue = hueAt(index);
-  const fill = hue ?? accent;
-  const ink = on ? contrastOn(fill) : p.textSub;
+  const chosen = selection(index);
   const showGlyph = barLabels !== "text";
   const badge = count ? (
-    <View style={[styles.count, narrow ? null : styles.railCount, { backgroundColor: on ? ink : p.surface3, ...corners.pill }]}>
-      <Text style={[styles.countText, { color: on ? fill : p.text }]}>{count}</Text>
+    <View style={[styles.count, narrow ? null : styles.railCount, { backgroundColor: p.surface3, ...corners.pill }]}>
+      <Text style={[styles.countText, { color: p.text }]}>{count}</Text>
     </View>
   ) : null;
   return (
@@ -578,7 +587,7 @@ function RailEntry({
         narrow ? styles.railRowNarrow : null,
         {
           ...corners.pill,
-          backgroundColor: on ? fill : "transparent",
+          backgroundColor: on ? chosen.ground : "transparent",
           opacity: press.dim,
           transform: [{ scale: press.scale }],
         },
@@ -586,13 +595,13 @@ function RailEntry({
     >
       {showGlyph ? (
         <View>
-          {/* A quiet row's glyph carries its colour, as on the web. */}
-          <Glyph name={glyph} color={on ? ink : (hue ?? accentInk)} size={20} />
+          {/* A resting glyph steps back, so the words carry the rail. */}
+          <Glyph name={glyph} color={on ? chosen.glyph : p.textMuted} size={20} />
           {narrow ? badge : null}
         </View>
       ) : null}
       {narrow ? null : (
-        <Text numberOfLines={1} style={[styles.railText, { color: on ? ink : p.text }]}>
+        <Text numberOfLines={1} style={[styles.railText, on ? { color: chosen.ink, fontWeight: "600" } : { color: p.text }]}>
           {label}
         </Text>
       )}
@@ -602,9 +611,9 @@ function RailEntry({
 }
 
 /**
- * One place on the bar. The current one is filled with its palette position,
- * or the accent without the rainbow. A count stands grey at the glyph's corner
- * and swaps to the fill's colours on the current place.
+ * One place on the bar. The current one takes the selection's tint in its
+ * palette position, or the accent's without the rainbow, with its glyph and
+ * its word in the tint's ink. A count stands grey at the glyph's corner.
  */
 function BarSegment({
   label,
@@ -622,15 +631,15 @@ function BarSegment({
   onPress: () => void;
 }) {
   // The bar has its own label setting.
-  const { p, corners, barLabels, accent, hueAt } = useTheme();
+  const { p, corners, barLabels, selection } = useTheme();
   const press = usePress();
   const showGlyph = barLabels !== "text";
   const showWord = barLabels !== "glyph";
-  const fill = hueAt(index) ?? accent;
-  const ink = on ? contrastOn(fill) : p.textSub;
+  const chosen = selection(index);
+  const ink = on ? chosen.ink : p.textSub;
   const badge = count ? (
-    <View style={[styles.count, { backgroundColor: on ? ink : p.surface3, ...corners.pill }]}>
-      <Text style={[styles.countText, { color: on ? fill : p.text }]}>{count}</Text>
+    <View style={[styles.count, { backgroundColor: p.surface3, ...corners.pill }]}>
+      <Text style={[styles.countText, { color: p.text }]}>{count}</Text>
     </View>
   ) : null;
 
@@ -647,7 +656,7 @@ function BarSegment({
         styles.segment,
         {
           ...corners.pill,
-          backgroundColor: on ? fill : "transparent",
+          backgroundColor: on ? chosen.ground : "transparent",
           opacity: press.dim,
           transform: [{ scale: press.scale }],
         },
@@ -655,7 +664,7 @@ function BarSegment({
     >
       {showGlyph ? (
         <View>
-          <Glyph name={glyph} color={ink} size={20} />
+          <Glyph name={glyph} color={on ? chosen.glyph : ink} size={20} />
           {badge}
         </View>
       ) : null}
@@ -666,7 +675,7 @@ function BarSegment({
             // Shrinks rather than truncates, like the horizontal selector.
             adjustsFontSizeToFit
             minimumFontScale={0.7}
-            style={[styles.tabText, { color: ink }]}
+            style={[styles.tabText, { color: ink }, on ? styles.chosenText : null]}
           >
             {label}
           </Text>
@@ -729,9 +738,9 @@ function MoreSheet({
                 accessibilityRole="button"
                 onPress={() => onPick(place.screen)}
                 android_ripple={{ color: p.hover }}
-                style={[styles.sheetRow, { backgroundColor: p.surface2, ...corners.control }]}
+                style={[styles.sheetRow, corners.control]}
               >
-                <Glyph name={place.glyph} color={p.text} size={20} />
+                <Glyph name={place.glyph} color={p.textSub} size={20} />
                 <Text style={[styles.sheetText, { color: p.text }]} numberOfLines={1}>
                   {t(place.label)}
                 </Text>
@@ -881,6 +890,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   tabText: { fontSize: text.meta, fontWeight: "500" },
+  chosenText: { fontWeight: "600" },
   // At the glyph's top corner, over the edge of the segment's content.
   count: {
     position: "absolute",
@@ -897,12 +907,12 @@ const styles = StyleSheet.create({
   // Fills the screen so a tap anywhere closes the sheet; the sheet itself
   // stands at the bottom, over the bar's end.
   ground: { flex: 1, justifyContent: "flex-end" },
-  sheet: { padding: space.sm, gap: space.xs, elevation: 8 },
+  sheet: { padding: space.sm, elevation: 8 },
   sheetRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-    minHeight: 52,
+    minHeight: TOUCH,
     paddingHorizontal: space.lg,
   },
   sheetText: { flex: 1, fontSize: text.body },

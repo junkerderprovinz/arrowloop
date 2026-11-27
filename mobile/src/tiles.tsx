@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { contrastOn, space, text } from "./theme";
+import { space, text } from "./theme";
 import { Press, useTheme } from "./ui";
 
 export interface Tile<T extends string> {
@@ -13,7 +13,8 @@ export interface Tile<T extends string> {
 /**
  * The tiles over a list as a row of chips, the form they take on a phone. A
  * tap picks the rows a chip stands for and a second tap shows them all again;
- * the rest of the screen stays.
+ * the rest of the screen stays. The picked chip takes the selection's tint
+ * over its own ground, as a chip in GlimStone's bare strip does.
  */
 export function Tiles<T extends string>({
   label,
@@ -26,12 +27,12 @@ export function Tiles<T extends string>({
   picked: T | null;
   onPick: (id: T) => void;
 }) {
-  const { p, corners, accent } = useTheme();
+  const { p, corners, selection } = useTheme();
+  const chosen = selection();
   return (
     <View style={styles.tiles} accessibilityLabel={label}>
       {tiles.map((tile) => {
         const on = picked === tile.id;
-        const ink = on ? contrastOn(accent) : undefined;
         return (
           <Press
             key={tile.id}
@@ -39,12 +40,13 @@ export function Tiles<T extends string>({
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
             android_ripple={{ color: p.hover }}
-            style={[styles.tile, { backgroundColor: on ? accent : p.surface2, ...corners.pill }]}
+            style={[styles.tile, { backgroundColor: p.surface2, ...corners.pill }]}
           >
-            <Text style={[styles.label, { color: ink ?? p.text }]} numberOfLines={1}>
+            {on ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, corners.pill, { backgroundColor: chosen.ground }]} /> : null}
+            <Text style={[styles.label, on ? { color: chosen.ink, fontWeight: "600" } : { color: p.text }]} numberOfLines={1}>
               {tile.label}
             </Text>
-            <Text style={[styles.number, { color: ink ?? tile.tone ?? p.text }]}>{tile.count}</Text>
+            <Text style={[styles.number, { color: on ? chosen.ink : (tile.tone ?? p.text) }]}>{tile.count}</Text>
           </Press>
         );
       })}

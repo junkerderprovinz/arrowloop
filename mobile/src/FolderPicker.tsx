@@ -117,9 +117,9 @@ export function FolderPicker({
       key={label}
       onPress={onPress}
       android_ripple={{ color: p.hover }}
-      style={[styles.row, { backgroundColor: p.surface2, ...corners.control }]}
+      style={[styles.row, corners.control]}
     >
-      <Glyph name={glyph} color={p.text} size={18} />
+      <Glyph name={glyph} color={p.textSub} size={18} />
       <Text style={[styles.rowText, { color: p.text }]} numberOfLines={1}>
         {label}
       </Text>
@@ -243,7 +243,6 @@ const styles = StyleSheet.create({
     gap: space.sm,
     minHeight: TOUCH,
     paddingHorizontal: space.md,
-    marginBottom: space.xs,
   },
   rowText: { flex: 1, fontSize: text.body },
   actions: { flexDirection: "row", gap: space.sm, justifyContent: "flex-end" },

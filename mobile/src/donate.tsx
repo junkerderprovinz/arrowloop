@@ -8,7 +8,8 @@ import { CoinMark } from "./glyphs";
 import { useT } from "./i18n";
 import { engine } from "./engine";
 import { animateNext, useMotion } from "./motion";
-import { contrastOn, space, text, TOUCH } from "./theme";
+import { SELECT_SHARE } from "./selection";
+import { contrastOn, mixHex, space, text, TOUCH } from "./theme";
 import { Button, useTheme } from "./ui";
 
 /**
@@ -19,7 +20,7 @@ import { Button, useTheme } from "./ui";
  */
 export function CryptoDonate({ onClose }: { onClose: () => void }) {
   const { t } = useT();
-  const { p, corners, scheme, accent, hueAt } = useTheme();
+  const { p, corners, scheme, accent, selection } = useTheme();
   const { intensity: motion } = useMotion();
   const [coin, setCoin] = useState<CryptoCoin>(CRYPTO_COINS[0]!);
   const [network, setNetwork] = useState<CryptoNetwork>(CRYPTO_COINS[0]!.networks[0]!);
@@ -79,7 +80,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
               >
                 {coin.networks.map((n, i) => {
                   const on = n.id === network.id;
-                  const fill = hueAt(i) ?? accent;
+                  const chosen = selection(i);
                   return (
                     <Pressable
                       key={n.id}
@@ -95,11 +96,11 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
                         styles.chain,
                         {
                           ...corners.pill,
-                          backgroundColor: on ? fill : p.surface3,
+                          backgroundColor: on ? mixHex(scheme === "light" ? p.surface : p.surface3, chosen.hue, SELECT_SHARE) : p.surface3,
                         },
                       ]}
                     >
-                      <Text style={[styles.chainText, { color: on ? contrastOn(fill) : p.textSub }]}>
+                      <Text style={[styles.chainText, { color: on ? chosen.ink : p.textSub }]}>
                         {n.name}
                       </Text>
                     </Pressable>
@@ -142,7 +143,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
             <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel={t("about.cryptoTitle")}>
               {CRYPTO_COINS.map((c, i) => {
                 const on = c.id === coin.id;
-                const fill = hueAt(i) ?? accent;
+                const chosen = selection(i);
                 return (
                   <Pressable
                     key={c.id}
@@ -158,12 +159,12 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
                       setCopied(false);
                     }}
                     // A finger on a coin lights it in the coin's own colour;
-                    // the picked coin keeps the accent.
+                    // the picked coin takes the selection's tint.
                     style={({ pressed }) => [
                       styles.tile,
                       {
                         ...corners.control,
-                        backgroundColor: on ? fill : pressed ? c.tile.color : p.surface2,
+                        backgroundColor: on ? mixHex(p.surface2, chosen.hue, SELECT_SHARE) : pressed ? c.tile.color : p.surface2,
                       },
                     ]}
                   >
@@ -173,7 +174,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
                         <>
                           <CoinMark coin={c.id} size={22} scheme={scheme} lit={lit} />
                           <Text
-                            style={[styles.ticker, { color: on ? contrastOn(fill) : lit ? lit.ink : p.textSub }]}
+                            style={[styles.ticker, { color: on ? chosen.ink : lit ? lit.ink : p.textSub }, on ? styles.chosen : null]}
                           >
                             {c.symbol}
                           </Text>
@@ -228,6 +229,7 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 0, flexShrink: 1 },
   body: { padding: space.lg, gap: space.md },
   intro: { fontSize: text.body, lineHeight: text.body + 6 },
+  chosen: { fontWeight: "600" },
 
   answer: { padding: space.lg, gap: space.md, alignItems: "center" },
   address: {

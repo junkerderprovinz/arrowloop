@@ -1,4 +1,4 @@
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Alert,
@@ -7,7 +7,6 @@ import {
   Linking,
   PermissionsAndroid,
   Platform,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -29,15 +28,15 @@ import {
   type SharedFolder,
 } from "../engine";
 import { useT, type T } from "../i18n";
-import type { Nav, SettingsStack } from "../nav";
+import type { MoreStack, Nav } from "../nav";
 import { FrameProvider, useFrame } from "../frame";
 import { Glyph } from "../glyphs";
-import { pageTop } from "../layout";
-import { SECTION_TILE, paneWidth, settingsTiles, shownTile, TILE_COLUMN, type SectionId, type SettingsTile, type TileId } from "../settingsTiles";
+import { SettingsBack, SettingsColumn, SettingsRoot } from "../settingsNav";
+import { SECTION_TILE, paneWidth, settingsGroups, settingsTiles, shownTile, type SectionId, type TileId } from "../settingsTiles";
 import { Pairing } from "./Pairing";
 import { SyncSettings } from "./SyncSettings";
 import { Targets } from "./Targets";
-import { ACCENTS, BRAND, contrastOn, DEFAULT_ACCENT, PLATFORM, RAINBOW, space, SYSTEM_ACCENT, text, TILE, TOUCH } from "../theme";
+import { ACCENTS, BRAND, DEFAULT_ACCENT, PLATFORM, RAINBOW, space, SYSTEM_ACCENT, text, TILE, TOUCH } from "../theme";
 import {
   setAppearance,
   settings as settingsApi,
@@ -60,7 +59,6 @@ import { MANUAL, PRIVACY } from "../../../web/src/lib/handbook";
 import { nearestPreset } from "../../../web/src/lib/colorMath";
 import { stopEvery } from "../../../web/src/lib/stopEvery";
 import { flagEmoji } from "../../../web/src/lib/flagEmoji";
-import { describeValue, inForce, type Defaults } from "../../../web/src/lib/follows";
 import { oledRefusal } from "../../../web/src/lib/theme";
 import { errorText } from "../../../web/src/lib/errorText";
 import { importSections } from "../../../web/src/lib/importPlan";
@@ -71,8 +69,9 @@ import { CryptoDonate } from "../donate";
 import { Field } from "../fields";
 import { FolderPicker } from "../FolderPicker";
 import { DropButton } from "../choiceRow";
-import { wayLabel, wayOf } from "../way";
 import { useWaiting } from "../waiting";
+import { listOffered, shownJobView } from "../jobView";
+import { useOtherInstances } from "../otherInstances";
 import { useSystemAccent } from "../systemAccent";
 import { AppMark, BrandMark, CoffeeArt, DonateMark, ManualMark } from "../glyphs";
 import { APPLE_SVG, DOCKER_SVG, FLATPAK_SVG, LINUX_SVG, UNRAID_SVG, WINDOWS_SVG, ZIP_SVG } from "../../../web/src/lib/appMarks";
@@ -86,7 +85,6 @@ import {
   Page,
   InfoBubble,
   Pair,
-  Press,
   README_GAP,
   ReadmeButton,
   ReadmeRow,
@@ -97,20 +95,22 @@ import {
 } from "../ui";
 
 /**
- * The settings page, in the order every GlimStone phone app keeps: the
+ * The settings: on a phone the navigation, whose rows each open a page of
+ * cards, and beside the side bar the navigation in a column with the page it
+ * picks. The cards keep the order every GlimStone phone app keeps: the
  * language, the phone's own permissions, the look, motion, then what this app
  * does, the other forms of ArrowLoop, the report, About and the danger zone.
- * The global sync settings stand right under the language, since they are
- * what most people come here to change. Each card keeps its palette position
- * wherever it stands.
+ * Each card keeps its palette position wherever it stands.
  */
 export function Settings() {
-  const nav = useNavigation<Nav<SettingsStack>>();
+  const nav = useNavigation<Nav<MoreStack>>();
+  const route = useRoute<RouteProp<MoreStack, "SettingsHome" | "SettingsPage">>();
+  const opened = route.name === "SettingsPage" ? (route.params as MoreStack["SettingsPage"]).tile : null;
   const { t, lang } = useT();
   const frame = useFrame();
   const [picked, setPicked] = useState<TileId | null>(null);
   const look = useAppearance();
-  const { p, corners, scheme, accent, accentInk, barLabels } = useTheme();
+  const { p, scheme, accentInk, barLabels } = useTheme();
   const { intensity: motion } = useMotion();
   const reduced = useSystemReduced();
   const waiting = useWaiting();
@@ -119,6 +119,7 @@ export function Settings() {
   const stone = useStoneUnlock();
   const disco = useDiscoUnlock();
   const loop = useClosingLoop();
+  const byInstance = listOffered(useOtherInstances().instances);
 
   const windowsMark = (lit: boolean, ink: string) => (
     <AppMark svg={WINDOWS_SVG} ink={lit ? ink : PLATFORM[scheme].windows} />
@@ -154,8 +155,6 @@ export function Settings() {
   const [version, setVersion] = useState<string | null>(null);
   const [pairable, setPairable] = useState(false);
   const [vpnOffered, setVpnOffered] = useState(false);
-  // Null until read, so the card never shows the built-in values for a moment.
-  const [defaults, setDefaults] = useState<Defaults | null>(null);
   const [lockable, setLockable] = useState(false);
   const [backupFile, setBackupFile] = useState("");
   const [backupFolder, setBackupFolder] = useState(false);
@@ -361,16 +360,6 @@ export function Settings() {
     refresh();
   }, [refresh]);
 
-  // Read on every visit, so the card shows what was just changed on the Sync page.
-  useFocusEffect(
-    useCallback(() => {
-      settingsApi.read().then(
-        (s) => setDefaults((s.defaults ?? {}) as Defaults),
-        () => {},
-      );
-    }, []),
-  );
-
   // Two of the permissions are granted on system pages with no result
   // callback, so they are read again when the app returns.
   useEffect(() => {
@@ -467,6 +456,7 @@ export function Settings() {
 
   const page = (
     <Page>
+      <SettingsBack />
       {/* The language comes first: somebody who cannot read the screen comes
           looking for exactly this. */}
       <OnTile section="language">
@@ -488,30 +478,8 @@ export function Settings() {
         </Section>
       </OnTile>
 
-      {/* The defaults at a glance and the way to all of them, as the web's
-          Sync tile leads to its page. */}
-      <OnTile section="sync">
-        <Section title={t("settings.sync")} hint={t("settings.syncHint")} hue={3}>
-          <Pair label={t("direction.label")} value={defaults ? directionOf(defaults, t) : ""} />
-          <Pair
-            label={t("edit.schedule")}
-            value={defaults ? sentence(describeValue(inForce(defaults, "schedule"), "schedule", t)) : ""}
-          />
-          <Button label={t("engine.defaults")} glyph="IconSync" onPress={() => nav.navigate("Sync")} />
-        </Section>
-      </OnTile>
-
       {/* An older engine has no built-in VPN, and then no such card. */}
       <OnTile section="integrations">{vpnOffered ? <IntegrationsSection hue={8} /> : null}</OnTile>
-
-      {/* An engine built without pairing has no such page. */}
-      <OnTile section="pairing">
-        {pairable ? (
-          <Section title={t("settings.pairing")} hint={t("pairing.phraseHint")} hue={5}>
-            <Button label={t("settings.pairing")} glyph="IconLink" onPress={() => nav.navigate("Pairing")} />
-          </Section>
-        ) : null}
-      </OnTile>
 
       {/* Each switch reads Android's state; a tap opens the request dialog or
           the settings page, and the switch follows what Android reports when
@@ -803,14 +771,18 @@ export function Settings() {
             />
           ) : null}
 
+          {/* The list by instance only says more than the other two once a
+              second instance answers, so it waits for one. Until then a
+              stored choice of it shows as the cards it falls back to. */}
           <AxisLabel hint={t("look.jobViewHint")}>{t("look.jobView")}</AxisLabel>
           <Choice<JobView>
             hue={5}
-            value={look.jobView}
+            value={shownJobView(look.jobView, byInstance)}
             onChange={(jobView) => setAppearance({ jobView })}
             options={[
               { value: "cards", label: t("jobs.view.cards"), glyph: "IconRowComfortable" },
               { value: "compact", label: t("jobs.view.compact"), glyph: "IconRowCompact" },
+              ...(byInstance ? [{ value: "list" as JobView, label: t("nav.instances"), glyph: "IconServer" }] : []),
             ]}
           />
 
@@ -1345,20 +1317,35 @@ export function Settings() {
     </Page>
   );
 
-  // Beside the side bar, the web's Settings: its tiles in a column and the
-  // page of the one picked beside them. Sync, Targets and Pairing are screens
-  // of their own on the phone and show whole. The page keeps its place in the
+  // Beside the side bar, the web's Settings: the navigation in a column and
+  // the page picked in it beside. Sync, Targets and Pairing are screens of
+  // their own on the phone and show whole. The page keeps its place in the
   // tree either way, so turning the tablet keeps where it was scrolled to.
   const tiles = settingsTiles({ pairable, vpn: vpnOffered });
-  const shown = shownTile(tiles, picked);
+  const groups = settingsGroups(tiles);
+  // A phone's page is the one its row opened, even before the engine has
+  // said whether it offers it.
+  const shown = !frame.wide && opened ? opened : shownTile(tiles, picked ?? opened);
   const screen = frame.wide ? tiles.find((tile) => tile.id === shown)?.screen : undefined;
   const pane = useMemo(() => (frame.wide ? { wide: true, width: paneWidth(frame.width), fill: true } : frame), [frame]);
+
+  if (!frame.wide && opened === null) {
+    return (
+      <Page>
+        <SettingsRoot
+          groups={groups}
+          onOpen={(tile) => (tile.screen ? nav.navigate(tile.screen) : nav.navigate("SettingsPage", { tile: tile.id }))}
+        />
+      </Page>
+    );
+  }
+
   return (
-    <View style={frame.wide ? styles.besideTiles : styles.fill}>
-      {frame.wide ? <SettingsTiles tiles={tiles} shown={shown} onPick={setPicked} /> : null}
+    <View style={frame.wide ? styles.besideNav : styles.fill}>
+      {frame.wide ? <SettingsColumn groups={groups} shown={shown} onPick={setPicked} /> : null}
       <FrameProvider value={pane}>
         <View style={styles.fill}>
-          <ShownTile.Provider value={frame.wide ? shown : null}>
+          <ShownTile.Provider value={shown}>
             {screen === "Sync" ? <SyncSettings /> : screen === "TargetList" ? <Targets /> : screen === "Pairing" ? <Pairing /> : page}
           </ShownTile.Provider>
         </View>
@@ -1367,51 +1354,12 @@ export function Settings() {
   );
 }
 
-/** The tile on show beside the side bar, or null on a phone, which shows every card. */
-const ShownTile = createContext<TileId | null>(null);
+/** The page on show, whose cards alone are drawn. */
+const ShownTile = createContext<TileId>("general");
 
-/** A card of the page, shown on a phone and on its own tile beside the side bar. */
+/** A card of the settings, drawn on the page it belongs to. */
 function OnTile({ section, children }: { section: SectionId; children: ReactNode }) {
-  const shown = useContext(ShownTile);
-  return shown === null || SECTION_TILE[section] === shown ? children : null;
-}
-
-/**
- * The web's column of tiles, its tab selector turned on its side, the open
- * one filled with its palette position or the accent.
- */
-function SettingsTiles({ tiles, shown, onPick }: { tiles: SettingsTile[]; shown: TileId; onPick: (id: TileId) => void }) {
-  const { t } = useT();
-  const { p, corners, accent, accentInk, hueAt } = useTheme();
-  return (
-    <ScrollView
-      style={styles.tiles}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={styles.tilesInside}
-      accessibilityRole="tablist"
-    >
-      {tiles.map((tile, i) => {
-        const on = tile.id === shown;
-        const fill = hueAt(i) ?? accent;
-        const ink = on ? contrastOn(fill) : p.textSub;
-        return (
-          <Press
-            key={tile.id}
-            accessibilityRole="tab"
-            accessibilityState={on ? { selected: true } : {}}
-            onPress={() => onPick(tile.id)}
-            android_ripple={{ color: p.hover }}
-            style={[styles.tile, { backgroundColor: on ? fill : p.surface2, ...corners.pill }]}
-          >
-            <Glyph name={tile.glyph} color={on ? ink : (hueAt(i) ?? accentInk)} size={20} />
-            <Text style={[styles.tileText, { color: on ? ink : p.textSub }]} numberOfLines={2}>
-              {t(tile.label)}
-            </Text>
-          </Press>
-        );
-      })}
-    </ScrollView>
-  );
+  return SECTION_TILE[section] === useContext(ShownTile) ? children : null;
 }
 
 /**
@@ -1472,18 +1420,6 @@ function releaseUrl(version: string | null): string {
 }
 
 /**
- * The default direction as the Sync page's selector names it, by the sides a
- * phone stacks rather than left and right, with the mode where it has one.
- */
-function directionOf(defaults: Defaults, t: T): string {
-  const { direction, mode } = inForce(defaults, "direction");
-  const way = wayOf(direction);
-  const named = wayLabel(way, t("side.onDevice"), t("side.target"), t("direction.both"));
-  if (way === "both") return named;
-  return `${named}, ${t(mode === "mirror" ? "mode.mirror" : mode === "move" ? "mode.move" : "mode.sync")}`;
-}
-
-/**
  * Shizuku's own download page, which lists Google Play, F-Droid and GitHub,
  * so the F-Droid build sends nobody to Play.
  */
@@ -1538,11 +1474,6 @@ function stateSaid(state: Exclude<AppDataState, "off">, t: T): string {
   }
 }
 
-/** A cadence starts mid-sentence in lower case; standing alone it takes a capital. */
-function sentence(said: string): string {
-  return said.charAt(0).toLocaleUpperCase() + said.slice(1);
-}
-
 function langName(code: string): string {
   // Required lazily; LANGUAGES is all this needs from the module.
   const { LANGUAGES } = require("../i18n") as typeof import("../i18n");
@@ -1575,22 +1506,7 @@ function langFlag(code: string): string {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  besideTiles: { flex: 1, flexDirection: "row" },
-  // The web's room before the column, and its top level with the first
-  // card's title, which stands in the card's top margin below the page's own
-  // room.
-  tiles: { width: TILE_COLUMN + space.xl, flexGrow: 0 },
-  tilesInside: { gap: space.xs, paddingStart: space.xl, paddingTop: pageTop(false) + space.md, paddingBottom: space.lg },
-  // The web's tile at a finger's height.
-  tile: {
-    minHeight: TOUCH,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.md,
-    paddingHorizontal: 14,
-    paddingVertical: space.xs,
-  },
-  tileText: { flex: 1, fontSize: 15, fontWeight: "500", lineHeight: 20 },
+  besideNav: { flex: 1, flexDirection: "row" },
   // Wraps, or a row of three buttons clips the last one on a narrow phone.
   actions: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   axisRow: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.sm },

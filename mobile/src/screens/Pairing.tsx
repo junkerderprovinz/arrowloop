@@ -2,6 +2,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import { SettingsBack } from "../settingsNav";
 import { api, EngineError, type ConnectInfo, type RelayConfig, type RelayMode } from "../api";
 import { QR } from "../donate";
 import { engine } from "../engine";
@@ -27,7 +28,7 @@ import {
 } from "../../../web/src/lib/fortress";
 import { useAppearance } from "../settings";
 import { contrastOn, softOn, space, text, TOUCH } from "../theme";
-import { AxisLabel, Badge, Body, Button, Caption, Choice, InfoBubble, Page, Press, Section, Toggle, useTheme, type Tone } from "../ui";
+import { AxisLabel, Badge, Body, Button, Caption, Choice, InfoBubble, Page, Press, Section, SubCard, Toggle, useTheme, type Tone } from "../ui";
 
 /** How long typing has to pause before a name or an address is saved. */
 const SETTLE_MS = 800;
@@ -92,6 +93,7 @@ export function Pairing() {
 
   return (
     <Page>
+      <SettingsBack />
       <Steps />
       {error ? (
         <Section title={t("settings.pairing")} hue={3}>
@@ -626,7 +628,7 @@ function FortressCard({
         { text: text.cancel, style: "cancel" },
         {
           text: text.leaveConfirm,
-          style: "destructive",
+          // Not "destructive": GlimStone paints no delete red, dialogs included.
           onPress: () =>
             void run(async () => {
               onFortress(await api.leaveFortress());
@@ -885,8 +887,7 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
       ) : null}
 
       {group.pending.length > 0 ? (
-        <View style={[styles.well, { backgroundColor: p.surface2, ...corners.control }]}>
-          <AxisLabel hint={t("pairing.pendingTip")}>{t("pairing.pendingTitle")}</AxisLabel>
+        <SubCard title={t("pairing.pendingTitle")} hint={t("pairing.pendingTip")}>
           {group.pending.map((m) => (
             <Member key={m.id} glyph="IconServer" name={shownName(m.name)} note={t("pairing.fingerprint", { fingerprint: m.fingerprint })}>
               <Button
@@ -906,18 +907,17 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
               />
             </Member>
           ))}
-        </View>
+        </SubCard>
       ) : null}
 
       {group.behind.length > 0 ? (
-        <View style={[styles.well, { backgroundColor: p.surface2, ...corners.control }]}>
-          <AxisLabel hint={t("pairing.behindTip")}>{t("pairing.behindTitle")}</AxisLabel>
+        <SubCard title={t("pairing.behindTitle")} hint={t("pairing.behindTip")}>
           {group.behind.map((m) => (
             <Member key={m.id} glyph={GLYPH[m.deployment] ?? "IconServer"} name={m.name || m.id} mark={kindName(t, m.deployment)}>
               {remove(m.id, m.name)}
             </Member>
           ))}
-        </View>
+        </SubCard>
       ) : null}
 
       <Member glyph={GLYPH[group.deployment] ?? "IconServer"} name={shownName(group.name)} mark={t("pairing.thisInstance")}>
@@ -1238,11 +1238,9 @@ function RelayCard({
 /** What to look at on this phone while the relay cannot be reached. */
 function RelayCheck({ mode, host, onRefresh }: { mode: RelayMode; host: string; onRefresh: () => void }) {
   const { t } = useT();
-  const { p, corners } = useTheme();
   const items = [mode === "project" ? t("pairing.relayCheckProject", { host }) : t("pairing.relayCheckOwn"), t("pairing.relayCheckFilter")];
   return (
-    <View style={[styles.well, { backgroundColor: p.surface2, ...corners.control }]}>
-      <AxisLabel>{t("pairing.relayCheckOpen")}</AxisLabel>
+    <SubCard title={t("pairing.relayCheckOpen")}>
       <Body>{t("pairing.relayCheckLead")}</Body>
       {items.map((item) => (
         <Body key={item}>{`• ${item}`}</Body>
@@ -1250,20 +1248,18 @@ function RelayCheck({ mode, host, onRefresh }: { mode: RelayMode; host: string; 
       <View style={[styles.actions, styles.end]}>
         <Button label={t("pairing.checkAgain")} labelKey="pairing.checkAgain" glyph="IconRetry" onPress={onRefresh} />
       </View>
-    </View>
+    </SubCard>
   );
 }
 
 const styles = StyleSheet.create({
-  // A sub-card: a flat inset group one step above the card, as on the overview.
-  well: { padding: space.md, gap: space.sm },
   line: { flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" },
   grow: { flex: 1, minWidth: 0 },
   end: { justifyContent: "flex-end" },
   // Wraps, or two long labels clip on a narrow phone.
   actions: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   strong: { fontSize: text.body, fontWeight: "600" },
-  mark: { fontSize: text.meta, textTransform: "uppercase", letterSpacing: 1.4 },
+  mark: { fontSize: text.meta, fontWeight: "500" },
   way: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.lg, minHeight: TOUCH },
   wayMark: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   next: { flexDirection: "row", alignItems: "flex-start", gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },

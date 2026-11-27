@@ -9,7 +9,7 @@ import { findingText, useT } from "../i18n";
 import type { JobsStack, Nav } from "../nav";
 import { softOn, space, text } from "../theme";
 import { useEngineEvents } from "../useEngine";
-import { Badge, Body, Button, Caption, Card, Section, useTheme } from "../ui";
+import { Badge, Body, Button, Caption, Section, useTheme } from "../ui";
 import { counters } from "./History";
 import { clock } from "../clock";
 import { arrow } from "./Jobs";
@@ -145,7 +145,8 @@ export function JobLive({ name, check = false }: { name: string; check?: boolean
 
       <Section title={t("jobs.history")} hint={runs.length ? undefined : t("jobs.historyEmpty")}>
         {runs.map((run) => (
-          <Card key={run.ID}>
+          // Each run a group on the card, since a card holds no card.
+          <View key={run.ID} style={styles.run}>
             <View style={styles.head}>
               <Caption>{clock(run.Started, lang)}</Caption>
               {/* A run with nothing to do completed too. The line below says
@@ -160,7 +161,7 @@ export function JobLive({ name, check = false }: { name: string; check?: boolean
             </View>
             <Body>{failed(run) ? failureLine(run.Err, run.Failure, t, lang) : counters(run, t, lang)}</Body>
             {run.Stopped ? <Caption>{t("history.stopped")}</Caption> : null}
-          </Card>
+          </View>
         ))}
       </Section>
 
@@ -181,6 +182,7 @@ function FailedBecause({ run }: { run: Run }) {
 }
 
 const styles = StyleSheet.create({
+  run: { gap: space.xs, paddingVertical: space.xs },
   head: {
     flexDirection: "row",
     alignItems: "center",

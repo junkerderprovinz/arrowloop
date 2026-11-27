@@ -1,6 +1,6 @@
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useT } from "./i18n";
-import { contrastOn, space, text } from "./theme";
+import { space, text } from "./theme";
 import { AxisLabel, Press, useTheme } from "./ui";
 
 /** Job chips for a filter sheet; they scroll sideways, since any number of jobs can exist. */
@@ -22,17 +22,21 @@ export function JobChips({ names, job, onJob }: { names: string[]; job: string; 
 
 /**
  * A pressable filter pill. It has a Badge's shape but is its own component,
- * since badges only report.
+ * since badges only report. The picked one takes the selection's tint.
  */
 function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  const { p, corners, accent } = useTheme();
+  const { p, corners, selection } = useTheme();
+  const chosen = selection();
   return (
     <Press
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
       android_ripple={{ color: p.hover }}
-      style={[styles.chip, { backgroundColor: on ? accent : p.surface2, ...corners.pill }]}
+      style={[styles.chip, { backgroundColor: p.surface2, ...corners.pill }]}
     >
-      <Text numberOfLines={1} style={[styles.chipText, { color: on ? contrastOn(accent) : p.textSub }]}>
+      {on ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, corners.pill, { backgroundColor: chosen.ground }]} /> : null}
+      <Text numberOfLines={1} style={[styles.chipText, { color: on ? chosen.ink : p.textSub }]}>
         {label}
       </Text>
     </Press>
