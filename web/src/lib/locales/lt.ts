@@ -854,8 +854,6 @@ const lt: Translations = {
   'phone.noJobs': 'Užduotis palaiko du aplankus vienodus. Pridėkite pirmąją mygtuku žemiau.',
   'phone.jobsNone': 'Užduočių dar nėra. Pridėkite vieną mygtuku žemiau.',
   'phone.targetsNone': 'Dar niekas neprijungta. Prijunkite saugyklą ar debesį mygtuku kampe.',
-  'overview.numbers': 'Skaičiais',
-  'overview.numbersHint': 'Kiekvienas skaičius atveria puslapį su atitinkamu sąrašu.',
   'overview.jobsHint': 'Tavo užduotys tavo nustatyta tvarka, su paskutiniu ir kitu paleidimu. Spustelėjus atsiveria užduotis.',
   'overview.head.allGood': 'Viskas gerai',
   'overview.head.notes': 'Viskas gerai, yra keletas pastabų',

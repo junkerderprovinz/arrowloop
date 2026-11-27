@@ -854,8 +854,6 @@ const ro: Translations = {
   'phone.noJobs': 'O sarcină ține două foldere la fel. Adaugă prima cu butonul de mai jos.',
   'phone.jobsNone': 'Nicio sarcină încă. Adaugă una cu butonul de mai jos.',
   'phone.targetsNone': 'Nimic conectat încă. Conectează o stocare sau un cloud cu butonul din colț.',
-  'overview.numbers': 'În cifre',
-  'overview.numbersHint': 'Fiecare număr deschide pagina cu lista corespunzătoare.',
   'overview.jobsHint': 'Sarcinile tale în ordinea ta, cu ultima și următoarea rulare. Un clic deschide o sarcină.',
   'overview.head.allGood': 'Totul e în regulă',
   'overview.head.notes': 'Totul e în regulă, cu câteva observații',

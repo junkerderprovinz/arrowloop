@@ -854,8 +854,6 @@ const no: Translations = {
   'phone.noJobs': 'En jobb holder to mapper like. Legg til den første med knappen under.',
   'phone.jobsNone': 'Ingen jobber ennå. Legg til en med knappen under.',
   'phone.targetsNone': 'Ingenting er koblet til ennå. Koble til lagring eller en sky med knappen i hjørnet.',
-  'overview.numbers': 'I tall',
-  'overview.numbersHint': 'Hvert tall åpner siden med listen bak det.',
   'overview.jobsHint': 'Jobbene dine i din egen rekkefølge, med siste og neste kjøring. Et klikk åpner en jobb.',
   'overview.head.allGood': 'Alt er i orden',
   'overview.head.notes': 'Alt er i orden, med noen merknader',

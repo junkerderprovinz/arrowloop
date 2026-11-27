@@ -48,10 +48,10 @@ export interface SettingsGroup {
 // The web's groups, less the pages the phone has no counterpart for. Info
 // is the last page, in a group of its own.
 const GROUPS: { title: TranslationKey; ids: TileId[] }[] = [
-  { title: "settings.app", ids: ["general", "look"] },
-  { title: "settings.sync", ids: ["sync", "targets", "integrations"] },
-  { title: "targets.access", ids: ["pairing", "apps"] },
-  { title: "about.title", ids: ["info"] },
+  { title: "settings.group.app", ids: ["general", "look"] },
+  { title: "settings.group.sync", ids: ["sync", "targets", "integrations"] },
+  { title: "settings.group.access", ids: ["pairing", "apps"] },
+  { title: "settings.group.about", ids: ["info"] },
 ];
 
 /** The pages under the small titles of GlimStone's settings navigation, in the order of `tiles`. */

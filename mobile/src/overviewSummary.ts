@@ -29,10 +29,10 @@ export function overviewSummary(
   go: (place: NeedPlace) => void,
 ): StatusSummaryView<string> {
   const tone: StatusSummaryTone = headline === "needs" ? (failing > 0 ? "fail" : "warn") : "ok";
-  const open = (place: NeedPlace) => ({ label: t("action.open"), labelKey: "action.open", onClick: () => go(place) });
+  const open = (place: NeedPlace, key: TranslationKey) => ({ label: t(key), labelKey: key, onClick: () => go(place) });
   return statusSummaryView<string>(tone, [
-    { count: failing, label: t("status.failed"), tone: "fail", action: open({ tab: "JobsTab" }) },
-    { count: conflicts, label: t("nav.conflicts"), action: open({ tab: "ConflictsTab" }) },
-    { count: findings, label: t("nav.anomalies"), action: open({ screen: "Anomalies" }) },
+    { count: failing, label: t("status.failed"), tone: "fail", action: open({ tab: "JobsTab" }, "overview.need.show") },
+    { count: conflicts, label: t("nav.conflicts"), action: open({ tab: "ConflictsTab" }, "overview.need.resolve") },
+    { count: findings, label: t("nav.anomalies"), action: open({ screen: "Anomalies" }, "overview.need.review") },
   ]);
 }

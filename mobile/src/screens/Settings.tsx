@@ -782,7 +782,7 @@ export function Settings() {
             options={[
               { value: "cards", label: t("jobs.view.cards"), glyph: "IconRowComfortable" },
               { value: "compact", label: t("jobs.view.compact"), glyph: "IconRowCompact" },
-              ...(byInstance ? [{ value: "list" as JobView, label: t("nav.instances"), glyph: "IconServer" }] : []),
+              ...(byInstance ? [{ value: "list" as JobView, label: t("jobs.view.list"), glyph: "IconServer" }] : []),
             ]}
           />
 

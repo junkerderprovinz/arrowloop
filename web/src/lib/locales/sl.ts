@@ -854,8 +854,6 @@ const sl: Translations = {
   'phone.noJobs': 'Opravilo ohranja dve mapi enaki. Dodaj prvo z gumbom spodaj.',
   'phone.jobsNone': 'Še ni opravil. Dodaj prvo z gumbom spodaj.',
   'phone.targetsNone': 'Še nič ni povezano. Poveži shrambo ali oblak z gumbom v kotu.',
-  'overview.numbers': 'V številkah',
-  'overview.numbersHint': 'Vsaka številka odpre stran z ustreznim seznamom.',
   'overview.jobsHint': 'Tvoja opravila v tvojem vrstnem redu, z zadnjim in naslednjim zagonom. Klik odpre opravilo.',
   'overview.head.allGood': 'Vse je v redu',
   'overview.head.notes': 'Vse je v redu, nekaj opomb',

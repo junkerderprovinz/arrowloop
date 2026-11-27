@@ -12,15 +12,15 @@ test("with nothing waiting one calm line is left, and no count of zero", () => {
   assert.deepEqual(view.needs, []);
 });
 
-test("only the counts that want something are listed, each with Open", () => {
+test("only the counts that want something are listed, each with the button that takes care of it", () => {
   const view = overviewSummary({ headline: "needs", failing: 0, conflicts: 2, findings: 1 }, t, () => {});
   assert.equal(view.tone, "warn");
   assert.equal(view.mark, TOAST_MARKS.warn);
   assert.deepEqual(
     view.needs.map((n) => [n.count, n.label, n.tone, n.action.label]),
     [
-      [2, "nav.conflicts", "warn", "action.open"],
-      [1, "nav.anomalies", "warn", "action.open"],
+      [2, "nav.conflicts", "warn", "overview.need.resolve"],
+      [1, "nav.anomalies", "warn", "overview.need.review"],
     ],
   );
 });

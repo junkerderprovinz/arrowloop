@@ -98,10 +98,10 @@ test("the pages stand in the web's four groups under short titles, Info alone at
   assert.deepEqual(
     groups.map((g) => [g.title, g.tiles.map((tile) => tile.id)]),
     [
-      ["settings.app", ["general", "look"]],
-      ["settings.sync", ["sync", "targets", "integrations"]],
-      ["targets.access", ["pairing", "apps"]],
-      ["about.title", ["info"]],
+      ["settings.group.app", ["general", "look"]],
+      ["settings.group.sync", ["sync", "targets", "integrations"]],
+      ["settings.group.access", ["pairing", "apps"]],
+      ["settings.group.about", ["info"]],
     ],
   );
 });
@@ -115,7 +115,7 @@ test("the groups keep every page, in the order the pages stand", () => {
 });
 
 test("a group keeps only the pages that are offered", () => {
-  const sync = settingsGroups(settingsTiles({ pairable: false, vpn: false })).find((g) => g.title === "settings.sync");
+  const sync = settingsGroups(settingsTiles({ pairable: false, vpn: false })).find((g) => g.title === "settings.group.sync");
   assert.deepEqual(sync?.tiles.map((tile) => tile.id), ["sync", "targets"]);
-  assert.deepEqual(titles({ pairable: false, vpn: false }), ["settings.app", "settings.sync", "targets.access", "about.title"]);
+  assert.deepEqual(titles({ pairable: false, vpn: false }), ["settings.group.app", "settings.group.sync", "settings.group.access", "settings.group.about"]);
 });

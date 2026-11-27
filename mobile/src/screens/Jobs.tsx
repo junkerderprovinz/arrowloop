@@ -382,13 +382,13 @@ export function Jobs() {
   // is the line under the job's name.
   const heads: Head[] = wide
     ? [
-        { id: "job", label: t("phone.job"), grow: true },
+        { id: "job", label: t("list.head.job"), grow: true },
         { id: "schedule", label: t("edit.schedule"), width: WIDE_SCHEDULE },
-        { id: "last", label: t("overview.lastSync"), width: WIDE_LAST },
+        { id: "last", label: t("list.head.lastRun"), width: WIDE_LAST },
       ]
     : [
-        { id: "job", label: `${t("phone.job")} · ${t("edit.schedule")}`, grow: true },
-        { id: "last", label: t("overview.lastSync"), width: LAST_COLUMN },
+        { id: "job", label: `${t("list.head.job")} · ${t("edit.schedule")}`, grow: true },
+        { id: "last", label: t("list.head.lastRun"), width: LAST_COLUMN },
       ];
   const head = (
     <>
