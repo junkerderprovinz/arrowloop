@@ -25,7 +25,7 @@ export function Stack({ children }: { children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
   useStagger(box)
   return (
-    <div ref={box} className="flex flex-col gap-10">
+    <div ref={box} className="flex flex-col gap-8">
       {children}
     </div>
   )

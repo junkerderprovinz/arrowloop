@@ -209,7 +209,7 @@ export function FortressSection({
   }
 
   return (
-    <div id="fortress" className="flex scroll-mt-6 flex-col gap-10">
+    <div id="fortress" className="flex scroll-mt-6 flex-col gap-8">
       {fortress.joined && (
         <FortressPairing
           text={{ ...text, pairing: t('fortress.title') }}

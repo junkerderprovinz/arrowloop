@@ -236,7 +236,7 @@ export function Trash({
               </Tiles>
             </div>
           </div>
-          <div ref={area} tabIndex={-1} className="relative flex flex-col gap-10 outline-none">
+          <div ref={area} tabIndex={-1} className="relative flex flex-col gap-8 outline-none">
             <ListSearch value={query} onChange={setQuery} placeholder={t('history.pathHint')} area={area} />
             {groups.length === 0 && (
               <Card hueIndex={1}>

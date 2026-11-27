@@ -28,7 +28,7 @@ vi.mock('../../lib/download', async (original) => ({
 import { ApiError } from '../../lib/api'
 import { en } from '../../lib/i18n'
 import type { ImportPlan } from '../../lib/importPlan'
-import { BackupCard } from './BackupCard'
+import { BackupRow } from './BackupRow'
 
 const profile = { name: 'home.profile', text: '***** luckyBackup *****' }
 const plan: ImportPlan = {
@@ -45,20 +45,20 @@ beforeEach(() => {
 afterEach(cleanup)
 
 async function importFile() {
-  render(<BackupCard hueIndex={0} />)
+  render(<BackupRow />)
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name: new RegExp(en['backup.import']) }))
   })
 }
 
-describe('the backup card', () => {
-  it('holds Export and Import side by side in one row, with no row labels of their own', () => {
-    render(<BackupCard hueIndex={0} />)
+describe('the settings backup', () => {
+  it('holds Export and Import side by side at the end of a row of its own', () => {
+    render(<BackupRow />)
     const row = screen.getByTestId('backup-buttons')
     const names = Array.from(row.querySelectorAll('button')).map((b) => b.textContent)
     expect(names).toEqual([en['backup.export'], en['backup.import']])
     expect(row.className).toContain('flex-wrap')
-    expect(document.querySelector('[data-glim-label]')).toBeNull()
+    expect(document.querySelector('[data-glim-label]')?.getAttribute('data-glim-label')).toBe(en['backup.title'])
   })
 })
 

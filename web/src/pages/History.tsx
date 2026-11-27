@@ -334,7 +334,7 @@ function ClosedFindings({ findings, narrowed, onChanged }: { findings: Finding[]
   const { t } = useT()
   if (findings.length === 0) return <Empty>{narrowed ? t('list.noneShown') : t('anomaly.noneClosed')}</Empty>
   return (
-    <ul className="flex flex-col gap-2.5">
+    <ul className="flex flex-col gap-8">
       {findings.map((f) => (
         <FindingCard key={f.id} finding={f} lead={false} onChanged={onChanged} onAllowed={() => undefined} />
       ))}

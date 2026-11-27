@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { jobPlace, remoteJobPath, resolveRoute, TILE_IDS, type RouteContext } from './routes'
+import { jobPlace, openingTile, remoteJobPath, resolveRoute, TILE_IDS, type RouteContext } from './routes'
 
 const ctx = (over: Partial<RouteContext> = {}): RouteContext => ({
   pins: { dashboard: false, targets: false, instances: false },
   anomalies: true,
   tiles: TILE_IDS,
-  remembered: null,
   ...over,
 })
 
@@ -86,17 +85,21 @@ describe('the addresses', () => {
     expect(go(`/instances/${id}/jobs`)).toEqual({ redirect: '/instances' })
   })
 
-  it('open Settings on the tile that was open last', () => {
-    expect(go('/settings', { remembered: 'safety' })).toEqual({ redirect: '/settings/safety' })
+  it('open Settings without a page as the list of pages', () => {
+    expect(go('/settings')).toEqual({ view: { page: 'settings', tile: null } })
   })
 
-  it('open Settings where a remembered tile went', () => {
-    expect(go('/settings', { remembered: 'workload' })).toEqual({ redirect: '/settings/general' })
+  it('open Settings on the page that was open last', () => {
+    expect(openingTile(TILE_IDS, 'safety')).toBe('safety')
   })
 
-  it('open Settings on its first tile when the remembered one is gone', () => {
-    const tiles = TILE_IDS.filter((t) => t !== 'security')
-    expect(go('/settings', { remembered: 'security', tiles })).toEqual({ redirect: '/settings/general' })
+  it('open Settings where a remembered page went', () => {
+    expect(openingTile(TILE_IDS, 'workload')).toBe('general')
+  })
+
+  it('open Settings on its first page when the remembered one is gone', () => {
+    expect(openingTile(TILE_IDS.filter((t) => t !== 'security'), 'security')).toBe('general')
+    expect(openingTile(TILE_IDS, null)).toBe('general')
   })
 
   it('lead every old address to the tile that holds its cards', () => {

@@ -126,7 +126,7 @@ export function openSetting(tile: TileId, jump: SearchJump | null) {
   for (const listener of asked) listener()
 }
 
-export function SettingsSearch({ tiles, tile }: { tiles: Tile[]; tile: TileId }) {
+export function SettingsSearch({ tiles, tile }: { tiles: Tile[]; tile: TileId | null }) {
   const { t } = useT()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
@@ -135,7 +135,7 @@ export function SettingsSearch({ tiles, tile }: { tiles: Tile[]; tile: TileId })
   const listId = useId()
   // Kept while in use, so a wheel tick cannot take it from somebody typing.
   const inUse = open || query !== '' || (typeof document !== 'undefined' && document.activeElement === field.current)
-  const { revealed, barRef, show, hide } = useRevealOnScrollUp(tile, inUse)
+  const { revealed, barRef, show, hide } = useRevealOnScrollUp(tile ?? '', inUse)
   const [summoned, setSummoned] = useState(0)
 
   // A slash outside a field and Ctrl+K anywhere bring the search up with the

@@ -182,7 +182,7 @@ export function Conflicts({
               />
             </Tiles>
           </div>
-          <div ref={area} tabIndex={-1} className="relative flex flex-col gap-10 outline-none">
+          <div ref={area} tabIndex={-1} className="relative flex flex-col gap-8 outline-none">
             <ListSearch value={query} onChange={setQuery} placeholder={t('history.pathHint')} area={area} />
             {groups.length === 0 && waiting.length > 0 && (
               <Card hueIndex={1}>
@@ -199,7 +199,7 @@ export function Conflicts({
                     page={i === 0 ? 'conflicts' : undefined}
                     search
                   />
-                  <ul className="flex flex-col gap-2.5">
+                  <ul className="flex flex-col gap-8">
                     {g.conflicts.map((c) => {
                       const key = conflictKey(c)
                       return (
@@ -292,9 +292,9 @@ function ConflictCard({
   const { drives } = usePlaces()
   const newer = newerSide(c)
   return (
-    <li className="flex min-w-0 flex-col gap-3 rounded-card bg-stone-surface2 px-4 pb-3.5 pt-3 max-sm:px-3">
+    <li className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span dir="ltr" className="min-w-0 flex-1 text-start font-mono text-title font-semibold text-stone-text [overflow-wrap:anywhere]">
+        <span dir="ltr" className="min-w-0 flex-1 text-start font-mono text-section font-semibold text-stone-text [overflow-wrap:anywhere]">
           {c.plain}
         </span>
         <span className="shrink-0 text-subline text-stone-textMuted">
@@ -337,7 +337,7 @@ function SideHolds({ label, place, version, newer }: { label: string; place?: st
   const { t, locale } = useT()
   const modified = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeStyle: 'short' }).format(new Date(version.mod))
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-control bg-stone-surface px-3 py-2">
+    <div className="flex min-w-0 flex-col gap-1">
       <div className="flex flex-wrap items-center gap-2">
         <span className="glim-eyebrow">{label}</span>
         {newer && <Badge tone="ok">{t('conflict.newer')}</Badge>}

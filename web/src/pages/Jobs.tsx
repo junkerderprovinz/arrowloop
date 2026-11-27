@@ -1,48 +1,50 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { ListTable, type ListColumn } from '@glimstone/react/ListTable'
 
 import { Empty, Stack } from '../components/Shell'
 import { IconAction } from '../components/IconAction'
 import { Menu, type MenuItem } from '../components/Menu'
 import { useNarrow } from '../lib/narrow'
 import { DirectionGlyph, DirectionMark } from '../components/Direction'
-import { IconAdd, IconGrip, IconPause, IconPlay } from '../components/glyphs'
-import { JobEditor, RemoveJobDialog, useConfigErrors } from '../components/JobEditor'
+import { IconAdd, IconGrip } from '../components/glyphs'
+import { useConfigErrors } from '../components/JobEditor'
+import { useJobMenu } from '../components/JobMenu'
 import { PageAction, PageActions } from '../components/PageActions'
 import { JobStatusLine } from '../components/JobStatusLine'
-import { RunStrip } from '../components/RunStrip'
+import { remoteMore, useOtherInstances, useRemoteRun } from '../components/OtherInstances'
 import { Card } from '../lib/glimstone/Card'
 import { Badge } from '../lib/glimstone/Badge'
 import { useJobConfig } from './Editor'
 import { useEngineSettings } from './settings/engineSettings'
 import type { Finding } from '../lib/anomalies'
-import { api, type Job, type OpenConflict, type Run, type RunEvent } from '../lib/api'
+import { api, type Job, type OpenConflict, type OtherInstance, type Run, type RunEvent } from '../lib/api'
 import { hueVars } from '../lib/appearance'
 import { describeCadence, readCadence } from '../lib/cadence'
 import { dayTime } from '../lib/dayTime'
 import { useReorder } from '../lib/dragLift'
 import { sideName } from '../lib/entryLabel'
 import { failureLine, sayFailure } from '../lib/failure'
-import { useGoTo } from '../lib/goTo'
 import { useT } from '../lib/i18n'
-import { jobCardPlace, type JobPageCard } from '../lib/jobCards'
 import { jobStatus } from '../lib/jobList'
 import { byJobOrder, stepJob } from '../lib/jobOrder'
 import { useJobView } from '../lib/jobView'
 import { useOpenJob } from '../lib/openJob'
 import { usePlaces } from '../lib/places'
 import { navigate } from '../lib/router'
+import { remoteJobPath } from '../lib/routes'
 import { useStartStop } from '../lib/startStop'
 import { useToast } from '../lib/toast'
 
 /**
  * The jobs page: every job as a card of its own that opens its page, with its
- * status, its last runs, its two everyday buttons and a More menu with what
- * else the job's page offers, or in the compact view as one row. Making a job
- * is what the page is for, so it is the corner's action.
+ * status, Run now and a More menu with everything else the job's page offers,
+ * or in the compact view as one row. Once another instance is connected the
+ * jobs can also stand as one list under column heads, a section per instance.
+ * Making a job is what the page is for, so it is the corner's action.
  *
- * The jobs stand in the engine's order. A handle on each moves a job, by
- * mouse, by a long press on a touch screen, or by Alt and an arrow key, and
- * the first move makes that order the person's own.
+ * The cards and rows stand in the engine's order. A handle on each moves a
+ * job, by mouse, by a long press on a touch screen, or by Alt and an arrow
+ * key, and the first move makes that order the person's own.
  */
 export function Jobs({
   jobs,
@@ -61,13 +63,15 @@ export function Jobs({
 }) {
   const { t } = useT()
   const push = useToast()
-  const goTo = useGoTo()
   const config = useJobConfig(onSaved)
   useConfigErrors(config)
-  const [editing, setEditing] = useState<{ at: number; added: boolean } | null>(null)
-  const [removing, setRemoving] = useState<number | null>(null)
+  const menu = useJobMenu(config)
   const conflicted = useMemo(() => new Set(conflicts.map((c) => c.job)), [conflicts])
   const [view] = useJobView()
+  const [instances, reloadInstances] = useOtherInstances()
+  const connected = instances.filter((other) => other.state === 'ok')
+  // The list by instance only adds something once there are two to group by.
+  const listed = view === 'list' && connected.length > 0
 
   // A moved job keeps its new place while the engine writes the order, and
   // until the job list it then sends has it there too.
@@ -121,7 +125,7 @@ export function Jobs({
   // with a side still empty, are listed so they can be finished.
   const drafts = (config.jobs ?? [])
     .map((job, at) => ({ job, at }))
-    .filter(({ job, at }) => !jobs.some((j) => j.name === job.name) && at !== editing?.at)
+    .filter(({ job, at }) => !jobs.some((j) => j.name === job.name) && at !== menu.editing)
 
   const nothing = jobs.length === 0 && drafts.length === 0
   // Paused jobs and drafts stay out of "run all", as they would on a schedule.
@@ -141,33 +145,9 @@ export function Jobs({
     })
   }
 
-  // What the job's page offers beyond Pause and Run now. The windows open
-  // here; the preview, the check and the duplicate search are cards on the
-  // job's page and open it at theirs. Only a job in the configuration file
-  // can be edited, copied or removed.
-  function moreFor(name: string): MenuItem[] {
-    const at = config.jobs?.findIndex((raw) => raw.name === name) ?? -1
-    const card = (which: JobPageCard) => () => navigate(jobCardPlace(name, which))
-    const saved: MenuItem[] =
-      at === -1
-        ? []
-        : [
-            { label: t('job.edit'), labelKey: 'job.edit', onSelect: () => setEditing({ at, added: false }) },
-            {
-              label: t('edit.duplicate'),
-              labelKey: 'edit.duplicate',
-              onSelect: () => setEditing({ at: config.duplicate(at), added: true }),
-            },
-          ]
-    return [
-      ...saved,
-      { label: t('jobs.preview'), labelKey: 'jobs.preview', onSelect: card('preview') },
-      { label: t('jobs.check'), labelKey: 'jobs.check', onSelect: card('check') },
-      { label: t('jobs.dupes'), labelKey: 'jobs.dupes', onSelect: card('dupes') },
-      { label: t('edit.openTrash'), labelKey: 'edit.openTrash', onSelect: () => goTo({ tab: 'trash', job: name }) },
-      ...(at === -1 ? [] : [{ label: t('edit.remove'), labelKey: 'edit.remove' as const, onSelect: () => setRemoving(at) }]),
-    ]
-  }
+  const draftCards = drafts.map(({ job, at }, i) => (
+    <DraftCard key={`draft-${at}`} name={job.name || t('edit.unnamed')} hueIndex={shown.length + i} onOpen={() => menu.edit(at, false)} />
+  ))
 
   return (
     <Stack>
@@ -175,11 +155,25 @@ export function Jobs({
         <Card title={t('nav.jobs')} hueIndex={0}>
           <Empty>{t('jobs.none')}</Empty>
         </Card>
+      ) : listed ? (
+        <>
+          <JobList
+            jobs={shown}
+            instances={connected}
+            findings={findings}
+            conflicted={conflicted}
+            progress={progress}
+            more={menu.more}
+            onAnswered={onSaved}
+            onRemoteChanged={reloadInstances}
+          />
+          {draftCards.length > 0 && <ul className="flex flex-col gap-8">{draftCards}</ul>}
+        </>
       ) : (
         <>
           {/* The list is the cards' offsetParent, which a drag measures in. Cards
               and rows alike are as wide as the list, so they tremble as rows. */}
-          <ul ref={list} className={`glim-drag-rows relative flex flex-col ${view === 'compact' ? 'gap-2' : 'gap-10'}`}>
+          <ul ref={list} className={`glim-drag-rows relative flex flex-col ${view === 'compact' ? 'gap-2' : 'gap-8'}`}>
             {drawn.map((j, i) => {
               const props: JobItemProps = {
                 job: j,
@@ -188,11 +182,8 @@ export function Jobs({
                 note: findings.find((f) => !f.held && f.job === j.name),
                 conflict: conflicted.has(j.name),
                 event: progress[j.name],
-                busy: config.busy,
-                canPause: config.jobs?.some((raw) => raw.name === j.name) ?? false,
-                onPause: () => void config.setDisabled(j.name, !j.disabled),
                 onAnswered: onSaved,
-                more: moreFor(j.name),
+                more: menu.more(j),
                 look: drag.look(j.name),
                 onGrab: (e) => drag.press(e, j.name),
                 onStep: (e) => step(e, j.name),
@@ -200,14 +191,7 @@ export function Jobs({
               }
               return view === 'compact' ? <JobRow key={j.name} {...props} /> : <JobCard key={j.name} {...props} />
             })}
-            {drafts.map(({ job, at }, i) => (
-              <DraftCard
-                key={`draft-${at}`}
-                name={job.name || t('edit.unnamed')}
-                hueIndex={shown.length + i}
-                onOpen={() => setEditing({ at, added: false })}
-              />
-            ))}
+            {draftCards}
           </ul>
           <span className="sr-only" aria-live="polite">
             {moved}
@@ -215,10 +199,7 @@ export function Jobs({
         </>
       )}
 
-      {editing && config.jobs?.[editing.at] && (
-        <JobEditor config={config} at={editing.at} added={editing.added} onClose={() => setEditing(null)} />
-      )}
-      {removing !== null && <RemoveJobDialog config={config} at={removing} onClose={() => setRemoving(null)} />}
+      {menu.windows}
 
       <PageActions>
         <Menu
@@ -254,7 +235,7 @@ export function Jobs({
           disabled={!config.jobs}
           onClick={() => {
             const at = config.add()
-            if (at !== null) setEditing({ at, added: true })
+            if (at !== null) menu.edit(at, true)
           }}
         />
       </PageActions>
@@ -278,13 +259,9 @@ type JobItemProps = {
   /** Whether a conflict of this job waits for an answer. */
   conflict: boolean
   event?: RunEvent
-  busy: boolean
-  /** Only a job in the configuration file can be paused from here. */
-  canPause: boolean
-  onPause: () => void
   /** Asks for the jobs again once the engine has answered Run now or Cancel. */
   onAnswered: () => void
-  /** The job page's further actions. */
+  /** Everything the job offers besides Run now, Pause first. */
   more: MenuItem[]
   /** The drag class: lifted, landing, making room or none. */
   look: string
@@ -296,34 +273,37 @@ type JobItemProps = {
   endsDrag: (e: { detail: number }) => boolean
 }
 
+/** Run now or Cancel, and More beside it, which every job's card and row keep in view. */
+function JobButtons({ job, more, onAnswered, narrow = false }: { job: Job; more: MenuItem[]; onAnswered: () => void; narrow?: boolean }) {
+  const { t } = useT()
+  const startStop = useStartStop(job, onAnswered)
+  return (
+    <span data-testid="job-actions" className="flex shrink-0 items-center gap-1.5" onClick={keepInCard}>
+      <IconAction
+        title={startStop.label}
+        labelKey={startStop.labelKey}
+        hint={startStop.hint}
+        disabled={startStop.disabled}
+        className={narrow ? 'glim-glyph-only' : ''}
+        onClick={startStop.press}
+      />
+      <span data-new="job-more" className="flex">
+        <Menu label={t('list.more')} labelKey="list.more" items={more} glyphOnly />
+      </span>
+    </span>
+  )
+}
+
 /**
  * One job as a card that opens its page wherever it is clicked: its name in
  * the notch, the handle that moves it, the tile of its direction, what it
- * joins and when it runs, its last runs with its one status after them, and
- * More beside its two everyday buttons.
+ * joins and when it runs, its status, and Run now with More beside it.
  */
-function JobCard({
-  job,
-  hueIndex,
-  held,
-  note,
-  conflict,
-  event,
-  busy,
-  canPause,
-  onPause,
-  onAnswered,
-  more,
-  look,
-  onGrab,
-  onStep,
-  endsDrag,
-}: JobItemProps) {
+function JobCard({ job, hueIndex, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag }: JobItemProps) {
   const { t, locale } = useT()
   const open = useOpenJob()
   const { drives } = usePlaces()
   const status = jobStatus(job, { held: !!held, conflict, notes: !!note })
-  const startStop = useStartStop(job, onAnswered)
   const cadence = readCadence(job.schedule ?? '', !!job.watch)
 
   return (
@@ -337,10 +317,9 @@ function JobCard({
     >
       <CardName name={job.name} />
       <Card title={job.name} hueIndex={hueIndex}>
-        {/* Two blocks centred on each other: what the job joins on the left,
-            and on the right its last runs ending in its status, above its
-            buttons. Where the window is too narrow for both, the right block
-            moves under the left one. */}
+        {/* What the job joins on the left, and on the right its status
+            before its buttons. Where the window is too narrow for both, the
+            right block moves under the left one. */}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <span className="flex min-w-0 flex-1 basis-72 items-center gap-4">
             <Grip name={job.name} onGrab={onGrab} />
@@ -365,40 +344,11 @@ function JobCard({
               {status === 'failed' && <FailedBecause run={job.recent[0]} />}
             </span>
           </span>
-          <span className="ms-auto flex min-w-0 max-w-full flex-col items-end gap-3">
-            <span className="flex flex-wrap items-center justify-end gap-3">
-              <span data-new="run-strip" className="flex">
-                <RunStrip recent={job.recent} />
-              </span>
-              <span data-testid="job-status" className="flex justify-end">
-                <JobStatusLine job={job} status={status} heldFinding={held?.id} noteFinding={note?.id} event={event} />
-              </span>
+          <span className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-4 gap-y-2">
+            <span data-testid="job-status" className="flex justify-end">
+              <JobStatusLine job={job} status={status} heldFinding={held?.id} noteFinding={note?.id} event={event} />
             </span>
-            {/* Holding and starting are separate controls: a held job can still
-                be started by hand, and stays held. */}
-            <span data-testid="job-actions" className="flex flex-wrap items-center justify-end gap-1.5" onClick={keepInCard}>
-              <span data-new="job-more" className="flex">
-                <Menu label={t('list.more')} labelKey="list.more" items={more} />
-              </span>
-              {canPause && (
-                <IconAction
-                  title={job.disabled ? t('jobs.resume') : t('jobs.pause')}
-                  labelKey={job.disabled ? 'jobs.resume' : 'jobs.pause'}
-                  hint={job.disabled ? (job.running ? t('jobs.resumeRunningHint') : undefined) : t('jobs.pauseHint')}
-                  disabled={busy}
-                  onClick={onPause}
-                >
-                  {job.disabled ? <IconPlay /> : <IconPause />}
-                </IconAction>
-              )}
-              <IconAction
-                title={startStop.label}
-                labelKey={startStop.labelKey}
-                hint={startStop.hint}
-                disabled={startStop.disabled}
-                onClick={startStop.press}
-              />
-            </span>
+            <JobButtons job={job} more={more} onAnswered={onAnswered} />
           </span>
         </div>
       </Card>
@@ -407,45 +357,16 @@ function JobCard({
 }
 
 /**
- * One job on one line: its colour, its name, its status, its last run, and More
- * beside Run now. Pause moves into More, as the row has no room for a third
- * button. On a phone the status goes under the name and the buttons show their
- * glyphs, so the name keeps its room. A click anywhere else opens the job, as on
- * the card.
+ * One job on one line: its name, its status, its last run, and Run now with
+ * More beside it. On a phone the status goes under the name and Run now shows
+ * its glyph, so the name keeps its room. A click anywhere else opens the job,
+ * as on the card.
  */
-function JobRow({
-  job,
-  hueIndex,
-  held,
-  note,
-  conflict,
-  event,
-  busy,
-  canPause,
-  onPause,
-  onAnswered,
-  more,
-  look,
-  onGrab,
-  onStep,
-  endsDrag,
-}: JobItemProps) {
+function JobRow({ job, hueIndex, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag }: JobItemProps) {
   const { t, locale } = useT()
   const open = useOpenJob()
   const narrow = useNarrow()
   const status = jobStatus(job, { held: !!held, conflict, notes: !!note })
-  const startStop = useStartStop(job, onAnswered)
-  const items: MenuItem[] = canPause
-    ? [
-        {
-          label: job.disabled ? t('jobs.resume') : t('jobs.pause'),
-          labelKey: job.disabled ? 'jobs.resume' : 'jobs.pause',
-          disabled: busy,
-          onSelect: onPause,
-        },
-        ...more,
-      ]
-    : more
   // The status of a job that ran fine is already the time of that run.
   const last = status !== 'last' && job.recent[0]
 
@@ -461,7 +382,6 @@ function JobRow({
     >
       <CardName name={job.name} />
       <Grip name={job.name} onGrab={onGrab} />
-      <span aria-hidden className="h-6 w-1.5 shrink-0 rounded-[var(--radius-pill)] bg-accent" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
         <span className="flex min-w-0 flex-col sm:flex-1">
           <span className="min-w-0 truncate text-body font-medium">{job.name}</span>
@@ -476,18 +396,134 @@ function JobRow({
           {t('jobs.lastRun', { when: dayTime(last.Finished, locale, (p) => t('list.when', p)) })}
         </span>
       )}
-      <span data-testid="job-actions" className="flex shrink-0 items-center gap-1.5" onClick={keepInCard}>
-        <Menu label={t('list.more')} labelKey="list.more" items={items} glyphOnly={narrow} />
-        <IconAction
-          title={startStop.label}
-          labelKey={startStop.labelKey}
-          hint={startStop.hint}
-          disabled={startStop.disabled}
-          className={narrow ? 'glim-glyph-only' : ''}
-          onClick={startStop.press}
-        />
-      </span>
+      <JobButtons job={job} more={more} onAnswered={onAnswered} narrow={narrow} />
     </li>
+  )
+}
+
+const ARROW: Record<Job['direction'], string> = { both: '⇄', leftToRight: '→', rightToLeft: '←' }
+
+/** One row of the list by instance. The fields a column shows are text, so the list sorts, filters and searches them. */
+type Line = {
+  key: string
+  instance: string
+  name: string
+  way: string
+  schedule: string
+  next: string
+  last: string
+  job: Job
+  /** The instance the job runs on, where it is not this one. */
+  other?: OtherInstance
+}
+
+/**
+ * Every job of this instance and of the connected ones as one list under
+ * column heads: the job with what it joins, its schedule with its next run and
+ * how its last run went, a section per instance. A double click or Enter opens
+ * a job; its name is a link as well.
+ */
+function JobList({
+  jobs,
+  instances,
+  findings,
+  conflicted,
+  progress,
+  more,
+  onAnswered,
+  onRemoteChanged,
+}: {
+  jobs: Job[]
+  instances: OtherInstance[]
+  findings: Finding[]
+  conflicted: ReadonlySet<string>
+  progress: Record<string, RunEvent>
+  more: (job: Job) => MenuItem[]
+  onAnswered: () => void
+  onRemoteChanged: () => void
+}) {
+  const { t, locale } = useT()
+  const { drives } = usePlaces()
+  const open = useOpenJob()
+  const when = (at: string) => dayTime(at, locale, (p) => t('list.when', p))
+  const line = (job: Job, instance: string, other?: OtherInstance): Line => {
+    const finished = job.recent[0]?.Finished
+    return {
+      key: `${other?.id ?? ''}/${job.name}`,
+      instance,
+      name: job.name,
+      way: `${sideName(job.left, drives)} ${ARROW[job.direction]} ${sideName(job.right, drives)}`,
+      schedule: describeCadence(readCadence(job.schedule ?? '', !!job.watch), t),
+      next: job.nextRun && !job.disabled ? t('jobs.fact.next', { when: when(job.nextRun) }) : '',
+      last: finished ? when(finished) : '',
+      job,
+      other,
+    }
+  }
+  const lines = [
+    ...jobs.map((job) => line(job, t('pairing.thisInstance'))),
+    ...instances.flatMap((other) => (other.jobs ?? []).map((job) => line(job, other.name || other.id, other))),
+  ]
+  const columns: ListColumn[] = [
+    { key: 'name', label: t('list.head.job'), sub: 'way' },
+    { key: 'schedule', label: t('edit.schedule'), sub: 'next' },
+    { key: 'last', label: t('list.head.lastRun') },
+    { key: 'actions', label: '', end: true },
+  ]
+  const openLine = (row: Line) => (row.other ? navigate(remoteJobPath(row.other.id, row.name)) : open(row.name))
+
+  function cell(row: Line, column: ListColumn): ReactNode {
+    if (column.key === 'name') return <span className="font-medium text-stone-text">{row.name}</span>
+    if (column.key === 'last') {
+      const held = row.other ? undefined : findings.find((f) => f.held && f.job === row.name)
+      const note = row.other ? undefined : findings.find((f) => !f.held && f.job === row.name)
+      const status = jobStatus(row.job, { held: !!held, conflict: !row.other && conflicted.has(row.name), notes: !!note })
+      return <JobStatusLine job={row.job} status={status} heldFinding={held?.id} noteFinding={note?.id} event={row.other ? undefined : progress[row.name]} />
+    }
+    if (column.key === 'actions') {
+      return row.other ? (
+        <RemoteButtons instance={row.other} job={row.job} onChanged={onRemoteChanged} />
+      ) : (
+        <JobButtons job={row.job} more={more(row.job)} onAnswered={onAnswered} />
+      )
+    }
+    return undefined
+  }
+
+  return (
+    <Card title={t('nav.jobs')} hueIndex={0}>
+      {/* Enter on a row's button presses that button and must not open the row as well. */}
+      <div data-testid="job-list" className="-mx-2" onKeyDown={(e) => (e.target as HTMLElement).closest('button') && e.stopPropagation()}>
+        <ListTable<Line>
+          label={t('nav.jobs')}
+          columns={columns}
+          rows={lines}
+          rowKey={(row) => row.key}
+          search={['name', 'schedule']}
+          section={(row) => row.instance}
+          text={{
+            search: t('list.search'),
+            hint: [t('list.tip.sort'), t('list.tip.search')].join(' '),
+            noMatch: t('list.noneShown'),
+            filterOf: (name) => t('list.filterBy', { name }),
+          }}
+          cell={cell}
+          onOpen={openLine}
+        />
+      </div>
+    </Card>
+  )
+}
+
+/** Run now or Cancel and More for a job of another instance, in the list by instance. */
+function RemoteButtons({ instance, job, onChanged }: { instance: OtherInstance; job: Job; onChanged: () => void }) {
+  const { t } = useT()
+  const run = useRemoteRun(instance, job, onChanged)
+  return (
+    <span data-testid="job-actions" className="flex shrink-0 items-center gap-1.5" onClick={keepInCard}>
+      <IconAction title={run.label} labelKey={run.labelKey} busy={run.busy} disabled={run.disabled} onClick={run.press} />
+      <Menu label={t('list.more')} labelKey="list.more" glyphOnly items={remoteMore(instance, job, t)} />
+    </span>
   )
 }
 

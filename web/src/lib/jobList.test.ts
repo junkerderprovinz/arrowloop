@@ -1,44 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import { STRIP_LENGTH, jobStatus, latestRuns, runStrip } from './jobList'
+import { jobStatus, latestRuns } from './jobList'
 
 const ok = { Err: '', Conflicts: 0, Skipped: 0, Started: '2027-03-01T10:00:00Z' }
 const failed = { ...ok, Err: 'boom' }
 const stopped = { ...ok, Stopped: true }
-const leftSomething = { ...ok, Conflicts: 2 }
 const leftForLater = { ...ok, Skipped: 3 }
 
 function job(name: string, over: Partial<Parameters<typeof jobStatus>[0]> = {}) {
   return { name, left: `/data/${name}`, right: `remote:${name}`, running: false, disabled: false, recent: [ok], ...over }
 }
-
-describe('runStrip', () => {
-  it('pads a young job at the old end and puts the newest run last', () => {
-    const strip = runStrip([failed, ok])
-    expect(strip).toHaveLength(STRIP_LENGTH)
-    expect(strip.slice(0, STRIP_LENGTH - 2).every((t) => t === 'none')).toBe(true)
-    expect(strip.slice(-2)).toEqual(['ok', 'fail'])
-  })
-
-  it('marks a run that set a conflict aside as one to look at', () => {
-    expect(runStrip([leftSomething]).at(-1)).toBe('warn')
-  })
-
-  it('draws a stopped run apart from a failed one and from no run at all', () => {
-    expect(runStrip([stopped]).at(-1)).toBe('stopped')
-  })
-
-  it('keeps a run that left files for the next one green', () => {
-    expect(runStrip([leftForLater]).at(-1)).toBe('ok')
-  })
-
-  it('keeps only the newest fourteen', () => {
-    const many = [failed, ...Array(20).fill(ok)]
-    const strip = runStrip(many)
-    expect(strip).toHaveLength(STRIP_LENGTH)
-    expect(strip.at(-1)).toBe('fail')
-  })
-})
 
 const quiet = { held: false, conflict: false, notes: false }
 const held = { ...quiet, held: true }

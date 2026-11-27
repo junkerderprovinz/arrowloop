@@ -1,7 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { SettingsNav } from '@glimstone/react/SettingsNav'
 
 import type { WindowSettings } from '../../lib/api'
-import type { TileId } from '../../lib/routes'
+import { at } from '../../lib/base'
+import { useT } from '../../lib/i18n'
+import { navigate } from '../../lib/router'
+import { openingTile, type TileId } from '../../lib/routes'
 import { Apps } from '../Apps'
 import { Security } from '../Security'
 import { GeneralPage } from './GeneralPage'
@@ -11,14 +15,14 @@ import { LookPage, type LookProps } from './LookPage'
 import { NotificationsPage } from './NotificationsPage'
 import { PairingPage } from './PairingPage'
 import { SafetyPage } from './SafetyPage'
-import { ACROSS, SettingsRail, useMatch } from './SettingsRail'
 import { jumpTarget, markHit, onJump, SettingsSearch, takeJump } from './SettingsSearch'
 import { SyncPage } from './SyncPage'
-import { orderTiles, rememberTile, useTileOrder, type Tile } from './tiles'
+import { GROUP_TITLE, groupTiles, rememberedTile, rememberTile, type Tile } from './tiles'
 import { TargetsTile } from './TargetsTile'
 
 export interface SettingsProps {
-  tile: TileId
+  /** The page that is open, or null for the list of pages. */
+  tile: TileId | null
   tiles: Tile[]
   look: LookProps
   version: string
@@ -31,38 +35,46 @@ export interface SettingsProps {
 /** How long a search result waits for its tile's cards, which may still be reading the settings. */
 const JUMP_PATIENCE_MS = 2000
 
+/** Below this width the list and the page take turns, as SettingsNav does. */
+const LIST_AND_PAGE = 576
+
 /**
- * Settings as a column of tiles beside the content, with every card of the
- * open tile one under the other. Only the content column scrolls, so the tiles
- * stay where they are, and the search waits above the cards until somebody
- * scrolls up for it. In a narrow window the column would leave the cards a
- * sliver, so the tiles stand in a strip above them and the cards take the full
- * width.
+ * Settings as the list of its pages beside the open one, with every card of
+ * that page one under the other. The column scrolls as one, the list staying
+ * at its top, and the search waits above the cards until somebody scrolls up
+ * for it. Where the column is too narrow for both, the list and the page take
+ * turns, and a page leads back to the list.
  *
- * Beside the column the content column reaches down through the gutter and
- * pads its end by the same amount, as the other pages do in App.tsx, so a
- * tile's page actions rest on the window's bottom edge exactly where theirs do.
+ * The column reaches down through the gutter and pads its end by the same
+ * amount, as the other pages do in App.tsx, so a page's actions rest on the
+ * window's bottom edge exactly where theirs do.
  */
 export function Settings(props: SettingsProps) {
-  const { tile } = props
-  const saved = useTileOrder()
-  const tiles = useMemo(() => orderTiles(props.tiles, saved), [props.tiles, saved])
+  const { tile, tiles } = props
+  const { t } = useT()
   const content = useRef<HTMLDivElement>(null)
-  const across = useMatch(ACROSS)
 
-  // The side a new tile's cards slide in from: 1 for one further along the
-  // tiles, -1 for one before, 0 on arrival.
+  // Settings opened without a page shows the list on a phone. Beside the
+  // list there is room for a page, so the one open last takes its place
+  // before anything is painted.
+  useLayoutEffect(() => {
+    if (tile !== null || (content.current?.clientWidth ?? 0) < LIST_AND_PAGE) return
+    navigate(`/settings/${openingTile(tiles.map((x) => x.id), rememberedTile())}`, { replace: true })
+  }, [tile, tiles])
+
+  // The side a new page's cards slide in from: 1 for one further down the
+  // list, -1 for one above, 0 on arrival.
   const previous = useRef<TileId | null>(null)
   const order = tiles.map((x) => x.id)
   const toward =
-    previous.current === null || previous.current === tile
+    previous.current === null || tile === null || previous.current === tile
       ? 0
       : order.indexOf(tile) > order.indexOf(previous.current)
         ? 1
         : -1
   useEffect(() => {
     previous.current = tile
-    rememberTile(tile)
+    if (tile) rememberTile(tile)
     if (content.current) content.current.scrollTop = 0
   }, [tile])
 
@@ -77,7 +89,7 @@ export function Settings(props: SettingsProps) {
     const look = () => {
       const el = content.current && jumpTarget(content.current, jump)
       const late = performance.now() - started >= JUMP_PATIENCE_MS
-      // A tile that is still reading its settings shows a card of the same
+      // A page that is still reading its settings shows a card of the same
       // name without the row, so the card alone is taken only at the end.
       const found = el && (!jump.row || el.dataset.glimLabel === jump.row || late)
       if (found) {
@@ -91,31 +103,45 @@ export function Settings(props: SettingsProps) {
     return () => cancelAnimationFrame(frame)
   }, [tile, jumps])
 
+  const groups = groupTiles(tiles).map(({ group, tiles: rows }) => ({
+    title: t(GROUP_TITLE[group]),
+    items: rows.map((x) => {
+      const Icon = x.icon
+      return { id: x.id, label: t(x.labelKey), glyph: <Icon />, href: at(`/settings/${x.id}`) }
+    }),
+  }))
+
   return (
-    <div className={`flex min-h-0 flex-1${across ? ' flex-col sm:px-6' : ''}`}>
-      <SettingsRail tiles={tiles} active={tile} across={across} />
-      <div
-        ref={content}
-        data-settings-content
-        // Under the strip the room above the first card is the gap between
-        // two cards, and it scrolls with them, so a card passes right up to
-        // the strip's edge instead of vanishing short of it.
-        className={`flex min-w-0 flex-1 flex-col overflow-y-auto sm:-mb-[var(--page-gutter)] ${across ? 'pt-10' : 'ps-2 sm:px-6 md:px-8'}`}
+    <div
+      ref={content}
+      data-settings-content
+      className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto sm:-mb-[var(--page-gutter)] sm:px-6 md:px-8"
+    >
+      <SettingsNav
+        data-new="settings-tiles"
+        groups={groups}
+        value={tile}
+        label={t('nav.settings')}
+        backHref={at('/settings')}
+        onChange={(next) => navigate(next ? `/settings/${next}` : '/settings')}
+        className="grow pb-4 sm:pb-[var(--page-gutter)]"
       >
         <SettingsSearch tiles={tiles} tile={tile} />
-        <div
-          key={tile}
-          className={`glim-page-enter flex w-full grow flex-col gap-10 pb-4 sm:pb-[var(--page-gutter)]${toward ? ' glim-tab-slide' : ''}`}
-          style={{ '--tab-dir': toward } as CSSProperties}
-        >
-          <TilePage {...props} />
-        </div>
-      </div>
+        {tile && (
+          <div
+            key={tile}
+            className={`glim-page-enter flex w-full flex-col gap-8${toward ? ' glim-tab-slide' : ''}`}
+            style={{ '--tab-dir': toward } as CSSProperties}
+          >
+            <TilePage {...props} tile={tile} />
+          </div>
+        )}
+      </SettingsNav>
     </div>
   )
 }
 
-function TilePage({ tile, tiles, look, version, window, onWindow, targets }: SettingsProps) {
+function TilePage({ tile, tiles, look, version, window, onWindow, targets }: SettingsProps & { tile: TileId }) {
   switch (tile) {
     case 'general':
       return <GeneralPage window={window} onWindow={onWindow} />

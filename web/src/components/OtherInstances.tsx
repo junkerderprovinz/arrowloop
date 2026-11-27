@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
-import { IconPlay, IconStop } from './glyphs'
+import { IconAction } from './IconAction'
 import { JobStatusLine } from './JobStatusLine'
+import { Menu, type MenuItem } from './Menu'
 import { RecentRun } from './RecentRun'
-import { RunStrip } from './RunStrip'
 import { api, type Job, type OtherInstance } from '../lib/api'
 import { dayTime } from '../lib/dayTime'
-import { Button } from '../lib/glimstone/Button'
 import { Card } from '../lib/glimstone/Card'
-import { useT, type Translate } from '../lib/i18n'
+import { SubCard } from '../lib/glimstone/SubCard'
+import { useT, type Translate, type TranslationKey } from '../lib/i18n'
 import { jobStatus, latestRuns } from '../lib/jobList'
+import { useNarrow } from '../lib/narrow'
 import { kindName, seenAgo } from '../lib/pairing'
-import { Link } from '../lib/router'
+import { Link, navigate } from '../lib/router'
 import { remoteJobPath } from '../lib/routes'
 import { useToast } from '../lib/toast'
 
@@ -30,25 +31,11 @@ const RECENT = 5
  */
 export function OtherInstances({ firstHue, empty = null }: { firstHue: number; empty?: ReactNode }) {
   const { t, lang } = useT()
-  const [instances, setInstances] = useState<OtherInstance[]>([])
-
-  const load = useCallback(() => {
-    api
-      .instances()
-      .then(setInstances)
-      // An engine that cannot be paired has no such list, which is no error.
-      .catch(() => setInstances([]))
-  }, [])
-
-  useEffect(() => {
-    load()
-    const id = window.setInterval(load, REFRESH_MS)
-    return () => window.clearInterval(id)
-  }, [load])
+  const [instances, load] = useOtherInstances()
 
   if (instances.length === 0) return empty
   return (
-    <section className="flex flex-col gap-10" aria-label={t('instances.title')}>
+    <section className="flex flex-col gap-8" aria-label={t('instances.title')}>
       {instances.map((other, i) => {
         const kind = kindName(t, other.deployment)
         const note = instanceNote(other, t, lang)
@@ -69,6 +56,27 @@ export function OtherInstances({ firstHue, empty = null }: { firstHue: number; e
   )
 }
 
+/** Every instance paired with this one, asked for again every little while, and a way to ask at once. */
+export function useOtherInstances(): [OtherInstance[], () => void] {
+  const [instances, setInstances] = useState<OtherInstance[]>([])
+
+  const load = useCallback(() => {
+    api
+      .instances()
+      .then(setInstances)
+      // An engine that cannot be paired has no such list, which is no error.
+      .catch(() => setInstances([]))
+  }, [])
+
+  useEffect(() => {
+    load()
+    const id = window.setInterval(load, REFRESH_MS)
+    return () => window.clearInterval(id)
+  }, [load])
+
+  return [instances, load]
+}
+
 /** Why an instance shows no jobs, or nothing while it shows them. */
 export function instanceNote(other: OtherInstance, t: Translate, lang: string): string {
   if (other.state === 'approve') return t('instances.approve')
@@ -78,34 +86,37 @@ export function instanceNote(other: OtherInstance, t: Translate, lang: string): 
   return ''
 }
 
-/** An instance's jobs beside its latest runs, split as the Overview splits its own once the card is wide enough. */
+/**
+ * An instance's jobs beside its latest runs, two groups lying on its card,
+ * split as the Overview splits its own once the card is wide enough.
+ */
 function Insides({ instance, onChanged }: { instance: OtherInstance; onChanged: () => void }) {
   const { t } = useT()
   const jobs = instance.jobs ?? []
   const runs = latestRuns(jobs, RECENT)
   return (
     <div className="@container">
-      <div className="grid grid-cols-1 items-start gap-6 @3xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section className="flex min-w-0 flex-col gap-2">
-          <h3 className="glim-eyebrow">{t('nav.jobs')}</h3>
-          <ul className="flex flex-col gap-2">
+      <div className="grid grid-cols-1 items-start gap-8 @3xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @3xl:gap-6">
+        <SubCard title={t('nav.jobs')}>
+          <ul className="-mx-2 flex flex-col">
             {jobs.map((job) => (
               <OtherJob key={job.name} instance={instance} job={job} onChanged={onChanged} />
             ))}
           </ul>
-        </section>
-        <section data-testid="instance-runs" className="flex min-w-0 flex-col gap-2">
-          <h3 className="glim-eyebrow">{t('activity.recent')}</h3>
-          {runs.length === 0 ? (
-            <p className="text-subline text-stone-textMuted">{t('history.empty')}</p>
-          ) : (
-            <ul className="flex flex-col gap-3">
-              {runs.map((r) => (
-                <RecentRun key={r.ID} run={r} />
-              ))}
-            </ul>
-          )}
-        </section>
+        </SubCard>
+        <div data-testid="instance-runs" className="flex min-w-0 flex-col">
+          <SubCard title={t('activity.recent')}>
+            {runs.length === 0 ? (
+              <p className="text-subline text-stone-textMuted">{t('history.empty')}</p>
+            ) : (
+              <ul className="flex flex-col gap-3">
+                {runs.map((r) => (
+                  <RecentRun key={r.ID} run={r} />
+                ))}
+              </ul>
+            )}
+          </SubCard>
+        </div>
       </div>
     </div>
   )
@@ -113,17 +124,66 @@ function Insides({ instance, onChanged }: { instance: OtherInstance; onChanged: 
 
 /**
  * One job of another instance: its name with when it ran last and runs next,
- * its last runs as a strip, its status and Run now or Cancel.
+ * its status, Run now or Cancel, and More. A click anywhere else opens it to
+ * be edited.
  */
 function OtherJob({ instance, job, onChanged }: { instance: OtherInstance; job: Job; onChanged: () => void }) {
   const { t, locale } = useT()
-  const push = useToast()
-  const [busy, setBusy] = useState(false)
+  const narrow = useNarrow()
+  const run = useRemoteRun(instance, job, onChanged)
   const status = jobStatus(job, { held: false, conflict: false, notes: false })
   const when = (at: string) => dayTime(at, locale, (p) => t('list.when', p))
   // The status of a job that ran fine is already the time of that run.
   const last = status !== 'last' && job.recent[0]
   const next = job.nextRun && !job.disabled ? job.nextRun : ''
+
+  return (
+    <li
+      data-job={job.name}
+      onClick={() => navigate(remoteJobPath(instance.id, job.name))}
+      className="glim-row flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 rounded-control px-2 py-2 hover:bg-hover"
+    >
+      <span className="flex min-w-0 flex-1 basis-40 flex-col gap-0.5">
+        <Link
+          to={remoteJobPath(instance.id, job.name)}
+          onClick={(e) => e.stopPropagation()}
+          className="self-start rounded-control text-body font-semibold text-stone-text decoration-accent underline-offset-4 outline-none [overflow-wrap:anywhere] hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+        >
+          {job.name}
+        </Link>
+        {(last || next) && (
+          <span className="glim-num flex flex-wrap gap-x-3 text-subline text-stone-textSub">
+            {last && <span>{t('jobs.lastRun', { when: when(last.Finished || last.Started) })}</span>}
+            {next && <span>{t('jobs.fact.next', { when: when(next) })}</span>}
+          </span>
+        )}
+      </span>
+      <JobStatusLine job={job} status={status} />
+      <span className="flex shrink-0 items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+        <IconAction
+          title={run.label}
+          labelKey={run.labelKey}
+          busy={run.busy}
+          disabled={run.disabled}
+          className={narrow ? 'glim-glyph-only' : ''}
+          onClick={run.press}
+        />
+        <Menu label={t('list.more')} labelKey="list.more" glyphOnly items={remoteMore(instance, job, t)} />
+      </span>
+    </li>
+  )
+}
+
+/** The More menu of another instance's job: its own page, where it is edited. */
+export function remoteMore(instance: OtherInstance, job: Job, t: Translate): MenuItem[] {
+  return [{ label: t('job.edit'), labelKey: 'job.edit', onSelect: () => navigate(remoteJobPath(instance.id, job.name)) }]
+}
+
+/** Run now or Cancel for a job of another instance, asked for through this one. */
+export function useRemoteRun(instance: OtherInstance, job: Job, onChanged: () => void) {
+  const { t } = useT()
+  const push = useToast()
+  const [busy, setBusy] = useState(false)
 
   async function press() {
     setBusy(true)
@@ -142,32 +202,6 @@ function OtherJob({ instance, job, onChanged }: { instance: OtherInstance; job: 
     }
   }
 
-  return (
-    <li data-job={job.name} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-control bg-stone-surface2 px-3 py-2">
-      <span className="flex min-w-0 flex-1 basis-40 flex-col gap-0.5">
-        <Link
-          to={remoteJobPath(instance.id, job.name)}
-          className="self-start rounded-control text-body font-semibold text-stone-text decoration-accent underline-offset-4 outline-none [overflow-wrap:anywhere] hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
-        >
-          {job.name}
-        </Link>
-        {(last || next) && (
-          <span className="glim-num flex flex-wrap gap-x-3 text-subline text-stone-textSub">
-            {last && <span>{t('jobs.lastRun', { when: when(last.Finished || last.Started) })}</span>}
-            {next && <span>{t('jobs.fact.next', { when: when(next) })}</span>}
-          </span>
-        )}
-      </span>
-      <RunStrip recent={job.recent} />
-      <JobStatusLine job={job} status={status} />
-      <Button
-        label={job.running ? t('jobs.cancelRun') : t('jobs.runNow')}
-        labelKey={job.running ? 'jobs.cancelRun' : 'jobs.runNow'}
-        glyph={job.running ? <IconStop /> : <IconPlay />}
-        busy={busy}
-        disabled={busy || (job.disabled && !job.running)}
-        onClick={() => void press()}
-      />
-    </li>
-  )
+  const labelKey: TranslationKey = job.running ? 'jobs.cancelRun' : 'jobs.runNow'
+  return { label: t(labelKey), labelKey, busy, disabled: busy || (job.disabled && !job.running), press: () => void press() }
 }

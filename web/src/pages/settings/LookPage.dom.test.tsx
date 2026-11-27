@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { api, type OtherInstance } from '../../lib/api'
 import { RAINBOW, rainbowState } from '../../lib/appearance'
 import { LABEL_MODES } from '../../lib/controls'
 import { LookPage, PRESET_HEXES, type LookProps } from './LookPage'
@@ -54,6 +55,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
   localStorage.clear()
   document.documentElement.removeAttribute('data-oled')
   document.documentElement.removeAttribute('data-theme')
@@ -147,11 +149,11 @@ describe('the OLED switch', () => {
 })
 
 describe('the job list choice', () => {
-  it('stands on the Look card between Motion and Tile order', () => {
+  it('stands on the Look card right after Motion, with no tile order after it', () => {
     render(<LookPage {...props()} />)
     const labels = [...document.querySelectorAll('[data-glim-label]')].map((el) => el.getAttribute('data-glim-label'))
     expect(labels.indexOf('Job list')).toBe(labels.indexOf('Motion') + 1)
-    expect(labels.indexOf('Tile order')).toBe(labels.indexOf('Job list') + 1)
+    expect(labels).not.toContain('Tile order')
   })
 
   it('shows cards until something else is chosen', () => {
@@ -167,6 +169,23 @@ describe('the job list choice', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Cards' }))
     expect(localStorage.getItem('arrowloop.jobs.view')).toBe('"cards"')
+  })
+
+  it('offers the list by instance once another instance is connected', async () => {
+    const cellar: OtherInstance = { id: 'c'.repeat(40), name: 'Cellar', deployment: 'container', state: 'ok', jobs: [] }
+    vi.spyOn(api, 'instances').mockResolvedValue([cellar])
+    render(<LookPage {...props()} />)
+    fireEvent.click(await screen.findByRole('tab', { name: 'By instance' }))
+    expect(localStorage.getItem('arrowloop.jobs.view')).toBe('"list"')
+  })
+
+  it('leaves the list by instance out while no other instance is connected, and shows cards in its place', async () => {
+    localStorage.setItem('arrowloop.jobs.view', '"list"')
+    const away = vi.spyOn(api, 'instances').mockResolvedValue([{ id: 'c'.repeat(40), name: 'Cellar', deployment: 'container', state: 'away' }])
+    render(<LookPage {...props()} />)
+    await waitFor(() => expect(away).toHaveBeenCalled())
+    expect(screen.queryByRole('tab', { name: 'By instance' })).toBeNull()
+    expect(screen.getByRole('tab', { name: 'Cards' }).getAttribute('aria-selected')).toBe('true')
   })
 
   it('starts from a choice this browser made before', () => {

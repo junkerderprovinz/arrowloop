@@ -56,3 +56,24 @@ describe('a menu', () => {
     expect(document.activeElement).toBe(more)
   })
 })
+
+describe('a destructive entry', () => {
+  it('stands in the menu like every other entry, with no line before it and no red', () => {
+    render(
+      <Menu
+        label="More"
+        labelKey="list.more"
+        items={[
+          { label: 'Edit', labelKey: 'job.edit', onSelect: () => undefined },
+          { label: 'Remove', labelKey: 'edit.remove', onSelect: () => undefined },
+        ]}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    const menu = screen.getByRole('menu')
+    const [edit, remove] = screen.getAllByRole('menuitem')
+    expect(remove!.className).toBe(edit!.className)
+    expect(remove!.className).not.toMatch(/fail|danger|red|border/)
+    expect(menu.querySelector('hr, [role="separator"]')).toBeNull()
+  })
+})

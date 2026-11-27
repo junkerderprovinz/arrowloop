@@ -10,10 +10,11 @@ import { api, type AutoBackups, type Settings } from '../../lib/api'
 import { Button } from '../../lib/glimstone/Button'
 import { Card } from '../../lib/glimstone/Card'
 import { useT } from '../../lib/i18n'
+import { BackupRow } from './BackupRow'
 import { Reading, useEngineSettings } from './engineSettings'
 import { SettingsRow } from './rows'
 
-/** The copies of the setup the engine keeps on its own. */
+/** The copies of the setup the engine keeps on its own, and the one made by hand. */
 export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
   const { t } = useT()
   const { loaded, draft, patch, error } = useEngineSettings()
@@ -89,6 +90,7 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
           <span className="text-body text-stone-textSub">{latest ? <Since when={latest.made} /> : t('autoBackup.none')}</span>
         </SettingsRow>
         {failed && <p className="text-subline text-statusFail">{t('autoBackup.failed', { error: failed })}</p>}
+        <BackupRow />
       </Card>
     </div>
   )

@@ -25,7 +25,7 @@ export function Field({
   const Box = plain ? 'div' : 'label'
   return (
     <Box className="flex flex-col gap-1.5">
-      <span className="flex items-center gap-1.5 text-meta font-medium uppercase tracking-wider text-stone-textMuted">
+      <span className="glim-eyebrow flex items-center gap-1.5">
         {label}
         {hint && <InfoBubble tip={hint} />}
       </span>

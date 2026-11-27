@@ -33,12 +33,6 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
       ],
     },
     {
-      title: 'backup.title',
-      hint: 'backup.hint',
-      rows: [],
-      body: ['backup.export', 'backup.import', 'backup.importOthers'],
-    },
-    {
       title: 'autoBackup.title',
       hint: 'autoBackup.hint',
       rows: [
@@ -48,7 +42,9 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
         { key: 'autoBackup.keep', hint: 'autoBackup.keepHint' },
         { key: 'autoBackup.folder', hint: 'autoBackup.folderHint' },
         { key: 'autoBackup.latest' },
+        { key: 'backup.title', hint: 'backup.hint' },
       ],
+      body: ['backup.export', 'backup.import', 'backup.importOthers'],
     },
     {
       title: 'settings.workload',

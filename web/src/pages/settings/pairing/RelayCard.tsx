@@ -202,8 +202,8 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
               </Fact>
             )}
             {stage !== 'unpaired' && form !== 'off' && !relay.connected && (
-              <section className="flex flex-col gap-2 rounded-control bg-stone-surface2 p-3.5 text-body text-stone-textSub" data-testid="relay-check">
-                <h3 className="glim-eyebrow">{t('pairing.relayCheckOpen')}</h3>
+              <section className="flex flex-col gap-2 text-body text-stone-textSub" data-testid="relay-check">
+                <h3 className="text-section font-semibold text-stone-text">{t('pairing.relayCheckOpen')}</h3>
                 <p>{t('pairing.relayCheckLead')}</p>
                 <ul className="flex list-disc flex-col gap-1 ps-5">
                   <li>

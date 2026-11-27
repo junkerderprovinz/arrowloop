@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 
 import { Button } from '../../lib/glimstone/Button'
-import { Card } from '../../lib/glimstone/Card'
 import { ConfirmWindow } from '../../components/ConfirmWindow'
 import { IconExport, IconImport } from '../../components/glyphs'
 import { replay } from '../../lib/animate'
@@ -10,15 +9,17 @@ import { download, pickTextFile } from '../../lib/download'
 import { errorText } from '../../lib/errorText'
 import { useT } from '../../lib/i18n'
 import { importSections, type ImportPlan, type ImportSection } from '../../lib/importPlan'
+import { SettingsRow } from './rows'
 
 type Picked = { name: string; text: string }
 
 /**
  * Exports the whole setup, every job and setting, to a file and imports it
- * back. The same Import takes a FolderSync export or a luckyBackup profile and
- * adds their jobs beside the ones already here.
+ * back, as the last line of the backups card. The same Import takes a
+ * FolderSync export or a luckyBackup profile and adds their jobs beside the
+ * ones already here.
  */
-export function BackupCard({ hueIndex }: { hueIndex: number }) {
+export function BackupRow() {
   const { t } = useT()
   const [restoring, setRestoring] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -78,39 +79,41 @@ export function BackupCard({ hueIndex }: { hueIndex: number }) {
   }
 
   return (
-    <Card title={t('backup.title')} hint={t('backup.hint') + ' ' + t('backup.importOthers')} hueIndex={hueIndex}>
+    <>
       {/* Neutral: the one filled accent on a page belongs to its main action,
           and neither of these is what Settings exists for. */}
-      <div data-new="import-others" data-testid="backup-buttons" className="flex flex-wrap items-center justify-end gap-3">
-        <Button
-          label={t('backup.export')}
-          labelKey="backup.export"
-          glyph={<IconExport />}
-          ref={exportButton}
-          onClick={() => {
-            void api
-              .rawConfig()
-              .then((doc) => {
-                const day = new Date().toISOString().slice(0, 10)
-                download(`arrowloop-${day}.json`, doc, 'application/json')
-                replay(exportButton.current, 'glim-confirm')
+      <SettingsRow label={t('backup.title')} hint={t('backup.hint') + ' ' + t('backup.importOthers')}>
+        <div data-new="import-others" data-testid="backup-buttons" className="flex flex-wrap items-center justify-end gap-3">
+          <Button
+            label={t('backup.export')}
+            labelKey="backup.export"
+            glyph={<IconExport />}
+            ref={exportButton}
+            onClick={() => {
+              void api
+                .rawConfig()
+                .then((doc) => {
+                  const day = new Date().toISOString().slice(0, 10)
+                  download(`arrowloop-${day}.json`, doc, 'application/json')
+                  replay(exportButton.current, 'glim-confirm')
+                })
+                .catch((e: Error) => fail(errorText(t, e)))
+            }}
+          />
+          <Button
+            label={t('backup.import')}
+            labelKey="backup.import"
+            glyph={<IconImport />}
+            busy={restoring}
+            disabled={restoring}
+            onClick={() => {
+              void pickTextFile('.json,.profile,application/json,text/plain').then((file) => {
+                if (file) look(file)
               })
-              .catch((e: Error) => fail(errorText(t, e)))
-          }}
-        />
-        <Button
-          label={t('backup.import')}
-          labelKey="backup.import"
-          glyph={<IconImport />}
-          busy={restoring}
-          disabled={restoring}
-          onClick={() => {
-            void pickTextFile('.json,.profile,application/json,text/plain').then((file) => {
-              if (file) look(file)
-            })
-          }}
-        />
-      </div>
+            }}
+          />
+        </div>
+      </SettingsRow>
       {error && (
         <div key={refused} className="glim-shake text-subline">
           <p className="text-statusFail">{error}</p>
@@ -152,7 +155,7 @@ export function BackupCard({ hueIndex }: { hueIndex: number }) {
           }}
         />
       )}
-    </Card>
+    </>
   )
 }
 

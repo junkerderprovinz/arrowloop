@@ -118,6 +118,7 @@ describe('the app', () => {
     saveWindow.mockImplementationOnce(() => Promise.reject(new Error('could not set the autostart entry')))
     show()
     fireEvent.click(await screen.findByRole('link', { name: 'Settings' }))
+    fireEvent.click(await screen.findByRole('link', { name: 'General' }))
     const tray = await screen.findByRole('switch', { name: 'Icon in the notification area' })
     fireEvent.click(tray)
 

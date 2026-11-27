@@ -1,35 +1,8 @@
-// How a job reads in a list: its strip of last runs and its one status. Shaped
+// How a job reads in a list: its one status and its latest runs. Shaped
 // by what it reads rather than by the API types, so the phone, whose api.ts
 // declares its own, can share it.
 
-type StripRun = { Err: string; Conflicts: number; Stopped?: boolean }
-
-/** One square of the strip: worked, worked but left something, failed, stopped, or no run. */
-export type RunTone = 'ok' | 'warn' | 'fail' | 'stopped' | 'none'
-
-export const STRIP_LENGTH = 14
-
-/**
- * A run that set a conflict aside worked, but left something for a person, so
- * it is orange rather than green. A file left for later is the next run's to
- * try, and fails that one if it is left again.
- */
-export function runTone(run: StripRun): RunTone {
-  if (run.Err !== '') return 'fail'
-  if (run.Stopped) return 'stopped'
-  if (run.Conflicts > 0) return 'warn'
-  return 'ok'
-}
-
-/**
- * The tones of a job's last runs, oldest first, from runs given newest first.
- * The strip is padded at its old end, so a young job reads as new rather than
- * as one that missed its runs.
- */
-export function runStrip(recent: StripRun[]): RunTone[] {
-  const tones = recent.slice(0, STRIP_LENGTH).map(runTone).reverse()
-  return [...Array<RunTone>(STRIP_LENGTH - tones.length).fill('none'), ...tones]
-}
+type ListedRun = { Err: string; Stopped?: boolean }
 
 type ListedJob = {
   name: string
@@ -39,7 +12,7 @@ type ListedJob = {
   away?: string
   /** Its shared include lists are all empty, so it takes no files. */
   includesNothing?: boolean
-  recent: (StripRun & { Started: string })[]
+  recent: (ListedRun & { Started: string })[]
 }
 
 /**
