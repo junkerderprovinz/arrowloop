@@ -358,7 +358,7 @@ export function Selector<T extends string>({
                   ? 'bg-off text-off'
                   : 'bg-transparent text-off'
                 : active
-                ? 'glim-active bg-accent text-accentContrast'
+                ? 'glim-active bg-accent text-accentContrast [background-image:var(--light-sheen)] [box-shadow:var(--elevation-control),var(--light-halo)]'
                 : variant === 'well'
                   ? 'bg-transparent text-stone-textSub hover:bg-hover hover:text-stone-text'
                   : // With no groove behind it, an idle chip needs its own fill.
