@@ -259,8 +259,8 @@ export interface Radii {
  * `leaf` rounds only two opposite corners, which cornersFor takes care of.
  */
 export const RADII: Record<Shape, Radii> = {
-  round: { card: 20, control: 12, pill: 9999 },
-  soft: { card: 8, control: 5, pill: 5 },
+  round: { card: 24, control: 16, pill: 9999 },
+  soft: { card: 12, control: 6, pill: 6 },
   square: { card: 0, control: 0, pill: 0 },
   leaf: { card: 20, control: 12, pill: 18 },
 };
