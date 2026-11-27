@@ -126,10 +126,7 @@ export function useTheme(): Theme {
     accentContrast: contrastOn(accent),
     accentInk: inkFor(accent, scheme),
     hueAt,
-    selection: (index?: number) => {
-      const hue = index === undefined ? undefined : hueAt(index);
-      return selectionOf(accent, scheme, hue ? { hue, hueInk: inkFor(hue, scheme), text: base.text } : undefined);
-    },
+    selection: (index?: number) => selectionOf((index === undefined ? undefined : hueAt(index)) ?? accent, scheme, base.text),
   };
 }
 
@@ -411,6 +408,14 @@ export function Card({
   );
 }
 
+/** The notch colour of the card a group lies on, which a filled sub-card's badge takes. */
+const CardFill = createContext<string | null>(null);
+
+/**
+ * Whether a control stands in a filled sub-card, whose surface2 a quiet button
+ * and a track would vanish into, so they step up to surface3.
+ */
+const OnWell = createContext(false);
 /**
  * A card whose title is a notch: a filled badge sitting half over the top
  * edge, with the card's (i) beside the title.
@@ -440,7 +445,7 @@ export function Section({
   return (
     <Animated.View style={[styles.notchWrap, arrival]}>
       <View style={[styles.notchCard, { backgroundColor: p.surface, ...corners.card }, edge]}>
-        {children}
+        <CardFill.Provider value={fill}>{children}</CardFill.Provider>
       </View>
       {step !== undefined ? (
         <View style={[styles.notch, { backgroundColor: fill, ...corners.pill }]}>
@@ -723,11 +728,26 @@ export function AxisLabel({ children, hint }: { children: ReactNode; hint?: stri
   );
 }
 
+
+/** The nested corner, the card's less the 6 between them, so the two run alongside. */
+function nested(c: Corners): Corners {
+  const less = (r: number | undefined) => (r === undefined ? undefined : Math.max(0, r - 6));
+  return {
+    borderRadius: less(c.borderRadius)!,
+    borderTopLeftRadius: less(c.borderTopLeftRadius),
+    borderTopRightRadius: less(c.borderTopRightRadius),
+    borderBottomLeftRadius: less(c.borderBottomLeftRadius),
+    borderBottomRightRadius: less(c.borderBottomRightRadius),
+  };
+}
+
 /**
- * GlimStone's sub-card: a titled group lying on its card with no ground of its
- * own, for each of several things a card lists. Whatever belongs to the whole
- * group, such as its badge, stands at the end of the title's line. With
- * `onPress` the whole group opens its object.
+ * GlimStone's sub-card, for each of several things a card lists, drawn as the
+ * layout says. With cards it is a filled group in surface2 with its title as a
+ * badge in the notch on its top edge, and whatever belongs to the whole group,
+ * such as its badge, at the end of a line of its own under it. Without cards
+ * it lies on its card under a plain title with that at the end of the title's
+ * line. With `onPress` the whole group opens its object.
  */
 export function SubCard({
   title,
@@ -742,8 +762,22 @@ export function SubCard({
   onPress?: () => void;
   children?: ReactNode;
 }) {
-  const { p } = useTheme();
-  const body = (
+  const { p, corners, accent } = useTheme();
+  const { layout } = useAppearance();
+  const fill = useContext(CardFill) ?? accent;
+  const filled = layout !== "flat";
+  const body = filled ? (
+    <OnWell.Provider value>
+      <View style={[styles.subNotch, { backgroundColor: fill, ...corners.pill }]}>
+        <Text style={[styles.notchText, { color: contrastOn(fill) }]} numberOfLines={2}>
+          {title}
+        </Text>
+        {hint ? <InfoBubble tip={hint} on={contrastOn(fill)} /> : null}
+      </View>
+      {end ? <View style={styles.subEnd}>{end}</View> : null}
+      {children}
+    </OnWell.Provider>
+  ) : (
     <>
       <View style={styles.subHead}>
         <Text style={[styles.subTitle, { color: p.text }]} numberOfLines={2}>
@@ -755,9 +789,10 @@ export function SubCard({
       {children}
     </>
   );
-  if (!onPress) return <View style={styles.sub}>{body}</View>;
+  const style = filled ? [styles.sub, styles.subFilled, { backgroundColor: p.surface2, ...nested(corners.card) }] : styles.sub;
+  if (!onPress) return <View style={style}>{body}</View>;
   return (
-    <Press onPress={onPress} accessibilityRole="button" android_ripple={{ color: p.hover }} style={styles.sub}>
+    <Press onPress={onPress} accessibilityRole="button" android_ripple={{ color: p.hover }} style={style}>
       {body}
     </Press>
   );
@@ -876,6 +911,7 @@ function SloshEnd({ color }: { color: string }) {
 export function Meter({ done, total, hue, slosh = false }: { done: number; total: number; hue?: string; slosh?: boolean }) {
   const { p, corners, accent } = useTheme();
   const { intensity, ms } = useMotion();
+  const track = useContext(OnWell) ? p.surface3 : p.surface2;
   const fill = hue ?? accent;
   const part = total > 0 ? Math.max(0, Math.min(1, done / total)) : 0;
 
@@ -907,7 +943,7 @@ export function Meter({ done, total, hue, slosh = false }: { done: number; total
     <View
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: Math.max(total, 0), now: Math.max(0, Math.min(done, total)) }}
-      style={[styles.meter, { backgroundColor: p.surface2, ...corners.pill }]}
+      style={[styles.meter, { backgroundColor: track, ...corners.pill }]}
     >
       <Animated.View
         style={[
@@ -1040,6 +1076,7 @@ export function Button({
 }) {
   const { p, corners, labels, accent, hueAt, scheme } = useTheme();
   const { ms } = useMotion();
+  const raised = useContext(OnWell) || inWell;
   const fill = (hue !== undefined ? hueAt(hue) : undefined) ?? accent;
   // GlimStone's rule 40: a grey button takes the accent's hover while it is
   // held, the colour a row takes, and all of the accent in its glyph, and its
@@ -1056,7 +1093,7 @@ export function Button({
         ? softOn(p.okSolid, STATE_WASH)
         : tone === "fail"
           ? softOn(p.failSolid, STATE_WASH)
-          : inWell
+          : raised
             ? p.surface3
             : p.surface2;
   const ink =
@@ -1682,12 +1719,15 @@ export function Page({
   fab,
   spread,
   scroll,
+  scrollEnabled,
 }: {
   children: ReactNode;
   fab?: boolean;
   spread?: boolean;
   /** From usePageScroll, for a page that brings a part of itself into view. */
   scroll?: PageScroll;
+  /** False while something on the page is carried, so the page stays under the finger. */
+  scrollEnabled?: boolean;
 }) {
   const { p } = useTheme();
   const motion = useScrollMotion();
@@ -1703,6 +1743,7 @@ export function Page({
         innerViewRef={inner as RefObject<View>}
         onLayout={keyboard.onLayout}
         {...motion.scroll}
+        scrollEnabled={scrollEnabled}
         style={{ backgroundColor: p.background }}
         contentContainerStyle={[styles.page, { paddingHorizontal: room, paddingTop: top }, fab ? styles.fabRoom : null]}
         keyboardShouldPersistTaps="handled"
@@ -1956,6 +1997,26 @@ const styles = StyleSheet.create({
   pairValue: { fontSize: text.body, fontWeight: "600", flex: 1, textAlign: "right" },
   axis: { fontSize: text.meta, fontWeight: "500" },
   sub: { gap: space.sm },
+  // The badge is 18 tall and stands half over the top edge, so the group keeps
+  // its lower half clear of the first row and a little more room above.
+  subFilled: { marginTop: space.md, padding: space.lg, paddingTop: 20 },
+  subNotch: {
+    position: "absolute",
+    top: -9,
+    left: space.lg,
+    maxWidth: "86%",
+    minHeight: 18,
+    paddingHorizontal: space.sm,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    shadowOffset: { width: 0, height: 1 },
+  },
+  subEnd: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: space.sm },
   subHead: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 24 },
   subTitle: { flexShrink: 1, fontSize: text.section, fontWeight: "600" },
   axisRow: { flexDirection: "row", alignItems: "center", gap: space.sm },

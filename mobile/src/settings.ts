@@ -1,8 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useState } from "react";
 import { DEFAULT_LIGHT, DEFAULT_SHAPE, LIGHT_STORED, SHAPES_STORED, type Light, type Shape } from "../../web/src/lib/appearance";
+import { DEFAULT_LAYOUT, LAYOUTS, type Layout } from "@glimstone/core/appearance";
 import { DEFAULT_GLYPHS, GLYPH_STYLES, type GlyphStyle } from "../../web/src/lib/glyphStyle";
 import { engineHeaders, ORIGIN } from "./api";
+import { storedJobView } from "./jobView";
 
 // Appearance belongs to the phone and lives in AsyncStorage. Behaviour, such
 // as the language and the run conditions, belongs to the engine and goes
@@ -24,7 +26,7 @@ export const LABEL_MODES = ["text", "textGlyph", "glyph"] as const;
  */
 export type BarLabelMode = LabelMode | "same";
 
-export type { GlyphStyle, Light, Shape };
+export type { GlyphStyle, Layout, Light, Shape };
 
 /**
  * How much the interface moves. Declared here rather than in motion.ts, which
@@ -62,12 +64,23 @@ export interface Appearance {
   /** Whether the app's glyphs are drawn filled or as lines. */
   glyphs: GlyphStyle;
   /**
+   * GlimStone's layout: with cards a group fills a card of its own and the
+   * settings pages stand as tiles that can be moved, without them groups lie
+   * flat and the pages are a list.
+   */
+  layout: Layout;
+  /** The settings pages in the person's order, as page ids; empty for the app's own. */
+  settingsOrder: string[];
+  /**
    * Whether the app asks for the phone's lock before showing anything. Kept
    * with the appearance so a settings backup does not switch it on elsewhere.
    */
   lock: boolean;
-  /** The job list as cards, as one row per job, or every instance's jobs under column heads. */
-  jobView: JobView;
+  /**
+   * The job list picked on the Look page: cards, one row per job, or every
+   * instance's jobs under column heads. Null follows the layout.
+   */
+  pickedJobView: JobView | null;
   /** Whether Instances stands in the More sheet, pinned on the Pairing screen. */
   instancesInMore: boolean;
   /** Whether the Overview holds the bar's first place, where the app opens. */
@@ -93,8 +106,10 @@ export const DEFAULT_APPEARANCE: Appearance = {
   motion: "subtle",
   light: DEFAULT_LIGHT,
   glyphs: DEFAULT_GLYPHS,
+  layout: DEFAULT_LAYOUT,
+  settingsOrder: [],
   lock: false,
-  jobView: "cards",
+  pickedJobView: null,
   instancesInMore: false,
   overviewOnBar: true,
   hiddenFolders: false,
@@ -119,6 +134,10 @@ export async function loadAppearance(): Promise<Appearance> {
       if (!SHAPES_STORED.includes(stored.shape as Shape)) delete stored.shape;
       if (!LIGHT_STORED.includes(stored.light as Light)) delete stored.light;
       if (!GLYPH_STYLES.includes(stored.glyphs as GlyphStyle)) delete stored.glyphs;
+      if (!LAYOUTS.includes(stored.layout as Layout)) delete stored.layout;
+      if (!Array.isArray(stored.settingsOrder)) delete stored.settingsOrder;
+      stored.pickedJobView = storedJobView(stored);
+      delete (stored as { jobView?: unknown }).jobView;
       cache = { ...DEFAULT_APPEARANCE, ...stored };
     }
   } catch {

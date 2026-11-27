@@ -10,8 +10,7 @@ import { brandTile, Glyph, ProviderMark } from "../glyphs";
 import { AccessNotice, tellAfterSaving, useFileAccess } from "../fileAccess";
 import { useT, type T } from "../i18n";
 import type { JobsStack, Nav } from "../nav";
-import { SELECT_SHARE } from "../selection";
-import { mixHex, space, text } from "../theme";
+import { space, text } from "../theme";
 import { useEngineSettings } from "../settings";
 import { useReadAgain } from "../useEngine";
 import { DEVICE, sideMark } from "../sideRow";
@@ -1330,7 +1329,7 @@ function DayChip({ label, on, onPress }: { label: string; on: boolean; onPress: 
       onPress={onPress}
       style={[
         styles.day,
-        { ...corners.pill, backgroundColor: on ? mixHex(p.surface2, chosen.hue, SELECT_SHARE) : p.surface2 },
+        { ...corners.pill, backgroundColor: on ? chosen.over(p.surface2) : p.surface2 },
       ]}
     >
       <Text style={[styles.dayText, on ? { color: chosen.ink, fontWeight: "600" } : { color: p.textSub }]}>{label}</Text>

@@ -7,6 +7,7 @@ import { I18nManager } from "react-native";
 import { DEFAULT_SHAPE, type Shape } from "../../web/src/lib/appearance";
 import { accentInks } from "../../web/src/lib/contrast";
 import { darkenTo, INK_LIGHTNESS, lightenTo, stoneOf } from "../../web/src/lib/oklab";
+import { HOVER_CHROMA, RAMPS, type Ramp, type Step } from "./stone";
 
 export { ACCENTS, DEFAULT_ACCENT, RAINBOW, SYSTEM_ACCENT, contrastOn, rainbowAt, resolveAccent } from "../../web/src/lib/appearance";
 
@@ -37,69 +38,12 @@ export interface Palette {
   /** The dimming behind a floating window, GlimStone's `--glim-scrim`. A phone
    *  has no backdrop blur, so this carries the whole separation. */
   scrim: string;
+  /** The quiet wash a resting tile takes on the ground, GlimStone's `--tile-rest`. */
+  tileRest: string;
 }
-
-/** A stone step as tokens.css writes it: the OKLab lightness, and the share of the accent's chroma with its cap. */
-type Step = [lightness: number, share: number, cap: number];
-
-/** The share and cap most steps take. */
-const SHARE = [0.07, 0.011] as const;
-
-interface Ramp {
-  background: Step | string;
-  surface: Step;
-  surface2: Step;
-  surface3: Step;
-  border: Step;
-  text: Step;
-  textSub: Step;
-  textMuted: Step;
-  /** The lightness the one hover takes, with a fixed share of the accent's chroma. */
-  hover: number;
-}
-
-const RAMPS: Record<Scheme | "oled", Ramp> = {
-  dark: {
-    background: [0.175, ...SHARE],
-    surface: [0.235, ...SHARE],
-    surface2: [0.29, ...SHARE],
-    surface3: [0.36, ...SHARE],
-    border: [0.3, ...SHARE],
-    text: [0.95, 0.03, 0.005],
-    textSub: [0.8, 0.05, 0.009],
-    textMuted: [0.67, ...SHARE],
-    hover: 0.345,
-  },
-  light: {
-    background: [0.975, 0.03, 0.005],
-    surface: [0.997, 0.01, 0.002],
-    surface2: [0.955, 0.03, 0.005],
-    surface3: [0.905, 0.035, 0.006],
-    border: [0.905, 0.035, 0.006],
-    text: [0.2, 0.05, 0.009],
-    textSub: [0.43, ...SHARE],
-    textMuted: [0.52, ...SHARE],
-    hover: 0.885,
-  },
-  // GlimStone's rule 43: every surface one stone step down on true black, the
-  // text and the state colours as dark has them.
-  oled: {
-    background: "#000000",
-    surface: [0.175, ...SHARE],
-    surface2: [0.235, ...SHARE],
-    surface3: [0.29, ...SHARE],
-    border: [0.235, ...SHARE],
-    text: [0.95, 0.03, 0.005],
-    textSub: [0.8, 0.05, 0.009],
-    textMuted: [0.67, ...SHARE],
-    hover: 0.27,
-  },
-};
-
-const HOVER_CHROMA = 0.22;
 
 /** The state colours of tokens.css as hex, which keep their hue whatever the accent. */
-const STATES: Record<Scheme, Omit<Palette, keyof Ramp | "scrim">> = {
+const STATES: Record<Scheme, Omit<Palette, keyof Ramp | "scrim" | "tileRest">> = {
   dark: {
     infoInk: "#FCC419",
     infoSolid: "#FCC419",
@@ -134,9 +78,10 @@ const STATES: Record<Scheme, Omit<Palette, keyof Ramp | "scrim">> = {
 export function paletteFor(kind: Scheme | "oled", accent: string): Palette {
   const ramp = RAMPS[kind];
   const at = (step: Step | string) => (typeof step === "string" ? step : stoneOf(accent, ...step));
+  const background = at(ramp.background);
   return {
     ...STATES[kind === "light" ? "light" : "dark"],
-    background: at(ramp.background),
+    background,
     surface: at(ramp.surface),
     surface2: at(ramp.surface2),
     surface3: at(ramp.surface3),
@@ -146,6 +91,9 @@ export function paletteFor(kind: Scheme | "oled", accent: string): Palette {
     textMuted: at(ramp.textMuted),
     hover: stoneOf(accent, ramp.hover, HOVER_CHROMA, Infinity),
     scrim: kind === "light" ? "rgba(0, 0, 0, 0.42)" : "rgba(0, 0, 0, 0.5)",
+    // tokens.css's 4.5% black or 5.5% white, laid on the ground so a lifted
+    // tile keeps it.
+    tileRest: kind === "light" ? mixHex(background, "#000000", 0.045) : mixHex(background, "#ffffff", 0.055),
   };
 }
 

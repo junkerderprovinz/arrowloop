@@ -102,7 +102,7 @@ export function Jobs() {
 
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
-  const { jobView } = useAppearance();
+  const { pickedJobView, layout } = useAppearance();
   const engine = useEngineSettings(true);
   // A moved job keeps its new place until the engine has the order and the
   // list has been read again.
@@ -296,7 +296,7 @@ export function Jobs() {
     add: () => nav.navigate("JobEdit", {}),
   };
 
-  const view = shownJobView(jobView, listOffered(others.instances));
+  const view = shownJobView(pickedJobView, layout, listOffered(others.instances));
   const listed = view === "list";
 
   const renderJob = ({ item, index }: { item: Job; index: number }) => {
