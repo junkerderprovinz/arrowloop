@@ -13,12 +13,13 @@
   --radius-control: var(--radius-control);
   --radius-pill: var(--radius-pill);
 
-  /* The type scale as text-status, text-title, text-body, text-subline and
-     text-meta. Each key names its own runtime property, which works because
-     @theme compiles into a cascade layer that the unlayered :root in tokens.css
-     outranks. */
+  /* The type scale as text-status, text-title, text-section, text-body,
+     text-subline and text-meta. Each key names its own runtime property, which
+     works because @theme compiles into a cascade layer that the unlayered :root
+     in tokens.css outranks. */
   --text-status: var(--text-status);
   --text-title: var(--text-title);
+  --text-section: var(--text-section);
   --text-body: var(--text-body);
   --text-subline: var(--text-subline);
   --text-meta: var(--text-meta);
