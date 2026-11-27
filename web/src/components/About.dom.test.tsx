@@ -3,7 +3,7 @@
 // provider loads before somebody asks for it, and that the amount and the
 // interval PayPal receives are the ones on screen.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 interface Rendered {
   options: Record<string, any>
@@ -69,6 +69,10 @@ async function openPaypal() {
   await mount()
   await click(/^PayPal$/)
 }
+
+// The first import of the card transforms most of the app and can outlast a
+// test's timeout on a busy machine; later imports after resetModules are quick.
+beforeAll(() => import('./About'), 30000)
 
 beforeEach(() => {
   rendered = []
