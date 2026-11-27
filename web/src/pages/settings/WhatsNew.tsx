@@ -8,6 +8,7 @@ import { api } from '../../lib/api'
 import { hueVars } from '../../lib/appearance'
 import { REPO } from '../../lib/donate'
 import { openExternal } from '../../lib/external'
+import { Badge } from '../../lib/glimstone/Badge'
 import { Button } from '../../lib/glimstone/Button'
 import { useT, type Translate } from '../../lib/i18n'
 import { navigate } from '../../lib/router'
@@ -119,11 +120,13 @@ function ReleaseCard({ shown, hueIndex, seen, onClose }: { shown: Shown; hueInde
     <section
       data-release={shown.name}
       aria-labelledby={id}
-      className="glim-hue flex flex-col gap-4"
+      className="relative glim-notch-card glim-hue flex flex-col gap-4 rounded-card bg-stone-surface2 p-5"
       style={hueVars(hueIndex) as CSSProperties}
     >
-      <h3 id={id} className="text-section font-semibold text-stone-text">
-        {shown.name}
+      <h3 id={id} className="flex items-center">
+        <Badge tone="heading" size="heading" wrap hueIndex={hueIndex}>
+          {shown.name}
+        </Badge>
       </h3>
       {shown.note && <ReleaseNotes body={shown.note.body} />}
       {byPage(shown.changes, t).map((page) => (
