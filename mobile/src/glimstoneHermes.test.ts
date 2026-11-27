@@ -35,3 +35,17 @@ test("the words of both cards load and build without those constructors", async 
   assert.equal(words.versionCard.store("F-Droid"), "Updates kommen über F-Droid.");
   assert.equal(words.componentsCard.title, "Komponenten");
 });
+
+test("the fortress counts and lists its members without PluralRules and ListFormat", async () => {
+  const { plural, listOf, fortressTextEn } = await import("./glimstone/fortressText.ts");
+  const intl = Intl as unknown as Record<string, unknown>;
+  const kept = { PluralRules: intl.PluralRules, ListFormat: intl.ListFormat };
+  for (const name of Object.keys(kept)) delete intl[name];
+  try {
+    assert.equal(plural("en", fortressTextEn.othersApps, 1), "1 more app");
+    assert.equal(plural("en", fortressTextEn.othersApps, 3), "3 more apps");
+    assert.equal(listOf("en", ["NAS", "Laptop"]), "NAS, Laptop");
+  } finally {
+    Object.assign(intl, kept);
+  }
+});
