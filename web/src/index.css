@@ -521,27 +521,6 @@ body {
   }
 }
 
-/* A group of rows inside a card, one step up the surface ramp, where a fold
-   would otherwise hide it. Fields and the buttons that share their surface
-   take the next step inside, so they still stand out. */
-.glim-subcard {
-  background-color: var(--stone-surface2);
-  border-radius: var(--radius-card);
-}
-.glim-subcard input,
-.glim-subcard textarea,
-.glim-subcard button.bg-stone-surface2 {
-  background-color: var(--stone-surface3);
-}
-.glim-subcard button.bg-stone-surface2:hover {
-  background-color: var(--hover);
-}
-/* Inside a subcard a groove takes the next surface, or it vanishes into the
-   subcard's own. */
-.glim-subcard .glim-well {
-  background-color: var(--stone-surface3);
-}
-
 /* The job window's switch answers a click on a field it holds: it wiggles,
    or, where nothing may move, rings for a moment instead. */
 @keyframes al-nudge-ring {
