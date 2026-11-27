@@ -6,10 +6,16 @@ import {
   IconCornerRound,
   IconCornerSoft,
   IconCornerSquare,
+  IconGlyphsFilled,
+  IconGlyphsLine,
   IconLabelGlyph,
   IconLabelReactive,
   IconLabelText,
   IconLabelTextGlyph,
+  IconLightEdge,
+  IconLightGlow,
+  IconLightOff,
+  IconLightStone,
   IconMoon,
   IconMotionOff,
   IconMotionStorm,
@@ -272,8 +278,8 @@ export function LookPage({
               stone.click(next)
             }}
             options={[
-              ...LIGHT_LEVELS.map((l) => ({ value: l, label: t(lightKey[l]) })),
-              ...(stone.offered ? [{ value: 'stone' as Light, label: t(lightKey.stone) }] : []),
+              ...LIGHT_LEVELS.map((l) => ({ value: l, label: t(lightKey[l]), icon: lightGlyph[l] })),
+              ...(stone.offered ? [{ value: 'stone' as Light, label: t(lightKey.stone), icon: lightGlyph.stone }] : []),
             ]}
           />
         </SettingsRow>
@@ -287,7 +293,7 @@ export function LookPage({
             hue={selectorHue()}
             value={glyphs}
             onChange={onGlyphs}
-            options={GLYPH_STYLES.map((g) => ({ value: g, label: t(glyphsKey[g]) }))}
+            options={GLYPH_STYLES.map((g) => ({ value: g, label: t(glyphsKey[g]), icon: glyphsGlyph[g] }))}
           />
         </SettingsRow>
 
@@ -569,6 +575,18 @@ const glyphsKey = {
   filled: 'look.glyphsFilled',
   line: 'look.glyphsLine',
 } as const
+
+const lightGlyph = {
+  off: <IconLightOff />,
+  edge: <IconLightEdge />,
+  glow: <IconLightGlow />,
+  stone: <IconLightStone />,
+}
+
+const glyphsGlyph = {
+  filled: <IconGlyphsFilled />,
+  line: <IconGlyphsLine />,
+}
 
 const axisKey = {
   buttons: 'look.labelsButtons',

@@ -741,10 +741,10 @@ export function Settings() {
               stone.tap(light);
             }}
             options={[
-              { value: "off", label: t("look.lightOff") },
-              { value: "edge", label: t("look.lightEdge") },
-              { value: "glow", label: t("look.lightGlow") },
-              ...(stone.offered ? [{ value: "stone" as Light, label: t("look.lightStone") }] : []),
+              { value: "off", label: t("look.lightOff"), glyph: "IconLightOff" },
+              { value: "edge", label: t("look.lightEdge"), glyph: "IconLightEdge" },
+              { value: "glow", label: t("look.lightGlow"), glyph: "IconLightGlow" },
+              ...(stone.offered ? [{ value: "stone" as Light, label: t("look.lightStone"), glyph: "IconLightStone" }] : []),
             ]}
           />
 
@@ -754,8 +754,8 @@ export function Settings() {
             value={look.glyphs}
             onChange={(glyphs) => setAppearance({ glyphs })}
             options={[
-              { value: "filled", label: t("look.glyphsFilled") },
-              { value: "line", label: t("look.glyphsLine") },
+              { value: "filled", label: t("look.glyphsFilled"), glyph: "IconGlyphsFilled" },
+              { value: "line", label: t("look.glyphsLine"), glyph: "IconGlyphsLine" },
             ]}
           />
 

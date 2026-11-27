@@ -658,6 +658,60 @@ export function IconRowComfortable(props: SVGProps<SVGSVGElement>) {
   )
 }
 
+/** Light off, the plain shadows. Drawn for GlimStone. */
+export function IconLightOff(props: SVGProps<SVGSVGElement>) {
+  return (
+    <G box="0 0 14 14" line="IconLightOff" {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M3.857 0.745A7 7 0 0 1 13.255 10.143L11.731 8.619A5 5 0 0 0 5.381 2.269ZM10.143 13.255A7 7 0 0 1 0.745 3.857L2.269 5.381A5 5 0 0 0 8.619 11.731ZM1.907 0.493L13.507 12.093A1 1 0 0 1 12.093 13.507L0.493 1.907A1 1 0 0 1 1.907 0.493Z" />
+    </G>
+  )
+}
+
+/** Light on the top edge of every raised surface. Drawn for GlimStone. */
+export function IconLightEdge(props: SVGProps<SVGSVGElement>) {
+  return (
+    <G box="0.212 -1.387 13.576 13.576" line="IconLightEdge" {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M3.2 7A3.8 3.8 0 1 0 10.8 7A3.8 3.8 0 1 0 3.2 7ZM0.239 5.188A7 7 0 0 1 13.761 5.188A0.85 0.85 0 0 1 12.119 5.628A5.3 5.3 0 0 0 1.881 5.628A0.85 0.85 0 0 1 0.239 5.188Z" />
+    </G>
+  )
+}
+
+/** Glow, light on the accent fills as well. Drawn for GlimStone. */
+export function IconLightGlow(props: SVGProps<SVGSVGElement>) {
+  return (
+    <G box="0 0 14 14" line="IconLightGlow" {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M3.2 7A3.8 3.8 0 1 0 10.8 7A3.8 3.8 0 1 0 3.2 7ZM0 7A7 7 0 1 0 14 7A7 7 0 1 0 0 7ZM1.7 7A5.3 5.3 0 1 0 12.3 7A5.3 5.3 0 1 0 1.7 7Z" />
+    </G>
+  )
+}
+
+/** The stone, the hidden light level above glow. Drawn for GlimStone. */
+export function IconLightStone(props: SVGProps<SVGSVGElement>) {
+  return (
+    <G box="0 0.3 14 14" line="IconLightStone" {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M3.6 1.2H10.4L14 5.2H0ZM0 6.7H14L7 13.4Z" />
+    </G>
+  )
+}
+
+/** Glyphs drawn filled. Drawn for GlimStone. */
+export function IconGlyphsFilled(props: SVGProps<SVGSVGElement>) {
+  return (
+    <G box="0.3 0.3 13.4 13.4" {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M7 0.3L10.948 4.371A5.5 5.5 0 1 1 3.052 4.371Z" />
+    </G>
+  )
+}
+
+/** Glyphs drawn as lines. Drawn for GlimStone. */
+export function IconGlyphsLine(props: SVGProps<SVGSVGElement>) {
+  return (
+    <G box="0.3 0.3 13.4 13.4" line="IconGlyphsLine" {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M7 0.3L10.948 4.371A5.5 5.5 0 1 1 3.052 4.371ZM7 2.455L9.871 5.415A4 4 0 1 1 4.129 5.415Z" />
+    </G>
+  )
+}
+
 /** The accent takes the system's colour. Drawn for GlimStone. */
 export function IconAccentSystem(props: SVGProps<SVGSVGElement>) {
   return (
@@ -1131,6 +1185,11 @@ const LINE: Record<string, string> = {
   IconLabelReactive: "<path d=\"M14 4.1 12 6\" /><path d=\"m5.1 8-2.9-.8\" /><path d=\"m6 12-1.9 2\" /><path d=\"M7.2 2.2 8 5.1\" /><path d=\"M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z\" />",
   IconRowCompact: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M21 7.5H3\" /><path d=\"M21 12H3\" /><path d=\"M21 16.5H3\" />",
   IconRowComfortable: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M3 12h18\" />",
+  IconLightOff: "<path d=\"M16.8 11.2c.8-.9 1.2-2 1.2-3.2a6 6 0 0 0-9.3-5\" /><path d=\"m2 2 20 20\" /><path d=\"M6.3 6.3a4.67 4.67 0 0 0 1.2 5.2c.7.7 1.3 1.5 1.5 2.5\" /><path d=\"M9 18h6\" /><path d=\"M10 22h4\" />",
+  IconLightEdge: "<path d=\"M14 21h1\" /><path d=\"M21 14v1\" /><path d=\"M21 19a2 2 0 0 1-2 2\" /><path d=\"M21 9v1\" /><path d=\"M3 14v1\" /><path d=\"M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2\" /><path d=\"M3 9v1\" /><path d=\"M5 21a2 2 0 0 1-2-2\" /><path d=\"M9 21h1\" />",
+  IconLightGlow: "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" />",
+  IconLightStone: "<path d=\"M10.5 3 8 9l4 13 4-13-2.5-6\" /><path d=\"M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z\" /><path d=\"M2 9h20\" />",
+  IconGlyphsLine: "<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\" />",
   IconAccentSystem: "<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\" /><path d=\"m14 7 3 3\" /><path d=\"M5 6v4\" /><path d=\"M19 14v4\" /><path d=\"M10 2v2\" /><path d=\"M7 8H3\" /><path d=\"M21 16h-4\" /><path d=\"M11 3H9\" />",
   IconGear: "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />",
   IconDashboard: "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" /><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />",

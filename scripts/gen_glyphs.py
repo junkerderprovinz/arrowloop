@@ -114,7 +114,7 @@ STANDARD = [
     "IconTabLook",
     "IconTabSecurity",
     "IconTabStorage",
-    # The Look page's choices: design, corners, motion, labels and the job view.
+    # The Look page's choices: design, corners, motion, light, glyph style, labels and the job view.
     "IconMoon",
     "IconSun",
     "IconThemeSystem",
@@ -126,6 +126,12 @@ STANDARD = [
     "IconMotionSubtle",
     "IconMotionWild",
     "IconMotionStorm",
+    "IconLightOff",
+    "IconLightEdge",
+    "IconLightGlow",
+    "IconLightStone",
+    "IconGlyphsFilled",
+    "IconGlyphsLine",
     "IconLabelText",
     "IconLabelTextGlyph",
     "IconLabelGlyph",
