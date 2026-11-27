@@ -162,15 +162,16 @@
 
 /* The light engine (data-light, applyLight in appearance.ts): how light falls
    on the stone. Edge, the look without a setting, draws a light top edge on
-   every raised surface and on the lit controls. Glow also lets the one accent
-   fill, an on switch and a running bar catch light from above, and stone, the
-   hidden level, is glow with a grain over the page. Off leaves the plain
-   shadows. Declared wherever a theme is set, so each light-dark() lands on that
-   theme. */
+   every raised surface and on the lit controls. Glow brightens that edge, lets
+   light fall in from the top of every surface, and lets the accent fill, the
+   chosen segment, an on switch and a running bar catch light and glow softly,
+   and stone, the hidden level, is glow with a grain over the page. Off leaves
+   the plain shadows. Declared wherever a theme is set, so each light-dark()
+   lands on that theme. */
 :root,
 [data-theme] {
   /* The light top edge of a raised surface. */
-  --light-edge: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.075));
+  --light-edge: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.1));
 
   /* The raised step: the edge, a faint contact line that keeps a white card off
      a white page, and a short shadow under it. The shadow is neutral black,
@@ -179,7 +180,7 @@
 
   /* A lit control: the quiet button and the chosen segment take the edge and a
      short shadow of their own. */
-  --elevation-control: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08)), 0 1px 2px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.3));
+  --elevation-control: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1)), 0 1px 2px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.3));
 
   /* A tile at rest: the edge and a faint contact line round its wash. */
   --elevation-tile: inset 0 1px 0 0 light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.06)), 0 0 0 1px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.25));
@@ -192,10 +193,14 @@
 
   /* The accent button's edge: a top light and an inner line a shade under the
      fill. */
-  --elevation-accent: none;
+  --elevation-accent: 0 0 0 0 transparent;
 
   /* The light a running bar sheds on its track. */
   --light-progress: none;
+
+  /* The soft accent light an accent fill, the chosen segment and an on switch
+     shed around them. */
+  --light-halo: 0 0 0 0 transparent;
 }
 
 /* Off: the shadows without the edge, and the controls flat. */
@@ -203,18 +208,22 @@
 :root[data-light="off"] [data-theme] {
   --light-edge: inset 0 0 0 0 transparent;
   --elevation-raised: 0 1px 2px light-dark(rgba(0, 0, 0, .06), rgba(0, 0, 0, .40)), 0 18px 40px -24px light-dark(rgba(0, 0, 0, .35), rgba(0, 0, 0, .85));
-  --elevation-control: none;
+  --elevation-control: 0 0 0 0 transparent;
   --elevation-tile: 0 0 0 1px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.25));
 }
 
-/* Glow and stone: the accent fill, an on switch and a running bar catch the
-   light. */
+/* Glow and stone: a brighter edge with light falling in from the top, and the
+   accent fill, the chosen segment, an on switch and a running bar catch the
+   light and glow. */
 :root:is([data-light="glow"], [data-light="stone"]),
 :root:is([data-light="glow"], [data-light="stone"]) [data-theme] {
-  --light-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.06));
-  --light-sheen-on: linear-gradient(to bottom, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 60%);
+  --light-edge: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.16)), inset 0 18px 28px -22px light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.08));
+  --elevation-control: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.16)), 0 1px 2px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.3));
+  --light-sheen: linear-gradient(to bottom, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.04) 55%, rgb(0 0 0 / 0.08));
+  --light-sheen-on: linear-gradient(to bottom, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0) 65%);
   --elevation-accent: inset 0 1px 0 0 rgb(255 255 255 / 0.45), inset 0 0 0 1px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.25);
   --light-progress: 0 0 10px -2px color-mix(in srgb, var(--accent) 55%, transparent);
+  --light-halo: 0 0 16px -3px color-mix(in oklab, var(--accent) 70%, transparent);
 }
 
 /* Elevation in fixed steps. Every surface stands on one of them, and a step is
@@ -3936,7 +3945,7 @@
     background-color: var(--accent);
     background-image: var(--light-sheen);
     color: var(--accent-contrast);
-    box-shadow: var(--elevation-accent);
+    box-shadow: var(--elevation-accent), var(--light-halo);
   }
   .glim-btn--neutral {
     background-color: var(--stone-surface3);
@@ -3992,6 +4001,7 @@
   .glim-toggle-track[aria-checked="true"] {
     background-color: var(--accent);
     background-image: var(--light-sheen-on);
+    box-shadow: var(--light-halo);
   }
   .glim-toggle-track:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring);
@@ -5091,8 +5101,9 @@
   }
   .glim-sel .glim-sel-seg.glim-active {
     background-color: var(--accent);
+    background-image: var(--light-sheen);
     color: var(--accent-contrast);
-    box-shadow: var(--elevation-control);
+    box-shadow: var(--elevation-control), var(--light-halo);
   }
   /* A strip that picks one value is one track, and its fill sits on a thumb
      under the segments that glides from the old choice to the new one
@@ -5120,7 +5131,8 @@
     z-index: var(--z-raised);
     border-radius: var(--radius-pill);
     background-color: var(--accent);
-    box-shadow: var(--elevation-control);
+    background-image: var(--light-sheen);
+    box-shadow: var(--elevation-control), var(--light-halo);
     pointer-events: none;
   }
   .glim-sel-thumb:not([data-placed]),
@@ -8238,7 +8250,7 @@
       background-color: Highlight;
       color: HighlightText;
     }
-    :is(.glim-select-item, .glim-menu-item)[data-highlighted], .glim-time-option:focus {
+    :is(.glim-select-item, .glim-menu-item)[data-highlighted] {
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
@@ -8680,65 +8692,56 @@
     padding-inline: var(--space-3);
     color: var(--stone-text-sub);
   }
-  /* The clock's button ends a time as the calendar glyph ends a date field,
-     quiet until the pointer or the keys reach it, and then it takes the
-     segments' soft fill. */
-  .glim-time-pick {
-    display: inline-grid;
-    place-items: center;
-    margin-inline: var(--space-2) calc(-1 * var(--space-2));
-    padding: var(--space-2);
-    border: 0;
-    border-radius: var(--space-2);
-    background-color: transparent;
-    color: var(--stone-text-sub);
-    cursor: pointer;
-  }
-  .glim-time-pick > svg {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
-  .glim-time-pick:hover:not(:disabled) { background-color: var(--hover); }
-  .glim-time-pick:focus-visible {
-    outline: none;
-    background-color: var(--accent-soft);
-    color: var(--stone-text);
-  }
-  .glim-time-pick:disabled { cursor: not-allowed; }
-  /* The clock: the hours and the minutes side by side, each a column that
-     scrolls on its own and keeps the wheel from the page at its ends. The
-     chosen value is marked as a select's list marks it, bold with the tick. */
-  .glim-popover.glim-time-panel {
-    display: flex;
-    gap: var(--space-2);
-    padding: var(--space-2);
+  /* The clock face a press into the field opens: a round plate on the
+     popover's surface with the numbers on one ring, or the hours on two, the
+     outer one 1 to 12 and the inner one 13 to 23 and 00. The chosen number
+     stands on a disc of the accent at the end of a hand from the centre. The
+     segment the face edits keeps the soft fill while the face is open. */
+  .glim-time-seg[data-editing] { background-color: var(--accent-soft); color: var(--stone-text); }
+  .glim-popover.glim-time-dial {
+    padding: var(--space-4);
     cursor: default;
+    user-select: none;
   }
-  .glim-time-column {
-    position: relative;
-    display: grid;
-    align-content: start;
-    height: 15rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
+  .glim-time-dial svg {
+    display: block;
+    width: 13rem;
+    height: 13rem;
+    touch-action: none;
   }
-  .glim-time-option {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-    padding: var(--space-3) var(--space-5);
-    border-radius: var(--radius-control);
-    color: var(--stone-text);
+  .glim-time-dial-plate { fill: var(--field-part); }
+  .glim-time-dial-mark text {
+    fill: var(--stone-text);
     font-size: var(--text-body);
-    outline: none;
-    cursor: pointer;
+    text-anchor: middle;
+    dominant-baseline: central;
   }
-  .glim-time-option:is(:hover, :focus) { background-color: var(--hover); }
-  .glim-time-option[aria-selected="true"] { font-weight: 600; }
+  .glim-time-dial-mark[data-inner] text {
+    fill: var(--stone-text-sub);
+    font-size: var(--text-meta);
+  }
+  .glim-time-dial-mark[data-chosen] text {
+    fill: var(--accent-contrast);
+    font-weight: 600;
+  }
+  .glim-time-dial-hand {
+    transform-box: view-box;
+    transform-origin: 100px 100px;
+  }
+  .glim-time-dial-hand line {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .glim-time-dial-hand circle,
+  .glim-time-dial-hub { fill: var(--accent); }
+  .glim-time-dial-hand .glim-time-dial-dot { fill: var(--accent-contrast); }
 }
+/* The hand turns on the control spring, a new face fades in over the old, and
+   the face itself fades in like a bubble and goes at once. */
 @media (prefers-reduced-motion: no-preference) {
-  .glim-time-panel { animation: glim-fade-in var(--motion-fade-dur, 0s) ease-out; }
+  .glim-time-dial { animation: glim-fade-in var(--motion-fade-dur, 0s) ease-out; }
+  .glim-time-dial-marks { animation: glim-fade-in var(--motion-fade-dur, 0s) ease-out; }
+  .glim-time-dial-hand { transition: transform var(--motion-control-dur) var(--motion-spring); }
 }
 
 /* Rating: each star is drawn twice, a ground in the muted text colour, which
