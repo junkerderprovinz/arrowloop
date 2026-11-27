@@ -123,7 +123,7 @@ export function Anomalies({
             ) : shown.length === 0 ? (
               <Empty>{pool.length === 0 ? t('anomaly.none') : t('anomaly.noneShown')}</Empty>
             ) : (
-              <ul className="flex flex-col gap-2.5">
+              <ul className="flex flex-col gap-8">
                 {shown.map((f, i) => (
                   <FindingCard
                     key={f.id}

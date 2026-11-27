@@ -291,8 +291,8 @@ export function Selector<T extends string>({
       aria-labelledby={labelledBy}
       className={
         `${hug && !pairs && (!oneRow || rowFit === 'even') ? 'w-fit max-w-full' : 'w-full'} ${pairs ? 'items-stretch ' : ''}${
-          variant === 'well' ? 'glim-well flex gap-[0.2rem] p-[0.2rem]' : 'flex gap-1'
-        } ${oneRow ? 'flex-nowrap' : 'flex-wrap'}`
+          variant === 'well' ? 'glim-sel glim-sel--well glim-well flex gap-[0.2rem] p-[0.2rem]' : 'glim-sel glim-sel--chip flex gap-1'
+        } ${oneRow ? 'flex-nowrap' : 'flex-wrap'} contain-none`
       }
       style={{
         borderRadius: variant === 'well' ? 'var(--radius-pill)' : undefined,
@@ -339,30 +339,22 @@ export function Selector<T extends string>({
                   : { minWidth: `calc(var(--btn-w-${stage}) / ${n})`, flex: '1 0 auto' }),
             }}
             className={[
-              'glim-hue glim-hue-icon glim-tab inline-flex items-center justify-center gap-1.5 px-3',
+              'glim-hue glim-hue-icon glim-tab glim-sel-seg inline-flex items-center justify-center gap-1.5 px-3 text-meta',
               // A height token rather than padding, so every strip is exactly
               // the same height.
               // A pair grows with a label that wraps instead of cutting it off.
               pairs
-                ? 'min-h-[calc(var(--btn-h)-0.4rem)] py-1 text-center text-meta font-medium'
+                ? 'min-h-[calc(var(--btn-h)-0.4rem)] py-1 text-center'
                 : dense
-                ? 'h-7 text-meta font-medium'
+                ? 'h-7'
                 : low
                 ? variant === 'well'
-                  ? 'h-[calc(var(--btn-h)-0.4rem)] text-meta font-medium'
-                  : 'h-[var(--btn-h)] text-meta font-medium'
-                : 'h-[var(--badge-md)] text-meta font-medium',
+                  ? 'h-[calc(var(--btn-h)-0.4rem)]'
+                  : 'h-[var(--btn-h)]'
+                : 'h-[var(--badge-md)]',
               '[transition:background-color_var(--motion-content-dur)_var(--motion-ease)]',
-              disabled
-                ? active
-                  ? 'bg-off text-off'
-                  : 'bg-transparent text-off'
-                : active
-                ? 'glim-active bg-accent text-accentContrast [background-image:var(--light-sheen)] [box-shadow:var(--elevation-control),var(--light-halo)]'
-                : variant === 'well'
-                  ? 'bg-transparent text-stone-textSub hover:bg-hover hover:text-stone-text'
-                  : // With no groove behind it, an idle chip needs its own fill.
-                    'bg-stone-surface2 text-stone-textSub hover:bg-hover hover:text-stone-text',
+              // GlimStone draws the idle segments and the chosen one's tint.
+              disabled ? (active ? 'bg-off font-medium text-off' : 'bg-transparent font-medium text-off') : active ? 'glim-active font-semibold' : 'font-medium',
             ].join(' ')}
           >
             {o.icon && (
@@ -383,7 +375,7 @@ export function Selector<T extends string>({
                   e.stopPropagation()
                 }}
               >
-                <InfoBubble tip={o.hint} onAccent={active} />
+                <InfoBubble tip={o.hint} />
               </span>
             )}
           </button>

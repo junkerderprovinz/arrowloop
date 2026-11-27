@@ -65,8 +65,7 @@ function page({
   findings = [] as Finding[],
   counts = none,
   anomalies = true,
-  trashUnchecked = false,
-}: { jobs?: Job[]; runs?: Run[]; findings?: Finding[]; counts?: NavCounts; anomalies?: boolean; trashUnchecked?: boolean } = {}) {
+}: { jobs?: Job[]; runs?: Run[]; findings?: Finding[]; counts?: NavCounts; anomalies?: boolean } = {}) {
   render(
     <ToastProvider>
       <OpenJob.Provider value={opened}>
@@ -76,7 +75,6 @@ function page({
           findings={findings}
           counts={counts}
           anomalies={anomalies}
-          trashUnchecked={trashUnchecked}
           progress={{}}
           onSaved={() => undefined}
         />
@@ -85,7 +83,8 @@ function page({
   )
 }
 
-const tile = (label: string) => screen.getByText(label, { selector: 'a span' }).closest('a') as HTMLAnchorElement
+const need = (label: string) => screen.getByText(label, { selector: '.glim-status-summary-label' }).closest('li') as HTMLLIElement
+const needs = () => [...document.querySelectorAll('.glim-status-summary-need')].map((li) => li.textContent)
 
 beforeEach(() => {
   config.mockReset()
@@ -99,44 +98,38 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('the overview', () => {
-  it('says all is well when nothing waits', () => {
+  it('says all is well in one calm line when nothing waits', () => {
     page()
-    expect(screen.getByRole('heading', { level: 1, name: 'All is well' })).toBeTruthy()
+    expect(screen.getByText('All is well', { selector: '.glim-status-summary-title' })).toBeTruthy()
+    expect(document.querySelector('.glim-status-summary-needs')).toBeNull()
   })
 
   it('counts what waits for the person in its headline, a failed run among it', () => {
     page({ jobs: [job('photos', { recent: [ran(1, 'photos', 'disk full')] }), job('music')], counts: { ...none, conflicts: 2 } })
-    expect(screen.getByRole('heading', { level: 1, name: 'Waiting for you: 3' })).toBeTruthy()
+    expect(screen.getByText('Waiting for you: 3', { selector: '.glim-status-summary-title' })).toBeTruthy()
+    expect(document.querySelector('.glim-status-summary')!.getAttribute('data-tone')).toBe('fail')
   })
 
-  it('counts each kind on a tile that leads to its page', () => {
+  it('lists only the counts that want something, each with the way to its page', () => {
     page({
       jobs: [job('photos', { running: true }), job('music', { disabled: true }), job('docs', { recent: [ran(1, 'docs', 'gone')] })],
       counts: { running: 1, conflicts: 4, trash: 7, findings: 2 },
     })
-    const counted = (label: string) => [tile(label).querySelector('span')?.textContent, tile(label).getAttribute('href')]
-    expect(counted('Running')).toEqual(['1', '/jobs'])
-    expect(counted('Paused')).toEqual(['1', '/jobs'])
-    expect(counted('Failed')).toEqual(['1', '/jobs'])
-    expect(counted('Conflicts')).toEqual(['4', '/conflicts'])
-    expect(counted('Anomalies')).toEqual(['2', '/anomalies'])
-    expect(counted('Trash')).toEqual(['7', '/trash'])
+    expect(needs()).toEqual(['1FailedShow', '4ConflictsResolve', '2AnomaliesReview'])
+    fireEvent.click(within(need('Failed')).getByRole('button', { name: 'Show' }))
+    expect(window.location.pathname).toBe('/jobs')
+    fireEvent.click(within(need('Anomalies')).getByRole('button', { name: 'Review' }))
+    expect(window.location.pathname).toBe('/anomalies')
   })
 
-  it('says the trash count leaves out the jobs whose VPN is off', () => {
-    page({ counts: { ...none, trash: 3 }, trashUnchecked: true })
-    expect(tile('Trash').textContent).toContain('3')
-    expect(tile('Trash').textContent).toContain('Not counting the jobs whose VPN is off')
+  it('leaves the anomalies out while the notes are off', () => {
+    page({ anomalies: false, counts: { ...none, findings: 3 } })
+    expect(document.querySelector('.glim-status-summary-needs')).toBeNull()
   })
 
-  it('leaves the Anomalies tile out while the notes are off', () => {
-    page({ anomalies: false })
-    expect(screen.queryByText('Anomalies', { selector: 'a span' })).toBeNull()
-  })
-
-  it('follows a tile to its page', () => {
+  it('follows a count to its page from anywhere on its line', () => {
     page({ counts: { ...none, conflicts: 1 } })
-    fireEvent.click(tile('Conflicts'))
+    fireEvent.click(need('Conflicts'))
     expect(window.location.pathname).toBe('/conflicts')
   })
 
@@ -166,23 +159,9 @@ describe('the overview', () => {
 
   it('says what to do when there is no job yet, and offers to add one', async () => {
     page({ jobs: [] })
-    expect(screen.getByRole('heading', { level: 1, name: 'No jobs yet' })).toBeTruthy()
+    expect(document.querySelector('.glim-status-summary')).toBeNull()
     expect(screen.getByText(/Add the first one/)).toBeTruthy()
-    expect(screen.queryByText('In numbers')).toBeNull()
     await waitFor(() => expect(screen.getAllByRole('button', { name: 'Add a job' })[0]!.hasAttribute('disabled')).toBe(false))
-  })
-
-  it('lets the tiles fill the card, two to a row on a phone and all in one once there is room', () => {
-    page()
-    const tiles = screen.getByTestId('overview-tiles')
-    expect(tiles.parentElement!.classList.contains('@container')).toBe(true)
-    expect(tiles.classList.contains('flex-wrap')).toBe(true)
-    for (const a of tiles.querySelectorAll('a')) {
-      expect(a.classList.contains('grow')).toBe(true)
-      expect(a.className).toContain('basis-[calc((100%-0.75rem)/2)]')
-      expect(a.className).toContain('@lg:basis-[calc((100%-1.5rem)/3)]')
-      expect(a.className).toContain('@4xl:basis-0')
-    }
   })
 
   it('shows a paired instance with its jobs, when each ran and its latest runs', async () => {

@@ -9,6 +9,7 @@ import { Badge } from '../lib/glimstone/Badge'
 import { Button } from '../lib/glimstone/Button'
 import { IconAction } from '../components/IconAction'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
+import { SubCard } from '../lib/glimstone/SubCard'
 import { Selector } from '../components/Selector'
 import { actionName } from '../lib/actionName'
 import { dayTime } from '../lib/dayTime'
@@ -198,8 +199,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
 function Skips({ title, skips }: { title: string; skips: Skip[] }) {
   const reason = useReason()
   return (
-    <section className="glim-well flex flex-col gap-2 rounded-card p-4">
-      <h3 className="glim-eyebrow">{title}</h3>
+    <SubCard title={title}>
       <ul className="flex flex-col gap-2">
         {skips.map((s) => (
           <li key={s.path} className="text-subline">
@@ -208,7 +208,7 @@ function Skips({ title, skips }: { title: string; skips: Skip[] }) {
           </li>
         ))}
       </ul>
-    </section>
+    </SubCard>
   )
 }
 
@@ -327,15 +327,15 @@ export function Version({ side, version, newer }: { side: string; version?: Side
   const { t, locale } = useT()
   if (!version) {
     return (
-      <div className="bg-stone-surface2 px-3 py-2 text-subline text-stone-textMuted" style={{ borderRadius: 'var(--radius-control)' }}>
+      <div className="text-subline text-stone-textMuted">
         {side}: {t('conflict.missing')}
       </div>
     )
   }
   return (
-    <div className="bg-stone-surface2 px-3 py-2" style={{ borderRadius: 'var(--radius-control)' }}>
+    <div>
       <div className="flex items-center gap-2">
-        <span className="text-meta font-medium uppercase tracking-wider text-stone-textMuted">{side}</span>
+        <span className="glim-eyebrow">{side}</span>
         {newer && <Badge tone="ok">{t('conflict.newer')}</Badge>}
       </div>
       <p className="mt-1 truncate font-mono text-subline" title={version.path}>

@@ -22,7 +22,7 @@ import { useRainbow } from './Shell'
  */
 const navBase =
   'glim-nav-row relative flex w-full items-center rounded-[var(--radius-pill)] px-3 py-2.5 transition select-none'
-const navActive = 'glim-active bg-accent text-accentContrast'
+const navActive = 'glim-active'
 const navInactive = 'text-[var(--sidebar-text)] hover:bg-hover hover:text-stone-text'
 
 // In rainbow mode each glyph carries its entry's own hue.

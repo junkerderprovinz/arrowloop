@@ -165,3 +165,15 @@ describe('a selector that keeps to one row', () => {
     expect(four.some((o) => shown(o.label))).toBe(false)
   })
 })
+
+describe('the chosen segment', () => {
+  it('takes the tint GlimStone draws for a selection, not a fill of its own', () => {
+    render(<Selector scale="small" value="mirror" options={options} onChange={() => undefined} label="Mode" />)
+    const chosen = screen.getByRole('tab', { selected: true })
+    const track = screen.getByRole('tablist', { name: 'Mode' })
+    expect(track.classList.contains('glim-sel')).toBe(true)
+    expect(chosen.classList).toContain('glim-sel-seg')
+    expect(chosen.classList).toContain('glim-active')
+    expect(chosen.className).not.toMatch(/bg-accent|light-sheen|light-halo|text-accentContrast/)
+  })
+})

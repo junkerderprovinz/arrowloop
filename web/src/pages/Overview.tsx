@@ -1,10 +1,12 @@
-import { useState, type CSSProperties, type MouseEvent } from 'react'
+import type { MouseEvent } from 'react'
+import { StatusSummary, type StatusNeed } from '@glimstone/react/StatusSummary'
 
 import { IconAction } from '../components/IconAction'
 import { IconAdd, IconPlay, IconStop } from '../components/glyphs'
-import { JobEditor, useConfigErrors } from '../components/JobEditor'
+import { useConfigErrors } from '../components/JobEditor'
+import { useJobMenu } from '../components/JobMenu'
 import { JobStatusLine } from '../components/JobStatusLine'
-import { LogoMark } from '../components/LogoMark'
+import { Menu, type MenuItem } from '../components/Menu'
 import { OtherInstances } from '../components/OtherInstances'
 import { PageAction, PageActions } from '../components/PageActions'
 import { RecentRun } from '../components/RecentRun'
@@ -15,8 +17,7 @@ import { useJobConfig } from './Editor'
 import { openHistory } from './History'
 import { useEngineSettings } from './settings/engineSettings'
 import type { Finding } from '../lib/anomalies'
-import { api, type Job, type OpenConflict, type Run, type RunEvent } from '../lib/api'
-import { hueVars } from '../lib/appearance'
+import { api, type Job, type OpenConflict, type RunEvent, type Run } from '../lib/api'
 import { dayTime } from '../lib/dayTime'
 import { useT, type TranslationKey } from '../lib/i18n'
 import { useNarrow } from '../lib/narrow'
@@ -24,31 +25,22 @@ import { jobStatus } from '../lib/jobList'
 import type { NavCounts } from '../lib/navModel'
 import { useOpenJob } from '../lib/openJob'
 import { failing, headOf, lastAndNext, type Headline } from '../lib/overviewHead'
-import { Link } from '../lib/router'
+import { Link, navigate } from '../lib/router'
 import { useStartStop } from '../lib/startStop'
 import { useToast } from '../lib/toast'
 
 /** How many of the latest runs the Overview lists. History holds the rest. */
 const RECENT = 5
 
-const HEADLINE: Record<Exclude<Headline, 'needs'>, TranslationKey> = {
-  empty: 'overview.head.empty',
+const HEADLINE: Record<Exclude<Headline, 'needs' | 'empty'>, TranslationKey> = {
   running: 'overview.running',
   notes: 'overview.head.notes',
   allGood: 'overview.head.allGood',
 }
 
-const MARK: Record<Headline, string> = {
-  empty: 'text-stone-textMuted',
-  needs: 'text-statusWarn',
-  running: 'text-accentGlyph',
-  notes: 'text-statusOk',
-  allGood: 'text-statusOk',
-}
-
 /**
- * How the whole install stands at a glance: one sentence about it, the counts
- * of what runs and what waits, each leading to its page, the jobs in their own
+ * How the whole install stands at a glance: one sentence about it with the
+ * counts that want something, each leading to its page, the jobs in their own
  * order with their last and next run, the latest runs and the jobs of the
  * paired instances. The counts come from the shell, the same ones the rail
  * shows, so the two never disagree.
@@ -60,7 +52,6 @@ export function Overview({
   conflicts = [],
   counts,
   anomalies,
-  trashUnchecked = false,
   progress,
   onSaved,
 }: {
@@ -73,8 +64,6 @@ export function Overview({
   counts: NavCounts
   /** Whether the anomaly notes are switched on. */
   anomalies: boolean
-  /** Some trash was left uncounted, since only its job's VPN reaches it and that is off. */
-  trashUnchecked?: boolean
   progress: Record<string, RunEvent>
   onSaved: () => void
 }) {
@@ -82,7 +71,7 @@ export function Overview({
   const push = useToast()
   const config = useJobConfig(onSaved)
   useConfigErrors(config)
-  const [adding, setAdding] = useState<number | null>(null)
+  const menu = useJobMenu(config)
 
   const empty = jobs.length === 0
   const held = findings.filter((f) => f.held)
@@ -99,7 +88,7 @@ export function Overview({
 
   function add() {
     const at = config.add()
-    if (at !== null) setAdding(at)
+    if (at !== null) menu.edit(at, true)
   }
 
   // Each job is asked on its own, so one refusal leaves the others going.
@@ -113,24 +102,16 @@ export function Overview({
 
   return (
     <Stack>
-      <Head headline={head.headline} needs={head.needs} jobs={jobs} paused={!!settings.draft.pauseAutomatic} />
-
-      {!empty && (
-        <Card title={t('overview.numbers')} hint={t('overview.numbersHint')} hueIndex={0}>
-          {/* The tiles go by the card's width rather than the window's, which the
-              sidebar takes its part of, and a short last row stretches too, so
-              they always fill the card. */}
-          <div className="@container">
-            <div data-testid="overview-tiles" className="flex flex-wrap gap-3">
-              <Tile to="/jobs" label={t('status.running')} value={counts.running} tone={counts.running > 0 ? 'run' : undefined} />
-              <Tile to="/jobs" label={t('status.paused')} value={jobs.filter((j) => j.disabled).length} />
-              <Tile to="/jobs" label={t('status.failed')} value={jobs.filter(failing).length} tone="fail" />
-              <Tile to="/conflicts" label={t('nav.conflicts')} value={counts.conflicts} tone="warn" />
-              {anomalies && <Tile to="/anomalies" label={t('nav.anomalies')} value={counts.findings} tone={held.length > 0 ? 'warn' : undefined} />}
-              <Tile to="/trash" label={t('nav.trash')} value={counts.trash} note={trashUnchecked ? t('overview.trashUnchecked') : undefined} />
-            </div>
-          </div>
-        </Card>
+      {head.headline !== 'empty' && (
+        <Summary
+          headline={head.headline}
+          needs={head.needs}
+          jobs={jobs}
+          paused={!!settings.draft.pauseAutomatic}
+          failed={jobs.filter(failing).length}
+          conflicts={counts.conflicts}
+          findings={anomalies ? counts.findings : 0}
+        />
       )}
 
       {empty ? (
@@ -142,14 +123,14 @@ export function Overview({
         </Card>
       ) : (
         // Side by side where there is room, the jobs taking the larger part.
-        <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-6">
+        <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-6">
           <Card title={t('nav.jobs')} hint={t('overview.jobsHint')} hueIndex={1}>
             <ul className="-mx-2 flex flex-col">
-              {jobs.map((job, i) => (
+              {jobs.map((job) => (
                 <JobLine
                   key={job.name}
                   job={job}
-                  hueIndex={i}
+                  more={menu.more(job)}
                   held={findings.find((f) => f.held && f.job === job.name)}
                   note={findings.find((f) => !f.held && f.job === job.name)}
                   conflict={conflicts.some((c) => c.job === job.name)}
@@ -181,9 +162,7 @@ export function Overview({
 
       <OtherInstances firstHue={3} />
 
-      {adding !== null && config.jobs?.[adding] && (
-        <JobEditor config={config} at={adding} added onClose={() => setAdding(null)} />
-      )}
+      {menu.windows}
 
       <PageActions>
         {empty ? (
@@ -211,11 +190,27 @@ export function Overview({
 }
 
 /**
- * The page's opening sentence beside the app's mark in the colour of how
- * things stand, and under it when the last run ended and the next one starts.
- * The mark turns while anything runs, as a running job's mark does.
+ * The page's opening sentence beside its mark, when the last run ended and the
+ * next one starts, and under it each count that wants something with the way
+ * to where it is taken care of. A count of zero is left out.
  */
-function Head({ headline, needs, jobs, paused }: { headline: Headline; needs: number; jobs: Job[]; paused: boolean }) {
+function Summary({
+  headline,
+  needs,
+  jobs,
+  paused,
+  failed,
+  conflicts,
+  findings,
+}: {
+  headline: Exclude<Headline, 'empty'>
+  needs: number
+  jobs: Job[]
+  paused: boolean
+  failed: number
+  conflicts: number
+  findings: number
+}) {
   const { t, locale } = useT()
   const { last, next } = lastAndNext(jobs)
   const when = (at: string) => dayTime(at, locale, (p) => t('list.when', p))
@@ -225,42 +220,21 @@ function Head({ headline, needs, jobs, paused }: { headline: Headline; needs: nu
   ]
     .filter(Boolean)
     .join(' · ')
+  const lead = (to: string, labelKey: TranslationKey) => ({ label: t(labelKey), labelKey, onClick: () => navigate(to) })
+  const waiting: StatusNeed[] = [
+    { count: failed, label: t('status.failed'), tone: 'fail', action: lead('/jobs', 'overview.need.show') },
+    { count: conflicts, label: t('nav.conflicts'), action: lead('/conflicts', 'overview.need.resolve') },
+    { count: findings, label: t('nav.anomalies'), action: lead('/anomalies', 'overview.need.review') },
+  ]
   return (
-    <div data-testid="overview-head" data-new="overview" className="flex items-center gap-4 pt-2 md:gap-5">
-      <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-stone-surface ${MARK[headline]}`}>
-        <LogoMark size={36} className={headline === 'running' ? 'al-turning shrink-0' : 'shrink-0'} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <h1 className="text-status font-semibold leading-tight text-stone-text">
-          {headline === 'needs' ? t('overview.head.needs', { count: needs }) : t(HEADLINE[headline])}
-        </h1>
-        {line && <p className="glim-num mt-1 text-subline text-stone-textSub">{line}</p>}
-      </div>
+    <div data-testid="overview-head" data-new="overview">
+      <StatusSummary
+        tone={headline !== 'needs' ? 'ok' : failed > 0 ? 'fail' : 'warn'}
+        title={headline === 'needs' ? t('overview.head.needs', { count: needs }) : t(HEADLINE[headline])}
+        detail={line || undefined}
+        needs={waiting}
+      />
     </div>
-  )
-}
-
-const TONE = {
-  run: 'text-accentGlyph',
-  warn: 'text-statusWarn',
-  fail: 'text-statusFail',
-} as const
-
-/** A count that leads to the page listing what it counts. Its colour only shows while there is something to count. */
-/** A count and what it counts. `note` says what the count leaves out. */
-function Tile({ to, label, value, tone, note }: { to: string; label: string; value: number; tone?: keyof typeof TONE; note?: string }) {
-  const { lang } = useT()
-  return (
-    <Link
-      to={to}
-      className="glim-row flex min-w-0 grow basis-[calc((100%-0.75rem)/2)] flex-col gap-1 rounded-control bg-stone-surface2 px-4 py-3 @lg:basis-[calc((100%-1.5rem)/3)] @4xl:basis-0 transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
-    >
-      <span className={`glim-num text-status font-semibold leading-tight ${tone && value > 0 ? TONE[tone] : 'text-stone-text'}`}>
-        {new Intl.NumberFormat(lang).format(value)}
-      </span>
-      <span className="text-subline leading-tight text-stone-textSub [overflow-wrap:anywhere]">{label}</span>
-      {note && <span className="text-meta leading-tight text-stone-textMuted [overflow-wrap:anywhere]">{note}</span>}
-    </Link>
   )
 }
 
@@ -270,13 +244,13 @@ function keepInLine(e: MouseEvent) {
 }
 
 /**
- * One job on one line, as the compact job list draws it: its colour, its name,
- * its status, when it ran last and runs next, and Run now. A click anywhere else
- * opens the job.
+ * One job on one line, as the compact job list draws it: its name, its status,
+ * when it ran last and runs next, Run now and More. A click anywhere else opens
+ * the job.
  */
 function JobLine({
   job,
-  hueIndex,
+  more,
   held,
   note,
   conflict,
@@ -284,7 +258,7 @@ function JobLine({
   onAnswered,
 }: {
   job: Job
-  hueIndex: number
+  more: MenuItem[]
   held?: Finding
   note?: Finding
   conflict: boolean
@@ -304,10 +278,8 @@ function JobLine({
     <li
       data-job={job.name}
       onClick={() => open(job.name)}
-      style={hueVars(hueIndex) as CSSProperties}
-      className="glim-hue glim-row flex cursor-pointer items-center gap-3 rounded-control px-2 py-2 hover:bg-hover"
+      className="glim-row flex cursor-pointer items-center gap-3 rounded-control px-2 py-2 hover:bg-hover"
     >
-      <span aria-hidden className="h-6 w-1.5 shrink-0 rounded-[var(--radius-pill)] bg-accent" />
       {/* On a phone the status goes under the name, so the name keeps its room. */}
       <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
         <span className="flex min-w-0 flex-col gap-0.5 sm:flex-1">
@@ -329,7 +301,7 @@ function JobLine({
           <JobStatusLine job={job} status={status} heldFinding={held?.id} noteFinding={note?.id} event={event} />
         </span>
       </span>
-      <span className="flex shrink-0" onClick={keepInLine}>
+      <span className="flex shrink-0 items-center gap-1.5" onClick={keepInLine}>
         <IconAction
           title={startStop.label}
           labelKey={startStop.labelKey}
@@ -338,6 +310,7 @@ function JobLine({
           className={narrow ? 'glim-glyph-only' : ''}
           onClick={startStop.press}
         />
+        <Menu label={t('list.more')} labelKey="list.more" items={more} glyphOnly />
       </span>
     </li>
   )

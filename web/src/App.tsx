@@ -22,7 +22,7 @@ import { Trash } from './pages/Trash'
 import { Welcome } from './pages/Welcome'
 import { Settings } from './pages/settings/Settings'
 import { DEFAULT_ACCENT, PRESET_HEXES, type LookProps } from './pages/settings/LookPage'
-import { rememberedTile, settingsTiles } from './pages/settings/tiles'
+import { settingsTiles } from './pages/settings/tiles'
 import { WhatsNewHost } from './pages/settings/WhatsNew'
 import {
   api,
@@ -425,7 +425,6 @@ export function App({ signOut = false }: { signOut?: boolean }) {
         pins,
         anomalies: anomaliesOn,
         tiles: tiles.map((x) => x.id),
-        remembered: rememberedTile(),
         fresh,
       }),
     [pathname, search, pins, anomaliesOn, tiles, fresh],
@@ -506,7 +505,6 @@ export function App({ signOut = false }: { signOut?: boolean }) {
       conflicts={conflicts?.conflicts}
       counts={counts}
       anomalies={anomaliesOn === true}
-      trashUnchecked={!!orderedTrash?.some((s) => s.unchecked)}
       progress={progress}
       onSaved={saved}
     />

@@ -23,7 +23,7 @@ const slotBase =
   'glim-nav-row glim-hue glim-hue-icon flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-control text-meta'
 
 function slotClass(active: boolean): string {
-  return `${slotBase} ${active ? 'glim-active bg-accent text-accentContrast font-semibold' : 'text-stone-textMuted'}`
+  return `${slotBase} ${active ? 'glim-active' : 'text-stone-textMuted'}`
 }
 
 /** The glyph over its word; in the hiding modes the word is the accessible name. */
@@ -213,7 +213,7 @@ function MoreSheet({
               to={d.to}
               onClick={onClose}
               aria-current={active ? 'page' : undefined}
-              className={`${row} glim-hue glim-hue-icon ${active ? 'glim-active bg-accent text-accentContrast' : 'text-stone-text'}`}
+              className={`${row} glim-hue glim-hue-icon ${active ? 'glim-active' : 'text-stone-text'}`}
               style={hueVars(hueOffset + i) as CSSProperties}
             >
               <span className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5">

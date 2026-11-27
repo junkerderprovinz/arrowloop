@@ -172,11 +172,11 @@ export function FindingCard({
   }
 
   return (
-    <li id={`finding-${f.id}`} className="flex min-w-0 scroll-mt-10 flex-col gap-2 rounded-card bg-stone-surface2 px-4 pb-3.5 pt-3 max-sm:px-3">
+    <li id={`finding-${f.id}`} className="flex min-w-0 scroll-mt-10 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         {!f.open && f.outcome && <Badge tone="neutral">{t(`anomaly.outcome.${f.outcome}`)}</Badge>}
         <Badge tone={BADGE_TONE[f.severity]}>{t(`anomaly.severity.${f.severity}`)}</Badge>
-        <span className="min-w-0 text-title font-semibold text-stone-text [overflow-wrap:anywhere]">{f.job}</span>
+        <span className="min-w-0 text-section font-semibold text-stone-text [overflow-wrap:anywhere]">{f.job}</span>
         <span className="text-subline text-stone-textSub">{t(`anomaly.kind.${f.kind}`)}</span>
         {f.open && f.held && (
           <span className="inline-flex items-center gap-1">

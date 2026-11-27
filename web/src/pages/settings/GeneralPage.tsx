@@ -5,7 +5,6 @@ import type { WindowSettings } from '../../lib/api'
 import { Card } from '../../lib/glimstone/Card'
 import { useT } from '../../lib/i18n'
 import { AutoBackupCard } from './AutoBackupCard'
-import { BackupCard } from './BackupCard'
 import { Reading, useEngineSettings } from './engineSettings'
 import { HistoryCard } from './HistoryCard'
 import { SettingsRow } from './rows'
@@ -63,11 +62,10 @@ export function GeneralPage({
         </Card>
       )}
 
-      <BackupCard hueIndex={windowSettings ? 1 : 0} />
-      <AutoBackupCard hueIndex={windowSettings ? 2 : 1} />
-      <WorkloadCard hueIndex={windowSettings ? 3 : 2} />
-      <HistoryCard hueIndex={windowSettings ? 4 : 3} />
-      <SystemLogCard hueIndex={windowSettings ? 5 : 4} />
+      <AutoBackupCard hueIndex={windowSettings ? 1 : 0} />
+      <WorkloadCard hueIndex={windowSettings ? 2 : 1} />
+      <HistoryCard hueIndex={windowSettings ? 3 : 2} />
+      <SystemLogCard hueIndex={windowSettings ? 4 : 3} />
     </Stack>
   )
 }

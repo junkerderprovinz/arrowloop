@@ -2,8 +2,8 @@
 
 import type { NavPins } from './navPins'
 
-/** The settings tiles in their column's order, Info last. */
-export const TILE_IDS = ['general', 'look', 'sync', 'safety', 'notifications', 'targets', 'integrations', 'security', 'pairing', 'apps', 'info'] as const
+/** The settings pages in their list's order, Info last. */
+export const TILE_IDS = ['general', 'look', 'notifications', 'sync', 'safety', 'targets', 'integrations', 'security', 'pairing', 'apps', 'info'] as const
 
 export type TileId = (typeof TILE_IDS)[number]
 
@@ -20,7 +20,7 @@ export type View =
   | { page: 'dashboard' | 'jobs' | 'conflicts' | 'trash' | 'history' | 'welcome' | 'anomalies' | 'targets' | 'instances' }
   | { page: 'job'; name: string }
   | { page: 'remoteJob'; instance: string; name: string }
-  | { page: 'settings'; tile: TileId }
+  | { page: 'settings'; tile: TileId | null }
 
 /** `wait` holds an address back until the engine has said what it leads to. */
 export type Resolved = { view: View } | { redirect: string } | { wait: true }
@@ -31,8 +31,6 @@ export interface RouteContext {
   anomalies: boolean | null
   /** The tiles this build offers, in order. */
   tiles: readonly TileId[]
-  /** The tile that was open last in this browser. */
-  remembered: string | null
   /** Whether this is the first start, with no job yet; null until the jobs are read. */
   fresh?: boolean | null
 }
@@ -95,13 +93,22 @@ export function resolveRoute(pathname: string, search: URLSearchParams, ctx: Rou
   return { redirect: home(ctx.pins) }
 }
 
+/**
+ * The page Settings opens on where there is room for the list beside it: the
+ * one that was open last, where a renamed one went, or the first.
+ */
+export function openingTile(tiles: readonly TileId[], remembered: string | null): TileId {
+  const at = remembered && (FORMER_TILES[remembered] ?? remembered)
+  return tiles.find((id) => id === at) ?? tiles[0] ?? 'general'
+}
+
+// Settings without a page is the phone's list of pages. A window with room
+// for the list beside a page opens the remembered one instead, which only the
+// list can tell, since it answers to its own width.
 function settings(tile: string | undefined, depth: number, query: string, ctx: RouteContext): Resolved {
   const offered = (id: string | null | undefined): id is TileId => !!id && (ctx.tiles as readonly string[]).includes(id)
   const first = ctx.tiles[0] ?? 'general'
-  if (tile === undefined) {
-    const remembered = ctx.remembered && (FORMER_TILES[ctx.remembered] ?? ctx.remembered)
-    return { redirect: `/settings/${offered(remembered) ? remembered : first}` }
-  }
+  if (tile === undefined) return { view: { page: 'settings', tile: null } }
   if (depth === 2 && offered(tile)) return { view: { page: 'settings', tile } }
   const moved = FORMER_TILES[tile]
   if (moved && offered(moved)) return { redirect: `/settings/${moved}${query}` }

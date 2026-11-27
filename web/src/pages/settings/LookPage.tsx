@@ -24,9 +24,11 @@ import {
   IconRefresh,
   IconRowComfortable,
   IconRowCompact,
+  IconServer,
   IconSun,
   IconThemeSystem,
 } from '../../components/glyphs'
+import { useOtherInstances } from '../../components/OtherInstances'
 import { Selector } from '../../components/Selector'
 import { Stack } from '../../components/Shell'
 import { AccentSwatches, PaletteSwatches } from '../../components/Swatches'
@@ -35,7 +37,6 @@ import { wipeColours } from '../../lib/animate'
 import { ACCENTS, leafTap, LIGHT_LEVELS, RAINBOW, stoneTap, subscribeSystemAccent, systemAccent, type Light, type RainbowState, type Shape } from '../../lib/appearance'
 import { BOTTOM_BAR_AXIS, CONTROL_AXES, LABEL_MODES, type LabelAxis, type LabelMode } from '../../lib/controls'
 import { discoTap } from '../../lib/disco'
-import { Button } from '../../lib/glimstone/Button'
 import { Card } from '../../lib/glimstone/Card'
 import { InfoBubble } from '../../lib/glimstone/InfoBubble'
 import { GLYPH_STYLES, type GlyphStyle } from '../../lib/glyphStyle'
@@ -46,7 +47,6 @@ import { setNavPin, useNavPins } from '../../lib/navPins'
 import { applyOled, darkShowing, oledRefusal, storedOled, watchDarkShowing } from '../../lib/theme'
 import type { ThemeChoice } from '../../lib/themeSetting'
 import { counter, SettingsRow } from './rows'
-import { isOwnOrder, setTileOrder, useTileOrder } from './tiles'
 
 /** The house accent a reset returns to, the first preset. */
 export const DEFAULT_ACCENT = ACCENTS[0]?.hex ?? '#FCC419'
@@ -201,8 +201,9 @@ export function LookPage({
   const stone = useStoneUnlock(light, onLight)
   const discoUnlock = useDiscoUnlock(disco, onDisco)
   const [jobView, setJobView] = useJobView()
+  // The list by instance groups the jobs by where they run, which takes a second instance.
+  const byInstance = useOtherInstances()[0].some((other) => other.state === 'ok')
   const selectorHue = counter()
-  const tileOrder = useTileOrder()
   const system = useSyncExternalStore(subscribeSystemAccent, systemAccent)
   // A switch that changes the rainbow wipes across the page. A colour dragged
   // in the picker does not, since it has to follow the pointer.
@@ -324,26 +325,16 @@ export function LookPage({
               hug
               label={t('look.jobView')}
               hue={selectorHue()}
-              value={jobView}
+              value={byInstance || jobView !== 'list' ? jobView : 'cards'}
               onChange={setJobView}
               options={[
                 { value: 'cards', label: t('jobs.view.cards'), icon: <IconRowComfortable /> },
                 { value: 'compact', label: t('jobs.view.compact'), icon: <IconRowCompact /> },
+                ...(byInstance ? [{ value: 'list' as const, label: t('jobs.view.list'), icon: <IconServer /> }] : []),
               ]}
             />
           </SettingsRow>
         </div>
-
-        <SettingsRow label={t('look.tileOrder')} hint={t('look.tileOrderHint')}>
-          <span data-new="tile-order" className="flex">
-            <Button
-              label={t('look.orderReset')}
-              labelKey="look.orderReset"
-              disabled={isOwnOrder(tileOrder)}
-              onClick={() => setTileOrder(null)}
-            />
-          </span>
-        </SettingsRow>
       </Card>
 
       <Card title={t('look.labels')} hueIndex={1} hint={t('look.labelsHint')}>

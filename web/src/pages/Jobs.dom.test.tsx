@@ -7,7 +7,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Finding } from '../lib/anomalies'
-import type { Job, RawJob, Run } from '../lib/api'
+import type { Job, OtherInstance, RawJob, Run } from '../lib/api'
 import { GoTo } from '../lib/goTo'
 import { en } from '../lib/i18n.data'
 import { OpenJob } from '../lib/openJob'
@@ -22,6 +22,8 @@ const saveConfig = vi.fn((jobs: RawJob[]) => Promise.resolve({ jobs }))
 const run = vi.fn((name: string) => Promise.resolve({ job: name, status: 'started' }))
 const stopJob = vi.fn((_name: string) => Promise.resolve({ stopped: true }))
 const orderJobs = vi.fn((names: string[]) => Promise.resolve({ jobs: names.length }))
+const instances = vi.fn(() => Promise.resolve([] as OtherInstance[]))
+const runOnInstance = vi.fn((_id: string, job: string) => Promise.resolve({ job, status: 'started' }))
 
 vi.mock('../lib/api', () => ({
   api: {
@@ -34,6 +36,8 @@ vi.mock('../lib/api', () => ({
     run: (name: string) => run(name),
     stopJob: (name: string) => stopJob(name),
     orderJobs: (names: string[]) => orderJobs(names),
+    instances: () => instances(),
+    runOnInstance: (id: string, job: string) => runOnInstance(id, job),
   },
 }))
 
@@ -93,6 +97,16 @@ function page({ jobs = [job('photos'), job('music')], findings = [] as Finding[]
 
 const row = (name: string) => screen.getByText(name).closest('li') as HTMLElement
 
+/** Waits until the job list has loaded, which Add a job waits for too. */
+const loaded = () =>
+  waitFor(() => expect((screen.getByRole('button', { name: 'Add a job' }) as HTMLButtonElement).disabled).toBe(false))
+
+const more = async (name: string) => {
+  await loaded()
+  fireEvent.click(within(row(name)).getByRole('button', { name: 'More' }))
+  return within(await screen.findByRole('menu'))
+}
+
 beforeEach(() => {
   localStorage.clear()
   config.mockReset()
@@ -103,6 +117,9 @@ beforeEach(() => {
   orderJobs.mockClear()
   opened.mockClear()
   went.mockClear()
+  instances.mockReset()
+  instances.mockImplementation(() => Promise.resolve([]))
+  runOnInstance.mockClear()
 })
 afterEach(cleanup)
 
@@ -112,7 +129,7 @@ describe('the jobs page', () => {
       id: 'f1', job: 'music', kind: 'delete', severity: 'critical', held: true, since: '', seen: '', open: true,
     }
     page({ findings: [held], conflicts: [{ job: 'photos' }] })
-    await screen.findAllByRole('button', { name: 'Pause' })
+    await loaded()
     expect(screen.queryByTestId('status-head')).toBeNull()
     expect(screen.queryByText('Waiting')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Filter' })).toBeNull()
@@ -150,7 +167,7 @@ describe('moving a job', () => {
 
   it('takes the same keys on the card itself', async () => {
     page()
-    await screen.findAllByRole('button', { name: 'Pause' })
+    await loaded()
     fireEvent.keyDown(screen.getByRole('button', { name: 'photos' }), { key: 'ArrowDown', altKey: true })
     expect(shownOrder()).toEqual(['music', 'photos'])
   })
@@ -190,7 +207,7 @@ describe('the compact view', () => {
     expect(rows).toHaveLength(2)
     expect(document.querySelectorAll('[data-testid="job-row"] .glim-notch-card')).toHaveLength(0)
     const actions = within(row('photos')).getByTestId('job-actions')
-    expect(within(actions).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['More', 'Run now'])
+    expect(within(actions).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Run now', 'More'])
     expect(within(row('photos')).getByTestId('job-status')).toBeTruthy()
   })
 
@@ -202,8 +219,7 @@ describe('the compact view', () => {
 
   it('keeps Pause in More', async () => {
     await compact()
-    fireEvent.click(within(row('photos')).getByRole('button', { name: 'More' }))
-    expect(await screen.findByRole('menuitem', { name: 'Pause' })).toBeTruthy()
+    expect((await more('photos')).getByRole('menuitem', { name: 'Pause' })).toBeTruthy()
   })
 
   it('moves a job with the keyboard as the cards do', async () => {
@@ -230,12 +246,12 @@ describe('the compact view', () => {
 })
 
 describe('a job card', () => {
-  it('carries More, Pause and Run now in that order, and opens the job anywhere else', async () => {
+  it('keeps one quiet action and More in view, and opens the job anywhere else', async () => {
     page()
-    await screen.findAllByRole('button', { name: 'Pause' })
+    await loaded()
     const photos = row('photos')
     const actions = within(photos).getByTestId('job-actions')
-    expect(within(actions).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['More', 'Pause', 'Run now'])
+    expect(within(actions).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Run now', 'More'])
 
     fireEvent.click(photos)
     expect(opened).toHaveBeenCalledWith('photos')
@@ -245,20 +261,14 @@ describe('a job card', () => {
     expect(run).toHaveBeenCalledWith('photos')
   })
 
-  it('says on Resume why a paused job is running, and leaves an idle paused job unexplained', async () => {
-    page({ jobs: [job('photos', { disabled: true, running: true }), job('music', { disabled: true })] })
-    const running = await within(await waitFor(() => row('photos'))).findByRole('button', { name: 'Resume' })
-    fireEvent.focus(running)
-    const tip = document.getElementById(running.getAttribute('aria-describedby') ?? '')
-    expect(tip?.textContent).toContain(en['jobs.resumeRunningHint'])
-    const idle = within(row('music')).getByRole('button', { name: 'Resume' })
-    fireEvent.focus(idle)
-    expect(idle.getAttribute('aria-describedby')).toBeNull()
+  it('offers Resume in More for a paused job', async () => {
+    page({ jobs: [job('photos', { disabled: true }), job('music')] })
+    expect((await more('photos')).getByRole('menuitem', { name: 'Resume' })).toBeTruthy()
   })
 
   it('names the job in a button the keyboard reaches first, which opens it once', async () => {
     page()
-    await screen.findAllByRole('button', { name: 'Pause' })
+    await loaded()
     const name = within(row('photos')).getAllByRole('button')[0]!
     expect(name).toBe(screen.getByRole('button', { name: 'photos' }))
     fireEvent.click(name)
@@ -273,20 +283,18 @@ describe('a job card', () => {
     expect(await screen.findByRole('dialog')).toBeTruthy()
   })
 
-  it('offers in More what the job page offers, without opening the job', async () => {
+  it('offers in More Pause and what the job page offers, without opening the job', async () => {
     page()
-    await screen.findAllByRole('button', { name: 'Pause' })
-    fireEvent.click(within(row('photos')).getByRole('button', { name: 'More' }))
-    const items = within(await screen.findByRole('menu')).getAllByRole('menuitem')
+    const items = (await more('photos')).getAllByRole('menuitem')
     expect(items.map((i) => i.textContent?.trim())).toEqual([
-      'Edit', 'Duplicate', 'Preview', 'Check this job', 'Find duplicates', "Open this job's trash", 'Remove',
+      'Pause', 'Edit', 'Duplicate', 'Preview', 'Check this job', 'Find duplicates', "Open this job's trash", 'Remove',
     ])
     expect(opened).not.toHaveBeenCalled()
   })
 
   it('edits a job from its card in a window on the jobs page', async () => {
     page()
-    await screen.findAllByRole('button', { name: 'Pause' })
+    await loaded()
     fireEvent.click(within(row('photos')).getByRole('button', { name: 'More' }))
     fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Edit' }))
     expect(await screen.findByRole('dialog', { name: 'Edit photos' })).toBeTruthy()
@@ -295,7 +303,7 @@ describe('a job card', () => {
 
   it('removes only that job from its card, after asking', async () => {
     page()
-    await screen.findAllByRole('button', { name: 'Pause' })
+    await loaded()
     fireEvent.click(within(row('photos')).getByRole('button', { name: 'More' }))
     fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Remove' }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete it' }))
@@ -305,7 +313,7 @@ describe('a job card', () => {
 
   it('opens the job page at its check card for Check this job', async () => {
     page()
-    await screen.findAllByRole('button', { name: 'Pause' })
+    await loaded()
     fireEvent.click(within(row('photos')).getByRole('button', { name: 'More' }))
     fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Check this job' }))
     expect(window.location.pathname + window.location.search).toBe('/jobs/photos?card=check')
@@ -314,16 +322,17 @@ describe('a job card', () => {
 
   it("leads to the job's trash from its card", async () => {
     page()
-    await screen.findAllByRole('button', { name: 'Pause' })
+    await loaded()
     fireEvent.click(within(row('photos')).getByRole('button', { name: 'More' }))
     fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: "Open this job's trash" }))
     expect(went).toHaveBeenLastCalledWith({ tab: 'trash', job: 'photos' })
   })
 
-  it('shows the last runs as a strip under its status and keeps a run that worked quiet', async () => {
+  it('marks a run that worked with the quiet dot and draws no strip of past runs', async () => {
     page()
     const photos = row('photos')
-    expect(within(photos).getByRole('img', { name: 'Last runs: worked: 1' })).toBeTruthy()
+    expect(within(photos).getByTestId('job-status').querySelector('.bg-statusOkSolid')).toBeTruthy()
+    expect(within(photos).queryByRole('img', { name: /Last runs/ })).toBeNull()
     expect(within(photos).queryByText('Failed')).toBeNull()
   })
 
@@ -424,7 +433,7 @@ describe('a job card', () => {
 
   it('says nothing of a failure the last run put right', async () => {
     page({ jobs: [job('photos', { recent: [ran('photos'), ran('photos', 'boom')] })] })
-    await screen.findAllByRole('button', { name: 'Pause' })
+    await loaded()
     expect(within(row('photos')).queryByTestId('job-failure')).toBeNull()
   })
 
@@ -443,23 +452,71 @@ describe('a job card', () => {
 
   it('writes only the paused job', async () => {
     page()
-    await screen.findAllByRole('button', { name: 'Pause' })
-    fireEvent.click(within(row('music')).getByRole('button', { name: 'Pause' }))
+    fireEvent.click((await more('music')).getByRole('menuitem', { name: 'Pause' }))
     await waitFor(() => expect(saveConfig).toHaveBeenCalled())
     const written = saveConfig.mock.calls[0][0]
     expect(written.find((j) => j.name === 'music')?.disabled).toBe(true)
     expect(written.find((j) => j.name === 'photos')?.disabled).toBeUndefined()
   })
 
-  it('holds the pause buttons while a write is under way', async () => {
+  it('holds Pause while a write is under way', async () => {
     saveConfig.mockImplementation(() => new Promise(() => undefined))
     page()
-    await screen.findAllByRole('button', { name: 'Pause' })
-    fireEvent.click(within(row('photos')).getByRole('button', { name: 'Pause' }))
+    fireEvent.click((await more('photos')).getByRole('menuitem', { name: 'Pause' }))
     await waitFor(() => expect(saveConfig).toHaveBeenCalled())
-    for (const button of screen.getAllByRole('button', { name: 'Pause' })) {
-      expect((button as HTMLButtonElement).disabled).toBe(true)
-    }
+    expect(((await more('music')).getByRole('menuitem', { name: 'Pause' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+})
+
+describe('the list by instance', () => {
+  const cellar: OtherInstance = {
+    id: 'c'.repeat(40),
+    name: 'Cellar',
+    deployment: 'container',
+    state: 'ok',
+    jobs: [job('notes', { schedule: '@daily' })],
+  }
+  const listView = () => localStorage.setItem('arrowloop.jobs.view', JSON.stringify('list'))
+
+  it('keeps the familiar cards while no other instance is connected', async () => {
+    listView()
+    instances.mockImplementation(() => Promise.resolve([{ ...cellar, state: 'away', jobs: undefined }]))
+    page()
+    await loaded()
+    await waitFor(() => expect(instances).toHaveBeenCalled())
+    expect(screen.queryByRole('grid')).toBeNull()
+    expect(screen.getAllByTestId('job-row')).toHaveLength(2)
+  })
+
+  it('puts every job under column heads, a section per instance', async () => {
+    listView()
+    instances.mockImplementation(() => Promise.resolve([cellar]))
+    page()
+    const grid = await screen.findByRole('grid', { name: 'Jobs' })
+    expect(within(grid).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Job', 'Schedule', 'Last run', ''])
+    expect(within(grid).getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['This instance', 'Cellar'])
+    expect(screen.queryAllByTestId('job-row')).toHaveLength(0)
+  })
+
+  it('runs a job of the other instance there, and one of this instance here', async () => {
+    listView()
+    instances.mockImplementation(() => Promise.resolve([cellar]))
+    page()
+    const grid = await screen.findByRole('grid', { name: 'Jobs' })
+    const line = (name: string) => within(grid).getByText(name).closest('tr') as HTMLElement
+    fireEvent.click(within(line('notes')).getByRole('button', { name: 'Run now' }))
+    await waitFor(() => expect(runOnInstance).toHaveBeenCalledWith('c'.repeat(40), 'notes'))
+    fireEvent.click(within(line('photos')).getByRole('button', { name: 'Run now' }))
+    await waitFor(() => expect(run).toHaveBeenCalledWith('photos'))
+  })
+
+  it('opens a job of this instance from its row', async () => {
+    listView()
+    instances.mockImplementation(() => Promise.resolve([cellar]))
+    page()
+    const grid = await screen.findByRole('grid', { name: 'Jobs' })
+    fireEvent.doubleClick(within(grid).getByText('music').closest('tr')!)
+    expect(opened).toHaveBeenCalledWith('music')
   })
 })
 

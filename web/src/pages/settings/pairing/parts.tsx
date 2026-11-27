@@ -26,9 +26,9 @@ export function Row({ glyph, name, note, children }: { glyph: ReactNode; name: s
   )
 }
 
-/** A word in small capitals beside a name, such as what kind of instance it is. */
+/** A quiet word beside a name, such as what kind of instance it is. */
 export function Mark({ children }: { children: ReactNode }) {
-  return <span className="text-meta uppercase tracking-[.12em] text-stone-textSub">{children}</span>
+  return <span className="text-meta text-stone-textSub">{children}</span>
 }
 
 /** A card's own buttons, under its content at the end. */
