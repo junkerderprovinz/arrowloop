@@ -1,19 +1,25 @@
 import { NavigationContext, NavigationRouteContext } from "@react-navigation/native";
-import { useContext } from "react";
-import { I18nManager, ScrollView, StyleSheet, Text, View } from "react-native";
+import { componentText } from "@glimstone/core/componentTexts";
+import { useContext, useMemo, type ReactNode } from "react";
+import { AccessibilityInfo, Animated, I18nManager, ScrollView, StyleSheet, Text, View } from "react-native";
+import { stepJob } from "../../web/src/lib/jobOrder";
 import { useFrame } from "./frame";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { pageTop, WIDE_ROOM } from "./layout";
+import { useHoldToMove } from "./reorder";
+import { setAppearance, useAppearance } from "./settings";
 import type { SettingsGroup, SettingsTile, TileId } from "./settingsTiles";
-import { NAV_COLUMN, NAV_GAP } from "./settingsTiles";
+import { NAV_COLUMN, NAV_GAP, orderedTiles } from "./settingsTiles";
 import { space, text, TOUCH } from "./theme";
-import { Press, useTheme } from "./ui";
+import { Page, Press, useTheme } from "./ui";
 
-// GlimStone's settings navigation in its two phone forms: the root of the
-// settings, its groups as cards of rows that each lead on, and beside the side
-// bar a light list in a column of its own, the chosen page tinted as the
-// rail's is. A page opened from the root starts with a back link to it.
+// GlimStone's settings navigation in its phone forms. With cards the pages are
+// one column of tiles in the person's order, on the root across the width and
+// beside the side bar in a column of their own. Without cards the root shows
+// the groups as cards of rows that each lead on, and the column is a light
+// list, the chosen page tinted as the rail's is. A page opened from the root
+// starts with a back link to it.
 
 /** A chevron or a back arrow, pointing the way the reading goes. */
 function Pointing({ forward, color, size }: { forward: boolean; color: string; size: number }) {
@@ -27,40 +33,140 @@ function Pointing({ forward, color, size }: { forward: boolean; color: string; s
   );
 }
 
-/** The root of the settings on a phone: each group a card under its small title, each page a row with a chevron. */
-export function SettingsRoot({ groups, onOpen }: { groups: SettingsGroup[]; onOpen: (tile: SettingsTile) => void }) {
+/**
+ * The tiles in the person's order, which a long press lifts and carries and
+ * TalkBack moves one place at a time. `catcher` takes the finger over from the
+ * scrolling view once a tile is lifted, so it has to stand around that view.
+ */
+function useTiles(groups: SettingsGroup[]) {
+  const { t, lang } = useT();
+  const { settingsOrder } = useAppearance();
+  const tiles = orderedTiles(groups, settingsOrder);
+  const ids = tiles.map((tile) => tile.id as string);
+  const words = useMemo(() => componentText(lang).settingsNav, [lang]);
+  const drag = useHoldToMove(ids, (next) => setAppearance({ settingsOrder: next }));
+  const step = (tile: SettingsTile, up: boolean) => {
+    const next = stepJob(ids, tile.id, up ? -1 : 1);
+    if (next.join("\n") === ids.join("\n")) return;
+    setAppearance({ settingsOrder: next });
+    AccessibilityInfo.announceForAccessibility(words.moved(t(tile.label), next.indexOf(tile.id) + 1, next.length));
+  };
+  return { tiles, drag, step };
+}
+
+/** The column of tiles, each with its rainbow position by its place in the column. */
+function Tiles({
+  moving,
+  shown,
+  root,
+  onPress,
+}: {
+  moving: ReturnType<typeof useTiles>;
+  shown: TileId | null;
+  root: boolean;
+  onPress: (tile: SettingsTile) => void;
+}) {
   const { t } = useT();
-  const { p, corners, edge } = useTheme();
+  const { p, corners, selection } = useTheme();
+  const { tiles, drag, step } = moving;
   return (
-    <View style={styles.root} accessibilityLabel={t("nav.settings")}>
-      {groups.map((group) => (
-        <View key={group.title} style={[styles.group, { backgroundColor: p.surface, ...corners.card }, edge]} accessibilityRole="list">
-          <Text style={[styles.groupTitle, styles.rootTitle, { color: p.textMuted }]}>{t(group.title)}</Text>
-          {group.tiles.map((tile) => (
+    <View style={styles.tiles}>
+      {tiles.map((tile, rank) => {
+        const on = tile.id === shown;
+        const chosen = selection(rank);
+        return (
+          <Animated.View
+            key={tile.id}
+            style={[drag.style(tile.id), drag.held === tile.id ? styles.lifted : null]}
+            onLayout={(e) => drag.cells.measure(tile.id, { y: e.nativeEvent.layout.y, height: e.nativeEvent.layout.height })}
+          >
             <Press
-              key={tile.id}
               accessibilityRole="button"
-              onPress={() => onOpen(tile)}
+              accessibilityState={on ? { selected: true } : {}}
+              accessibilityHint={t("jobs.holdToMove")}
+              accessibilityActions={[
+                { name: "moveUp", label: t("jobs.moveUp") },
+                { name: "moveDown", label: t("jobs.moveDown") },
+              ]}
+              onAccessibilityAction={(e) => step(tile, e.nativeEvent.actionName === "moveUp")}
+              onPress={() => onPress(tile)}
+              onLongPress={(e) => drag.lift(tile.id, e)}
+              onPressOut={drag.release}
               android_ripple={{ color: p.hover }}
-              style={[styles.rootRow, corners.control]}
+              style={[
+                styles.tile,
+                root ? styles.rootTile : null,
+                corners.pill,
+                { backgroundColor: on ? chosen.over(p.background) : p.tileRest },
+              ]}
             >
-              <Glyph name={tile.glyph} color={p.textMuted} />
-              <Text style={[styles.label, { color: p.text }]} numberOfLines={1}>
+              <Glyph name={tile.glyph} color={on ? chosen.glyph : p.textMuted} size={20} />
+              <Text style={[styles.tileLabel, on ? { color: chosen.ink, fontWeight: "600" } : { color: p.textSub }]} numberOfLines={2}>
                 {t(tile.label)}
               </Text>
-              <Pointing forward color={p.textMuted} size={12} />
+              {root ? <Pointing forward color={p.textMuted} size={12} /> : null}
             </Press>
-          ))}
-        </View>
-      ))}
+          </Animated.View>
+        );
+      })}
     </View>
   );
 }
 
 /**
+ * The root of the settings on a phone, a page of its own: with cards the tiles
+ * across the width, without them each group a card under its small title, each
+ * page a row with a chevron.
+ */
+export function SettingsRoot({ groups, onOpen }: { groups: SettingsGroup[]; onOpen: (tile: SettingsTile) => void }) {
+  const { t } = useT();
+  const { p, corners, edge } = useTheme();
+  const { layout } = useAppearance();
+  const moving = useTiles(groups);
+  if (layout !== "flat") {
+    return (
+      <View style={styles.fill} {...moving.drag.catcher}>
+        <Page scrollEnabled={moving.drag.held === null}>
+          <View style={styles.root} accessibilityLabel={t("nav.settings")} accessibilityRole="list">
+            <Tiles moving={moving} shown={null} root onPress={onOpen} />
+          </View>
+        </Page>
+      </View>
+    );
+  }
+  return (
+    <Page>
+      <View style={styles.root} accessibilityLabel={t("nav.settings")}>
+        {groups.map((group) => (
+          <View key={group.title} style={[styles.group, { backgroundColor: p.surface, ...corners.card }, edge]} accessibilityRole="list">
+            <Text style={[styles.groupTitle, styles.rootTitle, { color: p.textMuted }]}>{t(group.title)}</Text>
+            {group.tiles.map((tile) => (
+              <Press
+                key={tile.id}
+                accessibilityRole="button"
+                onPress={() => onOpen(tile)}
+                android_ripple={{ color: p.hover }}
+                style={[styles.rootRow, corners.control]}
+              >
+                <Glyph name={tile.glyph} color={p.textMuted} />
+                <Text style={[styles.label, { color: p.text }]} numberOfLines={1}>
+                  {t(tile.label)}
+                </Text>
+                <Pointing forward color={p.textMuted} size={12} />
+              </Press>
+            ))}
+          </View>
+        ))}
+      </View>
+    </Page>
+  );
+}
+
+/**
  * The navigation beside the page on a wide window, scrolling on its own so it
- * stays in reach on a long page. Each row owns the rainbow position of its
- * place in the list, counted across the groups.
+ * stays in reach on a long page: with cards the tiles, without them the groups
+ * of light rows. Each row owns the rainbow position of its place in the list,
+ * counted across the groups.
  */
 export function SettingsColumn({
   groups,
@@ -73,39 +179,56 @@ export function SettingsColumn({
 }) {
   const { t } = useT();
   const { p, corners, selection } = useTheme();
-  let rank = 0;
-  return (
+  const { layout } = useAppearance();
+  const moving = useTiles(groups);
+  const column = (children: ReactNode, scrollEnabled = true) => (
     <ScrollView
-      style={styles.column}
+      style={styles.fill}
+      scrollEnabled={scrollEnabled}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={styles.columnInside}
       accessibilityLabel={t("nav.settings")}
     >
-      {groups.map((group, g) => (
-        <View key={group.title} accessibilityRole="list">
-          <Text style={[styles.groupTitle, g === 0 ? styles.firstTitle : null, { color: p.textMuted }]}>{t(group.title)}</Text>
-          {group.tiles.map((tile) => {
-            const on = tile.id === shown;
-            const chosen = selection(rank++);
-            return (
-              <Press
-                key={tile.id}
-                accessibilityRole="button"
-                accessibilityState={on ? { selected: true } : {}}
-                onPress={() => onPick(tile.id)}
-                android_ripple={{ color: p.hover }}
-                style={[styles.columnRow, corners.control, on ? { backgroundColor: chosen.ground } : null]}
-              >
-                <Glyph name={tile.glyph} color={on ? chosen.glyph : p.textMuted} />
-                <Text style={[styles.label, on ? { color: chosen.ink, fontWeight: "600" } : { color: p.textSub }]} numberOfLines={1}>
-                  {t(tile.label)}
-                </Text>
-              </Press>
-            );
-          })}
-        </View>
-      ))}
+      {children}
     </ScrollView>
+  );
+  if (layout !== "flat") {
+    return (
+      <View style={styles.column} {...moving.drag.catcher}>
+        {column(<Tiles moving={moving} shown={shown} root={false} onPress={(tile) => onPick(tile.id)} />, moving.drag.held === null)}
+      </View>
+    );
+  }
+  let rank = 0;
+  return (
+    <View style={styles.column}>
+      {column(
+        groups.map((group, g) => (
+          <View key={group.title} accessibilityRole="list">
+            <Text style={[styles.groupTitle, g === 0 ? styles.firstTitle : null, { color: p.textMuted }]}>{t(group.title)}</Text>
+            {group.tiles.map((tile) => {
+              const on = tile.id === shown;
+              const chosen = selection(rank++);
+              return (
+                <Press
+                  key={tile.id}
+                  accessibilityRole="button"
+                  accessibilityState={on ? { selected: true } : {}}
+                  onPress={() => onPick(tile.id)}
+                  android_ripple={{ color: p.hover }}
+                  style={[styles.columnRow, corners.control, on ? { backgroundColor: chosen.ground } : null]}
+                >
+                  <Glyph name={tile.glyph} color={on ? chosen.glyph : p.textMuted} />
+                  <Text style={[styles.label, on ? { color: chosen.ink, fontWeight: "600" } : { color: p.textSub }]} numberOfLines={1}>
+                    {t(tile.label)}
+                  </Text>
+                </Press>
+              );
+            })}
+          </View>
+        )),
+      )}
+    </View>
   );
 }
 
@@ -141,6 +264,7 @@ export function SettingsBack() {
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   turned: { transform: [{ scaleX: -1 }] },
   // A card's room above it, as every first card on a page has.
   root: { gap: space.sm, marginTop: space.xxl - space.md },
@@ -150,6 +274,14 @@ const styles = StyleSheet.create({
   rootTitle: { paddingTop: space.sm, paddingHorizontal: space.md, paddingBottom: 2 },
   rootRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: TOUCH, paddingHorizontal: space.md },
   label: { flex: 1, fontSize: text.body },
+  // GlimStone's tile column: 4 apart, a 40 floor beside the page and a
+  // finger's height on the root.
+  tiles: { gap: space.xs },
+  tile: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 40, paddingVertical: space.xs, paddingHorizontal: space.md },
+  rootTile: { minHeight: TOUCH },
+  tileLabel: { flex: 1, fontSize: text.body, fontWeight: "500", lineHeight: 20 },
+  // Above its neighbours, which Android otherwise draws in the order they stand.
+  lifted: { zIndex: 1, elevation: 8 },
   // With the page's own room after it, 2rem between the list and the page.
   column: { width: NAV_COLUMN + NAV_GAP, flexGrow: 0 },
   // Its first title level with the first card's top edge.

@@ -1,3 +1,4 @@
+import { settingsNavOrder, settingsNavReordered } from "@glimstone/core/settingsNav";
 import type { TranslationKey } from "./i18n";
 
 export type TileId = "general" | "look" | "sync" | "targets" | "integrations" | "pairing" | "apps" | "info";
@@ -57,6 +58,23 @@ const GROUPS: { title: TranslationKey; ids: TileId[] }[] = [
 /** The pages under the small titles of GlimStone's settings navigation, in the order of `tiles`. */
 export function settingsGroups(tiles: SettingsTile[]): SettingsGroup[] {
   return GROUPS.map((group) => ({ title: group.title, tiles: tiles.filter((tile) => group.ids.includes(tile.id)) }));
+}
+
+const navGroups = (groups: SettingsGroup[]) => groups.map((group) => ({ items: group.tiles }));
+
+/**
+ * The pages as one column of tiles in the person's order, GlimStone's
+ * `settingsNavOrder()`: a page the order does not know yet goes in after the
+ * page before it in the groups, and an id the groups do not have is dropped.
+ */
+export function orderedTiles(groups: SettingsGroup[], order: readonly string[]): SettingsTile[] {
+  const byId = new Map(groups.flatMap((group) => group.tiles.map((tile) => [tile.id as string, tile] as const)));
+  return settingsNavOrder(navGroups(groups), order).map((id) => byId.get(id)!);
+}
+
+/** Whether the person's order differs from the groups', which is when Reset tile order has something to do. */
+export function tilesReordered(groups: SettingsGroup[], order: readonly string[]): boolean {
+  return settingsNavReordered(navGroups(groups), order);
 }
 
 /** The cards of the settings pages, in the order a phone shows them. */

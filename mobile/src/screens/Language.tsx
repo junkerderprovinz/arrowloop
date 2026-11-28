@@ -3,8 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { LANGUAGES, useT } from "../i18n";
 import { flagEmoji } from "../../../web/src/lib/flagEmoji";
 import { Glyph } from "../glyphs";
-import { SELECT_SHARE } from "../selection";
-import { mixHex, space, text } from "../theme";
+import { space, text } from "../theme";
 import { Page, Press, useTheme } from "../ui";
 
 /**
@@ -36,7 +35,7 @@ export function Language() {
               android_ripple={{ color: p.hover }}
               // The chosen card takes the selection's tint rather than an
               // outline, since surfaces are told apart by shade.
-              style={[styles.row, { backgroundColor: on ? mixHex(p.surface, chosen.hue, SELECT_SHARE) : p.surface, ...corners.card }]}
+              style={[styles.row, { backgroundColor: on ? chosen.over(p.surface) : p.surface, ...corners.card }]}
             >
               {/* Android draws the regional-indicator pair as a flag. The web
                   needs a sprite because Windows shows it as two letters. */}

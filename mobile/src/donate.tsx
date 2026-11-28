@@ -8,8 +8,7 @@ import { CoinMark } from "./glyphs";
 import { useT } from "./i18n";
 import { engine } from "./engine";
 import { animateNext, useMotion } from "./motion";
-import { SELECT_SHARE } from "./selection";
-import { contrastOn, mixHex, space, text, TOUCH } from "./theme";
+import { contrastOn, space, text, TOUCH } from "./theme";
 import { Button, useTheme } from "./ui";
 
 /**
@@ -96,7 +95,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
                         styles.chain,
                         {
                           ...corners.pill,
-                          backgroundColor: on ? mixHex(scheme === "light" ? p.surface : p.surface3, chosen.hue, SELECT_SHARE) : p.surface3,
+                          backgroundColor: on ? chosen.over(scheme === "light" ? p.surface : p.surface3) : p.surface3,
                         },
                       ]}
                     >
@@ -164,7 +163,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
                       styles.tile,
                       {
                         ...corners.control,
-                        backgroundColor: on ? mixHex(p.surface2, chosen.hue, SELECT_SHARE) : pressed ? c.tile.color : p.surface2,
+                        backgroundColor: on ? chosen.over(p.surface2) : pressed ? c.tile.color : p.surface2,
                       },
                     ]}
                   >

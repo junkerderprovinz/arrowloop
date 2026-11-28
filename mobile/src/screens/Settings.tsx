@@ -32,7 +32,7 @@ import type { MoreStack, Nav } from "../nav";
 import { FrameProvider, useFrame } from "../frame";
 import { Glyph } from "../glyphs";
 import { SettingsBack, SettingsColumn, SettingsRoot } from "../settingsNav";
-import { SECTION_TILE, paneWidth, settingsGroups, settingsTiles, shownTile, type SectionId, type TileId } from "../settingsTiles";
+import { SECTION_TILE, paneWidth, settingsGroups, settingsTiles, shownTile, tilesReordered, type SectionId, type TileId } from "../settingsTiles";
 import { Pairing } from "./Pairing";
 import { SyncSettings } from "./SyncSettings";
 import { Targets } from "./Targets";
@@ -46,6 +46,7 @@ import {
   type GlyphStyle,
   type JobView,
   type LabelMode,
+  type Layout,
   type Light,
   type Shape,
   type ThemeChoice,
@@ -211,6 +212,8 @@ export function Settings() {
   const palette = look.palette.length ? look.palette : RAINBOW;
   const themeNames = { dark: t("look.dark"), system: t("phone.system"), light: t("look.light") };
   const oledRefused = oledRefusal(look.theme, { sentence: t("look.oledLight", { ...themeNames }),...themeNames });
+  const tiles = settingsTiles({ pairable, vpn: vpnOffered });
+  const groups = settingsGroups(tiles);
 
   /**
    * Backs up the engine's settings and the jobs. The appearance and the lock
@@ -656,8 +659,8 @@ export function Settings() {
       </OnTile>
 
       {/* The selectors on this page count through the palette in the order
-          they stand: the Android/data way, Design, Corners, the two label
-          rows, the job list, then Motion. */}
+          they stand: the Android/data way, Design, Corners, Lighting, Icons,
+          Layout, the two label rows, the job list, then Motion. */}
       <OnTile section="appearance">
         <Section title={t("phone.appearance")} hue={1}>
           <AxisLabel>{t("phone.design")}</AxisLabel>
@@ -727,6 +730,24 @@ export function Settings() {
             ]}
           />
 
+          {/* Reset tile order stands beside the layout, since only the tiles
+              that come with cards can be moved. */}
+          <AxisLabel hint={words.layout.hint}>{words.layout.label}</AxisLabel>
+          <Choice<Layout>
+            hue={6}
+            value={look.layout}
+            onChange={(layout) => setAppearance({ layout })}
+            options={[
+              { value: "cards", label: words.layout.cards, glyph: "IconLayoutCards" },
+              { value: "flat", label: words.layout.flat, glyph: "IconLayoutFlat" },
+            ]}
+          />
+          {look.layout === "cards" && tilesReordered(groups, look.settingsOrder) ? (
+            <View style={styles.resetOrder}>
+              <Button label={words.settingsNav.resetOrder} labelKey="look.orderReset" onPress={() => setAppearance({ settingsOrder: [] })} />
+            </View>
+          ) : null}
+
           {/* Three modes, without the web's pointer-based `reactive`. The bottom
               bar has its own setting, since it fits five words across the width. */}
           <AxisLabel hint={t("look.labelsHint")}>{t("look.labels")}</AxisLabel>
@@ -773,12 +794,12 @@ export function Settings() {
 
           {/* The list by instance only says more than the other two once a
               second instance answers, so it waits for one. Until then a
-              stored choice of it shows as the cards it falls back to. */}
+              stored choice of it shows as the layout's view it falls back to. */}
           <AxisLabel hint={t("look.jobViewHint")}>{t("look.jobView")}</AxisLabel>
           <Choice<JobView>
             hue={5}
-            value={shownJobView(look.jobView, byInstance)}
-            onChange={(jobView) => setAppearance({ jobView })}
+            value={shownJobView(look.pickedJobView, look.layout, byInstance)}
+            onChange={(pickedJobView) => setAppearance({ pickedJobView })}
             options={[
               { value: "cards", label: t("jobs.view.cards"), glyph: "IconRowComfortable" },
               { value: "compact", label: t("jobs.view.compact"), glyph: "IconRowCompact" },
@@ -1321,8 +1342,6 @@ export function Settings() {
   // the page picked in it beside. Sync, Targets and Pairing are screens of
   // their own on the phone and show whole. The page keeps its place in the
   // tree either way, so turning the tablet keeps where it was scrolled to.
-  const tiles = settingsTiles({ pairable, vpn: vpnOffered });
-  const groups = settingsGroups(tiles);
   // A phone's page is the one its row opened, even before the engine has
   // said whether it offers it.
   const shown = !frame.wide && opened ? opened : shownTile(tiles, picked ?? opened);
@@ -1331,12 +1350,10 @@ export function Settings() {
 
   if (!frame.wide && opened === null) {
     return (
-      <Page>
-        <SettingsRoot
-          groups={groups}
-          onOpen={(tile) => (tile.screen ? nav.navigate(tile.screen) : nav.navigate("SettingsPage", { tile: tile.id }))}
-        />
-      </Page>
+      <SettingsRoot
+        groups={groups}
+        onOpen={(tile) => (tile.screen ? nav.navigate(tile.screen) : nav.navigate("SettingsPage", { tile: tile.id }))}
+      />
     );
   }
 
@@ -1513,6 +1530,7 @@ const styles = StyleSheet.create({
   axisName: { flexDirection: "row", alignItems: "center", gap: space.sm },
   axisRowInner: { flexDirection: "row", alignItems: "center", gap: space.md, flex: 1 },
   dimmed: { opacity: 0.4 },
+  resetOrder: { flexDirection: "row" },
   // The key-control height, as the fields and buttons further down.
   language: { minHeight: TOUCH, gap: space.md },
   languageName: { flex: 1, fontSize: text.body },
