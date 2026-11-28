@@ -198,9 +198,9 @@ function MenuPanel({
             onClose()
             item.onSelect()
           }}
-          className="flex w-full items-center gap-2.5 px-3 py-2 text-start text-body text-stone-textSub transition-colors hover:bg-hover hover:text-stone-text focus-visible:bg-hover focus-visible:text-stone-text disabled:cursor-not-allowed disabled:text-off"
+          className="group flex w-full items-center gap-2.5 px-3 py-2 text-start text-body text-stone-textSub transition-colors hover:bg-hover hover:text-stone-text focus-visible:bg-hover focus-visible:text-stone-text disabled:cursor-not-allowed disabled:text-off"
         >
-          <span className="flex w-4 shrink-0 justify-center text-stone-textMuted" aria-hidden>
+          <span className="flex w-4 shrink-0 justify-center text-stone-textMuted transition-colors group-enabled:group-hover:text-accentGlyph group-focus-visible:text-accentGlyph" aria-hidden>
             {glyphFor(item.labelKey)}
           </span>
           {item.label}

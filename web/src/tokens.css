@@ -3662,6 +3662,8 @@
     cursor: pointer;
   }
   .glim-select-item[data-highlighted] { background: var(--hover); }
+  .glim-select-item .glim-select-glyph { color: var(--stone-text-muted); }
+  .glim-select-item[data-highlighted] .glim-select-glyph { color: var(--accent-glyph); }
   .glim-select-item[data-state="checked"] { font-weight: 600; }
   .glim-select-item[data-disabled] { color: var(--stone-text-muted); cursor: default; }
   .glim-select-check { display: inline-flex; color: var(--accent-ink); }
@@ -5261,7 +5263,7 @@
   .glim-nav-row:not(.glim-active) > .glim-nav-row-main > svg {
     color: var(--stone-text-muted);
   }
-  .glim-sel-seg.glim-hue-icon:not(.glim-active):is(:hover, :focus-visible) > svg,
+  .glim-sel-seg:not(.glim-active, :disabled):is(:hover, :focus-visible) > svg,
   .glim-sel-tile:not(.glim-active):is(:hover, :focus-visible) > svg,
   .glim-nav-row:not(.glim-active):is(:hover, :focus-within) > svg,
   .glim-nav-row:not(.glim-active):is(:hover, :focus-within) > .glim-nav-row-main > svg {
@@ -5690,6 +5692,15 @@
     line-height: 1.25rem;
     color: var(--stone-text-muted);
   }
+  /* Inside a card the empty state is compact and of one height, the glyph's
+     well and the title's line, so every empty card on a page stands as tall
+     as the next. A hint or an action under it grows it by what it needs. */
+  .glim-empty:not(.glim-card) {
+    justify-content: center;
+    gap: var(--space-3);
+    min-height: 5rem;
+    padding-block: var(--space-3);
+  }
 
   /* The state of things at the top of an overview (StatusSummary, rule 33):
      one sentence beside its mark on the page, and under it, in one card, only
@@ -5948,13 +5959,20 @@
      tick at its end already says which. */
   .glim-menu-item--current { background-color: var(--accent-soft); }
   /* Also the empty room of a row without a glyph, so every label starts at one edge. */
+  /* The glyph rests grey and takes the accent when its row is reached, as
+     every lit glyph does (rule 21). */
   .glim-menu-glyph {
     display: inline-grid;
     flex: none;
     width: var(--glyph-m);
     height: var(--glyph-m);
+    color: var(--stone-text-muted);
+  }
+  .glim-menu-item:is(:hover, [aria-expanded="true"], [data-highlighted], .glim-menu-item--current) > .glim-menu-glyph,
+  .glim-menu:not([data-pointer]) .glim-menu-item:focus-visible > .glim-menu-glyph {
     color: var(--accent-glyph);
   }
+  .glim-menu-item:disabled > .glim-menu-glyph { color: inherit; }
   .glim-menu-glyph > svg {
     width: 100%;
     height: 100%;
@@ -6480,8 +6498,9 @@
     flex: none;
     width: 1.05rem;
     height: 1.05rem;
-    color: var(--accent-glyph);
+    color: var(--stone-text-muted);
   }
+  .glim-tree-row:not([aria-selected="true"]):is(:hover, :focus-visible) > .glim-tree-glyph { color: var(--accent-glyph); }
   .glim-tree-glyph > svg {
     width: 100%;
     height: 100%;
