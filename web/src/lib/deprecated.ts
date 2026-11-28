@@ -1,7 +1,9 @@
 // Every name GlimStone still ships but has deprecated, the one list the
 // warnings and the drift check read. A name goes in the first major release
 // after it is deprecated, and not before it has been deprecated through two
-// minor releases ("Deprecating and removing" in the design language).
+// minor releases ("Deprecating and removing" in the design language). A major
+// rework removes an old name at once where glimstone-migrate rewrites it, and
+// keeps it in REMOVED, so the drift check still finds it in an app.
 
 export interface Deprecation {
   /** The release that deprecated it. */
@@ -13,6 +15,17 @@ export interface Deprecation {
   /** A regular expression that finds a use in an app's source, where the name alone would not. */
   find?: string;
 }
+
+export interface Removal {
+  /** The release that removed it. */
+  removed: string;
+  /** What to use instead, as a sentence. */
+  use: string;
+  /** A regular expression that finds a use in an app's source, where the name alone would not. */
+  find?: string;
+}
+
+export const DEPRECATED: Record<string, Deprecation> = {};
 
 // The stone ramp's steps under the names GlimStone 4 gave them, after the
 // Carbon greys the ramp started from, beside the stone name of each. The
@@ -38,80 +51,101 @@ const camel = (name: string) => name.replace(/-(\w)/g, (_, c: string) => c.toUpp
 const tailwindKey = (step: string) => (step === "bg" ? "background" : camel(step));
 const dartName = (ramp: string, step: string) => ramp + camel(`-${step}`);
 
-const SINCE = { since: "5.0.0", removal: "6.0.0" };
+const IN_5 = { removed: "5.0.0" };
 
-const stoneNames: Record<string, Deprecation> = Object.fromEntries(
-  STONE_STEPS.flatMap(([carbon, stone]): [string, Deprecation][] => [
-    [`--carbon-${carbon}`, { ...SINCE, use: `Use \`--stone-${stone}\`, the same colour under the stone ramp's name.`, find: String.raw`(?<![\w-])--carbon-${carbon}(?![\w-])` }],
+const stoneNames: Record<string, Removal> = Object.fromEntries(
+  STONE_STEPS.flatMap(([carbon, stone]): [string, Removal][] => [
+    [`--carbon-${carbon}`, { ...IN_5, use: `Use \`--stone-${stone}\`, the same colour under the stone ramp's name.`, find: String.raw`(?<![\w-])--carbon-${carbon}(?![\w-])` }],
     [
       `--color-carbon-${tailwindKey(carbon)}`,
       {
-        ...SINCE,
+        ...IN_5,
         use: `Use \`--color-stone-${camel(stone)}\`: \`bg-stone-${camel(stone)}\` for \`bg-carbon-${tailwindKey(carbon)}\`, and so on for every utility.`,
         find: String.raw`${UTILITY}-carbon-${tailwindKey(carbon)}(?![\w-])`,
       },
     ],
-    [`GlimTheme ${dartName("carbon", carbon)}`, { ...SINCE, use: `Use \`${dartName("stone", stone)}\`, the same colour under the stone ramp's name.`, find: String.raw`\b${dartName("carbon", carbon)}\b` }],
+    [`GlimTheme ${dartName("carbon", carbon)}`, { ...IN_5, use: `Use \`${dartName("stone", stone)}\`, the same colour under the stone ramp's name.`, find: String.raw`\b${dartName("carbon", carbon)}\b` }],
   ]),
 );
 
 // A state button is a wash under the hue's text, so its hover is the wash's.
 // Swapping the solid hover alone would leave it on a solid fill.
-const statusHovers: Record<string, Deprecation> = Object.fromEntries(
-  ["ok", "fail", "warn"].flatMap((tone): [string, Deprecation][] => {
+const statusHovers: Record<string, Removal> = Object.fromEntries(
+  ["ok", "fail", "warn"].flatMap((tone): [string, Removal][] => {
     const Tone = camel(`-${tone}`);
     return [
       [
         `--status-${tone}-hover`,
-        { ...SINCE, use: `Move the button to the wash: \`--status-${tone}-wash\` under \`--status-${tone}-text\`, hovering to \`--status-${tone}-wash-hover\`.`, find: String.raw`(?<![\w-])--status-${tone}-hover(?![\w-])` },
+        { ...IN_5, use: `Move the button to the wash: \`--status-${tone}-wash\` under \`--status-${tone}-text\`, hovering to \`--status-${tone}-wash-hover\`.`, find: String.raw`(?<![\w-])--status-${tone}-hover(?![\w-])` },
       ],
       [
         `--color-status${Tone}Hover`,
-        { ...SINCE, use: `Move the button to the wash: \`bg-status${Tone}Wash text-status${Tone} hover:bg-status${Tone}WashHover\`.`, find: String.raw`${UTILITY}-status${Tone}Hover\b` },
+        { ...IN_5, use: `Move the button to the wash: \`bg-status${Tone}Wash text-status${Tone} hover:bg-status${Tone}WashHover\`.`, find: String.raw`${UTILITY}-status${Tone}Hover\b` },
       ],
       [
         `GlimDerived status${Tone}Hover`,
-        { ...SINCE, use: `Move the button to the wash: \`status${Tone}Wash\` under \`status${Tone}Text\`, hovering to \`status${Tone}WashHover\`.`, find: String.raw`(?<![\w-])status${Tone}Hover\b` },
+        { ...IN_5, use: `Move the button to the wash: \`status${Tone}Wash\` under \`status${Tone}Text\`, hovering to \`status${Tone}WashHover\`.`, find: String.raw`(?<![\w-])status${Tone}Hover\b` },
       ],
     ];
   }),
 );
 
-export const DEPRECATED: Record<string, Deprecation> = {
+// Sign-in words that no card reads, since an empty state is its glyph and its
+// title alone (rule 55) and a password of any length is taken.
+const signInWords: Record<string, Removal> = {
+  "SignInTileText noneHint": { ...IN_5, use: "Drop it from every card. An empty state is its glyph and its title alone.", find: String.raw`\bnoneHint\s*:` },
+  ...Object.fromEntries(
+    ["needsPassword", "notLocal"].map((notice): [string, Removal] => [
+      `SignInTileText ${notice}.reason`,
+      { ...IN_5, use: "Drop it. The card shows the notice's title alone.", find: String.raw`\b${notice}\s*:\s*\{(?:[^{}]|\{[^{}]*\})*?\breason\s*:` },
+    ]),
+  ),
+  "SignInTileText twoFactor.off": { ...IN_5, use: "Drop it. The empty state, `none`, says that two-factor is off.", find: String.raw`\btwoFactor\s*:\s*\{(?:[^{}]|\{[^{}]*\})*?\boff\s*:` },
+  "SignInText tooShort": { ...IN_5, use: "Drop it. A password of any length is taken, and `shortHint` says when it is short.", find: String.raw`\btooShort\s*:` },
+};
+
+export const REMOVED: Record<string, Removal> = {
   ...stoneNames,
   "--carbon-hover": {
-    ...SINCE,
+    ...IN_5,
     use: "Use `--hover`, the one hover (rule 21). It is a step of its own rather than the same colour, so look at the control after the move.",
     find: String.raw`(?<![\w-])--carbon-hover(?![\w-])`,
   },
   "--color-carbon-hover": {
-    ...SINCE,
+    ...IN_5,
     use: "Use `--color-hover`, the one hover (rule 21): `hover:bg-hover` for `hover:bg-carbon-hover`. It is a step of its own rather than the same colour, so look at the control after the move.",
     find: String.raw`${UTILITY}-carbon-hover(?![\w-])`,
   },
   "GlimTheme carbonHover": {
-    ...SINCE,
+    ...IN_5,
     use: "Use `hover` on `GlimDerived`, the one hover (rule 21). It is a step of its own rather than the same colour, so look at the control after the move.",
     find: String.raw`\bcarbonHover\b`,
   },
   ...statusHovers,
   ...Object.fromEntries(
-    ["statusOkBg", "statusFailBg", "statusWarnBg", "statusWarnBgSoft"].map((name): [string, Deprecation] => [
+    ["statusOkBg", "statusFailBg", "statusWarnBg", "statusWarnBgSoft"].map((name): [string, Removal] => [
       `GlimTheme ${name} argument`,
-      { ...SINCE, use: `Drop the argument. \`${name}\` is a getter on \`GlimTokens\`, worked out from the state's solid, so set the solid instead.`, find: String.raw`\b${name}\s*:` },
+      { ...IN_5, use: `Drop the argument. \`${name}\` is a getter on \`GlimTokens\`, worked out from the state's solid, so set the solid instead.`, find: String.raw`\b${name}\s*:` },
     ]),
   ),
   "Selector pairsOnPhone": {
-    ...SINCE,
-    use: "Drop it. It has no effect, since every strip keeps to one row at every width.",
+    ...IN_5,
+    use: "Drop it. Every strip keeps to one row at every width.",
     find: String.raw`<Selector\b[^>]*?\s:?(?:pairsOnPhone|pairs-on-phone)\b`,
   },
   ".glim-avatar--hued": {
-    ...SINCE,
+    ...IN_5,
     use: 'Use `glim-avatar--toned` with `--avatar-tone` set to one of `var(--chart-1)` to `var(--chart-8)`, as `avatarView()` writes it: the initials take the tone on a pale wash of it, and the accent stays for activity.',
     find: String.raw`\bglim-avatar--hued\b`,
   },
+  ...signInWords,
 };
+
+/** The sentence a removed name is reported with. */
+export function removalNote(name: string): string {
+  const r = REMOVED[name]!;
+  return `${name} went in GlimStone ${r.removed}. ${r.use}`;
+}
 
 const warned = new Set<string>();
 

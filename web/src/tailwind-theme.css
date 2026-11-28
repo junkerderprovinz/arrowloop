@@ -32,9 +32,6 @@
   --color-stone-surface: var(--stone-surface);
   --color-stone-surface2: var(--stone-surface2);
   --color-stone-surface3: var(--stone-surface3);
-
-  /* Deprecated, and gone in 6.0.0: hover:bg-hover is the one hover (rule 21). */
-  --color-carbon-hover: var(--carbon-hover);
   --color-stone-hoverRaised: var(--stone-hover-raised);
   --color-stone-border: var(--stone-border);
   --color-stone-text: var(--stone-text);
@@ -84,27 +81,8 @@
   --color-statusNeutralBg: var(--status-neutral-bg);
   --color-statusNeutralSolid: var(--status-neutral-solid);
 
-  /* Deprecated, and gone in 6.0.0: the stone utilities under their carbon-
-     names. */
-  --color-carbon-background: var(--stone-ground);
-  --color-carbon-sidebar: var(--stone-sidebar);
-  --color-carbon-surface: var(--stone-surface);
-  --color-carbon-surface2: var(--stone-surface2);
-  --color-carbon-surface3: var(--stone-surface3);
-  --color-carbon-hoverRaised: var(--stone-hover-raised);
-  --color-carbon-border: var(--stone-border);
-  --color-carbon-text: var(--stone-text);
-  --color-carbon-textSub: var(--stone-text-sub);
-  --color-carbon-textMuted: var(--stone-text-muted);
-
   /* The accent-filled button's hover step (rule 21). */
   --color-accentHover: var(--accent-hover);
-
-  /* Deprecated with the fail and warn steps, and gone in 6.0.0: a state button
-     is a wash and hovers to bg-statusOkWashHover. */
-  --color-statusOkHover: var(--status-ok-hover);
-  --color-statusFailHover: var(--status-fail-hover);
-  --color-statusWarnHover: var(--status-warn-hover);
 
   /* The accent's hover (rule 21): hover:bg-hover on anything the pointer can
      reach, a button, a row, a menu entry or a tile. */

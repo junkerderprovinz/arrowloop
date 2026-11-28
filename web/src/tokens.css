@@ -278,19 +278,12 @@
      the accent's hue. The tint is a share of the accent's chroma that stops at
      0.011 on the dark ramp and 0.006 on the light one, so a saturated accent
      warms or cools the stone without colouring it, and a grey accent leaves it
-     grey. The carbon- names apps read before 5.0.0 stay as aliases of these
-     until 6.0.0, in the legacy block. */
+     grey. */
   --stone-ground: light-dark(oklch(from var(--accent) 0.975 min(calc(c * 0.03), 0.005) h), oklch(from var(--accent) 0.175 min(calc(c * 0.07), 0.011) h));
   --stone-sidebar: light-dark(oklch(from var(--accent) 0.995 min(calc(c * 0.015), 0.003) h), oklch(from var(--accent) 0.215 min(calc(c * 0.07), 0.011) h));
   --stone-surface: light-dark(oklch(from var(--accent) 0.997 min(calc(c * 0.01), 0.002) h), oklch(from var(--accent) 0.235 min(calc(c * 0.07), 0.011) h));
   --stone-surface2: light-dark(oklch(from var(--accent) 0.955 min(calc(c * 0.03), 0.005) h), oklch(from var(--accent) 0.29 min(calc(c * 0.07), 0.011) h));
   --stone-surface3: light-dark(oklch(from var(--accent) 0.905 min(calc(c * 0.035), 0.006) h), oklch(from var(--accent) 0.36 min(calc(c * 0.07), 0.011) h));
-
-  /* Deprecated, and gone in 6.0.0. Every control hovers to the one --hover
-     (rule 21), so nothing here reads this step. It keeps its value for an app's
-     own rules, and npx glimstone-migrate reports each use rather than rewriting
-     it, since --hover is another colour. */
-  --carbon-hover: light-dark(oklch(from var(--accent) 0.93 min(calc(c * 0.03), 0.005) h), oklch(from var(--accent) 0.3 min(calc(c * 0.07), 0.011) h));
   --stone-hover-raised: light-dark(oklch(from var(--accent) 0.86 min(calc(c * 0.05), 0.009) h), oklch(from var(--accent) 0.44 min(calc(c * 0.07), 0.011) h));
 
   /* Whatever floats over the page, a menu, a list, a bubble, a toast or a
@@ -476,7 +469,6 @@
   --stone-surface: light-dark(oklch(from var(--accent) 0.997 min(calc(c * 0.01), 0.002) h), oklch(from var(--accent) 0.22 min(calc(c * 0.07), 0.011) h));
   --stone-surface2: light-dark(oklch(from var(--accent) 0.955 min(calc(c * 0.03), 0.005) h), oklch(from var(--accent) 0.28 min(calc(c * 0.07), 0.011) h));
   --stone-surface3: light-dark(oklch(from var(--accent) 0.905 min(calc(c * 0.035), 0.006) h), oklch(from var(--accent) 0.335 min(calc(c * 0.07), 0.011) h));
-  --carbon-hover: light-dark(oklch(from var(--accent) 0.93 min(calc(c * 0.03), 0.005) h), oklch(from var(--accent) 0.3 min(calc(c * 0.07), 0.011) h));
   --stone-hover-raised: light-dark(oklch(from var(--accent) 0.86 min(calc(c * 0.05), 0.009) h), oklch(from var(--accent) 0.405 min(calc(c * 0.07), 0.011) h));
   --surface-overlay: light-dark(#ffffff, oklch(from var(--accent) 0.28 min(calc(c * 0.07), 0.011) h));
   --stone-border: light-dark(oklch(from var(--accent) 0.905 min(calc(c * 0.035), 0.006) h), oklch(from var(--accent) 0.28 min(calc(c * 0.07), 0.011) h));
@@ -525,31 +517,6 @@
 :where(:root[data-layout="flat"]) :is(.glim-card, .glim-panel) {
   --field-rest: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.09));
   --field-hover: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.11));
-}
-
-/* Deprecated tokens, kept so an app's own CSS that reads them still works until
-   the major release that removes them (rule 52). npx glimstone-migrate rewrites
-   them.
-
-   The carbon- names are the stone ramp under the names it had before 5.0.0, and
-   go in 6.0.0. Each is an alias of its stone step, declared on every element
-   that declares the stones, so it resolves there to that element's own step: a
-   [data-theme] subtree, OLED and the contrast step all reach it, and
-   light-dark() still resolves where the colour is used. Their Tailwind names
-   point at the stone steps themselves. */
-:root,
-[data-theme],
-[data-oled] {
-  --carbon-bg: var(--stone-ground);
-  --carbon-sidebar: var(--stone-sidebar);
-  --carbon-surface: var(--stone-surface);
-  --carbon-surface2: var(--stone-surface2);
-  --carbon-surface3: var(--stone-surface3);
-  --carbon-hover-raised: var(--stone-hover-raised);
-  --carbon-border: var(--stone-border);
-  --carbon-text: var(--stone-text);
-  --carbon-text-sub: var(--stone-text-sub);
-  --carbon-text-muted: var(--stone-text-muted);
 }
 
 /* Chart colours (rule 50), every one an OKLCH value written out, so a phone app
@@ -642,14 +609,6 @@
 :root,
 [data-theme] {
   --accent-hover: light-dark(var(--accent-hover-light, color-mix(in srgb, var(--accent) 85%, var(--stone-text))), var(--accent-hover-dark, color-mix(in srgb, var(--accent) 85%, var(--stone-text))));
-
-  /* Deprecated with the fail and warn steps, and gone in 6.0.0. A state button
-     is a wash under its hue's text that hovers to --status-*-wash-hover, so
-     nothing here reads the solid hovers. npx glimstone-migrate reports each use
-     with the wash pair to move the button to. */
-  --status-ok-hover: color-mix(in srgb, var(--status-ok-solid) 85%, var(--stone-text));
-  --status-fail-hover: color-mix(in srgb, var(--status-fail-solid) 85%, var(--stone-text));
-  --status-warn-hover: color-mix(in srgb, var(--status-warn-solid) 85%, var(--stone-text));
 }
 
 /* The ground of whatever the pointer is over, in the accent's hue (rule 21). A
@@ -8228,12 +8187,6 @@
     width: var(--btn-h-key);
     height: var(--btn-h-key);
     font-size: var(--text-body);
-  }
-  /* Deprecated, and gone in 6.0.0: the accent fills the circle. The accent
-     marks activity, so avatarView() tones an avatar by name instead. */
-  .glim-avatar--hued {
-    background-color: var(--accent);
-    color: var(--accent-contrast);
   }
   /* The initials in one of the chart tones on a pale wash of it. */
   .glim-avatar--toned {
