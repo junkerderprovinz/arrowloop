@@ -104,7 +104,7 @@ describe('the cards', () => {
   it('show every release since the one the browser had, newest first, each with its own changes', async () => {
     await openWindow()
     expect(cards()).toEqual(['2.3.0', '2.2.0', '2.1.0', '2.0.0'])
-    expect(card('2.3.0').querySelector('[data-change="use-global"]')).not.toBeNull()
+    expect(card('2.3.0').querySelector('[data-change="job-window"]')).not.toBeNull()
     expect(within(card('2.2.0')).queryByText(en['new.change.releaseCards'])).toBeTruthy()
     expect(within(card('2.2.0')).queryAllByText(/Apps\.$/)).toHaveLength(1)
     expect(card('2.1.0').querySelectorAll('[data-change]')).toHaveLength(0)

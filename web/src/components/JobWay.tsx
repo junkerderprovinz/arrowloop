@@ -5,7 +5,6 @@ import { DirectionSwitch } from './Direction'
 import { Text } from './Field'
 import { FolderPicker, type Known } from './FolderPicker'
 import { IconFolder, IconTabStorage } from './glyphs'
-import { Held } from './GlobalValues'
 import type { Direction, Remote } from '../lib/api'
 import { placeOf } from '../lib/entryLabel'
 import { Button } from '../lib/glimstone/Button'
@@ -56,8 +55,6 @@ export function JobWay({
   onLeft,
   onRight,
   onDirection,
-  held,
-  onHeld,
   known,
   remotes,
 }: {
@@ -67,9 +64,6 @@ export function JobWay({
   onLeft: (path: string) => void
   onRight: (path: string) => void
   onDirection: (next: Direction) => void
-  /** The direction comes from the global settings. */
-  held: boolean
-  onHeld: () => void
   known: Known[]
   remotes: Remote[]
 }) {
@@ -85,9 +79,7 @@ export function JobWay({
     >
       <SideCard label={t('edit.left')} path={left} onChange={onLeft} known={known} remotes={remotes} />
       <div className="flex shrink-0 flex-col items-center justify-center">
-        <Held held={held} onHeld={onHeld}>
-          <DirectionSwitch direction={direction} onChange={onDirection} vertical={stacked} />
-        </Held>
+        <DirectionSwitch direction={direction} onChange={onDirection} vertical={stacked} />
       </div>
       <SideCard label={t('edit.right')} path={right} onChange={onRight} known={known} remotes={remotes} />
     </div>

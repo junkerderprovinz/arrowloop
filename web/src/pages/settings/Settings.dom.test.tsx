@@ -50,7 +50,7 @@ window.matchMedia ??= ((media: string) => ({
 beforeEach(() => {
   saveSettings.mockClear()
   testNotify.mockClear()
-  stored = { defaults: { emptyDirs: false } }
+  stored = {}
   jobs = [{ name: 'photos' }]
   saveConfig.mockClear()
   localStorage.clear()
@@ -60,16 +60,16 @@ afterEach(cleanup)
 describe('a settings tile', () => {
   it('saves a change made just before the tile closes', async () => {
     const { unmount } = render(<SyncPage />)
-    fireEvent.click(await screen.findByRole('switch', { name: 'Carry empty folders' }))
+    fireEvent.click(await screen.findByRole('switch', { name: 'Pause automatic runs' }))
     unmount()
 
     expect(saveSettings).toHaveBeenCalledTimes(1)
-    expect(saveSettings.mock.calls[0]![0].defaults?.emptyDirs).toBe(true)
+    expect(saveSettings.mock.calls[0]![0].pauseAutomatic).toBe(true)
   })
 
   it('sends a settled change once', async () => {
     const { unmount } = render(<SyncPage />)
-    fireEvent.click(await screen.findByRole('switch', { name: 'Carry empty folders' }))
+    fireEvent.click(await screen.findByRole('switch', { name: 'Pause automatic runs' }))
     await waitFor(() => expect(saveSettings).toHaveBeenCalledTimes(1), { timeout: 2000 })
     unmount()
 
@@ -89,16 +89,16 @@ describe('two tiles', () => {
           }, 50),
         ),
     )
-    const safety = render(<SafetyPage />)
-    const floor = await screen.findByRole('spinbutton', { name: 'Below this many files, no brake' })
-    fireEvent.change(floor, { target: { value: '20' } })
-    fireEvent.blur(floor)
-    safety.unmount()
+    const sync = render(<SyncPage />)
+    const attempts = await screen.findByRole('spinbutton', { name: 'Further attempts' })
+    fireEvent.change(attempts, { target: { value: '5' } })
+    fireEvent.blur(attempts)
+    sync.unmount()
 
-    render(<SyncPage />)
-    fireEvent.click(await screen.findByRole('switch', { name: 'Carry empty folders' }))
+    render(<SafetyPage />)
+    fireEvent.click(await screen.findByRole('switch', { name: 'Report notes too' }))
     await waitFor(() => expect(saveSettings).toHaveBeenCalledTimes(2), { timeout: 2000 })
-    await waitFor(() => expect(stored.defaults).toMatchObject({ brakeFloor: 20, emptyDirs: true }))
+    await waitFor(() => expect(stored).toMatchObject({ retry: { attempts: 5 }, anomalies: { notifyNotes: true } }))
     saveSettings.mockImplementation((s: Settings) => Promise.resolve(s))
   })
 })
@@ -235,66 +235,25 @@ describe('the notification channels', () => {
   })
 })
 
-describe('the exceptions', () => {
-  it('stay away while every job follows the defaults', async () => {
-    render(<SyncPage />)
-    await screen.findByRole('switch', { name: 'Carry empty folders' })
-    expect(screen.queryByText('Exceptions')).toBeNull()
-  })
-
-  it('list only the jobs that differ, with what differs', async () => {
-    jobs = [{ name: 'photos' }, { name: 'music', schedule: '', emptyDirs: true }]
-    render(<SyncPage />)
-    const row = (await screen.findByText('music')).closest('li') as HTMLElement
-    expect(row.textContent).toContain('Schedule: manually')
-    expect(row.textContent).toContain('Carry empty folders: On')
-    expect(screen.queryByText('photos')).toBeNull()
-  })
-
-  it('give a job back to the defaults after asking, and go once none differs', async () => {
-    jobs = [{ name: 'photos' }, { name: 'music', schedule: '', emptyDirs: true, brakePercent: 20 }]
-    render(<SyncPage />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Use the default' }))
-    const ask = await screen.findByRole('dialog', { name: 'Use the default?' })
-    fireEvent.click(within(ask).getByRole('button', { name: 'Use the default' }))
-
-    await waitFor(() => expect(saveConfig).toHaveBeenCalledTimes(1))
-    const music = saveConfig.mock.calls[0]![0].find((j) => j.name === 'music')
-    expect(music).toEqual({ name: 'music', brakePercent: 20 })
-    await waitFor(() => expect(screen.queryByText('Exceptions')).toBeNull())
-  })
-
-  it('of the brakes stand on the safety net, not on sync', async () => {
-    jobs = [{ name: 'music', brakePercent: 20 }]
+describe('what every job carries itself', () => {
+  it('has no place on the sync or safety pages', async () => {
     const { unmount } = render(<SyncPage />)
-    await screen.findByRole('switch', { name: 'Carry empty folders' })
-    expect(screen.queryByText('Exceptions')).toBeNull()
+    await screen.findByRole('switch', { name: 'Pause automatic runs' })
+    for (const gone of ['Direction', 'Schedule', 'Carry empty folders', 'Files at once', 'Exceptions']) expect(screen.queryByText(gone)).toBeNull()
     unmount()
 
     render(<SafetyPage />)
-    const row = (await screen.findByText('music')).closest('li') as HTMLElement
-    expect(row.textContent).toContain('20 %')
+    await screen.findByRole('switch', { name: 'Anomalies' })
+    expect(screen.queryByRole('spinbutton', { name: 'Below this many files, no brake' })).toBeNull()
+  })
+
+  it('is never sent with the settings', async () => {
+    const { unmount } = render(<SyncPage />)
+    fireEvent.click(await screen.findByRole('switch', { name: 'Pause automatic runs' }))
+    unmount()
+    expect(saveSettings.mock.calls[0]![0]).not.toHaveProperty('defaults')
   })
 })
-
-describe('the default schedule', () => {
-  it('shows the chosen kind with its fields and keeps a typed expression reachable', async () => {
-    stored = { defaults: { schedule: '15 4 * * 1' } }
-    render(<SyncPage />)
-    const kinds = await screen.findByRole('tablist', { name: 'Schedule' })
-    expect(within(kinds).getByRole('tab', { name: 'Weekdays' }).getAttribute('aria-selected')).toBe('true')
-    expect(screen.getByRole('button', { name: 'Mon' }).getAttribute('aria-pressed')).toBe('true')
-    // Real time belongs to a job, so the default does not offer it.
-    expect(within(kinds).queryByRole('tab', { name: 'Real time' })).toBeNull()
-
-    fireEvent.click(within(kinds).getByRole('tab', { name: 'Cron' }))
-    const field = screen.getByDisplayValue('15 4 * * 1')
-    // Typed one key at a time, the space between two fields stays.
-    fireEvent.change(field, { target: { value: '0 ' } })
-    expect((field as HTMLInputElement).value).toBe('0 ')
-  })
-})
-
 // The first import of the whole Settings page can outlast the default timeout on a busy machine.
 describe('the settings search', { timeout: 20000 }, () => {
   async function syncTile(extra?: ReactNode) {
@@ -315,7 +274,7 @@ describe('the settings search', { timeout: 20000 }, () => {
         {extra}
       </>,
     )
-    await screen.findByRole('switch', { name: 'Carry empty folders' })
+    await screen.findByRole('switch', { name: 'Pause automatic runs' })
   }
 
   it('leaves the focus in an open window on Ctrl+K and the slash', async () => {
@@ -337,7 +296,7 @@ describe('the settings search', { timeout: 20000 }, () => {
     const { openSetting, takeJump } = await import('./SettingsSearch')
     const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined)
     await syncTile()
-    act(() => openSetting('sync', { card: 'Global sync settings' }))
+    act(() => openSetting('sync', { card: 'Retries' }))
     await waitFor(() => expect(scrolled).toHaveBeenCalled())
     expect((scrolled.mock.contexts[0] as HTMLElement).classList.contains('glim-search-hit')).toBe(true)
     expect(takeJump()).toBeNull()

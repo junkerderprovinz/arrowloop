@@ -295,102 +295,47 @@ describe('a job page', () => {
     expect(await screen.findByText('There is no job by this name.')).toBeTruthy()
   })
 
-  it('shows the global brakes locked until one is overridden, then writes it into the entry', async () => {
+  it('shows the brakes the job carries, the floor among them, and writes a typed one into the entry', async () => {
+    config.mockImplementation(() => Promise.resolve({ jobs: [{ ...pair()[0]!, brakePercent: 30, changePercent: 40, brakeFloor: 15 }, pair()[1]!] }))
     page()
-    const [brake] = await screen.findAllByRole('button', { name: 'Override' })
-    fireEvent.click(brake!)
-    await waitFor(() => expect(saveConfig).toHaveBeenCalled())
-    const written = saveConfig.mock.calls[0][0].find((j) => j.name === 'photos')
-    expect(written?.brakePercent).toBe(50)
-    expect(written?.changePercent).toBeUndefined()
-    expect(saveConfig.mock.calls[0][0].find((j) => j.name === 'music')?.brakePercent).toBeUndefined()
+    const floor = await screen.findByRole('spinbutton', { name: en['engine.brakeFloor'] })
+    expect((screen.getByRole('spinbutton', { name: en['engine.brakePercent'] }) as HTMLInputElement).value).toBe('30')
+    expect((floor as HTMLInputElement).value).toBe('15')
+    expect(screen.queryByRole('button', { name: 'Override' })).toBeNull()
+    fireEvent.change(floor, { target: { value: '20' } })
+    fireEvent.blur(floor)
+    await waitFor(() => expect(saveConfig).toHaveBeenCalled(), { timeout: 3000 })
+    expect(saveConfig.mock.calls[0][0].find((j) => j.name === 'photos')).toMatchObject({ brakePercent: 30, brakeFloor: 20 })
   })
 
-  it('gives an own brake back to the default only after asking', async () => {
-    config.mockImplementation(() => Promise.resolve({ jobs: [{ ...pair()[0]!, brakePercent: 20 }, pair()[1]!] }))
-    page()
-    fireEvent.click(await screen.findByRole('button', { name: 'Use the default' }))
-    expect(saveConfig).not.toHaveBeenCalled()
-    const ask = await screen.findByRole('dialog', { name: 'Use the default?' })
-    expect(ask.textContent).toContain('currently 50 %')
-    fireEvent.click(within(ask).getByRole('button', { name: 'Use the default' }))
-    await waitFor(() => expect(saveConfig).toHaveBeenCalled())
-    expect(saveConfig.mock.calls[0][0].find((j) => j.name === 'photos')).not.toHaveProperty('brakePercent', 20)
-    expect(saveConfig.mock.calls[0][0].find((j) => j.name === 'photos')?.brakePercent).toBeUndefined()
-  })
-
-  it('holds every setting with a global value while the switch is on, and lets go once it is off', async () => {
+  it('edits a job in one window with every setting in reach and "Advanced" open', async () => {
     page()
     await openEditor()
     const editor = await screen.findByRole('dialog')
-    const follow = within(editor).getByRole('switch', { name: en['edit.useGlobal'] })
-    expect(follow.getAttribute('aria-checked')).toBe('true')
+    expect(within(editor).queryByRole('switch', { name: 'Use global settings' })).toBeNull()
+    expect(within(editor).queryByText('global')).toBeNull()
+    expect(within(editor).getByRole('button', { name: en['edit.advanced'] }).getAttribute('aria-expanded')).toBe('true')
+    expect(within(editor).getByRole('switch', { name: 'Keep a trash on each side' })).toBeTruthy()
     const kinds = within(editor).getByRole('tablist', { name: 'Schedule' })
-    expect(within(kinds).getByRole('tab', { name: 'Manual' }).getAttribute('aria-selected')).toBe('true')
-    expect(kinds.closest('[inert]')).not.toBeNull()
-    expect(within(kinds.closest('[data-held]') as HTMLElement).getByText('global')).toBeTruthy()
-    expect(within(editor).getByRole('switch', { name: 'Keep a trash on each side' }).closest('[inert]')).toBeNull()
-
-    fireEvent.click(follow)
-    const own = within(editor).getByRole('tablist', { name: 'Schedule' })
-    expect(own.closest('[inert]')).toBeNull()
-    expect(editor.querySelector('[data-held]')).toBeNull()
-    fireEvent.click(within(own).getByRole('tab', { name: 'Every day' }))
-    expect(within(own).getByRole('tab', { name: 'Every day' }).getAttribute('aria-selected')).toBe('true')
-    expect(within(editor).getByRole('group', { name: 'At' })).toBeTruthy()
+    expect(kinds.closest('[inert]')).toBeNull()
+    fireEvent.click(within(kinds).getByRole('tab', { name: 'Every day' }))
+    expect(within(kinds).getByRole('tab', { name: 'Every day' }).getAttribute('aria-selected')).toBe('true')
   })
 
-  it('writes the values in force as the job\'s own when the switch goes off', async () => {
-    page()
-    await openEditor()
-    const editor = await screen.findByRole('dialog')
-    fireEvent.click(within(editor).getByRole('switch', { name: en['edit.useGlobal'] }))
-    fireEvent.click(within(editor).getByRole('button', { name: 'Save' }))
-    await waitFor(() => expect(saveConfig).toHaveBeenCalled())
-    const written = saveConfig.mock.calls[0][0].find((j) => j.name === 'photos')
-    expect(written).toMatchObject({ direction: 'both', mode: 'sync', schedule: '', quietPeriod: '5s', emptyDirs: false, metadata: false })
-  })
-
-  it('opens with the switch off for a job that already has a value of its own', async () => {
-    config.mockImplementation(() => Promise.resolve({ jobs: [{ ...pair()[0]!, metadata: true }, pair()[1]!] }))
-    page()
-    await openEditor()
-    const editor = await screen.findByRole('dialog')
-    expect(within(editor).getByRole('switch', { name: en['edit.useGlobal'] }).getAttribute('aria-checked')).toBe('false')
-    expect(editor.querySelector('[data-held]')).toBeNull()
-  })
-
-  it('drops the job\'s own values when the switch is turned on, without asking', async () => {
+  it('shows and saves the values the job carries, with nothing filled in from elsewhere', async () => {
     config.mockImplementation(() =>
-      Promise.resolve({ jobs: [{ ...pair()[0]!, schedule: '0 3 * * *', metadata: true, newerWins: true }, pair()[1]!] }),
+      Promise.resolve({ jobs: [{ ...pair()[0]!, schedule: '0 3 * * *', metadata: true, transfers: 8, foldCase: false }, pair()[1]!] }),
     )
     page()
     await openEditor()
     const editor = await screen.findByRole('dialog')
-    fireEvent.click(within(editor).getByRole('switch', { name: en['edit.useGlobal'] }))
-    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    expect(within(within(editor).getByRole('tablist', { name: 'Schedule' })).getByRole('tab', { name: 'Every day' }).getAttribute('aria-selected')).toBe('true')
+    expect(within(editor).getByRole('switch', { name: en['edit.metadata'] }).getAttribute('aria-checked')).toBe('true')
+    expect((within(editor).getByRole('spinbutton', { name: en['engine.transfers'] }) as HTMLInputElement).value).toBe('8')
     fireEvent.click(within(editor).getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(saveConfig).toHaveBeenCalled())
-    const written = saveConfig.mock.calls[0][0].find((j) => j.name === 'photos')
-    expect(written?.schedule).toBeUndefined()
-    expect(written?.metadata).toBeUndefined()
-    expect(written?.newerWins).toBe(true)
+    expect(saveConfig.mock.calls[0][0].find((j) => j.name === 'photos')).toMatchObject({ schedule: '0 3 * * *', metadata: true, transfers: 8, foldCase: false })
   })
-
-  it('wiggles the switch each time somebody reaches for a held field', async () => {
-    page()
-    await openEditor()
-    const editor = await screen.findByRole('dialog')
-    const nudged = () => editor.querySelector('[data-new="use-global"]')?.getAttribute('data-nudged')
-    expect(nudged()).toBeNull()
-    const [held] = editor.querySelectorAll<HTMLElement>('[data-held]')
-    fireEvent.click(held!)
-    expect(nudged()).toBe('1')
-    expect(editor.querySelector('[data-new="use-global"]')?.className).toContain('al-nudge')
-    fireEvent.focus(held!)
-    expect(nudged()).toBe('2')
-  })
-
   it('stacks the two sides and turns the arrow once the window is narrow', async () => {
     const real = globalThis.ResizeObserver
     let width = 900

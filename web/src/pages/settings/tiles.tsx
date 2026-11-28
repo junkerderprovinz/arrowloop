@@ -89,7 +89,6 @@ export const FORMER_NAMES: FormerName[] = [
   { labelKey: 'engine.memory', tile: 'general' },
   { labelKey: 'engine.telling', tile: 'safety' },
   { labelKey: 'former.backup', tile: 'general', card: 'autoBackup.title' },
-  { labelKey: 'former.contents', tile: 'sync', card: 'settings.contents' },
   { labelKey: 'former.sets', tile: 'sync', card: 'engine.sets' },
 ]
 

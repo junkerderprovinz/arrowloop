@@ -8,7 +8,7 @@ import { Menu } from '../components/Menu'
 import { instanceNote } from '../components/OtherInstances'
 import { RecentRun } from '../components/RecentRun'
 import { Empty, Stack } from '../components/Shell'
-import { api, type InstancePlaces, type Job, type OtherInstance, type RawJob, type Remote, type Settings } from '../lib/api'
+import { api, type InstancePlaces, type Job, type OtherInstance, type RawJob, type Remote } from '../lib/api'
 import { Badge } from '../lib/glimstone/Badge'
 import { Card } from '../lib/glimstone/Card'
 import { errorText } from '../lib/errorText'
@@ -212,7 +212,6 @@ function useInstanceJob(id: string, name: string, onSaved: (name: string) => voi
   const { t } = useT()
   const [jobs, setJobs] = useState<RawJob[] | null>(null)
   const [stored, setStored] = useState<RawJob | null>(null)
-  const [defaults, setDefaults] = useState<Settings['defaults']>(undefined)
   const [places, setPlaces] = useState<InstancePlaces | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -228,7 +227,6 @@ function useInstanceJob(id: string, name: string, onSaved: (name: string) => voi
         if (!live) return
         setJobs([opened.job])
         setStored(opened.job)
-        setDefaults(opened.defaults)
       })
       .catch((e) => {
         if (!live) return
@@ -261,7 +259,6 @@ function useInstanceJob(id: string, name: string, onSaved: (name: string) => voi
         const saved = await api.saveInstanceJob(id, name, job)
         setJobs([saved.job])
         setStored(saved.job)
-        setDefaults(saved.defaults)
         onSaved(saved.job.name ?? name)
         return true
       } catch (e) {
@@ -277,6 +274,6 @@ function useInstanceJob(id: string, name: string, onSaved: (name: string) => voi
   const save = useCallback(async () => (jobs?.[0] ? write(jobs[0]) : false), [jobs, write])
   const setDisabled = useCallback((disabled: boolean) => (stored ? write({ ...stored, disabled }) : Promise.resolve(false)), [stored, write])
 
-  const edited: EditedJobs = { jobs, known, remotes, defaults, busy, patch, replace, save }
+  const edited: EditedJobs = { jobs, known, remotes, busy, patch, replace, save }
   return { ...edited, error, stored, places, unread, setDisabled }
 }

@@ -356,12 +356,20 @@ export type RawJob = {
   exclude?: string[]
   /** Narrows the job to the files these patterns match; empty takes every file. */
   include?: string[]
-  /**
-   * The job's own brakes. Left out, the job follows the global ones; zero
-   * switches a brake off for this job.
-   */
+  /** The job's brakes. Zero switches a brake off. */
   brakePercent?: number
   changePercent?: number
+  /** Below this many files a brake does not hold. */
+  brakeFloor?: number
+  /** Files copied at once. */
+  transfers?: number
+  /** How far apart two modification times may be and still count as the same, as a Go duration. */
+  modWindow?: string
+  /**
+   * Whether names that differ only in case are one file. Undefined asks the
+   * two sides, since a Windows share mounted on Linux claims to tell case apart.
+   */
+  foldCase?: boolean
   /**
    * The VPN of the settings every connection of the job's runs goes through,
    * by its id. A file from before there could be several says true.
@@ -418,25 +426,11 @@ export type Settings = {
   history?: string
   /** How long a run is kept, as a Go duration such as "720h". Empty is ninety days, "0" keeps every run. */
   historyKeep?: string
-  /** Per-job settings that fill in what a job does not say for itself. */
-  defaults?: {
-    direction?: string
-    mode?: string
-    schedule?: string
-    modWindow?: string
-    transfers?: number
-    quietPeriod?: string
-    emptyDirs?: boolean
-    metadata?: boolean
-    brakePercent?: number
-    changePercent?: number
-    brakeFloor?: number
-    /**
-     * Undefined means ask the two sides. The override exists because backends
-     * misreport: a Windows share mounted on Linux claims to be case-sensitive.
-     */
-    foldCase?: boolean
-  }
+  /**
+   * What a new job starts with, the engine's own values for every setting a
+   * job carries. Only read: a save leaves it out.
+   */
+  newJob?: Partial<RawJob>
   /**
    * What a scheduled run does after it fails. Engine-wide rather than per job,
    * because patience after a failure depends on the machine, not the folder pair.
@@ -841,12 +835,8 @@ export type OtherInstance = {
   error?: string
 }
 
-/**
- * A job of another instance as it is edited from here: the entry as the file
- * there holds it, without its commands, and the defaults it falls back on
- * there.
- */
-export type OpenedJob = { job: RawJob; defaults?: Settings['defaults'] }
+/** A job of another instance as it is edited from here: the entry as the file there holds it, without its commands. */
+export type OpenedJob = { job: RawJob }
 
 /**
  * What a side on another instance can name: its targets by name alone, its
