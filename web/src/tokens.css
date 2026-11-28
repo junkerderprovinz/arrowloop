@@ -533,9 +533,12 @@
 
 /* A well, and a sub-card under the layout with cards, is a step lighter than
    the card in the dark and a step darker in the light, so its fields take a
-   step more wash to stay apart from it. */
+   step more wash to stay apart from it. Without cards a card's fields stand on
+   the ground, where the plain wash reads fainter than on a card, so they take
+   the same deeper steps. */
 .glim-well,
-:where(:root:not([data-layout="flat"])) .glim-subcard {
+:where(:root:not([data-layout="flat"])) .glim-subcard,
+:where(:root[data-layout="flat"]) :is(.glim-card, .glim-panel) {
   --field-rest: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.09));
   --field-hover: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.11));
 }
@@ -563,14 +566,6 @@
   --carbon-text: var(--stone-text);
   --carbon-text-sub: var(--stone-text-sub);
   --carbon-text-muted: var(--stone-text-muted);
-
-  /* A selection's words and glyph stand in the text colour on the selection's
-     tint, so these two read --stone-text and go in 6.0.0, with the two steps
-     the ink was set on. */
-  --accent-select-ink: var(--stone-text);
-  --accent-select-glyph: var(--stone-text);
-  --select-ink-l-light: 0.46;
-  --select-ink-l-dark: 0.84;
 }
 
 /* Chart colours (rule 50), every one an OKLCH value written out, so a phone app
@@ -4239,6 +4234,26 @@
     height: var(--space-11);
     min-height: var(--space-11);
   }
+  /* Without cards ("The layout setting") no card draws a surface: a card and
+     the cards of the Info tile lie on the ground with no fill, no lift and no
+     light edge, and their notch and their room mark the section. A window, a
+     menu, a bubble and a toast keep theirs, since they float over the page.
+     The light ramp's ground sits within a hair of surface2, so inside such a
+     card surface2 moves one step down there, far enough for a quiet button or
+     a well to stand off the ground and near enough for muted text on it to
+     keep 4.5:1. */
+  :where(:root[data-layout="flat"]) :is(.glim-card, .glim-panel),
+  :where(:root[data-layout="flat"]) .glim-panel-action {
+    background-color: transparent;
+    box-shadow: none;
+  }
+  :where(:root[data-layout="flat"]) :is(.glim-card, .glim-panel) {
+    --stone-surface2: light-dark(oklch(from var(--accent) 0.94 min(calc(c * 0.03), 0.005) h), oklch(from var(--accent) 0.29 min(calc(c * 0.07), 0.011) h));
+  }
+  :where(:root[data-layout="flat"][data-oled]) :is(.glim-card, .glim-panel) {
+    --stone-surface2: light-dark(oklch(from var(--accent) 0.94 min(calc(c * 0.03), 0.005) h), oklch(from var(--accent) 0.28 min(calc(c * 0.07), 0.011) h));
+  }
+
   /* The notch speaks louder on a window than on a card. */
   :is(.glim-window-title, .glim-modal-title) .glim-badge--heading {
     --badge-h: 28px;
@@ -5567,21 +5582,36 @@
     height: var(--glyph-s);
   }
   :is(.glim-settings-back, .glim-settings-chevron):dir(rtl) > svg { scale: -1 1; }
-  /* With cards the pages are a column of row tiles ("Vertical tiles"), 4px
-     apart and with no group titles, in the person's order. A tile keeps its
-     40px floor rather than sharing the column's height, since the column is as
-     tall as its tiles. While it can be reordered a press holds the tile rather
-     than its words, and a long press on a link opens no menu. */
-  .glim-settings-tiles { gap: var(--space-2); }
-  .glim-settings-tile { flex: none; }
+  /* With cards the pages are a column of row tiles ("Vertical tiles") with no
+     group titles, in the person's order. Each tile is a card, the card's
+     surface with its lift and light edge, 48px high, and keeps the tile's
+     hover and tinted choice on that surface. The column keeps 12px inside its
+     scroll edge for the lift's shadow and gives it back in its margin, so the
+     tiles stay where the list's rows stand. While it can be reordered a press
+     holds the tile rather than its words, and a long press on a link opens no
+     menu. */
+  .glim-settings-tiles {
+    gap: var(--space-4);
+    width: calc(13.5rem + 2 * (var(--space-6) - var(--space-2)));
+    margin: calc(-1 * var(--space-6));
+    padding: var(--space-6);
+  }
+  .glim-settings-tile {
+    flex: none;
+    min-height: 3rem;
+    padding-inline: var(--space-8);
+    background-color: var(--stone-surface);
+    box-shadow: var(--elevation-raised), var(--hairline);
+  }
   .glim-settings-tile > .glim-sel-tile-label { flex: 1 1 auto; }
   .glim-settings-tiles--reorder > .glim-settings-tile {
     -webkit-touch-callout: none;
     user-select: none;
   }
-  /* The phone's two steps: without a chosen page the groups stand as cards of
-     rows that each lead on, and a page brings a back link to them. With cards
-     the tiles stand across the width, a finger's height each. */
+  /* The phone's two steps: without a chosen page the pages stand alone, each
+     leading on, and a page brings a back link to them. Without cards the
+     groups keep their titles and draw no card, with cards the tiles stand
+     across the width. */
   @container glim-settings (width < 36rem) {
     .glim-settings[data-root] > .glim-settings-page,
     .glim-settings:not([data-root]) > .glim-settings-nav { display: none; }
@@ -5594,12 +5624,6 @@
       margin: 0;
       padding: 0;
       overflow: visible;
-    }
-    .glim-settings-group {
-      padding: var(--space-2);
-      border-radius: var(--radius-card);
-      background-color: var(--stone-surface);
-      box-shadow: var(--elevation-raised), var(--hairline);
     }
     .glim-settings-group > .glim-settings-group-title,
     .glim-settings-group:first-child > .glim-settings-group-title { padding: var(--space-4) var(--space-6) var(--space-1); }
@@ -5617,13 +5641,7 @@
       width: 0.75rem;
       height: 0.75rem;
     }
-    .glim-settings-tile { min-height: 3rem; }
     .glim-settings-back { display: inline-flex; }
-  }
-  @media (forced-colors: active) {
-    @container glim-settings (width < 36rem) {
-      .glim-settings-group { border: 1px solid CanvasText; }
-    }
   }
 
   /* The number field's box (NumberField): the wrapper is the field's shell,
@@ -8572,6 +8590,8 @@
       .glim-toast-card, .glim-notice, .glim-tile, .glim-sel--well, .glim-list) {
       border: 1px solid CanvasText;
     }
+    /* Without cards a card is no surface, so it draws no edge either. */
+    :where(:root[data-layout="flat"]) :is(.glim-card, .glim-panel) { border: 0; }
     :is(.glim-input, .glim-num-field, .glim-glyph-field, .glim-combobox-control, .glim-select-trigger,
       .glim-btn, .glim-badge, .glim-sel-seg, .glim-sel-tile, .glim-readme-btn, .glim-kbd,
       :where(:root:not([data-layout="flat"])) .glim-subcard-title) {
