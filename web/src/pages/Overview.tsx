@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react'
 import { StatusSummary, type StatusNeed } from '@glimstone/react/StatusSummary'
 
 import { IconAction } from '../components/IconAction'
-import { IconAdd, IconPlay, IconStop } from '../components/glyphs'
+import { IconAdd, IconDashboard, IconPlay, IconStop } from '../components/glyphs'
 import { useConfigErrors } from '../components/JobEditor'
 import { useJobMenu } from '../components/JobMenu'
 import { JobStatusLine } from '../components/JobStatusLine'
@@ -116,10 +116,12 @@ export function Overview({
 
       {empty ? (
         <Card title={t('nav.jobs')} hueIndex={0}>
-          <div className="flex flex-col items-center gap-4 py-4 text-center">
-            <p className="max-w-prose text-body text-stone-textSub">{t('phone.noJobs')}</p>
-            <Button label={t('edit.add')} labelKey="edit.add" glyph={<IconAdd />} tone="accent" disabled={!config.jobs} onClick={add} />
-          </div>
+          <Empty
+            glyph={<IconDashboard />}
+            action={<Button label={t('edit.add')} labelKey="edit.add" glyph={<IconAdd />} tone="accent" disabled={!config.jobs} onClick={add} />}
+          >
+            {t('phone.noJobs')}
+          </Empty>
         </Card>
       ) : (
         // Side by side where there is room, the jobs taking the larger part.
@@ -143,7 +145,7 @@ export function Overview({
 
           <Card title={t('activity.recent')} hueIndex={2}>
             {runs.length === 0 ? (
-              <Empty>{t('history.empty')}</Empty>
+              <Empty glyph={<IconDashboard />}>{t('history.empty')}</Empty>
             ) : (
               <div className="flex flex-col gap-4">
                 <ul className="flex flex-col gap-3">

@@ -3,8 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { JobMark } from '../components/JobMark'
 import { LOGO_GOLD, LogoMark } from '../components/LogoMark'
 import { RecentRun } from '../components/RecentRun'
-import { Rule } from '../components/Shell'
+import { Empty, Rule } from '../components/Shell'
 import { ViewSwitch, type LogView } from '../components/ViewSwitch'
+import { IconHistory } from '../components/glyphs'
 import { Badge } from '../lib/glimstone/Badge'
 import { Button } from '../lib/glimstone/Button'
 import { api, type Job, type LatestRun, type RunEvent, type Touch, type Volume } from '../lib/api'
@@ -210,7 +211,7 @@ export function Activity() {
           <section className="flex flex-col gap-2">
             <h2 className="text-meta text-stone-textSub">{t('activity.recent')}</h2>
             {latest.length === 0 ? (
-              <p className="text-subline text-stone-textMuted">{t('history.empty')}</p>
+              <Empty glyph={<IconHistory />}>{t('history.empty')}</Empty>
             ) : (
               <ul className="flex flex-col gap-2">
                 {latest.map((r) => (
@@ -222,7 +223,7 @@ export function Activity() {
         ) : (
           <section className="flex flex-col gap-2">
             {changes !== null && changes.length === 0 ? (
-              <p className="text-subline text-stone-textMuted">{t('history.logEmpty')}</p>
+              <Empty glyph={<IconHistory />}>{t('history.logEmpty')}</Empty>
             ) : (
               <ul className="flex flex-col gap-2">
                 {(changes ?? []).map((c) => (

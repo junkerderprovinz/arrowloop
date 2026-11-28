@@ -121,7 +121,7 @@ export function Anomalies({
             {listing === null ? (
               <Empty>{t('history.working')}</Empty>
             ) : shown.length === 0 ? (
-              <Empty>{pool.length === 0 ? t('anomaly.none') : t('anomaly.noneShown')}</Empty>
+              <Empty glyph={<IconAnomalies />}>{pool.length === 0 ? t('anomaly.none') : t('anomaly.noneShown')}</Empty>
             ) : (
               <ul className="flex flex-col gap-8">
                 {shown.map((f, i) => (

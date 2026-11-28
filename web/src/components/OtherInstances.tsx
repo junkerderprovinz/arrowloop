@@ -4,6 +4,8 @@ import { IconAction } from './IconAction'
 import { JobStatusLine } from './JobStatusLine'
 import { Menu, type MenuItem } from './Menu'
 import { RecentRun } from './RecentRun'
+import { IconServer } from './glyphs'
+import { Empty } from './Shell'
 import { api, type Job, type OtherInstance } from '../lib/api'
 import { dayTime } from '../lib/dayTime'
 import { Card } from '../lib/glimstone/Card'
@@ -45,7 +47,7 @@ export function OtherInstances({ firstHue, empty = null }: { firstHue: number; e
               {kind && other.name && <p className="text-subline text-stone-textMuted">{kind}</p>}
               {note && <p className="text-subline text-stone-textSub">{note}</p>}
               {other.state === 'ok' && (other.jobs ?? []).length === 0 && (
-                <p className="text-subline text-stone-textMuted">{t('instances.noJobs')}</p>
+                <Empty glyph={<IconServer />}>{t('instances.noJobs')}</Empty>
               )}
               {other.state === 'ok' && (other.jobs ?? []).length > 0 && <Insides instance={other} onChanged={load} />}
             </div>
@@ -107,7 +109,7 @@ function Insides({ instance, onChanged }: { instance: OtherInstance; onChanged: 
         <div data-testid="instance-runs" className="flex min-w-0 flex-col">
           <SubCard title={t('activity.recent')}>
             {runs.length === 0 ? (
-              <p className="text-subline text-stone-textMuted">{t('history.empty')}</p>
+              <Empty glyph={<IconServer />}>{t('history.empty')}</Empty>
             ) : (
               <ul className="flex flex-col gap-3">
                 {runs.map((r) => (

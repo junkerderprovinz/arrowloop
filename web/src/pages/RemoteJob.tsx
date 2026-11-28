@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { IconPlay, IconServer, IconStop } from '../components/glyphs'
 import { placeOffers } from '../components/FolderPicker'
+import { IconAction } from '../components/IconAction'
 import { JobEditor, useConfigErrors, type EditedJobs } from '../components/JobEditor'
 import { Menu } from '../components/Menu'
 import { instanceNote } from '../components/OtherInstances'
@@ -9,7 +10,6 @@ import { RecentRun } from '../components/RecentRun'
 import { Empty, Stack } from '../components/Shell'
 import { api, type InstancePlaces, type Job, type OtherInstance, type RawJob, type Remote, type Settings } from '../lib/api'
 import { Badge } from '../lib/glimstone/Badge'
-import { Button } from '../lib/glimstone/Button'
 import { Card } from '../lib/glimstone/Card'
 import { errorText } from '../lib/errorText'
 import { HostContext, otherHost } from '../lib/host'
@@ -63,7 +63,7 @@ export function RemoteJob({ instance, name, back }: { instance: string; name: st
     else if (other) note = t('job.missingOn', { name: owner })
     return (
       <Card title={name} hueIndex={0}>
-        <Empty>{note}</Empty>
+        <Empty glyph={<IconServer />}>{note}</Empty>
       </Card>
     )
   }
@@ -89,6 +89,8 @@ export function RemoteJob({ instance, name, back }: { instance: string; name: st
                   <Menu
                     label={t('list.more')}
                     labelKey="list.more"
+                    size="key"
+                    glyphOnly
                     items={[
                       {
                         label: job.disabled ? t('jobs.resume') : t('jobs.pause'),
@@ -114,7 +116,7 @@ export function RemoteJob({ instance, name, back }: { instance: string; name: st
 
           <Card title={t('activity.recent')} hint={t('job.elsewhere', { name: owner })} hueIndex={0}>
             {job.recent.length === 0 ? (
-              <Empty>{t('history.empty')}</Empty>
+              <Empty glyph={<IconServer />}>{t('history.empty')}</Empty>
             ) : (
               <ul className="flex flex-col gap-3">
                 {job.recent.map((r) => (
@@ -157,16 +159,17 @@ function RunOnInstance({ instance, job, onChanged }: { instance: OtherInstance; 
   }
 
   return (
-    <Button
-      label={job.running ? t('jobs.cancelRun') : t('jobs.runNow')}
+    <IconAction
+      title={job.running ? t('jobs.cancelRun') : t('jobs.runNow')}
       labelKey={job.running ? 'jobs.cancelRun' : 'jobs.runNow'}
-      glyph={job.running ? <IconStop /> : <IconPlay />}
       tone="accent"
       size="key"
       busy={busy}
       disabled={busy || (job.disabled && !job.running)}
       onClick={() => void press()}
-    />
+    >
+      {job.running ? <IconStop /> : <IconPlay />}
+    </IconAction>
   )
 }
 

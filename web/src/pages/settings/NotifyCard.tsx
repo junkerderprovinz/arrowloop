@@ -7,9 +7,10 @@ import { BRAND_TILES, IconShoutrrr } from '../../components/brandGlyphs'
 import { newOnMark, tileMark } from '../../components/brandMarks'
 import { Dialog } from '../../components/Dialog'
 import { Choice, FieldRow, Lines, NumberField, Text } from '../../components/Field'
-import { IconAdd, IconLink, IconMail } from '../../components/glyphs'
+import { IconAdd, IconLink, IconMail, IconNotifications } from '../../components/glyphs'
 import { Selector } from '../../components/Selector'
 import { ToggleRow } from '../../components/ToggleRow'
+import { Empty } from '../../components/Shell'
 import { api } from '../../lib/api'
 import { errorText } from '../../lib/errorText'
 import { Button } from '../../lib/glimstone/Button'
@@ -143,7 +144,7 @@ export function NotifyCard({
 
   return (
     <Card title={t('settings.notifications')} hueIndex={hueIndex}>
-      {channels.length === 0 && <p className="text-subline text-stone-textSub">{t('notify.empty')}</p>}
+      {channels.length === 0 && <Empty glyph={<IconNotifications />}>{t('notify.empty')}</Empty>}
 
       {channels.map((c, i) => (
         <ChannelRow

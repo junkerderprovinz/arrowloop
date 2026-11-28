@@ -158,7 +158,7 @@ export function Conflicts({
         </Card>
       ) : waiting.length === 0 && unread.length === 0 ? (
         <Card title={t('nav.conflicts')} hueIndex={0} hint={t('conflicts.hint')}>
-          <Empty>{job ? t('conflicts.noneInJob') : t('conflicts.none')}</Empty>
+          <Empty glyph={<IconConflict />}>{job ? t('conflicts.noneInJob') : t('conflicts.none')}</Empty>
         </Card>
       ) : (
         <>
@@ -186,7 +186,7 @@ export function Conflicts({
             <ListSearch value={query} onChange={setQuery} placeholder={t('history.pathHint')} area={area} />
             {groups.length === 0 && waiting.length > 0 && (
               <Card hueIndex={1}>
-                <Empty>{searching ? t('jobs.historyNoMatch', { q: query.trim() }) : t('list.noneShown')}</Empty>
+                <Empty glyph={<IconConflict />}>{searching ? t('jobs.historyNoMatch', { q: query.trim() }) : t('list.noneShown')}</Empty>
               </Card>
             )}
             {groups.map((g, i) => (
