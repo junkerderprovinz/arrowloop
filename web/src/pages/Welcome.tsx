@@ -118,7 +118,7 @@ export function Welcome({ fresh }: { fresh: boolean | null }) {
                 data-state={state}
                 aria-current={state === 'next' ? 'step' : undefined}
                 style={hueVars(i) as CSSProperties}
-                className="glim-hue relative flex flex-col gap-3 rounded-card bg-stone-surface p-[18px]"
+                className="glim-card glim-hue relative flex flex-col gap-3 p-[18px]"
               >
                 <div className="flex gap-3">
                   <StepMark n={i + 1} state={state} />

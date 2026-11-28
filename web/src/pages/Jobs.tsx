@@ -378,7 +378,7 @@ function JobRow({ job, hueIndex, held, note, conflict, event, onAnswered, more, 
       onClick={(e) => endsDrag(e) || open(job.name)}
       onKeyDown={onStep}
       style={hueVars(hueIndex) as CSSProperties}
-      className={`glim-hue relative flex cursor-pointer items-center gap-3 rounded-card bg-stone-surface py-2 ps-2 pe-3 ${look}`}
+      className={`glim-card glim-hue relative flex cursor-pointer items-center gap-3 py-2 ps-2 pe-3 transition-colors hover:bg-hover ${look}`}
     >
       <CardName name={job.name} />
       <Grip name={job.name} onGrab={onGrab} />

@@ -40,7 +40,7 @@ export function Tiles<T extends string>({
   const { lang } = useT()
   const format = new Intl.NumberFormat(lang)
   return (
-    <div role="group" aria-label={label} className="rounded-card bg-stone-surface p-3 max-[600px]:p-2">
+    <div role="group" aria-label={label} className="glim-card p-3 max-[600px]:p-2">
       <div className="flex flex-wrap gap-2 max-[860px]:grid max-[860px]:grid-cols-2 max-[600px]:flex max-[600px]:flex-nowrap max-[600px]:gap-1.5 max-[600px]:overflow-x-auto max-[600px]:[scrollbar-width:none]">
         {tiles.map((tile, i) => {
           const on = tile.id === chosen
