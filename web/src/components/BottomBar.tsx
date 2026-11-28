@@ -213,7 +213,7 @@ function MoreSheet({
               to={d.to}
               onClick={onClose}
               aria-current={active ? 'page' : undefined}
-              className={`${row} glim-hue glim-hue-icon ${active ? 'glim-active' : 'text-stone-text'}`}
+              className={`${row} glim-hue glim-hue-icon ${active ? 'glim-active al-chosen' : 'text-stone-text'}`}
               style={hueVars(hueOffset + i) as CSSProperties}
             >
               <span className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5">

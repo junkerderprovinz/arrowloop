@@ -347,6 +347,17 @@ body {
   color: var(--stone-text-sub);
 }
 
+/* A choice ArrowLoop draws itself fills with the accent as GlimStone's chosen
+   segment does (rule 3), its words and glyph in the fill's ink and lit by Glow. */
+.al-chosen {
+  background-color: var(--accent);
+  background-image: var(--light-sheen);
+  color: var(--accent-contrast);
+  font-weight: 600;
+  box-shadow: var(--elevation-accent), var(--light-halo);
+}
+.al-chosen:hover { background-color: var(--accent-hover); }
+.al-chosen svg { color: inherit; }
 /* A list row (GlimStone, "Lists"): one height, the whole row opens its
    object, and a picked row is filled, never edged. */
 .glim-row[data-picked] {

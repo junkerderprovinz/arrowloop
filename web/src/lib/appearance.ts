@@ -6,7 +6,7 @@
 //
 // It has no framework dependency; the React and Vue packages wrap it.
 
-import { accentHovers, accentInks, accentSelectShares, contrastOn, validHex as valid } from './contrast.ts';
+import { accentHovers, accentInks, contrastOn, validHex as valid } from './contrast.ts';
 import { warnDeprecatedAfterLoad } from './deprecated.ts';
 import { applyGlyphs, DEFAULT_GLYPHS } from './glyphStyle.ts';
 import { inkCss } from './oklab.ts';
@@ -309,13 +309,11 @@ const systemListeners = new Set<() => void>();
  * override so the theme's gold comes back. The ink on the fill is computed, so
  * a light accent never gets white text.
  *
- * `--accent-ink`, `--accent-select`, `--accent-glyph` and `--accent-hover` are
- * derived in tokens.css, so they also follow a later light or dark switch.
- * Where the ink's OKLab step would fall short of 4.5:1 on a ramp, the ramp's ink
- * is set here instead, as `--accent-ink-light` or `--accent-ink-dark`. The same
- * goes for a selection's tint that the text would not read on
- * (`--accent-select-share-light`, `-dark`) and for a hover the ink would not
- * read on (`--accent-hover-light`, `-dark`).
+ * `--accent-ink`, `--accent-glyph` and `--accent-hover` are derived in
+ * tokens.css, so they also follow a later light or dark switch. Where the ink's
+ * OKLab step would fall short of 4.5:1 on a ramp, the ramp's ink is set here
+ * instead, as `--accent-ink-light` or `--accent-ink-dark`, and the same goes for
+ * a hover the ink would not read on (`--accent-hover-light`, `-dark`).
  */
 export function applyAccent(accent: string | undefined): void {
   accentSetting = accent;
@@ -324,18 +322,10 @@ export function applyAccent(accent: string | undefined): void {
 
 function paintAccent(hex: string | undefined): void {
   const root = document.documentElement.style;
-  const none = { light: undefined, dark: undefined };
-  const shares = valid(hex) ? accentSelectShares(hex) : none;
-  const percent = (share: number | undefined) => (share === undefined ? undefined : `${(share * 100).toFixed(1)}%`);
-  const values = {
-    ink: valid(hex) ? accentInks(hex) : none,
-    'select-share': { light: percent(shares.light), dark: percent(shares.dark) },
-  };
-  for (const [name, pair] of Object.entries(values)) {
-    for (const [ramp, value] of Object.entries(pair)) {
-      if (value) root.setProperty(`--accent-${name}-${ramp}`, value);
-      else root.removeProperty(`--accent-${name}-${ramp}`);
-    }
+  const inks = valid(hex) ? accentInks(hex) : { light: undefined, dark: undefined };
+  for (const [ramp, ink] of Object.entries(inks)) {
+    if (ink) root.setProperty(`--accent-ink-${ramp}`, ink);
+    else root.removeProperty(`--accent-ink-${ramp}`);
   }
   // The stylesheet's gold needs its hover worked out too, or it barely moves on the dark ramp.
   const hovers = accentHovers(valid(hex) ? hex : DEFAULT_ACCENT);

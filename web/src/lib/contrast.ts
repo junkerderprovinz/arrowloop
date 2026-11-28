@@ -25,8 +25,6 @@ export const STONE = {
   darkCard: [0.235, 0.07, 0.011],
   lightText: [0.2, 0.05, 0.009],
   darkText: [0.95, 0.03, 0.005],
-  lightSurface2: [0.955, 0.03, 0.005],
-  darkSurface3: [0.36, 0.07, 0.011],
 } as const;
 // The share of the accent in --accent-soft, which applyAccent writes.
 const SOFT_SHARE = 0.14;
@@ -135,37 +133,6 @@ export function accentInks(hex: string): { light: string | undefined; dark: stri
   return {
     light: reads(light, lightCard, lightWash) ? undefined : pushed(light, rgb(BLACK), lightWash),
     dark: reads(dark, darkCard, darkWash) ? undefined : pushed(dark, rgb(WHITE), darkWash),
-  };
-}
-
-/**
- * The share of the accent in a selection's tint on each ramp, as tokens.css
- * sets it in --select-share-light and --select-share-dark.
- */
-export const SELECT_SHARE = { light: 0.36, dark: 0.3 } as const;
-
-/**
- * The share of the accent in a selection's tint on each ramp, where the
- * stylesheet's share would take the text colour on it under 4.5:1: the largest
- * share that keeps it there, rounded down to half a percent. The tint is
- * measured on the deepest ground it lies on, a chip's surface2 on the light
- * ramp, where a chosen segment in a groove is lifted onto the card, and the
- * groove's surface3 on the dark ones. Undefined means the stylesheet's share
- * holds, as it does for every preset.
- */
-export function accentSelectShares(hex: string): { light: number | undefined; dark: number | undefined } {
-  if (!validHex(hex)) return { light: undefined, dark: undefined };
-  const accent = rgb(hex);
-  const share = (ground: Rgb, text: Rgb, start: number) => {
-    const reads = (s: number) => ratio(text, mix(ground, accent, s).map(Math.round) as Rgb) >= MIN_TEXT_CONTRAST;
-    if (reads(start)) return undefined;
-    let s = start;
-    while (s > 0 && !reads(s)) s = Math.round((s - 0.005) * 1000) / 1000;
-    return Math.max(s, 0);
-  };
-  return {
-    light: share(rgb(stoneOf(hex, ...STONE.lightSurface2)), rgb(stoneOf(hex, ...STONE.lightText)), SELECT_SHARE.light),
-    dark: share(rgb(stoneOf(hex, ...STONE.darkSurface3)), rgb(stoneOf(hex, ...STONE.darkText)), SELECT_SHARE.dark),
   };
 }
 
