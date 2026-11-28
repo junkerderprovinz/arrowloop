@@ -1,28 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { NumberField } from './Field'
-import { InheritButton, InheritedRow } from './Inherited'
+import { SettingRow } from './SettingRow'
 import { Card } from '../lib/glimstone/Card'
 import type { RawJob } from '../lib/api'
-import { inForce, inheritPatch, owns } from '../lib/follows'
 import { useT } from '../lib/i18n'
 import type { useJobConfig } from '../pages/Editor'
 
 /** How long a typed brake value waits before it is saved, as on the settings page. */
 const SETTLE_MS = 700
 
-type Brake = 'brakePercent' | 'changePercent'
+type Brake = 'brakePercent' | 'changePercent' | 'brakeFloor'
 
-const BRAKES: { setting: Brake; label: 'engine.brakePercent' | 'engine.changePercent'; hint: 'engine.brakePercentHint' | 'engine.changePercentHint' }[] = [
-  { setting: 'brakePercent', label: 'engine.brakePercent', hint: 'engine.brakePercentHint' },
-  { setting: 'changePercent', label: 'engine.changePercent', hint: 'engine.changePercentHint' },
+const BRAKES: {
+  setting: Brake
+  label: 'engine.brakePercent' | 'engine.changePercent' | 'engine.brakeFloor'
+  hint: 'engine.brakePercentHint' | 'engine.changePercentHint' | 'engine.brakeFloorHint'
+  max: number
+}[] = [
+  { setting: 'brakePercent', label: 'engine.brakePercent', hint: 'engine.brakePercentHint', max: 100 },
+  { setting: 'changePercent', label: 'engine.changePercent', hint: 'engine.changePercentHint', max: 100 },
+  { setting: 'brakeFloor', label: 'engine.brakeFloor', hint: 'engine.brakeFloorHint', max: 100000 },
 ]
 
 /**
- * The brakes that hold a run of this job, each the global value, locked, or
- * one of the job's own. They hold whether or not the anomaly notes are on.
- * They are written through the page's own copy of the configuration, so
- * editing the job afterwards keeps them.
+ * The brakes that hold a run of this job. They hold whether or not the anomaly
+ * notes are on. They are written through the page's own copy of the
+ * configuration, so editing the job afterwards keeps them.
  */
 export function BrakesCard({
   job,
@@ -34,7 +38,7 @@ export function BrakesCard({
   hueIndex: number
 }) {
   const { t } = useT()
-  const saved = config.jobs?.find((j) => j.name === job) ?? {}
+  const saved: RawJob = config.jobs?.find((j) => j.name === job) ?? {}
   // What is typed shows at once; the file gets it once the typing settles,
   // since every save makes the engine reload.
   const [typed, setTyped] = useState<Partial<Record<Brake, number>>>({})
@@ -68,31 +72,17 @@ export function BrakesCard({
   return (
     <div data-new="job-brakes">
       <Card title={t('job.brakes')} hint={t('job.brakesHint')} hueIndex={hueIndex}>
-        <div data-new="own-values" className="flex flex-col gap-4">
-          {BRAKES.map(({ setting, label, hint }) => {
-            const own = owns(saved, setting)
-            const value = typed[setting] ?? (own ? saved[setting] : inForce(config.defaults, setting)[setting]) ?? 0
-            return (
-              <InheritedRow
-                key={setting}
-                label={t(label)}
-                hint={t(hint)}
-                own={own}
-                action={
-                  <InheritButton
-                    setting={setting}
-                    own={own}
-                    defaults={config.defaults}
-                    onOverride={() => write(inForce(config.defaults, setting) as Partial<RawJob>)}
-                    onInherit={() => write(inheritPatch(setting) as Partial<RawJob>)}
-                  />
-                }
-              >
-                <NumberField value={value} min={0} max={100} label={t(label)} onChange={(v) => type(setting, v)} />
-              </InheritedRow>
-            )
-          })}
-        </div>
+        {BRAKES.map(({ setting, label, hint, max }) => (
+          <SettingRow key={setting} label={t(label)} hint={t(hint)}>
+            <NumberField
+              value={typed[setting] ?? saved[setting] ?? config.newJob?.[setting] ?? 0}
+              min={0}
+              max={max}
+              label={t(label)}
+              onChange={(v) => type(setting, v)}
+            />
+          </SettingRow>
+        ))}
       </Card>
     </div>
   )

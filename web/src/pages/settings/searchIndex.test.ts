@@ -41,8 +41,8 @@ describe('the settings search', () => {
   })
 
   it('finds a card by the title it carried before and leads to it', () => {
-    const [first] = search(buildItems(t, settingsTiles(true)), 'what gets carried')
-    expect(first?.item).toMatchObject({ tile: 'sync', former: true, cardName: 'Contents' })
+    const [first] = search(buildItems(t, settingsTiles(true)), 'back up your settings')
+    expect(first?.item).toMatchObject({ tile: 'general', former: true, cardName: 'Automatic backups' })
   })
 
   it('finds the shared lists under the name they carried as exclude lists', () => {

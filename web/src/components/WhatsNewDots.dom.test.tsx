@@ -60,7 +60,7 @@ describe('the dots of what is new', () => {
       expect(found).not.toBeNull()
       return found!
     })
-    expect(way.getAttribute('aria-label')).toMatch(/^This way to 41 changes: /)
+    expect(way.getAttribute('aria-label')).toMatch(/^This way to 40 changes: /)
     fireEvent.click(way)
     expect(window.location.pathname).toBe('/settings')
   })

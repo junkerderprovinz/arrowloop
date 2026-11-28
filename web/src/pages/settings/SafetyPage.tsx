@@ -1,27 +1,22 @@
-import { ExceptionsCard, useExceptions } from '../../components/Exceptions'
 import { NumberField } from '../../components/Field'
 import { Stack } from '../../components/Shell'
 import { ToggleRow } from '../../components/ToggleRow'
 import type { Settings } from '../../lib/api'
-import { BRAKE_SETTINGS } from '../../lib/follows'
 import { Card } from '../../lib/glimstone/Card'
 import { useT } from '../../lib/i18n'
 import { Reading, useEngineSettings } from './engineSettings'
 import { counter, SettingsRow } from './rows'
 
 /**
- * What keeps a job from doing harm: the brakes, which hold a run that would
- * remove or overwrite more than a share of what the job knows about, the jobs
- * with brakes of their own, and the anomaly notes.
+ * The anomaly notes, which tell about a job that keeps failing, runs late or
+ * does something far outside its usual range. Each job carries its own brakes,
+ * on its page.
  */
 export function SafetyPage() {
   const { t } = useT()
   const { loaded, draft, patch, error } = useEngineSettings()
-  const exceptions = useExceptions(BRAKE_SETTINGS)
-  if (!loaded) return <Reading title={t('safety.brakes')} error={error} />
+  if (!loaded) return <Reading title={t('nav.anomalies')} error={error} />
 
-  const defaults = draft.defaults ?? {}
-  const setDefault = (next: Partial<NonNullable<Settings['defaults']>>) => patch({ defaults: { ...defaults, ...next } })
   const anomalies = draft.anomalies ?? {}
   const setAnomalies = (next: Partial<NonNullable<Settings['anomalies']>>) => patch({ anomalies: { ...anomalies, ...next } })
   const on = !anomalies.off
@@ -29,38 +24,6 @@ export function SafetyPage() {
 
   return (
     <Stack>
-      <Card title={t('safety.brakes')} hueIndex={cardHue()}>
-        <SettingsRow label={t('engine.brakePercent')} hint={t('engine.brakePercentHint')}>
-          <NumberField
-            value={defaults.brakePercent ?? 50}
-            min={0}
-            max={100}
-            label={t('engine.brakePercent')}
-            onChange={(v) => setDefault({ brakePercent: v })}
-          />
-        </SettingsRow>
-        <SettingsRow label={t('engine.changePercent')} hint={t('engine.changePercentHint')}>
-          <NumberField
-            value={defaults.changePercent ?? 50}
-            min={0}
-            max={100}
-            label={t('engine.changePercent')}
-            onChange={(v) => setDefault({ changePercent: v })}
-          />
-        </SettingsRow>
-        <SettingsRow label={t('engine.brakeFloor')} hint={t('engine.brakeFloorHint')}>
-          <NumberField
-            value={defaults.brakeFloor ?? 10}
-            min={0}
-            max={100000}
-            label={t('engine.brakeFloor')}
-            onChange={(v) => setDefault({ brakeFloor: v })}
-          />
-        </SettingsRow>
-      </Card>
-
-      {exceptions.list.length > 0 && <ExceptionsCard exceptions={exceptions} hueIndex={cardHue()} />}
-
       <div data-new="anomalies-module">
         <Card title={t('nav.anomalies')} hueIndex={cardHue()}>
           <ToggleRow

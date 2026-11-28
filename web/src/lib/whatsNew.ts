@@ -420,15 +420,6 @@ export const RELEASES: Release[] = [
         names: { schedule: 'edit.schedule', matching: 'edit.matching', exclude: 'edit.exclude' },
       },
       {
-        id: 'use-global',
-        at: ['/jobs/:name'],
-        via: 'edit-job',
-        go: '/jobs',
-        where: ['nav.jobs', 'new.where.jobPage'],
-        text: 'new.change.useGlobal',
-        names: { useGlobal: 'edit.useGlobal' },
-      },
-      {
         id: 'schedule-hs',
         at: ['/jobs/:name', '/settings/sync'],
         via: 'edit-job',
@@ -617,21 +608,6 @@ export const RELEASES: Release[] = [
         names: { brakes: 'job.brakes' },
       },
       { id: 'job-more', at: ['/jobs'], where: JOBS, text: 'new.change.jobMore', names: { more: 'list.more' } },
-      {
-        id: 'own-values',
-        at: ['/jobs/:name'],
-        go: '/jobs',
-        where: ['nav.jobs', 'new.where.jobPage'],
-        text: 'new.change.ownValues',
-        names: { sync: 'settings.sync', override: 'defaults.override', useDefault: 'defaults.useDefault' },
-      },
-      {
-        id: 'exceptions',
-        at: ['/settings/sync'],
-        where: ['nav.settings', 'settings.sync'],
-        text: 'new.change.exceptions',
-        names: { exceptions: 'defaults.exceptions', sync: 'settings.sync' },
-      },
       {
         id: 'provider-names',
         at: ['/targets', '/settings/targets'],

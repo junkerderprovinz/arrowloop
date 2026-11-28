@@ -23,6 +23,7 @@ const run = vi.fn((name: string) => Promise.resolve({ job: name, status: 'starte
 const stopJob = vi.fn((_name: string) => Promise.resolve({ stopped: true }))
 const orderJobs = vi.fn((names: string[]) => Promise.resolve({ jobs: names.length }))
 const instances = vi.fn(() => Promise.resolve([] as OtherInstance[]))
+const settings = vi.fn(() => Promise.resolve({} as { newJob?: Partial<RawJob> }))
 const runOnInstance = vi.fn((_id: string, job: string) => Promise.resolve({ job, status: 'started' }))
 
 vi.mock('../lib/api', () => ({
@@ -30,7 +31,7 @@ vi.mock('../lib/api', () => ({
     capabilities: () => Promise.resolve({ window: false, version: 'test' }),
     config: () => config(),
     saveConfig: (jobs: RawJob[]) => saveConfig(jobs),
-    settings: () => Promise.resolve({}),
+    settings: () => settings(),
     volumes: () => Promise.resolve({ volumes: [] }),
     remotes: () => Promise.resolve({ remotes: [], backends: [] }),
     run: (name: string) => run(name),
@@ -559,6 +560,36 @@ describe('the list by instance', () => {
 })
 
 describe('adding a job', () => {
+  const open = async () => {
+    page()
+    const add = await screen.findByRole('button', { name: 'Add a job' })
+    await waitFor(() => expect((add as HTMLButtonElement).disabled).toBe(false))
+    fireEvent.click(add)
+    return screen.findByRole('dialog', { name: 'New job' })
+  }
+
+  it('opens short, with "Advanced" closed, and saves the values the engine gives a new job', async () => {
+    settings.mockImplementation(() =>
+      Promise.resolve({ newJob: { direction: 'both', mode: 'sync', schedule: '', quietPeriod: '5s', transfers: 4, brakePercent: 50, emptyDirs: false } }),
+    )
+    const window = await open()
+    expect(within(window).getByRole('button', { name: en['edit.advanced'] }).getAttribute('aria-expanded')).toBe('false')
+    expect(within(window).getByRole('tablist', { name: 'Schedule' })).toBeTruthy()
+    fireEvent.click(within(window).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(saveConfig).toHaveBeenCalled())
+    expect(saveConfig.mock.calls[0][0].at(-1)).toMatchObject({ direction: 'both', mode: 'sync', schedule: '', quietPeriod: '5s', transfers: 4, brakePercent: 50, emptyDirs: false })
+    settings.mockImplementation(() => Promise.resolve({}))
+  })
+
+  it('takes its name from the folder chosen for it, until a name of its own is typed', async () => {
+    const window = await open()
+    fireEvent.change(within(window).getByRole('textbox', { name: 'Left side' }), { target: { value: '/mnt/user/Pictures' } })
+    expect(within(window).getByDisplayValue('Pictures')).toBeTruthy()
+    fireEvent.change(within(window).getByDisplayValue('Pictures'), { target: { value: 'holidays' } })
+    fireEvent.change(within(window).getByRole('textbox', { name: 'Right side' }), { target: { value: 'nas:Camera' } })
+    expect(within(window).getByDisplayValue('holidays')).toBeTruthy()
+    expect(within(window).queryByDisplayValue('Camera')).toBeNull()
+  })
   it('is the one filled button on the page', async () => {
     page()
     const add = await screen.findByRole('button', { name: 'Add a job' })

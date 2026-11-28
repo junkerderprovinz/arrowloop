@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ConfirmWindow } from './ConfirmWindow'
 import { Dialog } from './Dialog'
-import { InheritButton } from './Inherited'
 
 afterEach(cleanup)
 
@@ -67,17 +66,17 @@ describe('a confirmation', () => {
 
   it('asked from inside a window, closes alone on Escape', () => {
     const closeWindow = vi.fn()
-    const onInherit = vi.fn()
+    const onConfirm = vi.fn()
     render(
       <Dialog title="Edit" onClose={closeWindow}>
-        <InheritButton setting="direction" own defaults={undefined} onOverride={() => undefined} onInherit={onInherit} />
+        <Asking onConfirm={onConfirm} />
       </Dialog>,
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Use the default' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
     expect(screen.getAllByRole('dialog')).toHaveLength(2)
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
     expect(screen.getAllByRole('dialog')).toHaveLength(1)
     expect(closeWindow).not.toHaveBeenCalled()
-    expect(onInherit).not.toHaveBeenCalled()
+    expect(onConfirm).not.toHaveBeenCalled()
   })
 })

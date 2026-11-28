@@ -5,10 +5,10 @@ import { IconClose, IconSave, IconTrash } from './glyphs'
 import { ToggleRow } from './ToggleRow'
 import { Button } from '../lib/glimstone/Button'
 import { ConfirmWindow } from './ConfirmWindow'
-import { GlobalSwitch, useNudge } from './GlobalValues'
 import type { RawJob } from '../lib/api'
-import { JOB_WINDOW_SETTINGS, followsAll, inheritAll, overrideAll } from '../lib/follows'
 import { useHost } from '../lib/host'
+import { uniqueName } from '../lib/jobCopy.data'
+import { folderName } from '../lib/jobName'
 import { useT } from '../lib/i18n'
 import { useToast } from '../lib/toast'
 import { JobForm, useJobConfig } from '../pages/Editor'
@@ -20,7 +20,7 @@ export type JobConfig = ReturnType<typeof useJobConfig>
  * job of another instance that is open here. Only a job added for the window
  * is ever removed by it.
  */
-export type EditedJobs = Pick<JobConfig, 'jobs' | 'known' | 'remotes' | 'defaults' | 'busy' | 'patch' | 'replace' | 'save'> & {
+export type EditedJobs = Pick<JobConfig, 'jobs' | 'known' | 'remotes' | 'busy' | 'patch' | 'replace' | 'save'> & {
   remove?: JobConfig['remove']
 }
 
@@ -28,10 +28,8 @@ export type EditedJobs = Pick<JobConfig, 'jobs' | 'known' | 'remotes' | 'default
  * A job's settings in a window, with Save as its main button. Cancel puts the
  * entry back as it was, and drops a job that was only just added.
  *
- * The switch at the top is not stored: it reads as on while the job holds none
- * of the settings that have a global value, which is what the engine goes by.
- * Turning it off writes the values in force as the job's own, so there is
- * something to edit; turning it on clears them.
+ * A new job takes its name from the folder chosen for it, until somebody types
+ * a name of their own.
  */
 export function JobEditor({
   config,
@@ -54,8 +52,24 @@ export function JobEditor({
   const [original] = useState<RawJob | undefined>(() => config.jobs?.[at])
   // Counts refused saves, so each one remounts the button and shakes it again.
   const [refused, setRefused] = useState(0)
-  const [nudged, nudge] = useNudge()
+  const [named, setNamed] = useState(!added)
   const job = config.jobs?.[at]
+
+  function patch(next: Partial<RawJob>) {
+    if ('name' in next) setNamed(true)
+    else if (!named && job && ('left' in next || 'right' in next)) {
+      const sides = { ...job, ...next }
+      const folder = folderName(sides.left ?? '') || folderName(sides.right ?? '')
+      if (folder) {
+        const others = (config.jobs ?? []).filter((_, i) => i !== at).map((j) => j.name ?? '')
+        const name = uniqueName(folder, others)
+        // The state database was named after the placeholder, so it follows.
+        const state = job.state === `state/${job.name}.db` ? { state: `state/${name}.db` } : {}
+        next = { ...next, name, ...state }
+      }
+    }
+    config.patch(at, next)
+  }
 
   function cancel() {
     if (added) void config.remove?.(at, false)
@@ -64,7 +78,6 @@ export function JobEditor({
   }
 
   if (!job) return null
-  const follows = followsAll(job, JOB_WINDOW_SETTINGS)
   return (
     <Dialog
       title={
@@ -77,15 +90,6 @@ export function JobEditor({
       onClose={cancel}
       closeOnBackdrop={false}
       width="widest"
-      bar={
-        <GlobalSwitch
-          on={follows}
-          nudged={nudged}
-          onChange={(on) =>
-            config.patch(at, (on ? inheritAll(JOB_WINDOW_SETTINGS) : overrideAll(config.defaults, JOB_WINDOW_SETTINGS)) as Partial<RawJob>)
-          }
-        />
-      }
       footer={
         <>
           <Button label={t('confirm.cancel')} labelKey="confirm.cancel" glyph={<IconClose />} onClick={cancel} />
@@ -113,15 +117,7 @@ export function JobEditor({
         </>
       }
     >
-      <JobForm
-        job={job}
-        known={config.known}
-        remotes={config.remotes}
-        defaults={config.defaults}
-        patch={(next) => config.patch(at, next)}
-        follows={follows}
-        onHeld={nudge}
-      />
+      <JobForm job={job} known={config.known} remotes={config.remotes} added={added} patch={patch} />
     </Dialog>
   )
 }

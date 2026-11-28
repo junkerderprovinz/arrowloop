@@ -112,31 +112,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
       title: 'automatic.title',
       rows: [{ key: 'automatic.pause', hint: 'automatic.pauseHint' }],
     },
-    {
-      title: 'engine.defaults',
-      hint: 'settings.syncHint',
-      rows: [
-        { key: 'direction.label', hint: 'defaults.followHint' },
-        { key: 'mode.label', hint: 'mode.onlyOneWay' },
-        { key: 'edit.schedule', hint: 'edit.scheduleHint' },
-      ],
-    },
-    {
-      title: 'settings.transfer',
-      rows: [
-        { key: 'engine.transfers', hint: 'engine.transfersHint' },
-        { key: 'edit.quietPeriod', hint: 'edit.quietHint' },
-        { key: 'engine.modWindow', hint: 'engine.modWindowHint' },
-      ],
-    },
-    {
-      title: 'settings.contents',
-      rows: [
-        { key: 'edit.emptyDirs', hint: 'edit.emptyDirsHint' },
-        { key: 'edit.metadata', hint: 'edit.metadataHint' },
-        { key: 'engine.foldCase', hint: 'engine.foldCaseHint' },
-      ],
-    },
+
     {
       title: 'workload.retries',
       hint: 'retry.hint',
@@ -148,14 +124,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
     { title: 'engine.sets', hint: 'engine.setsHint', rows: [] },
   ],
   safety: [
-    {
-      title: 'safety.brakes',
-      rows: [
-        { key: 'engine.brakePercent', hint: 'engine.brakePercentHint' },
-        { key: 'engine.changePercent', hint: 'engine.changePercentHint' },
-        { key: 'engine.brakeFloor', hint: 'engine.brakeFloorHint' },
-      ],
-    },
+
     {
       title: 'nav.anomalies',
       rows: [
