@@ -52,7 +52,7 @@ func TestTheExampleShowsTheSettingsItIsPointedAtFor(t *testing.T) {
 		t.Fatalf("the example is not valid JSON: %v", err)
 	}
 
-	for _, key := range []string{"defaults", "excludeSets", "bwlimit", "notify"} {
+	for _, key := range []string{"excludeSets", "bwlimit", "notify"} {
 		if _, has := doc[key]; !has {
 			t.Errorf("the example never mentions %q", key)
 		}

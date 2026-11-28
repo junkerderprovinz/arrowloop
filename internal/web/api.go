@@ -1044,7 +1044,8 @@ func checkBackupFolder(update map[string]any, current *job.Config) error {
 }
 
 // readSettings hands back the file's top-level keys apart from the jobs, as a
-// map so keys this build does not know survive a round trip.
+// map so keys this build does not know survive a round trip, and the values a
+// new job starts from.
 func (s *Server) readSettings(w http.ResponseWriter, r *http.Request) {
 	cfg := s.Runner.Config()
 	settings, err := cfg.SettingsAsMap()
@@ -1052,7 +1053,22 @@ func (s *Server) readSettings(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, withChannels(settings, cfg.Notify))
+	writeJSON(w, http.StatusOK, settingsView(settings, cfg.Notify))
+}
+
+// newJobKey carries the values a new job starts from in the settings answer.
+// A page may send the whole answer back, so writeSettings drops it again.
+const newJobKey = "newJob"
+
+// settingsView is the settings as a page reads them. A defaults block stays
+// out even while a file that could not be written still has one.
+func settingsView(settings map[string]any, n job.Notify) map[string]any {
+	for _, k := range keysLike(settings, "defaults") {
+		delete(settings, k)
+	}
+	settings = withChannels(settings, n)
+	settings[newJobKey] = job.StartingValues()
+	return settings
 }
 
 // withChannels puts the notification channels in place of the notify block,
@@ -1173,6 +1189,10 @@ func (s *Server) writeSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	for _, k := range keysLike(body, newJobKey) {
+		delete(body, k)
+	}
+
 	s.saving.Lock()
 	defer s.saving.Unlock()
 	current := s.Runner.Config()
@@ -1201,7 +1221,7 @@ func (s *Server) writeSettings(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, withChannels(settings, next.Notify))
+	writeJSON(w, http.StatusOK, settingsView(settings, next.Notify))
 }
 
 // writeJobOrder puts the jobs in the order a list shows after somebody moved

@@ -59,11 +59,6 @@ type Config struct {
 	// Anomalies is what the engine reports about a job beyond a failed run.
 	Anomalies Anomalies `json:"anomalies,omitempty"`
 
-	// Defaults fill in per-job settings that a job does not set for itself.
-	// They are applied once at load, so everything downstream sees resolved
-	// jobs.
-	Defaults Defaults `json:"defaults,omitempty"`
-
 	// ExcludeSets are reusable pattern lists that a job asks for by name.
 	ExcludeSets map[string][]string `json:"excludeSets,omitempty"`
 
@@ -99,6 +94,10 @@ type Config struct {
 	// unsettled is set when a job in the file had no id of its own, or one
 	// an earlier job had, so Load writes the ids it gave them back.
 	unsettled bool
+
+	// inherited is set when the file still has a defaults block, which load
+	// has written into the jobs and Load writes back without it.
+	inherited bool
 }
 
 // Retry is what a scheduled run does after it fails: a few more tries, each
@@ -440,9 +439,8 @@ type Job struct {
 	Right string `json:"right"`
 	State string `json:"state"`
 
-	// Schedule is a cron expression. Left out, the job takes the default
-	// schedule; written as an empty string, it runs only when somebody asks
-	// for it by name, whatever the default says.
+	// Schedule is a cron expression. Empty, the job runs only when somebody
+	// asks for it by name.
 	Schedule string `json:"schedule,omitempty"`
 
 	// Watch runs the job when a local side changes. It does not replace the
@@ -523,10 +521,8 @@ type Job struct {
 	ModWindow   string `json:"modWindow,omitempty"`
 	Transfers   int    `json:"transfers,omitempty"`
 
-	// EmptyDirs and Metadata are pointers so that a job can switch off what
-	// the defaults switch on.
-	EmptyDirs *bool `json:"emptyDirs,omitempty"`
-	Metadata  *bool `json:"metadata,omitempty"`
+	EmptyDirs bool `json:"emptyDirs,omitempty"`
+	Metadata  bool `json:"metadata,omitempty"`
 
 	// BrakePercent, ChangePercent and BrakeFloor are pointers because "0"
 	// switches a brake off, and that has to be typed on purpose.
@@ -534,8 +530,12 @@ type Job struct {
 	ChangePercent *int `json:"changePercent,omitempty"`
 	BrakeFloor    *int `json:"brakeFloor,omitempty"`
 
-	// FoldCase overrides the backends' answer about case sensitivity for this
-	// job. See Defaults.FoldCase.
+	// FoldCase overrides what the two backends say about case sensitivity.
+	// The engine folds when either side cannot tell "Bild.jpg" from
+	// "bild.jpg", but a Windows share mounted on Linux reports itself
+	// case-sensitive and is not, and the pair then grows by one file per run.
+	// It is decided per pair, because one folding side against a matching that
+	// does not fold makes the engine oscillate.
 	FoldCase *bool `json:"foldCase,omitempty"`
 
 	// VPN names the tunnel of the VPN settings every connection the job's
@@ -568,86 +568,6 @@ func (j Job) IncludesNothing() bool {
 
 // Key is what the job's runs and findings are kept under.
 func (j Job) Key() string { return jobid.Key(j.ID, j.Name) }
-
-// Defaults fill in the per-job settings a job does not set for itself, so a
-// job carries only what makes it different. The pointer fields let a job
-// switch off what a default switches on.
-type Defaults struct {
-	Direction string `json:"direction,omitempty"`
-	Mode      string `json:"mode,omitempty"`
-
-	// Watch and NoTrash have no default: they are plain bools on the job, so a
-	// default that switched one on could not be switched off for a single job.
-	Schedule string `json:"schedule,omitempty"`
-
-	ModWindow     string `json:"modWindow,omitempty"`
-	Transfers     int    `json:"transfers,omitempty"`
-	EmptyDirs     *bool  `json:"emptyDirs,omitempty"`
-	Metadata      *bool  `json:"metadata,omitempty"`
-	BrakePercent  *int   `json:"brakePercent,omitempty"`
-	ChangePercent *int   `json:"changePercent,omitempty"`
-	BrakeFloor    *int   `json:"brakeFloor,omitempty"`
-	QuietPeriod   string `json:"quietPeriod,omitempty"`
-
-	// KeepVersions applies to every job that leaves it at zero. See applyTo
-	// for why a job cannot turn it off.
-	KeepVersions int `json:"keepVersions,omitempty"`
-
-	// FoldCase overrides what the two backends say about case sensitivity.
-	// The engine folds when either side cannot tell "Bild.jpg" from
-	// "bild.jpg", but a Windows share mounted on Linux reports itself
-	// case-sensitive and is not, and the pair then grows by one file per run.
-	// It is decided per pair, because one folding side against a matching that
-	// does not fold makes the engine oscillate.
-	FoldCase *bool `json:"foldCase,omitempty"`
-}
-
-// applyTo fills in what a job left unset. A job that states a value keeps it,
-// including when what it states is the zero one.
-func (d Defaults) applyTo(j *Job) {
-	// Direction and mode are one setting, as the editor shows them. Taken one
-	// by one, a default mirror would reach a job that chose its own direction,
-	// and a job's own mirror would change sides with the default.
-	if j.Direction == "" && j.Mode == "" {
-		j.Direction, j.Mode = d.Direction, d.Mode
-	}
-	if j.Schedule == "" {
-		j.Schedule = d.Schedule
-	}
-	if j.ModWindow == "" {
-		j.ModWindow = d.ModWindow
-	}
-	if j.Transfers == 0 {
-		j.Transfers = d.Transfers
-	}
-	if j.QuietPeriod == "" {
-		j.QuietPeriod = d.QuietPeriod
-	}
-	if j.EmptyDirs == nil {
-		j.EmptyDirs = d.EmptyDirs
-	}
-	if j.Metadata == nil {
-		j.Metadata = d.Metadata
-	}
-	if j.BrakePercent == nil {
-		j.BrakePercent = d.BrakePercent
-	}
-	if j.ChangePercent == nil {
-		j.ChangePercent = d.ChangePercent
-	}
-	if j.BrakeFloor == nil {
-		j.BrakeFloor = d.BrakeFloor
-	}
-	if j.FoldCase == nil {
-		j.FoldCase = d.FoldCase
-	}
-	// Zero means both off and unset here, so a job cannot turn versioning off
-	// against a default that turns it on. Setting 1 keeps only the version
-	// about to be overwritten.
-	if j.KeepVersions == 0 {
-		j.KeepVersions = d.KeepVersions
-	}
-}
 
 // retiredFields names fields that older versions wrote and this one does not
 // understand. Load strips them before the strict decoder, which would
@@ -700,48 +620,30 @@ func withoutRetired(data []byte) ([]byte, []string) {
 	return out, found
 }
 
-// unscheduled reports which jobs, by position, write their schedule as an
-// empty string. Once decoded that cannot be told from a schedule left out, and
-// only one left out takes the default.
-func unscheduled(data []byte) map[int]bool {
-	var doc map[string]json.RawMessage
-	if json.Unmarshal(data, &doc) != nil {
-		return nil
-	}
-	out := map[int]bool{}
-	for top, raw := range doc {
-		if !strings.EqualFold(top, "jobs") {
-			continue
-		}
-		var jobs []map[string]json.RawMessage
-		if json.Unmarshal(raw, &jobs) != nil {
-			return nil
-		}
-		for i, j := range jobs {
-			for key, value := range j {
-				if strings.EqualFold(key, "schedule") && string(value) == `""` {
-					out[i] = true
-				}
-			}
-		}
-	}
-	return out
-}
-
 // Retired reports the retired fields found in the file this was loaded from.
 func (c *Config) Retired() []string { return c.retired }
 
 // Load reads and validates a configuration file. Everything is checked here,
 // so a bad cron expression fails at start rather than when the job first runs.
 // Notifications in the shape from before the channel list are written back
-// as channels.
+// as channels, and a defaults block is written into the jobs, after the file
+// as it was has gone into the automatic backups.
 func Load(path string) (*Config, error) {
 	cfg, err := load(path)
-	if err != nil || !cfg.Notify.older && !cfg.unsettled {
+	if err != nil || !cfg.Notify.older && !cfg.unsettled && !cfg.inherited {
 		return cfg, err
+	}
+	// The older shapes and the ids load derives read the same way every time,
+	// so a file that cannot be written, or backed up first, loses nothing and
+	// is converted on a later start.
+	if cfg.inherited {
+		if _, _, err := autobackup.Save(cfg.BackupDir(), cfg.raw, time.Now(), cfg.AutoBackup.KeepCount()); err != nil {
+			return cfg, nil
+		}
 	}
 	// save writes every job's id on the way.
 	saved, err := cfg.save(func(doc map[string]any) {
+		inheritDefaults(doc)
 		if !cfg.Notify.older {
 			return
 		}
@@ -752,9 +654,6 @@ func Load(path string) (*Config, error) {
 		}
 	})
 	if err != nil {
-		// The older shape and the ids load derives read the same way every
-		// time, so a file that cannot be written loses nothing and is
-		// converted on a later start.
 		return cfg, nil
 	}
 	return saved, nil
@@ -767,12 +666,14 @@ func load(path string) (*Config, error) {
 	}
 	var cfg Config
 	cleaned, dropped := withoutRetired(data)
+	cleaned, inherited := withoutDefaults(cleaned)
 	dec := json.NewDecoder(strings.NewReader(string(cleaned)))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&cfg); err != nil {
 		return nil, fmt.Errorf("parse %s: %w", path, err)
 	}
 	cfg.retired = dropped
+	cfg.inherited = inherited
 	abs, err := filepath.Abs(path)
 	if err != nil {
 		return nil, err
@@ -803,16 +704,9 @@ func load(path string) (*Config, error) {
 	// No jobs at all is valid: it is the state before the first job is created
 	// and after the last one is deleted.
 	seen := map[string]bool{}
-	onRequest := unscheduled(cleaned)
 	cfg.unsettled = cfg.giveIDs()
 	for i := range cfg.Jobs {
 		j := &cfg.Jobs[i]
-		// Defaults are applied before validation, so a value from the defaults
-		// is checked by the same rules as one written on the job.
-		cfg.Defaults.applyTo(j)
-		if onRequest[i] {
-			j.Schedule = ""
-		}
 		if j.Name == "" {
 			return nil, fmt.Errorf("job %d has no name", i+1)
 		}
@@ -1100,8 +994,8 @@ func (j Job) Options() (engine.Options, error) {
 	return engine.Options{
 		Compare:   compare,
 		Exclude:   excl,
-		EmptyDirs: j.EmptyDirs != nil && *j.EmptyDirs,
-		Metadata:  j.Metadata != nil && *j.Metadata,
+		EmptyDirs: j.EmptyDirs,
+		Metadata:  j.Metadata,
 		// Nil means ask the backends.
 		ForceFoldCase: j.FoldCase,
 	}, nil
@@ -1109,15 +1003,14 @@ func (j Job) Options() (engine.Options, error) {
 
 // SettleFor returns how long this job's watcher waits for quiet.
 func (j Job) SettleFor() time.Duration {
-	if j.WatchSettle == "" {
-		return 2 * time.Second
-	}
 	d, err := time.ParseDuration(j.WatchSettle)
 	if err != nil {
-		return 2 * time.Second
+		return defaultWatchSettle
 	}
 	return d
 }
+
+const defaultWatchSettle = 2 * time.Second
 
 // Raw returns the configuration file exactly as it was read. The editor works
 // on these bytes, so unknown fields survive and relative paths stay relative.
@@ -1198,9 +1091,10 @@ func jobsKey(doc map[string]any) string {
 func (c *Config) SaveSettings(settings map[string]any) (*Config, error) {
 	return c.save(func(doc map[string]any) {
 		for k, v := range settings {
-			if strings.EqualFold(k, "jobs") {
-				// A caller handing back the whole document would otherwise
-				// drop a job added in another window.
+			// A caller handing back the whole document would otherwise drop a
+			// job added in another window, and an older one would bring the
+			// defaults block back.
+			if strings.EqualFold(k, "jobs") || strings.EqualFold(k, "defaults") {
 				continue
 			}
 			if isBlank(v) {

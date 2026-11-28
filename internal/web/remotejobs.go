@@ -25,11 +25,9 @@ import (
 )
 
 // openedJob is one job as another member edits it: the entry as the file has
-// it, without its commands, and the defaults it falls back on here, so the
-// form shows what the job runs with.
+// it, without its commands.
 type openedJob struct {
-	Job      map[string]any `json:"job"`
-	Defaults job.Defaults   `json:"defaults"`
+	Job map[string]any `json:"job"`
 }
 
 // placesView is what a side on this instance can name, for the folder picker
@@ -68,7 +66,7 @@ func (s *Server) groupReadJob(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, fmt.Errorf("no job called %q", r.PathValue("name")))
 		return
 	}
-	writeJSON(w, http.StatusOK, openedJob{Job: withoutCommands(jobs[at]), Defaults: cfg.Defaults})
+	writeJSON(w, http.StatusOK, openedJob{Job: withoutCommands(jobs[at])})
 }
 
 func (s *Server) groupSaveJob(w http.ResponseWriter, r *http.Request) {
@@ -120,7 +118,7 @@ func (s *Server) groupSaveJob(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, errors.New("the job was saved but cannot be read back"))
 		return
 	}
-	writeJSON(w, http.StatusOK, openedJob{Job: withoutCommands(jobs[at]), Defaults: cfg.Defaults})
+	writeJSON(w, http.StatusOK, openedJob{Job: withoutCommands(jobs[at])})
 }
 
 func (s *Server) groupPlaces(w http.ResponseWriter, _ *http.Request) {

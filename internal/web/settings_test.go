@@ -357,3 +357,49 @@ func TestATestTellsTheStatusButNotWhatTheServerWrote(t *testing.T) {
 		t.Errorf("the answer lost the status: %s", answer)
 	}
 }
+
+// A page reads the values of a new job with the settings and may send the
+// whole answer back, as may an older page with a defaults block of its own.
+func TestTheSettingsCarryANewJobAndNoDefaults(t *testing.T) {
+	h := newHarness(t)
+
+	var settings map[string]any
+	h.get(t, "/api/settings", &settings)
+	if _, has := settings["defaults"]; has {
+		t.Errorf("the settings still carry defaults: %v", settings["defaults"])
+	}
+	fresh, _ := settings["newJob"].(map[string]any)
+	if fresh["direction"] != "both" || fresh["transfers"] != float64(4) || fresh["brakePercent"] != float64(50) {
+		t.Errorf("a new job starts from %v, want both ways, 4 transfers and the brake at 50", fresh)
+	}
+
+	settings["defaults"] = map[string]any{"transfers": 9}
+	settings["bwlimit"] = "2M"
+	body, _ := json.Marshal(settings)
+	req, _ := http.NewRequest(http.MethodPut, h.srv.URL+"/api/settings", bytes.NewReader(body))
+	resp, err := h.srv.Client().Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("sending the settings back answered %s", resp.Status)
+	}
+
+	raw, _ := os.ReadFile(h.configPath)
+	var doc map[string]any
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatalf("invalid JSON: %v", err)
+	}
+	for _, key := range []string{"defaults", "newJob"} {
+		if _, has := doc[key]; has {
+			t.Errorf("the file took %q from the page: %v", key, doc[key])
+		}
+	}
+	if doc["bwlimit"] != "2M" {
+		t.Errorf("bwlimit is %v in the file, expected 2M", doc["bwlimit"])
+	}
+	if j, _ := h.runner.Config().Find("photos"); j.Transfers != 0 {
+		t.Errorf("the job took transfers %d from the defaults a page sent", j.Transfers)
+	}
+}

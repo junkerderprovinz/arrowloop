@@ -69,7 +69,7 @@ fixed uppercase table chosen when the volume was formatted.
 
 A backend can answer wrongly. A Windows share mounted on Linux reports itself
 case-sensitive and is not, and the pair then grows by one file per run. For
-that case `foldCase` on the job, or in the defaults, overrides what the
+that case `foldCase` on the job overrides what the
 backends say; see [Configuring a job](configuration.md#upper-and-lower-case).
 
 ## What it will not carry
