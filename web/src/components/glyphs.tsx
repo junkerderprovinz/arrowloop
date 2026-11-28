@@ -658,6 +658,24 @@ export function IconRowComfortable(props: SVGProps<SVGSVGElement>) {
   )
 }
 
+/** Layout with cards. Drawn for GlimStone. */
+export function IconLayoutCards(props: SVGProps<SVGSVGElement>) {
+  return (
+    <G box="0 0 14 14" line="IconLayoutCards" {...props}>
+      <path d="M1.6 0.5H12.4A1.6 1.6 0 0 1 14 2.1V4.9A1.6 1.6 0 0 1 12.4 6.5H1.6A1.6 1.6 0 0 1 0 4.9V2.1A1.6 1.6 0 0 1 1.6 0.5ZM1.6 7.5H12.4A1.6 1.6 0 0 1 14 9.1V11.9A1.6 1.6 0 0 1 12.4 13.5H1.6A1.6 1.6 0 0 1 0 11.9V9.1A1.6 1.6 0 0 1 1.6 7.5Z" />
+    </G>
+  )
+}
+
+/** Layout without cards. Drawn for GlimStone. */
+export function IconLayoutFlat(props: SVGProps<SVGSVGElement>) {
+  return (
+    <G box="0 0.25 14 14" line="IconLayoutFlat" {...props}>
+      <path d="M1.2 0.5H6.8A1.2 1.2 0 0 1 8 1.7V1.7A1.2 1.2 0 0 1 6.8 2.9H1.2A1.2 1.2 0 0 1 0 1.7V1.7A1.2 1.2 0 0 1 1.2 0.5ZM0.9 5.6H13.1A0.9 0.9 0 0 1 14 6.5V6.5A0.9 0.9 0 0 1 13.1 7.4H0.9A0.9 0.9 0 0 1 0 6.5V6.5A0.9 0.9 0 0 1 0.9 5.6ZM0.9 8.9H13.1A0.9 0.9 0 0 1 14 9.8V9.8A0.9 0.9 0 0 1 13.1 10.7H0.9A0.9 0.9 0 0 1 0 9.8V9.8A0.9 0.9 0 0 1 0.9 8.9ZM0.9 12.2H13.1A0.9 0.9 0 0 1 14 13.1V13.1A0.9 0.9 0 0 1 13.1 14H0.9A0.9 0.9 0 0 1 0 13.1V13.1A0.9 0.9 0 0 1 0.9 12.2Z" />
+    </G>
+  )
+}
+
 /** Light off, the plain shadows. Drawn for GlimStone. */
 export function IconLightOff(props: SVGProps<SVGSVGElement>) {
   return (
@@ -1185,6 +1203,8 @@ const LINE: Record<string, string> = {
   IconLabelReactive: "<path d=\"M14 4.1 12 6\" /><path d=\"m5.1 8-2.9-.8\" /><path d=\"m6 12-1.9 2\" /><path d=\"M7.2 2.2 8 5.1\" /><path d=\"M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z\" />",
   IconRowCompact: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M21 7.5H3\" /><path d=\"M21 12H3\" /><path d=\"M21 16.5H3\" />",
   IconRowComfortable: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M3 12h18\" />",
+  IconLayoutCards: "<path d=\"M7 2h10\" /><path d=\"M5 6h14\" /><rect width=\"18\" height=\"12\" x=\"3\" y=\"10\" rx=\"2\" />",
+  IconLayoutFlat: "<path d=\"M21 5H3\" /><path d=\"M15 12H3\" /><path d=\"M17 19H3\" />",
   IconLightOff: "<path d=\"M16.8 11.2c.8-.9 1.2-2 1.2-3.2a6 6 0 0 0-9.3-5\" /><path d=\"m2 2 20 20\" /><path d=\"M6.3 6.3a4.67 4.67 0 0 0 1.2 5.2c.7.7 1.3 1.5 1.5 2.5\" /><path d=\"M9 18h6\" /><path d=\"M10 22h4\" />",
   IconLightEdge: "<path d=\"M14 21h1\" /><path d=\"M21 14v1\" /><path d=\"M21 19a2 2 0 0 1-2 2\" /><path d=\"M21 9v1\" /><path d=\"M3 14v1\" /><path d=\"M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2\" /><path d=\"M3 9v1\" /><path d=\"M5 21a2 2 0 0 1-2-2\" /><path d=\"M9 21h1\" />",
   IconLightGlow: "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" />",

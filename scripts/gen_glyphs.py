@@ -132,6 +132,8 @@ STANDARD = [
     "IconLightStone",
     "IconGlyphsFilled",
     "IconGlyphsLine",
+    "IconLayoutCards",
+    "IconLayoutFlat",
     "IconLabelText",
     "IconLabelTextGlyph",
     "IconLabelGlyph",
