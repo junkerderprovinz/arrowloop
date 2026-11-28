@@ -75,7 +75,7 @@ export function TargetPick() {
 
   return (
     <Page>
-      <View style={[styles.search, { backgroundColor: p.surface2, ...corners.control }]}>
+      <View style={[styles.search, { backgroundColor: p.field, ...corners.control }]}>
         <Glyph name="IconSearch" color={p.textMuted} size={18} />
         <TextInput
           value={query}

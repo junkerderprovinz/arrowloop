@@ -91,7 +91,15 @@ export interface Theme {
   hueAt: (index: number) => string | undefined;
   /** How a chosen row, tile, segment or bar place is tinted, at its rainbow position where it has one. */
   selection: (index?: number) => Selection;
+  /**
+   * Without cards, where a card draws no surface, no edge and no lift and its
+   * notch alone marks the section.
+   */
+  flat: boolean;
 }
+
+/** Whether this stands inside a card, whose palette changes without cards. */
+const InCard = createContext(false);
 
 export function useTheme(): Theme {
   const system = useColorScheme() === "light" ? "light" : "dark";
@@ -102,7 +110,12 @@ export function useTheme(): Theme {
   // through light without being switched off.
   // A system accent on a phone without Material You shows the default.
   const accent = resolveAccent(a.accent, useSystemAccent(scheme)) ?? DEFAULT_ACCENT;
-  const base = useMemo(() => paletteFor(scheme === "dark" && a.oled ? "oled" : scheme, accent), [scheme, a.oled, accent]);
+  const flat = a.layout === "flat";
+  const inCard = useContext(InCard) && flat;
+  const base = useMemo(
+    () => paletteFor(scheme === "dark" && a.oled ? "oled" : scheme, accent, inCard),
+    [scheme, a.oled, accent, inCard],
+  );
   const hueAt = (index: number) => {
     if (!a.rainbow) return undefined;
     // Disco's colours already carry the rotation.
@@ -127,6 +140,7 @@ export function useTheme(): Theme {
     accentInk: inkFor(accent, scheme),
     hueAt,
     selection: (index?: number) => selectionOf((index === undefined ? undefined : hueAt(index)) ?? accent, scheme, base.text),
+    flat,
   };
 }
 
@@ -338,9 +352,10 @@ export function Screen({ children }: { children: ReactNode }) {
 }
 
 /**
- * A plain surface one shade above the page, without border or title. It keeps
- * a titled card's room above it, so stacked cards of either kind stand 32
- * apart, unless it is one `row` of a list, which keeps the list's own gap.
+ * A plain surface one shade above the page, without border or title, and
+ * without cards no surface at all, only its room. It keeps a titled card's
+ * room above it, so stacked cards of either kind stand 32 apart, unless it is
+ * one `row` of a list, which keeps the list's own gap.
  */
 export function Card({
   children,
@@ -362,12 +377,12 @@ export function Card({
   style?: StyleProp<ViewStyle>;
   hue?: string;
 } & Pick<PressableProps, "accessibilityHint" | "accessibilityActions" | "onAccessibilityAction">) {
-  const { p, corners, edge } = useTheme();
+  const { p, corners, edge, flat } = useTheme();
   const arrival = useArrival();
   const press = usePress();
   const body = (
-    <View style={[styles.card, { backgroundColor: p.surface, ...corners.card }, edge, style]}>
-      {children}
+    <View style={[styles.card, corners.card, flat ? null : [{ backgroundColor: p.surface }, edge], style]}>
+      <InCard.Provider value>{children}</InCard.Provider>
     </View>
   );
   const room = row ? null : styles.cardRoom;
@@ -418,7 +433,8 @@ const CardFill = createContext<string | null>(null);
 const OnWell = createContext(false);
 /**
  * A card whose title is a notch: a filled badge sitting half over the top
- * edge, with the card's (i) beside the title.
+ * edge, with the card's (i) beside the title. Without cards the notch alone
+ * marks the section on the ground.
  */
 export function Section({
   title,
@@ -438,14 +454,16 @@ export function Section({
   onTitlePress?: () => void;
   children: ReactNode;
 }) {
-  const { p, corners, accent, accentContrast, hueAt, edge } = useTheme();
+  const { p, corners, accent, accentContrast, hueAt, edge, flat } = useTheme();
   const fill = (hue !== undefined ? hueAt(hue) : undefined) ?? accent;
   const ink = contrastOn(fill) || accentContrast;
   const arrival = useArrival();
   return (
     <Animated.View style={[styles.notchWrap, arrival]}>
-      <View style={[styles.notchCard, { backgroundColor: p.surface, ...corners.card }, edge]}>
-        <CardFill.Provider value={fill}>{children}</CardFill.Provider>
+      <View style={[styles.notchCard, corners.card, flat ? null : [{ backgroundColor: p.surface }, edge]]}>
+        <InCard.Provider value>
+          <CardFill.Provider value={fill}>{children}</CardFill.Provider>
+        </InCard.Provider>
       </View>
       {step !== undefined ? (
         <View style={[styles.notch, { backgroundColor: fill, ...corners.pill }]}>
@@ -474,7 +492,7 @@ export function Section({
  * with ListEnd, so a long list still reads as one card.
  */
 export function ListTop({ title, hue }: { title: string; hue?: number }) {
-  const { p, corners, accent, hueAt } = useTheme();
+  const { p, corners, accent, hueAt, flat } = useTheme();
   const fill = (hue !== undefined ? hueAt(hue) : undefined) ?? accent;
   const c = corners.card;
   return (
@@ -483,7 +501,7 @@ export function ListTop({ title, hue }: { title: string; hue?: number }) {
         style={[
           styles.listTop,
           {
-            backgroundColor: p.surface,
+            backgroundColor: flat ? "transparent" : p.surface,
             borderTopLeftRadius: c.borderTopLeftRadius ?? c.borderRadius,
             borderTopRightRadius: c.borderTopRightRadius ?? c.borderRadius,
           },
@@ -500,20 +518,24 @@ export function ListTop({ title, hue }: { title: string; hue?: number }) {
 
 /** One stretch of a ListTop's card, at the card's ground and side padding. */
 export function ListPiece({ children }: { children: ReactNode }) {
-  const { p } = useTheme();
-  return <View style={[styles.listPiece, { backgroundColor: p.surface }]}>{children}</View>;
+  const { p, flat } = useTheme();
+  return (
+    <View style={[styles.listPiece, { backgroundColor: flat ? "transparent" : p.surface }]}>
+      <InCard.Provider value>{children}</InCard.Provider>
+    </View>
+  );
 }
 
 /** The lower end of a ListTop's card. */
 export function ListEnd() {
-  const { p, corners } = useTheme();
+  const { p, corners, flat } = useTheme();
   const c = corners.card;
   return (
     <View
       style={[
         styles.listEnd,
         {
-          backgroundColor: p.surface,
+          backgroundColor: flat ? "transparent" : p.surface,
           borderBottomLeftRadius: c.borderBottomLeftRadius ?? c.borderRadius,
           borderBottomRightRadius: c.borderBottomRightRadius ?? c.borderRadius,
         },

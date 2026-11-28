@@ -129,6 +129,9 @@ export function shownTile(tiles: SettingsTile[], picked: TileId | null): TileId 
   return tiles.some((tile) => tile.id === picked) ? picked! : "general";
 }
 
+/** A settings tile with cards: its height, the room at its ends, its glyph and the gap to the next. */
+export const SETTINGS_TILE = { height: 48, end: 16, glyph: 20, gap: 8 } as const;
+
 /** The settings navigation's column, 13.5rem, and the 2rem between it and the page. */
 export const NAV_COLUMN = 216;
 export const NAV_GAP = 32;

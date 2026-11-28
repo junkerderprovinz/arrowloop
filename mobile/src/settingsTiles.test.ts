@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { test } from "node:test";
 import { TILE_IDS } from "../../web/src/lib/routes.ts";
 import {
   NAV_COLUMN,
   NAV_GAP,
   SECTION_TILE,
+  SETTINGS_TILE,
   orderedTiles,
   paneWidth,
   settingsGroups,
@@ -165,4 +168,22 @@ test("a page that is not offered drops out of the order", () => {
 test("an order that only repeats the groups' is no order of its own", () => {
   const groups = settingsGroups(settingsTiles(every));
   assert.equal(tilesReordered(groups, ["general", "look", "sync"]), false);
+});
+
+test("a settings tile has GlimStone's size: 48 high, 16 at its ends, 8 to the next", () => {
+  const css = readFileSync(createRequire(import.meta.url).resolve("@glimstone/core/tokens.css"), "utf8");
+  const rule = (selector: string) => {
+    const at = css.indexOf(`  ${selector} {`);
+    return css.slice(at, css.indexOf("}", at));
+  };
+  const px = (value: string) => {
+    const space = /var\(--space-(\d+)\)/.exec(value);
+    if (space) return Number(/([\d.]+)rem/.exec(css.match(new RegExp(`--space-${space[1]}: ([^;]+);`))![1]!)![1]) * 16;
+    return Number(/([\d.]+)rem/.exec(value)![1]) * 16;
+  };
+  const tile = rule(".glim-settings-tile");
+  assert.equal(SETTINGS_TILE.height, px(/min-height: ([^;]+);/.exec(tile)![1]!));
+  assert.equal(SETTINGS_TILE.end, px(/padding-inline: ([^;]+);/.exec(tile)![1]!));
+  assert.equal(SETTINGS_TILE.gap, px(/gap: ([^;]+);/.exec(rule(".glim-settings-tiles"))![1]!));
+  assert.equal(SETTINGS_TILE.glyph, 20);
 });

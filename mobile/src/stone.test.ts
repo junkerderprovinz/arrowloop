@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { contrastRatio } from "@glimstone/core/contrast";
 import { stoneOf } from "@glimstone/core/oklab";
 import { ACCENTS } from "../../web/src/lib/appearance.ts";
-import { RAMPS, type Ramp, type Step } from "./stone.ts";
+import { DEEP_FIELD, FLAT_SURFACE2, RAMPS, type Ramp, type Step } from "./stone.ts";
 
 const require = createRequire(import.meta.url);
 
@@ -61,4 +61,39 @@ test("under OLED a card stays a visible step off the black for every preset", ()
     const card = stoneOf(hex, ...RAMPS.oled.surface);
     assert.ok(contrastRatio(card, "#000000") >= 1.2, `${hex}: ${contrastRatio(card, "#000000").toFixed(2)}`);
   }
+});
+
+/** The two halves of the surface2 GlimStone sets inside a card without cards, from tokens.css. */
+function flatSurface2(oled: boolean): { light: Step; dark: Step } {
+  const css = readFileSync(require.resolve("@glimstone/core/tokens.css"), "utf8");
+  const selector = oled ? ':where(:root[data-layout="flat"][data-oled]) :is(.glim-card, .glim-panel) {' : ':where(:root[data-layout="flat"]) :is(.glim-card, .glim-panel) {';
+  const blocks = css.split(selector).slice(1).map((rest) => rest.slice(0, rest.indexOf("}")));
+  const rule = blocks.find((block) => block.includes("--stone-surface2:"));
+  const steps = [...(rule ?? "").matchAll(/oklch\(from var\(--accent\) ([\d.]+) min\(calc\(c \* ([\d.]+)\), ([\d.]+)\) h\)/g)];
+  assert.equal(steps.length, 2, "no surface2 for cards without cards in tokens.css");
+  const [light, dark] = steps.map((m): Step => [Number(m[1]), Number(m[2]), Number(m[3])]);
+  return { light: light!, dark: dark! };
+}
+
+test("inside a card without cards surface2 takes GlimStone's steps", () => {
+  assert.deepEqual(FLAT_SURFACE2.light, flatSurface2(false).light);
+  assert.deepEqual(FLAT_SURFACE2.dark, flatSurface2(false).dark);
+  assert.deepEqual(FLAT_SURFACE2.oled, flatSurface2(true).dark);
+});
+
+test("there a quiet button stands off the light ground and muted text on it keeps 4.5:1", () => {
+  for (const { hex } of ACCENTS) {
+    const ground = stoneOf(hex, ...(RAMPS.light.background as Step));
+    const flat = stoneOf(hex, ...FLAT_SURFACE2.light);
+    const muted = stoneOf(hex, ...RAMPS.light.textMuted);
+    assert.ok(contrastRatio(flat, ground) > contrastRatio(stoneOf(hex, ...RAMPS.light.surface2), ground), hex);
+    assert.ok(contrastRatio(muted, flat) >= 4.5, `${hex}: ${contrastRatio(muted, flat).toFixed(2)}`);
+  }
+});
+
+test("a field there takes the deeper wash a well's fields take", () => {
+  const rest = tokens("field.tokens.json").field!["field-rest"] as unknown as {
+    $extensions: { "org.glimstone": { modes: { nested: { light: string; dark: string } } } };
+  };
+  assert.deepEqual(DEEP_FIELD, rest.$extensions["org.glimstone"].modes.nested);
 });
