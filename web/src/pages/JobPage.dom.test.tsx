@@ -101,6 +101,21 @@ describe('a job page', () => {
     expect(filled.map((b) => b.textContent?.trim())).toEqual(['Run now'])
   })
 
+  it('lines Back, More and Run now up in one box: one height, one corner, one glyph size', async () => {
+    page()
+    const back = await screen.findByRole('button', { name: 'Back' })
+    const more = screen.getByRole('button', { name: 'More' })
+    const run = screen.getByRole('button', { name: 'Run now' })
+    for (const b of [back, more, run]) {
+      expect(b.classList.contains('glim-btn-key'), b.getAttribute('aria-label') ?? '').toBe(true)
+      expect(b.className).not.toMatch(/rounded-/)
+    }
+    expect(back.classList.contains('glim-glyph-only')).toBe(true)
+    expect(more.classList.contains('glim-glyph-only')).toBe(true)
+    expect(run.closest('.al-key-row')).toBe(back.closest('.al-key-row'))
+    expect(run.closest('.al-key-row')).not.toBeNull()
+  })
+
   it('says the run is stopping until it has stopped', async () => {
     render(
       <ToastProvider>

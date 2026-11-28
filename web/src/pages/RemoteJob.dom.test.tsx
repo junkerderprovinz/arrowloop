@@ -92,6 +92,7 @@ describe('a job of another instance', () => {
     expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Run now' })).toBeTruthy()
+    for (const name of ['More', 'Run now']) expect(screen.getByRole('button', { name }).classList.contains('glim-btn-key')).toBe(true)
   })
 
   it('saves its changes on the instance it belongs to', async () => {

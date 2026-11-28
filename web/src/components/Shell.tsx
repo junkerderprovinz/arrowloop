@@ -1,3 +1,4 @@
+import { EmptyState } from '@glimstone/react/EmptyState'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
@@ -65,6 +66,11 @@ export function StateLine({ on, children }: { on: boolean; children: ReactNode }
   )
 }
 
-export function Empty({ children }: { children: ReactNode }) {
-  return <p className="py-6 text-center text-subline text-stone-textMuted">{children}</p>
+/**
+ * What a list or card shows while it holds nothing, as GlimStone's empty state
+ * with the glyph of the page it is on. A wait passes no glyph, since nothing is
+ * known to be missing yet.
+ */
+export function Empty({ children, glyph, action }: { children: string; glyph?: ReactNode; action?: ReactNode }) {
+  return <EmptyState nested glyph={glyph} title={children} action={action} />
 }

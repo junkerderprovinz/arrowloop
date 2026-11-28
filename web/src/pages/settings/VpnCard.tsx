@@ -6,7 +6,8 @@ import { PickerWindow, type PickerItem } from '@glimstone/react/PickerWindow'
 
 import { Dialog } from '../../components/Dialog'
 import { FieldRow, Secret, Text } from '../../components/Field'
-import { IconAdd } from '../../components/glyphs'
+import { IconAdd, IconPlug } from '../../components/glyphs'
+import { Empty } from '../../components/Shell'
 import { api, ApiError } from '../../lib/api'
 import { errorText } from '../../lib/errorText'
 import { Badge } from '../../lib/glimstone/Badge'
@@ -99,7 +100,7 @@ export function VpnCard({ hueIndex }: { hueIndex: number }) {
   return (
     <Card title={t('vpn.title')} hint={t('vpn.hint')} hueIndex={hueIndex}>
       {vpn.tunnels.length === 0 ? (
-        <p className="text-subline text-stone-textSub">{t('vpn.none')}</p>
+        <Empty glyph={<IconPlug />}>{t('vpn.none')}</Empty>
       ) : (
         vpn.tunnels.map((tunnel) => (
           <TunnelRow

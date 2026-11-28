@@ -5,8 +5,9 @@ import { MultiSelect } from '@glimstone/react/MultiSelect'
 import { ConfirmWindow } from './ConfirmWindow'
 import { Dialog } from './Dialog'
 import { Lines, Text } from './Field'
-import { IconAdd, IconTrash } from './glyphs'
+import { IconAdd, IconSync, IconTrash } from './glyphs'
 import { IconAction } from './IconAction'
+import { Empty } from './Shell'
 import { api, type RawJob } from '../lib/api'
 import { Button } from '../lib/glimstone/Button'
 import { errorText } from '../lib/errorText'
@@ -80,7 +81,7 @@ export function SharedListEditor({
 
   return (
     <div className="flex flex-col gap-4">
-      {names.length === 0 && <p className="text-subline text-stone-textMuted">{t('sets.none')}</p>}
+      {names.length === 0 && <Empty glyph={<IconSync />}>{t('sets.none')}</Empty>}
 
       {names.map((name) => (
         <div key={name} className="flex flex-col gap-1.5">

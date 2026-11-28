@@ -323,6 +323,13 @@ body {
   width: 1.25rem;
   height: 1.25rem;
 }
+/* A head whose key controls share one row draws every glyph at the size its
+   square gives it, so Run now beside its words matches Back and More beside
+   it (GlimStone rule 19). */
+.al-key-row .glim-btn-key .glim-btn-glyph > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
 .glim-btn.glim-glyph-only .glim-btn-label {
   position: absolute;
   width: 1px;
@@ -340,6 +347,17 @@ body {
   color: var(--stone-text-sub);
 }
 
+/* A choice ArrowLoop draws itself fills with the accent as GlimStone's chosen
+   segment does (rule 3), its words and glyph in the fill's ink and lit by Glow. */
+.al-chosen {
+  background-color: var(--accent);
+  background-image: var(--light-sheen);
+  color: var(--accent-contrast);
+  font-weight: 600;
+  box-shadow: var(--elevation-accent), var(--light-halo);
+}
+.al-chosen:hover { background-color: var(--accent-hover); }
+.al-chosen svg { color: inherit; }
 /* A list row (GlimStone, "Lists"): one height, the whole row opens its
    object, and a picked row is filled, never edged. */
 .glim-row[data-picked] {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+import { IconHistory } from '../components/glyphs'
 import { Empty, Rows } from '../components/Shell'
 import { Day, Field } from '../components/Field'
 import { IconAction } from '../components/IconAction'
@@ -332,7 +333,7 @@ export function History({
 /** The findings closed in the last thirty days, each as the card Anomalies draws, with how it ended. */
 function ClosedFindings({ findings, narrowed, onChanged }: { findings: Finding[]; narrowed: boolean; onChanged: () => void }) {
   const { t } = useT()
-  if (findings.length === 0) return <Empty>{narrowed ? t('list.noneShown') : t('anomaly.noneClosed')}</Empty>
+  if (findings.length === 0) return <Empty glyph={<IconHistory />}>{narrowed ? t('list.noneShown') : t('anomaly.noneClosed')}</Empty>
   return (
     <ul className="flex flex-col gap-8">
       {findings.map((f) => (
@@ -399,7 +400,7 @@ function Touches({
 
   if (error) return <p className="text-subline text-statusFail">{error}</p>
   if (!touches) return <Empty>{t('history.working')}</Empty>
-  if (touches.length === 0) return <Empty>{query ? t('jobs.historyNoMatch', { q: query }) : t('history.logEmpty')}</Empty>
+  if (touches.length === 0) return <Empty glyph={<IconHistory />}>{query ? t('jobs.historyNoMatch', { q: query }) : t('history.logEmpty')}</Empty>
 
   return (
     <Rows className="flex flex-col">
@@ -481,7 +482,7 @@ function RunList({
   return (
     <>
       {list.length === 0 ? (
-        <Empty>{loading ? t('history.working') : narrowed ? t('history.noMatch') : t('history.empty')}</Empty>
+        <Empty glyph={loading ? undefined : <IconHistory />}>{loading ? t('history.working') : narrowed ? t('history.noMatch') : t('history.empty')}</Empty>
       ) : (
         <Rows className="-mx-2 flex flex-col">
           {list.map((r) => (

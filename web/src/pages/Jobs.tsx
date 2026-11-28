@@ -6,7 +6,7 @@ import { IconAction } from '../components/IconAction'
 import { Menu, type MenuItem } from '../components/Menu'
 import { useNarrow } from '../lib/narrow'
 import { DirectionGlyph, DirectionMark } from '../components/Direction'
-import { IconAdd, IconGrip } from '../components/glyphs'
+import { IconAdd, IconGrip, IconSync } from '../components/glyphs'
 import { useConfigErrors } from '../components/JobEditor'
 import { useJobMenu } from '../components/JobMenu'
 import { PageAction, PageActions } from '../components/PageActions'
@@ -153,7 +153,7 @@ export function Jobs({
     <Stack>
       {nothing ? (
         <Card title={t('nav.jobs')} hueIndex={0}>
-          <Empty>{t('jobs.none')}</Empty>
+          <Empty glyph={<IconSync />}>{t('jobs.none')}</Empty>
         </Card>
       ) : listed ? (
         <>

@@ -6,7 +6,7 @@ import { DupesPanel } from '../components/DupesPanel'
 import { FailureText } from '../components/FailureText'
 import { FindingCard } from '../components/FindingCard'
 import { IconAction } from '../components/IconAction'
-import { IconBack, IconPreview } from '../components/glyphs'
+import { IconBack, IconPreview, IconSync } from '../components/glyphs'
 import { BrakesCard } from '../components/JobBrakes'
 import { JobEditor, RemoveJobDialog, useConfigErrors } from '../components/JobEditor'
 import { JobStatusLine } from '../components/JobStatusLine'
@@ -81,7 +81,7 @@ export function JobPage({ name }: { name: string }) {
   if (!job) {
     return (
       <Card title={name} hueIndex={0}>
-        <Empty>{live.jobs.length === 0 || renamed === name ? t('history.working') : t('job.missing')}</Empty>
+        {live.jobs.length === 0 || renamed === name ? <Empty>{t('history.working')}</Empty> : <Empty glyph={<IconSync />}>{t('job.missing')}</Empty>}
       </Card>
     )
   }
@@ -104,6 +104,8 @@ export function JobPage({ name }: { name: string }) {
                 <Menu
                   label={t('list.more')}
                   labelKey="list.more"
+                  size="key"
+                  glyphOnly
                   items={[
                     {
                       label: job.disabled ? t('jobs.resume') : t('jobs.pause'),
@@ -187,10 +189,10 @@ export function JobPage({ name }: { name: string }) {
 function StartStop({ job }: { job: Job }) {
   const startStop = useStartStop(job)
   return (
-    <Button
-      label={startStop.label}
+    <IconAction
+      title={startStop.label}
       labelKey={startStop.labelKey}
-      title={startStop.hint}
+      hint={startStop.hint}
       tone="accent"
       size="key"
       disabled={startStop.disabled}
@@ -271,19 +273,20 @@ export function JobHead({
   const when = (at: string) => dayTime(at, locale, (p) => t('list.when', p))
 
   return (
-    <div data-new="job-page" className="flex flex-wrap items-center gap-x-4 gap-y-3">
+    <div data-new="job-page" className="al-key-row flex flex-wrap items-center gap-x-4 gap-y-3">
       <span className="flex shrink-0 items-center gap-2">
         {/* The jobs page rather than history.back(), which leaves the app when
             the page was opened from a bookmark. */}
         <IconAction
           title={t('preview.back')}
           labelKey="preview.back"
-          className="glim-glyph-only flex-none rounded-control"
+          size="key"
+          className="glim-glyph-only flex-none"
           onClick={onBack ?? (() => goTo({ tab: 'jobs', job: '' }))}
         >
           <IconBack />
         </IconAction>
-        <span className="glim-row-glyph flex h-10 w-10 shrink-0 items-center justify-center rounded-control [&_svg]:h-5 [&_svg]:w-5">
+        <span className="glim-row-glyph flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-pill)] [&_svg]:h-5 [&_svg]:w-5">
           <DirectionGlyph direction={job.direction} />
         </span>
       </span>
@@ -385,7 +388,7 @@ function RunsCard({ job, event, speed }: { job: Job; event?: RunEvent; speed?: n
       {runs === null ? (
         <Empty>{t('history.working')}</Empty>
       ) : runs.length === 0 ? (
-        <Empty>{t('jobs.historyEmpty')}</Empty>
+        <Empty glyph={<IconSync />}>{t('jobs.historyEmpty')}</Empty>
       ) : (
         <div
           ref={(el) => {
@@ -540,7 +543,7 @@ function FilesCard({ job }: { job: Job }) {
         ) : !touches ? (
           <Empty>{t('jobs.historyLoading')}</Empty>
         ) : touches.length === 0 ? (
-          <Empty>{query ? t('jobs.historyNoMatch', { q: query }) : t('jobs.historyEmpty')}</Empty>
+          <Empty glyph={<IconSync />}>{query ? t('jobs.historyNoMatch', { q: query }) : t('jobs.historyEmpty')}</Empty>
         ) : (
           // Loads more near the bottom; 40px rather than the exact end, which a
           // trackpad stops a pixel or two short of.
