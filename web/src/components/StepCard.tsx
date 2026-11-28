@@ -25,7 +25,7 @@ export function StepCard({
   const hued = hueIndex !== undefined
   return (
     <div
-      className={`glim-notch-card relative rounded-card bg-stone-surface p-4 pt-7${hued ? ' glim-hue' : ''}`}
+      className={`glim-card glim-notch-card relative p-4 pt-7${hued ? ' glim-hue' : ''}`}
       style={hued ? (hueVars(hueIndex) as CSSProperties) : undefined}
     >
       {/* Both badges sit in the flow of one positioned heading, so the pair

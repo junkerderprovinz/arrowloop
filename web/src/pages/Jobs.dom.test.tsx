@@ -263,6 +263,17 @@ describe('the view the layout brings', () => {
     expect(cards()).toBe(0)
   })
 
+  it('draws each compact row as a card the layout can take the surface from, lit whole under the pointer', async () => {
+    document.documentElement.setAttribute('data-layout', 'flat')
+    page()
+    await loaded()
+    for (const row of screen.getAllByTestId('job-row')) {
+      expect(row.classList.contains('glim-card')).toBe(true)
+      expect(row.className).toContain('hover:bg-hover')
+      expect(row.className).not.toMatch(/(^|\s)bg-stone-surface(\s|$)/)
+    }
+  })
+
   it('gives way to the view chosen under Settings, Look', async () => {
     document.documentElement.setAttribute('data-layout', 'flat')
     localStorage.setItem('arrowloop.jobView', JSON.stringify('cards'))
