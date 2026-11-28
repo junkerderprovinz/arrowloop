@@ -559,7 +559,7 @@ const da: Translations = {
   'edit.schedule': 'Tidsplan',
   'edit.exclude': 'Undtagelser',
   'edit.includeHint': 'Ét mønster pr. linje, fx *.tar.gz. Jobbet tager så kun de filer, der passer, og lader alle andre ligge, hvor de er, på begge sider. Undtagelserne gælder stadig. Uden mønstre tager det alle filer.',
-  'sets.none': 'Ingen delte lister endnu.',
+  'sets.none': 'Ingen delte lister endnu',
   'sets.noneYet': 'Ingen delte lister endnu. Du kan tilføje dem i Indstillinger, under Synkronisering.',
   'sets.add': 'Tilføj denne liste',
   'sets.remove': 'Fjern denne liste',

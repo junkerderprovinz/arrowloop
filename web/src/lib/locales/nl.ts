@@ -559,7 +559,7 @@ const nl: Translations = {
   'edit.schedule': 'Planning',
   'edit.exclude': 'Uitsluitingen',
   'edit.includeHint': 'Eén patroon per regel, bijvoorbeeld *.tar.gz. De taak neemt dan alleen de bestanden die passen en laat alle andere aan beide kanten staan waar ze staan. Uitsluitingen gelden nog steeds. Zonder patronen neemt hij alle bestanden.',
-  'sets.none': 'Nog geen gedeelde lijsten.',
+  'sets.none': 'Nog geen gedeelde lijsten',
   'sets.noneYet': 'Nog geen gedeelde lijsten. Je kunt ze toevoegen in Instellingen, onder Synchronisatie.',
   'sets.add': 'Deze lijst toevoegen',
   'sets.remove': 'Deze lijst weghalen',

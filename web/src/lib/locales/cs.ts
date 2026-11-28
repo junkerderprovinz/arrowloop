@@ -559,7 +559,7 @@ const cs: Translations = {
   'edit.schedule': 'Plán',
   'edit.exclude': 'Výjimky',
   'edit.includeHint': 'Jeden vzor na řádek, třeba *.tar.gz. Úloha pak bere jen soubory, které odpovídají, a všechny ostatní nechá na obou stranách, kde jsou. Výjimky platí dál. Bez vzorů bere všechny soubory.',
-  'sets.none': 'Zatím žádné sdílené seznamy.',
+  'sets.none': 'Zatím žádné sdílené seznamy',
   'sets.noneYet': 'Zatím žádné sdílené seznamy. Přidáš je v Nastavení, v části Synchronizace.',
   'sets.add': 'Přidat tento seznam',
   'sets.remove': 'Odebrat tento seznam',

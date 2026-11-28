@@ -559,7 +559,7 @@ const ro: Translations = {
   'edit.schedule': 'Programare',
   'edit.exclude': 'Excluderi',
   'edit.includeHint': 'Un tipar pe linie, de exemplu *.tar.gz. Sarcina ia atunci doar fișierele care se potrivesc și le lasă pe toate celelalte unde sunt, pe ambele părți. Excluderile rămân valabile. Fără tipare, ia toate fișierele.',
-  'sets.none': 'Încă nu există liste comune.',
+  'sets.none': 'Încă nu există liste comune',
   'sets.noneYet': 'Încă nu există liste comune. Le poți adăuga în Setări, la Sincronizare.',
   'sets.add': 'Adaugă această listă',
   'sets.remove': 'Elimină această listă',

@@ -559,7 +559,7 @@ const fi: Translations = {
   'edit.schedule': 'Aikataulu',
   'edit.exclude': 'Poikkeukset',
   'edit.includeHint': 'Yksi kuvio riviä kohti, esimerkiksi *.tar.gz. Työ ottaa silloin vain sopivat tiedostot ja jättää kaikki muut paikoilleen molemmilla puolilla. Poikkeukset ovat yhä voimassa. Ilman kuvioita se ottaa kaikki tiedostot.',
-  'sets.none': 'Ei vielä jaettuja listoja.',
+  'sets.none': 'Ei vielä jaettuja listoja',
   'sets.noneYet': 'Jaettuja listoja ei vielä ole. Voit lisätä niitä Asetuksissa, kohdassa Synkronointi.',
   'sets.add': 'Lisää tämä lista',
   'sets.remove': 'Poista tämä lista',

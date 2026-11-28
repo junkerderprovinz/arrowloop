@@ -559,7 +559,7 @@ const hu: Translations = {
   'edit.schedule': 'Ütemezés',
   'edit.exclude': 'Kivételek',
   'edit.includeHint': 'Soronként egy minta, például *.tar.gz. A feladat ekkor csak az illeszkedő fájlokat veszi, a többit mindkét oldalon a helyén hagyja. A kivételek továbbra is érvényesek. Minta nélkül minden fájlt vesz.',
-  'sets.none': 'Még nincsenek közös listák.',
+  'sets.none': 'Még nincsenek közös listák',
   'sets.noneYet': 'Még nincs közös lista. A Beállításokban, a Szinkronizálás résznél adhatod hozzá őket.',
   'sets.add': 'Lista hozzáadása',
   'sets.remove': 'Lista eltávolítása',

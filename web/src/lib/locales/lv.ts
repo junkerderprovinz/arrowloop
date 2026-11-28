@@ -559,7 +559,7 @@ const lv: Translations = {
   'edit.schedule': 'Grafiks',
   'edit.exclude': 'Izņēmumi',
   'edit.includeHint': 'Viens šablons rindā, piemēram, *.tar.gz. Tad uzdevums ņem tikai atbilstošos failus un visus pārējos abās pusēs atstāj, kur tie ir. Izņēmumi joprojām ir spēkā. Bez šabloniem tas ņem visus failus.',
-  'sets.none': 'Kopīgu sarakstu vēl nav.',
+  'sets.none': 'Kopīgu sarakstu vēl nav',
   'sets.noneYet': 'Kopīgo sarakstu vēl nav. Tos vari pievienot Iestatījumos, sadaļā Sinhronizācija.',
   'sets.add': 'Pievienot šo sarakstu',
   'sets.remove': 'Noņemt šo sarakstu',

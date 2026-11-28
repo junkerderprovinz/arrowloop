@@ -559,7 +559,7 @@ const is: Translations = {
   'edit.schedule': 'Tímaáætlun',
   'edit.exclude': 'Undanþágur',
   'edit.includeHint': 'Eitt mynstur í hverja línu, t.d. *.tar.gz. Verkið tekur þá aðeins skrárnar sem passa og lætur allar aðrar vera þar sem þær eru, báðum megin. Undanþágur gilda áfram. Án mynstra tekur það allar skrár.',
-  'sets.none': 'Engir sameiginlegir listar enn.',
+  'sets.none': 'Engir sameiginlegir listar enn',
   'sets.noneYet': 'Engir sameiginlegir listar enn. Þú getur bætt þeim við í Stillingum, undir Samstilling.',
   'sets.add': 'Bæta við þessum lista',
   'sets.remove': 'Fjarlægja þennan lista',
