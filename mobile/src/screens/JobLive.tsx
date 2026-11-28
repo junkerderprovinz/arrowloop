@@ -12,13 +12,28 @@ import { useEngineEvents } from "../useEngine";
 import { Badge, Body, Button, Caption, Section, useTheme } from "../ui";
 import { counters } from "./History";
 import { clock } from "../clock";
-import { arrow } from "./Jobs";
+import { addCopy, arrow } from "./Jobs";
+import { CardMenu, type CardAction } from "../CardMenu";
+import { jobMenu, type JobMenuId } from "../jobMenu";
+import { sidePair } from "../sides";
 
 /**
  * The actions and recent runs of a saved job, shown above its fields in
  * JobEdit. A job still being typed has none of either.
  */
-export function JobLive({ name, check = false }: { name: string; check?: boolean }) {
+export function JobLive({
+  name,
+  check = false,
+  onHold,
+  onDelete,
+}: {
+  name: string;
+  check?: boolean;
+  /** Holds or releases the job through the screen's own form, which would otherwise write the old value back. */
+  onHold: () => void;
+  onDelete: () => void;
+}) {
+
   const nav = useNavigation<Nav<JobsStack>>();
   const { t, lang } = useT();
   const jobName = name;
@@ -93,7 +108,21 @@ export function JobLive({ name, check = false }: { name: string; check?: boolean
 
   if (!job) return null;
   const last = job.recent[0];
-
+  const [upper, lower] = sidePair(job.left, job.right, t);
+  const press: Record<Exclude<JobMenuId, "open" | "edit">, () => void> = {
+    hold: onHold,
+    duplicate: () => void act("duplicate", () => addCopy(job.name, t)),
+    preview: () => nav.navigate("Plan", { name: job.name }),
+    check: () => void act("check", look),
+    trashLeft: () => nav.navigate("Trash", { name: job.name, side: "left", place: upper }),
+    trashRight: () => nav.navigate("Trash", { name: job.name, side: "right", place: lower }),
+    delete: onDelete,
+  };
+  const menu: CardAction[] = jobMenu(t, job, [upper, lower], "page").map((entry) => ({
+    label: entry.label,
+    glyph: entry.glyph,
+    onPress: press[entry.id as keyof typeof press],
+  }));
   return (
     <>
       <Section title={t("job.runCard")} hint={t("jobs.runNowHint")}>
@@ -113,20 +142,9 @@ export function JobLive({ name, check = false }: { name: string; check?: boolean
               })
             }
           />
+          <CardMenu items={menu} />
         </View>
-        <View style={styles.actions}>
-          <Button
-            label={t("jobs.preview")}
-            labelKey="jobs.preview"
-            onPress={() => nav.navigate("Plan", { name: job.name })}
-          />
-          <Button
-            label={t("jobs.check")}
-            labelKey="jobs.check"
-            busy={busy === "check"}
-            onPress={() => act("check", look)}
-          />
-        </View>
+
         {found !== null && found.length === 0 ? <Body>{t("check.healthy")}</Body> : null}
         {/* Capped, since hundreds of rows stall the scroll. */}
         {found?.slice(0, 30).map((f) => (
