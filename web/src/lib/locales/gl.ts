@@ -170,6 +170,7 @@ const gl: Translations = {
   'signin.tile.services.tested': 'última proba {when}',
   'signin.tile.services.testing': 'Probando …',
   'signin.tile.services.title': 'Servizos de inicio de sesión',
+  'signin.tile.services.none': 'Aínda non hai ningún servizo de inicio de sesión',
   'signin.tile.services.turnedOff': '{name} xa non está na páxina de inicio de sesión',
   'signin.tile.services.turnedOn': '{name} está na páxina de inicio de sesión',
   'signin.tile.services.unnamed': 'Servizo de inicio de sesión',

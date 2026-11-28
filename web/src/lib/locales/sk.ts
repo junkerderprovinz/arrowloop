@@ -170,6 +170,7 @@ const sk: Translations = {
   'signin.tile.services.tested': 'naposledy testované {when}',
   'signin.tile.services.testing': 'Testuje sa …',
   'signin.tile.services.title': 'Prihlasovacie služby',
+  'signin.tile.services.none': 'Zatiaľ žiadna prihlasovacia služba',
   'signin.tile.services.turnedOff': '{name} už nie je na prihlasovacej stránke',
   'signin.tile.services.turnedOn': '{name} je na prihlasovacej stránke',
   'signin.tile.services.unnamed': 'Prihlasovacia služba',

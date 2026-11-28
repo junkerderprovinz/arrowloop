@@ -316,6 +316,7 @@ export function tileText(t: Translate, lang: string): SignInTileText {
       unnamed: t('signin.tile.services.unnamed'),
       hint: t('signin.tile.services.hint'),
       add: t('signin.tile.services.add'),
+      none: t('signin.tile.services.none'),
       on: t('signin.tile.twoFactor.on'),
       off: t('signin.tile.twoFactor.off'),
       untested: t('signin.tile.services.untested'),

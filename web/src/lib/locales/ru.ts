@@ -170,6 +170,7 @@ const ru: Translations = {
   'signin.tile.services.tested': 'последняя проверка {when}',
   'signin.tile.services.testing': 'Проверка …',
   'signin.tile.services.title': 'Службы входа',
+  'signin.tile.services.none': 'Служб входа пока нет',
   'signin.tile.services.turnedOff': '{name} убрана со страницы входа',
   'signin.tile.services.turnedOn': '{name} есть на странице входа',
   'signin.tile.services.unnamed': 'Служба входа',

@@ -170,6 +170,7 @@ const da: Translations = {
   'signin.tile.services.tested': 'sidst testet {when}',
   'signin.tile.services.testing': 'Tester …',
   'signin.tile.services.title': 'Logintjenester',
+  'signin.tile.services.none': 'Ingen logintjeneste endnu',
   'signin.tile.services.turnedOff': '{name} er fjernet fra loginsiden',
   'signin.tile.services.turnedOn': '{name} står på loginsiden',
   'signin.tile.services.unnamed': 'Logintjeneste',

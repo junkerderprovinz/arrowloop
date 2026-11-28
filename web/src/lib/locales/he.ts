@@ -170,6 +170,7 @@ const he: Translations = {
   'signin.tile.services.tested': 'נבדק לאחרונה {when}',
   'signin.tile.services.testing': 'בודק …',
   'signin.tile.services.title': 'שירותי התחברות',
+  'signin.tile.services.none': 'אין עדיין שירות התחברות',
   'signin.tile.services.turnedOff': '{name} כבר לא בדף ההתחברות',
   'signin.tile.services.turnedOn': '{name} נמצא בדף ההתחברות',
   'signin.tile.services.unnamed': 'שירות התחברות',

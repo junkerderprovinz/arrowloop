@@ -170,6 +170,7 @@ const lv: Translations = {
   'signin.tile.services.tested': 'pēdējo reizi pārbaudīts {when}',
   'signin.tile.services.testing': 'Pārbauda …',
   'signin.tile.services.title': 'Pierakstīšanās pakalpojumi',
+  'signin.tile.services.none': 'Vēl nav neviena pierakstīšanās pakalpojuma',
   'signin.tile.services.turnedOff': '{name} vairs nav pierakstīšanās lapā',
   'signin.tile.services.turnedOn': '{name} ir pierakstīšanās lapā',
   'signin.tile.services.unnamed': 'Pierakstīšanās pakalpojums',

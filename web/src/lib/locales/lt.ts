@@ -170,6 +170,7 @@ const lt: Translations = {
   'signin.tile.services.tested': 'paskutinį kartą išbandyta {when}',
   'signin.tile.services.testing': 'Bandoma …',
   'signin.tile.services.title': 'Prisijungimo paslaugos',
+  'signin.tile.services.none': 'Prisijungimo paslaugų dar nėra',
   'signin.tile.services.turnedOff': '{name} nebėra prisijungimo puslapyje',
   'signin.tile.services.turnedOn': '{name} yra prisijungimo puslapyje',
   'signin.tile.services.unnamed': 'Prisijungimo paslauga',

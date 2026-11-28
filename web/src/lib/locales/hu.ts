@@ -170,6 +170,7 @@ const hu: Translations = {
   'signin.tile.services.tested': 'utoljára tesztelve {when}',
   'signin.tile.services.testing': 'Tesztelés …',
   'signin.tile.services.title': 'Bejelentkezési szolgáltatások',
+  'signin.tile.services.none': 'Még nincs bejelentkezési szolgáltatás',
   'signin.tile.services.turnedOff': '{name} már nincs a bejelentkezési oldalon',
   'signin.tile.services.turnedOn': '{name} a bejelentkezési oldalon van',
   'signin.tile.services.unnamed': 'Bejelentkezési szolgáltatás',

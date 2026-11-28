@@ -170,6 +170,7 @@ const th: Translations = {
   'signin.tile.services.tested': 'ทดสอบล่าสุด {when}',
   'signin.tile.services.testing': 'กำลังทดสอบ …',
   'signin.tile.services.title': 'บริการลงชื่อเข้าใช้',
+  'signin.tile.services.none': 'ยังไม่มีบริการลงชื่อเข้าใช้',
   'signin.tile.services.turnedOff': '{name} ไม่อยู่บนหน้าลงชื่อเข้าใช้แล้ว',
   'signin.tile.services.turnedOn': '{name} อยู่บนหน้าลงชื่อเข้าใช้',
   'signin.tile.services.unnamed': 'บริการลงชื่อเข้าใช้',

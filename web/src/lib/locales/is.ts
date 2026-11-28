@@ -170,6 +170,7 @@ const is: Translations = {
   'signin.tile.services.tested': 'síðast prófuð {when}',
   'signin.tile.services.testing': 'Prófa …',
   'signin.tile.services.title': 'Innskráningarþjónustur',
+  'signin.tile.services.none': 'Engin innskráningarþjónusta enn',
   'signin.tile.services.turnedOff': '{name} er ekki lengur á innskráningarsíðunni',
   'signin.tile.services.turnedOn': '{name} er á innskráningarsíðunni',
   'signin.tile.services.unnamed': 'Innskráningarþjónusta',

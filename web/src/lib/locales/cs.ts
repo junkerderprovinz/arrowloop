@@ -170,6 +170,7 @@ const cs: Translations = {
   'signin.tile.services.tested': 'naposledy testováno {when}',
   'signin.tile.services.testing': 'Testuje se …',
   'signin.tile.services.title': 'Přihlašovací služby',
+  'signin.tile.services.none': 'Zatím žádná přihlašovací služba',
   'signin.tile.services.turnedOff': '{name} už není na přihlašovací stránce',
   'signin.tile.services.turnedOn': '{name} je na přihlašovací stránce',
   'signin.tile.services.unnamed': 'Přihlašovací služba',

@@ -170,6 +170,7 @@ const sr: Translations = {
   'signin.tile.services.tested': 'последњи тест {when}',
   'signin.tile.services.testing': 'Тестирање …',
   'signin.tile.services.title': 'Услуге за пријаву',
+  'signin.tile.services.none': 'Још нема услуге за пријаву',
   'signin.tile.services.turnedOff': '{name} више није на страници за пријаву',
   'signin.tile.services.turnedOn': '{name} је на страници за пријаву',
   'signin.tile.services.unnamed': 'Услуга за пријаву',

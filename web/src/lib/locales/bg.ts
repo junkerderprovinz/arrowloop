@@ -170,6 +170,7 @@ const bg: Translations = {
   'signin.tile.services.tested': 'последен тест {when}',
   'signin.tile.services.testing': 'Тестване …',
   'signin.tile.services.title': 'Услуги за вход',
+  'signin.tile.services.none': 'Още няма услуга за вход',
   'signin.tile.services.turnedOff': '{name} вече не е на страницата за вход',
   'signin.tile.services.turnedOn': '{name} е на страницата за вход',
   'signin.tile.services.unnamed': 'Услуга за вход',

@@ -170,6 +170,7 @@ const it: Translations = {
   'signin.tile.services.tested': 'ultima prova {when}',
   'signin.tile.services.testing': 'Prova in corso …',
   'signin.tile.services.title': 'Servizi di accesso',
+  'signin.tile.services.none': 'Ancora nessun servizio di accesso',
   'signin.tile.services.turnedOff': '{name} non è più nella pagina di accesso',
   'signin.tile.services.turnedOn': '{name} è nella pagina di accesso',
   'signin.tile.services.unnamed': 'Servizio di accesso',

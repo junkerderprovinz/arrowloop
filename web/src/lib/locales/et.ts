@@ -170,6 +170,7 @@ const et: Translations = {
   'signin.tile.services.tested': 'viimati testitud {when}',
   'signin.tile.services.testing': 'Testimine …',
   'signin.tile.services.title': 'Sisselogimisteenused',
+  'signin.tile.services.none': 'Sisselogimisteenust veel pole',
   'signin.tile.services.turnedOff': '{name} pole enam sisselogimislehel',
   'signin.tile.services.turnedOn': '{name} on sisselogimislehel',
   'signin.tile.services.unnamed': 'Sisselogimisteenus',

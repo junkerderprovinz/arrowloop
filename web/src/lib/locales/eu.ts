@@ -170,6 +170,7 @@ const eu: Translations = {
   'signin.tile.services.tested': 'azken proba {when}',
   'signin.tile.services.testing': 'Probatzen …',
   'signin.tile.services.title': 'Saio-hasierako zerbitzuak',
+  'signin.tile.services.none': 'Oraindik ez dago saio-hasierako zerbitzurik',
   'signin.tile.services.turnedOff': '{name} ez dago jada saio-hasierako orrian',
   'signin.tile.services.turnedOn': '{name} saio-hasierako orrian dago',
   'signin.tile.services.unnamed': 'Saio-hasierako zerbitzua',

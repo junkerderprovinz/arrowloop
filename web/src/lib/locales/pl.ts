@@ -170,6 +170,7 @@ const pl: Translations = {
   'signin.tile.services.tested': 'ostatni test {when}',
   'signin.tile.services.testing': 'Testowanie …',
   'signin.tile.services.title': 'Usługi logowania',
+  'signin.tile.services.none': 'Jeszcze nie ma usługi logowania',
   'signin.tile.services.turnedOff': '{name} zniknęła ze strony logowania',
   'signin.tile.services.turnedOn': '{name} jest na stronie logowania',
   'signin.tile.services.unnamed': 'Usługa logowania',

@@ -170,6 +170,7 @@ const ro: Translations = {
   'signin.tile.services.tested': 'testat ultima dată {when}',
   'signin.tile.services.testing': 'Se testează …',
   'signin.tile.services.title': 'Servicii de conectare',
+  'signin.tile.services.none': 'Încă niciun serviciu de conectare',
   'signin.tile.services.turnedOff': '{name} nu mai e pe pagina de conectare',
   'signin.tile.services.turnedOn': '{name} e pe pagina de conectare',
   'signin.tile.services.unnamed': 'Serviciu de conectare',

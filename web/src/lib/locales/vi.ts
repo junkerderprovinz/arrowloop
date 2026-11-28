@@ -170,6 +170,7 @@ const vi: Translations = {
   'signin.tile.services.tested': 'thử lần cuối {when}',
   'signin.tile.services.testing': 'Đang thử …',
   'signin.tile.services.title': 'Dịch vụ đăng nhập',
+  'signin.tile.services.none': 'Chưa có dịch vụ đăng nhập nào',
   'signin.tile.services.turnedOff': '{name} không còn trên trang đăng nhập',
   'signin.tile.services.turnedOn': '{name} có trên trang đăng nhập',
   'signin.tile.services.unnamed': 'Dịch vụ đăng nhập',

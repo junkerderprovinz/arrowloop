@@ -170,6 +170,7 @@ const ja: Translations = {
   'signin.tile.services.tested': '最終テスト {when}',
   'signin.tile.services.testing': 'テスト中 …',
   'signin.tile.services.title': 'ログインサービス',
+  'signin.tile.services.none': 'まだログインサービスはありません',
   'signin.tile.services.turnedOff': '{name} はログインページから外れました',
   'signin.tile.services.turnedOn': '{name} はログインページにあります',
   'signin.tile.services.unnamed': 'ログインサービス',

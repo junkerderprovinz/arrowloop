@@ -170,6 +170,7 @@ const ar: Translations = {
   'signin.tile.services.tested': 'آخر اختبار {when}',
   'signin.tile.services.testing': 'جارٍ الاختبار …',
   'signin.tile.services.title': 'خدمات تسجيل الدخول',
+  'signin.tile.services.none': 'لا توجد خدمة تسجيل دخول بعد',
   'signin.tile.services.turnedOff': 'لم تعد {name} على صفحة تسجيل الدخول',
   'signin.tile.services.turnedOn': '{name} على صفحة تسجيل الدخول',
   'signin.tile.services.unnamed': 'خدمة تسجيل الدخول',

@@ -170,6 +170,7 @@ const zh: Translations = {
   'signin.tile.services.tested': '上次测试 {when}',
   'signin.tile.services.testing': '正在测试 …',
   'signin.tile.services.title': '登录服务',
+  'signin.tile.services.none': '还没有登录服务',
   'signin.tile.services.turnedOff': '{name} 已不在登录页面上',
   'signin.tile.services.turnedOn': '{name} 已在登录页面上',
   'signin.tile.services.unnamed': '登录服务',

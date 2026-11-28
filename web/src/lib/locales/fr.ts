@@ -170,6 +170,7 @@ const fr: Translations = {
   'signin.tile.services.tested': 'dernier test {when}',
   'signin.tile.services.testing': 'Test en cours …',
   'signin.tile.services.title': 'Services de connexion',
+  'signin.tile.services.none': 'Aucun service de connexion pour l\'instant',
   'signin.tile.services.turnedOff': '{name} n\'est plus sur la page de connexion',
   'signin.tile.services.turnedOn': '{name} est sur la page de connexion',
   'signin.tile.services.unnamed': 'Service de connexion',

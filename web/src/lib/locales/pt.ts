@@ -170,6 +170,7 @@ const pt: Translations = {
   'signin.tile.services.tested': 'último teste {when}',
   'signin.tile.services.testing': 'A testar …',
   'signin.tile.services.title': 'Serviços de início de sessão',
+  'signin.tile.services.none': 'Ainda não há serviços de início de sessão',
   'signin.tile.services.turnedOff': '{name} já não está na página de início de sessão',
   'signin.tile.services.turnedOn': '{name} está na página de início de sessão',
   'signin.tile.services.unnamed': 'Serviço de início de sessão',

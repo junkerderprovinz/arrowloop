@@ -170,6 +170,7 @@ const fa: Translations = {
   'signin.tile.services.tested': 'آخرین آزمایش {when}',
   'signin.tile.services.testing': 'در حال آزمایش …',
   'signin.tile.services.title': 'سرویس‌های ورود',
+  'signin.tile.services.none': 'هنوز سرویس ورودی نیست',
   'signin.tile.services.turnedOff': '{name} دیگر در صفحهٔ ورود نیست',
   'signin.tile.services.turnedOn': '{name} در صفحهٔ ورود است',
   'signin.tile.services.unnamed': 'سرویس ورود',

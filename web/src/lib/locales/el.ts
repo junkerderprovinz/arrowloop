@@ -170,6 +170,7 @@ const el: Translations = {
   'signin.tile.services.tested': 'τελευταία δοκιμή {when}',
   'signin.tile.services.testing': 'Δοκιμή …',
   'signin.tile.services.title': 'Υπηρεσίες σύνδεσης',
+  'signin.tile.services.none': 'Δεν υπάρχει ακόμη υπηρεσία σύνδεσης',
   'signin.tile.services.turnedOff': 'Η {name} δεν είναι πια στη σελίδα σύνδεσης',
   'signin.tile.services.turnedOn': 'Η {name} είναι στη σελίδα σύνδεσης',
   'signin.tile.services.unnamed': 'Υπηρεσία σύνδεσης',

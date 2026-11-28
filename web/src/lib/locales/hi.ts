@@ -170,6 +170,7 @@ const hi: Translations = {
   'signin.tile.services.tested': 'आख़िरी जाँच {when}',
   'signin.tile.services.testing': 'जाँच हो रही है …',
   'signin.tile.services.title': 'साइन इन सेवाएँ',
+  'signin.tile.services.none': 'अभी कोई साइन इन सेवा नहीं',
   'signin.tile.services.turnedOff': '{name} अब साइन इन पेज पर नहीं है',
   'signin.tile.services.turnedOn': '{name} साइन इन पेज पर है',
   'signin.tile.services.unnamed': 'साइन इन सेवा',

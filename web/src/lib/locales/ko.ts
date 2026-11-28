@@ -170,6 +170,7 @@ const ko: Translations = {
   'signin.tile.services.tested': '마지막 테스트 {when}',
   'signin.tile.services.testing': '테스트 중 …',
   'signin.tile.services.title': '로그인 서비스',
+  'signin.tile.services.none': '아직 로그인 서비스가 없습니다',
   'signin.tile.services.turnedOff': '{name}이(가) 로그인 페이지에서 빠졌습니다',
   'signin.tile.services.turnedOn': '{name}이(가) 로그인 페이지에 있습니다',
   'signin.tile.services.unnamed': '로그인 서비스',

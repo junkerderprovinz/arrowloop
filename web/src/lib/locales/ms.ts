@@ -170,6 +170,7 @@ const ms: Translations = {
   'signin.tile.services.tested': 'kali terakhir diuji {when}',
   'signin.tile.services.testing': 'Menguji …',
   'signin.tile.services.title': 'Perkhidmatan log masuk',
+  'signin.tile.services.none': 'Belum ada perkhidmatan log masuk',
   'signin.tile.services.turnedOff': '{name} tiada lagi di halaman log masuk',
   'signin.tile.services.turnedOn': '{name} ada di halaman log masuk',
   'signin.tile.services.unnamed': 'Perkhidmatan log masuk',

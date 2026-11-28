@@ -170,6 +170,7 @@ const id: Translations = {
   'signin.tile.services.tested': 'terakhir diuji {when}',
   'signin.tile.services.testing': 'Menguji …',
   'signin.tile.services.title': 'Layanan masuk',
+  'signin.tile.services.none': 'Belum ada layanan masuk',
   'signin.tile.services.turnedOff': '{name} tidak lagi ada di halaman masuk',
   'signin.tile.services.turnedOn': '{name} ada di halaman masuk',
   'signin.tile.services.unnamed': 'Layanan masuk',

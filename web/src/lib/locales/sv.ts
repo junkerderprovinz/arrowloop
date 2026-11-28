@@ -170,6 +170,7 @@ const sv: Translations = {
   'signin.tile.services.tested': 'senast testad {when}',
   'signin.tile.services.testing': 'Testar …',
   'signin.tile.services.title': 'Inloggningstjänster',
+  'signin.tile.services.none': 'Ingen inloggningstjänst än',
   'signin.tile.services.turnedOff': '{name} är borta från inloggningssidan',
   'signin.tile.services.turnedOn': '{name} finns på inloggningssidan',
   'signin.tile.services.unnamed': 'Inloggningstjänst',

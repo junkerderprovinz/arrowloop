@@ -170,6 +170,7 @@ const ca: Translations = {
   'signin.tile.services.tested': 'darrera prova {when}',
   'signin.tile.services.testing': 'S\'està provant …',
   'signin.tile.services.title': 'Serveis d\'inici de sessió',
+  'signin.tile.services.none': 'Encara no hi ha cap servei d\'inici de sessió',
   'signin.tile.services.turnedOff': '{name} ja no és a la pàgina d\'inici de sessió',
   'signin.tile.services.turnedOn': '{name} és a la pàgina d\'inici de sessió',
   'signin.tile.services.unnamed': 'Servei d\'inici de sessió',

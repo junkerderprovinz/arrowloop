@@ -170,6 +170,7 @@ const tr: Translations = {
   'signin.tile.services.tested': 'son deneme {when}',
   'signin.tile.services.testing': 'Deneniyor …',
   'signin.tile.services.title': 'Giriş hizmetleri',
+  'signin.tile.services.none': 'Henüz giriş hizmeti yok',
   'signin.tile.services.turnedOff': '{name} artık giriş sayfasında değil',
   'signin.tile.services.turnedOn': '{name} giriş sayfasında',
   'signin.tile.services.unnamed': 'Giriş hizmeti',

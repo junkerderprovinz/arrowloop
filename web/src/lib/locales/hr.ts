@@ -170,6 +170,7 @@ const hr: Translations = {
   'signin.tile.services.tested': 'zadnji test {when}',
   'signin.tile.services.testing': 'Testiranje …',
   'signin.tile.services.title': 'Usluge za prijavu',
+  'signin.tile.services.none': 'Još nema usluge za prijavu',
   'signin.tile.services.turnedOff': '{name} više nije na stranici za prijavu',
   'signin.tile.services.turnedOn': '{name} je na stranici za prijavu',
   'signin.tile.services.unnamed': 'Usluga za prijavu',

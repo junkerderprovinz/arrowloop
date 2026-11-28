@@ -170,6 +170,7 @@ const uk: Translations = {
   'signin.tile.services.tested': 'остання перевірка {when}',
   'signin.tile.services.testing': 'Перевірка …',
   'signin.tile.services.title': 'Служби входу',
+  'signin.tile.services.none': 'Служб входу ще немає',
   'signin.tile.services.turnedOff': '{name} прибрано зі сторінки входу',
   'signin.tile.services.turnedOn': '{name} є на сторінці входу',
   'signin.tile.services.unnamed': 'Служба входу',

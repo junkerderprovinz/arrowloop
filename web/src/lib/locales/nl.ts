@@ -170,6 +170,7 @@ const nl: Translations = {
   'signin.tile.services.tested': 'laatst getest {when}',
   'signin.tile.services.testing': 'Bezig met testen …',
   'signin.tile.services.title': 'Inlogdiensten',
+  'signin.tile.services.none': 'Nog geen inlogdienst',
   'signin.tile.services.turnedOff': '{name} staat niet meer op de loginpagina',
   'signin.tile.services.turnedOn': '{name} staat op de loginpagina',
   'signin.tile.services.unnamed': 'Inlogdienst',

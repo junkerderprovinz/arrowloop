@@ -170,6 +170,7 @@ const fi: Translations = {
   'signin.tile.services.tested': 'viimeksi testattu {when}',
   'signin.tile.services.testing': 'Testataan …',
   'signin.tile.services.title': 'Kirjautumispalvelut',
+  'signin.tile.services.none': 'Ei vielä kirjautumispalvelua',
   'signin.tile.services.turnedOff': '{name} ei ole enää kirjautumissivulla',
   'signin.tile.services.turnedOn': '{name} on kirjautumissivulla',
   'signin.tile.services.unnamed': 'Kirjautumispalvelu',
