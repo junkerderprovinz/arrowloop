@@ -22,7 +22,7 @@ export function JobChips({ names, job, onJob }: { names: string[]; job: string; 
 
 /**
  * A pressable filter pill. It has a Badge's shape but is its own component,
- * since badges only report. The picked one takes the selection's tint.
+ * since badges only report. The picked one is filled with the accent.
  */
 function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   const { p, corners, selection } = useTheme();
@@ -35,7 +35,7 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
       android_ripple={{ color: p.hover }}
       style={[styles.chip, { backgroundColor: p.surface2, ...corners.pill }]}
     >
-      {on ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, corners.pill, { backgroundColor: chosen.ground }]} /> : null}
+      {on ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, corners.pill, chosen.fill]} /> : null}
       <Text numberOfLines={1} style={[styles.chipText, { color: on ? chosen.ink : p.textSub }]}>
         {label}
       </Text>

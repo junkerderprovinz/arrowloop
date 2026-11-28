@@ -207,7 +207,7 @@ export function Dropdown<T extends string>({
                     setAt(null);
                     if (!on) onChange(o.value);
                   }}
-                  style={[styles.option, { backgroundColor: on ? chosen.ground : "transparent", ...corners.control }]}
+                  style={[styles.option, on ? chosen.fill : null, corners.control]}
                 >
                   <Text style={[styles.optionText, { color: ink }, on ? styles.chosenText : null]} numberOfLines={2}>
                     {o.label}

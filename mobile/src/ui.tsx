@@ -56,12 +56,12 @@ import { arrivalDelay, arrivalSide, edgeReach } from "./motionNative";
 import { COLUMN, floatingInset, GUTTER, pageRoom, pageTop, panelWidth, titleRow } from "./layout";
 import { revealScroll } from "./reveal";
 import { useFrame } from "./frame";
-import { selectionOf, type Selection } from "./selection";
+import { accentLight, selectionOf, type Selection } from "./selection";
 import { buttonBox } from "./buttonShape";
 
 // GlimStone's controls for React Native, with the design language's shapes
 // and sizes: a notch 22 tall overlapping its card by half, a groove whose
-// chosen segment takes the accent's tint, a 36 by 20 switch with a 16 knob.
+// chosen segment is filled with the accent, a 36 by 20 switch with a 16 knob.
 // Surfaces are separated by shade, never by borders, and every radius is read
 // from the shape setting at render time.
 
@@ -90,7 +90,7 @@ export interface Theme {
   accentInk: string;
   /** The colour for one position in a set, or undefined with the mode off. */
   hueAt: (index: number) => string | undefined;
-  /** How a chosen row, tile, segment or bar place is tinted, at its rainbow position where it has one. */
+  /** How a chosen row, tile, segment or bar place is filled, at its rainbow position where it has one. */
   selection: (index?: number) => Selection;
   /**
    * Without cards, where a card draws no surface, no edge and no lift and its
@@ -98,6 +98,9 @@ export interface Theme {
    */
   flat: boolean;
 }
+
+/** The ink of the accent fill text stands on, such as a chosen pick row's, which its words take. */
+const OnFill = createContext<string | null>(null);
 
 /** Whether this stands on a scrolling page or list, where an empty state is a card among its cards. */
 const OnPage = createContext(false);
@@ -143,7 +146,7 @@ export function useTheme(): Theme {
     accentContrast: contrastOn(accent),
     accentInk: inkFor(accent, scheme),
     hueAt,
-    selection: (index?: number) => selectionOf((index === undefined ? undefined : hueAt(index)) ?? accent, scheme, base.text),
+    selection: (index?: number) => selectionOf((index === undefined ? undefined : hueAt(index)) ?? accent, a.light, base.text),
     flat,
   };
 }
@@ -703,9 +706,10 @@ export function Body({
   onTextLayout?: TextProps["onTextLayout"];
 }) {
   const { p } = useTheme();
+  const fill = useContext(OnFill);
   return (
     <Text
-      style={[styles.body, { color: muted ? p.textMuted : p.textSub }]}
+      style={[styles.body, { color: fill ?? (muted ? p.textMuted : p.textSub) }]}
       numberOfLines={lines}
       onTextLayout={onTextLayout}
     >
@@ -716,7 +720,7 @@ export function Body({
 
 export function Caption({ children }: { children: ReactNode }) {
   const { p } = useTheme();
-  return <Text style={[styles.caption, { color: p.textMuted }]}>{children}</Text>;
+  return <Text style={[styles.caption, { color: useContext(OnFill) ?? p.textMuted }]}>{children}</Text>;
 }
 
 /**
@@ -828,7 +832,7 @@ export function SubCard({
 
 export function Mono({ children }: { children: ReactNode }) {
   const { p } = useTheme();
-  return <Text style={[styles.mono, { color: p.textSub }]}>{children}</Text>;
+  return <Text style={[styles.mono, { color: useContext(OnFill) ?? p.textSub }]}>{children}</Text>;
 }
 
 export type Tone = "accent" | "neutral" | "ok" | "fail" | "warn";
@@ -1105,6 +1109,7 @@ export function Button({
   const { p, corners, labels, accent, hueAt, scheme } = useTheme();
   const { ms } = useMotion();
   const raised = useContext(OnWell) || inWell;
+  const { light } = useAppearance();
   const fill = (hue !== undefined ? hueAt(hue) : undefined) ?? accent;
   // GlimStone's rule 40: a grey button takes the accent's hover while it is
   // held, the colour a row takes, and all of the accent in its glyph, and its
@@ -1185,6 +1190,7 @@ export function Button({
         styles.button,
         {
           backgroundColor: ground,
+          boxShadow: tone === "accent" ? accentLight(light, fill) : undefined,
           ...corners.pill,
           opacity: disabled || busy ? 0.45 : press.dim,
           ...box,
@@ -1498,10 +1504,9 @@ export function Toggle({
 
 /**
  * The horizontal selector: a groove one surface deeper with equal segments,
- * where the chosen segment is tinted with the accent and lifted onto the
- * card's ground on the light theme. Under the rainbow the selectors on a
- * screen count through the palette in the order they stand, so `hue` is this
- * one's place among them.
+ * where the chosen segment is filled with the accent. Under the rainbow the
+ * selectors on a screen count through the palette in the order they stand, so
+ * `hue` is this one's place among them.
  */
 export function Choice<T extends string>({
   options,
@@ -1616,14 +1621,11 @@ function Segment({
         option.hint || (glyph && word) ? styles.segmentRow : null,
         corners.pill,
         share ? [styles.segmentWrapped, { minWidth: share }] : byContent ? styles.segmentWrapped : styles.segmentShared,
-        // On the light theme the tint lies on the card's ground, which lifts
-        // the segment out of the grey groove; on dark the groove is its ground.
-        on ? { backgroundColor: scheme === "light" ? p.surface : "transparent" } : null,
         { opacity: press.dim, transform: [{ scale: press.scale }] },
         option.disabled ? styles.dimmed : null,
       ]}
     >
-      {on ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, corners.pill, { backgroundColor: chosen.ground }]} /> : null}
+      {on ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, corners.pill, chosen.fill]} /> : null}
       {option.mark ? option.mark(ink) : glyph}
       {word ? (
         <Text
@@ -1680,21 +1682,24 @@ export function Swatch({
 /**
  * The round mark a row is picked with, never a switch or a checkbox: grey at
  * rest, filled and ticked once its row is chosen. A touch screen has no hover
- * to bring it in, so it stays in view.
+ * to bring it in, so it stays in view. On a row filled with the accent it
+ * swaps its colours, the fill's ink with the tick in the accent.
  */
 export function SelectMark({ on }: { on: boolean }) {
   const { p, corners, accent } = useTheme();
+  const fill = useContext(OnFill);
+  const ground = on ? (fill ?? accent) : p.surface3;
   return (
-    <View style={[styles.mark, { ...corners.pill, backgroundColor: on ? accent : p.surface3 }]}>
-      {on ? <Glyph name="IconCheck" color={contrastOn(accent)} size={12} /> : null}
+    <View style={[styles.mark, { ...corners.pill, backgroundColor: ground }]}>
+      {on ? <Glyph name="IconCheck" color={fill ? accent : contrastOn(accent)} size={12} /> : null}
     </View>
   );
 }
 
 /**
  * A row that is picked by tapping it, its mark at the start. At rest it has no
- * ground of its own; a picked row takes the selection's tint and nothing else,
- * so no edge line marks it.
+ * ground of its own; a picked row is filled as every selection is, its words in
+ * the fill's ink, so no edge line marks it.
  */
 export function PickRow({
   on,
@@ -1711,6 +1716,7 @@ export function PickRow({
   children: ReactNode;
 }) {
   const { p, corners, selection } = useTheme();
+  const chosen = selection();
   return (
     <Press
       onPress={onPress}
@@ -1719,10 +1725,12 @@ export function PickRow({
       accessibilityState={{ checked: on, disabled: !!disabled }}
       accessibilityLabel={label}
       android_ripple={{ color: p.hover }}
-      style={[styles.pickRow, { backgroundColor: on ? selection().ground : "transparent", ...corners.control }]}
+      style={[styles.pickRow, on ? chosen.fill : null, corners.control]}
     >
-      <SelectMark on={on} />
-      <View style={styles.pickBody}>{children}</View>
+      <OnFill.Provider value={on ? chosen.ink : null}>
+        <SelectMark on={on} />
+        <View style={styles.pickBody}>{children}</View>
+      </OnFill.Provider>
     </Press>
   );
 }

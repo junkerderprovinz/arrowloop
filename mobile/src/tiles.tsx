@@ -13,8 +13,8 @@ export interface Tile<T extends string> {
 /**
  * The tiles over a list as a row of chips, the form they take on a phone. A
  * tap picks the rows a chip stands for and a second tap shows them all again;
- * the rest of the screen stays. The picked chip takes the selection's tint
- * over its own ground, as a chip in GlimStone's bare strip does.
+ * the rest of the screen stays. The picked chip is filled with the accent, as
+ * a chip in GlimStone's bare strip is.
  */
 export function Tiles<T extends string>({
   label,
@@ -42,7 +42,7 @@ export function Tiles<T extends string>({
             android_ripple={{ color: p.hover }}
             style={[styles.tile, { backgroundColor: p.surface2, ...corners.pill }]}
           >
-            {on ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, corners.pill, { backgroundColor: chosen.ground }]} /> : null}
+            {on ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, corners.pill, chosen.fill]} /> : null}
             <Text style={[styles.label, on ? { color: chosen.ink, fontWeight: "600" } : { color: p.text }]} numberOfLines={1}>
               {tile.label}
             </Text>

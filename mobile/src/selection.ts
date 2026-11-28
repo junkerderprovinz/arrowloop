@@ -1,50 +1,37 @@
-import { accentSelectShares, SELECT_SHARE } from "@glimstone/core/contrast";
+import { contrastOn } from "@glimstone/core/contrast";
 
-// GlimStone's selection (rule 3): a chosen row, tile, segment or bar place is a
-// tint of the accent with its words and glyph in the text colour, so the one
-// filled accent left on a screen is the action it exists for.
+// GlimStone's selection (rule 3): a chosen row, tile, segment, chip or bar
+// place is filled with the accent, its words and glyph in the fill's ink at
+// weight 600, the pairing the main button uses, so it reads at 4.5:1 whatever
+// accent is picked.
 
 export interface Selection {
-  /** The colour the tint is made of. */
-  hue: string;
-  /** How much of `hue` the tint carries. */
-  share: number;
-  /** The tint, translucent so it reads on a card, in a groove and on the bar alike. */
+  /** The fill, the accent or a rainbow position's colour. */
   ground: string;
   /** The words, at weight 600. */
   ink: string;
   glyph: string;
-  /** The tint laid on `base`, for a ground that has to be opaque. */
-  over: (base: string) => string;
+  /** The fill as a style, lit under the glow light as the main button is. */
+  fill: { backgroundColor: string; boxShadow?: string };
 }
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
-function channels(hex: string): number[] {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
 /**
- * The share of `hue` in a selection's tint: GlimStone's 36% on light and 30% on
- * dark, and where a picked colour would take the text under 4.5:1 there, the
- * largest share that still holds, from `accentSelectShares()`.
+ * The light a filled accent sheds under the glow and stone light: a bright top
+ * edge and a halo of 70% of the fill, GlimStone's `--elevation-accent` and
+ * `--light-halo`. The other light levels shed none.
  */
-export function selectShare(hue: string, scheme: "dark" | "light"): number {
-  if (!HEX.test(hue)) return SELECT_SHARE[scheme];
-  return accentSelectShares(hue)[scheme] ?? SELECT_SHARE[scheme];
+export function accentLight(light: string, hue: string): string | undefined {
+  if ((light !== "glow" && light !== "stone") || !HEX.test(hue)) return undefined;
+  const n = parseInt(hue.slice(1), 16);
+  return `inset 0 1px 0 0 rgba(255, 255, 255, 0.45), 0 0 16px -3px rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, 0.7)`;
 }
 
-/** The selection in `hue`, the accent or a rainbow position's colour, with `text` for its words. */
-export function selectionOf(hue: string, scheme: "dark" | "light", text: string): Selection {
-  if (!HEX.test(hue)) return { hue, share: 0, ground: "transparent", ink: text, glyph: text, over: (base) => base };
-  const share = selectShare(hue, scheme);
-  const [r, g, b] = channels(hue);
-  const over = (base: string) => {
-    if (!HEX.test(base)) return base;
-    const from = channels(base);
-    const to = [r!, g!, b!];
-    return "#" + from.map((c, i) => Math.round(c + (to[i]! - c) * share).toString(16).padStart(2, "0")).join("");
-  };
-  return { hue, share, ground: `rgba(${r}, ${g}, ${b}, ${share})`, ink: text, glyph: text, over };
+/** The selection in `hue` under the `light` setting; `text` stays for a colour that is not a hex code. */
+export function selectionOf(hue: string, light: string, text: string): Selection {
+  if (!HEX.test(hue)) return { ground: "transparent", ink: text, glyph: text, fill: { backgroundColor: "transparent" } };
+  const ink = contrastOn(hue);
+  const boxShadow = accentLight(light, hue);
+  return { ground: hue, ink, glyph: ink, fill: boxShadow ? { backgroundColor: hue, boxShadow } : { backgroundColor: hue } };
 }
