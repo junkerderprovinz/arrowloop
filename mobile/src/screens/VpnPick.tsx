@@ -59,7 +59,7 @@ export function VpnPick() {
         ) : null}
       </View>
       {groups.length === 0 ? (
-        <Body muted>{t("vpn.searchNone", { query: query.trim() })}</Body>
+        <Empty glyph="IconSearch" title={t("vpn.searchNone", { query: query.trim() })} />
       ) : (
         groups.map((g) => (
           <View key={g.title} style={styles.group}>

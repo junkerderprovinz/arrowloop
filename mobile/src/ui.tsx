@@ -57,6 +57,7 @@ import { COLUMN, floatingInset, GUTTER, pageRoom, pageTop, panelWidth, titleRow 
 import { revealScroll } from "./reveal";
 import { useFrame } from "./frame";
 import { selectionOf, type Selection } from "./selection";
+import { buttonBox } from "./buttonShape";
 
 // GlimStone's controls for React Native, with the design language's shapes
 // and sizes: a notch 22 tall overlapping its card by half, a groove whose
@@ -97,6 +98,9 @@ export interface Theme {
    */
   flat: boolean;
 }
+
+/** Whether this stands on a scrolling page or list, where an empty state is a card among its cards. */
+const OnPage = createContext(false);
 
 /** Whether this stands inside a card, whose palette changes without cards. */
 const InCard = createContext(false);
@@ -323,20 +327,22 @@ export function MovingList<T>(props: FlatListProps<T>) {
   const room = useSideRoom(space.lg, true);
   const { onScroll } = props;
   return (
-    <Arrival.Provider value={motion.line}>
-      <Animated.View style={motion.style}>
-        <FlatList
-          keyboardShouldPersistTaps="handled"
-          {...props}
-          {...motion.scroll}
-          contentContainerStyle={[props.contentContainerStyle, { paddingHorizontal: room }]}
-          onScroll={(e) => {
-            motion.scroll.onScroll(e);
-            onScroll?.(e);
-          }}
-        />
-      </Animated.View>
-    </Arrival.Provider>
+    <OnPage.Provider value>
+      <Arrival.Provider value={motion.line}>
+        <Animated.View style={motion.style}>
+          <FlatList
+            keyboardShouldPersistTaps="handled"
+            {...props}
+            {...motion.scroll}
+            contentContainerStyle={[props.contentContainerStyle, { paddingHorizontal: room }]}
+            onScroll={(e) => {
+              motion.scroll.onScroll(e);
+              onScroll?.(e);
+            }}
+          />
+        </Animated.View>
+      </Arrival.Provider>
+    </OnPage.Provider>
   );
 }
 
@@ -1158,6 +1164,7 @@ export function Button({
   const glyph = mark ? mark(ink) : name ? <Glyph name={name} color={tinted ? tint : ink} /> : null;
   const showWord = !glyph || (!glyphOnly && (labels === "text" || labels === "textGlyph"));
   const showGlyph = Boolean(glyph) && (glyphOnly || labels !== "text");
+  const box = buttonBox({ glyphAlone: showGlyph && !showWord, snug, wide });
 
   const button = (
     <AnimatedPressable
@@ -1180,8 +1187,7 @@ export function Button({
           backgroundColor: ground,
           ...corners.pill,
           opacity: disabled || busy ? 0.45 : press.dim,
-          flexGrow: wide === false ? 0 : 1,
-          paddingHorizontal: snug ? space.sm : space.lg,
+          ...box,
           transform: [
             { translateX: wobbleShift(wobble) },
             { scale: press.scale },
@@ -1202,7 +1208,7 @@ export function Button({
   // As on the README buttons, the (i) lies over the button's end as its
   // sibling, so tapping it opens the bubble and not what the button does.
   return (
-    <View style={{ flexGrow: wide === false ? 0 : 1 }}>
+    <View style={{ flexGrow: box.flexGrow }}>
       {button}
       <View style={styles.readmeHint} pointerEvents="box-none">
         <InfoBubble tip={hint} on={tone === "neutral" || tone === "danger" ? undefined : ink} />
@@ -1721,14 +1727,41 @@ export function PickRow({
   );
 }
 
-/** A message in place of an empty or loading list, so it does not look broken. */
-export function Empty({ title, detail }: { title: string; detail?: string }) {
-  return (
+/**
+ * GlimStone's empty state, in place of a list or a card that holds nothing, or
+ * one still loading, so it does not look broken: the place's glyph in a well
+ * of its own, what is missing and one quiet line. On a page it is a card of its
+ * own, standing in for a whole screen it brings the page, and `nested` in a
+ * card it takes that card's surface.
+ */
+export function Empty({
+  title,
+  detail,
+  glyph,
+  nested = false,
+}: {
+  title: string;
+  detail?: string;
+  /** The glyph of the place it stands on. */
+  glyph?: string;
+  nested?: boolean;
+}) {
+  const { p, corners } = useTheme();
+  const body = (
     <View style={styles.empty}>
-      <Title>{title}</Title>
-      {detail ? <Body muted>{detail}</Body> : null}
+      {glyph ? (
+        <View style={[styles.emptyGlyph, { backgroundColor: p.surface2, ...corners.control }]}>
+          <Glyph name={glyph} color={p.textSub} size={20} />
+        </View>
+      ) : null}
+      <Text style={[styles.emptyTitle, { color: p.textSub }]}>{title}</Text>
+      {detail ? <Text style={[styles.emptyHint, { color: p.textMuted }]}>{detail}</Text> : null}
     </View>
   );
+  const onPage = useContext(OnPage);
+  if (nested) return body;
+  const card = <Card style={styles.emptyCard}>{body}</Card>;
+  return onPage ? card : <Page>{card}</Page>;
 }
 
 /**
@@ -1770,7 +1803,9 @@ export function Page({
         contentContainerStyle={[styles.page, { paddingHorizontal: room, paddingTop: top }, fab ? styles.fabRoom : null]}
         keyboardShouldPersistTaps="handled"
       >
-        <Arrival.Provider value={motion.line}>{children}</Arrival.Provider>
+        <OnPage.Provider value>
+          <Arrival.Provider value={motion.line}>{children}</Arrival.Provider>
+        </OnPage.Provider>
       </ScrollView>
     </Animated.View>
   );
@@ -2176,7 +2211,13 @@ const styles = StyleSheet.create({
   mark: { width: 20, height: 20, alignItems: "center", justifyContent: "center" },
   pickRow: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md },
   pickBody: { flex: 1, minWidth: 0, gap: space.xs },
-  empty: { padding: space.xxl, gap: space.sm, alignItems: "center" },
+  // GlimStone's empty state: 24 round it, 12 between its parts, the glyph's
+  // well 40 square.
+  empty: { padding: space.xl, gap: space.md, alignItems: "center" },
+  emptyCard: { padding: 0 },
+  emptyGlyph: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  emptyTitle: { fontSize: text.body, lineHeight: 20, textAlign: "center" },
+  emptyHint: { fontSize: text.subline, lineHeight: 20, textAlign: "center", maxWidth: 520 },
 });
 
 export { GLYPH };

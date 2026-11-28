@@ -9,7 +9,7 @@ import { findingText, useT } from "../i18n";
 import type { JobsStack, Nav } from "../nav";
 import { softOn, space, text } from "../theme";
 import { useEngineEvents } from "../useEngine";
-import { Badge, Body, Button, Caption, Section, useTheme } from "../ui";
+import { Badge, Body, Button, Caption, Empty, Section, useTheme } from "../ui";
 import { counters } from "./History";
 import { clock } from "../clock";
 import { addCopy, arrow } from "./Jobs";
@@ -133,6 +133,7 @@ export function JobLive({
             // the schedule as well.
             label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
             labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
+            wide={false}
             busy={busy === "run"}
             disabled={job.disabled}
             onPress={() =>
@@ -161,7 +162,8 @@ export function JobLive({
         {found && found.length > 30 ? <Caption>{t("trash.more", { total: found.length, shown: 30 })}</Caption> : null}
       </Section>
 
-      <Section title={t("jobs.history")} hint={runs.length ? undefined : t("jobs.historyEmpty")}>
+      <Section title={t("jobs.history")}>
+        {runs.length === 0 ? <Empty nested glyph="IconHistory" title={t("jobs.historyEmpty")} /> : null}
         {runs.map((run) => (
           // Each run a group on the card, since a card holds no card.
           <View key={run.ID} style={styles.run}>
@@ -207,7 +209,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: space.sm,
   },
-  actions: { flexDirection: "row", gap: space.sm },
+  actions: { flexDirection: "row", alignItems: "center", gap: space.sm },
   finding: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
   mark: { width: 28, alignItems: "center" },
   findingText: { flex: 1 },

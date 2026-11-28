@@ -377,7 +377,7 @@ function NextRuns({ jobs, onOpen }: { jobs: Job[]; onOpen: (name: string) => voi
 function LastRun({ run, tally, jobs }: { run: Run | null | "none"; tally: Tally | null; jobs: Job[] }) {
   const { t, lang } = useT();
   if (run === null) return <Caption>{t("history.working")}</Caption>;
-  if (run === "none") return <Body>{t("history.empty")}</Body>;
+  if (run === "none") return <Empty nested glyph="IconHistory" title={t("history.empty")} />;
 
   const length = runLength(run, t);
 

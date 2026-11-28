@@ -6,7 +6,7 @@ import { dayClock } from "./clock";
 import { useT } from "./i18n";
 import { logRows } from "./systemLog";
 import { space, text } from "./theme";
-import { Badge, Body, Caption, Section, useTheme } from "./ui";
+import { Badge, Body, Caption, Empty, Section, useTheme } from "./ui";
 
 /**
  * How many lines the card shows. The settings scroll as one page on a phone,
@@ -37,7 +37,7 @@ export function SystemLogSection({ hue }: { hue: number }) {
       {lines === null ? (
         <Body muted>{error || t("engine.loading")}</Body>
       ) : lines.length === 0 ? (
-        <Body muted>{t("systemLog.empty")}</Body>
+        <Empty nested glyph="IconTabGeneral" title={t("systemLog.empty")} />
       ) : (
         logRows(lines, t).map((row, i) => (
           <View key={row.id} style={[styles.line, i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: p.border } : null]}>
