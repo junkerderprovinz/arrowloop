@@ -14,13 +14,11 @@ import (
 
 // openedJob is what a paired instance hands over for one of its jobs.
 type openedJob struct {
-	Job      map[string]any `json:"job"`
-	Defaults map[string]any `json:"defaults"`
+	Job map[string]any `json:"job"`
 }
 
-// withCommands is an engine whose one job runs a command after each run and
-// follows a default that switches metadata on.
-const withCommands = `{"defaults":{"metadata":true},"jobs":[{"name":"photos","left":"%[1]s/left","right":"%[1]s/right","state":"%[1]s/photos.db","quietPeriod":"0s","after":"curl https://example.invalid/?token=secret"}]}`
+// withCommands is an engine whose one job runs a command after each run.
+const withCommands = `{"jobs":[{"name":"photos","left":"%[1]s/left","right":"%[1]s/right","state":"%[1]s/photos.db","quietPeriod":"0s","after":"curl https://example.invalid/?token=secret"}]}`
 
 // apart is an engine whose job's sides lie outside the folder its
 // configuration is in, as on a real install, and the two sides.
@@ -97,9 +95,6 @@ func TestAPairedInstanceOpensAJobWithoutItsCommands(t *testing.T) {
 		if strings.EqualFold(key, "after") || strings.EqualFold(key, "before") {
 			t.Errorf("the job carries its command %q to the other instance", key)
 		}
-	}
-	if got.Defaults["metadata"] != true {
-		t.Errorf("the defaults the job follows there = %v, want metadata on", got.Defaults)
 	}
 
 	if status, _ := a.send(t, http.MethodGet, "/api/instances/"+bID+"/jobs/nothing/config", ""); status != http.StatusNotFound {

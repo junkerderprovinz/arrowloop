@@ -49,12 +49,6 @@
       }
     ]
   },
-  "defaults": {
-    "quietPeriod": "5s",
-    "transfers": 4,
-    "brakePercent": 50,
-    "brakeFloor": 10
-  },
   "excludeSets": {
     "junk": [
       "Thumbs.db",
