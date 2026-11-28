@@ -1,4 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { componentText, settingsNavOrder } from '@glimstone/core'
+import { useLayout } from '@glimstone/react/engines'
 import { SettingsNav } from '@glimstone/react/SettingsNav'
 
 import type { WindowSettings } from '../../lib/api'
@@ -17,7 +19,7 @@ import { PairingPage } from './PairingPage'
 import { SafetyPage } from './SafetyPage'
 import { jumpTarget, markHit, onJump, SettingsSearch, takeJump } from './SettingsSearch'
 import { SyncPage } from './SyncPage'
-import { GROUP_TITLE, groupTiles, rememberedTile, rememberTile, type Tile } from './tiles'
+import { GROUP_TITLE, groupTiles, rememberedTile, rememberTile, setTileOrder, useTileOrder, type Tile } from './tiles'
 import { TargetsTile } from './TargetsTile'
 
 export interface SettingsProps {
@@ -51,21 +53,35 @@ const LIST_AND_PAGE = 576
  */
 export function Settings(props: SettingsProps) {
   const { tile, tiles } = props
-  const { t } = useT()
+  const { t, lang } = useT()
   const content = useRef<HTMLDivElement>(null)
+  const [layout] = useLayout()
+  const tileOrder = useTileOrder()
+
+  const groups = groupTiles(tiles).map(({ group, tiles: rows }) => ({
+    title: t(GROUP_TITLE[group]),
+    items: rows.map((x) => {
+      const Icon = x.icon
+      return { id: x.id, label: t(x.labelKey), glyph: <Icon />, href: at(`/settings/${x.id}`) }
+    }),
+  }))
+  // With cards the tiles stand in the person's order, without them the list keeps the app's.
+  const order = useMemo(
+    () => (layout === 'flat' ? tiles.map((x) => x.id) : (settingsNavOrder([{ items: tiles }], tileOrder) as TileId[])),
+    [layout, tiles, tileOrder],
+  )
 
   // Settings opened without a page shows the list on a phone. Beside the
   // list there is room for a page, so the one open last takes its place
   // before anything is painted.
   useLayoutEffect(() => {
     if (tile !== null || (content.current?.clientWidth ?? 0) < LIST_AND_PAGE) return
-    navigate(`/settings/${openingTile(tiles.map((x) => x.id), rememberedTile())}`, { replace: true })
-  }, [tile, tiles])
+    navigate(`/settings/${openingTile(order, rememberedTile())}`, { replace: true })
+  }, [tile, order])
 
   // The side a new page's cards slide in from: 1 for one further down the
   // list, -1 for one above, 0 on arrival.
   const previous = useRef<TileId | null>(null)
-  const order = tiles.map((x) => x.id)
   const toward =
     previous.current === null || tile === null || previous.current === tile
       ? 0
@@ -103,15 +119,8 @@ export function Settings(props: SettingsProps) {
     return () => cancelAnimationFrame(frame)
   }, [tile, jumps])
 
-  const groups = groupTiles(tiles).map(({ group, tiles: rows }) => ({
-    title: t(GROUP_TITLE[group]),
-    items: rows.map((x) => {
-      const Icon = x.icon
-      return { id: x.id, label: t(x.labelKey), glyph: <Icon />, href: at(`/settings/${x.id}`) }
-    }),
-  }))
-
   return (
+
     <div
       ref={content}
       data-settings-content
@@ -123,6 +132,9 @@ export function Settings(props: SettingsProps) {
         value={tile}
         label={t('nav.settings')}
         backHref={at('/settings')}
+        order={tileOrder}
+        onReorder={setTileOrder}
+        text={componentText(lang).settingsNav}
         onChange={(next) => navigate(next ? `/settings/${next}` : '/settings')}
         className="grow pb-4 sm:pb-[var(--page-gutter)]"
       >
@@ -146,7 +158,7 @@ function TilePage({ tile, tiles, look, version, window, onWindow, targets }: Set
     case 'general':
       return <GeneralPage window={window} onWindow={onWindow} />
     case 'look':
-      return <LookPage {...look} pairing={tiles.some((x) => x.id === 'pairing')} />
+      return <LookPage {...look} pairing={tiles.some((x) => x.id === 'pairing')} pages={tiles} />
     case 'sync':
       return <SyncPage />
     case 'safety':

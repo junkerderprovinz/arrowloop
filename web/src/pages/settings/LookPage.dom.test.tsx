@@ -32,6 +32,8 @@ function props(over: Partial<LookProps> = {}): LookProps {
     onLight: vi.fn(),
     glyphs: 'filled',
     onGlyphs: vi.fn(),
+    layout: 'cards',
+    onLayout: vi.fn(),
     slots: PRESET_HEXES,
     onSlots: vi.fn(),
     rainbow: { ...rainbowState(), palette: [...RAINBOW] },
@@ -59,6 +61,7 @@ afterEach(() => {
   localStorage.clear()
   document.documentElement.removeAttribute('data-oled')
   document.documentElement.removeAttribute('data-theme')
+  document.documentElement.removeAttribute('data-layout')
 })
 
 describe('the light', () => {
@@ -86,6 +89,44 @@ describe('the icons', () => {
     render(<LookPage {...props({ onGlyphs })} />)
     fireEvent.click(screen.getByRole('tab', { name: 'Line' }))
     expect(onGlyphs).toHaveBeenCalledWith('line')
+  })
+})
+
+describe('the layout', () => {
+  it('stands right after the icons, with cards and without', () => {
+    render(<LookPage {...props()} />)
+    const labels = [...document.querySelectorAll('[data-glim-label]')].map((el) => el.getAttribute('data-glim-label'))
+    expect(labels.indexOf('Layout')).toBe(labels.indexOf('Icons') + 1)
+    const strip = screen.getByRole('tablist', { name: 'Layout' })
+    expect([...strip.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)).toEqual(['With cards', 'Without cards'])
+    expect(screen.getByRole('tab', { name: 'With cards' }).getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('hands the choice on', () => {
+    const onLayout = vi.fn()
+    render(<LookPage {...props({ onLayout })} />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Without cards' }))
+    expect(onLayout).toHaveBeenCalledWith('flat')
+  })
+})
+
+describe('the tile order', () => {
+  const pages = [{ id: 'general' }, { id: 'look' }, { id: 'info' }]
+
+  it('offers no reset while the tiles stand in the app order', () => {
+    localStorage.setItem('arrowloop.settingsOrder', JSON.stringify(['general', 'look', 'info']))
+    render(<LookPage {...props()} pages={pages} />)
+    expect(screen.queryByRole('button', { name: 'Reset' })).toBeNull()
+  })
+
+  it('puts a moved order back and then leaves the reset out', () => {
+    localStorage.setItem('arrowloop.settingsOrder', JSON.stringify(['info', 'general', 'look']))
+    render(<LookPage {...props()} pages={pages} />)
+    const labels = [...document.querySelectorAll('[data-glim-label]')].map((el) => el.getAttribute('data-glim-label'))
+    expect(labels.indexOf('Tile order')).toBe(labels.indexOf('Layout') + 1)
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    expect(localStorage.getItem('arrowloop.settingsOrder')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Reset' })).toBeNull()
   })
 })
 
@@ -149,26 +190,52 @@ describe('the OLED switch', () => {
 })
 
 describe('the job list choice', () => {
-  it('stands on the Look card right after Motion, with no tile order after it', () => {
+  it('stands on the Look card right after Motion', () => {
     render(<LookPage {...props()} />)
     const labels = [...document.querySelectorAll('[data-glim-label]')].map((el) => el.getAttribute('data-glim-label'))
     expect(labels.indexOf('Job list')).toBe(labels.indexOf('Motion') + 1)
-    expect(labels).not.toContain('Tile order')
   })
 
-  it('shows cards until something else is chosen', () => {
+  it('shows cards with cards until something else is chosen', () => {
     render(<LookPage {...props()} />)
     expect(screen.getByRole('tab', { name: 'Cards' }).getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('shows the compact rows without cards until something else is chosen', () => {
+    document.documentElement.setAttribute('data-layout', 'flat')
+    render(<LookPage {...props({ layout: 'flat' })} />)
+    expect(screen.getByRole('tab', { name: 'Compact' }).getAttribute('aria-selected')).toBe('true')
+    expect(localStorage.getItem('arrowloop.jobView')).toBeNull()
+  })
+
+  it('keeps cards chosen by hand when the layout goes without cards', () => {
+    localStorage.setItem('arrowloop.jobView', '"cards"')
+    document.documentElement.setAttribute('data-layout', 'flat')
+    render(<LookPage {...props({ layout: 'flat' })} />)
+    expect(screen.getByRole('tab', { name: 'Cards' }).getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('follows the layout from a view the earlier versions kept without anybody choosing it', () => {
+    localStorage.setItem('arrowloop.jobs.view', '"cards"')
+    document.documentElement.setAttribute('data-layout', 'flat')
+    render(<LookPage {...props({ layout: 'flat' })} />)
+    expect(screen.getByRole('tab', { name: 'Compact' }).getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('keeps the compact rows an earlier version was set to', () => {
+    localStorage.setItem('arrowloop.jobs.view', '"compact"')
+    render(<LookPage {...props()} />)
+    expect(screen.getByRole('tab', { name: 'Compact' }).getAttribute('aria-selected')).toBe('true')
   })
 
   it('switches the job list to Compact and keeps that in this browser, where the Jobs page reads it', () => {
     render(<LookPage {...props()} />)
     fireEvent.click(screen.getByRole('tab', { name: 'Compact' }))
     expect(screen.getByRole('tab', { name: 'Compact' }).getAttribute('aria-selected')).toBe('true')
-    expect(localStorage.getItem('arrowloop.jobs.view')).toBe('"compact"')
+    expect(localStorage.getItem('arrowloop.jobView')).toBe('"compact"')
 
     fireEvent.click(screen.getByRole('tab', { name: 'Cards' }))
-    expect(localStorage.getItem('arrowloop.jobs.view')).toBe('"cards"')
+    expect(localStorage.getItem('arrowloop.jobView')).toBe('"cards"')
   })
 
   it('offers the list by instance once another instance is connected', async () => {
@@ -176,11 +243,11 @@ describe('the job list choice', () => {
     vi.spyOn(api, 'instances').mockResolvedValue([cellar])
     render(<LookPage {...props()} />)
     fireEvent.click(await screen.findByRole('tab', { name: 'By instance' }))
-    expect(localStorage.getItem('arrowloop.jobs.view')).toBe('"list"')
+    expect(localStorage.getItem('arrowloop.jobView')).toBe('"list"')
   })
 
-  it('leaves the list by instance out while no other instance is connected, and shows cards in its place', async () => {
-    localStorage.setItem('arrowloop.jobs.view', '"list"')
+  it('leaves the list by instance out while no other instance is connected, and shows what the layout brings in its place', async () => {
+    localStorage.setItem('arrowloop.jobView', '"list"')
     const away = vi.spyOn(api, 'instances').mockResolvedValue([{ id: 'c'.repeat(40), name: 'Cellar', deployment: 'container', state: 'away' }])
     render(<LookPage {...props()} />)
     await waitFor(() => expect(away).toHaveBeenCalled())
@@ -189,7 +256,7 @@ describe('the job list choice', () => {
   })
 
   it('starts from a choice this browser made before', () => {
-    localStorage.setItem('arrowloop.jobs.view', '"compact"')
+    localStorage.setItem('arrowloop.jobView', '"compact"')
     render(<LookPage {...props()} />)
     expect(screen.getByRole('tab', { name: 'Compact' }).getAttribute('aria-selected')).toBe('true')
   })

@@ -6,7 +6,7 @@
 //
 // It has no framework dependency; the React and Vue packages wrap it.
 
-import { accentHovers, accentInks, contrastOn, validHex as valid } from './contrast.ts';
+import { accentHovers, accentInks, accentSelectShares, contrastOn, validHex as valid } from './contrast.ts';
 import { warnDeprecatedAfterLoad } from './deprecated.ts';
 import { applyGlyphs, DEFAULT_GLYPHS } from './glyphStyle.ts';
 import { inkCss } from './oklab.ts';
@@ -203,6 +203,26 @@ export function applyLight(light: Light | string | undefined): void {
   document.documentElement.setAttribute('data-light', l);
 }
 
+/**
+ * Whether what lies on a card is drawn as surfaces of its own. With `cards` a
+ * settings area lists its pages as a column of tiles the person can reorder,
+ * and a sub-card is a filled group with its title in a notch; with `flat` the
+ * pages are a light list in titled groups and a sub-card lies on its card.
+ * The strings go into `data-layout` and storage like the other axes.
+ */
+export type Layout = 'cards' | 'flat';
+
+export const LAYOUTS: Layout[] = ['cards', 'flat'];
+
+/** Cards, because a filled group tells one set of settings from the next at a glance. */
+export const DEFAULT_LAYOUT: Layout = 'cards';
+
+/** Sets the attribute the layout rules key off. */
+export function applyLayout(layout: Layout | string | undefined): void {
+  const l: Layout = LAYOUTS.includes(layout as Layout) ? (layout as Layout) : DEFAULT_LAYOUT;
+  document.documentElement.setAttribute('data-layout', l);
+}
+
 /** How many taps on `glow`, once it is chosen, reveal the stone. */
 export const STONE_TAPS = 5;
 
@@ -289,11 +309,13 @@ const systemListeners = new Set<() => void>();
  * override so the theme's gold comes back. The ink on the fill is computed, so
  * a light accent never gets white text.
  *
- * `--accent-ink`, `--accent-glyph` and `--accent-hover` are derived in
- * tokens.css, so they also follow a later light or dark switch. Where the ink's
- * OKLab step would fall short of 4.5:1 on a ramp, the ramp's ink is set here
- * instead, as `--accent-ink-light` or `--accent-ink-dark`, and the same goes for
- * a hover the ink would not read on (`--accent-hover-light`, `-dark`).
+ * `--accent-ink`, `--accent-select`, `--accent-glyph` and `--accent-hover` are
+ * derived in tokens.css, so they also follow a later light or dark switch.
+ * Where the ink's OKLab step would fall short of 4.5:1 on a ramp, the ramp's ink
+ * is set here instead, as `--accent-ink-light` or `--accent-ink-dark`. The same
+ * goes for a selection's tint that the text would not read on
+ * (`--accent-select-share-light`, `-dark`) and for a hover the ink would not
+ * read on (`--accent-hover-light`, `-dark`).
  */
 export function applyAccent(accent: string | undefined): void {
   accentSetting = accent;
@@ -302,10 +324,18 @@ export function applyAccent(accent: string | undefined): void {
 
 function paintAccent(hex: string | undefined): void {
   const root = document.documentElement.style;
-  const inks = valid(hex) ? accentInks(hex) : { light: undefined, dark: undefined };
-  for (const [ramp, ink] of Object.entries(inks)) {
-    if (ink) root.setProperty(`--accent-ink-${ramp}`, ink);
-    else root.removeProperty(`--accent-ink-${ramp}`);
+  const none = { light: undefined, dark: undefined };
+  const shares = valid(hex) ? accentSelectShares(hex) : none;
+  const percent = (share: number | undefined) => (share === undefined ? undefined : `${(share * 100).toFixed(1)}%`);
+  const values = {
+    ink: valid(hex) ? accentInks(hex) : none,
+    'select-share': { light: percent(shares.light), dark: percent(shares.dark) },
+  };
+  for (const [name, pair] of Object.entries(values)) {
+    for (const [ramp, value] of Object.entries(pair)) {
+      if (value) root.setProperty(`--accent-${name}-${ramp}`, value);
+      else root.removeProperty(`--accent-${name}-${ramp}`);
+    }
   }
   // The stylesheet's gold needs its hover worked out too, or it barely moves on the dark ramp.
   const hovers = accentHovers(valid(hex) ? hex : DEFAULT_ACCENT);
@@ -509,10 +539,11 @@ interface Cached {
   density?: string;
   light?: string;
   glyphs?: string;
+  layout?: string;
 }
 
 /** `accent` is the setting, so the system mode is cached as SYSTEM_ACCENT. */
-export function cacheAppearance(shape: string, accent: string, rainbow?: RainbowState, density?: string, light?: string, glyphs?: string): void {
+export function cacheAppearance(shape: string, accent: string, rainbow?: RainbowState, density?: string, light?: string, glyphs?: string, layout?: string): void {
   try {
     // The conditional spreads omit a key under exactOptionalPropertyTypes
     // instead of storing it as undefined.
@@ -523,6 +554,7 @@ export function cacheAppearance(shape: string, accent: string, rainbow?: Rainbow
       ...(density !== undefined ? { density } : {}),
       ...(light !== undefined ? { light } : {}),
       ...(glyphs !== undefined ? { glyphs } : {}),
+      ...(layout !== undefined ? { layout } : {}),
     };
     localStorage.setItem(storageKey('appearance'), JSON.stringify(payload));
   } catch {
@@ -546,15 +578,17 @@ export function applyCachedAppearance(): void {
       applyDensity(DEFAULT_DENSITY);
       applyLight(DEFAULT_LIGHT);
       applyGlyphs(DEFAULT_GLYPHS);
+      applyLayout(DEFAULT_LAYOUT);
       applyAccent(undefined);
       applyRainbow(undefined);
       return;
     }
-    const { shape, accent, rainbow, density, light, glyphs } = JSON.parse(raw) as Cached;
+    const { shape, accent, rainbow, density, light, glyphs, layout } = JSON.parse(raw) as Cached;
     applyShape(shape);
     applyDensity(density);
     applyLight(light);
     applyGlyphs(glyphs);
+    applyLayout(layout);
     applyAccent(accent);
     applyRainbow(rainbow);
   } catch {
@@ -562,6 +596,7 @@ export function applyCachedAppearance(): void {
     applyDensity(DEFAULT_DENSITY);
     applyLight(DEFAULT_LIGHT);
     applyGlyphs(DEFAULT_GLYPHS);
+    applyLayout(DEFAULT_LAYOUT);
     applyRainbow(undefined);
   }
 }
