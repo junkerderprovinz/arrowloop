@@ -106,6 +106,23 @@ export const DEPRECATED: Record<string, Deprecation> = {
     use: "Drop it. It has no effect, since every strip keeps to one row at every width.",
     find: String.raw`<Selector\b[^>]*?\s:?(?:pairsOnPhone|pairs-on-phone)\b`,
   },
+  ...Object.fromEntries(
+    ["--accent-select-ink", "--accent-select-glyph"].map((name): [string, Deprecation] => [
+      name,
+      { ...SINCE, use: "Use `--stone-text`: a selection's words and glyph stand in the text colour on its tint.", find: String.raw`(?<![\w-])${name}(?![\w-])` },
+    ]),
+  ),
+  ...Object.fromEntries(
+    ["--select-ink-l-light", "--select-ink-l-dark"].map((name): [string, Deprecation] => [
+      name,
+      { ...SINCE, use: "Drop it. A selection has no ink of its own, and its tint follows `--select-share-light` and `--select-share-dark`.", find: String.raw`(?<![\w-])${name}(?![\w-])` },
+    ]),
+  ),
+  accentSelectInks: {
+    ...SINCE,
+    use: "Use `accentSelectShares()`, which works out the tint a selection's words read on in the text colour.",
+    find: String.raw`\baccentSelectInks\b`,
+  },
   ".glim-avatar--hued": {
     ...SINCE,
     use: 'Use `glim-avatar--toned` with `--avatar-tone` set to one of `var(--chart-1)` to `var(--chart-8)`, as `avatarView()` writes it: the initials take the tone on a pale wash of it, and the accent stays for activity.',
