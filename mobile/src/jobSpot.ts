@@ -1,6 +1,9 @@
 /** The parts of the job form a refusal can point at. */
 export type Spot = "name" | "left" | "right" | "schedule" | "quiet" | "modWindow" | "exclude";
 
+/** The parts under Advanced, which a refusal opens before it points there. */
+export const ADVANCED_SPOTS: readonly Spot[] = ["quiet", "modWindow", "exclude"];
+
 /**
  * The part of the form an engine refusal is about, read from what it names.
  * Most name a place, so the target side is where the rest is said.
@@ -16,9 +19,9 @@ export function spotOf(message: string): Spot {
 }
 
 /**
- * A duration as typed into a job's own field. An empty one would give the job
- * back to the global value and replace what is being typed with it, so a job
- * that wants none says 0s.
+ * A duration as typed into a job's own field. An empty one would leave the job
+ * without its value and replace what is being typed with the engine's, so a
+ * job that wants none says 0s.
  */
 export function durationWritten(typed: string): string {
   return typed.trim() || "0s";

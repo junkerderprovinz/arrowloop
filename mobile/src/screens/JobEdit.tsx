@@ -1,6 +1,6 @@
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { Alert, Dimensions, StyleSheet, Text, View } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { api, type JobConfig, type Remote } from "../api";
 import { Field, LinesField, NumberField, Refusal, TimeField } from "../fields";
 import { ChoiceRow, Dropdown } from "../choiceRow";
@@ -17,7 +17,8 @@ import { DEVICE, sideMark } from "../sideRow";
 import { remoteOf, sideName, sidePair } from "../sides";
 import { isAccount } from "../space";
 import { animateNext, useMotion } from "../motion";
-import { durationWritten, spotOf, type Spot } from "../jobSpot";
+import { ADVANCED_SPOTS, durationWritten, spotOf, type Spot } from "../jobSpot";
+import { nameFromSides, startingJob } from "../jobName";
 import { rootWritten } from "../rootTarget";
 import { vpnChoiceShown, vpnOptions } from "../vpn";
 import {
@@ -28,6 +29,7 @@ import {
   Button,
   Card,
   Choice,
+  Disclosure,
   Empty,
   Page,
   PickRow,
@@ -41,21 +43,8 @@ import {
   useTheme,
 } from "../ui";
 import { WayButton } from "../way";
-import { FromGlobal, GlobalSwitch } from "../inherit";
 import { amount, type JobLearning } from "../../../web/src/lib/anomalies";
 import { addList, jobsUsing, offered, pickSet, takesNothing, type Way } from "../../../web/src/lib/sharedLists";
-import {
-  BRAKE_SETTINGS,
-  SETTING_LABEL,
-  SYNC_SETTINGS,
-  describeOwn,
-  describeValue,
-  inForce,
-  inheritAll,
-  owns,
-  type Defaults,
-  type Inherited,
-} from "../../../web/src/lib/follows";
 import {
   buildSchedule,
   chooseKind,
@@ -86,16 +75,6 @@ import { targetLabel } from "../../../web/src/lib/targetLabels";
 /** How long a field waits before it writes itself, so a typed path is one write. */
 const WRITE_AFTER = 700;
 
-/**
- * Every setting a job can take from the global sync settings. The switch is
- * on while the job holds none of them, including those only the desktop
- * edits, so it never claims a job follows when it does not.
- */
-const INHERITED: Inherited[] = [...SYNC_SETTINGS, ...BRAKE_SETTINGS];
-
-/** The inherited settings this screen shows, which turning the switch off fills in. */
-const SHOWN: Inherited[] = ["direction", "schedule", "quietPeriod", "modWindow", "emptyDirs", "metadata"];
-
 export function JobEdit() {
   // Opening and editing a job share this screen; see App.tsx.
   const route = useRoute<RouteProp<JobsStack, "JobEdit" | "JobDetail">>();
@@ -108,31 +87,20 @@ export function JobEdit() {
   const [jobs, setJobs] = useState<JobConfig[]>([]);
   const [error, setError] = useState("");
 
+  const { settings: engineSettings, reload: reloadSettings } = useEngineSettings(true);
+  // A new job starts from the engine's own values for one, so it waits for them.
+  const ready = Boolean(editing) || engineSettings !== null;
   useEffect(() => {
+    if (!ready) return;
     api.config().then(
       (c) => {
         setJobs(c.jobs);
         const found = editing ? c.jobs.find((j) => j.name === editing) : undefined;
-        setJob(
-          found
-            ? { ...found }
-            : {
-                // A new job is enabled and sets nothing the global sync
-                // settings decide, so it follows them.
-                name: t("edit.newJob"),
-                left: "",
-                right: "",
-                state: "",
-              },
-        );
+        setJob((was) => was ?? (found ? { ...found } : startingJob(engineSettings?.newJob, t("edit.newJob"))));
       },
       (e: Error) => setError(e.message),
     );
-  }, [editing, t]);
-
-  // What a job runs with where it follows the global settings.
-  const { settings: engineSettings, reload: reloadSettings } = useEngineSettings(true);
-  const defaults = engineSettings?.defaults as Defaults | undefined;
+  }, [editing, t, ready]);
   const lists = (engineSettings?.excludeSets as Record<string, string[]> | undefined) ?? {};
   const emptySets = Object.keys(lists).filter((name) => lists[name]!.length === 0);
   const manageLists = () => nav.getParent()?.navigate("MoreTab", { screen: "Sync" });
@@ -200,8 +168,8 @@ export function JobEdit() {
   /**
    * Changes a field. A saved job writes itself: `now` at once, for switches
    * and choices; typed fields wait WRITE_AFTER. A new job waits for its Save
-   * button, since the engine would start running it on the global schedule as
-   * soon as it had a name and both sides.
+   * button, since the engine would start running it on its schedule as soon
+   * as it had a name and both sides.
    */
   const set = useCallback(
     (patch: Partial<JobConfig>, now = false) => {
@@ -255,7 +223,6 @@ export function JobEdit() {
   // which writes itself, says so at once, since nothing else would.
   const [tried, setTried] = useState(false);
   const scroll = usePageScroll();
-  const switchRef = useRef<View>(null);
   const nameRef = useRef<View>(null);
   const leftRef = useRef<View>(null);
   const rightRef = useRef<View>(null);
@@ -273,19 +240,23 @@ export function JobEdit() {
     exclude: excludeRef,
   };
 
-  // A tap on a value the job takes from the global settings points at the
-  // switch, bringing it into view first when it has scrolled away.
-  const [nudged, setNudged] = useState(0);
-  const nudge = () => {
-    switchRef.current?.measureInWindow((_x, y, _w, h) => {
-      const away = y < 0 || y + h > Dimensions.get("window").height;
-      if (!away) {
-        setNudged((n) => n + 1);
-        return;
-      }
-      scroll.reveal(switchRef);
-      setTimeout(() => setNudged((n) => n + 1), ms.layout);
-    });
+  // A new job shows only what it needs to run, a saved one everything.
+  const [advanced, setAdvanced] = useState(Boolean(editing));
+  // The name follows the chosen folders until somebody types one.
+  const named = useRef(Boolean(editing));
+
+  /** Brings a field into view, opening Advanced first when the field is in it. */
+  const reveal = (spot: Spot) => {
+    if (!ADVANCED_SPOTS.includes(spot) || advanced) return scroll.reveal(refs[spot]);
+    setAdvanced(true);
+    setTimeout(() => scroll.reveal(refs[spot]), ms.layout + 50);
+  };
+
+  /** Sets a side, and the name from the folders while nobody has typed one. */
+  const setSide = (patch: { left: string } | { right: string }) => {
+    if (!job || named.current) return set(patch);
+    const sides = { left: job.left, right: job.right, ...patch };
+    set({ ...patch, name: nameFromSides(sides.left, sides.right) ?? job.name });
   };
 
   const remove = () => {
@@ -317,47 +288,7 @@ export function JobEdit() {
 
   const [upper, lower] = sidePair(job.left, job.right, t);
 
-  const follows = !INHERITED.some((setting) => owns(job, setting));
-  // What the job runs with: its own value, or the default's while it follows.
-  const shown = (setting: Inherited): JobConfig =>
-    owns(job, setting) ? job : { ...job, ...inForce(defaults, setting) };
-  const global = (setting: Inherited) => ({
-    follows,
-    label: describeOwn(shown(setting), setting, t),
-    onPress: nudge,
-  });
-
-  // Off fills in what the screen shows with the global values, so nothing
-  // about the job changes until somebody edits it. On asks first when a value
-  // of the job's own would be lost.
-  const chooseGlobal = (on: boolean) => {
-    if (!on) {
-      const shows = editing ? [...SHOWN, "brakePercent" as const, "changePercent" as const] : SHOWN;
-      set(Object.assign({}, ...shows.map((setting) => inForce(defaults, setting))) as Partial<JobConfig>, true);
-      return;
-    }
-    const drop = () => set(inheritAll(INHERITED) as Partial<JobConfig>, true);
-    const lost = INHERITED.filter(
-      (setting) =>
-        owns(job, setting) &&
-        describeValue(job, setting, t) !== describeValue(inForce(defaults, setting), setting, t),
-    );
-    if (lost.length === 0) {
-      drop();
-      return;
-    }
-    Alert.alert(
-      t("defaults.askTitle"),
-      t("defaults.askAll", { name: job.name, list: lost.map((setting) => t(SETTING_LABEL[setting])).join(", ") }),
-      [
-        { text: t("confirm.cancel"), style: "cancel" },
-        { text: t("defaults.useDefault"), onPress: drop },
-      ],
-    );
-  };
-
-  const way = shown("direction").direction ?? "both";
-  const timing = shown("schedule").schedule ?? "";
+  const way = job.direction ?? "both";
 
   // A refused Save shakes, says why at the field it concerns and scrolls
   // there, since the field may be far above the button.
@@ -366,7 +297,7 @@ export function JobEdit() {
     const found = problemOf(job, remotes, t);
     if (found) {
       setRefused((n) => n + 1);
-      scroll.reveal(refs[found.spot]);
+      reveal(found.spot);
       return;
     }
     setSaving(true);
@@ -378,7 +309,7 @@ export function JobEdit() {
       return;
     }
     setRefused((n) => n + 1);
-    scroll.reveal(refs[spotOf(refusal.current)]);
+    reveal(spotOf(refusal.current));
   };
 
   // Where the reason for a refusal stands: the form's own check first, then
@@ -399,27 +330,22 @@ export function JobEdit() {
         />
       ) : null}
 
-      {/* Before the settings it decides about. It waits for the global
-          values, since turning it off copies them into the job. */}
-      <View ref={switchRef} collapsable={false}>
-        <GlobalSwitch value={follows} onChange={chooseGlobal} disabled={!engineSettings} nudge={nudged} />
-      </View>
-
       <Section title={t("phone.job")} hue={0}>
         <View ref={nameRef} collapsable={false}>
           <Field
             label={t("edit.name")}
             value={job.name}
-            onChange={(name) => set({ name })}
+            onChange={(name) => {
+              named.current = true;
+              set({ name });
+            }}
             error={reason("name")}
           />
         </View>
       </Section>
 
       {/* The way files go: the two sides one above the other, and the
-          direction between them pointing from the one to the other. The mode
-          comes with the direction, so the two follow the global settings
-          together. */}
+          direction between them pointing from the one to the other. */}
       <View ref={leftRef} collapsable={false}>
         <SideCard
           side={job.left}
@@ -427,25 +353,18 @@ export function JobEdit() {
           remotes={remotes}
           startOnPhone
           error={reason("left")}
-          onChange={(left) => set({ left })}
+          onChange={(left) => setSide({ left })}
         />
       </View>
-      <FromGlobal {...global("direction")}>
-        <WayButton
-          value={way}
-          upper={upper}
-          lower={lower}
-          // A two-way job neither mirrors, moves nor waits for a file to age.
-          onChange={(direction) =>
-            set(
-              direction === "both"
-                ? { direction, mode: "sync", minAgeDays: undefined }
-                : { direction, mode: shown("direction").mode ?? "sync" },
-              true,
-            )
-          }
-        />
-      </FromGlobal>
+      <WayButton
+        value={way}
+        upper={upper}
+        lower={lower}
+        // A two-way job neither mirrors, moves nor waits for a file to age.
+        onChange={(direction) =>
+          set(direction === "both" ? { direction, mode: "sync", minAgeDays: undefined } : { direction, mode: job.mode ?? "sync" }, true)
+        }
+      />
       <View ref={rightRef} collapsable={false}>
         <SideCard
           side={job.right}
@@ -453,67 +372,64 @@ export function JobEdit() {
           remotes={remotes}
           startOnPhone={false}
           error={reason("right")}
-          onChange={(right) => set({ right })}
+          onChange={(right) => setSide({ right })}
         />
       </View>
 
-      <ConnectionSection
-        value={typeof job.vpn === "string" ? job.vpn : ""}
-        network={acrossNetwork(job.left, remotes) || acrossNetwork(job.right, remotes)}
-        onChange={(vpn) => set({ vpn: vpn || undefined }, true)}
-      />
-
-      {/* A watching job owns its schedule, so Live follows the global
-          settings with it. No "run at start" switch: the engine restarts with
-          the app and after every eviction, so it would run a job several
-          times a day. */}
+      {/* No "run at start" switch: the engine restarts with the app and after
+          every eviction, so it would run a job several times a day. */}
       <Section title={t("edit.schedule")} hue={1}>
         <View ref={scheduleRef} collapsable={false} style={styles.stack}>
-          <FromGlobal {...global("schedule")}>
-            <Schedule
-              label={t("edit.when")}
-              value={timing}
-              watch={Boolean(shown("schedule").watch)}
-              settle={job.watchSettle ?? ""}
-              realTime
-              onChange={(patch) => set(patch, true)}
-            />
-          </FromGlobal>
+          <Schedule
+            label={t("edit.when")}
+            value={job.schedule ?? ""}
+            watch={Boolean(job.watch)}
+            settle={job.watchSettle ?? ""}
+            onChange={(patch) => set(patch, true)}
+          />
           {reason("schedule") ? <Refusal text={reason("schedule") ?? ""} /> : null}
         </View>
-        <View ref={quietRef} collapsable={false}>
-          <FromGlobal {...global("quietPeriod")}>
+      </Section>
+
+      {/* The one place on the phone where a section opens in place, agreed for
+          this screen: a new job needs only what is above it. */}
+      <Disclosure label={t("edit.advanced")} open={advanced} onToggle={setAdvanced}>
+        <ConnectionSection
+          value={typeof job.vpn === "string" ? job.vpn : ""}
+          network={acrossNetwork(job.left, remotes) || acrossNetwork(job.right, remotes)}
+          onChange={(vpn) => set({ vpn: vpn || undefined }, true)}
+        />
+
+        {/* How the two sides are brought together, starting with how long a
+            changed file rests first, the part of the schedule the short form
+            leaves out. A two-way job has only one mode, so it shows the
+            conflict rule instead. */}
+        <Section title={t("edit.cardSync")} hue={2}>
+          <View ref={quietRef} collapsable={false}>
             <DurationField
               label={t("edit.quietPeriod")}
               hint={t("edit.quietHint")}
-              value={shown("quietPeriod").quietPeriod ?? ""}
+              value={job.quietPeriod ?? ""}
               onChange={(quietPeriod) => set({ quietPeriod })}
               placeholder="30s"
               error={reason("quiet")}
             />
-          </FromGlobal>
-        </View>
-      </Section>
-
-      {/* How the two sides are brought together. A two-way job has only one
-          mode, so it shows the conflict rule instead. */}
-      <Section title={t("edit.cardSync")} hue={2}>
-        {way === "both" ? (
-          <Toggle
-            label={t("edit.newerWins")}
-            hint={t("edit.newerWinsHint")}
-            value={Boolean(job.newerWins)}
-            onChange={(newerWins) => set({ newerWins }, true)}
-          />
-        ) : (
-          <>
-            <FromGlobal {...global("direction")}>
+          </View>
+          {way === "both" ? (
+            <Toggle
+              label={t("edit.newerWins")}
+              hint={t("edit.newerWinsHint")}
+              value={Boolean(job.newerWins)}
+              onChange={(newerWins) => set({ newerWins }, true)}
+            />
+          ) : (
+            <>
               {/* Each mode explains itself in its segment. */}
               <ChoiceRow
                 label={t("mode.label")}
                 bar
                 hue={1}
-                value={shown("direction").mode ?? "sync"}
+                value={job.mode ?? "sync"}
                 onChange={(mode) => set({ mode }, true)}
                 options={[
                   { value: "sync", label: t("mode.sync"), hint: t("mode.syncHint") },
@@ -521,109 +437,100 @@ export function JobEdit() {
                   { value: "move", label: t("mode.move"), hint: t("mode.moveHint") },
                 ]}
               />
-            </FromGlobal>
-            <MinAgeField value={job.minAgeDays} onChange={(days, now) => set({ minAgeDays: days }, now)} />
-          </>
-        )}
-        <View ref={modWindowRef} collapsable={false}>
-          <FromGlobal {...global("modWindow")}>
+              <MinAgeField value={job.minAgeDays} onChange={(days, now) => set({ minAgeDays: days }, now)} />
+            </>
+          )}
+          <View ref={modWindowRef} collapsable={false}>
             <DurationField
               label={t("engine.modWindow")}
               hint={t("engine.modWindowHint")}
-              value={shown("modWindow").modWindow ?? ""}
+              value={job.modWindow ?? ""}
               onChange={(modWindow) => set({ modWindow })}
               placeholder="1s"
               error={reason("modWindow")}
             />
-          </FromGlobal>
-        </View>
-        <FromGlobal {...global("emptyDirs")}>
+          </View>
           <Toggle
             label={t("edit.emptyDirs")}
-            value={Boolean(shown("emptyDirs").emptyDirs)}
+            value={Boolean(job.emptyDirs)}
             onChange={(emptyDirs) => set({ emptyDirs }, true)}
           />
-        </FromGlobal>
-        <FromGlobal {...global("metadata")}>
           <Toggle
             label={t("edit.metadata")}
             hint={t("edit.metadataHint")}
-            value={Boolean(shown("metadata").metadata)}
+            value={Boolean(job.metadata)}
             onChange={(metadata) => set({ metadata }, true)}
           />
-        </FromGlobal>
-        <Toggle
-          label={t("edit.trash")}
-          hint={t("edit.trashHint")}
-          value={!job.noTrash}
-          onChange={(on) => set({ noTrash: !on }, true)}
-        />
-        {editing && !job.noTrash ? (
-          // One under the other, since a side's name needs the full width.
-          <View style={styles.stack}>
-            <Button
-              label={`${t("nav.trash")} · ${upper}`}
-              glyph="IconTrash"
-              onPress={() => nav.navigate("Trash", { name: editing, side: "left", place: upper })}
-            />
-            <Button
-              label={`${t("nav.trash")} · ${lower}`}
-              glyph="IconTrash"
-              onPress={() => nav.navigate("Trash", { name: editing, side: "right", place: lower })}
+          <Toggle
+            label={t("edit.trash")}
+            hint={t("edit.trashHint")}
+            value={!job.noTrash}
+            onChange={(on) => set({ noTrash: !on }, true)}
+          />
+          {editing && !job.noTrash ? (
+            // One under the other, since a side's name needs the full width.
+            <View style={styles.stack}>
+              <Button
+                label={`${t("nav.trash")} · ${upper}`}
+                glyph="IconTrash"
+                onPress={() => nav.navigate("Trash", { name: editing, side: "left", place: upper })}
+              />
+              <Button
+                label={`${t("nav.trash")} · ${lower}`}
+                glyph="IconTrash"
+                onPress={() => nav.navigate("Trash", { name: editing, side: "right", place: lower })}
+              />
+            </View>
+          ) : null}
+        </Section>
+
+        <Section title={t("edit.inclusions")} hue={3}>
+          <AxisLabel hint={t("edit.includeSetsHint")}>{t("edit.excludeSets")}</AxisLabel>
+          <SharedListPicker job={job} lists={lists} jobs={jobs} way="include" set={set} onLists={reloadSettings} onManage={manageLists} />
+          {takesNothing(job, emptySets) ? <TakesNothing /> : null}
+          <LinesField
+            label={t("edit.ownInclude")}
+            hint={t("edit.includeHint")}
+            value={job.include ?? []}
+            onChange={(list) => set({ include: list })}
+            placeholder={"*.jpg\nDCIM/**"}
+          />
+        </Section>
+
+        {/* A shared list adds its patterns to the job's own. */}
+        <Section title={t("edit.exclude")} hue={3}>
+          <AxisLabel hint={t("edit.excludeSetsHint")}>{t("edit.excludeSets")}</AxisLabel>
+          <SharedListPicker job={job} lists={lists} jobs={jobs} way="exclude" set={set} onLists={reloadSettings} onManage={manageLists} />
+          <View ref={excludeRef} collapsable={false}>
+            <LinesField
+              label={t("edit.ownExclude")}
+              hint={t("edit.excludeHint")}
+              value={job.exclude ?? []}
+              onChange={(list) => set({ exclude: list })}
+              placeholder={"*.tmp\n.thumbnails/"}
+              error={reason("exclude")}
             />
           </View>
-        ) : null}
-      </Section>
+        </Section>
 
-      <Section title={t("edit.inclusions")} hue={3}>
-        <AxisLabel hint={t("edit.includeSetsHint")}>{t("edit.excludeSets")}</AxisLabel>
-        <SharedListPicker job={job} lists={lists} jobs={jobs} way="include" set={set} onLists={reloadSettings} onManage={manageLists} />
-        {takesNothing(job, emptySets) ? <TakesNothing /> : null}
-        <LinesField
-          label={t("edit.ownInclude")}
-          hint={t("edit.includeHint")}
-          value={job.include ?? []}
-          onChange={(list) => set({ include: list })}
-          placeholder={"*.jpg\nDCIM/**"}
-        />
-      </Section>
-
-      {/* A shared list adds its patterns to the job's own. */}
-      <Section title={t("edit.exclude")} hue={3}>
-        <AxisLabel hint={t("edit.excludeSetsHint")}>{t("edit.excludeSets")}</AxisLabel>
-        <SharedListPicker job={job} lists={lists} jobs={jobs} way="exclude" set={set} onLists={reloadSettings} onManage={manageLists} />
-        <View ref={excludeRef} collapsable={false}>
-          <LinesField
-            label={t("edit.ownExclude")}
-            hint={t("edit.excludeHint")}
-            value={job.exclude ?? []}
-            onChange={(list) => set({ exclude: list })}
-            placeholder={"*.tmp\n.thumbnails/"}
-            error={reason("exclude")}
-          />
-        </View>
-      </Section>
-
-      {/* The brakes hold a run whether or not the anomaly notes are on, so
-          they are the job's own setting rather than the Anomalies screen's. */}
-      {editing ? (
+        {/* The brakes hold a run whether or not the anomaly notes are on, so
+            they are the job's own setting rather than the Anomalies screen's. */}
         <Section title={t("job.brakes")} hint={t("job.brakesHint")} hue={4}>
           {BRAKES.map(({ setting, label, hint }) => (
-            <FromGlobal key={setting} {...global(setting)}>
-              <NumberField
-                label={t(label)}
-                hint={t(hint)}
-                value={String(shown(setting)[setting] ?? 0)}
-                onChange={(v) => {
-                  const value = Number(v.replace(/[^\d]/g, ""));
-                  if (!Number.isNaN(value)) set({ [setting]: Math.min(100, value) });
-                }}
-              />
-            </FromGlobal>
+            <NumberField
+              key={setting}
+              label={t(label)}
+              hint={t(hint)}
+              value={String(job[setting] ?? 0)}
+              onChange={(v) => {
+                const value = Number(v.replace(/[^\d]/g, ""));
+                if (!Number.isNaN(value)) set({ [setting]: Math.min(100, value) });
+              }}
+            />
           ))}
         </Section>
-      ) : null}
-      {editing ? <UsualSection job={editing} /> : null}
+        {editing ? <UsualSection job={editing} /> : null}
+      </Disclosure>
 
       {/* A saved job writes itself, and its hold and delete are in the More
           menu beside Run now. */}
@@ -1121,7 +1028,6 @@ function MinAgeField({
   );
 }
 
-/** The job's own brakes, each the global value while the job follows. */
 const BRAKES = [
   { setting: "brakePercent", label: "engine.brakePercent", hint: "engine.brakePercentHint" },
   { setting: "changePercent", label: "engine.changePercent", hint: "engine.changePercentHint" },
@@ -1162,28 +1068,25 @@ function problemOf(job: JobConfig, remotes: Remote[], t: T): { spot: Spot; text:
   return null;
 }
 
-/** The fields a schedule writes on a job. A default schedule writes only the expression. */
+/** The fields a schedule writes on a job. */
 export type SchedulePatch = { schedule: string; watch?: boolean; watchSettle?: string };
 
 /**
  * A schedule over the shared lib/schedule.data.ts model: its kinds as one bar
  * under `label`, then the fields of the chosen kind. An expression the fields
- * cannot say reads back as cron, so it stays editable. Real time belongs to a
- * job, so a default schedule leaves it out.
+ * cannot say reads back as cron, so it stays editable.
  */
 export function Schedule({
   label,
   value,
   watch = false,
   settle = "",
-  realTime = false,
   onChange,
 }: {
   label: string;
   value: string;
   watch?: boolean;
   settle?: string;
-  realTime?: boolean;
   onChange: (next: SchedulePatch) => void;
 }) {
   const { t } = useT();
@@ -1213,8 +1116,6 @@ export function Schedule({
     onChange(next);
   };
   const set = (patch: Partial<ScheduleState>) => write({ schedule: buildSchedule({ ...state, ...patch }) });
-
-  const kinds = realTime ? SCHEDULE_MODES : SCHEDULE_MODES.filter((m) => m !== "live");
 
   const every = (label: string, hint?: string) => (
     <>
@@ -1251,11 +1152,11 @@ export function Schedule({
           if (next === "cron") setCron(choice.state.cron);
           write({
             schedule: choice.schedule,
-            ...(realTime ? { watch: choice.watch } : {}),
+            watch: choice.watch,
             ...(choice.settle !== undefined ? { watchSettle: choice.settle } : {}),
           });
         }}
-        options={kinds.map((kind) => ({ value: kind, label: t(`schedule.${kind}`) }))}
+        options={SCHEDULE_MODES.map((kind) => ({ value: kind, label: t(`schedule.${kind}`) }))}
       />
 
       {/* The shared writer emits `@every`, which counts from the last run; a
