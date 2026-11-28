@@ -10,7 +10,7 @@ test("a refused quiet period is still said at the quiet period", () => {
   assert.equal(spotOf('job "Photos": quietPeriod "x": time: invalid duration "x"'), "quiet");
 });
 
-test("an emptied tolerance is written as an exact comparison rather than the global value", () => {
+test("an emptied tolerance is written as an exact comparison rather than left unset", () => {
   assert.equal(durationWritten(""), "0s");
   assert.equal(durationWritten("  "), "0s");
 });

@@ -7,37 +7,19 @@ import { engine, type DeviceConditions, type DevicePolicy } from "../engine";
 import { useT } from "../i18n";
 import { settings as engineSettings, useEngineSettings } from "../settings";
 import { useWaiting } from "../waiting";
-import { ChoiceRow } from "../choiceRow";
 import { Field, LinesField, NumberField, Refusal } from "../fields";
-import { Schedule } from "./JobEdit";
-import { api, type JobConfig } from "../api";
+import { api } from "../api";
 import { space } from "../theme";
-import { AxisLabel, Body, Button, Caption, Empty, Page, Section, Toggle } from "../ui";
-import { WaySwitch } from "../way";
-import {
-  BRAKE_SETTINGS,
-  SETTING_LABEL,
-  SYNC_SETTINGS,
-  describeOwn,
-  exceptionsOf,
-  inheritAll,
-  type Exception,
-} from "../../../web/src/lib/follows";
+import { Body, Button, Empty, Page, Section, Toggle } from "../ui";
 import { addList, handOver, jobsUsing, stranded } from "../../../web/src/lib/sharedLists";
 
-/**
- * The defaults every job starts from, and the phone's run conditions. A job
- * that sets a value keeps it; every other job takes the value from here.
- */
+/** What concerns every job: the anomaly notes, the phone's run conditions, retries and the shared lists. */
 export function SyncSettings() {
   const { t } = useT();
   const [policy, setPolicy] = useState<DevicePolicy | null>(null);
 
   const { settings, update } = useEngineSettings(true);
   const waiting = useWaiting();
-  const defaults = (settings?.defaults ?? {}) as Record<string, unknown>;
-  const saveDefaults = (patch: Record<string, unknown>) =>
-    update({ defaults: { ...defaults, ...patch } });
 
   const refresh = useCallback(async () => {
     setPolicy(await engine.devicePolicy().catch(() => null));
@@ -64,99 +46,13 @@ export function SyncSettings() {
   const heldAt = heldKey(policy);
   const held = heldAt ? t(heldAt) : "";
 
-  const oneMode = (defaults.direction ?? "both") === "both";
-
   return (
     <Page>
       <SettingsBack />
-      <Section title={t("engine.defaults")} hint={t("defaults.followHint")} hue={0}>
-        <AxisLabel>{t("direction.label")}</AxisLabel>
-        {/* No job is in sight here, so the sides go by what the job form
-            calls them while they are empty. */}
-        <WaySwitch
-          value={defaults.direction as string | undefined}
-          upper={t("side.onDevice")}
-          lower={t("side.target")}
-          onChange={(direction) =>
-            saveDefaults({ direction, mode: direction === "both" ? "sync" : defaults.mode })
-          }
-        />
-        {/* Both ways has only one mode, so the selector goes inert on `sync`
-            instead of vanishing and changing the card's shape. */}
-        <ChoiceRow
-          label={t("mode.label")}
-          hint={oneMode ? t("mode.onlyOneWay") : undefined}
-          hue={1}
-          disabled={oneMode}
-          value={oneMode ? "sync" : String(defaults.mode ?? "sync")}
-          onChange={(mode) => saveDefaults({ mode })}
-          options={[
-            { value: "sync", label: t("mode.sync"), hint: t("mode.syncHint") },
-            { value: "mirror", label: t("mode.mirror"), hint: t("mode.mirrorHint") },
-            { value: "move", label: t("mode.move"), hint: t("mode.moveHint") },
-          ]}
-        />
-        <Schedule label={t("edit.schedule")} value={String(defaults.schedule ?? "")} onChange={({ schedule }) => saveDefaults({ schedule })} />
-      </Section>
-
-      <Section title={t("settings.transfer")} hue={1}>
-        <NumberField
-          label={t("engine.transfers")}
-          hint={t("engine.transfersHint")}
-          value={String(defaults.transfers ?? 4)}
-          onChange={(v) => saveDefaults({ transfers: Number(v) || undefined })}
-        />
-        <Field
-          label={t("edit.quietPeriod")}
-          hint={t("edit.quietHint")}
-          value={String(defaults.quietPeriod ?? "")}
-          onChange={(quietPeriod) => saveDefaults({ quietPeriod })}
-          placeholder="30s"
-        />
-      </Section>
-
-      <Section title={t("settings.contents")} hue={2}>
-        <Toggle
-          label={t("edit.emptyDirs")}
-          hint={t("edit.emptyDirsHint")}
-          value={Boolean(defaults.emptyDirs)}
-          onChange={(emptyDirs) => saveDefaults({ emptyDirs })}
-        />
-        <Toggle
-          label={t("edit.metadata")}
-          hint={t("edit.metadataHint")}
-          value={Boolean(defaults.metadata)}
-          onChange={(metadata) => saveDefaults({ metadata })}
-        />
-      </Section>
-
-      <Section title={t("settings.safetyNet")} hue={3}>
-        <NumberField
-          label={t("engine.brakePercent")}
-          hint={t("engine.brakePercentHint")}
-          value={String(defaults.brakePercent ?? 50)}
-          onChange={(v) => saveDefaults({ brakePercent: clamp(v, 0, 100) })}
-        />
-        <NumberField
-          label={t("engine.changePercent")}
-          hint={t("engine.changePercentHint")}
-          value={String(defaults.changePercent ?? 50)}
-          onChange={(v) => saveDefaults({ changePercent: clamp(v, 0, 100) })}
-        />
-        <NumberField
-          label={t("engine.brakeFloor")}
-          hint={t("engine.brakeFloorHint")}
-          value={String(defaults.brakeFloor ?? 10)}
-          onChange={(v) => saveDefaults({ brakeFloor: clamp(v, 0, 100000) })}
-        />
-      </Section>
-
-      <ExceptionsSection hue={4} />
-
       {/* The two notes that hold nothing, and who hears about a finding. Off,
           the notes and their screen go; a brake still holds a job, and a
           held job is still told. */}
-      <Section title={t("nav.anomalies")} hue={4}>
+      <Section title={t("nav.anomalies")} hue={0}>
         <Toggle
           label={t("nav.anomalies")}
           hint={t("anomaly.moduleHint")}
@@ -202,7 +98,7 @@ export function SyncSettings() {
       </Section>
 
       {/* Neither power condition holds a run started by hand. */}
-      <Section title={t("sync.power")} hue={4}>
+      <Section title={t("sync.power")} hue={1}>
         <Toggle
           label={t("phone.charging")}
           hint={t("phone.chargingHint")}
@@ -222,7 +118,7 @@ export function SyncSettings() {
 
       {/* Wifi and metered are separate questions: a wifi network marked
           metered passes the first and fails the second. */}
-      <Section title={t("sync.network")} hue={5}>
+      <Section title={t("sync.network")} hue={2}>
         <Toggle
           label={t("phone.wifi")}
           hint={t("phone.wifiHint")}
@@ -245,7 +141,7 @@ export function SyncSettings() {
         {held ? <Body>{held}</Body> : null}
       </Section>
 
-      <Section title={t("settings.retry")} hint={t("retry.hint")} hue={6}>
+      <Section title={t("settings.retry")} hint={t("retry.hint")} hue={3}>
         <NumberField
           label={t("retry.attempts")}
           hint={t("retry.attemptsHint")}
@@ -261,7 +157,7 @@ export function SyncSettings() {
         />
       </Section>
 
-      <SharedListsSection hue={7} />
+      <SharedListsSection hue={4} />
     </Page>
   );
 }
@@ -378,79 +274,6 @@ function SharedListsSection({ hue }: { hue: number }) {
 }
 
 /**
- * The jobs with a value of their own for a default on this screen, each with
- * those values and Use the default. It is left out while every job follows
- * the defaults.
- */
-function ExceptionsSection({ hue }: { hue: number }) {
-  const { t } = useT();
-  const [jobs, setJobs] = useState<JobConfig[]>([]);
-  const [failed, setFailed] = useState<{ name: string; reason: string; shake: number } | null>(null);
-
-  useEffect(() => {
-    api.config().then(
-      (c) => setJobs(c.jobs),
-      () => setJobs([]),
-    );
-  }, []);
-
-  const list = exceptionsOf(jobs, [...SYNC_SETTINGS, ...BRAKE_SETTINGS]);
-  if (list.length === 0) return null;
-
-  // The file is read again first, so a change made elsewhere since this
-  // screen loaded is kept.
-  const inherit = async (exception: Exception) => {
-    try {
-      const current = await api.config();
-      const next = current.jobs.map((j) => (j.name === exception.name ? { ...j, ...inheritAll(exception.own) } : j));
-      await api.writeConfig({ ...current, jobs: next });
-      setJobs(next);
-      setFailed(null);
-    } catch (e) {
-      setFailed((was) => ({ name: exception.name, reason: (e as Error).message, shake: (was?.shake ?? 0) + 1 }));
-    }
-  };
-
-  const ask = (exception: Exception) =>
-    Alert.alert(
-      t("defaults.askTitle"),
-      t("defaults.askAll", {
-        name: exception.name,
-        list: exception.own.map((setting) => t(SETTING_LABEL[setting])).join(", "),
-      }),
-      [
-        { text: t("confirm.cancel"), style: "cancel" },
-        { text: t("defaults.useDefault"), onPress: () => void inherit(exception) },
-      ],
-    );
-
-  return (
-    <Section title={t("defaults.exceptions")} hint={t("defaults.exceptionsHint")} hue={hue}>
-      {list.map((exception) => {
-        const job = jobs.find((j) => j.name === exception.name) ?? {};
-        const mine = failed?.name === exception.name ? failed : null;
-        return (
-          <View key={exception.name} style={styles.exception}>
-            <Body>{exception.name}</Body>
-            <Caption>{exception.own.map((setting) => describeOwn(job, setting, t)).join(" · ")}</Caption>
-            {mine ? <Refusal text={mine.reason} /> : null}
-            <View style={styles.end}>
-              <Button
-                label={t("defaults.useDefault")}
-                labelKey="defaults.useDefault"
-                wide={false}
-                shake={mine?.shake}
-                onPress={() => ask(exception)}
-              />
-            </View>
-          </View>
-        );
-      })}
-    </Section>
-  );
-}
-
-/**
  * Converts the stored Go duration to whole minutes. An unreadable value shows
  * the engine's default of 5, which is what applies.
  */
@@ -472,7 +295,6 @@ function clamp(text: string, low: number, high: number): number | undefined {
 }
 
 const styles = StyleSheet.create({
-  exception: { gap: space.xs },
   list: { gap: space.xs },
   end: { flexDirection: "row", justifyContent: "flex-end" },
 });

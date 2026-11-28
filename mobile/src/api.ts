@@ -184,7 +184,6 @@ export interface JobConfig {
   transfers?: number;
   emptyDirs?: boolean;
   metadata?: boolean;
-  /** The job's own brakes; left out, it follows the global ones. */
   brakePercent?: number;
   changePercent?: number;
   /**

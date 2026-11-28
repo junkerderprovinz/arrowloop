@@ -5,6 +5,7 @@ import {
   Animated,
   Easing,
   FlatList,
+  I18nManager,
   Keyboard,
   Modal,
   Pressable,
@@ -51,7 +52,7 @@ import { useT } from "./i18n";
 import { useAppearance, type BarLabelMode, type LabelMode } from "./settings";
 import { useSystemAccent } from "./systemAccent";
 import { useWalkedPalette } from "./disco";
-import { springOf, useConfirm, useMotion, useSystemReduced, type MotionIntensity } from "./motion";
+import { animateNext, springOf, useConfirm, useMotion, useSystemReduced, type MotionIntensity } from "./motion";
 import { arrivalDelay, arrivalSide, edgeReach } from "./motionNative";
 import { COLUMN, floatingInset, GUTTER, pageRoom, pageTop, panelWidth, titleRow } from "./layout";
 import { revealScroll } from "./reveal";
@@ -1737,6 +1738,47 @@ export function PickRow({
 }
 
 /**
+ * A heading that shows or hides the sections under it. GlimStone opens nothing
+ * in place (rule 26), and the job screen's Advanced is the one exception.
+ */
+export function Disclosure({
+  label,
+  open,
+  onToggle,
+  children,
+}: {
+  label: string;
+  open: boolean;
+  onToggle: (open: boolean) => void;
+  children: ReactNode;
+}) {
+  const { p, corners } = useTheme();
+  const { intensity } = useMotion();
+  return (
+    <>
+      <Press
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => {
+          animateNext(intensity);
+          onToggle(!open);
+        }}
+        android_ripple={{ color: p.hover }}
+        style={[styles.disclosure, corners.control]}
+      >
+        <Text style={[styles.disclosureText, { color: p.text }]}>{label}</Text>
+        {/* IconBack points left: turned it points down when open and ahead,
+            the way the reading goes, when shut. */}
+        <View style={{ transform: [{ rotate: open ? "-90deg" : I18nManager.isRTL ? "0deg" : "180deg" }] }}>
+          <Glyph name="IconBack" color={p.textSub} size={14} />
+        </View>
+      </Press>
+      {open ? children : null}
+    </>
+  );
+}
+
+/**
  * GlimStone's empty state, in place of a list or a card that holds nothing, or
  * one still loading, so it does not look broken: the place's glyph in a well
  * of its own, what is missing and one quiet line. On a page it is a card of its
@@ -2063,6 +2105,9 @@ const styles = StyleSheet.create({
   pairValue: { fontSize: text.body, fontWeight: "600", flex: 1, textAlign: "right" },
   axis: { fontSize: text.meta, fontWeight: "500" },
   sub: { gap: space.sm },
+  // A card's room above it, a finger's height.
+  disclosure: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: TOUCH, marginTop: space.xxl - space.md, paddingHorizontal: space.xs },
+  disclosureText: { flex: 1, fontSize: text.section, fontWeight: "600" },
   // The badge is 18 tall and stands half over the top edge, so the group keeps
   // its lower half clear of the first row and a little more room above.
   subFilled: { marginTop: space.md, padding: space.lg, paddingTop: 20 },

@@ -41,7 +41,7 @@ export type SettingsStack = {
   /** One page of the settings, opened from the navigation on a phone. */
   SettingsPage: { tile: TileId };
   Language: undefined;
-  /** The defaults every job starts from, visited while setting the app up. */
+  /** What concerns every job, and the phone's run conditions. */
   Sync: undefined;
   Pairing: undefined;
 };
