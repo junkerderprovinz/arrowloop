@@ -79,6 +79,11 @@ function page(name = 'photos', conflicted: string[] = [], findings: Finding[] = 
   )
 }
 
+async function openEditor() {
+  fireEvent.click(await screen.findByRole('button', { name: 'More' }))
+  fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Edit' }))
+}
+
 beforeEach(() => {
   config.mockImplementation(() => Promise.resolve({ jobs: pair() }))
   saveConfig.mockReset()
@@ -91,7 +96,7 @@ describe('a job page', () => {
   it('opens with a flat head whose one filled button runs the job', async () => {
     page()
     expect(await screen.findByRole('heading', { level: 1, name: 'photos' })).toBeTruthy()
-    await screen.findByRole('button', { name: 'Edit' })
+    await screen.findByRole('button', { name: 'More' })
     const filled = screen.getAllByRole('button').filter((b) => b.className.split(' ').includes('glim-btn--accent'))
     expect(filled.map((b) => b.textContent?.trim())).toEqual(['Run now'])
   })
@@ -173,7 +178,7 @@ describe('a job page', () => {
 
   it('edits the job in a window that keeps its name while it is retyped', async () => {
     page()
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+    await openEditor()
     const window = await screen.findByRole('dialog', { name: 'Edit photos' })
     const name = within(window).getByDisplayValue('photos') as HTMLInputElement
     fireEvent.change(name, { target: { value: 'photosx' } })
@@ -185,7 +190,7 @@ describe('a job page', () => {
     window.history.replaceState(null, '', '/jobs/photos')
     const before = window.history.length
     page()
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+    await openEditor()
     const editor = await screen.findByRole('dialog', { name: 'Edit photos' })
     fireEvent.change(within(editor).getByDisplayValue('photos'), { target: { value: 'pictures' } })
     fireEvent.click(within(editor).getByRole('button', { name: 'Save' }))
@@ -196,12 +201,32 @@ describe('a job page', () => {
 
   it('puts the entry back when the edit is cancelled', async () => {
     page()
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+    await openEditor()
     const window = await screen.findByRole('dialog', { name: 'Edit photos' })
     fireEvent.change(within(window).getByDisplayValue('nas:photos'), { target: { value: 'nas:elsewhere' } })
     fireEvent.click(within(window).getByRole('button', { name: 'Cancel' }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+    await openEditor()
     expect(within(await screen.findByRole('dialog')).getByDisplayValue('nas:photos')).toBeTruthy()
+  })
+
+  it('keeps Run now in view and everything else in More, Remove last and plain', async () => {
+    page()
+    fireEvent.click(await screen.findByRole('button', { name: 'More' }))
+    const menu = await screen.findByRole('menu')
+    const entries = within(menu).getAllByRole('menuitem')
+    expect(entries.map((m) => m.textContent)).toEqual(['Pause', 'Edit', 'Duplicate', "Open this job's trash", 'Remove'])
+    expect(entries.at(-1)!.className).not.toMatch(/statusFail|text-red|border-t/)
+    expect(menu.querySelector('[role="separator"], hr')).toBeNull()
+    expect(entries[0]!.getAttribute('data-tip')).toBe(en['jobs.pauseHint'])
+    for (const name of ['Pause', 'Edit']) expect(screen.queryByRole('button', { name })).toBeNull()
+  })
+
+  it('pauses the job from More', async () => {
+    page()
+    fireEvent.click(await screen.findByRole('button', { name: 'More' }))
+    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Pause' }))
+    await waitFor(() => expect(saveConfig).toHaveBeenCalled())
+    expect(saveConfig.mock.calls[0][0][0]).toEqual(expect.objectContaining({ name: 'photos', disabled: true }))
   })
 
   it('removes only this job from More and goes back to the list', async () => {
@@ -281,7 +306,7 @@ describe('a job page', () => {
 
   it('holds every setting with a global value while the switch is on, and lets go once it is off', async () => {
     page()
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+    await openEditor()
     const editor = await screen.findByRole('dialog')
     const follow = within(editor).getByRole('switch', { name: en['edit.useGlobal'] })
     expect(follow.getAttribute('aria-checked')).toBe('true')
@@ -302,7 +327,7 @@ describe('a job page', () => {
 
   it('writes the values in force as the job\'s own when the switch goes off', async () => {
     page()
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+    await openEditor()
     const editor = await screen.findByRole('dialog')
     fireEvent.click(within(editor).getByRole('switch', { name: en['edit.useGlobal'] }))
     fireEvent.click(within(editor).getByRole('button', { name: 'Save' }))
@@ -314,7 +339,7 @@ describe('a job page', () => {
   it('opens with the switch off for a job that already has a value of its own', async () => {
     config.mockImplementation(() => Promise.resolve({ jobs: [{ ...pair()[0]!, metadata: true }, pair()[1]!] }))
     page()
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+    await openEditor()
     const editor = await screen.findByRole('dialog')
     expect(within(editor).getByRole('switch', { name: en['edit.useGlobal'] }).getAttribute('aria-checked')).toBe('false')
     expect(editor.querySelector('[data-held]')).toBeNull()
@@ -325,7 +350,7 @@ describe('a job page', () => {
       Promise.resolve({ jobs: [{ ...pair()[0]!, schedule: '0 3 * * *', metadata: true, newerWins: true }, pair()[1]!] }),
     )
     page()
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+    await openEditor()
     const editor = await screen.findByRole('dialog')
     fireEvent.click(within(editor).getByRole('switch', { name: en['edit.useGlobal'] }))
     expect(screen.getAllByRole('dialog')).toHaveLength(1)
@@ -339,7 +364,7 @@ describe('a job page', () => {
 
   it('wiggles the switch each time somebody reaches for a held field', async () => {
     page()
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+    await openEditor()
     const editor = await screen.findByRole('dialog')
     const nudged = () => editor.querySelector('[data-new="use-global"]')?.getAttribute('data-nudged')
     expect(nudged()).toBeNull()
@@ -364,14 +389,14 @@ describe('a job page', () => {
     } as unknown as typeof ResizeObserver
     try {
       page()
-      fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+      await openEditor()
       let way = (await screen.findByRole('dialog')).querySelector('[data-new="job-window"]') as HTMLElement
       expect(way.hasAttribute('data-stacked')).toBe(false)
       expect(way.querySelector('[data-turned]')).toBeNull()
       fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
       width = 500
-      fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+      await openEditor()
       way = (await screen.findByRole('dialog')).querySelector('[data-new="job-window"]') as HTMLElement
       expect(way.hasAttribute('data-stacked')).toBe(true)
       expect(way.querySelector('[data-turned]')).not.toBeNull()
@@ -434,7 +459,7 @@ describe('the minimum age in the job editor', () => {
   async function editor(own: Partial<RawJob>) {
     config.mockImplementation(() => Promise.resolve({ jobs: [{ ...pair()[0]!, ...own }, pair()[1]!] }))
     page()
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+    await openEditor()
     return screen.findByRole('dialog')
   }
 

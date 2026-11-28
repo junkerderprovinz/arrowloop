@@ -72,7 +72,8 @@ function page() {
 
 async function openEditor() {
   page()
-  fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'More' }))
+  fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Edit' }))
   return screen.findByRole('dialog', { name: 'Edit Photos on Cellar' })
 }
 
@@ -82,6 +83,15 @@ describe('a job of another instance', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Photos' })).toBeTruthy()
     expect(screen.getByText('On Cellar')).toBeTruthy()
     expect(instanceJob).toHaveBeenCalledWith(CELLAR, 'Photos')
+  })
+
+  it('keeps Run now in view and Pause and Edit in More', async () => {
+    page()
+    fireEvent.click(await screen.findByRole('button', { name: 'More' }))
+    expect(within(await screen.findByRole('menu')).getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Pause', 'Edit'])
+    expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Run now' })).toBeTruthy()
   })
 
   it('saves its changes on the instance it belongs to', async () => {
@@ -153,7 +163,7 @@ describe('a job of another instance', () => {
     instanceJob.mockRejectedValue(new Error('no such address for the group: GET /api/jobs/Photos/config'))
     page()
     expect(await screen.findByText(/Cellar runs an older ArrowLoop/)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'More' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Run now' })).toBeTruthy()
   })
 
@@ -162,6 +172,6 @@ describe('a job of another instance', () => {
     instanceJob.mockRejectedValue(new Error('no instance of the group goes by that id right now'))
     page()
     expect(await screen.findByText(/Not reachable/)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'More' })).toBeNull()
   })
 })

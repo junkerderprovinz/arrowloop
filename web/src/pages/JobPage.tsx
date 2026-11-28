@@ -6,7 +6,7 @@ import { DupesPanel } from '../components/DupesPanel'
 import { FailureText } from '../components/FailureText'
 import { FindingCard } from '../components/FindingCard'
 import { IconAction } from '../components/IconAction'
-import { IconBack, IconPause, IconPencil, IconPlay, IconPreview } from '../components/glyphs'
+import { IconBack, IconPreview } from '../components/glyphs'
 import { BrakesCard } from '../components/JobBrakes'
 import { JobEditor, RemoveJobDialog, useConfigErrors } from '../components/JobEditor'
 import { JobStatusLine } from '../components/JobStatusLine'
@@ -98,40 +98,31 @@ export function JobPage({ name }: { name: string }) {
         noteFinding={notes[0]?.id}
         actions={
           <>
-            {at !== -1 && (
-              <Button
-                label={job.disabled ? t('jobs.resume') : t('jobs.pause')}
-                labelKey={job.disabled ? 'jobs.resume' : 'jobs.pause'}
-                title={job.disabled ? (job.running ? t('jobs.resumeRunningHint') : undefined) : t('jobs.pauseHint')}
-                glyph={job.disabled ? <IconPlay /> : <IconPause />}
-                disabled={config.busy}
-                onClick={() => void config.setDisabled(job.name, !job.disabled)}
-              />
-            )}
+            {/* The editor opens from More, so the dots for changes in it wait there. */}
             {at !== -1 && (
               <span data-new-way="edit-job" className="flex">
-                <Button
-                  label={t('job.edit')}
-                  labelKey="job.edit"
-                  glyph={<IconPencil />}
-                  onClick={() => setEditing({ at, added: false })}
+                <Menu
+                  label={t('list.more')}
+                  labelKey="list.more"
+                  items={[
+                    {
+                      label: job.disabled ? t('jobs.resume') : t('jobs.pause'),
+                      labelKey: job.disabled ? 'jobs.resume' : 'jobs.pause',
+                      tip: job.disabled ? (job.running ? t('jobs.resumeRunningHint') : undefined) : t('jobs.pauseHint'),
+                      disabled: config.busy,
+                      onSelect: () => void config.setDisabled(job.name, !job.disabled),
+                    },
+                    { label: t('job.edit'), labelKey: 'job.edit', onSelect: () => setEditing({ at, added: false }) },
+                    {
+                      label: t('edit.duplicate'),
+                      labelKey: 'edit.duplicate',
+                      onSelect: () => setEditing({ at: config.duplicate(at), added: true }),
+                    },
+                    { label: t('edit.openTrash'), labelKey: 'edit.openTrash', onSelect: () => goTo({ tab: 'trash', job: name }) },
+                    { label: t('edit.remove'), labelKey: 'edit.remove', onSelect: () => setRemoving(true) },
+                  ]}
                 />
               </span>
-            )}
-            {at !== -1 && (
-              <Menu
-                label={t('list.more')}
-                labelKey="list.more"
-                items={[
-                  {
-                    label: t('edit.duplicate'),
-                    labelKey: 'edit.duplicate',
-                    onSelect: () => setEditing({ at: config.duplicate(at), added: true }),
-                  },
-                  { label: t('edit.openTrash'), labelKey: 'edit.openTrash', onSelect: () => goTo({ tab: 'trash', job: name }) },
-                  { label: t('edit.remove'), labelKey: 'edit.remove', onSelect: () => setRemoving(true) },
-                ]}
-              />
             )}
             {/* What the page is for, so it is its one filled button, the way
                 forward at the end of the row. */}

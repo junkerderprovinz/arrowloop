@@ -16,6 +16,8 @@ export type MenuItem = {
   labelKey: TranslationKey
   onSelect: () => void
   disabled?: boolean
+  /** What the entry does, in the bubble its pointer brings up. */
+  tip?: string
 }
 
 /**
@@ -188,6 +190,7 @@ function MenuPanel({
           type="button"
           role="menuitem"
           disabled={item.disabled}
+          data-tip={item.tip}
           onClick={() => {
             // The item goes with the list, so a window it opens would find no
             // control to hand the focus back to when it closes.
