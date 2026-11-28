@@ -408,7 +408,15 @@ export function Jobs() {
               />
             }
             ListHeaderComponent={listed ? head : null}
-            ListEmptyComponent={listed ? <ListPiece><Empty title={t("phone.jobsNone")} /></ListPiece> : <Empty title={t("phone.jobsNone")} />}
+            ListEmptyComponent={
+              listed ? (
+                <ListPiece>
+                  <Empty nested glyph="IconSync" title={t("phone.jobsNone")} />
+                </ListPiece>
+              ) : (
+                <Empty glyph="IconSync" title={t("phone.jobsNone")} />
+              )
+            }
             ListFooterComponent={
               <>
                 {listed ? <ListEnd /> : null}

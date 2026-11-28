@@ -99,7 +99,7 @@ export function TargetPick() {
         ) : null}
       </View>
       {groups.length === 0 ? (
-        <Body muted>{t("targets.searchNone", { query: query.trim(), s3: tile("s3", "S3"), webdav: tile("webdav", "WebDAV") })}</Body>
+        <Empty glyph="IconSearch" title={t("targets.searchNone", { query: query.trim(), s3: tile("s3", "S3"), webdav: tile("webdav", "WebDAV") })} />
       ) : (
         <View style={styles.sections}>
           {groups.map((g) => (

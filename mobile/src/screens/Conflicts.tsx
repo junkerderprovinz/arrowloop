@@ -116,7 +116,7 @@ export function Conflicts() {
 
   return (
     <Page spread>
-      {list.length === 0 ? <Empty title={t("conflicts.none")} /> : null}
+      {list.length === 0 ? <Empty glyph="IconConflict" title={t("conflicts.none")} /> : null}
       {list.length > 0 ? (
         <>
           <Tiles

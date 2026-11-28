@@ -6,7 +6,7 @@ import { VpnMark, vpnTile } from "./glyphs";
 import { useT } from "./i18n";
 import type { MoreStack, Nav } from "./nav";
 import { space, text } from "./theme";
-import { Badge, Body, Button, InfoBubble, Section, useTheme } from "./ui";
+import { Badge, Body, Button, Empty, InfoBubble, Section, useTheme } from "./ui";
 import { directOn, jobsThrough, testVerdict, tunnelLine, vpnWordmark, type Verdict } from "./vpn";
 import { errorText } from "../../web/src/lib/errorText";
 import { tunnelName, VPN_STATUS, type VpnState, type VpnTunnelState } from "../../web/src/lib/vpn";
@@ -57,7 +57,7 @@ export function IntegrationsSection({ hue }: { hue: number }) {
   return (
     <Section title={t("settings.integrations")} hint={t("vpn.hint")} hue={hue}>
       {!vpn ? <Body>{error || t("vpn.reading")}</Body> : null}
-      {vpn?.tunnels.length === 0 ? <Body>{t("vpn.none")}</Body> : null}
+      {vpn?.tunnels.length === 0 ? <Empty nested glyph="IconPlug" title={t("vpn.none")} /> : null}
       {vpn?.tunnels.map((tunnel) => {
         const name = tunnelName(tunnel, vpn.providers);
         return (

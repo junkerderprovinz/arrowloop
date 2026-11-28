@@ -8,7 +8,7 @@ import { Glyph } from "./glyphs";
 import { appearance, setAppearance, useAppearance } from "./settings";
 import { DIALOG } from "./layout";
 import { space, text, TOUCH } from "./theme";
-import { Body, Button, Caption, Press, Toggle, useKeyboardOverlap, useTheme } from "./ui";
+import { Body, Button, Caption, Empty, Press, Toggle, useKeyboardOverlap, useTheme } from "./ui";
 import { labelledSide, targetLabel } from "../../web/src/lib/targetLabels";
 
 /**
@@ -157,7 +157,7 @@ export function FolderPicker({
                     )
                   : null}
                 {entries.map((entry) => row(entry.name, () => void go(entry.path), "IconFolder"))}
-                {!entries.length && !error ? <Caption>{t("pick.empty")}</Caption> : null}
+                {!entries.length && !error ? <Empty nested glyph="IconFolder" title={t("pick.empty")} /> : null}
                 {error ? <Caption>{error}</Caption> : null}
               </>
             )}
