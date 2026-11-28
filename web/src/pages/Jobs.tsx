@@ -67,11 +67,11 @@ export function Jobs({
   useConfigErrors(config)
   const menu = useJobMenu(config)
   const conflicted = useMemo(() => new Set(conflicts.map((c) => c.job)), [conflicts])
-  const [view] = useJobView()
   const [instances, reloadInstances] = useOtherInstances()
   const connected = instances.filter((other) => other.state === 'ok')
   // The list by instance only adds something once there are two to group by.
-  const listed = view === 'list' && connected.length > 0
+  const [view] = useJobView(connected.length > 0)
+  const listed = view === 'list'
 
   // A moved job keeps its new place while the engine writes the order, and
   // until the job list it then sends has it there too.

@@ -196,7 +196,7 @@ describe('moving a job', () => {
 describe('the compact view', () => {
   // Chosen under Settings, Look, which keeps it in this browser.
   const compact = async () => {
-    localStorage.setItem('arrowloop.jobs.view', JSON.stringify('compact'))
+    localStorage.setItem('arrowloop.jobView', JSON.stringify('compact'))
     page()
     await screen.findAllByTestId('job-row')
   }
@@ -229,7 +229,7 @@ describe('the compact view', () => {
   })
 
   it('says under the name why the last run failed', async () => {
-    localStorage.setItem('arrowloop.jobs.view', JSON.stringify('compact'))
+    localStorage.setItem('arrowloop.jobView', JSON.stringify('compact'))
     page({ jobs: [job('photos', { recent: [ran('photos', 'boom')] }), job('music')] })
     const why = await within(row('photos')).findByTestId('job-failure')
     expect(why.textContent).toBe(`${en['failure.engineSaid']} boom`)
@@ -242,6 +242,33 @@ describe('the compact view', () => {
     await screen.findAllByTestId('job-row')
     expect(screen.queryByRole('tab', { name: 'Compact' })).toBeNull()
     expect(screen.queryByRole('tab', { name: 'Cards' })).toBeNull()
+  })
+})
+
+describe('the view the layout brings', () => {
+  afterEach(() => document.documentElement.removeAttribute('data-layout'))
+  const cards = () => document.querySelectorAll('[data-testid="job-row"] .glim-notch-card').length
+
+  it('is the cards with cards', async () => {
+    page()
+    await loaded()
+    expect(cards()).toBe(2)
+  })
+
+  it('is the compact rows without cards', async () => {
+    document.documentElement.setAttribute('data-layout', 'flat')
+    page()
+    await loaded()
+    expect(screen.getAllByTestId('job-row')).toHaveLength(2)
+    expect(cards()).toBe(0)
+  })
+
+  it('gives way to the view chosen under Settings, Look', async () => {
+    document.documentElement.setAttribute('data-layout', 'flat')
+    localStorage.setItem('arrowloop.jobView', JSON.stringify('cards'))
+    page()
+    await loaded()
+    expect(cards()).toBe(2)
   })
 })
 
@@ -476,7 +503,7 @@ describe('the list by instance', () => {
     state: 'ok',
     jobs: [job('notes', { schedule: '@daily' })],
   }
-  const listView = () => localStorage.setItem('arrowloop.jobs.view', JSON.stringify('list'))
+  const listView = () => localStorage.setItem('arrowloop.jobView', JSON.stringify('list'))
 
   it('keeps the familiar cards while no other instance is connected', async () => {
     listView()

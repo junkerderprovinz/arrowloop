@@ -43,7 +43,7 @@ import { GoTo, type Place } from './lib/goTo'
 import { LiveJobs } from './lib/live'
 import { OpenJob } from './lib/openJob'
 import { Places } from './lib/places'
-import { applyAccent, applyLight, applyRainbow, applyShape, cacheAppearance, DEFAULT_LIGHT, DEFAULT_SHAPE, rainbowState, type Light, type RainbowState, type Shape } from './lib/appearance'
+import { applyAccent, applyLayout, applyLight, applyRainbow, applyShape, cacheAppearance, DEFAULT_LAYOUT, DEFAULT_LIGHT, DEFAULT_SHAPE, rainbowState, type Layout, type Light, type RainbowState, type Shape } from './lib/appearance'
 import { applyGlyphs, DEFAULT_GLYPHS, type GlyphStyle } from './lib/glyphStyle'
 import { storedLook, storedSlots, storeSlots } from './lib/look'
 import { applyDisco } from './lib/disco'
@@ -174,6 +174,7 @@ export function App({ signOut = false }: { signOut?: boolean }) {
   const [accent, setAccent] = useState<string>(() => storedLook().accent ?? DEFAULT_ACCENT)
   const [light, setLight] = useState<Light>(() => storedLook().light ?? DEFAULT_LIGHT)
   const [glyphs, setGlyphs] = useState<GlyphStyle>(() => storedLook().glyphs ?? DEFAULT_GLYPHS)
+  const [layout, setLayout] = useState<Layout>(() => storedLook().layout ?? DEFAULT_LAYOUT)
   const [slots, setSlots] = useState(() => storedSlots(PRESET_HEXES))
   const [rainbow, setRainbow] = useState<RainbowState>(rainbowState)
   const [motion, setMotionState] = useState<MotionIntensity>(getMotion)
@@ -399,8 +400,9 @@ export function App({ signOut = false }: { signOut?: boolean }) {
     applyAccent(accent)
     applyLight(light)
     applyGlyphs(glyphs)
-    cacheAppearance(shape, accent, rainbow, undefined, light, glyphs)
-  }, [shape, accent, rainbow, light, glyphs])
+    applyLayout(layout)
+    cacheAppearance(shape, accent, rainbow, undefined, light, glyphs, layout)
+  }, [shape, accent, rainbow, light, glyphs, layout])
 
   useEffect(() => {
     applyRainbow(rainbow)
@@ -466,6 +468,8 @@ export function App({ signOut = false }: { signOut?: boolean }) {
     onLight: setLight,
     glyphs,
     onGlyphs: setGlyphs,
+    layout,
+    onLayout: setLayout,
     slots,
     onSlots: (next) => {
       setSlots(next)

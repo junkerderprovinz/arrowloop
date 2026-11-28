@@ -71,6 +71,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
         { key: 'look.language' },
         { key: 'look.design' },
         { key: 'look.corners', hint: 'look.cornersHint' },
+        { key: 'look.layout', hint: 'look.layoutHint' },
         { key: 'look.motion', hint: 'look.motionHint' },
         { key: 'look.jobView', hint: 'look.jobViewHint' },
         { key: 'look.tileOrder', hint: 'look.tileOrderHint' },

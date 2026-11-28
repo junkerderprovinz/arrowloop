@@ -44,9 +44,12 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  document.documentElement.removeAttribute('data-layout')
 })
 
-describe('the settings list', () => {
+describe('the settings list without cards', () => {
+  beforeEach(() => document.documentElement.setAttribute('data-layout', 'flat'))
+
   it('lists the pages in their groups, each a link to its own address', () => {
     open(null)
     const nav = screen.getByRole('navigation', { name: 'Settings' })
@@ -101,6 +104,14 @@ describe('the settings list', () => {
     expect(window.location.pathname).toBe('/settings/general')
   })
 
+  it('keeps the groups in the app order whatever order the tiles were moved into', () => {
+    localStorage.setItem('arrowloop.settingsOrder', JSON.stringify(['info', 'general']))
+    open(null)
+    const nav = screen.getByRole('navigation', { name: 'Settings' })
+    expect(within(nav).getAllByRole('link')[0]!.textContent).toBe('General')
+    expect(within(nav).getAllByRole('link')[0]!.hasAttribute('aria-keyshortcuts')).toBe(false)
+  })
+
   it('groups each page once, in the order the pages come', () => {
     expect(groupTiles(settingsTiles(false, false, false)).map((g) => [g.group, g.tiles.map((x) => x.id)])).toEqual([
       ['app', ['general', 'look', 'notifications']],
@@ -108,5 +119,38 @@ describe('the settings list', () => {
       ['access', ['apps']],
       ['about', ['info']],
     ])
+  })
+})
+
+describe('the settings tiles with cards', () => {
+  const names = () => within(screen.getByRole('navigation', { name: 'Settings' })).getAllByRole('link').map((a) => a.textContent)
+
+  it('stand as one column without group titles', () => {
+    open('targets')
+    expect(within(screen.getByRole('navigation', { name: 'Settings' })).queryAllByRole('group')).toEqual([])
+    expect(names().slice(0, 3)).toEqual(['General', 'Look', 'Notifications'])
+  })
+
+  it('follow the order this browser keeps, with a page it does not know after the page before it', () => {
+    localStorage.setItem('arrowloop.settingsOrder', JSON.stringify(['info', 'look', 'general']))
+    open('targets')
+    expect(names().slice(0, 4)).toEqual(['Info', 'Look', 'Notifications', 'Sync'])
+    expect(names().at(-1)).toBe('General')
+  })
+
+  it('move with Alt and an arrow key and keep the new order in this browser', () => {
+    open('targets')
+    const look = screen.getByRole('link', { name: 'Look' })
+    look.focus()
+    fireEvent.keyDown(look, { key: 'ArrowUp', altKey: true })
+    expect(JSON.parse(localStorage.getItem('arrowloop.settingsOrder')!).slice(0, 2)).toEqual(['look', 'general'])
+    expect(names().slice(0, 2)).toEqual(['Look', 'General'])
+  })
+
+  it('open on the first tile of the moved order where nothing was open before', () => {
+    width = 900
+    localStorage.setItem('arrowloop.settingsOrder', JSON.stringify(['safety', 'general']))
+    open(null)
+    expect(window.location.pathname).toBe('/settings/safety')
   })
 })

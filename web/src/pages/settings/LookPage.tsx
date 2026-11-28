@@ -1,3 +1,4 @@
+import { settingsNavReordered } from '@glimstone/core'
 import { useRef, useState, useSyncExternalStore } from 'react'
 
 import { Choice } from '../../components/Field'
@@ -12,6 +13,8 @@ import {
   IconLabelReactive,
   IconLabelText,
   IconLabelTextGlyph,
+  IconLayoutCards,
+  IconLayoutFlat,
   IconLightEdge,
   IconLightGlow,
   IconLightOff,
@@ -34,9 +37,10 @@ import { Stack } from '../../components/Shell'
 import { AccentSwatches, PaletteSwatches } from '../../components/Swatches'
 import { ToggleRow } from '../../components/ToggleRow'
 import { wipeColours } from '../../lib/animate'
-import { ACCENTS, leafTap, LIGHT_LEVELS, RAINBOW, stoneTap, subscribeSystemAccent, systemAccent, type Light, type RainbowState, type Shape } from '../../lib/appearance'
+import { ACCENTS, leafTap, LIGHT_LEVELS, RAINBOW, stoneTap, subscribeSystemAccent, systemAccent, type Layout, type Light, type RainbowState, type Shape } from '../../lib/appearance'
 import { BOTTOM_BAR_AXIS, CONTROL_AXES, LABEL_MODES, type LabelAxis, type LabelMode } from '../../lib/controls'
 import { discoTap } from '../../lib/disco'
+import { Button } from '../../lib/glimstone/Button'
 import { Card } from '../../lib/glimstone/Card'
 import { InfoBubble } from '../../lib/glimstone/InfoBubble'
 import { GLYPH_STYLES, type GlyphStyle } from '../../lib/glyphStyle'
@@ -47,6 +51,7 @@ import { setNavPin, useNavPins } from '../../lib/navPins'
 import { applyOled, darkShowing, oledRefusal, storedOled, watchDarkShowing } from '../../lib/theme'
 import type { ThemeChoice } from '../../lib/themeSetting'
 import { counter, SettingsRow } from './rows'
+import { setTileOrder, useTileOrder } from './tiles'
 
 /** The house accent a reset returns to, the first preset. */
 export const DEFAULT_ACCENT = ACCENTS[0]?.hex ?? '#FCC419'
@@ -63,6 +68,8 @@ export interface LookProps {
   onLight: (next: Light) => void
   glyphs: GlyphStyle
   onGlyphs: (next: GlyphStyle) => void
+  layout: Layout
+  onLayout: (next: Layout) => void
   /** The colour each accent swatch holds. */
   slots: string[]
   onSlots: (next: string[]) => void
@@ -176,6 +183,8 @@ export function LookPage({
   onLight,
   glyphs,
   onGlyphs,
+  layout,
+  onLayout,
   slots,
   onSlots,
   rainbow,
@@ -190,9 +199,12 @@ export function LookPage({
   onLang,
   languages,
   pairing = false,
+  pages = [],
 }: LookProps & {
   /** Whether this build pairs instances, without which Instances has no page to pin. */
   pairing?: boolean
+  /** The settings pages in the app's order, which a stored tile order is held against. */
+  pages?: readonly { id: string }[]
 }) {
   const { t } = useT()
   const pins = useNavPins()
@@ -200,9 +212,10 @@ export function LookPage({
   const leaf = useLeafUnlock(shape, onShape)
   const stone = useStoneUnlock(light, onLight)
   const discoUnlock = useDiscoUnlock(disco, onDisco)
-  const [jobView, setJobView] = useJobView()
   // The list by instance groups the jobs by where they run, which takes a second instance.
   const byInstance = useOtherInstances()[0].some((other) => other.state === 'ok')
+  const [jobView, setJobView] = useJobView(byInstance)
+  const reordered = settingsNavReordered([{ items: pages }], useTileOrder())
   const selectorHue = counter()
   const system = useSyncExternalStore(subscribeSystemAccent, systemAccent)
   // A switch that changes the rainbow wipes across the page. A colour dragged
@@ -298,6 +311,31 @@ export function LookPage({
           />
         </SettingsRow>
 
+        <SettingsRow label={t('look.layout')} hint={t('look.layoutHint')}>
+          <Selector<Layout>
+            scale="small"
+            low
+            hug
+            label={t('look.layout')}
+            hue={selectorHue()}
+            value={layout}
+            onChange={onLayout}
+            options={[
+              { value: 'cards', label: t('look.layoutCards'), icon: <IconLayoutCards /> },
+              { value: 'flat', label: t('look.layoutFlat'), icon: <IconLayoutFlat /> },
+            ]}
+          />
+        </SettingsRow>
+        {/* Only while there is an order of the person's to undo. Without cards
+            the list keeps the app's order and the stored one waits. */}
+        {reordered && (
+          <SettingsRow label={t('look.tileOrder')} hint={t('look.tileOrderHint')}>
+            <span data-new="tile-order" className="flex">
+              <Button label={t('look.orderReset')} labelKey="look.orderReset" onClick={() => setTileOrder(null)} />
+            </span>
+          </SettingsRow>
+        )}
+
         <SettingsRow label={t('look.motion')} hint={t('look.motionHint')}>
           <Selector<MotionIntensity>
             scale="small"
@@ -325,7 +363,7 @@ export function LookPage({
               hug
               label={t('look.jobView')}
               hue={selectorHue()}
-              value={byInstance || jobView !== 'list' ? jobView : 'cards'}
+              value={jobView}
               onChange={setJobView}
               options={[
                 { value: 'cards', label: t('jobs.view.cards'), icon: <IconRowComfortable /> },
