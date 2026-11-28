@@ -195,7 +195,7 @@ export function FolderPicker({
                 onSubmitEditing={() => void make()}
                 style={[
                   styles.name,
-                  { backgroundColor: p.surface2, ...corners.control, color: p.text },
+                  { backgroundColor: p.field, ...corners.control, color: p.text },
                 ]}
               />
               <Button

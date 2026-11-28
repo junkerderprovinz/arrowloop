@@ -10,15 +10,16 @@ import { pageTop, WIDE_ROOM } from "./layout";
 import { useHoldToMove } from "./reorder";
 import { setAppearance, useAppearance } from "./settings";
 import type { SettingsGroup, SettingsTile, TileId } from "./settingsTiles";
-import { NAV_COLUMN, NAV_GAP, orderedTiles } from "./settingsTiles";
+import { NAV_COLUMN, NAV_GAP, orderedTiles, SETTINGS_TILE } from "./settingsTiles";
 import { space, text, TOUCH } from "./theme";
 import { Page, Press, useTheme } from "./ui";
 
 // GlimStone's settings navigation in its phone forms. With cards the pages are
-// one column of tiles in the person's order, on the root across the width and
-// beside the side bar in a column of their own. Without cards the root shows
-// the groups as cards of rows that each lead on, and the column is a light
-// list, the chosen page tinted as the rail's is. A page opened from the root
+// one column of tiles in the person's order, each on a card's surface, on the
+// root across the width and beside the side bar in a column of their own.
+// Without cards the root shows the groups under their titles as rows that each
+// lead on, and the column is a light list, the chosen page tinted as the
+// rail's is. A page opened from the root
 // starts with a back link to it.
 
 /** A chevron or a back arrow, pointing the way the reading goes. */
@@ -54,7 +55,10 @@ function useTiles(groups: SettingsGroup[]) {
   return { tiles, drag, step };
 }
 
-/** The column of tiles, each with its rainbow position by its place in the column. */
+/**
+ * The column of tiles, each a card's surface with its rainbow position by its
+ * place in the column.
+ */
 function Tiles({
   moving,
   shown,
@@ -67,7 +71,7 @@ function Tiles({
   onPress: (tile: SettingsTile) => void;
 }) {
   const { t } = useT();
-  const { p, corners, selection } = useTheme();
+  const { p, corners, selection, edge } = useTheme();
   const { tiles, drag, step } = moving;
   return (
     <View style={styles.tiles}>
@@ -93,14 +97,9 @@ function Tiles({
               onLongPress={(e) => drag.lift(tile.id, e)}
               onPressOut={drag.release}
               android_ripple={{ color: p.hover }}
-              style={[
-                styles.tile,
-                root ? styles.rootTile : null,
-                corners.pill,
-                { backgroundColor: on ? chosen.over(p.background) : p.tileRest },
-              ]}
+              style={[styles.tile, corners.pill, { backgroundColor: on ? chosen.over(p.surface) : p.surface }, edge]}
             >
-              <Glyph name={tile.glyph} color={on ? chosen.glyph : p.textMuted} size={20} />
+              <Glyph name={tile.glyph} color={on ? chosen.glyph : p.textMuted} size={SETTINGS_TILE.glyph} />
               <Text style={[styles.tileLabel, on ? { color: chosen.ink, fontWeight: "600" } : { color: p.textSub }]} numberOfLines={2}>
                 {t(tile.label)}
               </Text>
@@ -115,15 +114,14 @@ function Tiles({
 
 /**
  * The root of the settings on a phone, a page of its own: with cards the tiles
- * across the width, without them each group a card under its small title, each
- * page a row with a chevron.
+ * across the width, without them each group under its small title, each page a
+ * row with a chevron.
  */
 export function SettingsRoot({ groups, onOpen }: { groups: SettingsGroup[]; onOpen: (tile: SettingsTile) => void }) {
   const { t } = useT();
-  const { p, corners, edge } = useTheme();
-  const { layout } = useAppearance();
+  const { p, corners, flat } = useTheme();
   const moving = useTiles(groups);
-  if (layout !== "flat") {
+  if (!flat) {
     return (
       <View style={styles.fill} {...moving.drag.catcher}>
         <Page scrollEnabled={moving.drag.held === null}>
@@ -138,7 +136,7 @@ export function SettingsRoot({ groups, onOpen }: { groups: SettingsGroup[]; onOp
     <Page>
       <View style={styles.root} accessibilityLabel={t("nav.settings")}>
         {groups.map((group) => (
-          <View key={group.title} style={[styles.group, { backgroundColor: p.surface, ...corners.card }, edge]} accessibilityRole="list">
+          <View key={group.title} style={styles.group} accessibilityRole="list">
             <Text style={[styles.groupTitle, styles.rootTitle, { color: p.textMuted }]}>{t(group.title)}</Text>
             {group.tiles.map((tile) => (
               <Press
@@ -178,8 +176,7 @@ export function SettingsColumn({
   onPick: (id: TileId) => void;
 }) {
   const { t } = useT();
-  const { p, corners, selection } = useTheme();
-  const { layout } = useAppearance();
+  const { p, corners, selection, flat } = useTheme();
   const moving = useTiles(groups);
   const column = (children: ReactNode, scrollEnabled = true) => (
     <ScrollView
@@ -192,7 +189,7 @@ export function SettingsColumn({
       {children}
     </ScrollView>
   );
-  if (layout !== "flat") {
+  if (!flat) {
     return (
       <View style={styles.column} {...moving.drag.catcher}>
         {column(<Tiles moving={moving} shown={shown} root={false} onPress={(tile) => onPick(tile.id)} />, moving.drag.held === null)}
@@ -274,11 +271,15 @@ const styles = StyleSheet.create({
   rootTitle: { paddingTop: space.sm, paddingHorizontal: space.md, paddingBottom: 2 },
   rootRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: TOUCH, paddingHorizontal: space.md },
   label: { flex: 1, fontSize: text.body },
-  // GlimStone's tile column: 4 apart, a 40 floor beside the page and a
-  // finger's height on the root.
-  tiles: { gap: space.xs },
-  tile: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 40, paddingVertical: space.xs, paddingHorizontal: space.md },
-  rootTile: { minHeight: TOUCH },
+  tiles: { gap: SETTINGS_TILE.gap },
+  tile: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+    minHeight: SETTINGS_TILE.height,
+    paddingVertical: space.xs,
+    paddingHorizontal: SETTINGS_TILE.end,
+  },
   tileLabel: { flex: 1, fontSize: text.body, fontWeight: "500", lineHeight: 20 },
   // Above its neighbours, which Android otherwise draws in the order they stand.
   lifted: { zIndex: 1, elevation: 8 },

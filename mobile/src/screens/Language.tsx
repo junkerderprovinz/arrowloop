@@ -15,8 +15,10 @@ import { Page, Press, useTheme } from "../ui";
 export function Language() {
   const nav = useNavigation();
   const { lang, setLang } = useT();
-  const { p, corners, selection } = useTheme();
+  const { p, corners, selection, flat } = useTheme();
   const chosen = selection();
+  // Without cards each language is a row on the ground.
+  const ground = flat ? p.background : p.surface;
 
   return (
     <Page>
@@ -35,7 +37,7 @@ export function Language() {
               android_ripple={{ color: p.hover }}
               // The chosen card takes the selection's tint rather than an
               // outline, since surfaces are told apart by shade.
-              style={[styles.row, { backgroundColor: on ? chosen.over(p.surface) : p.surface, ...corners.card }]}
+              style={[styles.row, { backgroundColor: on ? chosen.over(ground) : flat ? "transparent" : ground, ...corners.card }]}
             >
               {/* Android draws the regional-indicator pair as a flag. The web
                   needs a sprite because Windows shows it as two letters. */}

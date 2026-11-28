@@ -7,7 +7,7 @@ import { I18nManager } from "react-native";
 import { DEFAULT_SHAPE, type Shape } from "../../web/src/lib/appearance";
 import { accentInks } from "../../web/src/lib/contrast";
 import { darkenTo, INK_LIGHTNESS, lightenTo, stoneOf } from "../../web/src/lib/oklab";
-import { HOVER_CHROMA, RAMPS, type Ramp, type Step } from "./stone";
+import { DEEP_FIELD, FLAT_SURFACE2, HOVER_CHROMA, RAMPS, type Ramp, type Step } from "./stone";
 
 export { ACCENTS, DEFAULT_ACCENT, RAINBOW, SYSTEM_ACCENT, contrastOn, rainbowAt, resolveAccent } from "../../web/src/lib/appearance";
 
@@ -40,10 +40,12 @@ export interface Palette {
   scrim: string;
   /** The quiet wash a resting tile takes on the ground, GlimStone's `--tile-rest`. */
   tileRest: string;
+  /** A text field's ground. */
+  field: string;
 }
 
 /** The state colours of tokens.css as hex, which keep their hue whatever the accent. */
-const STATES: Record<Scheme, Omit<Palette, keyof Ramp | "scrim" | "tileRest">> = {
+const STATES: Record<Scheme, Omit<Palette, keyof Ramp | "scrim" | "tileRest" | "field">> = {
   dark: {
     infoInk: "#FCC419",
     infoSolid: "#FCC419",
@@ -74,16 +76,21 @@ const STATES: Record<Scheme, Omit<Palette, keyof Ramp | "scrim" | "tileRest">> =
  * The palette on the stone of `accent`: each step takes a faint share of the
  * accent's hue, so a saturated accent warms or cools the ground and a grey one
  * leaves it grey, as the browser draws it.
+ *
+ * `flat` is the palette inside a card without cards, which lies on the
+ * ground: surface2 takes its step there, and a field the deeper wash on the
+ * ground rather than surface2.
  */
-export function paletteFor(kind: Scheme | "oled", accent: string): Palette {
+export function paletteFor(kind: Scheme | "oled", accent: string, flat = false): Palette {
   const ramp = RAMPS[kind];
   const at = (step: Step | string) => (typeof step === "string" ? step : stoneOf(accent, ...step));
   const background = at(ramp.background);
+  const surface2 = at(flat ? FLAT_SURFACE2[kind] : ramp.surface2);
   return {
     ...STATES[kind === "light" ? "light" : "dark"],
     background,
     surface: at(ramp.surface),
-    surface2: at(ramp.surface2),
+    surface2,
     surface3: at(ramp.surface3),
     border: at(ramp.border),
     text: at(ramp.text),
@@ -94,6 +101,7 @@ export function paletteFor(kind: Scheme | "oled", accent: string): Palette {
     // tokens.css's 4.5% black or 5.5% white, laid on the ground so a lifted
     // tile keeps it.
     tileRest: kind === "light" ? mixHex(background, "#000000", 0.045) : mixHex(background, "#ffffff", 0.055),
+    field: flat ? layOn(background, DEEP_FIELD[kind === "light" ? "light" : "dark"]) : surface2,
   };
 }
 
@@ -162,6 +170,14 @@ export function mixHex(base: string, over: string, share: number): string {
   const b = rgb(over);
   const mixed = a.map((c, i) => Math.round(c + (b[i]! - c) * share));
   return `#${((mixed[0]! << 16) | (mixed[1]! << 8) | mixed[2]!).toString(16).padStart(6, "0")}`;
+}
+
+/** An `rgba()` wash laid on a #rrggbb ground, as the screen shows it. */
+export function layOn(base: string, rgba: string): string {
+  const m = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(rgba);
+  if (!m) return base;
+  const over = "#" + [m[1], m[2], m[3]].map((c) => Number(c).toString(16).padStart(2, "0")).join("");
+  return mixHex(base, over, Number(m[4]));
 }
 
 /** A translucent wash of a colour, as rgba since React Native has no color-mix. */

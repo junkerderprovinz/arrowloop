@@ -59,5 +59,19 @@ export const RAMPS: Record<"dark" | "light" | "oled", Ramp> = {
   },
 };
 
+/**
+ * Surface2 inside a card without cards, which lies on the ground. The light
+ * ground sits within a hair of surface2, so there it moves one step down, far
+ * enough for a quiet button to stand off the ground.
+ */
+export const FLAT_SURFACE2: Record<keyof typeof RAMPS, Step> = {
+  dark: RAMPS.dark.surface2,
+  light: [0.94, 0.03, 0.005],
+  oled: RAMPS.oled.surface2,
+};
+
+/** A field's wash in a well and in a card without cards, the deeper of GlimStone's two field steps. */
+export const DEEP_FIELD = { light: "rgba(0, 0, 0, 0.06)", dark: "rgba(255, 255, 255, 0.09)" } as const;
+
 /** How much of the accent's chroma the hover takes. */
 export const HOVER_CHROMA = 0.22;

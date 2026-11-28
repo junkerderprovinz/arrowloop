@@ -189,7 +189,7 @@ export function ListSearch({
         placeholder={placeholder}
         placeholderTextColor={p.textSub}
         accessibilityLabel={t("list.search")}
-        style={[styles.field, { backgroundColor: p.surface2, color: p.text, ...corners.control }]}
+        style={[styles.field, { backgroundColor: p.field, color: p.text, ...corners.control }]}
       />
       <Button
         label={t("common.close")}

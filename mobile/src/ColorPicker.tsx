@@ -168,7 +168,7 @@ export function ColorPicker({
             <TextInput
               style={[
                 styles.hex,
-                { backgroundColor: p.surface2, color: p.text, ...corners.control },
+                { backgroundColor: p.field, color: p.text, ...corners.control },
               ]}
               value={current.toUpperCase()}
               autoCapitalize="characters"

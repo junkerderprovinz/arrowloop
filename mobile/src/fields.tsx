@@ -77,7 +77,7 @@ export function Field({
               styles.input,
               {
                 color: p.text,
-                backgroundColor: p.surface2,
+                backgroundColor: p.field,
                 ...corners.control,
                 minHeight: multiline ? TOUCH * 2 : TOUCH,
                 textAlignVertical: multiline ? "top" : "center",
@@ -269,7 +269,7 @@ export function TimeField({
           styles.input,
           styles.timeBox,
           styles.shortBox,
-          { backgroundColor: p.surface2, ...corners.control, minHeight: TOUCH },
+          { backgroundColor: p.field, ...corners.control, minHeight: TOUCH },
         ]}
       >
         <Text style={[styles.timeText, { color: p.text }]}>{timeOfDay(hour, minute, lang)}</Text>
