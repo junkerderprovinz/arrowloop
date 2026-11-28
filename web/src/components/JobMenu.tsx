@@ -38,6 +38,7 @@ export function useJobMenu(config: JobConfig): {
             {
               label: job.disabled ? t('jobs.resume') : t('jobs.pause'),
               labelKey: job.disabled ? 'jobs.resume' : 'jobs.pause',
+              tip: job.disabled ? (job.running ? t('jobs.resumeRunningHint') : undefined) : t('jobs.pauseHint'),
               disabled: config.busy,
               onSelect: () => void config.setDisabled(job.name, !job.disabled),
             },

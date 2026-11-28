@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { IconPause, IconPencil, IconPlay, IconServer, IconStop } from '../components/glyphs'
+import { IconPlay, IconServer, IconStop } from '../components/glyphs'
 import { placeOffers } from '../components/FolderPicker'
 import { JobEditor, useConfigErrors, type EditedJobs } from '../components/JobEditor'
+import { Menu } from '../components/Menu'
 import { instanceNote } from '../components/OtherInstances'
 import { RecentRun } from '../components/RecentRun'
 import { Empty, Stack } from '../components/Shell'
@@ -25,10 +26,10 @@ const REFRESH_MS = 15_000
 
 /**
  * A job of another instance of the group, opened from that instance's card:
- * the head of a job page marked with the instance it belongs to, with Pause,
- * Edit and Run now, and its last runs. A save goes to that instance, which
- * checks the job by its own rules. Its files, preview, checks and trash stay
- * on that instance's own page.
+ * the head of a job page marked with the instance it belongs to, with Run now
+ * and Pause and Edit under More, and its last runs. A save goes to that
+ * instance, which checks the job by its own rules. Its files, preview, checks
+ * and trash stay on that instance's own page.
  */
 export function RemoteJob({ instance, name, back }: { instance: string; name: string; back: string }) {
   const { t, lang } = useT()
@@ -85,16 +86,20 @@ export function RemoteJob({ instance, name, back }: { instance: string; name: st
             actions={
               <>
                 {stored && (
-                  <Button
-                    label={job.disabled ? t('jobs.resume') : t('jobs.pause')}
-                    labelKey={job.disabled ? 'jobs.resume' : 'jobs.pause'}
-                    glyph={job.disabled ? <IconPlay /> : <IconPause />}
-                    disabled={edited.busy}
-                    onClick={() => void edited.setDisabled(!job.disabled)}
+                  <Menu
+                    label={t('list.more')}
+                    labelKey="list.more"
+                    items={[
+                      {
+                        label: job.disabled ? t('jobs.resume') : t('jobs.pause'),
+                        labelKey: job.disabled ? 'jobs.resume' : 'jobs.pause',
+                        tip: job.disabled ? undefined : t('jobs.pauseHint'),
+                        disabled: edited.busy,
+                        onSelect: () => void edited.setDisabled(!job.disabled),
+                      },
+                      { label: t('job.edit'), labelKey: 'job.edit', onSelect: () => setEditing(true) },
+                    ]}
                   />
-                )}
-                {stored && (
-                  <Button label={t('job.edit')} labelKey="job.edit" glyph={<IconPencil />} onClick={() => setEditing(true)} />
                 )}
                 <RunOnInstance instance={other} job={job} onChanged={other.reload} />
               </>

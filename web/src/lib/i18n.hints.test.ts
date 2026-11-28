@@ -51,7 +51,12 @@ export function propAround(source: string, at: number): string | null {
     // A bracket that closes nothing seen so far encloses the call, as the
     // parentheses around an inner ternary do.
     else if (c === '(' || c === '[') depth = Math.max(0, depth - 1)
-    else if (c === '{') {
+    else if (c === ':' && depth === 0) {
+      // The key of an object field whose value is a ternary. A ternary's own
+      // colon follows its middle branch, never a key after `{` or `,`.
+      const key = /[{,]\s*([A-Za-z][A-Za-z0-9]*)\s*$/.exec(source.slice(Math.max(0, i - 80), i))
+      if (key) return key[1]
+    } else if (c === '{') {
       if (depth === 0) {
         // Without `name=` in front, the expression is rendered as page text.
         const before = source.slice(0, i).trimEnd()
@@ -109,6 +114,12 @@ describe('the scanner', () => {
   it('finds the container around a parenthesised inner ternary', () => {
     const line = "<Button hint={off ? (going ? t('a.goingHint') : undefined) : t('a.offHint')} />"
     expect(propAround(line, line.indexOf("t('a.goingHint'"))).toBe('hint')
+  })
+
+  it('finds the key of an object field through a ternary', () => {
+    const line = "items={[{ label, tip: off ? (going ? t('a.goingHint') : undefined) : t('a.offHint') }]}"
+    expect(propAround(line, line.indexOf("t('a.goingHint'"))).toBe('tip')
+    expect(propAround(line, line.indexOf("t('a.offHint'"))).toBe('tip')
   })
 
   it('is not fooled by a brace inside the expression', () => {
