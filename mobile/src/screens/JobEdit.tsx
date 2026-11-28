@@ -390,7 +390,14 @@ export function JobEdit() {
 
   return (
     <Page scroll={scroll}>
-      {editing ? <JobLive name={editing} check={route.params && "check" in route.params ? route.params.check : false} /> : null}
+      {editing ? (
+        <JobLive
+          name={editing}
+          check={route.params && "check" in route.params ? route.params.check : false}
+          onHold={() => set({ disabled: !job.disabled }, true)}
+          onDelete={remove}
+        />
+      ) : null}
 
       {/* Before the settings it decides about. It waits for the global
           values, since turning it off copies them into the job. */}
@@ -618,12 +625,9 @@ export function JobEdit() {
       ) : null}
       {editing ? <UsualSection job={editing} /> : null}
 
-      {/* Holding a job is an action on the job card, not a setting here. */}
-      {editing ? (
-        <View style={styles.actions}>
-          <Button label={t("action.delete")} labelKey="action.delete" onPress={remove} />
-        </View>
-      ) : (
+      {/* A saved job writes itself, and its hold and delete are in the More
+          menu beside Run now. */}
+      {editing ? null : (
         // The control that goes ahead sits on the right.
         <View style={styles.actions}>
           <Button label={t("confirm.cancel")} labelKey="confirm.cancel" onPress={() => nav.goBack()} />
