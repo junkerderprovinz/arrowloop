@@ -12,7 +12,7 @@ import { Field, LinesField, NumberField, Refusal } from "../fields";
 import { Schedule } from "./JobEdit";
 import { api, type JobConfig } from "../api";
 import { space } from "../theme";
-import { AxisLabel, Body, Button, Caption, Page, Section, Toggle } from "../ui";
+import { AxisLabel, Body, Button, Caption, Empty, Page, Section, Toggle } from "../ui";
 import { WaySwitch } from "../way";
 import {
   BRAKE_SETTINGS,
@@ -336,7 +336,7 @@ function SharedListsSection({ hue }: { hue: number }) {
 
   return (
     <Section title={t("engine.sets")} hint={t("engine.setsHint")} hue={hue}>
-      {names.length === 0 ? <Body muted>{t("sets.none")}</Body> : null}
+      {names.length === 0 ? <Empty nested glyph="IconFilter" title={t("sets.none")} /> : null}
       {names.map((name) => (
         <View key={name} style={styles.list}>
           <LinesField

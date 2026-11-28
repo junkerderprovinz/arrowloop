@@ -18,8 +18,9 @@ export interface CardAction {
 }
 
 /**
- * The More button on a card's top right, for the card's rarer actions. It is
- * an ordinary button that says "More" and follows the label setting. The menu
+ * The More button on a card's top right, for the card's rarer actions: a
+ * square button with the More glyph, as tall as the buttons beside it, whose
+ * name a screen reader says. The menu
  * opens next to it, since it belongs to one card; it is a Modal because React
  * Native has no other way to float above the list.
  */
@@ -29,7 +30,7 @@ export function CardMenu({
   snug,
 }: {
   items: CardAction[];
-  /** An ordinary button showing its glyph alone, where a row has no room for words. */
+  /** The single action, which stands as a button of its own, shows its glyph alone. */
   glyphOnly?: boolean;
   /** Half the side padding, for a row that shares a narrow screen between its buttons. */
   snug?: boolean;
@@ -66,7 +67,7 @@ export function CardMenu({
     <>
       {/* Measured through this view, since the button does not hand out its own. */}
       <View ref={button} collapsable={false}>
-        <Button label={t("more.title")} glyph="IconMore" glyphOnly={glyphOnly} snug={snug} wide={false} onPress={open} />
+        <Button label={t("more.title")} glyph="IconMore" glyphOnly snug={snug} wide={false} onPress={open} />
       </View>
       <Modal
         visible={at !== null}

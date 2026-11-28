@@ -170,9 +170,9 @@ export function Anomalies() {
       {error ? <Body>{error}</Body> : null}
 
       {open.length === 0 ? (
-        <Body muted>{t("anomaly.none")}</Body>
+        <Empty glyph="IconAnomalies" title={t("anomaly.none")} />
       ) : shown.length === 0 ? (
-        <Body muted>{t("anomaly.noneShown")}</Body>
+        <Empty glyph="IconAnomalies" title={t("anomaly.noneShown")} />
       ) : null}
 
       {shown.map((f) => (

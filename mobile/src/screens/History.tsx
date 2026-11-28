@@ -263,6 +263,8 @@ function FileLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void })
         ListEmptyComponent={
           <ListPiece>
             <Empty
+              nested
+              glyph="IconHistory"
               title={
                 rows === null
                   ? t("history.working")
@@ -475,6 +477,8 @@ function RunLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void }) 
         ListEmptyComponent={
           <ListPiece>
             <Empty
+              nested
+              glyph="IconHistory"
               title={runs === null ? t("history.loading") : runs.length === 0 ? t("history.empty") : t("history.noMatch")}
               detail={error || (runs?.length === 0 ? t("history.nothing") : undefined)}
             />
@@ -632,6 +636,8 @@ function FindingLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void
         ListEmptyComponent={
           <ListPiece>
             <Empty
+              nested
+              glyph="IconAnomalies"
               title={closed === null ? t("history.working") : narrowing.length > 0 ? t("list.noneShown") : t("anomaly.noneClosed")}
               detail={error || undefined}
             />
@@ -735,7 +741,7 @@ function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; jobs: Job[
       ) : null}
       {error ? <Body>{error}</Body> : null}
       {!error && entries === null ? <Caption>{t("history.working")}</Caption> : null}
-      {entries?.length === 0 ? <Body>{t("phone.runEmpty")}</Body> : null}
+      {entries?.length === 0 ? <Empty nested glyph="IconHistory" title={t("phone.runEmpty")} /> : null}
       {[...groups.entries()].map(([kind, list]) => (
         <View key={kind} style={styles.group}>
           <AxisLabel>{`${groupWord(t, kind, list)} · ${list.length}`}</AxisLabel>

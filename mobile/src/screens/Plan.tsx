@@ -48,7 +48,7 @@ export function Plan() {
 
   if (actions.length === 0) {
     const identical = t("preview.identical", { count: plan.unchanged });
-    return <Empty title={t("preview.nothing")} detail={young ? `${identical} · ${young}` : identical} />;
+    return <Empty glyph="IconPreview" title={t("preview.nothing")} detail={young ? `${identical} · ${young}` : identical} />;
   }
 
   const groups = new Map<string, Action[]>();

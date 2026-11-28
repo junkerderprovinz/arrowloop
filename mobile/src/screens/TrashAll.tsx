@@ -87,7 +87,7 @@ export function TrashAll() {
   const totals = trashTotals(readable);
   const picked = readable.flatMap((b) => b.entries.filter((e) => chosen.has(itemKey(b, e))).map((e) => ({ bin: b, item: e })));
 
-  if (names.length === 0 && bins.every((b) => !b.error)) return <Empty title={t("trash.nothing")} />;
+  if (names.length === 0 && bins.every((b) => !b.error)) return <Empty glyph="IconTrash" title={t("trash.nothing")} />;
 
   return (
     <Floating>
