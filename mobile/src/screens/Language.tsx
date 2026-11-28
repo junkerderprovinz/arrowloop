@@ -35,9 +35,9 @@ export function Language() {
                 nav.goBack();
               }}
               android_ripple={{ color: p.hover }}
-              // The chosen card takes the selection's tint rather than an
-              // outline, since surfaces are told apart by shade.
-              style={[styles.row, { backgroundColor: on ? chosen.over(ground) : flat ? "transparent" : ground, ...corners.card }]}
+              // The chosen card is filled with the accent rather than outlined,
+              // since surfaces are told apart by shade.
+              style={[styles.row, { backgroundColor: flat ? "transparent" : ground, ...corners.card }, on ? chosen.fill : null]}
             >
               {/* Android draws the regional-indicator pair as a flag. The web
                   needs a sprite because Windows shows it as two letters. */}

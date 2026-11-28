@@ -1,68 +1,73 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
-import { contrastRatio, SELECT_SHARE, STONE } from "@glimstone/core/contrast";
-import { stoneOf } from "@glimstone/core/oklab";
+import { fileURLToPath } from "node:url";
+import { contrastOn, contrastRatio } from "@glimstone/core/contrast";
 import { ACCENTS, RAINBOW } from "../../web/src/lib/appearance.ts";
-import { selectionOf, selectShare } from "./selection.ts";
+import { accentLight, selectionOf } from "./selection.ts";
 
-// The deepest grounds a selection lies on: a chip's surface2 on light and the
-// groove's surface3 on dark, with the text colour of the same stone.
-const ground = (hex: string, scheme: "dark" | "light") => stoneOf(hex, ...(scheme === "light" ? STONE.lightSurface2 : STONE.darkSurface3));
-const textOf = (hex: string, scheme: "dark" | "light") => stoneOf(hex, ...(scheme === "light" ? STONE.lightText : STONE.darkText));
+const picked = ["#ffffff", "#fafafa", "#000000", "#777777", "#0000ff", "#ffff00", "#00ff00", "#00a3a3", "#ff00ff", "#d40000", "#33ccff", "#663399", "#ff8800"];
 
-const picked = [
-  "#ffffff",
-  "#fafafa",
-  "#000000",
-  "#777777",
-  "#0000ff",
-  "#ffff00",
-  "#00ff00",
-  "#00a3a3",
-  "#ff00ff",
-  "#d40000",
-  "#33ccff",
-  "#663399",
-  "#ff8800",
-];
+test("a chosen thing is filled with the accent, not a softer tint of it", () => {
+  const chosen = selectionOf("#fcc419", "edge", "#161616");
+  assert.equal(chosen.ground, "#fcc419");
+  assert.deepEqual(chosen.fill, { backgroundColor: "#fcc419" });
+});
 
-test("a chosen thing's words keep 4.5:1 on its tint for every preset, rainbow position and picked colour", () => {
+test("its words and glyph take the fill's ink, as the main button's do", () => {
+  for (const hex of ["#fcc419", "#0f62fe"]) {
+    const chosen = selectionOf(hex, "off", "#161616");
+    assert.equal(chosen.ink, contrastOn(hex));
+    assert.equal(chosen.glyph, chosen.ink);
+  }
+});
+
+test("the words read at 4.5:1 on the fill for every preset, rainbow position and picked colour", () => {
   for (const hex of [...ACCENTS.map((a) => a.hex), ...RAINBOW, ...picked]) {
-    for (const scheme of ["light", "dark"] as const) {
-      const text = textOf(hex, scheme);
-      const chosen = selectionOf(hex, scheme, text);
-      const ratio = contrastRatio(chosen.ink, chosen.over(ground(hex, scheme)));
-      assert.ok(ratio >= 4.5, `${hex} on ${scheme}: ${ratio.toFixed(2)}`);
+    const chosen = selectionOf(hex, "off", "#161616");
+    const ratio = contrastRatio(chosen.ink, chosen.ground);
+    assert.ok(ratio >= 4.5, `${hex}: ${ratio.toFixed(2)}`);
+  }
+});
+
+test("under the glow and stone light the fill sheds an edge and a halo of its colour", () => {
+  for (const light of ["glow", "stone"]) {
+    const shadow = selectionOf("#0f62fe", light, "#161616").fill.boxShadow ?? "";
+    assert.match(shadow, /inset 0 1px 0 0 rgba\(255, 255, 255, 0\.45\)/);
+    assert.match(shadow, /0 0 16px -3px rgba\(15, 98, 254, 0\.7\)/);
+  }
+});
+
+test("the other light levels shed nothing", () => {
+  for (const light of ["off", "edge"]) {
+    assert.equal(accentLight(light, "#0f62fe"), undefined);
+    assert.equal(selectionOf("#0f62fe", light, "#161616").fill.boxShadow, undefined);
+  }
+});
+
+test("a colour that is not a hex code leaves the selection unfilled in the text colour", () => {
+  const chosen = selectionOf("accent", "glow", "#f2f2f2");
+  assert.equal(chosen.ground, "transparent");
+  assert.equal(chosen.ink, "#f2f2f2");
+});
+
+const SRC = dirname(fileURLToPath(import.meta.url));
+
+function sources(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return entry.name === "glimstone" ? [] : sources(path);
+    return entry.name.endsWith(".tsx") ? [path] : [];
+  });
+}
+
+test("every selection takes its fill as a whole, light included", () => {
+  const found: string[] = [];
+  for (const file of [resolve(SRC, "..", "App.tsx"), ...sources(SRC)]) {
+    for (const m of readFileSync(file, "utf8").matchAll(/backgroundColor: (?:on \? )?(?:chosen|selection\(\))\.ground/g)) {
+      found.push(`${file.slice(SRC.length - 3)}: ${m[0]}`);
     }
   }
-});
-
-test("the words and the glyph stand in the text colour", () => {
-  const chosen = selectionOf("#fcc419", "light", "#161616");
-  assert.equal(chosen.ink, "#161616");
-  assert.equal(chosen.glyph, "#161616");
-});
-
-test("the presets take GlimStone's shares, 36% on light and 30% on dark", () => {
-  for (const { hex } of ACCENTS) {
-    assert.equal(selectShare(hex, "light"), SELECT_SHARE.light, hex);
-    assert.equal(selectShare(hex, "dark"), SELECT_SHARE.dark, hex);
-  }
-  assert.equal(selectionOf("#fcc419", "dark", "#f2f2f2").ground, `rgba(252, 196, 25, ${SELECT_SHARE.dark})`);
-});
-
-test("a near white on the dark ramp gets a smaller share", () => {
-  assert.ok(selectShare("#fafafa", "dark") < SELECT_SHARE.dark);
-});
-
-test("the opaque tint lays the share of the hue on its base", () => {
-  const chosen = selectionOf("#ff0000", "light", "#161616");
-  const share = chosen.share;
-  assert.equal(chosen.over("#ffffff"), "#" + ["ff", Math.round(255 * (1 - share)).toString(16), Math.round(255 * (1 - share)).toString(16)].join(""));
-});
-
-test("a colour that is not a hex code leaves the selection untinted", () => {
-  const chosen = selectionOf("accent", "dark", "#f2f2f2");
-  assert.equal(chosen.ground, "transparent");
-  assert.equal(chosen.over("#123456"), "#123456");
+  assert.deepEqual(found, []);
 });

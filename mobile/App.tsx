@@ -355,7 +355,7 @@ const BAR_H = 48;
 
 /**
  * The bottom bar, drawn by hand because react-navigation's bar cannot follow
- * the label setting, tint the current tab, or centre a glyph when no label is
+ * the label setting, fill the current tab, or centre a glyph when no label is
  * drawn. It is a card inset from the edges, with four equal places and More,
  * which opens the rest as a sheet. Without the overview, Settings
  * leaves the sheet for the fourth place, as on the web.
@@ -417,7 +417,7 @@ function TabBar({ state, navigation }: MaterialTopTabBarProps) {
               onPress={() => openMore("SettingsHome")}
             />
           ) : null}
-          {/* Tinted while its sheet is open, since that is where the person is. */}
+          {/* Filled while its sheet is open, since that is where the person is. */}
           <BarSegment
             label={t("more.title")}
             glyph="IconMore"
@@ -475,7 +475,7 @@ function tabMoves(state: MaterialTopTabBarProps["state"], navigation: MaterialTo
 
 /**
  * The web's navigation rail for a wide window, a card with the gutter around
- * it. The current place is tinted like the bar's; with the bar set to glyphs
+ * it. The current place is filled like the bar's; with the bar set to glyphs
  * it narrows to the web's glyph rail.
  */
 function SideBar({ state, navigation }: MaterialTopTabBarProps) {
@@ -587,7 +587,7 @@ function RailEntry({
         narrow ? styles.railRowNarrow : null,
         {
           ...corners.pill,
-          backgroundColor: on ? chosen.ground : "transparent",
+          ...(on ? chosen.fill : { backgroundColor: "transparent" }),
           opacity: press.dim,
           transform: [{ scale: press.scale }],
         },
@@ -611,9 +611,9 @@ function RailEntry({
 }
 
 /**
- * One place on the bar. The current one takes the selection's tint in its
- * palette position, or the accent's without the rainbow, with its glyph and
- * its word in the tint's ink. A count stands grey at the glyph's corner.
+ * One place on the bar. The current one is filled in its palette position,
+ * or with the accent without the rainbow, with its glyph and its word in the
+ * fill's ink. A count stands grey at the glyph's corner.
  */
 function BarSegment({
   label,
@@ -656,7 +656,7 @@ function BarSegment({
         styles.segment,
         {
           ...corners.pill,
-          backgroundColor: on ? chosen.ground : "transparent",
+          ...(on ? chosen.fill : { backgroundColor: "transparent" }),
           opacity: press.dim,
           transform: [{ scale: press.scale }],
         },

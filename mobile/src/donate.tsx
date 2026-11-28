@@ -95,7 +95,8 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
                         styles.chain,
                         {
                           ...corners.pill,
-                          backgroundColor: on ? chosen.over(scheme === "light" ? p.surface : p.surface3) : p.surface3,
+                          backgroundColor: p.surface3,
+                          ...(on ? chosen.fill : null),
                         },
                       ]}
                     >
@@ -158,12 +159,13 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
                       setCopied(false);
                     }}
                     // A finger on a coin lights it in the coin's own colour;
-                    // the picked coin takes the selection's tint.
+                    // the picked coin is filled as every selection is.
                     style={({ pressed }) => [
                       styles.tile,
                       {
                         ...corners.control,
-                        backgroundColor: on ? chosen.over(p.surface2) : pressed ? c.tile.color : p.surface2,
+                        backgroundColor: pressed ? c.tile.color : p.surface2,
+                        ...(on ? chosen.fill : null),
                       },
                     ]}
                   >

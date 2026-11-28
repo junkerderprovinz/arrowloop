@@ -18,9 +18,8 @@ import { Page, Press, useTheme } from "./ui";
 // one column of tiles in the person's order, each on a card's surface, on the
 // root across the width and beside the side bar in a column of their own.
 // Without cards the root shows the groups under their titles as rows that each
-// lead on, and the column is a light list, the chosen page tinted as the
-// rail's is. A page opened from the root
-// starts with a back link to it.
+// lead on, and the column is a light list, the chosen page filled as the
+// rail's is. A page opened from the root starts with a back link to it.
 
 /** A chevron or a back arrow, pointing the way the reading goes. */
 function Pointing({ forward, color, size }: { forward: boolean; color: string; size: number }) {
@@ -97,7 +96,7 @@ function Tiles({
               onLongPress={(e) => drag.lift(tile.id, e)}
               onPressOut={drag.release}
               android_ripple={{ color: p.hover }}
-              style={[styles.tile, corners.pill, { backgroundColor: on ? chosen.over(p.surface) : p.surface }, edge]}
+              style={[styles.tile, corners.pill, { backgroundColor: p.surface }, edge, on ? chosen.fill : null]}
             >
               <Glyph name={tile.glyph} color={on ? chosen.glyph : p.textMuted} size={SETTINGS_TILE.glyph} />
               <Text style={[styles.tileLabel, on ? { color: chosen.ink, fontWeight: "600" } : { color: p.textSub }]} numberOfLines={2}>
@@ -213,7 +212,7 @@ export function SettingsColumn({
                   accessibilityState={on ? { selected: true } : {}}
                   onPress={() => onPick(tile.id)}
                   android_ripple={{ color: p.hover }}
-                  style={[styles.columnRow, corners.control, on ? { backgroundColor: chosen.ground } : null]}
+                  style={[styles.columnRow, corners.control, on ? chosen.fill : null]}
                 >
                   <Glyph name={tile.glyph} color={on ? chosen.glyph : p.textMuted} />
                   <Text style={[styles.label, on ? { color: chosen.ink, fontWeight: "600" } : { color: p.textSub }]} numberOfLines={1}>

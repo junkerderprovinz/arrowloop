@@ -1333,7 +1333,8 @@ function DayChip({ label, on, onPress }: { label: string; on: boolean; onPress: 
       onPress={onPress}
       style={[
         styles.day,
-        { ...corners.pill, backgroundColor: on ? chosen.over(p.surface2) : p.surface2 },
+        { ...corners.pill, backgroundColor: p.surface2 },
+        on ? chosen.fill : null,
       ]}
     >
       <Text style={[styles.dayText, on ? { color: chosen.ink, fontWeight: "600" } : { color: p.textSub }]}>{label}</Text>
