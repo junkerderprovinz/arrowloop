@@ -60,7 +60,7 @@ manager happened to start the process in.
 | `direction` | both ways | `leftToRight` or `rightToLeft` makes one side the source and never writes to it. Anything else, including an empty field, is both ways. |
 | `mode` | `sync` | What a one-way job does beyond copying: `sync`, `mirror` or `move`. The last two need a one-way `direction`; see [Copy only, mirror or move](#copy-only-mirror-or-move). |
 | `minAgeDays` | `0` | Keep a file on the source of a one-way job until it is this many days old. `0` sends every file. Needs a one-way `direction`; see [Waiting until a file is old enough](#waiting-until-a-file-is-old-enough). |
-| `schedule` | none | A cron expression. Left out, the job takes the default schedule; written as `""`, it only runs when somebody asks, whatever the default says. |
+| `schedule` | none | A cron expression. Left out or written as `""`, the job only runs when somebody asks. |
 | `watch` | `false` | Run when a local side changes. Needs a schedule as well; see below. |
 | `watchSettle` | `2s` | How long the tree must go quiet before a change counts. |
 | `runAtStart` | `false` | Run once as soon as the program starts, before waiting for the schedule. Fires once per start and never on a configuration reload. |
@@ -119,8 +119,7 @@ manager happened to start the process in.
 ## Copy only, mirror or move
 
 `mode` says what a one-way job does beyond copying. The job form offers it as
-**Mode**, with **Copy only**, **Mirror** and **Move**, and it can also be set
-in the [defaults](#defaults-and-the-settings-tiles).
+**Mode**, with **Copy only**, **Mirror** and **Move**.
 
 `sync`, the default and **Copy only** in the interface, copies what the source
 has and removes nothing. A file only the destination has stays there, and a
@@ -279,8 +278,8 @@ only ever lands on a free name. It is off by default, since most trees are never
 edited in place and a copy of every overwrite would double them. `1` keeps only
 the version about to be overwritten.
 
-It is set in the file or in the [defaults](#defaults-and-the-settings-tiles); the
-interface has no control for it, and `arrowloop sync` has no flag for it.
+It is set in the file only. The interface has no control for it, and
+`arrowloop sync` has no flag for it.
 
 ## Upper and lower case
 
@@ -293,9 +292,8 @@ A backend can be wrong about itself. A Windows share mounted on Linux reports
 itself case-sensitive and is not, and the pair then grows by one file per run.
 `"foldCase": true` makes the job treat names that differ only in case as one
 file, and `false` as two, whatever the backends say. Leaving it out asks the
-backends. It can be set on a job or in the defaults, where the interface calls
-it **Upper and lower case**, with **Ask the sides**, **Always one file** and
-**Always two**.
+backends. The job form calls it **Upper and lower case**, with **Ask the
+sides**, **Always one file** and **Always two**.
 
 ## Watching
 
@@ -591,7 +589,6 @@ it is given one.
 | `anomalies.overdueDays` | `2` | How many days late a scheduled run may be, counted from the run that was missed, before it makes a note. `0` means never. |
 | `anomalies.notifyHeld` | `true` | Report a job a brake holds where runs report to. |
 | `anomalies.notifyNotes` | `false` | Report the notes there as well. |
-| `defaults` | none | Values for every job that does not set its own; see [below](#defaults-and-the-settings-tiles). |
 | `excludeSets` | none | Named lists of patterns that jobs include or exclude; see [Shared lists](#shared-lists). |
 | `keepJobOrder` | `false` | List the jobs in the order they stand in `jobs` rather than by name. The interface sets it the first time a job is moved, and a new job goes to the end. |
 | `autoBackup.off` | `false` | Switch the automatic backups off; see [Automatic backups](#automatic-backups). |
@@ -725,46 +722,24 @@ job says that a restart should wait for it. The log has one entry per stored
 run, oldest first, and pages with `?after=<cursor>&limit=<n>`. Both answer in
 the language `lang` or the `Accept-Language` header asks for.
 
-## Defaults and the settings tiles
+## The settings tiles
 
 The settings at the top of the file have a place in the interface as well as in
 the file, each on a tile under **Settings**. The bandwidth limit, how many jobs
-may run at once and where the run log lives are on **General**; the defaults
-below, what happens after a failure and the shared lists are on
-**Sync**; the two brakes, the anomaly notes and who gets told are on **Safety
-net**. How long a run is kept, `historyKeep`, is on **General** in days.
+may run at once and where the run log lives are on **General**. What happens
+after a failure and the shared lists are on **Sync**, the anomaly notes and who
+gets told on **Safety net**. How long a run is kept, `historyKeep`, is on
+**General** in days.
 
-What is usually the same for every job lives in `defaults`, and a job keeps only
-what makes it different, so the job form stays short:
+Every job carries its own values. A new job starts from the values the engine
+uses for a setting a job leaves out: both ways, no schedule, a quiet period of
+5 seconds, a modification window of 2 seconds, 4 transfers, and brakes at 50 %
+with a floor of 10.
 
-```json
-"defaults": {
-  "quietPeriod": "5s",
-  "transfers": 4,
-  "brakePercent": 50,
-  "brakeFloor": 10
-}
-```
-
-`defaults` takes `direction`, `mode`, `schedule`, `quietPeriod`, `modWindow`,
-`transfers`, `emptyDirs`, `metadata`, `brakePercent`, `changePercent`, `brakeFloor`,
-`keepVersions` and `foldCase`, with the meaning they have on a job. They are
-filled in when the file is read and before it is checked, so a value from the
-defaults goes through the same rules as one written on the job.
-
-An empty text or a zero number on a job counts as unset and takes the default,
-apart from `schedule`, where `""` means the job runs only when asked. The
-switches and the brakes, which can be written as `false` or `0`, keep what the
-job states, so a job can switch off what the defaults switch on.
-`keepVersions` cannot be switched off that way: zero means both off and unset,
-so a job cannot turn versioning off against a default that turns it on. `watch`
-and `noTrash` have no default, since a default that switched either on could not
-be switched off for a single job.
-
-Changing a default changes every job that never disagreed with it, and none of
-the jobs that did. In the interface a job shows each of these values locked
-until **Override** gives it one of its own, and **Exceptions** on the **Sync**
-and **Safety net** tiles lists the jobs that have one.
+A file from a version that still had a `defaults` block is converted when it is
+read: each value in the block is written into every job that leaves it unset,
+so every job runs as before, and the block is removed. The file as it was goes
+into the [automatic backups](#automatic-backups) first.
 
 ## Backup and restore
 
@@ -855,8 +830,8 @@ No password, key passphrase, secret key or token is carried over, even where
 the file holds one. Each target that needs one is named in the window, and is
 filled in or signed in again on **Targets**. Every imported job arrives paused,
 since its folders come from another machine; look over each one and resume it.
-luckyBackup keeps its schedule in cron, outside the profile, so its jobs follow
-the default schedule.
+luckyBackup keeps its schedule in cron, outside the profile, so its jobs arrive
+without one and run only when asked until they are given one.
 
 What stays behind includes FolderSync's webhooks, notifications, network and
 charging conditions, time-stamped backup folders, include filters and filters
