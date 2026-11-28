@@ -8131,12 +8131,15 @@
     margin: 0;
     font: inherit;
   }
+  /* The label lines up with the names of the fields around it, and the lit
+     area reaches out by the row's padding on both sides. */
   .glim-disclosure-trigger {
     display: flex;
     align-items: center;
     gap: var(--space-6);
-    width: 100%;
+    width: calc(100% + 2 * var(--row-pad));
     min-height: var(--row-h);
+    margin-inline: calc(-1 * var(--row-pad));
     padding: var(--space-2) var(--row-pad);
     border: 0;
     border-radius: var(--radius-control);
