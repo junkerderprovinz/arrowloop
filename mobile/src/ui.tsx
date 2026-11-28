@@ -58,6 +58,7 @@ import { revealScroll } from "./reveal";
 import { useFrame } from "./frame";
 import { accentLight, selectionOf, type Selection } from "./selection";
 import { buttonBox } from "./buttonShape";
+import { NESTED_EMPTY } from "./emptyState";
 
 // GlimStone's controls for React Native, with the design language's shapes
 // and sizes: a notch 22 tall overlapping its card by half, a groove whose
@@ -1740,7 +1741,7 @@ export function PickRow({
  * one still loading, so it does not look broken: the place's glyph in a well
  * of its own, what is missing and one quiet line. On a page it is a card of its
  * own, standing in for a whole screen it brings the page, and `nested` in a
- * card it takes that card's surface.
+ * card it takes that card's surface and its compact height.
  */
 export function Empty({
   title,
@@ -1756,7 +1757,7 @@ export function Empty({
 }) {
   const { p, corners } = useTheme();
   const body = (
-    <View style={styles.empty}>
+    <View style={[styles.empty, nested ? styles.emptyNested : null]}>
       {glyph ? (
         <View style={[styles.emptyGlyph, { backgroundColor: p.surface2, ...corners.control }]}>
           <Glyph name={glyph} color={p.textSub} size={20} />
@@ -2222,6 +2223,7 @@ const styles = StyleSheet.create({
   // GlimStone's empty state: 24 round it, 12 between its parts, the glyph's
   // well 40 square.
   empty: { padding: space.xl, gap: space.md, alignItems: "center" },
+  emptyNested: { ...NESTED_EMPTY, justifyContent: "center" },
   emptyCard: { padding: 0 },
   emptyGlyph: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   emptyTitle: { fontSize: text.body, lineHeight: 20, textAlign: "center" },
