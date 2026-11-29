@@ -63,6 +63,53 @@ const JOBS: TranslationKey[] = ['nav.jobs']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '2.9.6',
+    changes: [
+      {
+        id: 'job-page-more',
+        at: ['/jobs/:name'],
+        go: '/jobs',
+        where: ['nav.jobs', 'new.where.jobPage'],
+        text: 'new.change.jobPageMore',
+        names: { more: 'list.more', preview: 'jobs.preview', check: 'jobs.check' },
+      },
+    ],
+  },
+  {
+    after: '2.9.5',
+    changes: [
+      {
+        id: 'wrap-pick',
+        at: ['/targets', '/settings/targets'],
+        via: 'connect',
+        where: ['nav.targets'],
+        text: 'new.change.wrapPick',
+        names: { encrypted: 'provider.crypt', union: 'provider.union', combine: 'provider.combine' },
+      },
+      {
+        id: 'target-id',
+        at: ['/targets', '/settings/targets'],
+        where: ['nav.targets'],
+        text: 'new.change.targetId',
+        names: { id: 'targets.remoteId' },
+      },
+    ],
+  },
+  {
+    after: '2.9.3',
+    changes: [
+      {
+        id: 'at-start-due',
+        at: ['/jobs/:name'],
+        via: 'edit-job',
+        go: '/jobs',
+        where: ['nav.jobs', 'new.where.jobPage'],
+        text: 'new.change.atStartDue',
+        names: { option: 'edit.runAtStart', due: 'atStart.due' },
+      },
+    ],
+  },
+  {
     after: '2.9.1',
     changes: [
       {

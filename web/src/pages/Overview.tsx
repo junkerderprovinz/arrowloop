@@ -6,7 +6,7 @@ import { IconAdd, IconDashboard, IconPlay, IconStop } from '../components/glyphs
 import { useConfigErrors } from '../components/JobEditor'
 import { useJobMenu } from '../components/JobMenu'
 import { JobStatusLine } from '../components/JobStatusLine'
-import { Menu, type MenuItem } from '../components/Menu'
+import { Menu, type MenuEntry } from '../components/Menu'
 import { OtherInstances } from '../components/OtherInstances'
 import { PageAction, PageActions } from '../components/PageActions'
 import { RecentRun } from '../components/RecentRun'
@@ -260,7 +260,7 @@ function JobLine({
   onAnswered,
 }: {
   job: Job
-  more: MenuItem[]
+  more: MenuEntry[]
   held?: Finding
   note?: Finding
   conflict: boolean

@@ -8,6 +8,79 @@ The full notes for each release are in
 [`.github/release-notes/`](.github/release-notes/) and on the
 [releases page](https://github.com/junkerderprovinz/arrowloop/releases).
 
+## 2.9.7 - 2026-11-28
+
+ArrowLoop 2.9.7 offers the Jobs page's actions in the More menu inside a job, on the web and on the phone, stops a Compressed target without a level from hanging, and makes the copy buttons work over plain http.
+
+## ✨ Added
+
+- **Preview and the other job actions inside a job.** The More menu on a job's own page offers what the one on the Jobs page does: Duplicate, Preview, Check this job, Find duplicates, Open this job's trash and Remove, in the same groups. Preview and Check this job start right there in their cards. Both menus come from one list, so they stay alike. The phone's job screen has the same More menu, Find duplicates is new on the phone, and a job that is not saved yet shows these actions greyed out with a short note. Thanks to @danpeig for the idea ([#298](https://github.com/junkerderprovinz/arrowloop/issues/298)).
+
+## 🐛 Fixed
+
+- **A Compressed target without a level no longer hangs.** rclone opened such a target at level 0, so zstd waited forever on the first file it could compress and gzip stored everything uncompressed. A target without a level now gets the usual one for its mode, and a level the mode cannot take stops the run with a message naming the range. Thanks to @jnl-jj for the report ([#297](https://github.com/junkerderprovinz/arrowloop/issues/297)).
+- **Copy buttons work when the web interface is opened over plain http.** Browsers only hand out the clipboard on https or localhost, so opened by its LAN address, as the Unraid WebUI link does, Copy the ID and the other copy buttons did nothing. They now fall back to the browser's older copy command: the rclone ID, a drive's job path, the docker run line, the pairing words and the donation addresses. Thanks to @danpeig for the report ([#299](https://github.com/junkerderprovinz/arrowloop/issues/299)).
+
+## 🌐 Translations
+
+- **The note in the menu of a job not saved yet, in all 42 languages.**
+
+## 2.9.6 - 2026-11-27
+
+ArrowLoop 2.9.6 picks the target under an Encrypted or Compressed target from your saved targets, and fixes FTP targets that list hidden files and installs whose first start was cut off.
+
+## ✨ Added
+
+- **Pick the target a wrapper is built on.** Target to wrap on Encrypted, Compressed, Alias and the other targets built on another one lists your saved targets by name with their rclone ID, and a field below it takes a folder in that target. Merged and combined targets add theirs one row at a time, on the web and on the phone. A wrapper saved with a target's name instead of its ID opens with the right target picked and is saved right the next time. Thanks to @danpeig for the idea ([#288](https://github.com/junkerderprovinz/arrowloop/issues/288)).
+- **The rclone remote ID on a target's form.** A saved target's form shows its rclone remote ID with a button that copies it, on the web and on the phone. Thanks to @danpeig for asking for it ([#288](https://github.com/junkerderprovinz/arrowloop/issues/288)).
+
+## ⚡ Improved
+
+- **New targets get an ID of their own.** A new target's rclone ID is random, like a job's, so a target renamed from SFTP to CERN Particle Accelerator no longer keeps an ID that says SFTP. Targets you already have keep their IDs, since jobs and wrapped targets point at them. Thanks to @danpeig for the report ([#290](https://github.com/junkerderprovinz/arrowloop/issues/290)).
+- **A manual section on targets built on another target.** The manual explains how to set up Encrypted, Compressed and the others, how merged and combined targets work, and why a job points at the encrypted target and not at the folder under it. Thanks to @danpeig for asking ([#289](https://github.com/junkerderprovinz/arrowloop/issues/289)).
+
+## 🐛 Fixed
+
+- **A job can be pointed at a new Encrypted, Compressed or Archive target.** Choose a folder answered "directory not found" for a wrapper whose folder did not exist yet, and kept Use this folder and New folder greyed out. Such a target now opens as empty, so you can pick it or make a folder in it. Thanks to @danpeig for the report ([#289](https://github.com/junkerderprovinz/arrowloop/issues/289)).
+- **An FTP target that lists hidden files has nothing to do on the second run.** With List hidden files switched on, the server gave the folder's times only to the minute or the day and ArrowLoop took them as exact, so every run after the first left all files alone and said they had changed on the server while it ran. ArrowLoop now reads the folder and each file of such a target the same way. Thanks to @Franzl123 for the report ([#285](https://github.com/junkerderprovinz/arrowloop/issues/285)).
+- **A first start that was cut off no longer blocks every start after it.** When ArrowLoop was closed or lost power during its very first start, `app.key` beside the configuration could stay empty, and every start after that stopped with "the key has to be 64 hexadecimal characters". ArrowLoop now writes the key in one step, and two copies that start at the same moment share one key. An `app.key` left empty gets a new key as long as nothing was sealed with the old one yet, such as a password, a paired device or a VPN login. If something was, the start says what needs the old key.
+
+## 🌐 Translations
+
+- **The target picker in every language.** Its fields, the ID row and their hints are in all 42 languages of the app.
+
+## 2.9.5 - 2026-11-27
+
+ArrowLoop 2.9.5 makes Update now and the restart after an update work in the desktop app.
+
+## 🐛 Fixed
+
+- **Update now works in the desktop app.** "Update now" on the Version card and the restart button after an update answered "no such address" in every desktop build since 2.8.4, because the app set up its updater after the addresses they call. Copies with Update automatically on still updated in the background and get this version on their own. Close ArrowLoop from the tray and open it again afterwards. With it off, download this version once from the releases page. Thanks to @ckoul for the report ([#287](https://github.com/junkerderprovinz/arrowloop/issues/287)).
+
+## 2.9.4 - 2026-11-27
+
+ArrowLoop 2.9.4 can run a job at start only when it is due, and a folder typed on the phone has to start with /.
+
+## ✨ Added
+
+- **Run a job at start only when it is due.** At program start in the job window has a third choice, When due, which runs a job at start only if its schedule came round while the program was off, the way `run-due` decides. The phone app already catches up on due jobs whenever it wakes, so its job form says that instead. Thanks to @danpeig for the idea ([#286](https://github.com/junkerderprovinz/arrowloop/issues/286)).
+
+## 🐛 Fixed
+
+- **A folder on the phone has to start with /.** A folder typed into a job's form on the phone, such as Pictures/Fotos, was saved as typed, and the job then looked for it inside ArrowLoop's own storage. The field now says that folders on the phone start with /, like /storage/emulated/0/DCIM, and Choose a folder picks one for you.
+
+## 2.9.3 - 2026-11-27
+
+ArrowLoop 2.9.3 lets the Root target see every app's folder, keeps wide lists inside their card, opens the time picker in front of the page and keeps pairing working while another member reconnects.
+
+## 🐛 Fixed
+
+- **The Root target lists every app's folder under /data/data.** su kept the Root target inside ArrowLoop's own view of the phone, where /data/data holds only ArrowLoop's folder and a few others, while file managers see them all. The Root target now reads the phone the way root sees it, so listing and copying from those folders works. Thanks to @AliNouhpisheh for the report ([#276](https://github.com/junkerderprovinz/arrowloop/issues/276)).
+- **Wide lists stay inside their card.** In a narrower window the columns of History and of a job's runs and files ran past the card's right edge. They scroll sideways inside the card now, and State, Run time, the figures and When are narrower, so more fits before it scrolls. On a small tablet the phone stacks a row's cells when its columns would not fit. Column widths you set yourself stay as they are. Thanks to @danpeig for the report ([#284](https://github.com/junkerderprovinz/arrowloop/issues/284)).
+- **The time picker opens in front of the cards below it.** For Every day and Weekdays, the hour and minute lists opened behind the next card, such as Transfer in Settings › Sync. The job editor and the automatic backup use the same picker and are fixed too. Thanks to @ckoul for the report ([#283](https://github.com/junkerderprovinz/arrowloop/issues/283)).
+- **Pairing holds up while another member reconnects.** Opening another app in the fortress, reading its status, or running or saving a job on another instance failed if that member had just reconnected, as it does right after a join or a rename. ArrowLoop now waits a moment for the member, also with a change such as Run now, and that change reaches the other side once, even when its answer gets lost on the way. A renamed instance no longer shows as gone for a few seconds.
+- **The phone's lists and job buttons on a tablet.** Beside the side bar, the column heads of the run list stood a little left of their columns, and the (i) on Pause covered the end of the word. The heads stand over their columns again, and the word stays clear of the (i).
+
 ## 2.9.2 - 2026-11-26
 
 ArrowLoop 2.9.2 adds a system log, brings the History settings to the phone and points the App tab at the Google Play listing.

@@ -12,9 +12,9 @@ import { useEngineEvents } from "../useEngine";
 import { Badge, Body, Button, Caption, Empty, Section, useTheme } from "../ui";
 import { counters } from "./History";
 import { clock } from "../clock";
-import { addCopy, arrow } from "./Jobs";
-import { CardMenu, type CardAction } from "../CardMenu";
-import { jobMenu, type JobMenuId } from "../jobMenu";
+import { arrow, duplicateJob } from "./Jobs";
+import { CardMenu, type CardAction, type CardEntry } from "../CardMenu";
+import { jobMenu } from "../jobMenu";
 import { sidePair } from "../sides";
 
 /**
@@ -33,7 +33,6 @@ export function JobLive({
   onHold: () => void;
   onDelete: () => void;
 }) {
-
   const nav = useNavigation<Nav<JobsStack>>();
   const { t, lang } = useT();
   const jobName = name;
@@ -109,20 +108,27 @@ export function JobLive({
   if (!job) return null;
   const last = job.recent[0];
   const [upper, lower] = sidePair(job.left, job.right, t);
-  const press: Record<Exclude<JobMenuId, "open" | "edit">, () => void> = {
-    hold: onHold,
-    duplicate: () => void act("duplicate", () => addCopy(job.name, t)),
-    preview: () => nav.navigate("Plan", { name: job.name }),
-    check: () => void act("check", look),
-    trashLeft: () => nav.navigate("Trash", { name: job.name, side: "left", place: upper }),
-    trashRight: () => nav.navigate("Trash", { name: job.name, side: "right", place: lower }),
-    delete: onDelete,
+  const holdRow: CardAction = {
+    label: job.disabled ? t("jobs.resume") : t("jobs.pause"),
+    glyph: job.disabled ? "IconPlay" : "IconPause",
+    onPress: onHold,
   };
-  const menu: CardAction[] = jobMenu(t, job, [upper, lower], "page").map((entry) => ({
-    label: entry.label,
-    glyph: entry.glyph,
-    onPress: press[entry.id as keyof typeof press],
-  }));
+  const menu: CardEntry[] = [
+    holdRow,
+    ...jobMenu(
+      t,
+      [upper, lower],
+      {
+        duplicate: () => void act("duplicate", () => duplicateJob(job.name, t)),
+        preview: () => nav.navigate("Plan", { name: job.name }),
+        check: () => void act("check", look),
+        dupes: () => nav.navigate("Dupes", { name: job.name, places: [upper, lower] }),
+        trash: (side, place) => nav.navigate("Trash", { name: job.name, side, place }),
+        remove: onDelete,
+      },
+      "screen",
+    ),
+  ];
   return (
     <>
       <Section title={t("job.runCard")} hint={t("jobs.runNowHint")}>

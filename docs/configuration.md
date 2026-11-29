@@ -55,7 +55,7 @@ manager happened to start the process in.
 |---|---|---|
 | `id` | given at load | Stays with the job for good. The run log, the safety brakes and what the job has learned are kept under it, so a renamed job keeps all of them. ArrowLoop writes one for every job that lacks it; leave it as it is. |
 | `name` | required | How the job is asked for and how it shows in every list. Two jobs cannot share one, and it can change at any time. |
-| `left`, `right` | required | A local path or any rclone remote. Which is which makes no difference to the engine. Both naming one place is refused, also through a symlink, an alias or two remotes set up for the same server, bucket or drive. A side on a target is written `id:folder`, where `id` is the target's section in `rclone.conf`. It is made from the name the target was given and never changes, so renaming the target on **Targets** leaves every job's side as it is. |
+| `left`, `right` | required | A local path or any rclone remote. Which is which makes no difference to the engine. Both naming one place is refused, also through a symlink, an alias or two remotes set up for the same server, bucket or drive. A side on a target is written `id:folder`, where `id` is the target's section in `rclone.conf`. A new target gets a random id, and an id never changes, so renaming the target on **Targets** leaves every job's side as it is. |
 | `state` | required | Where this job remembers what the two sides agreed on. |
 | `direction` | both ways | `leftToRight` or `rightToLeft` makes one side the source and never writes to it. Anything else, including an empty field, is both ways. |
 | `mode` | `sync` | What a one-way job does beyond copying: `sync`, `mirror` or `move`. The last two need a one-way `direction`; see [Copy only, mirror or move](#copy-only-mirror-or-move). |
@@ -63,7 +63,7 @@ manager happened to start the process in.
 | `schedule` | none | A cron expression. Left out or written as `""`, the job only runs when somebody asks. |
 | `watch` | `false` | Run when a local side changes. Needs a schedule as well; see below. |
 | `watchSettle` | `2s` | How long the tree must go quiet before a change counts. |
-| `runAtStart` | `false` | Run once as soon as the program starts, before waiting for the schedule. Fires once per start and never on a configuration reload. |
+| `runAtStart` | `false` | `true` runs the job once as soon as the program starts, before waiting for the schedule. `"due"` runs it then only if it is due, as `run-due` decides. Fires once per start and never on a configuration reload. See [Running at start](#running-at-start). |
 | `disabled` | `false` | Keeps the job in the file without running it on its own. It can still be started by hand. |
 | `exclude` | none | Globs of paths to leave alone entirely; see [Exclude patterns](#exclude-patterns). |
 | `excludeSets` | none | Names of [shared lists](#shared-lists) whose patterns the job keeps out. They are added to `exclude`. |
@@ -347,6 +347,27 @@ disabled has to mean disabled everywhere. And the runs go one after another in
 file order rather than all at once, for the same reason ordinary runs are
 serialised: they share one uplink and one disk, and a start-up burst is where
 that matters most.
+
+### Only when it is due
+
+`"runAtStart": "due"` runs the job at start only if it is due, decided the way
+[`run-due`](cli.md#run-due) decides it. A job whose turn came round while the
+machine was off runs, and so does a job that has never run. A job that ran this
+morning and is next due tonight waits for tonight. A job that failed waits until
+its next try is due, and a job without a schedule never runs at start.
+
+This is the one to pick when there are many long jobs on different schedules.
+With `true` every one of them runs at each start, one after another, which can
+take hours and gets a cloud provider to slow you down. With `"due"` a start only
+catches up what the machine missed while it was off.
+
+In the job window both are under **At program start**: **Off**, **Always**
+(`true`) and **When due** (`"due"`).
+
+The phone app has no such choice. It wakes every fifteen minutes and whenever
+it is opened, and each time it runs whatever is due, so it catches up on its
+own. A job that brings `runAtStart` from another machine keeps it when it is
+edited on the phone.
 
 ## A job never overlaps itself
 

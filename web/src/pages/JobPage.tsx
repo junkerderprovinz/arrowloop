@@ -10,7 +10,7 @@ import { IconBack, IconPreview, IconSync } from '../components/glyphs'
 import { BrakesCard } from '../components/JobBrakes'
 import { JobEditor, RemoveJobDialog, useConfigErrors } from '../components/JobEditor'
 import { JobStatusLine } from '../components/JobStatusLine'
-import { ListHead, ListSearch, type Head } from '../components/ListHead'
+import { ColumnScroll, ListHead, ListSearch, type Head } from '../components/ListHead'
 import { Menu } from '../components/Menu'
 import { Pace } from '../components/Pace'
 import { RunSheet } from '../components/RunSheet'
@@ -29,6 +29,7 @@ import { sideName } from '../lib/entryLabel'
 import { useGoTo } from '../lib/goTo'
 import { translateSide, useT } from '../lib/i18n'
 import { jobStatus } from '../lib/jobList'
+import { jobMenu } from '../lib/jobMenu'
 import { useLive } from '../lib/live'
 import { useLiveTick } from '../lib/liveTick'
 import { usePlaces } from '../lib/places'
@@ -38,7 +39,7 @@ import { navigate, useLocation } from '../lib/router'
 import { useStartStop } from '../lib/startStop'
 import { useJobConfig } from './Editor'
 import { PreviewPlan } from './Preview'
-import { FILE_COLUMNS, RUN_FIGURES, RunRow, runFigureHeads } from './History'
+import { FILE_COLUMNS, RUN_FIGURES, RunRow, runFigureHeads, STATE_COLUMN, TOOK_COLUMN } from './History'
 import { useColumns, type ColumnDef } from '../lib/columns'
 
 /** A job's own file log has no job column. */
@@ -46,8 +47,8 @@ const JOB_FILE_COLUMNS = FILE_COLUMNS.filter((c) => c.id !== 'job')
 // The first cell of a job's own run holds its time, since the job is known.
 const JOB_RUN_COLUMNS: ColumnDef[] = [
   { id: 'job' },
-  { id: 'state', width: 200, min: 96 },
-  { id: 'took', width: 96, min: 64 },
+  STATE_COLUMN,
+  TOOK_COLUMN,
   ...RUN_FIGURES,
 ]
 
@@ -70,7 +71,7 @@ export function JobPage({ name }: { name: string }) {
   const [removing, setRemoving] = useState(false)
   // A job saved under a new name, which the engine lists a moment after the file has it.
   const [renamed, setRenamed] = useState<string | null>(null)
-  const card = useCardFromAddress(live.jobs.some((j) => j.name === name))
+  const [asked, ask] = useCardAsked(live.jobs.some((j) => j.name === name))
 
   const job = live.jobs.find((j) => j.name === name)
   const at = config.jobs?.findIndex((j) => j.name === name) ?? -1
@@ -99,33 +100,36 @@ export function JobPage({ name }: { name: string }) {
         actions={
           <>
             {/* The editor opens from More, so the dots for changes in it wait there. */}
-            {at !== -1 && (
-              <span data-new-way="edit-job" className="flex">
-                <Menu
-                  label={t('list.more')}
-                  labelKey="list.more"
-                  size="key"
-                  glyphOnly
-                  items={[
-                    {
-                      label: job.disabled ? t('jobs.resume') : t('jobs.pause'),
-                      labelKey: job.disabled ? 'jobs.resume' : 'jobs.pause',
-                      tip: job.disabled ? (job.running ? t('jobs.resumeRunningHint') : undefined) : t('jobs.pauseHint'),
-                      disabled: config.busy,
-                      onSelect: () => void config.setDisabled(job.name, !job.disabled),
-                    },
-                    { label: t('job.edit'), labelKey: 'job.edit', onSelect: () => setEditing({ at, added: false }) },
-                    {
-                      label: t('edit.duplicate'),
-                      labelKey: 'edit.duplicate',
-                      onSelect: () => setEditing({ at: config.duplicate(at), added: true }),
-                    },
-                    { label: t('edit.openTrash'), labelKey: 'edit.openTrash', onSelect: () => goTo({ tab: 'trash', job: name }) },
-                    { label: t('edit.remove'), labelKey: 'edit.remove', onSelect: () => setRemoving(true) },
-                  ]}
-                />
-              </span>
-            )}
+            <span data-new-way="edit-job" data-new="job-page-more" className="flex">
+              <Menu
+                label={t('list.more')}
+                labelKey="list.more"
+                size="key"
+                glyphOnly
+                items={[
+                  ...(at === -1
+                    ? []
+                    : [
+                        {
+                          label: job.disabled ? t('jobs.resume') : t('jobs.pause'),
+                          labelKey: job.disabled ? ('jobs.resume' as const) : ('jobs.pause' as const),
+                          tip: job.disabled ? (job.running ? t('jobs.resumeRunningHint') : undefined) : t('jobs.pauseHint'),
+                          disabled: config.busy,
+                          onSelect: () => void config.setDisabled(job.name, !job.disabled),
+                        },
+                      ]),
+                  ...jobMenu(t, {
+                    edit: at === -1 ? undefined : () => setEditing({ at, added: false }),
+                    duplicate: at === -1 ? undefined : () => setEditing({ at: config.duplicate(at), added: true }),
+                    preview: () => ask('preview'),
+                    check: () => ask('check'),
+                    dupes: () => ask('dupes'),
+                    trash: () => goTo({ tab: 'trash', job: name }),
+                    remove: at === -1 ? undefined : () => setRemoving(true),
+                  }),
+                ]}
+              />
+            </span>
             {/* What the page is for, so it is its one filled button, the way
                 forward at the end of the row. */}
             <StartStop job={job} />
@@ -143,12 +147,13 @@ export function JobPage({ name }: { name: string }) {
       )}
       <RunsCard job={job} event={live.progress[name]} speed={live.speeds[name]} />
       <FilesCard job={job} />
+      {/* A card asked for again starts afresh, as its button would. */}
       <section id={JOB_CARDS.preview} tabIndex={-1} className="outline-none">
-        <PreviewCard job={name} start={card === 'preview'} onDone={live.onSaved} />
+        <PreviewCard key={asked.times.preview} job={name} start={asked.card === 'preview'} onDone={live.onSaved} />
       </section>
       <section id={JOB_CARDS.check} tabIndex={-1} className="outline-none">
         <Card title={t('job.checkCard')} hueIndex={3}>
-          <CheckPanel job={name} start={card === 'check'} />
+          <CheckPanel key={asked.times.check} job={name} start={asked.card === 'check'} />
         </Card>
       </section>
       <section id={JOB_CARDS.dupes} tabIndex={-1} className="outline-none">
@@ -201,23 +206,31 @@ function StartStop({ job }: { job: Job }) {
   )
 }
 
+type CardAsked = { card: JobPageCard | null; times: Record<JobPageCard, number> }
+
 /**
- * The card a link from the jobs page asked for with `?card=`, scrolled into
- * view with its first control focused once the job is there, or the card
- * itself while its work keeps the controls disabled. The address is then put
- * back, so a reload does not start the card's work again.
+ * The card somebody asked for, by a link from the jobs page with `?card=` or
+ * from More, scrolled into view with its first control focused once the job
+ * is there, or the card itself while its work keeps the controls disabled. A
+ * link's address is then put back, so a reload does not start the card's work
+ * again. `times` counts the asks per card, so a card asked for again can start
+ * over.
  *
  * The cards above are still loading and arriving with their entrance, which
  * keeps the browser from holding the scroll position, so the card is held in
  * view for a moment, until somebody scrolls or presses anything first.
  */
-function useCardFromAddress(ready: boolean): JobPageCard | null {
+function useCardAsked(ready: boolean): [CardAsked, (card: JobPageCard) => void] {
   const { pathname, search } = useLocation()
-  const [card] = useState(() => readJobCard(search.get('card')))
+  const [asked, setAsked] = useState<CardAsked>(() => ({
+    card: readJobCard(search.get('card')),
+    times: { preview: 0, check: 0, dupes: 0 },
+  }))
 
   useEffect(() => {
+    const { card } = asked
     if (!card || !ready) return
-    navigate(pathname, { replace: true })
+    if (new URLSearchParams(window.location.search).has('card')) navigate(pathname, { replace: true })
     const el = document.getElementById(JOB_CARDS[card])
     if (!el) return
     const control = el.querySelector<HTMLElement>('button:not(:disabled)') ?? el
@@ -237,9 +250,10 @@ function useCardFromAddress(ready: boolean): JobPageCard | null {
       stop()
       for (const input of inputs) window.removeEventListener(input, stop, { capture: true })
     }
-  }, [card, ready, pathname])
+  }, [asked, ready, pathname])
 
-  return card
+  const ask = (card: JobPageCard) => setAsked((was) => ({ card, times: { ...was.times, [card]: was.times[card] + 1 } }))
+  return [asked, ask]
 }
 
 /**
@@ -397,20 +411,23 @@ function RunsCard({ job, event, speed }: { job: Job; event?: RunEvent; speed?: n
           style={columns.style}
           className="flex flex-col gap-2"
         >
-          <ListHead
-            heads={[
-              { id: 'job', label: t('list.head.when'), className: 'min-w-0 flex-1' },
-              { id: 'state', label: t('list.head.state'), className: 'shrink-0' },
-              { id: 'took', label: t('overview.duration'), className: 'shrink-0' },
-              ...runFigureHeads(t),
-            ]}
-            columns={columns}
-          />
-          <Rows className="-mx-2 flex flex-col">
-            {runs.map((r) => (
-              <RunRow key={`${r.Started}`} run={r} withJob={false} columns={columns} onOpen={() => setOpen(r)} />
-            ))}
-          </Rows>
+          <ColumnScroll>
+            <ListHead
+              heads={[
+                { id: 'job', label: t('list.head.when'), className: 'min-w-0 flex-1' },
+                { id: 'state', label: t('list.head.state'), className: 'shrink-0' },
+                { id: 'took', label: t('overview.duration'), className: 'shrink-0' },
+                ...runFigureHeads(t),
+              ]}
+              columns={columns}
+            />
+            {/* -mx-2 lets a row's hover reach past the head, so the list is that much wider. */}
+            <Rows className="-mx-2 flex flex-col md:min-w-[calc(var(--list-min)+1rem)]">
+              {runs.map((r) => (
+                <RunRow key={`${r.Started}`} run={r} withJob={false} columns={columns} onOpen={() => setOpen(r)} />
+              ))}
+            </Rows>
+          </ColumnScroll>
         </div>
       )}
       {runs !== null && runs.length >= limit && (
@@ -537,30 +554,32 @@ function FilesCard({ job }: { job: Job }) {
         className="relative flex flex-col gap-2 outline-none"
       >
         <ListSearch value={typed} onChange={setTyped} placeholder={t('history.pathHint')} area={area} />
-        <ListHead heads={heads} page="job-files" search columns={columns} />
-        {error ? (
-          <p className="text-subline text-statusFail">{error}</p>
-        ) : !touches ? (
-          <Empty>{t('jobs.historyLoading')}</Empty>
-        ) : touches.length === 0 ? (
-          <Empty glyph={<IconSync />}>{query ? t('jobs.historyNoMatch', { q: query }) : t('jobs.historyEmpty')}</Empty>
-        ) : (
-          // Loads more near the bottom; 40px rather than the exact end, which a
-          // trackpad stops a pixel or two short of.
-          <ul
-            className="flex max-h-96 flex-col overflow-y-auto"
-            onScroll={(e) => {
-              const el = e.currentTarget
-              if (el.scrollHeight - el.scrollTop - el.clientHeight > 40) return
-              // A list shorter than the limit is the whole list.
-              if (touches.length >= limit) setLimit((n) => n * 2)
-            }}
-          >
-            {touches.map((e) => (
-              <TouchRow key={touchKey(e)} touch={e} columns={columns} />
-            ))}
-          </ul>
-        )}
+        <ColumnScroll>
+          <ListHead heads={heads} page="job-files" search columns={columns} />
+          {error ? (
+            <p className="text-subline text-statusFail">{error}</p>
+          ) : !touches ? (
+            <Empty>{t('jobs.historyLoading')}</Empty>
+          ) : touches.length === 0 ? (
+            <Empty glyph={<IconSync />}>{query ? t('jobs.historyNoMatch', { q: query }) : t('jobs.historyEmpty')}</Empty>
+          ) : (
+            // Loads more near the bottom; 40px rather than the exact end, which a
+            // trackpad stops a pixel or two short of.
+            <ul
+              className="flex max-h-96 flex-col overflow-y-auto md:min-w-(--list-min)"
+              onScroll={(e) => {
+                const el = e.currentTarget
+                if (el.scrollHeight - el.scrollTop - el.clientHeight > 40) return
+                // A list shorter than the limit is the whole list.
+                if (touches.length >= limit) setLimit((n) => n * 2)
+              }}
+            >
+              {touches.map((e) => (
+                <TouchRow key={touchKey(e)} touch={e} columns={columns} />
+              ))}
+            </ul>
+          )}
+        </ColumnScroll>
       </div>
     </Card>
   )

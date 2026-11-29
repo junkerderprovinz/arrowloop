@@ -3,7 +3,7 @@ import { ListTable, type ListColumn } from '@glimstone/react/ListTable'
 
 import { Empty, Stack } from '../components/Shell'
 import { IconAction } from '../components/IconAction'
-import { Menu, type MenuItem } from '../components/Menu'
+import { Menu, type MenuEntry } from '../components/Menu'
 import { useNarrow } from '../lib/narrow'
 import { DirectionGlyph, DirectionMark } from '../components/Direction'
 import { IconAdd, IconGrip, IconSync } from '../components/glyphs'
@@ -262,7 +262,7 @@ type JobItemProps = {
   /** Asks for the jobs again once the engine has answered Run now or Cancel. */
   onAnswered: () => void
   /** Everything the job offers besides Run now, Pause first. */
-  more: MenuItem[]
+  more: MenuEntry[]
   /** The drag class: lifted, landing, making room or none. */
   look: string
   /** A press on the handle, which may become a drag. */
@@ -274,7 +274,7 @@ type JobItemProps = {
 }
 
 /** Run now or Cancel, and More beside it, which every job's card and row keep in view. */
-function JobButtons({ job, more, onAnswered, narrow = false }: { job: Job; more: MenuItem[]; onAnswered: () => void; narrow?: boolean }) {
+function JobButtons({ job, more, onAnswered, narrow = false }: { job: Job; more: MenuEntry[]; onAnswered: () => void; narrow?: boolean }) {
   const { t } = useT()
   const startStop = useStartStop(job, onAnswered)
   return (
@@ -438,7 +438,7 @@ function JobList({
   findings: Finding[]
   conflicted: ReadonlySet<string>
   progress: Record<string, RunEvent>
-  more: (job: Job) => MenuItem[]
+  more: (job: Job) => MenuEntry[]
   onAnswered: () => void
   onRemoteChanged: () => void
 }) {

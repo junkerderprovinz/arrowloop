@@ -12,7 +12,8 @@ import {
   type GestureResponderEvent,
 } from "react-native";
 import { api, type Job, type OtherInstance, type Remote, type Run } from "../api";
-import { CardMenu, type CardAction } from "../CardMenu";
+import { CardMenu, type CardAction, type CardEntry } from "../CardMenu";
+import { jobMenu } from "../jobMenu";
 import { clock } from "../clock";
 import { GLYPH, Glyph } from "../glyphs";
 import { markForSide } from "../jobMark";
@@ -25,7 +26,6 @@ import { byJobOrder, stepJob } from "../../../web/src/lib/jobOrder";
 import { mayRun, mayRunAll } from "../fileAccess";
 import { barFit, jobsBar, type BarButton } from "../jobsBar";
 import { useT, type T } from "../i18n";
-import { jobMenu, type JobMenuId } from "../jobMenu";
 import { listOffered, MARK_WORD, markTone, shownJobView, type MarkTone } from "../jobView";
 import { ListHead, type Head } from "../listHead";
 import { animateNext, useMotion } from "../motion";
@@ -75,6 +75,19 @@ type Line =
   | { key: string; kind: "section"; title: string }
   | { key: string; kind: "local"; job: Job; index: number }
   | { key: string; kind: "remote"; job: Job; instance: OtherInstance; index: number };
+
+/**
+ * Adds a copy of a job without asking, since deleting the copy undoes it, and
+ * returns the copy's name. The copy starts held; see jobCopy.data.ts.
+ */
+export async function duplicateJob(name: string, t: T): Promise<string | undefined> {
+  const config = await api.config();
+  const source = config.jobs.find((j) => j.name === name);
+  if (!source) return undefined;
+  const copy = jobCopy(source, config.jobs.map((j) => j.name), t("edit.copySuffix"), t("edit.newJob"));
+  await api.writeConfig({ ...config, jobs: [...config.jobs, copy] });
+  return copy.name;
+}
 
 /**
  * The job list: one card per job with its sides, its one status, Run now and
@@ -171,7 +184,7 @@ export function Jobs() {
 
   const duplicate = async (job: Job) => {
     try {
-      await addCopy(job.name, t);
+      await duplicateJob(job.name, t);
       await load();
     } catch (e) {
       setError((e as Error).message);
@@ -240,21 +253,30 @@ export function Jobs() {
   if (jobs === null) return <Empty title={t("jobs.historyLoading")} detail={error || undefined} />;
 
   /** Everything the job screen offers besides Run now, so nothing needs the job opened first. */
-  const menuFor = (job: Job): CardAction[] => {
-    const [upper, lower] = sidePair(job.left, job.right, t);
-    const press: Record<JobMenuId, () => void> = {
-      hold: () => void hold(job),
-      open: () => nav.navigate("JobDetail", { name: job.name }),
-      edit: () => nav.navigate("JobEdit", { name: job.name }),
-      duplicate: () => void duplicate(job),
-      preview: () => nav.navigate("Plan", { name: job.name }),
-      // The findings need room, which the job's own screen has.
-      check: () => nav.navigate("JobDetail", { name: job.name, check: true }),
-      trashLeft: () => nav.navigate("Trash", { name: job.name, side: "left", place: upper }),
-      trashRight: () => nav.navigate("Trash", { name: job.name, side: "right", place: lower }),
-      delete: () => remove(job),
-    };
-    return jobMenu(t, job, [upper, lower], "list").map((entry) => ({ label: entry.label, glyph: entry.glyph, onPress: press[entry.id] }));
+  const menuFor = (job: Job): CardEntry[] => {
+    const places = sidePair(job.left, job.right, t);
+    const holdRow: CardAction = job.disabled
+      ? { label: t("jobs.resume"), glyph: "IconPlay", onPress: () => void hold(job) }
+      : { label: t("jobs.pause"), glyph: "IconPause", onPress: () => void hold(job) };
+    return [
+      holdRow,
+      ...jobMenu(
+        t,
+        places,
+        {
+          open: () => nav.navigate("JobDetail", { name: job.name }),
+          edit: () => nav.navigate("JobEdit", { name: job.name }),
+          duplicate: () => void duplicate(job),
+          preview: () => nav.navigate("Plan", { name: job.name }),
+          // The findings need room, which the job's own screen has.
+          check: () => nav.navigate("JobDetail", { name: job.name, check: true }),
+          dupes: () => nav.navigate("Dupes", { name: job.name, places }),
+          trash: (side, place) => nav.navigate("Trash", { name: job.name, side, place }),
+          remove: () => remove(job),
+        },
+        "card",
+      ),
+    ];
   };
   const findings = waiting.findings ?? [];
   const conflicted = waiting.conflicted ?? [];
@@ -536,7 +558,7 @@ function JobCard({
   busy: boolean;
   onOpen: () => void;
   onAct: () => void;
-  menu: CardAction[];
+  menu: CardEntry[];
   /** The target's logo, if the engine could name its product. */
   mark?: string;
   /** The mark in front of each side; see sideMark. */
@@ -671,7 +693,7 @@ function JobRow({
   busy: boolean;
   onOpen: () => void;
   onAct: () => void;
-  menu: CardAction[];
+  menu: CardEntry[];
   moving: Moving;
 }) {
   const { t, lang } = useT();
@@ -761,7 +783,7 @@ function ListedRow({
   busy: boolean;
   onOpen: () => void;
   onAct: () => void;
-  menu: CardAction[];
+  menu: CardEntry[];
   moving: Moving;
 }) {
   const { t } = useT();
@@ -996,15 +1018,6 @@ function TakesNothing({ lines }: { lines: number }) {
       {t("status.emptyHint")}
     </Text>
   );
-}
-
-/** Adds a copy of a job without asking, since deleting the copy undoes it. */
-export async function addCopy(name: string, t: T): Promise<void> {
-  const config = await api.config();
-  const source = config.jobs.find((j) => j.name === name);
-  if (!source) return;
-  const copy = jobCopy(source, config.jobs.map((j) => j.name), t("edit.copySuffix"), t("edit.newJob"));
-  await api.writeConfig({ ...config, jobs: [...config.jobs, copy] });
 }
 
 export function arrow(direction: string): string {

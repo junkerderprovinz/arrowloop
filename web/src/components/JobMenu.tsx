@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from 'react'
 
 import { JobEditor, RemoveJobDialog } from './JobEditor'
-import type { MenuItem } from './Menu'
+import type { MenuEntry } from './Menu'
 import type { useJobConfig } from '../pages/Editor'
 import type { Job } from '../lib/api'
 import { useGoTo } from '../lib/goTo'
 import { useT } from '../lib/i18n'
 import { jobCardPlace, type JobPageCard } from '../lib/jobCards'
+import { jobMenu } from '../lib/jobMenu'
 import { navigate } from '../lib/router'
 
 type JobConfig = ReturnType<typeof useJobConfig>
@@ -18,7 +19,7 @@ type JobConfig = ReturnType<typeof useJobConfig>
  * duplicate search are cards on the job's page and open it at theirs.
  */
 export function useJobMenu(config: JobConfig): {
-  more: (job: Job) => MenuItem[]
+  more: (job: Job) => MenuEntry[]
   edit: (at: number, added: boolean) => void
   editing: number | null
   windows: ReactNode
@@ -28,34 +29,31 @@ export function useJobMenu(config: JobConfig): {
   const [editing, setEditing] = useState<{ at: number; added: boolean } | null>(null)
   const [removing, setRemoving] = useState<number | null>(null)
 
-  function more(job: Job): MenuItem[] {
+  function more(job: Job): MenuEntry[] {
     const at = config.jobs?.findIndex((raw) => raw.name === job.name) ?? -1
     const card = (which: JobPageCard) => () => navigate(jobCardPlace(job.name, which))
-    const saved: MenuItem[] =
-      at === -1
-        ? []
-        : [
+    const saved = at !== -1
+    return [
+      ...(saved
+        ? [
             {
               label: job.disabled ? t('jobs.resume') : t('jobs.pause'),
-              labelKey: job.disabled ? 'jobs.resume' : 'jobs.pause',
+              labelKey: job.disabled ? ('jobs.resume' as const) : ('jobs.pause' as const),
               tip: job.disabled ? (job.running ? t('jobs.resumeRunningHint') : undefined) : t('jobs.pauseHint'),
               disabled: config.busy,
               onSelect: () => void config.setDisabled(job.name, !job.disabled),
             },
-            { label: t('job.edit'), labelKey: 'job.edit', onSelect: () => setEditing({ at, added: false }) },
-            {
-              label: t('edit.duplicate'),
-              labelKey: 'edit.duplicate',
-              onSelect: () => setEditing({ at: config.duplicate(at), added: true }),
-            },
           ]
-    return [
-      ...saved,
-      { label: t('jobs.preview'), labelKey: 'jobs.preview', onSelect: card('preview') },
-      { label: t('jobs.check'), labelKey: 'jobs.check', onSelect: card('check') },
-      { label: t('jobs.dupes'), labelKey: 'jobs.dupes', onSelect: card('dupes') },
-      { label: t('edit.openTrash'), labelKey: 'edit.openTrash', onSelect: () => goTo({ tab: 'trash', job: job.name }) },
-      ...(at === -1 ? [] : [{ label: t('edit.remove'), labelKey: 'edit.remove' as const, onSelect: () => setRemoving(at) }]),
+        : []),
+      ...jobMenu(t, {
+        edit: saved ? () => setEditing({ at, added: false }) : undefined,
+        duplicate: saved ? () => setEditing({ at: config.duplicate(at), added: true }) : undefined,
+        preview: card('preview'),
+        check: card('check'),
+        dupes: card('dupes'),
+        trash: () => goTo({ tab: 'trash', job: job.name }),
+        remove: saved ? () => setRemoving(at) : undefined,
+      }),
     ]
   }
 

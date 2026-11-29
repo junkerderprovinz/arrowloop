@@ -1,32 +1,55 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { jobMenu } from "./jobMenu.ts";
+import { jobMenu, type CardEntry, type JobMenuActions } from "./jobMenu.ts";
 
 const t = (key: string) => key;
-const ids = (where: "list" | "page", disabled = false) => jobMenu(t, { disabled }, ["NAS", "Phone"], where).map((entry) => entry.id);
+const none = () => {};
+const act: JobMenuActions = {
+  open: none,
+  edit: none,
+  duplicate: none,
+  preview: none,
+  check: none,
+  dupes: none,
+  trash: none,
+  remove: none,
+};
+const sides = ["Photos", "NAS"] as const;
+const rows = (entries: CardEntry[]) => entries.map((e) => (e === "-" ? "-" : e.label));
 
-test("the list's More holds everything but Run now, Delete last", () => {
-  assert.deepEqual(ids("list"), ["hold", "open", "edit", "duplicate", "preview", "check", "trashLeft", "trashRight", "delete"]);
+test("the job card lists every action in the shared groups, with no line above Delete", () => {
+  assert.deepEqual(rows(jobMenu(t, sides, act, "card")), [
+    "action.open",
+    "action.edit",
+    "edit.duplicate",
+    "-",
+    "jobs.preview",
+    "jobs.check",
+    "jobs.dupes",
+    "nav.trash · Photos",
+    "nav.trash · NAS",
+    "action.delete",
+  ]);
 });
 
-test("on the job's own page More leaves out Open and Edit and keeps the rest", () => {
-  assert.deepEqual(ids("page"), ["hold", "duplicate", "preview", "check", "trashLeft", "trashRight", "delete"]);
+test("the job's own screen lists what the card does, but Open and Edit, as it is that screen", () => {
+  const card = rows(jobMenu(t, sides, act, "card"));
+  const screen = rows(jobMenu(t, sides, act, "screen"));
+  assert.deepEqual(
+    screen,
+    card.filter((row) => row !== "action.open" && row !== "action.edit"),
+  );
 });
 
-test("a held job offers Resume where a running one offers Pause", () => {
-  const first = (disabled: boolean) => jobMenu(t, { disabled }, ["NAS", "Phone"], "page")[0]!;
-  assert.deepEqual(first(false), { id: "hold", label: "jobs.pause", glyph: "IconPause" });
-  assert.deepEqual(first(true), { id: "hold", label: "jobs.resume", glyph: "IconPlay" });
+test("a job not saved yet shows every action, each one off", () => {
+  const entries = jobMenu(t, sides, null, "screen");
+  assert.deepEqual(rows(entries), rows(jobMenu(t, sides, act, "screen")));
+  assert.ok(entries.every((e) => e === "-" || e.disabled));
 });
 
-test("each trash entry names its side", () => {
-  const entries = jobMenu(t, {}, ["NAS", "Phone"], "page");
-  assert.equal(entries.find((entry) => entry.id === "trashLeft")?.label, "nav.trash · NAS");
-  assert.equal(entries.find((entry) => entry.id === "trashRight")?.label, "nav.trash · Phone");
-});
-
-test("Run now is never in the menu", () => {
-  for (const where of ["list", "page"] as const) {
-    assert.ok(!jobMenu(t, {}, ["a", "b"], where).some((entry) => entry.label === "jobs.runNow" || entry.label === "jobs.cancelRun"));
-  }
+test("each trash row opens the trash of its own side", () => {
+  const opened: string[] = [];
+  const entries = jobMenu(t, sides, { ...act, trash: (side, place) => opened.push(`${side} ${place}`) }, "screen");
+  for (const e of entries) if (e !== "-" && e.label.startsWith("nav.trash")) e.onPress();
+  assert.deepEqual(opened, ["left Photos", "right NAS"]);
 });

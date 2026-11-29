@@ -1,39 +1,69 @@
+import { jobActionGroups } from "../../web/src/lib/jobActions.data.ts";
 import type { TranslationKey } from "./i18n";
 
-export type JobMenuId = "hold" | "open" | "edit" | "duplicate" | "preview" | "check" | "trashLeft" | "trashRight" | "delete";
-
-export interface JobMenuEntry {
-  id: JobMenuId;
+/**
+ * One row of a card's menu. There is no danger style: every delete asks
+ * first, and the question is the warning.
+ */
+export interface CardAction {
   label: string;
   glyph: string;
+  onPress: () => void;
+  disabled?: boolean;
+}
+
+/** A row, or "-" for the line between two groups. */
+export type CardEntry = CardAction | "-";
+
+export interface JobMenuActions {
+  /** The card's alone, since the job's screen is where these lead. */
+  open?: () => void;
+  edit?: () => void;
+  duplicate: () => void;
+  preview: () => void;
+  check: () => void;
+  dupes: () => void;
+  trash: (side: "left" | "right", place: string) => void;
+  remove: () => void;
 }
 
 /**
- * Everything a job offers besides Run now, which stays beside the More button
- * that holds these. In the list Open and Edit are there so they can be found,
- * and on the job's own page, which is both, they are left out. Delete comes
- * last with no line before it, as every entry is drawn.
+ * A job's More menu, on its card or on its own screen, in the groups the
+ * container's menus use. The card adds Open, which tapping it does too, so
+ * it can be found. The job's screen is where it is edited, so it leaves out
+ * Open and Edit. The trash has a row per side, since the phone's trash shows
+ * one side at a time. Without `act` the job is not saved yet, and every row
+ * stands disabled where it will be.
  */
 export function jobMenu(
   t: (key: TranslationKey) => string,
-  job: { disabled?: boolean },
-  sides: [upper: string, lower: string],
-  where: "list" | "page",
-): JobMenuEntry[] {
-  const entries: (JobMenuEntry | null)[] = [
-    // As on the web, Pause stops a run too.
-    job.disabled
-      ? { id: "hold", label: t("jobs.resume"), glyph: "IconPlay" }
-      : { id: "hold", label: t("jobs.pause"), glyph: "IconPause" },
-    where === "list" ? { id: "open", label: t("action.open"), glyph: "IconSync" } : null,
-    where === "list" ? { id: "edit", label: t("action.edit"), glyph: "IconPencil" } : null,
-    // The copy starts held; see jobCopy.data.ts.
-    { id: "duplicate", label: t("edit.duplicate"), glyph: "IconCopy" },
-    { id: "preview", label: t("jobs.preview"), glyph: "IconPreview" },
-    { id: "check", label: t("jobs.check"), glyph: "IconCheck" },
-    { id: "trashLeft", label: `${t("nav.trash")} · ${sides[0]}`, glyph: "IconTrash" },
-    { id: "trashRight", label: `${t("nav.trash")} · ${sides[1]}`, glyph: "IconTrash" },
-    { id: "delete", label: t("action.delete"), glyph: "IconTrash" },
-  ];
-  return entries.filter((entry): entry is JobMenuEntry => entry !== null);
+  [upper, lower]: readonly [string, string],
+  act: JobMenuActions | null,
+  place: "card" | "screen",
+): CardEntry[] {
+  const row = (label: string, glyph: string, press?: () => void): CardAction => ({
+    label,
+    glyph,
+    onPress: press ?? (() => {}),
+    disabled: !press,
+  });
+  const rows = {
+    edit: () => [
+      ...(place === "card" ? [row(t("action.open"), "IconSync", act?.open)] : []),
+      row(t("action.edit"), "IconPencil", act?.edit),
+    ],
+    duplicate: () => [row(t("edit.duplicate"), "IconCopy", act?.duplicate)],
+    preview: () => [row(t("jobs.preview"), "IconPreview", act?.preview)],
+    check: () => [row(t("jobs.check"), "IconCheck", act?.check)],
+    dupes: () => [row(t("jobs.dupes"), "IconSearch", act?.dupes)],
+    trash: () => [
+      row(`${t("nav.trash")} · ${upper}`, "IconTrash", act ? () => act.trash("left", upper) : undefined),
+      row(`${t("nav.trash")} · ${lower}`, "IconTrash", act ? () => act.trash("right", lower) : undefined),
+    ],
+    remove: () => [row(t("action.delete"), "IconTrash", act?.remove)],
+  };
+  return jobActionGroups(place === "screen").flatMap((group, i) => [
+    ...(i > 0 ? (["-"] as const) : []),
+    ...group.flatMap((action) => rows[action]()),
+  ]);
 }
