@@ -300,6 +300,8 @@ export function JobEdit() {
       reveal(found.spot);
       return;
     }
+    if (pending.current) clearTimeout(pending.current);
+    pending.current = null;
     setSaving(true);
     const written = await persist(job);
     setSaving(false);
@@ -534,22 +536,23 @@ export function JobEdit() {
         {editing ? <UsualSection job={editing} /> : null}
       </Disclosure>
 
-      {/* A saved job writes itself, and its hold and delete are in the More
-          menu beside Run now. */}
-      {editing ? null : (
-        // The control that goes ahead sits on the right.
-        <View style={styles.actions}>
+      {/* The control that goes ahead sits on the right. A saved job writes
+          itself, so its Save only writes what waits and closes the screen. */}
+      <View style={styles.actions}>
+        {editing ? (
+          <Button label={t("action.delete")} labelKey="action.delete" onPress={remove} />
+        ) : (
           <Button label={t("confirm.cancel")} labelKey="confirm.cancel" onPress={() => nav.goBack()} />
-          <Button
-            label={t("edit.save")}
-            labelKey="edit.save"
-            tone="accent"
-            busy={saving}
-            shake={refused}
-            onPress={create}
-          />
-        </View>
-      )}
+        )}
+        <Button
+          label={t("edit.save")}
+          labelKey="edit.save"
+          tone="accent"
+          busy={saving}
+          shake={refused}
+          onPress={create}
+        />
+      </View>
     </Page>
   );
 }

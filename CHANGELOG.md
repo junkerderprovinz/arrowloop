@@ -41,6 +41,7 @@ ArrowLoop 3.0 moves to GlimStone 5. The app has a new look with lighting and lin
 - **A column for each figure of a run.** History and a job's page show copied, moved, removed, left for later, conflicts and transferred in columns of their own. Drag the edge of a heading to widen a column, and the browser keeps the widths and the order.
 - **Root and Shizuku get a card of their own.** It shows how su and Shizuku answer and holds the switches for Android/data and the whole file system, and a dimmed switch says why. This phone keeps what works without either.
 - **The phone's new-folder button says Create,** as the web picker does.
+- **Delete and Save at the bottom of a job on the phone.** Editing a job ends with Delete and Save beside it. A saved job still writes itself as you go, and Save writes what is still waiting and closes the screen.
 
 ## ⚡ Improved
 
