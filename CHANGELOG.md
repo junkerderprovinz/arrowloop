@@ -8,6 +8,18 @@ The full notes for each release are in
 [`.github/release-notes/`](.github/release-notes/) and on the
 [releases page](https://github.com/junkerderprovinz/arrowloop/releases).
 
+## 3.0.1 - 2026-11-29
+
+ArrowLoop 3.0.1 lets a target carry its own rclone flags, such as --disable-http2 for Koofr.
+
+## ✨ Added
+
+- **rclone flags for a target.** Other settings in a target's form ends with rclone flags, a line written as on rclone's command line, such as `--disable-http2` or `--tpslimit 4 --timeout 2m`. The flags apply to that target alone, in every job and in the connection test, on the web and on the phone. Only network flags are accepted, and saving names the reason for any other. `--bwlimit`, `--http-proxy` and `--no-check-certificate` stay with ArrowLoop's own settings. rclone.conf keeps each flag as an `override.` key, so rclone's command line uses them too. Thanks to @cpumask for the idea ([#304](https://github.com/junkerderprovinz/arrowloop/issues/304)).
+
+## 🌐 Translations
+
+- **The rclone flags field and its help, in all 42 languages.**
+
 ## 3.0.0 - 2026-11-29
 
 ArrowLoop 3.0 moves to GlimStone 5. The app has a new look with lighting and line icons, works with or without cards, and opens a new job as a short window. Every job now carries all of its own settings, so the global sync settings are gone. A job can include shared lists as well as exclude them, History shows what each run transferred, there is a system log, and a rooted phone can copy from its whole file system.

@@ -79,6 +79,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.0.1" date="2026-11-29">
+      <description>
+        <p>A target can carry its own rclone flags, such as --disable-http2 for Koofr, on the web and on the phone.</p>
+      </description>
+      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.0.1</url>
+    </release>
     <release version="3.0.0" date="2026-11-29">
       <description>
         <p>ArrowLoop 3.0 moves to GlimStone 5. The app has a new look with lighting and line icons, works with or without cards, and opens a new job as a short window. Every job now carries all of its own settings, so the global sync settings are gone. A job can include shared lists as well as exclude them, History shows what each run transferred, there is a system log, and a rooted phone can copy from its whole file system.</p>
