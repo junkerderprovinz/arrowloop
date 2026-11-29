@@ -356,8 +356,11 @@ type groupMember struct {
 	Name       string `json:"name"`
 	Deployment string `json:"deployment"`
 	Address    string `json:"address,omitempty"`
-	// Approved is whether this instance let the member in.
+	// Approved is whether this instance let the member in, and Reached
+	// whether any call of it ever arrived here. One listed by the relay
+	// whose calls never arrive cannot wait for approval yet.
 	Approved bool `json:"approved"`
+	Reached  bool `json:"reached"`
 }
 
 type awayMember struct {
@@ -429,7 +432,7 @@ func (s *Server) connectInfo() connectInfo {
 		switch {
 		case behind[m.ID]:
 		case m.Online():
-			info.Members = append(info.Members, groupMember{ID: m.ID, Name: m.Name, Deployment: m.Deployment, Address: m.Address, Approved: m.State == group.StateApproved})
+			info.Members = append(info.Members, groupMember{ID: m.ID, Name: m.Name, Deployment: m.Deployment, Address: m.Address, Approved: m.State == group.StateApproved, Reached: m.State != group.StateUnknown})
 		case m.State == group.StateApproved:
 			info.Away = append(info.Away, awayMember{ID: m.ID, Name: m.Name, Deployment: m.Deployment, Address: m.Address, LastSeen: m.LastSeen.Unix()})
 		}

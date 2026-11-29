@@ -2354,6 +2354,8 @@ const gl: Translations = {
   'pairing.waitNext': 'Á espera da seguinte instancia',
   'pairing.searching': 'Buscando outras instancias',
   'pairing.notReachable': 'Non accesible',
+  'pairing.notReached': 'Aínda non chegou',
+  'pairing.notReachedNote': 'O relay amósaa, pero aínda non chegou a esta instancia. Case sempre o reloxo dun dos dous dispositivos vai mal: poden diferir como moito dous minutos.',
   'pairing.behindTitle': 'Non viñeron',
   'pairing.behindTip': 'Estes dispositivos estaban emparellados con este antes de que se unise á fortaleza, pero non o seguiron en 30 días, así que o seu emparellamento antigo pechouse. Para traer un, introduce nel a frase da fortaleza. Se xa non o usas, quítao sen máis.',
   'pairing.relayCheckOpen': 'Que comprobar',

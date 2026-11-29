@@ -193,7 +193,7 @@ describe('the Pairing tile', () => {
       ...outside,
       active: true,
       joinedAgo: 30,
-      members: [{ id: 'b'.repeat(40), name: 'Laptop', deployment: 'desktop', approved: false }],
+      members: [{ id: 'b'.repeat(40), name: 'Laptop', deployment: 'desktop', approved: false, reached: true }],
       pending: [{ id: 'b'.repeat(40), name: 'Laptop', fingerprint: '1a2b 3c4d 5e6f 7a8b' }],
     })
     approveMember.mockResolvedValue(undefined)
@@ -202,6 +202,20 @@ describe('the Pairing tile', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
     await waitFor(() => expect(approveMember).toHaveBeenCalledWith('b'.repeat(40)))
   })
+  it('says an instance the relay lists but no call came from is not reached yet, and points at the clocks', async () => {
+    connect.mockResolvedValue({
+      ...outside,
+      active: true,
+      joinedAgo: 30,
+      members: [{ id: 'c'.repeat(40), name: 'Pocket', deployment: 'phone', approved: false, reached: false }],
+      pending: [],
+    })
+    render(<PairingPage />)
+    expect(await screen.findByText('Not reached yet')).toBeTruthy()
+    expect(screen.getByText(/clock/i)).toBeTruthy()
+    expect(screen.queryByText('Waiting for approval')).toBeNull()
+  })
+
   it('lists the devices that did not follow into the fortress by name and kind, and takes one out', async () => {
     connect.mockResolvedValue({
       ...outside,

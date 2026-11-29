@@ -2354,6 +2354,8 @@ const vi: Translations = {
   'pairing.waitNext': 'Đang chờ phiên bản tiếp theo',
   'pairing.searching': 'Đang tìm các phiên bản khác',
   'pairing.notReachable': 'Không truy cập được',
+  'pairing.notReached': 'Chưa kết nối được',
+  'pairing.notReachedNote': 'Relay có liệt kê nó, nhưng nó chưa đến được phiên bản này. Thường là đồng hồ trên một trong hai thiết bị bị sai: hai thiết bị chỉ được lệch nhau tối đa hai phút.',
   'pairing.behindTitle': 'Không đi theo',
   'pairing.behindTip': 'Các thiết bị này đã được ghép nối với thiết bị này trước khi nó vào pháo đài, nhưng không đi theo trong vòng 30 ngày, nên việc ghép nối cũ của chúng đã đóng lại. Để đưa một thiết bị đi cùng, hãy nhập cụm từ của pháo đài trên thiết bị đó. Nếu bạn không dùng nó nữa, chỉ cần gỡ bỏ.',
   'pairing.relayCheckOpen': 'Những điều cần kiểm tra',

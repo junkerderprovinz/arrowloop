@@ -2354,6 +2354,8 @@ const fr: Translations = {
   'pairing.waitNext': 'En attente de l\'instance suivante',
   'pairing.searching': 'Recherche d\'autres instances',
   'pairing.notReachable': 'Injoignable',
+  'pairing.notReached': 'Pas encore jointe',
+  'pairing.notReachedNote': 'Le relais la liste, mais elle n\'a pas encore atteint cette instance. Le plus souvent, l\'horloge de l\'un des deux appareils est déréglée : l\'écart ne doit pas dépasser deux minutes.',
   'pairing.behindTitle': 'Restés en arrière',
   'pairing.behindTip': 'Ces appareils étaient appairés avec celui-ci avant qu\'il rejoigne la forteresse, mais ne l\'ont pas suivi dans les 30 jours, donc leur ancien appairage est fermé. Pour en faire venir un, saisissez la phrase de la forteresse sur cet appareil. Si vous ne l\'utilisez plus, retirez-le simplement.',
   'pairing.relayCheckOpen': 'À vérifier',

@@ -7,7 +7,7 @@ import { kindName, pairStage, refusalText, seenAgo } from './pairing'
 const t = (key: TranslationKey, vars?: Record<string, string | number>) =>
   en[key].replace(/\{(\w+)\}/g, (_, name: string) => String(vars?.[name] ?? `{${name}}`))
 
-const member = { id: 'b'.repeat(40), name: 'Cellar', deployment: 'server' as const, approved: true }
+const member = { id: 'b'.repeat(40), name: 'Cellar', deployment: 'server' as const, approved: true, reached: true }
 
 describe('where an instance stands in its group', () => {
   it('is unpaired outside a group', () => {

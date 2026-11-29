@@ -2354,6 +2354,8 @@ const ja: Translations = {
   'pairing.waitNext': '次のインスタンスを待っています',
   'pairing.searching': '他のインスタンスを検索しています',
   'pairing.notReachable': '到達できません',
+  'pairing.notReached': 'まだ届いていません',
+  'pairing.notReachedNote': 'リレーには表示されていますが、まだこのインスタンスに届いていません。多くの場合、2台のうち1台の時計がずれています。時刻の差は最大2分までです。',
   'pairing.behindTitle': '移行しなかったデバイス',
   'pairing.behindTip': 'これらのデバイスは、この端末が要塞に参加する前にペアリングされていましたが、30日以内に移行しなかったため、古いペアリングは閉じられました。連れてくるには、そのデバイスで要塞のフレーズを入力してください。もう使っていない場合は、削除するだけで大丈夫です。',
   'pairing.relayCheckOpen': '確認できること',

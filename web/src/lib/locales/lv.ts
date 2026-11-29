@@ -2354,6 +2354,8 @@ const lv: Translations = {
   'pairing.waitNext': 'Gaida nākamo instanci',
   'pairing.searching': 'Meklē citas instances',
   'pairing.notReachable': 'Nav sasniedzams',
+  'pairing.notReached': 'Vēl nav sasniegta',
+  'pairing.notReachedNote': 'Relejs to rāda, bet tā vēl nav sasniegusi šo instanci. Visbiežāk vienā no abām ierīcēm pulkstenis iet nepareizi: starpība drīkst būt ne vairāk kā divas minūtes.',
   'pairing.behindTitle': 'Nepievienojās',
   'pairing.behindTip': 'Šīs ierīces bija sapārotas ar šo, pirms tā pievienojās cietoksnim, bet 30 dienu laikā tai nesekoja, tāpēc to vecā pārošana ir slēgta. Lai kādu paņemtu līdzi, ievadiet tajā cietokšņa frāzi. Ja to vairs neizmantojat, vienkārši noņemiet to.',
   'pairing.relayCheckOpen': 'Ko pārbaudīt',

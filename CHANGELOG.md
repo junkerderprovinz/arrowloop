@@ -8,6 +8,12 @@ The full notes for each release are in
 [`.github/release-notes/`](.github/release-notes/) and on the
 [releases page](https://github.com/junkerderprovinz/arrowloop/releases).
 
+## Unreleased
+
+## 🐛 Fixed
+
+- **An instance that never got through no longer says it waits for approval.** When two instances saw each other on the relay but none of their calls arrived, both showed the other as "Waiting for approval" and neither offered an Approve button. They now show "Not reached yet" and name the usual cause: the clocks of the two devices are more than two minutes apart, and the group drops every call from such a device. Thanks to @NearestWater262 for the report ([#300](https://github.com/junkerderprovinz/arrowloop/issues/300)).
+
 ## 2.9.7 - 2026-11-28
 
 ArrowLoop 2.9.7 offers the Jobs page's actions in the More menu inside a job, on the web and on the phone, stops a Compressed target without a level from hanging, and makes the copy buttons work over plain http.

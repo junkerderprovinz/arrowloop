@@ -772,7 +772,7 @@ function browseQuery(path?: string, hidden?: boolean): string {
 export type Deployment = 'container' | 'server' | 'desktop' | 'phone' | 'android'
 
 /** Another instance of the group, reachable now. */
-export type GroupMember = { id: string; name: string; deployment: Deployment; address?: string; approved: boolean }
+export type GroupMember = { id: string; name: string; deployment: Deployment; address?: string; approved: boolean; reached: boolean }
 
 /** An instance approved in the group that the relay does not see now. */
 export type AwayMember = { id: string; name: string; deployment: Deployment; address?: string; lastSeen: number }

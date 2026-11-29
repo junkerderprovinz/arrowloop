@@ -925,8 +925,18 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
         {badge ? <Badge label={t(badge.key)} tone={badge.tone} /> : null}
       </Member>
       {group.members.map((m) => (
-        <Member key={m.id} glyph={GLYPH[m.deployment] ?? "IconServer"} name={m.name || m.id} mark={kindName(t, m.deployment)}>
-          {m.approved ? <Approved label={t("pairing.approved")} /> : <Badge label={t("pairing.pendingTitle")} tone="warn" />}
+        <Member
+          key={m.id}
+          glyph={GLYPH[m.deployment] ?? "IconServer"}
+          name={m.name || m.id}
+          mark={kindName(t, m.deployment)}
+          note={m.approved || m.reached ? undefined : t("pairing.notReachedNote")}
+        >
+          {m.approved ? (
+            <Approved label={t("pairing.approved")} />
+          ) : (
+            <Badge label={t(m.reached ? "pairing.pendingTitle" : "pairing.notReached")} tone="warn" />
+          )}
           {remove(m.id, m.name)}
         </Member>
       ))}

@@ -2354,6 +2354,8 @@ const sl: Translations = {
   'pairing.waitNext': 'Čakanje na naslednjo instanco',
   'pairing.searching': 'Iskanje drugih instanc',
   'pairing.notReachable': 'Ni dosegljivo',
+  'pairing.notReached': 'Še ni dosežena',
+  'pairing.notReachedNote': 'Rele jo prikazuje, vendar še ni prišla do tega primerka. Najpogosteje ura na eni od obeh naprav ne kaže prav: razlika sme biti največ dve minuti.',
   'pairing.behindTitle': 'Niso prišle zraven',
   'pairing.behindTip': 'Te naprave so bile seznanjene s to, preden se je pridružila trdnjavi, a ji v 30 dneh niso sledile, zato je njihovo staro seznanjanje zaprto. Če želite katero pripeljati, vnesite nanjo frazo trdnjave. Če je ne uporabljate več, jo preprosto odstranite.',
   'pairing.relayCheckOpen': 'Kaj lahko preveriš',

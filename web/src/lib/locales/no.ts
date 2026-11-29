@@ -2354,6 +2354,8 @@ const no: Translations = {
   'pairing.waitNext': 'Venter på den neste instansen',
   'pairing.searching': 'Ser etter andre instanser',
   'pairing.notReachable': 'Ikke tilgjengelig',
+  'pairing.notReached': 'Ikke nådd ennå',
+  'pairing.notReachedNote': 'Reléet viser den, men den har ikke nådd denne instansen ennå. Oftest går klokka feil på en av de to enhetene: de kan være høyst to minutter fra hverandre.',
   'pairing.behindTitle': 'Ble ikke med',
   'pairing.behindTip': 'Disse enhetene var paret med denne før den ble med i festningen, men fulgte ikke etter innen 30 dager, så den gamle paringen deres er stengt. Vil du ta med en, skriver du inn festningens frase på den. Bruker du den ikke lenger, fjerner du den bare.',
   'pairing.relayCheckOpen': 'Hva du kan sjekke',
