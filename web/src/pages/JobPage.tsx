@@ -113,7 +113,7 @@ export function JobPage({ name }: { name: string }) {
                         {
                           label: job.disabled ? t('jobs.resume') : t('jobs.pause'),
                           labelKey: job.disabled ? ('jobs.resume' as const) : ('jobs.pause' as const),
-                          tip: job.disabled ? (job.running ? t('jobs.resumeRunningHint') : undefined) : t('jobs.pauseHint'),
+                          tip: job.disabled && job.running ? t('jobs.resumeRunningHint') : undefined,
                           disabled: config.busy,
                           onSelect: () => void config.setDisabled(job.name, !job.disabled),
                         },

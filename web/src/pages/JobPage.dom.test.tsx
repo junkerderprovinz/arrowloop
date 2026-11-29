@@ -250,7 +250,7 @@ describe('a job page', () => {
     expect(within(await screen.findByRole('dialog')).getByDisplayValue('nas:photos')).toBeTruthy()
   })
 
-  it('keeps Run now in view and everything else in More, Remove last and plain', async () => {
+  it('keeps Run now in view and everything else in More, Pause without a bubble and Remove last and plain', async () => {
     page()
     fireEvent.click(await screen.findByRole('button', { name: 'More' }))
     const menu = await screen.findByRole('menu')
@@ -260,7 +260,7 @@ describe('a job page', () => {
     ])
     expect(entries.at(-1)!.className).not.toMatch(/statusFail|text-red|border-t/)
     expect(entries.at(-1)!.previousElementSibling?.getAttribute('role')).toBe('menuitem')
-    expect(entries[0]!.getAttribute('data-tip')).toBe(en['jobs.pauseHint'])
+    expect(entries[0]!.getAttribute('data-tip')).toBeNull()
     for (const name of ['Pause', 'Edit']) expect(screen.queryByRole('button', { name })).toBeNull()
   })
 

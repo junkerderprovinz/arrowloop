@@ -95,7 +95,6 @@ export function RemoteJob({ instance, name, back }: { instance: string; name: st
                       {
                         label: job.disabled ? t('jobs.resume') : t('jobs.pause'),
                         labelKey: job.disabled ? 'jobs.resume' : 'jobs.pause',
-                        tip: job.disabled ? undefined : t('jobs.pauseHint'),
                         disabled: edited.busy,
                         onSelect: () => void edited.setDisabled(!job.disabled),
                       },
