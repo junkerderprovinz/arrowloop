@@ -131,7 +131,7 @@ func (s *Set) Excluded(rel string) bool {
 		return false
 	}
 	rel = norm.NFC.String(rel)
-	if matchesAny(s.patterns, s.res, rel) {
+	if s.hides(rel) {
 		return true
 	}
 	return s.none || s.Narrows() && !matchesAny(s.only, s.onlyRes, rel)
@@ -140,7 +140,22 @@ func (s *Set) Excluded(rel string) bool {
 // HidesFolder reports whether the exclude patterns hide a folder and all it
 // holds. Include patterns name files, so they hide no folder.
 func (s *Set) HidesFolder(rel string) bool {
-	return s != nil && matchesAny(s.patterns, s.res, norm.NFC.String(rel))
+	return s != nil && s.hides(norm.NFC.String(rel))
+}
+
+// hides reports whether an exclude pattern takes rel. A pattern ending in
+// "/**" takes the folder it names as well, or a job carrying empty folders
+// would recreate that folder, empty, on the other side.
+func (s *Set) hides(rel string) bool {
+	if matchesAny(s.patterns, s.res, rel) {
+		return true
+	}
+	for _, tree := range s.trees {
+		if tree != nil && tree.MatchString(rel) {
+			return true
+		}
+	}
+	return false
 }
 
 func matchesAny(patterns []string, res []*regexp.Regexp, rel string) bool {

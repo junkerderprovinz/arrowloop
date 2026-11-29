@@ -107,8 +107,8 @@ func TestALeadingDoubleStarAlsoMatchesTheTop(t *testing.T) {
 			t.Errorf("%q should be excluded", path)
 		}
 	}
-	if s.Excluded("System Volume Information") {
-		t.Error("the folder itself was excluded, only what is inside it is")
+	if !s.Excluded("System Volume Information") || !s.HidesFolder("D/System Volume Information") {
+		t.Error("a folder whose contents are all excluded is still carried as an empty folder")
 	}
 }
 

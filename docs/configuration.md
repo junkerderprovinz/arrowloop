@@ -192,7 +192,9 @@ hides every folder of that name with all it holds, wherever it sits. A pattern
 with a wildcard matches the name alone, so a folder called `old.tmp` is still
 synced. With a slash a pattern matches the whole path relative to the side's
 root. `**` crosses directory separators, `*` and `?` do not, and naming a
-directory hides everything under it.
+directory hides everything under it. A pattern ending in `/**`, such as
+`**/Cache/**`, hides the folder it names along with its contents, so a job that
+carries empty folders does not recreate it empty on the other side.
 
 In the interface each line of the list is one pattern and blank lines are
 dropped. There are no comments: a line starting with `#` is a pattern like any
