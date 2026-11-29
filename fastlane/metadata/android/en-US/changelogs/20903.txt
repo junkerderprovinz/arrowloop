@@ -1,1 +1,0 @@
-The Root target sees every app's folder, wide lists scroll inside their card, the time picker opens in front of the page, and pairing holds up while another app reconnects.

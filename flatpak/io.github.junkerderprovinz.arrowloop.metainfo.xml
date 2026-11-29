@@ -79,47 +79,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
-    <release version="2.9.7" date="2026-11-28">
+    <release version="3.0.0" date="2026-11-29">
       <description>
-        <p>ArrowLoop 2.9.7 offers the Jobs page's actions in the More menu inside a job, on the web and on the phone, stops a Compressed target without a level from hanging, and makes the copy buttons work over plain http.</p>
+        <p>ArrowLoop 3.0 moves to GlimStone 5. The app has a new look with lighting and line icons, works with or without cards, and opens a new job as a short window. Every job now carries all of its own settings, so the global sync settings are gone. A job can include shared lists as well as exclude them, History shows what each run transferred, there is a system log, and a rooted phone can copy from its whole file system.</p>
       </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v2.9.7</url>
-    </release>
-    <release version="2.9.6" date="2026-11-27">
-      <description>
-        <p>ArrowLoop 2.9.6 picks the target under an Encrypted or Compressed target from your saved targets, and fixes FTP targets that list hidden files and installs whose first start was cut off.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v2.9.6</url>
-    </release>
-    <release version="2.9.5" date="2026-11-27">
-      <description>
-        <p>ArrowLoop 2.9.5 makes Update now and the restart after an update work in the desktop app.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v2.9.5</url>
-    </release>
-    <release version="2.9.4" date="2026-11-27">
-      <description>
-        <p>ArrowLoop 2.9.4 can run a job at start only when it is due, and a folder typed on the phone has to start with /.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v2.9.4</url>
-    </release>
-    <release version="2.9.3" date="2026-11-27">
-      <description>
-        <p>ArrowLoop 2.9.3 lets the Root target see every app's folder, keeps wide lists inside their card, opens the time picker in front of the page and keeps pairing working while another member reconnects.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v2.9.3</url>
-    </release>
-    <release version="2.9.2" date="2026-11-26">
-      <description>
-        <p>ArrowLoop 2.9.2 adds a system log, brings the History settings to the phone and points the App tab at the Google Play listing.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v2.9.2</url>
-    </release>
-    <release version="2.9.1" date="2026-11-25">
-      <description>
-        <p>A job can include a shared list as well as exclude one, the History card keeps runs as long as you like and shows how much each run transferred, and a rooted phone can copy from its whole file system.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v2.9.1</url>
+      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.0.0</url>
     </release>
     <release version="2.9.0" date="2026-11-24">
       <description>
