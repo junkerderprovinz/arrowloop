@@ -85,6 +85,8 @@ because only a local side has a filesystem underneath to ask.
 Following a link would turn one shortcut into a second full copy on the other
 side; writing rclone's `.rclonelink` text file would produce something nothing
 else can read. Neither is obviously right, so they are reported and left.
+Since no later run will do better, they never mark a run as failed, however
+often they come back.
 
 Hard links sync as ordinary files: two names for the same data arrive as two
 independent copies. Nothing is lost, but the sharing is.
