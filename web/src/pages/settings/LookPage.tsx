@@ -280,22 +280,24 @@ export function LookPage({
         </SettingsRow>
 
         <SettingsRow label={t('look.lighting')} hint={t('look.lightingHint')}>
-          <Selector<Light>
-            scale="small"
-            low
-            hug
-            label={t('look.lighting')}
-            hue={selectorHue()}
-            value={light}
-            onChange={(next) => {
-              onLight(next)
-              stone.click(next)
-            }}
-            options={[
-              ...LIGHT_LEVELS.map((l) => ({ value: l, label: t(lightKey[l]), icon: lightGlyph[l] })),
-              ...(stone.offered ? [{ value: 'stone' as Light, label: t(lightKey.stone), icon: lightGlyph.stone }] : []),
-            ]}
-          />
+          <span data-new="look-light" className="flex">
+            <Selector<Light>
+              scale="small"
+              low
+              hug
+              label={t('look.lighting')}
+              hue={selectorHue()}
+              value={light}
+              onChange={(next) => {
+                onLight(next)
+                stone.click(next)
+              }}
+              options={[
+                ...LIGHT_LEVELS.map((l) => ({ value: l, label: t(lightKey[l]), icon: lightGlyph[l] })),
+                ...(stone.offered ? [{ value: 'stone' as Light, label: t(lightKey.stone), icon: lightGlyph.stone }] : []),
+              ]}
+            />
+          </span>
         </SettingsRow>
 
         <SettingsRow label={t('look.glyphs')} hint={t('look.glyphsHint')}>
@@ -312,19 +314,21 @@ export function LookPage({
         </SettingsRow>
 
         <SettingsRow label={t('look.layout')} hint={t('look.layoutHint')}>
-          <Selector<Layout>
-            scale="small"
-            low
-            hug
-            label={t('look.layout')}
-            hue={selectorHue()}
-            value={layout}
-            onChange={onLayout}
-            options={[
-              { value: 'cards', label: t('look.layoutCards'), icon: <IconLayoutCards /> },
-              { value: 'flat', label: t('look.layoutFlat'), icon: <IconLayoutFlat /> },
-            ]}
-          />
+          <span data-new="look-layout" className="flex">
+            <Selector<Layout>
+              scale="small"
+              low
+              hug
+              label={t('look.layout')}
+              hue={selectorHue()}
+              value={layout}
+              onChange={onLayout}
+              options={[
+                { value: 'cards', label: t('look.layoutCards'), icon: <IconLayoutCards /> },
+                { value: 'flat', label: t('look.layoutFlat'), icon: <IconLayoutFlat /> },
+              ]}
+            />
+          </span>
         </SettingsRow>
         {/* Only while there is an order of the person's to undo. Without cards
             the list keeps the app's order and the stored one waits. */}

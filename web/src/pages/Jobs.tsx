@@ -227,17 +227,19 @@ export function Jobs({
             },
           ]}
         />
-        <PageAction
-          primary
-          label={t('edit.add')}
-          labelKey="edit.add"
-          glyph={<IconAdd />}
-          disabled={!config.jobs}
-          onClick={() => {
-            const at = config.add()
-            if (at !== null) menu.edit(at, true)
-          }}
-        />
+        <span data-new="new-job-short" className="flex">
+          <PageAction
+            primary
+            label={t('edit.add')}
+            labelKey="edit.add"
+            glyph={<IconAdd />}
+            disabled={!config.jobs}
+            onClick={() => {
+              const at = config.add()
+              if (at !== null) menu.edit(at, true)
+            }}
+          />
+        </span>
       </PageActions>
     </Stack>
   )

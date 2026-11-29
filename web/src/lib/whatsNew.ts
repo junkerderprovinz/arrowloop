@@ -63,8 +63,29 @@ const JOBS: TranslationKey[] = ['nav.jobs']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
-    after: '2.9.6',
+    after: '2.9.0',
     changes: [
+      {
+        id: 'new-job-short',
+        at: ['/jobs'],
+        where: ['nav.jobs'],
+        text: 'new.change.newJobShort',
+        names: { add: 'edit.add', advanced: 'edit.advanced' },
+      },
+      {
+        id: 'look-layout',
+        at: ['/settings/look'],
+        where: ['nav.settings', 'settings.look'],
+        text: 'new.change.lookLayout',
+        names: { layout: 'look.layout', cards: 'look.layoutCards', flat: 'look.layoutFlat' },
+      },
+      {
+        id: 'look-light',
+        at: ['/settings/look'],
+        where: ['nav.settings', 'settings.look'],
+        text: 'new.change.lookLight',
+        names: { lighting: 'look.lighting', icons: 'look.glyphs' },
+      },
       {
         id: 'job-page-more',
         at: ['/jobs/:name'],
@@ -73,11 +94,6 @@ export const RELEASES: Release[] = [
         text: 'new.change.jobPageMore',
         names: { more: 'list.more', preview: 'jobs.preview', check: 'jobs.check' },
       },
-    ],
-  },
-  {
-    after: '2.9.5',
-    changes: [
       {
         id: 'wrap-pick',
         at: ['/targets', '/settings/targets'],
@@ -93,11 +109,6 @@ export const RELEASES: Release[] = [
         text: 'new.change.targetId',
         names: { id: 'targets.remoteId' },
       },
-    ],
-  },
-  {
-    after: '2.9.3',
-    changes: [
       {
         id: 'at-start-due',
         at: ['/jobs/:name'],
@@ -107,21 +118,11 @@ export const RELEASES: Release[] = [
         text: 'new.change.atStartDue',
         names: { option: 'edit.runAtStart', due: 'atStart.due' },
       },
-    ],
-  },
-  {
-    after: '2.9.1',
-    changes: [
       {
         id: 'system-log',
         text: 'new.change.systemLog',
         names: { systemLog: 'systemLog.title', general: 'settings.general' },
       },
-    ],
-  },
-  {
-    after: '2.9.0',
-    changes: [
       { id: 'shared-lists-include', text: 'new.change.sharedListsInclude' },
       {
         id: 'shared-lists-form',
