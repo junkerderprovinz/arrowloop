@@ -157,11 +157,21 @@ func matchesAny(patterns []string, res []*regexp.Regexp, rel string) bool {
 			return true
 		}
 		// A pattern naming a directory takes everything under it.
-		if strings.HasPrefix(rel, patterns[i]+"/") {
+		if strings.HasPrefix(rel, patterns[i]+"/") || inFolderNamed(rel, patterns[i]) {
 			return true
 		}
 	}
 	return false
+}
+
+// inFolderNamed reports whether rel lies inside a folder called name at any
+// depth. Only a plain name counts: "*.tmp" describes files, and a folder that
+// happens to match it is still synced.
+func inFolderNamed(rel, name string) bool {
+	if strings.ContainsAny(name, "/*?") {
+		return false
+	}
+	return strings.Contains("/"+rel, "/"+name+"/")
 }
 
 // ExcludesTree reports whether every path below the directory dir is
@@ -175,7 +185,7 @@ func (s *Set) ExcludesTree(dir string) bool {
 	}
 	dir = norm.NFC.String(dir)
 	for i, p := range s.patterns {
-		if dir == p || strings.HasPrefix(dir, p+"/") {
+		if dir == p || strings.HasPrefix(dir, p+"/") || inFolderNamed(dir+"/", p) {
 			return true
 		}
 		if s.trees[i] != nil && s.trees[i].MatchString(dir) {
