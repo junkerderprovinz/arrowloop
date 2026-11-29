@@ -310,8 +310,10 @@ func judge(ctx context.Context, key string, l, r *scan.Entry, row state.Entry, h
 	rowRight := plan.Facts{Size: row.RightSize, Mod: row.RightMod, Hash: row.RightHash}
 
 	// Each side matches its half of the row, so the engine calls both
-	// unchanged, yet the sides differ.
-	if plan.Same(leftNow, rowLeft, window) && plan.Same(rightNow, rowRight, window) && !plan.Same(leftNow, rightNow, across) {
+	// unchanged, yet the sides differ. Such a side still holds what the run
+	// took a checksum of, so that checksum stands in where this check reads
+	// none, and copies agreed on by content are not told apart by their times.
+	if plan.Same(leftNow, rowLeft, window) && plan.Same(rightNow, rowRight, window) && !plan.Same(withRowHash(leftNow, rowLeft), withRowHash(rightNow, rowRight), across) {
 		return finding("agreedButDiffer", key, "", true, describe(leftNow, rightNow)...), true
 	}
 
@@ -332,6 +334,13 @@ func factsOf(ctx context.Context, e *scan.Entry, checksums bool) plan.Facts {
 		f.Hash = e.Hash(ctx)
 	}
 	return f
+}
+
+func withRowHash(now, row plan.Facts) plan.Facts {
+	if now.Hash == "" {
+		now.Hash = row.Hash
+	}
+	return now
 }
 
 // describe puts both versions into the finding's values, with hashes only

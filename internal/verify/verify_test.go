@@ -724,3 +724,32 @@ func TestTheReportSurvivesBeingEncoded(t *testing.T) {
 		t.Errorf("a frozen disagreement has to reach the screen marked as one: %s", raw)
 	}
 }
+
+// A file another tool copied without its time holds the same bytes on both
+// sides, and a run records it by its checksums.
+func TestFilesARunAgreedOnByContentAreNotReported(t *testing.T) {
+	f := newFixture(t)
+	write(t, f.left, "a.txt", "hello")
+	write(t, f.right, "a.txt", "hello")
+	older := settled.Add(-time.Hour)
+	if err := os.Chtimes(filepath.Join(f.right, "a.txt"), older, older); err != nil {
+		t.Fatalf("chtimes: %v", err)
+	}
+
+	ctx := context.Background()
+	settings, err := f.job.Options()
+	if err != nil {
+		t.Fatalf("options: %v", err)
+	}
+	ends := apply.Ends{Left: openFs(t, f.job.Left), Right: openFs(t, f.job.Right)}
+	db := openState(t, f)
+	_, _, err = engine.Once(engine.Configure(ctx, settings), ends, db, settings)
+	db.Close()
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+
+	if rep := f.check(t, verify.Opts{}); rep.Found != 0 {
+		t.Errorf("the run saw the same content on both sides, got %v", codes(rep))
+	}
+}
