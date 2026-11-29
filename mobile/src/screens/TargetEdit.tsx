@@ -7,6 +7,7 @@ import { useT } from "../i18n";
 import type { Nav, MoreStack } from "../nav";
 import { saveTarget } from "../targetSave";
 import { CERTIFICATE_KEY } from "../../../web/src/lib/certificate";
+import { FLAGS_KEY } from "../../../web/src/lib/rcloneFlags";
 import { failureLine } from "../../../web/src/lib/failure";
 import { optionHint, providerHint, providerName } from "../../../web/src/lib/optionHint";
 import { optionLabel } from "../../../web/src/lib/optionNames";
@@ -147,7 +148,7 @@ export function TargetEdit() {
     }
   };
 
-  const othersShown = othersOpen ?? anySaved(existing?.settings ?? [], others.map((o) => o.name));
+  const othersShown = othersOpen ?? anySaved(existing?.settings ?? [], [...others.map((o) => o.name), FLAGS_KEY]);
 
   const field = (option: Option) => {
     if (backendName === "ftp" && option.name === "explicit_tls") return null;
@@ -305,16 +306,24 @@ export function TargetEdit() {
 
       {/* Opens by itself where the saved target uses one of these, so a
           setting in use never hides behind the fold. */}
-      {others.length > 0 ? (
-        <Section title={t("targets.moreSettings")}>
-          <Button
-            label={t(othersShown ? "anomaly.showLess" : "anomaly.showMore")}
-            labelKey={othersShown ? "anomaly.showLess" : "anomaly.showMore"}
-            onPress={() => setOthersOpen(!othersShown)}
+      <Section title={t("targets.moreSettings")}>
+        <Button
+          label={t(othersShown ? "anomaly.showLess" : "anomaly.showMore")}
+          labelKey={othersShown ? "anomaly.showLess" : "anomaly.showMore"}
+          onPress={() => setOthersOpen(!othersShown)}
+        />
+        {othersShown ? others.map(field) : null}
+        {othersShown ? (
+          <Field
+            label={t("targets.flags")}
+            hint={t("targets.flagsHint")}
+            value={values[FLAGS_KEY] ?? ""}
+            onChange={(next) => setValues((old) => ({ ...old, [FLAGS_KEY]: next }))}
+            placeholder="--disable-http2"
+            hidePlaceholderOnFocus
           />
-          {othersShown ? others.map(field) : null}
-        </Section>
-      ) : null}
+        ) : null}
+      </Section>
 
       {question ? (
         <Section title={t(questionLabel(question))} hint={t(questionHint(question))}>

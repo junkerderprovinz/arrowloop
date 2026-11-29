@@ -112,16 +112,24 @@ func List() []Remote {
 		// as null and break the page.
 		r := Remote{Name: name, Label: labelOf(data, name), Settings: []Setting{}}
 		r.Type, _ = data.GetValue(name, "type")
+		flags := map[string]string{}
 		for _, key := range data.GetKeyList(name) {
 			if key == "type" || key == LabelKey {
 				continue
 			}
 			value, _ := data.GetValue(name, key)
+			if flag, ok := strings.CutPrefix(key, overridePrefix); ok {
+				flags[flag] = value
+				continue
+			}
 			if IsSecret(r.Type, key) {
 				r.Settings = append(r.Settings, Setting{Key: key, Secret: true, Value: placeholderFor(value)})
 				continue
 			}
 			r.Settings = append(r.Settings, Setting{Key: key, Value: value})
+		}
+		if len(flags) > 0 {
+			r.Settings = append(r.Settings, Setting{Key: FlagsKey, Value: flagLine(flags)})
 		}
 		sort.Slice(r.Settings, func(i, j int) bool { return r.Settings[i].Key < r.Settings[j].Key })
 		// The provider is read from the settings gathered above.
@@ -155,7 +163,8 @@ func placeholderFor(value string) string {
 // Save writes a remote, obscuring anything that needs it. A secret submitted as
 // the placeholder is left as it was, so editing another field in a form does
 // not overwrite the password with asterisks. The label is written only when
-// settings carry one under LabelKey.
+// settings carry one under LabelKey, and the flags only when they carry the
+// line under FlagsKey.
 func Save(name, backend string, settings map[string]string) error {
 	if err := validName(name); err != nil {
 		return err
@@ -165,6 +174,12 @@ func Save(name, backend string, settings map[string]string) error {
 	}
 	if _, err := rclonefs.Find(backend); err != nil {
 		return fmt.Errorf("this build does not include the %q backend: %w", backend, err)
+	}
+
+	line, reflag := settings[FlagsKey]
+	flags, err := parseFlags(line)
+	if err != nil {
+		return err
 	}
 
 	data := config.LoadedData()
@@ -180,9 +195,12 @@ func Save(name, backend string, settings map[string]string) error {
 	if relabel {
 		setLabel(data, name, label)
 	}
+	if reflag {
+		setFlags(data, name, flags)
+	}
 
 	for key, value := range settings {
-		if key == "type" || key == LabelKey {
+		if key == "type" || key == LabelKey || key == FlagsKey {
 			continue
 		}
 		// Withholding and obscuring are separate questions: a value is obscured

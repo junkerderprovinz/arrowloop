@@ -24,6 +24,10 @@ import (
 // An SFTP server's host key is pinned the same way, and returned so the
 // person can compare it with the one the provider publishes.
 func Try(ctx context.Context, name, backend string, form map[string]string) (Tried, error) {
+	form, err := withFlags(form)
+	if err != nil {
+		return Tried{}, err
+	}
 	// Save receives the form after the same setup, which it remembers, so
 	// the two name the form alike.
 	set, question, err := Setup(ctx, backend, form)

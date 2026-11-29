@@ -61,6 +61,7 @@ import { TargetId, UpstreamsPick, WrapPick } from '../components/WrappedTarget'
 import { SecretRow } from './settings/rows'
 import { failureLine, type Failure } from '../lib/failure'
 import { CERTIFICATE_KEY, type RefusedCertificate } from '../lib/certificate'
+import { FLAGS_KEY } from '../lib/rcloneFlags'
 import { anySaved } from '../lib/savedSettings'
 import { checkWord } from '../lib/targetCheck'
 import { withTargetIds } from '../lib/wrappedTarget'
@@ -589,7 +590,7 @@ function useRemoteForm({
   }, [backend, preset])
   // Folded until opened, unless one of them is already set on this target.
   const [moreOpen, setMoreOpen] = useState<boolean>()
-  const moreShown = moreOpen ?? anySaved(existing?.settings ?? [], rest.map((o) => o.name))
+  const moreShown = moreOpen ?? anySaved(existing?.settings ?? [], [...rest.map((o) => o.name), FLAGS_KEY])
 
   /**
    * Tests the settings save would send, preset included, without writing
@@ -883,8 +884,7 @@ function useRemoteForm({
           </SubCard>
         )
       )}
-      {rest.length > 0 && (
-        <section className="flex flex-col gap-4">
+      <section className="flex flex-col gap-4">
           <button
             type="button"
             aria-expanded={moreShown}
@@ -908,10 +908,19 @@ function useRemoteForm({
           {moreShown && (
             <div role="region" aria-label={t('targets.moreSettings')} className="flex flex-col gap-4">
               {rest.map(field)}
+              <FieldRow label={t('targets.flags')} hint={t('targets.flagsHint')}>
+                <span data-new="target-flags" className="flex w-full">
+                  <Text
+                    value={values[FLAGS_KEY] ?? ''}
+                    onChange={setOption(FLAGS_KEY)}
+                    placeholder="--disable-http2"
+                    hidePlaceholderOnFocus
+                  />
+                </span>
+              </FieldRow>
             </div>
           )}
         </section>
-      )}
     </div>
   )
 

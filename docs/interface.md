@@ -230,6 +230,28 @@ secret back to the page. **Change** opens an empty field. The stored value
 stays until you type a new one, and **Keep the saved one** goes back to it.
 Saving without touching it keeps it.
 
+### rclone flags
+
+**Other settings** in a target's form ends with **rclone flags**, a line of
+flags written as on rclone's command line, such as `--disable-http2` for
+Koofr, which is often much faster without HTTP/2, or
+`--tpslimit 4 --timeout 2m` for a service that throttles. They apply to this
+target alone, in every job and every test. A value with spaces goes in
+quotes: `--user-agent "my sync/1.0"`.
+
+Only network flags work here, and saving refuses any other with the reason.
+A target opens its own connections, while copying, filtering and deleting are
+the job's to decide. A few network flags are refused too: `--bwlimit`, which
+is set in ArrowLoop's settings for the whole app, `--http-proxy`, which would
+take the target around a VPN it is routed through, and
+`--no-check-certificate`, since a test offers to trust the one certificate it
+was shown. Options of the backend itself, such as chunk sizes, are fields of
+their own in the form.
+
+rclone.conf keeps each flag as an `override.` key in the target's section,
+for example `override.disable_http2 = true`, so rclone's command line uses
+them too.
+
 ### Targets built on another target
 
 Encrypted, Compressed, Split into pieces, Checksums, Cache, Archive files and

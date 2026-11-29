@@ -63,6 +63,19 @@ const JOBS: TranslationKey[] = ['nav.jobs']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '3.0.0',
+    changes: [
+      {
+        id: 'target-flags',
+        at: ['/targets', '/settings/targets'],
+        via: 'connect',
+        where: ['nav.targets'],
+        text: 'new.change.targetFlags',
+        names: { field: 'targets.flags', more: 'targets.moreSettings' },
+      },
+    ],
+  },
+  {
     after: '2.9.0',
     changes: [
       {
