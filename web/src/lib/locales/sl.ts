@@ -563,6 +563,7 @@ const sl: Translations = {
   'sets.manage': 'Upravljaj sezname',
   'sets.removeUsed': 'Opravila, ki uporabljajo ta seznam: {count}. Njegove vzorce obdržijo kot svoje, zato se zanje nič ne spremeni.',
   'sets.removeStranded': 'Ta seznam je prazen in edini, iz katerega ta opravila jemljejo datoteke: {name}. Najprej jim daj drug seznam ali lastne vzorce.',
+  'sets.fromFile': 'Iz {file}. Seznam spremeniš tako, da urediš to datoteko. Naslednji zagon jo prebere znova.',
   'edit.emptyDirs': 'Prenašaj prazne mape',
   'edit.metadata': 'Prenašaj pravice in lastnika',
   'edit.quietPeriod': 'Obdobje mirovanja',

@@ -563,6 +563,7 @@ const ro: Translations = {
   'sets.manage': 'Gestionează listele',
   'sets.removeUsed': 'Sarcini care folosesc această listă: {count}. Își păstrează tiparele ei ca pe ale lor, deci pentru ele nu se schimbă nimic.',
   'sets.removeStranded': 'Această listă este goală și este singura din care aceste sarcini iau fișiere: {name}. Dă-le mai întâi altă listă sau tipare proprii.',
+  'sets.fromFile': 'Din {file}. Ca să schimbi lista, editează acel fișier. Următoarea rulare îl citește din nou.',
   'edit.emptyDirs': 'Duce dosarele goale',
   'edit.metadata': 'Duce drepturile și proprietarul',
   'edit.quietPeriod': 'Perioadă de liniște',

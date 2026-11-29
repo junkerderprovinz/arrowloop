@@ -563,6 +563,7 @@ const eu: Translations = {
   'sets.manage': 'Kudeatu zerrendak',
   'sets.removeUsed': 'Zerrenda hau erabiltzen duten lanak: {count}. Bere ereduak berenak bezala gordetzen dituzte, beraz haientzat ez da ezer aldatzen.',
   'sets.removeStranded': 'Zerrenda hau hutsik dago eta lan hauek fitxategiak hartzen dituzten bakarra da: {name}. Eman iezaiezu lehenik beste zerrenda bat edo eredu propioak.',
+  'sets.fromFile': '{file} fitxategitik. Zerrenda aldatzeko, editatu fitxategi hori. Hurrengo exekuzioak berriro irakurriko du.',
   'edit.emptyDirs': 'Eraman karpeta hutsak',
   'edit.metadata': 'Eraman baimenak eta jabea',
   'edit.quietPeriod': 'Lasaitasun-tartea',

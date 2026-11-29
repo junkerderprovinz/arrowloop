@@ -563,6 +563,7 @@ const lt: Translations = {
   'sets.manage': 'Tvarkyti sąrašus',
   'sets.removeUsed': 'Šį sąrašą naudojančios užduotys: {count}. Jo šablonus jos pasilieka kaip savus, tad joms niekas nesikeičia.',
   'sets.removeStranded': 'Šis sąrašas tuščias ir yra vienintelis, iš kurio šios užduotys ima failus: {name}. Pirma duok joms kitą sąrašą arba savus šablonus.',
+  'sets.fromFile': 'Iš {file}. Norėdamas pakeisti sąrašą, redaguok tą failą. Kitas paleidimas jį perskaitys iš naujo.',
   'edit.emptyDirs': 'Perkelti tuščius aplankus',
   'edit.metadata': 'Perkelti teises ir savininką',
   'edit.quietPeriod': 'Ramybės laikas',

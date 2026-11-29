@@ -563,6 +563,7 @@ const id: Translations = {
   'sets.manage': 'Kelola daftar',
   'sets.removeUsed': 'Tugas yang memakai daftar ini: {count}. Tugas-tugas itu menyimpan polanya sebagai pola sendiri, jadi tidak ada yang berubah.',
   'sets.removeStranded': 'Daftar ini kosong dan satu-satunya sumber file untuk tugas-tugas ini: {name}. Beri dulu daftar lain atau pola sendiri.',
+  'sets.fromFile': 'Dari {file}. Untuk mengubah daftar ini, sunting file tersebut. Proses berikutnya membacanya lagi.',
   'edit.emptyDirs': 'Bawa folder kosong',
   'edit.metadata': 'Bawa hak akses dan pemilik',
   'edit.quietPeriod': 'Masa tenang',

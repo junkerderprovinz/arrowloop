@@ -563,6 +563,7 @@ const hr: Translations = {
   'sets.manage': 'Upravljaj listama',
   'sets.removeUsed': 'Zadaci koji koriste ovu listu: {count}. Njezine uzorke zadržavaju kao svoje, pa se za njih ništa ne mijenja.',
   'sets.removeStranded': 'Ova je lista prazna i jedina iz koje ovi zadaci uzimaju datoteke: {name}. Najprije im daj drugu listu ili vlastite uzorke.',
+  'sets.fromFile': 'Iz {file}. Listu mijenjaš uređivanjem te datoteke. Sljedeće pokretanje ponovno je čita.',
   'edit.emptyDirs': 'Nosi prazne mape',
   'edit.metadata': 'Nosi prava i vlasnika',
   'edit.quietPeriod': 'Razdoblje mirovanja',

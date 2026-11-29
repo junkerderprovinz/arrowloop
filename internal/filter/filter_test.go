@@ -20,6 +20,9 @@ func TestExcluded(t *testing.T) {
 		{"question mark matches one character", []string{"log?.txt"}, "log1.txt", true},
 		{"and not two", []string{"log?.txt"}, "log12.txt", false},
 		{"a dot is literal, not any character", []string{"a.txt"}, "axtxt", false},
+		{"a leading slash ties a name to the top", []string{"/notes.txt"}, "notes.txt", true},
+		{"and keeps it from matching deeper down", []string{"/notes.txt"}, "a/notes.txt", false},
+		{"a leading slash on a folder hides what is inside it", []string{"/cache"}, "cache/a.bin", true},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -131,6 +134,19 @@ func TestExcludesTree(t *testing.T) {
 	var none *Set
 	if none.ExcludesTree("anything") {
 		t.Error("a nil set excluded a folder")
+	}
+}
+
+func TestALeadingSlashExcludesTheTopFolderOnly(t *testing.T) {
+	s, err := New([]string{"/cache"})
+	if err != nil {
+		t.Fatalf("compile: %v", err)
+	}
+	if !s.ExcludesTree("cache") || !s.ExcludesTree("cache/sub") {
+		t.Error("the folder at the top is excluded, so it need not be opened")
+	}
+	if s.ExcludesTree("web/cache") {
+		t.Error("a folder of the same name further down is still synced")
 	}
 }
 

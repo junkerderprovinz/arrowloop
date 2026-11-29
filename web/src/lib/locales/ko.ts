@@ -563,6 +563,7 @@ const ko: Translations = {
   'sets.manage': '목록 관리',
   'sets.removeUsed': '이 목록을 쓰는 작업: {count}. 작업들은 패턴을 자기 것으로 그대로 가지므로 달라지는 것이 없습니다.',
   'sets.removeStranded': '이 목록은 비어 있고 이 작업들이 파일을 가져오는 유일한 목록입니다: {name}. 먼저 다른 목록이나 자체 패턴을 지정하세요.',
+  'sets.fromFile': '{file}에서 읽습니다. 이 목록을 바꾸려면 해당 파일을 편집하세요. 다음 실행 때 다시 읽습니다.',
   'edit.emptyDirs': '빈 폴더도 옮기기',
   'edit.metadata': '권한과 소유자도 옮기기',
   'edit.quietPeriod': '안정 시간',

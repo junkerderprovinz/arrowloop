@@ -563,6 +563,7 @@ const ja: Translations = {
   'sets.manage': 'リストを管理',
   'sets.removeUsed': 'このリストを使うジョブ: {count}。パターンはそれぞれのジョブに自分のものとして残るので、動作は何も変わりません。',
   'sets.removeStranded': 'このリストは空で、これらのジョブがファイルを取る唯一のリストです: {name}。先に別のリストか独自のパターンを設定してください。',
+  'sets.fromFile': '{file} から読み込みます。このリストを変えるには、そのファイルを編集してください。次回の実行で読み直します。',
   'edit.emptyDirs': '空のフォルダーも運ぶ',
   'edit.metadata': '権限と所有者も運ぶ',
   'edit.quietPeriod': '静止時間',

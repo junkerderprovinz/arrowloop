@@ -563,6 +563,7 @@ const sv: Translations = {
   'sets.manage': 'Hantera listor',
   'sets.removeUsed': 'Jobb som använder den här listan: {count}. De behåller dess mönster som sina egna, så för dem ändras ingenting.',
   'sets.removeStranded': 'Den här listan är tom och den enda som de här jobben tar filer från: {name}. Ge dem först en annan lista eller egna mönster.',
+  'sets.fromFile': 'Från {file}. Redigera filen för att ändra listan. Nästa körning läser den igen.',
   'edit.emptyDirs': 'Ta med tomma mappar',
   'edit.metadata': 'Ta med rättigheter och ägare',
   'edit.quietPeriod': 'Lugn period',

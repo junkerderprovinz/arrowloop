@@ -563,6 +563,7 @@ const ca: Translations = {
   'sets.manage': 'Gestiona les llistes',
   'sets.removeUsed': 'Tasques que fan servir aquesta llista: {count}. En conserven els patrons com a propis, així que per a elles no canvia res.',
   'sets.removeStranded': 'Aquesta llista és buida i és l\'única d\'on aquestes tasques agafen fitxers: {name}. Dona\'ls primer una altra llista o patrons propis.',
+  'sets.fromFile': 'De {file}. Per canviar aquesta llista, edita aquest fitxer. La propera execució el tornarà a llegir.',
   'edit.emptyDirs': 'Emporta\'t les carpetes buides',
   'edit.metadata': 'Emporta\'t permisos i propietari',
   'edit.quietPeriod': 'Període de calma',

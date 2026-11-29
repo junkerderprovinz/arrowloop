@@ -563,6 +563,7 @@ const fi: Translations = {
   'sets.manage': 'Hallitse listoja',
   'sets.removeUsed': 'Tätä listaa käyttävät työt: {count}. Ne pitävät listan mallit ominaan, joten niille mikään ei muutu.',
   'sets.removeStranded': 'Tämä lista on tyhjä ja ainoa, josta nämä työt ottavat tiedostoja: {name}. Anna niille ensin toinen lista tai omat mallit.',
+  'sets.fromFile': 'Tiedostosta {file}. Muuta listaa muokkaamalla tätä tiedostoa. Seuraava ajo lukee sen uudelleen.',
   'edit.emptyDirs': 'Ota tyhjät kansiot mukaan',
   'edit.metadata': 'Ota oikeudet ja omistaja mukaan',
   'edit.quietPeriod': 'Rauhoittumisaika',

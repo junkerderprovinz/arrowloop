@@ -563,6 +563,7 @@ const lv: Translations = {
   'sets.manage': 'Pārvaldīt sarakstus',
   'sets.removeUsed': 'Uzdevumi, kas izmanto šo sarakstu: {count}. Tie patur tā šablonus kā savus, tāpēc tiem nekas nemainās.',
   'sets.removeStranded': 'Šis saraksts ir tukšs un vienīgais, no kura šie uzdevumi ņem failus: {name}. Vispirms dod tiem citu sarakstu vai savus šablonus.',
+  'sets.fromFile': 'No {file}. Lai mainītu sarakstu, rediģē šo failu. Nākamā palaišana to nolasīs no jauna.',
   'edit.emptyDirs': 'Ņemt līdzi tukšas mapes',
   'edit.metadata': 'Ņemt līdzi tiesības un īpašnieku',
   'edit.quietPeriod': 'Miera periods',

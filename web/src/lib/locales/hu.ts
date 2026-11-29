@@ -563,6 +563,7 @@ const hu: Translations = {
   'sets.manage': 'Listák kezelése',
   'sets.removeUsed': 'A listát használó feladatok: {count}. A mintáit sajátként megtartják, így náluk semmi sem változik.',
   'sets.removeStranded': 'Ez a lista üres, és ez az egyetlen, amelyből ezek a feladatok fájlokat vesznek: {name}. Előbb adj nekik másik listát vagy saját mintákat.',
+  'sets.fromFile': 'Forrás: {file}. A lista módosításához szerkeszd ezt a fájlt. A következő futás újra beolvassa.',
   'edit.emptyDirs': 'Üres mappák vitele',
   'edit.metadata': 'Jogosultságok és tulajdonos vitele',
   'edit.quietPeriod': 'Nyugalmi idő',

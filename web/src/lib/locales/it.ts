@@ -563,6 +563,7 @@ const it: Translations = {
   'sets.manage': 'Gestisci elenchi',
   'sets.removeUsed': 'Lavori che usano questo elenco: {count}. Ne tengono i modelli come propri, quindi per loro non cambia nulla.',
   'sets.removeStranded': 'Questo elenco è vuoto ed è l\'unico da cui questi lavori prendono file: {name}. Dai loro prima un altro elenco o modelli propri.',
+  'sets.fromFile': 'Da {file}. Per cambiare questo elenco modifica quel file. La prossima esecuzione lo rilegge.',
   'edit.emptyDirs': 'Porta le cartelle vuote',
   'edit.metadata': 'Porta permessi e proprietario',
   'edit.quietPeriod': 'Periodo di quiete',

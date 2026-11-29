@@ -563,6 +563,7 @@ const da: Translations = {
   'sets.manage': 'Administrer lister',
   'sets.removeUsed': 'Job, der bruger denne liste: {count}. De beholder dens mønstre som deres egne, så for dem ændrer intet sig.',
   'sets.removeStranded': 'Denne liste er tom og den eneste, disse job tager filer fra: {name}. Giv dem først en anden liste eller deres egne mønstre.',
+  'sets.fromFile': 'Fra {file}. Ret filen for at ændre listen. Næste kørsel læser den igen.',
   'edit.emptyDirs': 'Tag tomme mapper med',
   'edit.metadata': 'Tag rettigheder og ejer med',
   'edit.quietPeriod': 'Rolig periode',

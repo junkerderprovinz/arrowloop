@@ -563,6 +563,7 @@ const et: Translations = {
   'sets.manage': 'Halda loendeid',
   'sets.removeUsed': 'Selle loendiga töid: {count}. Need jätavad loendi mustrid endale, nii et nende jaoks ei muutu midagi.',
   'sets.removeStranded': 'See loend on tühi ja ainus, millest need tööd faile võtavad: {name}. Anna neile enne teine loend või omad mustrid.',
+  'sets.fromFile': 'Failist {file}. Loendi muutmiseks muuda seda faili. Järgmine käivitus loeb selle uuesti.',
   'edit.emptyDirs': 'Võta tühjad kaustad kaasa',
   'edit.metadata': 'Võta õigused ja omanik kaasa',
   'edit.quietPeriod': 'Rahuperiood',

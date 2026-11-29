@@ -503,7 +503,9 @@ row on **Look** brings back the original one.
 - **Look**: language, design (Dark, Light or System) with the **OLED** switch,
   corners, motion, the job list (Cards or Compact), the tile order, labels and
   colours.
-- **Sync**: the switch for automatic runs, retries and the shared lists.
+- **Sync**: the switch for automatic runs, retries and the shared lists. A list
+  read from a file in the `lists` folder stands there to read, with the file it
+  comes from ([Lists from files](configuration.md#lists-from-files)).
 - **Safety net**: the anomaly notes with their switch, and the
   notifications: when they go out, then a webhook (generic, Discord, Slack,
   Gotify or ntfy), Matrix, email, Apprise, Shoutrrr and Healthchecks.io, each

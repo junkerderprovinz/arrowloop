@@ -563,6 +563,7 @@ const nl: Translations = {
   'sets.manage': 'Lijsten beheren',
   'sets.removeUsed': 'Taken die deze lijst gebruiken: {count}. Ze houden de patronen als hun eigen, dus voor hen verandert er niets.',
   'sets.removeStranded': 'Deze lijst is leeg en de enige waaruit deze taken bestanden halen: {name}. Geef ze eerst een andere lijst of eigen patronen.',
+  'sets.fromFile': 'Uit {file}. Pas dat bestand aan om deze lijst te wijzigen. De volgende run leest het opnieuw.',
   'edit.emptyDirs': 'Lege mappen meenemen',
   'edit.metadata': 'Rechten en eigenaar meenemen',
   'edit.quietPeriod': 'Rustperiode',

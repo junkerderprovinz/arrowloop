@@ -224,7 +224,11 @@ func (r *Runner) keyOf(ref string) string {
 // so the preview describes the tree as it is now. Like every method here that
 // takes a job, it takes the job's id or its name.
 func (r *Runner) Preview(ctx context.Context, name string) (*plan.Plan, error) {
-	j, ok := r.config().Find(name)
+	cfg, err := r.FreshConfig()
+	if err != nil {
+		return nil, err
+	}
+	j, ok := cfg.Find(name)
 	if !ok {
 		return nil, fmt.Errorf("no job called %q", name)
 	}
@@ -379,8 +383,13 @@ func (r *Runner) runAnswering(ctx context.Context, ref string, auto bool, ans an
 	defer r.slots.give()
 
 	// The turn can come long after the job was asked for, and the job may have
-	// been edited, paused or removed meanwhile.
-	cfg := r.config()
+	// been edited, paused or removed meanwhile. A list file that no longer
+	// reads fails the run, which then shows why, rather than filtering by
+	// what the file said before.
+	cfg, listsErr := r.FreshConfig()
+	if listsErr != nil {
+		cfg = r.config()
+	}
 	j, ok = cfg.Find(key)
 	if !ok || auto && !cfg.RunsOnItsOwn(j) {
 		return history.Run{}, ErrWithdrawn
@@ -408,6 +417,9 @@ func (r *Runner) runAnswering(ctx context.Context, ref string, auto bool, ans an
 	// history says why. A before command may be what mounts the drive, so the
 	// drive is looked for once it has run.
 	err := j.Refused()
+	if err == nil {
+		err = listsErr
+	}
 	ranBefore := false
 	if err == nil && j.Before != "" {
 		if err = hook.Run(ctx, j.Before, hookEnv(j, nil)); err != nil {
@@ -1104,6 +1116,22 @@ func (r *Runner) Reload(cfg *job.Config) {
 	case r.reload <- struct{}{}:
 	default:
 	}
+}
+
+// FreshConfig is the configuration in force, read again first when a file in
+// its lists folder changed since it was read, since those files are edited by
+// hand and nothing else would tell the engine.
+func (r *Runner) FreshConfig() (*job.Config, error) {
+	cfg := r.config()
+	if !cfg.ListsChanged() {
+		return cfg, nil
+	}
+	next, err := job.Load(cfg.Path())
+	if err != nil {
+		return nil, err
+	}
+	r.Reload(next)
+	return next, nil
 }
 
 // Config returns the configuration currently in force.
