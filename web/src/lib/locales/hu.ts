@@ -2337,6 +2337,8 @@ const hu: Translations = {
   'pairing.waitNext': 'Várakozás a következő példányra',
   'pairing.searching': 'Más példányok keresése',
   'pairing.notReachable': 'Nem érhető el',
+  'pairing.notReached': 'Még nem érte el',
+  'pairing.notReachedNote': 'A relay listázza, de még nem érte el ezt a példányt. Legtöbbször az egyik eszköz órája jár rosszul: legfeljebb két perc lehet köztük az eltérés.',
   'pairing.behindTitle': 'Nem jöttek át',
   'pairing.behindTip': 'Ezek az eszközök párosítva voltak ezzel, mielőtt csatlakozott az erődhöz, de 30 napon belül nem követték, ezért a régi párosításuk lezárult. Ha egyet át szeretnél hozni, add meg rajta az erőd jelmondatát. Ha már nem használod, egyszerűen távolítsd el.',
   'pairing.relayCheckOpen': 'Ellenőrizendők',

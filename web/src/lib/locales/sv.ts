@@ -2337,6 +2337,8 @@ const sv: Translations = {
   'pairing.waitNext': 'Väntar på nästa instans',
   'pairing.searching': 'Letar efter andra instanser',
   'pairing.notReachable': 'Går inte att nå',
+  'pairing.notReached': 'Inte nådd än',
+  'pairing.notReachedNote': 'Reläet visar den, men den har inte nått den här instansen än. Oftast går klockan fel på en av de två enheterna: de får skilja sig högst två minuter.',
   'pairing.behindTitle': 'Kom inte med',
   'pairing.behindTip': 'De här enheterna var parkopplade med den här innan den gick med i fästningen, men följde inte efter inom 30 dagar, så deras gamla parkoppling är stängd. Vill du ta med en anger du fästningens fras på den. Använder du den inte längre kan du bara ta bort den.',
   'pairing.relayCheckOpen': 'Vad du kan kontrollera',

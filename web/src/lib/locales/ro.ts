@@ -2337,6 +2337,8 @@ const ro: Translations = {
   'pairing.waitNext': 'Așteaptă următoarea instanță',
   'pairing.searching': 'Caută alte instanțe',
   'pairing.notReachable': 'Inaccesibil',
+  'pairing.notReached': 'Încă neatinsă',
+  'pairing.notReachedNote': 'Releul o afișează, dar încă nu a ajuns la această instanță. De cele mai multe ori ceasul unuia dintre cele două dispozitive merge greșit: diferența poate fi de cel mult două minute.',
   'pairing.behindTitle': 'Nu au venit',
   'pairing.behindTip': 'Aceste dispozitive erau împerecheate cu acesta înainte să intre în fortăreață, dar nu l-au urmat în 30 de zile, așa că vechea lor împerechere s-a închis. Ca să aduci unul, introdu pe el fraza fortăreței. Dacă nu-l mai folosești, pur și simplu elimină-l.',
   'pairing.relayCheckOpen': 'Ce poți verifica',

@@ -80,6 +80,7 @@ export interface GroupMember {
   deployment: Deployment;
   address?: string;
   approved: boolean;
+  reached: boolean;
 }
 
 /** An instance approved in the group that the relay does not see now. */

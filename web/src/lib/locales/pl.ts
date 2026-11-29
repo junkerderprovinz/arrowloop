@@ -2337,6 +2337,8 @@ const pl: Translations = {
   'pairing.waitNext': 'Czeka na kolejną instancję',
   'pairing.searching': 'Szuka innych instancji',
   'pairing.notReachable': 'Nieosiągalna',
+  'pairing.notReached': 'Jeszcze nieosiągnięta',
+  'pairing.notReachedNote': 'Relay ją pokazuje, ale nie dotarła jeszcze do tej instancji. Najczęściej zegar na jednym z dwóch urządzeń chodzi źle: mogą się różnić najwyżej o dwie minuty.',
   'pairing.behindTitle': 'Nie przeszły',
   'pairing.behindTip': 'Te urządzenia były sparowane z tym, zanim dołączyło do twierdzy, ale nie poszły za nim w ciągu 30 dni, więc ich stare parowanie zostało zamknięte. Aby zabrać któreś, wpisz na nim frazę twierdzy. Jeśli już go nie używasz, po prostu je usuń.',
   'pairing.relayCheckOpen': 'Co możesz sprawdzić',

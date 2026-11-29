@@ -2337,6 +2337,8 @@ const tr: Translations = {
   'pairing.waitNext': 'Sonraki örnek bekleniyor',
   'pairing.searching': 'Diğer örnekler aranıyor',
   'pairing.notReachable': 'Ulaşılamıyor',
+  'pairing.notReached': 'Henüz ulaşılmadı',
+  'pairing.notReachedNote': 'Aktarıcı onu listeliyor, ancak henüz bu örneğe ulaşmadı. Çoğu zaman iki cihazdan birinin saati yanlıştır: aralarındaki fark en fazla iki dakika olabilir.',
   'pairing.behindTitle': 'Gelmeyenler',
   'pairing.behindTip': 'Bu cihazlar, bu cihaz kaleye katılmadan önce onunla eşleştirilmişti ama 30 gün içinde peşinden gelmediler, bu yüzden eski eşleştirmeleri kapandı. Birini getirmek için o cihaza kalenin ifadesini gir. Artık kullanmıyorsan kaldırman yeterli.',
   'pairing.relayCheckOpen': 'Kontrol edilecekler',

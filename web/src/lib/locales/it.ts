@@ -2337,6 +2337,8 @@ const it: Translations = {
   'pairing.waitNext': 'In attesa della prossima istanza',
   'pairing.searching': 'Ricerca di altre istanze',
   'pairing.notReachable': 'Non raggiungibile',
+  'pairing.notReached': 'Non ancora raggiunta',
+  'pairing.notReachedNote': 'Il relay la elenca, ma non ha ancora raggiunto questa istanza. Il più delle volte l\'orologio di uno dei due dispositivi è sbagliato: possono differire al massimo di due minuti.',
   'pairing.behindTitle': 'Rimasti indietro',
   'pairing.behindTip': 'Questi dispositivi erano associati a questo prima che entrasse nella fortezza, ma non l\'hanno seguito entro 30 giorni, quindi la loro vecchia associazione è chiusa. Per portarne uno con te, inserisci su di esso la frase della fortezza. Se non lo usi più, rimuovilo e basta.',
   'pairing.relayCheckOpen': 'Cosa controllare',

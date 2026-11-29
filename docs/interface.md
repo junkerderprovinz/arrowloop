@@ -581,6 +581,11 @@ key, and **Relay**.
    **This instance's key**, and choose **Approve** on both. Your decision is
    passed on to every other instance of the group.
 
+An instance the relay lists but that has not reached this one yet shows **Not
+reached yet** instead, and has no Approve button until its first call arrives.
+That is most often a clock: the group drops every call whose time is more than
+two minutes away from its own, so set both devices to the right time.
+
 **Show phrase** shows the words again, and asks for the password where one is
 set. **Remove** takes an instance out of the group on every instance: its key
 stops working for good, and it forgets the words. Entering them there again

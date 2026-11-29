@@ -2337,6 +2337,8 @@ const cs: Translations = {
   'pairing.waitNext': 'Čeká se na další instanci',
   'pairing.searching': 'Hledá se po dalších instancích',
   'pairing.notReachable': 'Nedostupné',
+  'pairing.notReached': 'Zatím nedosaženo',
+  'pairing.notReachedNote': 'Relay ji uvádí, ale k této instanci se zatím nedostala. Nejčastěji jde špatně hodiny na jednom ze dvou zařízení: smějí se lišit nejvýš o dvě minuty.',
   'pairing.behindTitle': 'Nepřešla',
   'pairing.behindTip': 'Tato zařízení byla spárovaná s tímto, než se připojilo k pevnosti, ale do 30 dnů ho nenásledovala, takže jejich staré párování je uzavřené. Chcete-li některé přivést, zadejte na něm frázi pevnosti. Pokud ho už nepoužíváte, prostě ho odeberte.',
   'pairing.relayCheckOpen': 'Co zkontrolovat',

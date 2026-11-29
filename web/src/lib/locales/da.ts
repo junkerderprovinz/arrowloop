@@ -2337,6 +2337,8 @@ const da: Translations = {
   'pairing.waitNext': 'Venter på den næste instans',
   'pairing.searching': 'Leder efter andre instanser',
   'pairing.notReachable': 'Ikke tilgængelig',
+  'pairing.notReached': 'Ikke nået endnu',
+  'pairing.notReachedNote': 'Relayet viser den, men den har ikke nået denne instans endnu. Oftest går uret forkert på en af de to enheder: de må højst være to minutter fra hinanden.',
   'pairing.behindTitle': 'Kom ikke med',
   'pairing.behindTip': 'Disse enheder var parret med denne, før den kom ind i fæstningen, men fulgte ikke med inden for 30 dage, så deres gamle parring er lukket. Vil du have en med, så indtast fæstningens sætning på den. Bruger du den ikke længere, så fjern den bare.',
   'pairing.relayCheckOpen': 'Hvad du skal tjekke',

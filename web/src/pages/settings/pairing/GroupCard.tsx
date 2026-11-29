@@ -138,9 +138,18 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
               )}
             </Row>
             {group.members.map((m) => (
-              <Row key={m.id} glyph={glyphFor(m.deployment)} name={m.name || m.id}>
+              <Row
+                key={m.id}
+                glyph={glyphFor(m.deployment)}
+                name={m.name || m.id}
+                note={m.approved || m.reached ? undefined : t('pairing.notReachedNote')}
+              >
                 {kindName(t, m.deployment) && <Mark>{kindName(t, m.deployment)}</Mark>}
-                {m.approved ? <Approved label={t('pairing.approved')} /> : <Badge tone="warn">{t('pairing.pendingTitle')}</Badge>}
+                {m.approved ? (
+                  <Approved label={t('pairing.approved')} />
+                ) : (
+                  <Badge tone="warn">{t(m.reached ? 'pairing.pendingTitle' : 'pairing.notReached')}</Badge>
+                )}
                 {remove(m.id, m.name)}
               </Row>
             ))}

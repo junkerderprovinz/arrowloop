@@ -2337,6 +2337,8 @@ const hr: Translations = {
   'pairing.waitNext': 'Čeka se sljedeća instanca',
   'pairing.searching': 'Traže se druge instance',
   'pairing.notReachable': 'Nedostupno',
+  'pairing.notReached': 'Još nije dosegnuta',
+  'pairing.notReachedNote': 'Relej je prikazuje, ali još nije stigla do ove instance. Najčešće sat na jednom od dvaju uređaja ne ide točno: smiju se razlikovati najviše dvije minute.',
   'pairing.behindTitle': 'Nisu došli',
   'pairing.behindTip': 'Ovi uređaji bili su upareni s ovim prije nego što se pridružio utvrdi, ali ga nisu slijedili u roku od 30 dana pa je njihovo staro uparivanje zatvoreno. Da biste neki doveli, unesite na njemu frazu utvrde. Ako ga više ne koristite, jednostavno ga uklonite.',
   'pairing.relayCheckOpen': 'Što provjeriti',

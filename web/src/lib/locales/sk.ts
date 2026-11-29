@@ -2337,6 +2337,8 @@ const sk: Translations = {
   'pairing.waitNext': 'Čaká sa na ďalšiu inštanciu',
   'pairing.searching': 'Hľadanie ďalších inštancií',
   'pairing.notReachable': 'Nedostupné',
+  'pairing.notReached': 'Zatiaľ nedosiahnutá',
+  'pairing.notReachedNote': 'Relay ju uvádza, ale k tejto inštancii sa zatiaľ nedostala. Najčastejšie idú zle hodiny na jednom z dvoch zariadení: smú sa líšiť najviac o dve minúty.',
   'pairing.behindTitle': 'Neprešli',
   'pairing.behindTip': 'Tieto zariadenia boli spárované s týmto predtým, ako sa pripojilo k pevnosti, ale do 30 dní ho nenasledovali, takže ich staré párovanie je zatvorené. Ak chcete niektoré priviesť, zadajte na ňom frázu pevnosti. Ak ho už nepoužívate, jednoducho ho odstráňte.',
   'pairing.relayCheckOpen': 'Čo skontrolovať',

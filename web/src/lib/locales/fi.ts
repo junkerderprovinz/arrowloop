@@ -2337,6 +2337,8 @@ const fi: Translations = {
   'pairing.waitNext': 'Odottaa seuraavaa instanssia',
   'pairing.searching': 'Etsii muita instansseja',
   'pairing.notReachable': 'Ei tavoitettavissa',
+  'pairing.notReached': 'Ei vielä tavoitettu',
+  'pairing.notReachedNote': 'Välityspalvelin näyttää sen, mutta se ei ole vielä tavoittanut tätä instanssia. Useimmiten toisen laitteen kello on väärässä: ero saa olla enintään kaksi minuuttia.',
   'pairing.behindTitle': 'Eivät tulleet mukaan',
   'pairing.behindTip': 'Nämä laitteet oli pariliitetty tähän ennen kuin se liittyi linnoitukseen, mutta ne eivät seuranneet 30 päivän kuluessa, joten niiden vanha pariliitos on suljettu. Saat laitteen mukaan syöttämällä siihen linnoituksen lauseen. Jos et enää käytä sitä, poista se vain.',
   'pairing.relayCheckOpen': 'Mitä voit tarkistaa',

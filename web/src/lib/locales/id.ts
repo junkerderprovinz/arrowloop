@@ -2337,6 +2337,8 @@ const id: Translations = {
   'pairing.waitNext': 'Menunggu instance berikutnya',
   'pairing.searching': 'Mencari instance lain',
   'pairing.notReachable': 'Tidak dapat dijangkau',
+  'pairing.notReached': 'Belum terjangkau',
+  'pairing.notReachedNote': 'Relay mencantumkannya, tetapi belum sampai ke instans ini. Biasanya jam di salah satu dari dua perangkat tidak tepat: selisihnya paling banyak dua menit.',
   'pairing.behindTitle': 'Tidak ikut',
   'pairing.behindTip': 'Perangkat-perangkat ini dipasangkan dengan yang ini sebelum bergabung ke benteng, tetapi tidak menyusul dalam 30 hari, jadi pemasangan lamanya ditutup. Untuk membawa salah satunya, masukkan frasa benteng di perangkat itu. Kalau sudah tidak dipakai, hapus saja.',
   'pairing.relayCheckOpen': 'Yang perlu diperiksa',

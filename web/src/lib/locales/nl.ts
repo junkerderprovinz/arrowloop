@@ -2337,6 +2337,8 @@ const nl: Translations = {
   'pairing.waitNext': 'Wacht op de volgende instantie',
   'pairing.searching': 'Zoekt naar andere instanties',
   'pairing.notReachable': 'Niet bereikbaar',
+  'pairing.notReached': 'Nog niet bereikt',
+  'pairing.notReachedNote': 'De relay toont hem, maar hij heeft deze instantie nog niet bereikt. Meestal loopt de klok op een van de twee apparaten verkeerd: ze mogen hooguit twee minuten verschillen.',
   'pairing.behindTitle': 'Niet meegekomen',
   'pairing.behindTip': 'Deze apparaten waren met dit apparaat gekoppeld voordat het de vesting in ging, maar zijn binnen 30 dagen niet gevolgd, dus hun oude koppeling is gesloten. Wil je er een meenemen, voer daar dan de frase van de vesting in. Gebruik je het niet meer, verwijder het dan gewoon.',
   'pairing.relayCheckOpen': 'Wat je kunt controleren',

@@ -2337,6 +2337,8 @@ const pt: Translations = {
   'pairing.waitNext': 'A aguardar a próxima instância',
   'pairing.searching': 'A procurar outras instâncias',
   'pairing.notReachable': 'Inacessível',
+  'pairing.notReached': 'Ainda não alcançada',
+  'pairing.notReachedNote': 'O relay mostra-a, mas ainda não chegou a esta instância. Na maioria das vezes o relógio de um dos dois dispositivos está errado: podem diferir no máximo dois minutos.',
   'pairing.behindTitle': 'Ficaram para trás',
   'pairing.behindTip': 'Estes dispositivos estavam emparelhados com este antes de ele entrar na fortaleza, mas não o seguiram em 30 dias, por isso o emparelhamento antigo foi fechado. Para trazer um, introduza nele a frase da fortaleza. Se já não o usa, basta removê-lo.',
   'pairing.relayCheckOpen': 'O que verificar',

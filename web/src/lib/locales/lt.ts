@@ -2337,6 +2337,8 @@ const lt: Translations = {
   'pairing.waitNext': 'Laukiama kito egzemplioriaus',
   'pairing.searching': 'Ieškoma kitų egzempliorių',
   'pairing.notReachable': 'Nepasiekiama',
+  'pairing.notReached': 'Dar nepasiekta',
+  'pairing.notReachedNote': 'Relė ją rodo, bet ji dar nepasiekė šio egzemplioriaus. Dažniausiai netiksliai eina vieno iš dviejų įrenginių laikrodis: skirtumas gali būti ne didesnis kaip dvi minutės.',
   'pairing.behindTitle': 'Nepersikėlė',
   'pairing.behindTip': 'Šie įrenginiai buvo susieti su šiuo prieš jam prisijungiant prie tvirtovės, bet per 30 dienų jo nesekė, todėl jų senasis susiejimas uždarytas. Norėdami vieną perkelti, įveskite jame tvirtovės frazę. Jei jo nebenaudojate, tiesiog pašalinkite.',
   'pairing.relayCheckOpen': 'Ką patikrinti',

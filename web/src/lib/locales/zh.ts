@@ -2337,6 +2337,8 @@ const zh: Translations = {
   'pairing.waitNext': '正在等待下一台实例',
   'pairing.searching': '正在搜索其他实例',
   'pairing.notReachable': '无法连接',
+  'pairing.notReached': '尚未连通',
+  'pairing.notReachedNote': '中继列出了它，但它还没有到达这个实例。多半是两台设备中有一台的时钟不准：两者最多只能相差两分钟。',
   'pairing.behindTitle': '没有跟过来',
   'pairing.behindTip': '这些设备在本设备加入堡垒之前就已与它配对，但在 30 天内没有跟过来，所以它们的旧配对已关闭。要把某台设备带过来，请在那台设备上输入堡垒的口令。如果你不再使用它，直接移除即可。',
   'pairing.relayCheckOpen': '检查项',
