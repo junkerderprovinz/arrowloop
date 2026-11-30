@@ -1041,6 +1041,8 @@ const ms: Translations = {
   'edit.trashHint': 'Pemadaman menjadi pemindahan ke folder tersembunyi bernama .arrowloop di dalam pokok yang disegerakkan, jadi tiada apa yang tugas ini lakukan memusnahkan sesuatu secara kekal, dan fail yang terpadam secara tersilap boleh diambil semula dari tab tong sampah. Folder itu dilihat oleh sesiapa sahaja yang menggunakan perkongsian tersebut, dan itulah sebabnya untuk mematikan pilihan ini: tanpa tong sampah ia tidak pernah dicipta, pemadaman adalah muktamad, begitu juga pihak yang kalah dalam sesuatu percanggahan. Munasabah untuk folder muat turun, idea buruk untuk folder dokumen.',
   'edit.newerWins': 'Dalam percanggahan, versi yang lebih baharu menang',
   'edit.newerWinsHint': 'Jika fail berubah di kedua-dua sisi, versi yang disimpan terakhir menggantikan yang satu lagi, dan yang satu lagi masuk ke tong sampah. ArrowLoop berpandukan jam di kedua-dua sisi. Jika dimatikan, kedua-dua versi kekal dan keputusan dibuat di halaman Percanggahan.',
+  'edit.ignoreDenied': 'Abaikan fail yang tidak boleh diakses oleh ArrowLoop',
+  'edit.ignoreDeniedHint': 'ArrowLoop melangkau fail yang tidak dibenarkan dibaca atau ditulisnya, dan mencuba lagi pada larian seterusnya. Jika gagal dalam dua larian berturut-turut, larian itu dikira gagal. Apabila dihidupkan, fail sebegitu tidak lagi menggagalkan larian, dan ia masih dipaparkan dalam senarai larian bersama sebabnya.',
   'edit.openTrash': 'Buka tong sampah tugas ini',
   'edit.commands': 'Arahan',
   'edit.commandsHint': 'Hanya ditetapkan dalam arrowloop.json: arahan yang dimasukkan di sini akan berjalan pada mesin ini dengan hak program. Menyimpan di sini mengekalkannya seperti sedia ada.',

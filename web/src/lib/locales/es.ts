@@ -1041,6 +1041,8 @@ const es: Translations = {
   'edit.trashHint': 'Un borrado se convierte en un traslado a una carpeta oculta llamada .arrowloop dentro del árbol sincronizado, así que nada de lo que hace esta tarea destruye nada de forma definitiva y un archivo borrado por error se recupera desde la pestaña de la papelera. Esa carpeta la ve todo el que use el recurso compartido, y ese es el motivo para desactivar esto: sin papelera nunca se crea, un borrado es definitivo, y el lado perdedor de un conflicto también. Razonable para una carpeta de descargas, mala idea para una de documentos.',
   'edit.newerWins': 'En un conflicto gana la versión más reciente',
   'edit.newerWinsHint': 'Si un archivo cambió en ambos lados, la versión guardada en último lugar sustituye a la otra, y la otra va a la papelera. ArrowLoop se guía por los relojes de ambos lados. Desactivado, se conservan las dos versiones y la decisión se toma en la página Conflictos.',
+  'edit.ignoreDenied': 'Ignorar archivos a los que ArrowLoop no puede acceder',
+  'edit.ignoreDeniedHint': 'ArrowLoop se salta un archivo que no puede leer ni escribir y lo vuelve a intentar en la siguiente ejecución. Si falla dos ejecuciones seguidas, la ejecución cuenta como fallida. Activado, un archivo así ya no hace fallar ninguna ejecución y sigue apareciendo en la lista de la ejecución con el motivo.',
   'edit.openTrash': 'Abrir la papelera de esta tarea',
   'edit.commands': 'Comandos',
   'edit.commandsHint': 'Solo se definen en arrowloop.json: un comando escrito aquí se ejecutaría en esta máquina con los permisos del programa. Guardar aquí los deja como están.',

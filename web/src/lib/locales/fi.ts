@@ -1041,6 +1041,8 @@ const fi: Translations = {
   'edit.trashHint': 'Poistosta tulee siirto piilotettuun kansioon nimeltä .arrowloop synkronoidun puun sisällä, joten mikään mitä tämä työ tekee ei tuhoa mitään lopullisesti, ja vahingossa poistettu tiedosto haetaan takaisin roskakorivälilehdeltä. Kansion näkee jokainen jakoa käyttävä, ja juuri siksi tämän voi kytkeä pois: ilman roskakoria sitä ei koskaan luoda, poisto on lopullinen, ja niin on ristiriidan hävinnyt puolikin. Latauskansiolle järkevää, asiakirjakansiolle huono ajatus.',
   'edit.newerWins': 'Ristiriidassa uudempi versio voittaa',
   'edit.newerWinsHint': 'Jos tiedosto on muuttunut kummallakin puolella, viimeksi tallennettu versio korvaa toisen ja toinen siirtyy roskakoriin. ArrowLoop luottaa tässä kummankin puolen kelloihin. Pois päältä molemmat versiot jäävät, ja asiasta päätetään Ristiriidat-sivulla.',
+  'edit.ignoreDenied': 'Ohita tiedostot, joihin ArrowLoopilla ei ole pääsyä',
+  'edit.ignoreDeniedHint': 'ArrowLoop ohittaa tiedoston, jota sillä ei ole oikeutta lukea tai kirjoittaa, ja yrittää uudelleen seuraavassa ajossa. Jos se ei onnistu kahdessa peräkkäisessä ajossa, ajo lasketaan epäonnistuneeksi. Kun tämä on päällä, tällainen tiedosto ei enää kaada ajoa, ja se näkyy edelleen ajon luettelossa syineen.',
   'edit.openTrash': 'Avaa tämän työn roskakori',
   'edit.commands': 'Komennot',
   'edit.commandsHint': 'Asetetaan vain tiedostossa arrowloop.json: tähän kirjoitettu komento ajettaisiin tällä koneella ohjelman oikeuksin. Tallentaminen täällä jättää ne ennalleen.',

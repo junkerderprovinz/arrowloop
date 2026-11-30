@@ -169,6 +169,8 @@ export interface JobConfig {
   reportOnly?: boolean;
   noTrash?: boolean;
   newerWins?: boolean;
+  /** Keeps a file the job may not read or write from failing a run when it is left twice in a row. */
+  ignoreDenied?: boolean;
   exclude?: string[];
   include?: string[];
   noDefaultExcludes?: boolean;

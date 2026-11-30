@@ -1041,6 +1041,8 @@ const hr: Translations = {
   'edit.trashHint': 'Brisanje postaje premještanje u skrivenu mapu naziva .arrowloop unutar usklađenog stabla, pa ništa što ovaj zadatak radi ne uništava ništa nepovratno, a greškom obrisanu datoteku vraćaš u kartici smeća. Tu mapu vidi svatko tko koristi dijeljenje, i upravo je to razlog da ovo isključiš: bez smeća nikad ne nastaje, brisanje je konačno, a tako i poražena strana sukoba. Razumno za mapu s preuzimanjima, loša zamisao za mapu s dokumentima.',
   'edit.newerWins': 'U sukobu pobjeđuje novija verzija',
   'edit.newerWinsHint': 'Ako se datoteka promijenila na obje strane, zadnja spremljena verzija zamjenjuje drugu, a druga ide u smeće. ArrowLoop se pritom ravna po satovima obiju strana. Kad je isključeno, ostaju obje verzije i odluka se donosi na stranici Sukobi.',
+  'edit.ignoreDenied': 'Zanemari datoteke kojima ArrowLoop nema pristup',
+  'edit.ignoreDeniedHint': 'ArrowLoop preskače datoteku koju ne smije čitati ni pisati i pokušava ponovno pri sljedećem pokretanju. Ako to ne uspije u dva pokretanja zaredom, pokretanje se smatra neuspjelim. Kad je uključeno, zbog takve datoteke nijedno pokretanje više ne propada, a ona se i dalje vidi na popisu pokretanja s razlogom.',
   'edit.openTrash': 'Otvori smeće ovog zadatka',
   'edit.commands':'Naredbe',
   'edit.commandsHint': 'Postavljaju se samo u arrowloop.json: naredba upisana ovdje izvršila bi se na ovom računalu s pravima programa. Spremanje ovdje ostavlja ih kakve jesu.',
