@@ -1,5 +1,6 @@
 // Package importer turns the setup of another sync program into ArrowLoop jobs
-// and targets: a FolderSync configuration export and a luckyBackup profile.
+// and targets: a FolderSync configuration export or database backup and a
+// luckyBackup profile.
 // It reads and maps only; the caller shows the plan and saves it.
 package importer
 
@@ -31,8 +32,9 @@ const (
 )
 
 var (
-	ErrUnknown    = errors.New("ArrowLoop cannot read this file. It takes its own backups, a FolderSync configuration export and a luckyBackup profile")
-	ErrOldProfile = errors.New("this luckyBackup profile is in the old binary format. Open it in luckyBackup 0.4.2 or newer, save it once and import it again")
+	ErrUnknown         = errors.New("ArrowLoop cannot read this file. It takes its own backups, a FolderSync database backup or configuration export and a luckyBackup profile")
+	ErrOldProfile      = errors.New("this luckyBackup profile is in the old binary format. Open it in luckyBackup 0.4.2 or newer, save it once and import it again")
+	ErrEncryptedBackup = errors.New("this FolderSync backup is protected by a password. Back up the database again in FolderSync without one and import that file")
 )
 
 // Plan is what a file becomes: the jobs and targets to add, what has to be
@@ -82,6 +84,14 @@ func Read(data []byte) (Plan, error) {
 		return p, readLuckyBackup(string(trimmed), &p)
 	case bytes.Contains(data, utf16("appName")) && bytes.Contains(data, utf16("luckyBackup")):
 		return p, ErrOldProfile
+	case bytes.HasPrefix(data, zipMagic), bytes.HasPrefix(data, sqliteMagic):
+		f, err := readFolderSyncDatabase(data)
+		if err != nil {
+			return p, err
+		}
+		p.Source = FolderSync
+		p.folderSync(f)
+		return p, nil
 	}
 	return p, ErrUnknown
 }

@@ -515,8 +515,8 @@ the same order. The browser keeps the order, and **Reset** in the **Tile order**
 row on **Look** brings back the original one.
 
 - **General**: the settings backup, with Export and Import side by side and
-  in its (i) what they cover and that Import also takes a FolderSync export
-  or a luckyBackup profile ([Configuration](configuration.md#moving-over-from-foldersync-or-luckybackup)).
+  in its (i) what they cover and that Import also takes a FolderSync backup
+  or export or a luckyBackup profile ([Configuration](configuration.md#moving-over-from-foldersync-or-luckybackup)).
   Then the workload (bandwidth limit, jobs at once and the run log file), and
   **History**: how many days a run is kept, **Keep forever**, and **Delete**,
   which removes the older runs at once while the last run of every job stays.

@@ -752,6 +752,13 @@ async function send(path: string, method: string, body?: unknown): Promise<void>
   if (!res.ok) throw await refusal(res)
 }
 
+/** A file for the import: its text, or base64 in data for one that is not text. */
+export type ImportFile = { text: string; data?: string }
+
+function importBody(file: ImportFile) {
+  return file.data ? { data: file.data } : { file: file.text }
+}
+
 function post<T>(path: string, body: unknown = {}): Promise<T> {
   return request<T>(path, {
     method: 'POST',
@@ -1003,10 +1010,10 @@ export const api = {
     }),
 
   /** What a file from FolderSync or luckyBackup would add, or which kind of file it is. Saves nothing. */
-  checkImport: (file: string) => post<ImportPlan>('/api/import/check', { file }),
+  checkImport: (file: ImportFile) => post<ImportPlan>('/api/import/check', importBody(file)),
 
   /** Adds what checkImport showed. The engine reads the file again rather than trusting a plan. */
-  applyImport: (file: string) => post<ImportPlan>('/api/import', { file }),
+  applyImport: (file: ImportFile) => post<ImportPlan>('/api/import', importBody(file)),
 
   /** Deletes the runs older than historyKeep, apart from the ones each job's schedule is read from. */
   pruneHistory: () => post<{ runs: number }>('/api/history/prune', {}),

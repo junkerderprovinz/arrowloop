@@ -109,6 +109,11 @@ func readFolderSync(data []byte, p *Plan) error {
 	if err := json.Unmarshal(data, &f); err != nil {
 		return fmt.Errorf("read the FolderSync export: %w", err)
 	}
+	p.folderSync(f)
+	return nil
+}
+
+func (p *Plan) folderSync(f fsFile) {
 	// A target is made only for an account a folder pair uses, so the list
 	// holds no logins nobody needs.
 	made := map[int]string{}
@@ -136,7 +141,6 @@ func readFolderSync(data []byte, p *Plan) error {
 	for _, pair := range f.FolderPairsV2 {
 		p.fsPairV2(f.Accounts, byKey, pair, place)
 	}
-	return nil
 }
 
 func (p *Plan) fsPairV1(a fsAccount, pair fsPair, target func() (string, bool)) {

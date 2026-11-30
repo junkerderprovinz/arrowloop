@@ -5,19 +5,17 @@ import { ConfirmWindow } from '../../components/ConfirmWindow'
 import { IconExport, IconImport } from '../../components/glyphs'
 import { replay } from '../../lib/animate'
 import { api } from '../../lib/api'
-import { download, pickTextFile } from '../../lib/download'
+import { download, pickFile, type PickedFile } from '../../lib/download'
 import { errorText } from '../../lib/errorText'
 import { useT } from '../../lib/i18n'
 import { importSections, type ImportPlan, type ImportSection } from '../../lib/importPlan'
 import { SettingsRow } from './rows'
 
-type Picked = { name: string; text: string }
-
 /**
  * Exports the whole setup, every job and setting, to a file and imports it
  * back, as the last line of the backups card. The same Import takes a
- * FolderSync export or a luckyBackup profile and adds their jobs beside the
- * ones already here.
+ * FolderSync backup or export or a luckyBackup profile and adds their jobs
+ * beside the ones already here.
  */
 export function BackupRow() {
   const { t } = useT()
@@ -26,9 +24,9 @@ export function BackupRow() {
   /** What a file from another program left out when it brought nothing to add. */
   const [leftOut, setLeftOut] = useState<ImportSection[]>([])
   /** Our own backup, waiting for confirmation. */
-  const [picked, setPicked] = useState<Picked | null>(null)
+  const [picked, setPicked] = useState<PickedFile | null>(null)
   /** Another program's file and what it adds, waiting for confirmation. */
-  const [preview, setPreview] = useState<(Picked & { plan: ImportPlan }) | null>(null)
+  const [preview, setPreview] = useState<{ file: PickedFile; plan: ImportPlan } | null>(null)
   const exportButton = useRef<HTMLButtonElement>(null)
   // Keys the error, so each refused import remounts it and shakes again.
   const [refused, setRefused] = useState(0)
@@ -42,7 +40,7 @@ export function BackupRow() {
   // Everything the page holds was read from the configuration that changed.
   const landed = () => window.location.reload()
 
-  function replace(file: Picked) {
+  function replace(file: PickedFile) {
     setRestoring(true)
     setError(null)
     api
@@ -52,27 +50,27 @@ export function BackupRow() {
       .finally(() => setRestoring(false))
   }
 
-  function add(file: Picked) {
+  function add(file: PickedFile) {
     setRestoring(true)
     setError(null)
     api
-      .applyImport(file.text)
+      .applyImport(file)
       .then(landed)
       .catch((e: Error) => fail(errorText(t, e)))
       .finally(() => setRestoring(false))
   }
 
   // The engine tells the files apart by what is in them, not by their names.
-  function look(file: Picked) {
+  function look(file: PickedFile) {
     setRestoring(true)
     setError(null)
     setLeftOut([])
     api
-      .checkImport(file.text)
+      .checkImport(file)
       .then((plan) => {
         if (plan.source === 'ArrowLoop') setPicked(file)
         else if (plan.jobs.length === 0 && plan.targets.length === 0) fail(t('import.nothing'), importSections(plan, t))
-        else setPreview({ ...file, plan })
+        else setPreview({ file, plan })
       })
       .catch((e: Error) => fail(errorText(t, e)))
       .finally(() => setRestoring(false))
@@ -107,7 +105,7 @@ export function BackupRow() {
             busy={restoring}
             disabled={restoring}
             onClick={() => {
-              void pickTextFile('.json,.profile,application/json,text/plain').then((file) => {
+              void pickFile('.json,.profile,.zip,.db,application/json,application/zip,text/plain').then((file) => {
                 if (file) look(file)
               })
             }}
@@ -141,7 +139,7 @@ export function BackupRow() {
       {preview && (
         <ConfirmWindow
           title={t('import.title', { source: preview.plan.source })}
-          message={t('import.confirm', { file: preview.name })}
+          message={t('import.confirm', { file: preview.file.name })}
           confirmLabel={t('import.add')}
           confirmLabelKey="import.add"
           confirmGlyph={<IconImport />}
@@ -149,7 +147,7 @@ export function BackupRow() {
           extra={<Sections sections={importSections(preview.plan, t)} />}
           onCancel={() => setPreview(null)}
           onConfirm={() => {
-            const file = preview
+            const { file } = preview
             setPreview(null)
             add(file)
           }}

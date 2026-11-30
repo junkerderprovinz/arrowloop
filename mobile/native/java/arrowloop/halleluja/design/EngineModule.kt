@@ -16,6 +16,7 @@ import android.os.Environment
 import android.os.PowerManager
 import android.provider.OpenableColumns
 import android.provider.Settings
+import android.util.Base64
 import com.facebook.react.bridge.ActivityEventListener
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.LifecycleEventListener
@@ -483,7 +484,9 @@ class EngineModule(private val context: ReactApplicationContext) :
 
     /**
      * Opens Android's file picker and resolves with the chosen file's name and
-     * text, or with null on Back. The file is read through the picker's grant,
+     * text, or with null on Back. A file holding a zero byte, such as
+     * FolderSync's zipped database, comes as base64 in data instead, since
+     * reading it as text would mangle it. The file is read through the picker's grant,
      * so it can come from anywhere the picker reaches, a cloud app's included.
      */
     @ReactMethod
@@ -511,11 +514,16 @@ class EngineModule(private val context: ReactApplicationContext) :
         val resolver = context.contentResolver
         val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
             ?.use { if (it.moveToFirst()) it.getString(0) else null }
-        val text = resolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+        val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
             ?: throw IOException("could not open ${name ?: uri}")
         return Arguments.createMap().apply {
             putString("name", name ?: uri.lastPathSegment ?: uri.toString())
-            putString("text", text)
+            if (bytes.contains(0.toByte())) {
+                putString("text", "")
+                putString("data", Base64.encodeToString(bytes, Base64.NO_WRAP))
+            } else {
+                putString("text", bytes.toString(Charsets.UTF_8))
+            }
         }
     }
 
