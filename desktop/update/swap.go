@@ -39,19 +39,27 @@ func (u *Updater) Swap(download string, rel *Release) error {
 }
 
 // Cleanup removes what an earlier run left behind: the program an update
-// replaced, and downloads that never reached Swap.
-func (u *Updater) Cleanup() {
+// replaced, and downloads that never reached Swap. Windows keeps a program
+// that still runs, and Cleanup returns those for the caller to try again once
+// they have ended.
+func (u *Updater) Cleanup() (running []string) {
 	target, err := u.target()
 	if err != nil {
 		u.logf("update: %v", err)
-		return
+		return nil
 	}
 	leftovers, _ := filepath.Glob(filepath.Join(filepath.Dir(target), downloadPrefix(target)+"*"))
 	for _, p := range append(leftovers, target+".old") {
-		if err := os.RemoveAll(p); err != nil {
+		err := os.RemoveAll(p)
+		switch {
+		case err == nil:
+		case runtime.GOOS == "windows" && errors.Is(err, fs.ErrPermission):
+			running = append(running, p)
+		default:
 			u.logf("update: removing %s: %v", p, err)
 		}
 	}
+	return running
 }
 
 func (u *Updater) target() (string, error) {
