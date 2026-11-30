@@ -19,7 +19,6 @@ desktop/build/bin
 
 .github
 docs
-templates
 scripts
 *.md
 LICENSE

@@ -75,7 +75,7 @@ the older versions.
     <p class="al-downloads__platform">Unraid</p>
     <div class="al-downloads__links">
       <a class="md-button md-button--primary" href="https://ca.unraid.net/apps/arrowloop-04rvnbl1yv3wn1">Community Applications</a>
-      <a class="md-button" href="https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/templates/my-ArrowLoop.xml" aria-label="Unraid template">Template</a>
+      <a class="md-button" href="https://raw.githubusercontent.com/junkerderprovinz/unraid-apps/main/arrowloop/arrowloop.xml" aria-label="Unraid template">Template</a>
     </div>
   </div>
   <div class="al-downloads__row">
