@@ -1,6 +1,11 @@
 package main
 
-import "github.com/junkerderprovinz/arrowloop/internal/deskset"
+import (
+	"os"
+	"time"
+
+	"github.com/junkerderprovinz/arrowloop/internal/deskset"
+)
 
 // product names the installation for all users: its entry under Apps and its
 // folder under ProgramData, and the user's own folder for the configuration.
@@ -28,3 +33,22 @@ func installerLanguage() string {
 // installer's language in the folder under ProgramData, which the installer
 // opens to every user.
 const machineSettingsFile = "settings.json"
+
+// requestLasts is how long the task honours Update now's request. One the task
+// never saw is past by its next daily run.
+const requestLasts = 10 * time.Minute
+
+// requested reports whether the switch file holds an Update now that no run of
+// the task has answered yet, recent enough to come from a click just now.
+// Every run writes to its log, so a request older than the log's last write
+// has had its answer.
+func requested(switchFile, logFile string, now time.Time) bool {
+	at := deskset.UpdateRequested(switchFile)
+	if at.IsZero() || now.Sub(at) > requestLasts || at.Sub(now) > time.Minute {
+		return false
+	}
+	if info, err := os.Stat(logFile); err == nil && !at.After(info.ModTime()) {
+		return false
+	}
+	return true
+}

@@ -199,8 +199,11 @@ func TestAFailedUpdateNowSaysWhyAndKeepsRunning(t *testing.T) {
 }
 
 // installedAt makes up the copy installed for all users, at version until
-// put records a newer one.
-func installedAt(up *updater, version string) (put func(string)) {
+// put records a newer one, with its switch in a shared file as the installer
+// leaves it.
+func installedAt(t *testing.T, up *updater, version string) (put func(string)) {
+	t.Helper()
+	up.settings.KeepAutoUpdateIn(filepath.Join(t.TempDir(), "settings.json"))
 	var mu sync.Mutex
 	up.installed = true
 	up.inPlace = func() string {
@@ -217,7 +220,7 @@ func installedAt(up *updater, version string) (put func(string)) {
 
 func TestTheInstalledCopyUpdatesNowThroughTheScheduledTask(t *testing.T) {
 	up, r := testUpdater(t, releaseServer(t, "v3.0.2"))
-	put := installedAt(up, "3.0.1")
+	put := installedAt(t, up, "3.0.1")
 	var ran atomic.Int32
 	up.task = func(context.Context) error {
 		ran.Add(1)
@@ -235,7 +238,7 @@ func TestTheInstalledCopyUpdatesNowThroughTheScheduledTask(t *testing.T) {
 
 func TestTheInstalledCopyAsksForAnAdministratorWhenWindowsRefusesTheTask(t *testing.T) {
 	up, r := testUpdater(t, releaseServer(t, "v3.0.2"))
-	put := installedAt(up, "3.0.1")
+	put := installedAt(t, up, "3.0.1")
 	up.task = func(context.Context) error { return fmt.Errorf("start the update task: %w", errTaskRefused) }
 	up.elevate = func() error {
 		put("3.0.2")
@@ -248,32 +251,50 @@ func TestTheInstalledCopyAsksForAnAdministratorWhenWindowsRefusesTheTask(t *test
 	}
 }
 
-// The task obeys the switch, so with it off only an administrator's run
-// updates.
-func TestTheInstalledCopyWithUpdatesSwitchedOffAsksForAnAdministrator(t *testing.T) {
+// The task skips its runs while the switch is off, but takes a request Update
+// now leaves just before it starts the task.
+func TestTheInstalledCopyUpdatesNowThroughTheTaskWithUpdatesSwitchedOff(t *testing.T) {
 	up, r := testUpdater(t, releaseServer(t, "v3.0.2"))
-	off := up.settings.Get()
-	off.AutoUpdate = false
-	if err := up.settings.Set(off); err != nil {
+	shared := filepath.Join(t.TempDir(), "settings.json")
+	if err := os.WriteFile(shared, []byte(`{"autoUpdate":false}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	put := installedAt(up, "3.0.1")
+	put := installedAt(t, up, "3.0.1")
+	up.settings.KeepAutoUpdateIn(shared)
 	var asked atomic.Bool
-	up.elevate = func() error {
-		asked.Store(true)
+	up.task = func(context.Context) error {
+		asked.Store(!deskset.UpdateRequested(shared).IsZero())
 		put("3.0.2")
 		return nil
 	}
 
 	up.Start()
 	if got := settled(t, up, r); !asked.Load() || got.Restarts != 1 {
-		t.Errorf("asked for an administrator: %v, status %+v", asked.Load(), got)
+		t.Errorf("the task found a request: %v, status %+v", asked.Load(), got)
+	}
+	if deskset.ReadAutoUpdate(shared) {
+		t.Error("Update now switched automatic updates on")
+	}
+}
+
+func TestTheInstalledCopyAsksForAnAdministratorWhenItCannotLeaveTheRequest(t *testing.T) {
+	up, r := testUpdater(t, releaseServer(t, "v3.0.2"))
+	put := installedAt(t, up, "3.0.1")
+	up.settings.KeepAutoUpdateIn(filepath.Join(t.TempDir(), "missing", "settings.json"))
+	up.elevate = func() error {
+		put("3.0.2")
+		return nil
+	}
+
+	up.Start()
+	if got := settled(t, up, r); got.Restarts != 1 || got.Ready != "3.0.2" {
+		t.Errorf("status %+v, want a restart into 3.0.2", got)
 	}
 }
 
 func TestTheInstalledCopySaysSoWhenTheTaskPutsNothingInPlace(t *testing.T) {
 	up, r := testUpdater(t, releaseServer(t, "v3.0.2"))
-	installedAt(up, "3.0.1")
+	installedAt(t, up, "3.0.1")
 	up.task = func(context.Context) error { return nil }
 
 	up.Start()
@@ -286,7 +307,7 @@ func TestTheInstalledCopySaysSoWhenTheTaskPutsNothingInPlace(t *testing.T) {
 
 func TestTheInstalledCopyRestartsIntoWhatTheDailyTaskPutInPlace(t *testing.T) {
 	up, r := testUpdater(t, noServer(t))
-	installedAt(up, "3.0.2")
+	installedAt(t, up, "3.0.2")
 
 	up.Start()
 	if got := settled(t, up, r); got.Restarts != 1 {
