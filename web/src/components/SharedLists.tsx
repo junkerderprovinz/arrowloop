@@ -11,7 +11,7 @@ import { Empty } from './Shell'
 import { api, type RawJob } from '../lib/api'
 import { Button } from '../lib/glimstone/Button'
 import { errorText } from '../lib/errorText'
-import { useHost, type SharedLists } from '../lib/host'
+import { listNames, useHost, type SharedLists } from '../lib/host'
 import { useT } from '../lib/i18n'
 import { addList, handOver, jobsUsing, offered, setSide, stranded, type SetChoice, type Way } from '../lib/sharedLists'
 
@@ -30,11 +30,14 @@ type Choice = SetChoice & { include?: string[]; exclude?: string[] }
 /** The editor, for the settings page and the window the job form opens. */
 export function SharedListEditor({
   sets,
+  files = {},
   onChange,
   editing,
   onRemoved,
 }: {
   sets: Sets
+  /** The lists read from files, shown to read beside the ones edited here. */
+  files?: Sets
   onChange: (next: Sets) => void
   /** The job open in a form, counted by what it picks now rather than by what was saved. */
   editing?: Choice & { name: string }
@@ -81,7 +84,7 @@ export function SharedListEditor({
 
   return (
     <div className="flex flex-col gap-4">
-      {names.length === 0 && <Empty glyph={<IconSync />}>{t('sets.none')}</Empty>}
+      {names.length === 0 && Object.keys(files).length === 0 && <Empty glyph={<IconSync />}>{t('sets.none')}</Empty>}
 
       {names.map((name) => (
         <div key={name} className="flex flex-col gap-1.5">
@@ -104,6 +107,12 @@ export function SharedListEditor({
         </div>
       ))}
 
+      {Object.keys(files)
+        .sort()
+        .map((name) => (
+          <FileList key={name} name={name} patterns={files[name]!} />
+        ))}
+
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <Text value={adding} onChange={setAdding} placeholder={t('sets.newName')} mono />
@@ -112,7 +121,7 @@ export function SharedListEditor({
           title={t('sets.add')}
           labelKey="sets.add"
           onClick={() => {
-            const next = addList(sets, adding)
+            const next = adding.trim() in files ? null : addList(sets, adding)
             if (!next) return
             onChange(next)
             setAdding('')
@@ -179,7 +188,7 @@ export function SharedListField({
       .catch(() => setNames([]))
   }, [host])
 
-  const available = lists ? Object.keys(lists.sets).sort() : names
+  const available = lists ? listNames(lists) : names
   if (available === null) return null
   if (available.length === 0 && !editable) {
     return <p className="text-subline text-stone-textMuted">{t('sets.noneYet')}</p>
@@ -211,7 +220,7 @@ export function SharedListField({
     }
   }
   const create = async () => {
-    const next = addList(lists!.sets, naming ?? '')
+    const next = (naming ?? '').trim() in (lists!.files ?? {}) ? null : addList(lists!.sets, naming ?? '')
     if (!next) return
     const name = (naming ?? '').trim()
     if (await save(next)) {
@@ -248,15 +257,19 @@ export function SharedListField({
         </div>
       )}
       {editable &&
-        picked.map((name) => (
-          <ListPatterns
-            key={name}
-            name={name}
-            patterns={lists.sets[name] ?? []}
-            jobs={jobsUsing(lists.jobs as (SetChoice & { name: string })[], name, { ...job, name: job.name ?? '' })}
-            onSave={(patterns) => save({ ...lists.sets, [name]: patterns })}
-          />
-        ))}
+        picked.map((name) =>
+          lists.files?.[name] ? (
+            <FileList key={name} name={name} patterns={lists.files[name]} />
+          ) : (
+            <ListPatterns
+              key={name}
+              name={name}
+              patterns={lists.sets[name] ?? []}
+              jobs={jobsUsing(lists.jobs as (SetChoice & { name: string })[], name, { ...job, name: job.name ?? '' })}
+              onSave={(patterns) => save({ ...lists.sets, [name]: patterns })}
+            />
+          ),
+        )}
       {refused && <p className="text-subline text-statusFail">{refused}</p>}
       {editable && (
         <div className="flex justify-end">
@@ -291,6 +304,7 @@ export function SharedListField({
         >
           <SharedListEditor
             sets={managing}
+            files={lists?.files}
             onChange={setManaging}
             editing={{ ...job, name: job.name ?? '' }}
             onRemoved={(name, patterns) => void removed(name, patterns)}
@@ -298,6 +312,25 @@ export function SharedListField({
           {refused && <p className="mt-3 text-subline text-statusFail">{refused}</p>}
         </Dialog>
       )}
+    </div>
+  )
+}
+
+/** A list read from a file in the lists folder, which only that file changes. */
+function FileList({ name, patterns }: { name: string; patterns: string[] }) {
+  const { t } = useT()
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label className="flex flex-col gap-1.5">
+        <span className="min-w-0 truncate font-mono text-subline font-medium">{name}</span>
+        <textarea
+          readOnly
+          value={patterns.join('\n')}
+          rows={3}
+          className="glim-input glim-input--area glim-input--mono resize-y"
+        />
+      </label>
+      <p className="text-subline text-stone-textSub">{t('sets.fromFile', { file: `lists/${name}.txt` })}</p>
     </div>
   )
 }

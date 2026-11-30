@@ -60,6 +60,7 @@ export function SyncPage() {
       <Card title={t('engine.sets')} hint={t('engine.setsHint')} hueIndex={cardHue()}>
         <SharedListEditor
           sets={(draft.excludeSets as Sets | undefined) ?? {}}
+          files={draft.listFiles}
           onChange={(next) => patch({ excludeSets: next })}
         />
       </Card>

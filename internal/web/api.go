@@ -1047,27 +1047,41 @@ func checkBackupFolder(update map[string]any, current *job.Config) error {
 // map so keys this build does not know survive a round trip, and the values a
 // new job starts from.
 func (s *Server) readSettings(w http.ResponseWriter, r *http.Request) {
-	cfg := s.Runner.Config()
+	cfg, err := s.Runner.FreshConfig()
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
 	settings, err := cfg.SettingsAsMap()
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, settingsView(settings, cfg.Notify))
+	writeJSON(w, http.StatusOK, settingsView(settings, cfg))
 }
 
-// newJobKey carries the values a new job starts from in the settings answer.
-// A page may send the whole answer back, so writeSettings drops it again.
-const newJobKey = "newJob"
+// newJobKey carries the values a new job starts from in the settings answer,
+// and listFilesKey the shared lists read from the lists folder, which only
+// their files change. A page may send the whole answer back, so writeSettings
+// drops both again.
+const (
+	newJobKey    = "newJob"
+	listFilesKey = "listFiles"
+)
 
 // settingsView is the settings as a page reads them. A defaults block stays
 // out even while a file that could not be written still has one.
-func settingsView(settings map[string]any, n job.Notify) map[string]any {
+func settingsView(settings map[string]any, cfg *job.Config) map[string]any {
 	for _, k := range keysLike(settings, "defaults") {
 		delete(settings, k)
 	}
-	settings = withChannels(settings, n)
+	settings = withChannels(settings, cfg.Notify)
 	settings[newJobKey] = job.StartingValues()
+	lists := cfg.FileLists()
+	if lists == nil {
+		lists = map[string][]string{}
+	}
+	settings[listFilesKey] = lists
 	return settings
 }
 
@@ -1189,7 +1203,7 @@ func (s *Server) writeSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	for _, k := range keysLike(body, newJobKey) {
+	for _, k := range append(keysLike(body, newJobKey), keysLike(body, listFilesKey)...) {
 		delete(body, k)
 	}
 
@@ -1221,7 +1235,7 @@ func (s *Server) writeSettings(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, settingsView(settings, next.Notify))
+	writeJSON(w, http.StatusOK, settingsView(settings, next))
 }
 
 // writeJobOrder puts the jobs in the order a list shows after somebody moved

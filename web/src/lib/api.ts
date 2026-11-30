@@ -476,6 +476,8 @@ export type Settings = {
   }
   /** Shared lists, by name. A job includes or excludes each by name. */
   excludeSets?: Record<string, string[]>
+  /** Shared lists read from the text files in the lists folder, which only those files change. */
+  listFiles?: Record<string, string[]>
   notify?: Notify
   [key: string]: unknown
 }

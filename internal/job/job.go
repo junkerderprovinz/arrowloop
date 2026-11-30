@@ -59,7 +59,8 @@ type Config struct {
 	// Anomalies is what the engine reports about a job beyond a failed run.
 	Anomalies Anomalies `json:"anomalies,omitempty"`
 
-	// ExcludeSets are reusable pattern lists that a job asks for by name.
+	// ExcludeSets are reusable pattern lists that a job asks for by name. The
+	// lists read from the lists folder are among them.
 	ExcludeSets map[string][]string `json:"excludeSets,omitempty"`
 
 	// Language is the interface language the phone app was set to. It lives
@@ -90,6 +91,11 @@ type Config struct {
 	// retired lists field names in the file that this program no longer
 	// understands, so a caller can say what was ignored.
 	retired []string
+
+	// fileLists are the shared lists read from the lists folder, and
+	// listStamp what that folder held when they were read.
+	fileLists map[string][]string
+	listStamp string
 
 	// unsettled is set when a job in the file had no id of its own, or one
 	// an earlier job had, so Load writes the ids it gave them back.
@@ -733,6 +739,9 @@ func load(path string) (*Config, error) {
 		return nil, err
 	}
 	if err := cfg.AutoBackup.check(); err != nil {
+		return nil, err
+	}
+	if err := cfg.readFileLists(); err != nil {
 		return nil, err
 	}
 

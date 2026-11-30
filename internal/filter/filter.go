@@ -57,7 +57,8 @@ type Set struct {
 //
 // A pattern without a slash matches the file name anywhere in the tree, the way
 // .gitignore behaves, so "*.tmp" catches "a/b/c.tmp". A pattern with a slash is
-// matched against the whole relative path. "**" spans directory separators,
+// matched against the whole relative path, so a leading slash ties a single
+// name to the top of the job. "**" spans directory separators,
 // "*" and "?" do not, and "**/" also matches no directory at all.
 func New(patterns []string) (*Set, error) {
 	// Names are compared composed on both ends, since a Mac and the service
@@ -172,7 +173,7 @@ func matchesAny(patterns []string, res []*regexp.Regexp, rel string) bool {
 			return true
 		}
 		// A pattern naming a directory takes everything under it.
-		if strings.HasPrefix(rel, patterns[i]+"/") || inFolderNamed(rel, patterns[i]) {
+		if strings.HasPrefix(rel, strings.TrimPrefix(patterns[i], "/")+"/") || inFolderNamed(rel, patterns[i]) {
 			return true
 		}
 	}
@@ -200,7 +201,8 @@ func (s *Set) ExcludesTree(dir string) bool {
 	}
 	dir = norm.NFC.String(dir)
 	for i, p := range s.patterns {
-		if dir == p || strings.HasPrefix(dir, p+"/") || inFolderNamed(dir+"/", p) {
+		rooted := strings.TrimPrefix(p, "/")
+		if dir == rooted || strings.HasPrefix(dir, rooted+"/") || inFolderNamed(dir+"/", p) {
 			return true
 		}
 		if s.trees[i] != nil && s.trees[i].MatchString(dir) {
@@ -213,7 +215,7 @@ func (s *Set) ExcludesTree(dir string) bool {
 // compile turns one glob into an anchored regular expression. path.Match has
 // no pattern that spans directory separators, so it cannot express "**".
 func compile(glob string) (*regexp.Regexp, error) {
-	pattern := []rune(glob)
+	pattern := []rune(strings.TrimPrefix(glob, "/"))
 	var b strings.Builder
 	b.WriteString("^")
 	for i := 0; i < len(pattern); i++ {

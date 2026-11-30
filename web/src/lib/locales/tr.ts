@@ -563,6 +563,7 @@ const tr: Translations = {
   'sets.manage': 'Listeleri yönet',
   'sets.removeUsed': 'Bu listeyi kullanan işler: {count}. Desenlerini kendi desenleri olarak tutarlar, yani onlar için hiçbir şey değişmez.',
   'sets.removeStranded': 'Bu liste boş ve bu işlerin dosya aldığı tek liste: {name}. Önce onlara başka bir liste ya da kendi desenlerini ver.',
+  'sets.fromFile': '{file} dosyasından. Bu listeyi değiştirmek için o dosyayı düzenle. Sonraki çalıştırma onu yeniden okur.',
   'edit.emptyDirs': 'Boş klasörleri de taşı',
   'edit.metadata': 'İzinleri ve sahibi de taşı',
   'edit.quietPeriod': 'Sakin süre',

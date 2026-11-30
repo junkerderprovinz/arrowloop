@@ -319,7 +319,9 @@ export function JobForm({
       .then(setLists)
       .catch(() => setLists(null))
   }, [host])
-  const emptySets = lists ? Object.keys(lists.sets).filter((name) => lists.sets[name]!.length === 0) : []
+  const emptySets = lists
+    ? Object.entries({ ...lists.sets, ...lists.files }).flatMap(([name, patterns]) => (patterns.length === 0 ? [name] : []))
+    : []
   const direction: Direction = job.direction ?? 'both'
   const schedule = useSchedule({
     value: job.schedule ?? '',

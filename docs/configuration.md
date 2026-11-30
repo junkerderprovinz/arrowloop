@@ -191,7 +191,8 @@ any depth, so `*.tmp` catches `a/b/c.tmp`, and a plain name such as `Cache`
 hides every folder of that name with all it holds, wherever it sits. A pattern
 with a wildcard matches the name alone, so a folder called `old.tmp` is still
 synced. With a slash a pattern matches the whole path relative to the side's
-root. `**` crosses directory separators, `*` and `?` do not, and naming a
+root, so a leading slash, as in `/notes.txt`, ties a name to the top of the
+side. `**` crosses directory separators, `*` and `?` do not, and naming a
 directory hides everything under it. A pattern ending in `/**`, such as
 `**/Cache/**`, hides the folder it names along with its contents, so a job that
 carries empty folders does not recreate it empty on the other side.
@@ -273,6 +274,47 @@ one of its lists gets a pattern. Without that, emptying a list would turn a job
 that moves the photos out of a camera folder into one that moves the whole
 folder. In the interface the lists are kept on the **Sync** tile under
 **Settings**, on the desktop, in the browser and on the phone.
+
+### Lists from files
+
+Every `.txt` file in the `lists` folder beside `arrowloop.json` is a shared list
+as well, named after the file, so `lists/junk.txt` is the list `junk`. On Unraid
+that is `/config/lists`. This is for lists kept outside ArrowLoop, such as the
+exclude files of an rsync script, which can then stay where they are and be
+linked or copied in.
+
+The file has one pattern per line. Blank lines and lines starting with `#` or
+`;` are skipped, and a leading `- ` is dropped, as rsync does. rsync matches a
+name at any depth even when the pattern has a slash, and excluding a folder
+takes its contents along, so each line is widened to match the same files:
+
+| In the file | Matches | Becomes |
+|---|---|---|
+| `node_modules` | the name at any depth, and everything inside a folder of that name | `node_modules`, `**/node_modules/**` |
+| `cache/` | only folders of that name, at any depth, with their contents | `**/cache/**` |
+| `src/gen` | that path at any depth, not only at the top | `**/src/gen`, `**/src/gen/**` |
+| `/build` | `build` at the top of the side | `/build` |
+
+A file that rsync would read differently from any list of patterns is refused
+when the configuration is read, with the file and the line in the message: an
+include rule (`+ `), a line that is only `!`, and a pattern with `[ ]` sets or a
+backslash escape. Lines like those depend on rsync's order of rules or on
+syntax ArrowLoop's patterns do not have, and read as plain patterns they would
+keep out more or less than the file says, with nothing to show for it. An include rule
+belongs in a list of its own, which a job can then include.
+
+A list is defined either in `arrowloop.json` or in a file. The same name in
+both places is refused. The files are read when the engine starts and
+again before every run and preview once one of them changed, so an edit counts
+from the next run on without a restart. A run whose list file no longer reads
+fails and says why. The interface shows these lists with their patterns but
+does not edit them: the file stays the one place they are written.
+
+The settings backup holds `arrowloop.json` alone, so copy the `lists` folder
+along when moving to another machine. A restore whose jobs name a list the new
+machine has no file for is refused and leaves the old setup as it was. On the
+phone the folder sits in the app's private storage, where it cannot be reached
+from outside.
 
 ## Keeping old versions
 

@@ -563,6 +563,7 @@ const sk: Translations = {
   'sets.manage': 'Spravovať zoznamy',
   'sets.removeUsed': 'Úlohy, ktoré tento zoznam používajú: {count}. Jeho vzory si ponechajú ako vlastné, takže sa pre ne nič nezmení.',
   'sets.removeStranded': 'Tento zoznam je prázdny a je jediný, z ktorého tieto úlohy berú súbory: {name}. Najprv im daj iný zoznam alebo vlastné vzory.',
+  'sets.fromFile': 'Zo súboru {file}. Zoznam zmeníš úpravou tohto súboru. Ďalší beh si ho načíta znova.',
   'edit.emptyDirs': 'Brať prázdne priečinky',
   'edit.metadata': 'Brať práva a vlastníka',
   'edit.quietPeriod': 'Čas pokoja',

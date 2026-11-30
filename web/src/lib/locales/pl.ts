@@ -563,6 +563,7 @@ const pl: Translations = {
   'sets.manage': 'Zarządzaj listami',
   'sets.removeUsed': 'Zadania, które używają tej listy: {count}. Zachowują jej wzorce jako własne, więc dla nich nic się nie zmienia.',
   'sets.removeStranded': 'Ta lista jest pusta i jest jedyną, z której te zadania biorą pliki: {name}. Najpierw daj im inną listę albo własne wzorce.',
+  'sets.fromFile': 'Z pliku {file}. Aby zmienić tę listę, edytuj ten plik. Następne uruchomienie wczyta go ponownie.',
   'edit.emptyDirs': 'Przenoś puste foldery',
   'edit.metadata': 'Przenoś uprawnienia i właściciela',
   'edit.quietPeriod': 'Okres ciszy',

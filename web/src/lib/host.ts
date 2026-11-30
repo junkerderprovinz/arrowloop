@@ -20,16 +20,23 @@ export type Host = {
   saveSharedLists?: (sets: Record<string, string[]>) => Promise<void>
 }
 
-export type SharedLists = { sets: Record<string, string[]>; jobs: RawJob[] }
+/** The lists this instance edits, the ones read from files, and every job. */
+export type SharedLists = { sets: Record<string, string[]>; files?: Record<string, string[]>; jobs: RawJob[] }
 
-const sharedLists = () =>
-  api.settings().then((s: Settings) => (s.excludeSets as Record<string, string[]> | undefined) ?? {})
+const listsIn = (s: Settings) => ({
+  sets: (s.excludeSets as Record<string, string[]> | undefined) ?? {},
+  files: s.listFiles ?? {},
+})
+
+/** Every list a job can pick, the ones read from files among them. */
+export const listNames = ({ sets, files }: Pick<SharedLists, 'sets' | 'files'>) =>
+  [...new Set([...Object.keys(sets), ...Object.keys(files ?? {})])].sort()
 
 export const THIS_HOST: Host = {
   browse: (path, hidden) => api.browse(path, hidden),
   makeDir: (parent, name) => api.makeDir(parent, name),
-  excludeSets: () => sharedLists().then((sets) => Object.keys(sets).sort()),
-  sharedLists: () => Promise.all([sharedLists(), api.config()]).then(([sets, config]) => ({ sets, jobs: config.jobs })),
+  excludeSets: () => api.settings().then((s) => listNames(listsIn(s))),
+  sharedLists: () => Promise.all([api.settings(), api.config()]).then(([s, config]) => ({ ...listsIn(s), jobs: config.jobs })),
   saveSharedLists: (sets) => api.saveSettings({ excludeSets: sets }).then(() => undefined),
 }
 

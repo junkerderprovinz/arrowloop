@@ -563,6 +563,7 @@ const fr: Translations = {
   'sets.manage': 'Gérer les listes',
   'sets.removeUsed': 'Tâches qui utilisent cette liste : {count}. Elles gardent ses motifs comme les leurs, donc rien ne change pour elles.',
   'sets.removeStranded': 'Cette liste est vide et c\'est la seule d\'où ces tâches prennent des fichiers : {name}. Donne-leur d\'abord une autre liste ou leurs propres motifs.',
+  'sets.fromFile': 'Lue depuis {file}. Pour changer cette liste, modifie ce fichier. La prochaine exécution le relit.',
   'edit.emptyDirs': 'Emporter les dossiers vides',
   'edit.metadata': 'Emporter les droits et le propriétaire',
   'edit.quietPeriod': 'Période de calme',

@@ -563,6 +563,7 @@ const gl: Translations = {
   'sets.manage': 'Xestionar listas',
   'sets.removeUsed': 'Tarefas que usan esta lista: {count}. Conservan os seus patróns como propios, así que para elas non cambia nada.',
   'sets.removeStranded': 'Esta lista está baleira e é a única da que estas tarefas toman ficheiros: {name}. Dálles primeiro outra lista ou patróns propios.',
+  'sets.fromFile': 'De {file}. Para cambiar esta lista, edita ese ficheiro. A próxima execución volve lelo.',
   'edit.emptyDirs': 'Levar os cartafoles baleiros',
   'edit.metadata': 'Levar permisos e propietario',
   'edit.quietPeriod': 'Período de calma',

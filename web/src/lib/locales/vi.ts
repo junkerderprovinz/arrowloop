@@ -563,6 +563,7 @@ const vi: Translations = {
   'sets.manage': 'Quản lý danh sách',
   'sets.removeUsed': 'Công việc dùng danh sách này: {count}. Chúng giữ các mẫu của nó làm mẫu riêng, nên với chúng không có gì thay đổi.',
   'sets.removeStranded': 'Danh sách này trống và là danh sách duy nhất mà các công việc này lấy tệp từ đó: {name}. Hãy cho chúng một danh sách khác hoặc mẫu riêng trước.',
+  'sets.fromFile': 'Từ {file}. Để thay đổi danh sách này, hãy sửa tệp đó. Lần chạy tiếp theo sẽ đọc lại tệp.',
   'edit.emptyDirs': 'Mang theo thư mục rỗng',
   'edit.metadata': 'Mang theo quyền và chủ sở hữu',
   'edit.quietPeriod': 'Khoảng lặng',

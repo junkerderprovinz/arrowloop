@@ -563,6 +563,7 @@ const es: Translations = {
   'sets.manage': 'Gestionar listas',
   'sets.removeUsed': 'Tareas que usan esta lista: {count}. Conservan sus patrones como propios, así que para ellas no cambia nada.',
   'sets.removeStranded': 'Esta lista está vacía y es la única de la que estas tareas toman archivos: {name}. Dales primero otra lista o patrones propios.',
+  'sets.fromFile': 'De {file}. Para cambiar esta lista, edita ese archivo. La próxima ejecución lo vuelve a leer.',
   'edit.emptyDirs': 'Llevar carpetas vacías',
   'edit.metadata': 'Llevar permisos y propietario',
   'edit.quietPeriod': 'Periodo de calma',

@@ -563,6 +563,7 @@ const is: Translations = {
   'sets.manage': 'Sýsla með lista',
   'sets.removeUsed': 'Verk sem nota þennan lista: {count}. Þau halda mynstrum hans sem sínum eigin, svo ekkert breytist hjá þeim.',
   'sets.removeStranded': 'Þessi listi er tómur og sá eini sem þessi verk taka skrár úr: {name}. Gefðu þeim fyrst annan lista eða eigin mynstur.',
+  'sets.fromFile': 'Úr {file}. Breyttu skránni til að breyta listanum. Næsta keyrsla les hana aftur.',
   'edit.emptyDirs': 'Taka tómar möppur með',
   'edit.metadata': 'Taka réttindi og eiganda með',
   'edit.quietPeriod': 'Kyrrðartími',

@@ -563,6 +563,7 @@ const zh: Translations = {
   'sets.manage': '管理列表',
   'sets.removeUsed': '使用此列表的任务：{count}。它们会把其中的规则保留为自己的规则，所以对它们来说一切照旧。',
   'sets.removeStranded': '此列表为空，并且是这些任务唯一的文件来源：{name}。请先给它们另一个列表或自己的规则。',
+  'sets.fromFile': '来自 {file}。要更改此列表，请编辑该文件。下次运行时会重新读取。',
   'edit.emptyDirs': '带上空文件夹',
   'edit.metadata': '带上权限和属主',
   'edit.quietPeriod': '静默时间',

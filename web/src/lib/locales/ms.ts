@@ -563,6 +563,7 @@ const ms: Translations = {
   'sets.manage': 'Urus senarai',
   'sets.removeUsed': 'Tugas yang menggunakan senarai ini: {count}. Tugas-tugas itu menyimpan coraknya sebagai corak sendiri, jadi tiada apa yang berubah.',
   'sets.removeStranded': 'Senarai ini kosong dan satu-satunya sumber fail bagi tugas-tugas ini: {name}. Beri dahulu senarai lain atau corak sendiri.',
+  'sets.fromFile': 'Daripada {file}. Untuk menukar senarai ini, sunting fail tersebut. Larian seterusnya membacanya semula.',
   'edit.emptyDirs': 'Bawa folder kosong',
   'edit.metadata': 'Bawa kebenaran dan pemilik',
   'edit.quietPeriod': 'Tempoh tenang',
