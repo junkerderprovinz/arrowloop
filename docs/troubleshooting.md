@@ -147,6 +147,14 @@ Look at the postponed list; every run prints one. The usual reasons:
 - On Windows, another program is holding it open. Run as a service, or with
   administrator rights, and a plain copy is read from a shadow copy instead.
 
+## A run fails because a file was left for later twice
+
+A file left for later in two runs in a row fails the second run, and the run's
+list says which file and why. When the reason is that ArrowLoop may not read
+the file, `chmod u+r` on it lets the next run copy it. If the file should stay
+unreadable, switch on [`ignoreDenied`](configuration.md#files-without-permission)
+for the job, or exclude the file.
+
 ## The job has not run for days
 
 `arrowloop jobs` shows when each one last **succeeded**. If that is old while
