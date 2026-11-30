@@ -307,7 +307,7 @@ describe('the Info tile', () => {
 
     windowUpdate.mockResolvedValue({ busy: false, percent: 100, ready: '1.9.0' })
     await waitFor(() => expect(screen.getByText('1.9.0 is ready')).toBeTruthy(), { timeout: 3000 })
-    await click('Restart for 1.9.0')
+    await click('Restart now')
     expect(restart).toHaveBeenCalledTimes(1)
   })
 

@@ -82,6 +82,8 @@ export function InfoPage({
   const { t, lang } = useT()
   const push = useToast()
   const words = useMemo(() => componentText(lang), [lang])
+  // The line beside the button names the waiting version already.
+  const versionText = useMemo(() => ({ ...words.versionCard, restart: () => t('update.restartNow') }), [words, t])
   const [versions, setVersions] = useState<Versions | null>(null)
   const [checked, setChecked] = useState<UpdateState>({ kind: 'unchecked' })
   const [desk, setDesk] = useState<DeskUpdate | null>(null)
@@ -189,7 +191,7 @@ export function InfoPage({
       <InfoVersionCard
         hueIndex={0}
         openUrl={openExternal}
-        text={words.versionCard}
+        text={versionText}
         name="ArrowLoop"
         version={versions?.arrowloop ?? version}
         repoUrl={REPO}
