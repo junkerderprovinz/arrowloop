@@ -279,8 +279,10 @@ func (up *updater) now(ctx context.Context) (string, error) {
 
 // installedNow updates the copy under Program Files, which this process may
 // not write to. The installer's scheduled task may, and runs without a
-// question once it lets the signed-in users start it. Until then, and while
-// the switch the task obeys is off, an administrator's run does it instead.
+// question once it lets the signed-in users start it. It leaves its request
+// where the task reads the switch, so the task updates even while the switch
+// is off. Where the request or the task is refused, an administrator's run
+// does it instead.
 func (up *updater) installedNow(ctx context.Context) (string, error) {
 	if v := up.inPlace(); update.Newer(v, boot.Version) {
 		return v, nil
@@ -289,8 +291,9 @@ func (up *updater) installedNow(ctx context.Context) (string, error) {
 	if err != nil || rel == nil {
 		return "", err
 	}
-	if up.settings.Get().AutoUpdate {
-		err := up.task(ctx)
+	err = up.settings.RequestUpdate(time.Now())
+	if err == nil {
+		err = up.task(ctx)
 		if err == nil {
 			if v := up.inPlace(); update.Newer(v, boot.Version) {
 				return v, nil
@@ -301,8 +304,8 @@ func (up *updater) installedNow(ctx context.Context) (string, error) {
 		if !errors.Is(err, errTaskRefused) {
 			return "", err
 		}
-		up.log.Printf("update: %v, so Windows asks for an administrator", err)
 	}
+	up.log.Printf("update: %v, so Windows asks for an administrator", err)
 	return up.elevated(ctx)
 }
 

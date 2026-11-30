@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"testing"
+	"time"
 )
 
 // Without a tray icon a hidden window could not be brought back.
@@ -138,6 +139,56 @@ func TestTheUpdateSwitchKeepsTheInstallersLanguage(t *testing.T) {
 	if got := ReadLanguage(shared); got != "de" {
 		t.Errorf("the language after switching updates off is %q, want de", got)
 	}
+}
+
+func TestAnUpdateRequestKeepsTheSwitchAndTheLanguage(t *testing.T) {
+	dir := t.TempDir()
+	shared := filepath.Join(dir, "settings.json")
+	if err := os.WriteFile(shared, []byte(`{"autoUpdate":false,"language":"de"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s := Open(filepath.Join(dir, "arrowloop.json"))
+	s.KeepAutoUpdateIn(shared)
+	at := time.Date(2026, 11, 30, 9, 15, 0, 123, time.UTC)
+
+	if err := s.RequestUpdate(at); err != nil {
+		t.Fatal(err)
+	}
+	if got := UpdateRequested(shared); !got.Equal(at) {
+		t.Errorf("the request reads back as %v, want %v", got, at)
+	}
+	if ReadAutoUpdate(shared) || ReadLanguage(shared) != "de" {
+		t.Errorf("the request changed the switch or the language: %s", read(t, shared))
+	}
+}
+
+func TestWithoutASharedFileThereIsNowhereToLeaveARequest(t *testing.T) {
+	s := Open(filepath.Join(t.TempDir(), "arrowloop.json"))
+	if err := s.RequestUpdate(time.Now()); err == nil {
+		t.Error("a request with no shared file reported no error")
+	}
+}
+
+func TestAFileWithoutARequestReadsAsNone(t *testing.T) {
+	dir := t.TempDir()
+	for _, body := range []string{`{"autoUpdate":true}`, `{"updateRequested":"soon"}`, `not json`} {
+		path := filepath.Join(dir, "settings.json")
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if got := UpdateRequested(path); !got.IsZero() {
+			t.Errorf("%s reads as a request at %v", body, got)
+		}
+	}
+}
+
+func read(t *testing.T, path string) string {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
 }
 
 func TestOnlyALanguageCodeIsReadFromTheInstallersFile(t *testing.T) {

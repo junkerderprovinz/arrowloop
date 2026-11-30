@@ -7,11 +7,13 @@ package deskset
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 )
@@ -285,7 +287,57 @@ func isLanguageCode(code string) bool {
 // administrators and only the file itself is open to every user, so there is
 // no folder to put a temporary file in.
 func writeAutoUpdate(path string, on bool) error {
-	body, err := json.Marshal(autoUpdateFile{AutoUpdate: on, Language: ReadLanguage(path)})
+	return writeField(path, "autoUpdate", on)
+}
+
+// RequestUpdate leaves the time of an Update now in the file KeepAutoUpdateIn
+// named. The task that updates the copy installed for all users runs as the
+// system account, and this file is all it reads of what a user wants.
+func (s *Store) RequestUpdate(at time.Time) error {
+	s.mu.RLock()
+	path := s.autoUpdatePath
+	s.mu.RUnlock()
+	if path == "" {
+		return errors.New("no shared file to leave an update request in")
+	}
+	return writeField(path, "updateRequested", at.UTC().Format(time.RFC3339Nano))
+}
+
+// UpdateRequested returns when RequestUpdate last asked for an update in the
+// file at path, or the zero time.
+func UpdateRequested(path string) time.Time {
+	body, err := os.ReadFile(path)
+	if err != nil {
+		return time.Time{}
+	}
+	var f struct {
+		UpdateRequested string `json:"updateRequested"`
+	}
+	if json.Unmarshal(body, &f) != nil {
+		return time.Time{}
+	}
+	at, err := time.Parse(time.RFC3339Nano, f.UpdateRequested)
+	if err != nil {
+		return time.Time{}
+	}
+	return at
+}
+
+// writeField rewrites one key of the shared file in place and keeps the
+// others, such as the installer's language. Its folder belongs to the
+// administrators and only the file is open to every user, so there is nowhere
+// to put a temporary file.
+func writeField(path, key string, value any) error {
+	fields := map[string]json.RawMessage{}
+	if old, err := os.ReadFile(path); err == nil && json.Unmarshal(old, &fields) != nil {
+		fields = map[string]json.RawMessage{}
+	}
+	raw, err := json.Marshal(value)
+	if err != nil {
+		return err
+	}
+	fields[key] = raw
+	body, err := json.Marshal(fields)
 	if err != nil {
 		return err
 	}

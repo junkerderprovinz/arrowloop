@@ -52,15 +52,21 @@ func installerChoices() (string, error) {
 
 // updateInstalled is what the scheduled task runs as the system account, which
 // may write to Program Files: one update of the installed copy, without a
-// window, logged beside the switch it obeys. "Update now" runs it with now as
-// an administrator where the task is closed to it, which updates whatever the
-// switch says.
+// window, logged beside the switch it obeys. "Update now" updates whatever the
+// switch says: it leaves a request before it starts the task, or runs this
+// with now as an administrator where the task is closed to it.
 func updateInstalled(now bool) error {
 	dir, err := machineData()
 	if err != nil {
 		return err
 	}
-	logger := openUpdateLog(filepath.Join(dir, "update.log"))
+	logFile, switchFile := filepath.Join(dir, "update.log"), filepath.Join(dir, machineSettingsFile)
+	// Before the log is opened, which may empty it, or written to.
+	asked := requested(switchFile, logFile, time.Now())
+	logger := openUpdateLog(logFile)
+	if asked {
+		logger.Printf("update: Update now asked for this run")
+	}
 	if !isInstalled() {
 		logger.Printf("update: this is not the copy installed for all users, so --update leaves it alone")
 		return errors.New("not the installed copy")
@@ -82,7 +88,7 @@ func updateInstalled(now bool) error {
 		logger.Printf("update: %s is not a release build, so it does not update itself", boot.Version)
 		return nil
 	}
-	if !now && !deskset.ReadAutoUpdate(filepath.Join(dir, machineSettingsFile)) {
+	if !now && !asked && !deskset.ReadAutoUpdate(switchFile) {
 		logger.Printf("update: Update automatically is off, so this run does nothing")
 		return nil
 	}
