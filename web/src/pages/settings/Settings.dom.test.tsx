@@ -150,23 +150,6 @@ describe('the Targets tile', () => {
     expect(await screen.findByText('1')).toBeTruthy()
     window.history.replaceState(null, '', '/')
   })
-
-  // The selector is the page-top rule in index.css that drops the first card
-  // by half its badge, which would otherwise be cut off at the column's top.
-  it('starts on a card the page top makes room for', async () => {
-    const { container } = render(
-      <div className="glim-page-enter">
-        <TargetsTile page={<p>the targets page</p>} />
-      </div>,
-    )
-    await screen.findByRole('switch', { name: 'Also show in the sidebar' })
-    const first = container.querySelector('.glim-notch-card')
-    expect(first?.textContent).toContain('Targets')
-    const roomy = container.querySelector(
-      ['.glim-page-enter > .glim-notch-card:first-child', '.glim-page-enter > :first-child > .glim-notch-card:first-child'].join(', '),
-    )
-    expect(roomy).toBe(first)
-  })
 })
 
 describe('the notification channels', () => {

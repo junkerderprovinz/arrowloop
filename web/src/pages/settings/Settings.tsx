@@ -47,9 +47,12 @@ const LIST_AND_PAGE = 576
  * for it. Where the column is too narrow for both, the list and the page take
  * turns, and a page leads back to the list.
  *
- * The column reaches down through the gutter and pads its end by the same
- * amount, as the other pages do in App.tsx, so a page's actions rest on the
- * window's bottom edge exactly where theirs do.
+ * The column reaches up and down through the gutter and pads both ends by the
+ * same amount, as the other pages do in App.tsx, so the list and the first
+ * card start on the rail's top line and a page's actions rest on the window's
+ * bottom edge exactly where theirs do. The list starts where every page's
+ * content does, the frame's gutter and the column's padding away from the
+ * rail, and the page stands the same distance from the list.
  */
 export function Settings(props: SettingsProps) {
   const { tile, tiles } = props
@@ -124,7 +127,7 @@ export function Settings(props: SettingsProps) {
     <div
       ref={content}
       data-settings-content
-      className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto sm:-mb-[var(--page-gutter)] sm:px-6 md:px-8"
+      className="-mt-[var(--page-gutter)] flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto pt-[var(--page-gutter)] sm:-mb-[var(--page-gutter)] sm:px-6 md:px-8"
     >
       <SettingsNav
         data-new="settings-tiles"
@@ -136,7 +139,7 @@ export function Settings(props: SettingsProps) {
         onReorder={setTileOrder}
         text={componentText(lang).settingsNav}
         onChange={(next) => navigate(next ? `/settings/${next}` : '/settings')}
-        className="grow pb-4 sm:pb-[var(--page-gutter)]"
+        className="grow pb-4 sm:gap-[calc(var(--page-gutter)+--spacing(6))] sm:pb-[var(--page-gutter)] md:gap-[calc(var(--page-gutter)+--spacing(8))]"
       >
         <SettingsSearch tiles={tiles} tile={tile} />
         {tile && (

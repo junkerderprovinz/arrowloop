@@ -546,11 +546,13 @@ export function App({ signOut = false }: { signOut?: boolean }) {
   return (
     // A fixed rail and a page that scrolls beside it, or above the bar where
     // the window is too narrow for both side by side. The gutter padding lets
-    // the rail float as a card on the ground. Beside the rail the page reaches
-    // down through the gutter and pads its end by the same amount, so a page
-    // that fills the window, or one scrolled to its end, stops on the rail's
-    // bottom line with room for its cards' shadow.
-    <div className="glim-shell flex h-[calc(100dvh-var(--window-bar))] flex-col overflow-hidden bg-stone-ground p-[var(--page-gutter)] sm:flex-row sm:gap-4">
+    // the rail float as a card on the ground. The page reaches up through the
+    // gutter and pads its start by the same amount, so its first card meets
+    // the rail's top line and the badge on that card's edge is not cut off.
+    // Beside the rail it reaches down the same way, so a page that fills the
+    // window, or one scrolled to its end, stops on the rail's bottom line with
+    // room for its cards' shadow.
+    <div className="glim-shell flex h-[calc(100dvh-var(--window-bar))] flex-col overflow-hidden bg-stone-ground p-[var(--page-gutter)] sm:flex-row sm:gap-[var(--page-gutter)]">
       {!small && <Sidebar extras={extras} counts={counts} pathname={pathname} mode={labels.sidebar} signOut={signOut} />}
 
       <Places.Provider value={places}>
@@ -580,12 +582,12 @@ export function App({ signOut = false }: { signOut?: boolean }) {
                   />
                 </main>
               ) : (
-                <main className="min-h-0 min-w-0 flex-1 overflow-y-auto sm:-mb-[var(--page-gutter)]">
+                <main className="-mt-[var(--page-gutter)] min-h-0 min-w-0 flex-1 overflow-y-auto sm:-mb-[var(--page-gutter)]">
                   {/* Keyed on the address, so the subtree remounts and GlimStone's
                       entrance animation plays on every page change. */}
                   <div
                     key={pathname}
-                    className="glim-page-enter flex min-h-full w-full flex-col gap-8 pb-4 sm:px-6 sm:pb-[var(--page-gutter)] md:px-8"
+                    className="glim-page-enter flex min-h-full w-full flex-col gap-8 pt-[var(--page-gutter)] pb-4 sm:px-6 sm:pb-[var(--page-gutter)] md:px-8"
                   >
                     {error && (
                       <Card title={t('error.unreachable')} hueIndex={0}>

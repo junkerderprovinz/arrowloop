@@ -242,17 +242,21 @@ body {
   gap: 0.375rem;
 }
 
-/* A page starts on the rail's top line. One that opens with a card starts at
-   the card's badge, which stands half its 22px above the card. The card can
-   sit in the page's own wrapper, in a What's new marker and in a list of
-   cards, and only a card that comes first at every level is the one at the
-   top. A job card counts as first behind the name button laid over it. */
-.glim-page-enter > .glim-notch-card:first-child,
-.glim-page-enter > :first-child > .glim-notch-card:first-child,
-.glim-page-enter > :first-child > :first-child > .glim-notch-card:first-child,
-.glim-page-enter > :first-child > :first-child > :first-child > .glim-notch-card:first-child,
-.glim-page-enter > :first-child > :first-child > :first-child > button:first-child + .glim-notch-card {
-  margin-top: 11px;
+/* GlimStone sticks the settings list at top: 0, and a sticky box never rises
+   above its line, so the negative margin that gives the list room for its
+   focus ring and the tiles' shadow would leave the first tile that inset
+   below the column's top line. Sticking the list the inset above the line
+   keeps the tile on it, at rest and while the page scrolls. */
+[data-settings-content] .glim-settings-nav {
+  top: calc(-1 * var(--space-2));
+}
+[data-settings-content] .glim-settings-tiles {
+  top: calc(-1 * var(--space-6));
+}
+/* Where the list and the page take turns, the back link stands over the first
+   card, whose badge rises half its height above the card's edge. */
+[data-settings-content] .glim-settings-back {
+  margin-bottom: var(--space-8);
 }
 
 /* Keyboard focus lights a brand tile as the pointer does, so Tab through the
