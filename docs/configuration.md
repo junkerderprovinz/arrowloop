@@ -194,7 +194,10 @@ synced. With a slash a pattern matches the whole path relative to the side's
 root. `**` crosses directory separators, `*` and `?` do not, and naming a
 directory hides everything under it. A pattern ending in `/**`, such as
 `**/Cache/**`, hides the folder it names along with its contents, so a job that
-carries empty folders does not recreate it empty on the other side.
+carries empty folders does not recreate it empty on the other side. A trailing
+slash names a folder the way it does in gitignore: `Cache/` and `**/Cache/` do
+the same as `**/Cache/**`, and `app/cache/` hides only the `cache` folder inside
+`app` at the root.
 
 In the interface each line of the list is one pattern and blank lines are
 dropped. There are no comments: a line starting with `#` is a pattern like any
