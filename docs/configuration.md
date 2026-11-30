@@ -836,9 +836,9 @@ into the [automatic backups](#automatic-backups) first.
 ## Backup and restore
 
 **Settings backup**, on the **General** tile under **Settings**, has two
-rows. **Back up all jobs and all settings** exports them to a single JSON file,
-and **Restore all jobs and all settings** imports one back, so a new machine is
-one restore away. The phone's card uses the same two rows. It writes to
+buttons. **Export settings** saves every job and every setting to a single JSON
+file, and **Import settings** reads one back, so a new machine is one restore
+away. The phone's card has the same pair as **Export** and **Import**. It writes to
 Downloads unless another folder is typed or chosen with **Choose a folder**, and
 **Choose a file to import** opens Android's own file picker, which also reaches
 the files in a cloud app.
@@ -878,8 +878,8 @@ export you save in the same folder stays. A folder the engine cannot write to is
 refused when you enter it, and a backup that fails later is shown on the card
 and tried again an hour after.
 
-Each copy is the file byte for byte, the same thing **Back up all jobs and all
-settings** downloads, so it carries the notification secrets as the export does
+Each copy is the file byte for byte, the same thing **Export settings**
+downloads, so it carries the notification secrets as the export does
 and is written readable by the account running ArrowLoop alone. The password and
 the targets' own settings in `rclone.conf` are not part of it. **Latest backup**
 shows when the newest one was made. To put a copy back, choose it with **Import
