@@ -183,7 +183,8 @@ token as safe as the password.
 ArrowLoop is in [Community Applications](https://ca.unraid.net/apps/arrowloop-04rvnbl1yv3wn1):
 search for ArrowLoop in the Apps tab and install it from there. The same
 template is
-[`templates/my-ArrowLoop.xml`](https://github.com/junkerderprovinz/arrowloop/blob/main/templates/my-ArrowLoop.xml);
+[`arrowloop.xml`](https://github.com/junkerderprovinz/unraid-apps/blob/main/arrowloop/arrowloop.xml)
+in the unraid-apps catalog;
 dropped into `/boot/config/plugins/dockerMan/templates-user/` it appears in the
 Docker tab's Add Container list, with every field editable. Most installs
 set the password in the interface; the template's masked password hash field

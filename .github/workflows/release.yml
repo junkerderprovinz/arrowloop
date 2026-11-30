@@ -22,10 +22,10 @@ permissions:
 
 jobs:
   pommelporter:
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/pommelporter-current.yml@ad11e2fc32886da768705c42376ce4aedc466c34 # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/pommelporter-current.yml@59abe4f073501cc92a9f703d05559b916dc460d9 # main
 
   glimstone:
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@ad11e2fc32886da768705c42376ce4aedc466c34 # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@59abe4f073501cc92a9f703d05559b916dc460d9 # main
 
   # Before forty minutes of builds rather than after them.
   notes:
