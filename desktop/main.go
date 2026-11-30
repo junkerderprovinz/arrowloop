@@ -201,6 +201,9 @@ func run() error {
 	if installed {
 		up = newUpdater(window, log.Default(), sh.announce)
 		go up.follow(ctx)
+		if exe, err := os.Executable(); err == nil {
+			go up.clearOld(ctx, exe)
+		}
 	} else {
 		up = newUpdater(window, openUpdateLog(filepath.Join(filepath.Dir(configPath), "update.log")), sh.announce)
 		go up.run(ctx)
@@ -229,6 +232,8 @@ func run() error {
 		Deployment:   "desktop",
 		Installer:    pommelPorter,
 		Updates:      updates,
+		// The Version card's check asks where the updates come from.
+		Releases: updateAPI,
 	}
 	api = server.Handler()
 	server.StartPairing()

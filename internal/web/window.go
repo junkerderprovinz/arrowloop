@@ -151,8 +151,8 @@ func (s *Server) openWindow(w http.ResponseWriter, r *http.Request) {
 // Updates is what the desktop app does about a new version of itself.
 type Updates interface {
 	Status() UpdateStatus
-	// Start fetches the newest release now and puts it in place for the next
-	// start. It returns at once; Status follows the download.
+	// Start puts the newest release in place now and restarts the program
+	// into it. It returns at once; Status follows the update.
 	Start()
 	// Restart ends the program and starts the version in place.
 	Restart()
@@ -168,6 +168,9 @@ type UpdateStatus struct {
 	Percent int `json:"percent"`
 	// Failed says why the last update started by hand did not happen.
 	Failed string `json:"failed,omitempty"`
+	// Current is true when the last update started by hand found no newer
+	// release.
+	Current bool `json:"current,omitempty"`
 }
 
 func (s *Server) readUpdate(w http.ResponseWriter, r *http.Request) {
