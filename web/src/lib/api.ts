@@ -354,6 +354,8 @@ export type RawJob = {
   noTrash?: boolean
   /** Settles a conflict for the version changed last; the other goes to the trash. */
   newerWins?: boolean
+  /** Keeps a file the job may not read or write from failing a run when it is left twice in a row. */
+  ignoreDenied?: boolean
   exclude?: string[]
   /** Narrows the job to the files these patterns match; empty takes every file. */
   include?: string[]

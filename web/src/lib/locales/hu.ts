@@ -1042,6 +1042,8 @@ const hu: Translations = {
   'edit.trashHint': 'A törlés áthelyezéssé válik egy .arrowloop nevű rejtett mappába a szinkronizált fán belül, így semmi, amit ez a feladat tesz, nem semmisít meg véglegesen semmit, a tévedésből törölt fájlt pedig a kuka fülön hozhatod vissza. Ezt a mappát mindenki látja, aki a megosztást használja, és éppen ez az oka a kikapcsolásnak: kuka nélkül soha nem jön létre, a törlés végleges, és az ütközés vesztes oldala is az. Letöltési mappához észszerű, dokumentumokhoz rossz ötlet.',
   'edit.newerWins': 'Ütközésnél az újabb változat nyer',
   'edit.newerWinsHint': 'Ha egy fájl mindkét oldalon megváltozott, az utoljára mentett változat lecseréli a másikat, a másik pedig a kukába kerül. Az ArrowLoop ehhez a két oldal óráját veszi alapul. Kikapcsolva mindkét változat megmarad, és a döntés az Ütközések oldalon születik.',
+  'edit.ignoreDenied': 'Azon fájlok figyelmen kívül hagyása, amelyekhez az ArrowLoopnak nincs hozzáférése',
+  'edit.ignoreDeniedHint': 'Az ArrowLoop kihagyja azt a fájlt, amelyet nem olvashat vagy írhat, és a következő futásnál újra próbálkozik. Ha két egymást követő futásban sem sikerül, a futás sikertelennek számít. Bekapcsolva egy ilyen fájl miatt már egyetlen futás sem hiúsul meg, és továbbra is ott van a futás listájában az okkal együtt.',
   'edit.openTrash': 'A feladat kukájának megnyitása',
   'edit.commands': 'Parancsok',
   'edit.commandsHint': 'Csak az arrowloop.json fájlban állíthatók be: egy itt megadott parancs a program jogaival futna ezen a gépen. Az itteni mentés változatlanul hagyja őket.',

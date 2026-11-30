@@ -1042,6 +1042,8 @@ const da: Translations = {
   'edit.trashHint': 'En sletning bliver til en flytning til en skjult mappe ved navn .arrowloop inde i det synkroniserede træ, så intet af det, dette job gør, ødelægger noget endeligt, og en fil, der er slettet ved en fejl, hentes tilbage fra papirkurvsfanen. Den mappe kan alle, der bruger delingen, se, og det er netop derfor man slår dette fra: uden papirkurv bliver den aldrig oprettet, en sletning er endelig, og det er den tabende side i en konflikt også. Fornuftigt for en downloadmappe, en dårlig idé for en dokumentmappe.',
   'edit.newerWins': 'Ved en konflikt vinder den nyeste version',
   'edit.newerWinsHint': 'Hvis en fil er ændret på begge sider, erstatter den senest gemte version den anden, og den anden havner i papirkurven. ArrowLoop går efter urene på begge sider. Slået fra bliver begge versioner liggende, og valget træffes på siden Konflikter.',
+  'edit.ignoreDenied': 'Ignorer filer, ArrowLoop ikke har adgang til',
+  'edit.ignoreDeniedHint': 'ArrowLoop springer en fil over, som den ikke må læse eller skrive, og prøver igen ved næste kørsel. Lykkes det ikke i to kørsler i træk, regnes kørslen som mislykket. Slået til får sådan en fil ikke længere en kørsel til at mislykkes, og den vises stadig i kørslens liste med årsagen.',
   'edit.openTrash': 'Åbn papirkurven for dette job',
   'edit.commands': 'Kommandoer',
   'edit.commandsHint': 'Sættes kun i arrowloop.json: en kommando indtastet her ville køre på denne maskine med programmets rettigheder. Gemmer du her, forbliver de som de er.',

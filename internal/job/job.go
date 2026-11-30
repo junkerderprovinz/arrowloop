@@ -521,6 +521,11 @@ type Job struct {
 	// of keeping both, and sends the other version to the trash.
 	NewerWins bool `json:"newerWins,omitempty"`
 
+	// IgnoreDenied keeps a file the job has no permission for from failing a
+	// run when it is left for later twice in a row. Such a file is still left
+	// alone and listed with its reason.
+	IgnoreDenied bool `json:"ignoreDenied,omitempty"`
+
 	Exclude           []string `json:"exclude,omitempty"`
 	NoDefaultExcludes bool     `json:"noDefaultExcludes,omitempty"`
 

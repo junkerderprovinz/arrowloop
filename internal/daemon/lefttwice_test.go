@@ -5,10 +5,12 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/plan"
 )
 
 // runnerFor is a job whose left side holds a.txt, written just now, and waits
@@ -106,5 +108,79 @@ func TestALinkLeftAloneInEveryRunNeverFailsTheJob(t *testing.T) {
 		if rec.Skipped != 1 {
 			t.Fatalf("run %d left %d alone, want the link still listed", run, rec.Skipped)
 		}
+	}
+}
+
+// afterARunThatLeft is a runner whose job's last run left paths for later,
+// with the job switched to ignore files it has no permission for or not.
+func afterARunThatLeft(t *testing.T, ignoreDenied bool, paths ...string) (*Runner, job.Job) {
+	t.Helper()
+	root := t.TempDir()
+	hist, err := history.Open(context.Background(), filepath.Join(root, "history.db"))
+	if err != nil {
+		t.Fatalf("history: %v", err)
+	}
+	t.Cleanup(func() { hist.Close() })
+	j := job.Job{ID: "j1", Name: "test", Left: filepath.Join(root, "left"), Right: filepath.Join(root, "right"), IgnoreDenied: ignoreDenied}
+	var entries []history.Entry
+	for _, p := range paths {
+		entries = append(entries, history.Entry{Kind: "skip", Path: p})
+	}
+	at := time.Now().Add(-time.Hour)
+	if err := hist.Record(context.Background(), history.Run{Job: j.Name, JobID: j.ID, Started: at, Finished: at}, entries); err != nil {
+		t.Fatalf("record: %v", err)
+	}
+	return New(&job.Config{Jobs: []job.Job{j}, ParallelJobs: 1}, hist, func(string, ...any) {}), j
+}
+
+func copyFailed(path, err string) plan.Skip {
+	return plan.Skip{Path: path, Reason: plan.Because("stepFailed", "what", "copy", "error", err)}
+}
+
+const deniedRead = `failed to open source object: open /home/me/tor: permission denied`
+
+func TestAFileWithoutPermissionLeftTwiceFailsTheRunByDefault(t *testing.T) {
+	r, j := afterARunThatLeft(t, false, "tor")
+	again, twice := r.leftAgain(context.Background(), j, []plan.Skip{copyFailed("tor", deniedRead)})
+	if f := failure.Of(again); f == nil || f.Code != failure.LeftTwice || twice == nil {
+		t.Fatalf("got %q with %+v, want the run failed for leaving tor twice", again, twice)
+	}
+}
+
+func TestAJobIgnoringDeniedFilesDoesNotFailOverOne(t *testing.T) {
+	r, j := afterARunThatLeft(t, true, "tor", "locked.docx")
+	skipped := []plan.Skip{
+		copyFailed("tor", deniedRead),
+		copyFailed("locked.docx", `open C:\Users\me\locked.docx: Access is denied.`),
+	}
+	if again, twice := r.leftAgain(context.Background(), j, skipped); again != "" || twice != nil {
+		t.Fatalf("got %q with %+v, want no failure", again, twice)
+	}
+}
+
+func TestAJobIgnoringDeniedFilesStillFailsOverAnyOtherReason(t *testing.T) {
+	cases := map[string]plan.Skip{
+		"another error": copyFailed("big.iso", "write /mnt/backup/big.iso: no space left on device"),
+		// An SSH key the server refused is a sign-in problem, not a file's.
+		"a refused key": copyFailed("notes.txt", "sftp: exit status 255: me@nas: Permission denied (publickey)."),
+		"a link":        {Path: "link.txt", Reason: plan.Because("unsupported", "kind", "symbolic link", "side", "left")},
+	}
+	for name, s := range cases {
+		t.Run(name, func(t *testing.T) {
+			r, j := afterARunThatLeft(t, true, s.Path)
+			again, twice := r.leftAgain(context.Background(), j, []plan.Skip{s})
+			if f := failure.Of(again); f == nil || f.Code != failure.LeftTwice || twice == nil {
+				t.Fatalf("got %q with %+v, want the run failed for leaving %s twice", again, twice, s.Path)
+			}
+		})
+	}
+}
+
+func TestOnlyTheFilesWithAnotherReasonAreNamed(t *testing.T) {
+	r, j := afterARunThatLeft(t, true, "tor", "big.iso")
+	skipped := []plan.Skip{copyFailed("tor", deniedRead), copyFailed("big.iso", "no space left on device")}
+	_, twice := r.leftAgain(context.Background(), j, skipped)
+	if twice == nil || len(twice.Files) != 1 || twice.Files[0].Path != "big.iso" {
+		t.Fatalf("the run names %+v, want big.iso alone", twice)
 	}
 }

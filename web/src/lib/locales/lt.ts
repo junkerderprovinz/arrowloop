@@ -1042,6 +1042,8 @@ const lt: Translations = {
   'edit.trashHint': 'Ištrynimas virsta perkėlimu į paslėptą aplanką pavadinimu .arrowloop sinchronizuojamo medžio viduje, todėl niekas, ką ši užduotis daro, nieko nesunaikina galutinai, o per klaidą ištrintą failą atgausi šiukšlinės kortelėje. Tą aplanką mato kiekvienas, kuris naudojasi bendrinimu, ir būtent dėl to verta tai išjungti: be šiukšlinės jis niekada nesukuriamas, ištrynimas yra galutinis, kaip ir pralaimėjusi konflikto pusė. Atsisiuntimų aplankui protinga, dokumentų aplankui bloga mintis.',
   'edit.newerWins': 'Konflikte laimi naujesnė versija',
   'edit.newerWinsHint': 'Jei failas pasikeitė abiejose pusėse, paskiausiai išsaugota versija pakeičia kitą, o kita keliauja į šiukšlinę. ArrowLoop remiasi abiejų pusių laikrodžiais. Išjungus lieka abi versijos, o sprendžiama puslapyje Konfliktai.',
+  'edit.ignoreDenied': 'Nepaisyti failų, prie kurių ArrowLoop neturi prieigos',
+  'edit.ignoreDeniedHint': 'ArrowLoop praleidžia failą, kurio neturi teisės skaityti ar rašyti, ir bando dar kartą per kitą paleidimą. Jei per du paleidimus iš eilės nepavyksta, paleidimas laikomas nesėkmingu. Įjungus toks failas nebesužlugdo jokio paleidimo ir vis tiek rodomas paleidimo sąraše su priežastimi.',
   'edit.openTrash': 'Atverti šios užduoties šiukšlinę',
   'edit.commands': 'Komandos',
   'edit.commandsHint': 'Nustatomos tik faile arrowloop.json: čia įvesta komanda būtų vykdoma šiame kompiuteryje su programos teisėmis. Išsaugojus čia jos lieka tokios, kokios yra.',

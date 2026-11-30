@@ -1042,6 +1042,8 @@ const id: Translations = {
   'edit.trashHint': 'Penghapusan menjadi perpindahan ke folder tersembunyi bernama .arrowloop di dalam pohon yang disinkronkan, sehingga tidak ada yang dilakukan tugas ini yang memusnahkan sesuatu secara permanen, dan berkas yang terhapus tidak sengaja bisa diambil kembali dari tab tempat sampah. Folder itu terlihat oleh semua orang yang memakai berbagi pakai tersebut, dan justru itulah alasan mematikan pilihan ini: tanpa tempat sampah folder itu tidak pernah dibuat, penghapusan bersifat final, begitu pula sisi yang kalah dalam sebuah konflik. Masuk akal untuk folder unduhan, ide buruk untuk folder dokumen.',
   'edit.newerWins': 'Saat konflik, versi yang lebih baru menang',
   'edit.newerWinsHint': 'Jika sebuah file berubah di kedua sisi, versi yang terakhir disimpan menggantikan yang lain, dan yang lain masuk ke tempat sampah. ArrowLoop berpatokan pada jam di kedua sisi. Jika dimatikan, kedua versi tetap ada dan keputusannya diambil di halaman Konflik.',
+  'edit.ignoreDenied': 'Abaikan berkas yang tidak boleh diakses ArrowLoop',
+  'edit.ignoreDeniedHint': 'ArrowLoop melewati berkas yang tidak boleh ia baca atau tulis, lalu mencoba lagi pada jalannya berikutnya. Jika gagal dalam dua jalannya berturut-turut, jalannya itu dianggap gagal. Jika dinyalakan, berkas seperti itu tidak lagi membuat jalannya gagal, dan tetap muncul di daftar jalannya beserta alasannya.',
   'edit.openTrash': 'Buka tempat sampah tugas ini',
   'edit.commands': 'Perintah',
   'edit.commandsHint': 'Hanya diatur di arrowloop.json: perintah yang dimasukkan di sini akan berjalan di mesin ini dengan hak program. Menyimpan di sini membiarkannya apa adanya.',

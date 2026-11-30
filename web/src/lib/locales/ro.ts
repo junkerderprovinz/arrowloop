@@ -1042,6 +1042,8 @@ const ro: Translations = {
   'edit.trashHint': 'O ștergere devine o mutare într-un dosar ascuns numit .arrowloop din interiorul arborelui sincronizat, așa că nimic din ce face această sarcină nu distruge ceva definitiv, iar un fișier șters din greșeală se recuperează din fila coșului. Acel dosar este vizibil pentru toți cei care folosesc partajarea, și tocmai acesta este motivul de a dezactiva opțiunea: fără coș nu se creează niciodată, o ștergere este definitivă, la fel și partea care pierde într-un conflict. Rezonabil pentru un dosar de descărcări, o idee proastă pentru unul de documente.',
   'edit.newerWins': 'La conflict câștigă versiunea mai nouă',
   'edit.newerWinsHint': 'Dacă un fișier s-a schimbat pe ambele părți, versiunea salvată ultima o înlocuiește pe cealaltă, iar cealaltă ajunge în coș. ArrowLoop se ghidează după ceasurile celor două părți. Dezactivat, rămân ambele versiuni și decizia se ia pe pagina Conflicte.',
+  'edit.ignoreDenied': 'Ignoră fișierele la care ArrowLoop nu are acces',
+  'edit.ignoreDeniedHint': 'ArrowLoop sare peste un fișier pe care nu are voie să-l citească sau să-l scrie și încearcă din nou la rularea următoare. Dacă nu reușește în două rulări la rând, rularea este considerată eșuată. Când este activată, un astfel de fișier nu mai face nicio rulare să eșueze și apare în continuare în lista rulării, cu motivul.',
   'edit.openTrash': 'Deschide coșul acestei sarcini',
   'edit.commands': 'Comenzi',
   'edit.commandsHint': 'Se setează doar în arrowloop.json: o comandă introdusă aici ar rula pe acest calculator cu drepturile programului. Salvarea aici le lasă așa cum sunt.',

@@ -350,3 +350,24 @@ func TestAJobNamesTheTunnelItGoesThrough(t *testing.T) {
 		t.Errorf("a job of an older file is not written back as it was: %s", b)
 	}
 }
+
+func TestAJobIgnoresDeniedFilesOnlyWhenAsked(t *testing.T) {
+	cfg, err := Load(writeConfig(t, `{"jobs":[
+		{"name":"a","left":"/a","right":"/b","state":"a.db","ignoreDenied":true},
+		{"name":"b","left":"/a","right":"/b","state":"b.db"}
+	]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !cfg.Jobs[0].IgnoreDenied || cfg.Jobs[1].IgnoreDenied {
+		t.Fatalf("ignoreDenied is %v and %v, want true and false", cfg.Jobs[0].IgnoreDenied, cfg.Jobs[1].IgnoreDenied)
+	}
+	// A file written before the switch existed reads back the same.
+	b, err := json.Marshal(cfg.Jobs[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(b), "ignoreDenied") {
+		t.Errorf("a job with the switch off writes %s", b)
+	}
+}
