@@ -20,8 +20,25 @@ export function download(name: string, body: string, type = 'text/plain;charset=
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
-/** Read one file the person picked, as text. Resolves with null when the picker is dismissed. */
-export function pickTextFile(accept: string): Promise<{ name: string; text: string } | null> {
+/**
+ * A file the person picked. A text file comes as text; one holding a zero
+ * byte, such as a zip or a database, comes as base64 in data, which the
+ * text of a binary file could not carry.
+ */
+export type PickedFile = { name: string; text: string; data?: string }
+
+export function pickedFile(name: string, bytes: Uint8Array): PickedFile {
+  if (!bytes.includes(0)) return { name, text: new TextDecoder().decode(bytes) }
+  let binary = ''
+  // In slices, since spreading a whole database into one call overflows the stack.
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  }
+  return { name, text: '', data: btoa(binary) }
+}
+
+/** Read one file the person picked. Resolves with null when the picker is dismissed. */
+export function pickFile(accept: string): Promise<PickedFile | null> {
   return new Promise((resolve) => {
     const input = document.createElement('input')
     input.type = 'file'
@@ -31,7 +48,7 @@ export function pickTextFile(accept: string): Promise<{ name: string; text: stri
 
     // Removed on change and on cancel alike, so a dismissed picker does not
     // leave the input in the document.
-    const done = (value: { name: string; text: string } | null) => {
+    const done = (value: PickedFile | null) => {
       input.remove()
       resolve(value)
     }
@@ -40,8 +57,8 @@ export function pickTextFile(accept: string): Promise<{ name: string; text: stri
       const file = input.files?.[0]
       if (!file) return done(null)
       file
-        .text()
-        .then((text) => done({ name: file.name, text }))
+        .arrayBuffer()
+        .then((buffer) => done(pickedFile(file.name, new Uint8Array(buffer))))
         .catch(() => done(null))
     })
     input.addEventListener('cancel', () => done(null))

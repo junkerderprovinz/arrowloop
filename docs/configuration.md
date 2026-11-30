@@ -821,10 +821,13 @@ Download or Documents, which needs access to all files.
 The same **Import settings** button takes two files from other programs and
 tells them apart by what is in them:
 
-- **FolderSync**: the JSON file that **Export configuration** under
-  Settings › Advanced writes into FolderSync's backup folder. FolderSync's
-  documentation lists it for the Business edition. Its **Backup database** file
-  is a database rather than a configuration and cannot be read.
+- **FolderSync**: the zip that **Backup database** under Settings writes into
+  FolderSync's backup folder, named like `2026-11-29_23-57 - foldersync.db.zip`,
+  or the `foldersync.db` inside it. Every edition of FolderSync can make it.
+  Leave the password empty when you make the backup: one with a password is
+  encrypted, and ArrowLoop asks for a new one without. The JSON file that
+  **Export configuration** under Settings › Advanced writes, which FolderSync's
+  documentation lists for the Business edition, works too.
 - **luckyBackup**: a `.profile` file from `~/.luckyBackup/profiles/`. A profile
   from before luckyBackup 0.4.2 is binary; open it in a newer luckyBackup and
   save it once.

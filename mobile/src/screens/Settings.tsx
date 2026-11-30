@@ -241,7 +241,7 @@ export function Settings() {
   /**
    * Reads the file before asking anything. Our own backup and an automatic
    * backup replace every job, so they ask with the web's sentence; a
-   * FolderSync export or a luckyBackup profile shows what it would add beside
+   * FolderSync backup or export or a luckyBackup profile shows what it would add beside
    * the jobs already here. Backing out of Android's picker reads nothing and
    * says nothing.
    */
@@ -265,7 +265,7 @@ export function Settings() {
         });
         return;
       }
-      const plan = await api.checkImport(text);
+      const plan = await api.checkImport(file);
       const sections = importSections(plan, t)
         .map((s) => `${s.heading}\n${s.lines.map((line) => `• ${line}`).join("\n")}`)
         .join("\n\n");
@@ -280,7 +280,7 @@ export function Settings() {
           `${t("import.confirm", { file: name })}\n\n${sections}`,
           [
             { text: t("confirm.cancel"), style: "cancel" },
-            { text: t("import.add"), onPress: () => void addImported(text) },
+            { text: t("import.add"), onPress: () => void addImported(file) },
           ],
         );
       }
@@ -291,10 +291,10 @@ export function Settings() {
     }
   };
 
-  const addImported = async (text: string) => {
+  const addImported = async (file: PickedFile) => {
     setBackupBusy(true);
     try {
-      await api.applyImport(text);
+      await api.applyImport(file);
       setBackupSaid(t("import.added"));
       setImported((n) => n + 1);
     } catch (e) {

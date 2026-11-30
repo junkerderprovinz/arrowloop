@@ -12,8 +12,8 @@ const replaceConfig = vi.fn()
 vi.mock('../../lib/api', async (original) => ({
   ...(await original<typeof import('../../lib/api')>()),
   api: {
-    checkImport: (file: string) => checkImport(file),
-    applyImport: (file: string) => applyImport(file),
+    checkImport: (file: unknown) => checkImport(file),
+    applyImport: (file: unknown) => applyImport(file),
     replaceConfig: (doc: string) => replaceConfig(doc),
     rawConfig: vi.fn(),
   },
@@ -22,7 +22,7 @@ vi.mock('../../lib/api', async (original) => ({
 const picked = vi.fn()
 vi.mock('../../lib/download', async (original) => ({
   ...(await original<typeof import('../../lib/download')>()),
-  pickTextFile: (accept: string) => picked(accept),
+  pickFile: (accept: string) => picked(accept),
 }))
 
 import { ApiError } from '../../lib/api'
@@ -69,6 +69,8 @@ describe('the one Import button', () => {
     const accept = picked.mock.calls[0][0] as string
     expect(accept).toContain('.json')
     expect(accept).toContain('.profile')
+    expect(accept).toContain('.zip')
+    expect(accept).toContain('.db')
     expect(screen.queryByText(en['backup.importOthers'])).toBeNull()
     expect(screen.getByLabelText(`${en['backup.hint']} ${en['backup.importOthers']}`)).toBeTruthy()
   })
@@ -85,13 +87,13 @@ describe('the one Import button', () => {
     expect(dialog.textContent).toContain('nas (sftp)')
     expect(dialog.textContent).toContain('nas: type the password again under Targets')
     expect(dialog.textContent).toContain('Documents: ExecuteBeforeListItem: mount /mnt/backup')
-    expect(checkImport).toHaveBeenCalledWith(profile.text)
+    expect(checkImport).toHaveBeenCalledWith(profile)
     expect(applyImport).not.toHaveBeenCalled()
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${en['import.add']}$`) }))
     })
-    await waitFor(() => expect(applyImport).toHaveBeenCalledWith(profile.text))
+    await waitFor(() => expect(applyImport).toHaveBeenCalledWith(profile))
     expect(replaceConfig).not.toHaveBeenCalled()
   })
 
@@ -127,6 +129,22 @@ describe('the one Import button', () => {
     await importFile()
     expect(await screen.findByText(en['import.unknown'])).toBeTruthy()
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('sends a FolderSync database backup on as it was picked', async () => {
+    const backup = { name: '2026-11-29_23-57 - foldersync.db.zip', text: '', data: 'UEsDBA==' }
+    picked.mockResolvedValue(backup)
+    checkImport.mockResolvedValue({ ...plan, source: 'FolderSync' })
+    await importFile()
+    await screen.findByRole('dialog')
+    expect(checkImport).toHaveBeenCalledWith(backup)
+  })
+
+  it('asks for a FolderSync backup without a password', async () => {
+    picked.mockResolvedValue({ name: 'foldersync.db.zip', text: '', data: 'UEsDBA==' })
+    checkImport.mockRejectedValue(new ApiError('password', 400, 'import-encrypted'))
+    await importFile()
+    expect(await screen.findByText(en['import.encrypted'])).toBeTruthy()
   })
 
   it('says so when a file brings nothing to add, and still names what it left out', async () => {

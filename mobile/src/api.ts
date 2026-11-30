@@ -548,6 +548,13 @@ export class EngineError extends Error {
   }
 }
 
+/** A file for the import: its text, or base64 in data for one that is not text. */
+export type ImportFile = { text: string; data?: string };
+
+function importBody(file: ImportFile): string {
+  return JSON.stringify(file.data ? { data: file.data } : { file: file.text });
+}
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
@@ -682,12 +689,12 @@ export const api = {
   replaceConfig: (doc: string) => call<{ jobs: number }>("/api/config/raw", { method: "PUT", body: doc }),
   /** Where the automatic backups go, which are there and how the last one went. */
   autoBackups: () => call<AutoBackups>("/api/config/backups"),
-  /** What a FolderSync export or a luckyBackup profile would add, or which kind of file it is. Saves nothing. */
-  checkImport: (file: string) =>
-    call<ImportPlan>("/api/import/check", { method: "POST", body: JSON.stringify({ file }) }),
+  /** What a FolderSync backup or export or a luckyBackup profile would add, or which kind of file it is. Saves nothing. */
+  checkImport: (file: ImportFile) =>
+    call<ImportPlan>("/api/import/check", { method: "POST", body: importBody(file) }),
   /** Adds what checkImport showed; the engine reads the file again. */
-  applyImport: (file: string) =>
-    call<ImportPlan>("/api/import", { method: "POST", body: JSON.stringify({ file }) }),
+  applyImport: (file: ImportFile) =>
+    call<ImportPlan>("/api/import", { method: "POST", body: importBody(file) }),
   /** Puts the jobs in this order and keeps it, for a job somebody moved. */
   orderJobs: (names: string[]) =>
     call<{ jobs: number }>("/api/jobs/order", { method: "PUT", body: JSON.stringify({ jobs: names }) }),

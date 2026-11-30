@@ -1,7 +1,10 @@
 package web_test
 
 import (
+	"archive/zip"
 	"bytes"
+	"database/sql"
+	"encoding/base64"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -9,6 +12,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	_ "modernc.org/sqlite"
 
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
@@ -230,5 +235,75 @@ func TestAnImportGoesAheadWhenTheBackupFails(t *testing.T) {
 	h.get(t, "/api/config/backups", &got)
 	if got.Last == nil || got.Last.Error == "" {
 		t.Errorf("the failed backup was not recorded: %+v", got.Last)
+	}
+}
+
+// zippedBody sends a file the way the pages send one that is not text.
+func zippedBody(t *testing.T, files map[string][]byte) string {
+	t.Helper()
+	var buf bytes.Buffer
+	w := zip.NewWriter(&buf)
+	for name, data := range files {
+		f, err := w.Create(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := f.Write(data); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	out, err := json.Marshal(map[string]string{"data": base64.StdEncoding.EncodeToString(buf.Bytes())})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(out)
+}
+
+func TestAFolderSyncDatabaseBackupArrivesAsBase64(t *testing.T) {
+	h := newHarness(t)
+	path := filepath.Join(t.TempDir(), "foldersync.db")
+	db, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		`CREATE TABLE accounts (id INTEGER PRIMARY KEY, name VARCHAR, accountType VARCHAR, serverAddress VARCHAR)`,
+		`CREATE TABLE v2_folderpairs (id INTEGER PRIMARY KEY, name VARCHAR, leftAccountId INTEGER, leftFolderId VARCHAR,
+			rightAccountId INTEGER, rightFolderId VARCHAR, syncDirection VARCHAR, syncDeletionEnabled SMALLINT)`,
+		`INSERT INTO accounts VALUES (1, 'Device', 'LocalStorage', NULL), (2, 'Box', 'SFTP', 'box.lan')`,
+		`INSERT INTO v2_folderpairs VALUES (1, 'Notes', 1, '/storage/emulated/0/Notes', 2, '/notes', 'ToRightFolder', 0)`,
+	} {
+		if _, err := db.Exec(s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	db.Close()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	resp := h.post(t, "/api/import/check", zippedBody(t, map[string][]byte{"foldersync.db": data}))
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(resp.Body)
+	var p importPlan
+	if resp.StatusCode != http.StatusOK || json.Unmarshal(raw, &p) != nil {
+		t.Fatalf("check answered %d %s", resp.StatusCode, raw)
+	}
+	if p.Source != "FolderSync" || len(p.Jobs) != 1 || p.Jobs[0]["right"] != "Box:/notes" {
+		t.Errorf("the backup became %s", raw)
+	}
+}
+
+func TestAFolderSyncBackupWithPasswordIsRefusedWithItsCode(t *testing.T) {
+	h := newHarness(t)
+	resp := h.post(t, "/api/import/check", zippedBody(t, map[string][]byte{"foldersync.db.enc": []byte("sealed")}))
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusBadRequest || !strings.Contains(string(raw), `"code":"import-encrypted"`) {
+		t.Errorf("check answered %d %s", resp.StatusCode, raw)
 	}
 }

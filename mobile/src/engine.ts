@@ -81,6 +81,8 @@ interface EngineNativeModule {
 export interface PickedFile {
   name: string;
   text: string;
+  /** The file in base64 when it is no text, as a zip or a database is not. */
+  data?: string;
 }
 
 /** Material 3's primary for the light and the dark look, as ARGB ints. */

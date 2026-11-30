@@ -66,6 +66,10 @@ describe('a file the import cannot take', () => {
     expect(errorText(t, new ApiError('cannot read this file', 400, 'import-unknown'))).toBe(en['import.unknown'])
   })
 
+  it('asks for a FolderSync backup without a password', () => {
+    expect(errorText(t, new ApiError('password', 400, 'import-encrypted'))).toBe(en['import.encrypted'])
+  })
+
   it('explains the old luckyBackup format', () => {
     expect(errorText(t, new ApiError('old profile', 400, 'import-old-profile'))).toBe(en['import.oldProfile'])
   })

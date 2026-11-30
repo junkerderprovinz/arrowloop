@@ -1,6 +1,7 @@
 package web
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,6 +17,7 @@ import (
 const (
 	importUnknown    = "import-unknown"
 	importOldProfile = "import-old-profile"
+	importEncrypted  = "import-encrypted"
 )
 
 // checkImport reads a file from another program and answers what importing
@@ -36,6 +38,8 @@ func refuseImport(w http.ResponseWriter, err error) {
 		body["code"] = importUnknown
 	case errors.Is(err, importer.ErrOldProfile):
 		body["code"] = importOldProfile
+	case errors.Is(err, importer.ErrEncryptedBackup):
+		body["code"] = importEncrypted
 	}
 	writeJSON(w, http.StatusBadRequest, body)
 }
@@ -81,15 +85,25 @@ func (s *Server) applyImport(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) importPlan(r *http.Request) (importer.Plan, error) {
+	// A text file comes as it is, a binary one such as FolderSync's zipped
+	// database in base64.
 	var body struct {
 		File string `json:"file"`
+		Data string `json:"data"`
 	}
-	// The file travels inside JSON, so it may be a little larger than the
-	// four megabytes a restore takes.
-	if err := json.NewDecoder(io.LimitReader(r.Body, 8<<20)).Decode(&body); err != nil {
-		return importer.Plan{}, fmt.Errorf("send the file as {\"file\": \"...\"}: %w", err)
+	// A FolderSync database also holds the history of every synced file, so
+	// it gets far more room than the four megabytes a restore takes.
+	if err := json.NewDecoder(io.LimitReader(r.Body, 96<<20)).Decode(&body); err != nil {
+		return importer.Plan{}, fmt.Errorf("send the file as {\"file\": \"...\"} or {\"data\": \"<base64>\"}: %w", err)
 	}
-	p, err := importer.Read([]byte(body.File))
+	file := []byte(body.File)
+	if body.Data != "" {
+		var err error
+		if file, err = base64.StdEncoding.DecodeString(body.Data); err != nil {
+			return importer.Plan{}, fmt.Errorf("decode the file: %w", err)
+		}
+	}
+	p, err := importer.Read(file)
 	if err != nil {
 		return p, err
 	}
