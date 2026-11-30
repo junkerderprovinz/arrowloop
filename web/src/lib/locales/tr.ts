@@ -795,6 +795,7 @@ const tr: Translations = {
   'update.autoHint': 'ArrowLoop günde bir kez yeni bir sürüm arar, onu arka planda indirir ve sürümle birlikte yayımlanan sağlama toplamlarıyla denetler. Yeni sürüm, ArrowLoop\'u bir sonraki başlatışınızda devreye girer, böylece süren bir eşitleme yarıda kesilmez. Kurulu kopya da taşınabilir kopya da bulundukları yerde güncellenir.',
   'update.autoContainerHint': 'ArrowLoop günde bir kez GitHub\'a yeni bir sürüm çıkıp çıkmadığını sorar ve burada belirtir. Bir konteyner kendini içeriden değiştiremez, bu yüzden onu nasıl dağıttıysan öyle güncelle (docker pull, Unraid Community Applications, Watchtower).',
   'update.ready': 'ArrowLoop {version} indirildi ve uygulamayı bir sonraki başlatışınızda çalışacak.',
+  'update.restartNow': 'Şimdi yeniden başlat',
   'confirm.deleteRemote': 'Bu depolama hedefini sil',
   'confirm.deleteRemoteStakes': '{name} ayarları rclone yapılandırmasından, orada duran her parola ve anahtarla birlikte kaldırılır. Öncesinde hiçbir şey hiçbir yere kopyalanmaz ve geri dönüş yoktur: yeniden kurmak, kimlik bilgilerini yeniden yazmak demektir.',
   'targets.inUse': 'Bu hedefi hâlâ kullanan işler var: {jobs}. Onları başka bir hedefe yönlendirin ya da silin, sonra hedefi silin.',

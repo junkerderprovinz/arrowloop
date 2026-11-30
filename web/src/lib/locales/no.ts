@@ -795,6 +795,7 @@ const no: Translations = {
   'update.autoHint': 'Én gang om dagen ser ArrowLoop etter en ny versjon, laster den ned i bakgrunnen og kontrollerer den mot sjekksummene som er publisert med utgivelsen. Den nye versjonen tar over neste gang du starter ArrowLoop, så en synkronisering som pågår blir ikke avbrutt. En installert kopi og en bærbar kopi oppdateres begge der de ligger.',
   'update.autoContainerHint': 'Én gang om dagen spør ArrowLoop GitHub om en ny versjon er kommet, og nevner den her. En container kan ikke erstatte seg selv innenfra, så oppdater den slik du rullet den ut (docker pull, Unraid Community Applications, Watchtower).',
   'update.ready': 'ArrowLoop {version} er lastet ned og kjører neste gang du starter appen.',
+  'update.restartNow': 'Start på nytt nå',
   'confirm.deleteRemote': 'Slett dette lagringsmålet',
   'confirm.deleteRemoteStakes': 'Innstillingene for {name} fjernes fra rclones oppsett, inkludert alle passord og nøkler som ligger der. Ingenting kopieres noe sted først, og det finnes ingen vei tilbake: å sette det opp igjen betyr å taste inn opplysningene på nytt.',
   'targets.inUse': 'Jobber bruker fortsatt dette målet: {jobs}. Pek dem mot et annet mål eller slett dem, og slett så målet.',

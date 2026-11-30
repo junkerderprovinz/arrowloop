@@ -795,6 +795,7 @@ const eu: Translations = {
   'update.autoHint': 'Egunean behin ArrowLoop-ek bertsio berri bat bilatzen du, atzeko planoan deskargatzen du eta bertsioarekin argitaratutako egiaztapen-baturekin egiaztatzen du. Bertsio berria ArrowLoop abiarazten duzun hurrengo aldian hasten da, beraz martxan dagoen sinkronizazio bat ez da eteten. Kopia instalatua eta kopia eramangarria dauden lekuan eguneratzen dira biak.',
   'update.autoContainerHint': 'Egunean behin, ArrowLoop-ek GitHub-i galdetzen dio bertsio berririk dagoen, eta hemen adierazten du. Edukiontzi batek ezin du bere burua barrutik ordezkatu, beraz eguneratu hura zabaldu zenuen modu berean (docker pull, Unraid Community Applications, Watchtower).',
   'update.ready': 'ArrowLoop {version} deskargatuta dago, eta aplikazioa abiarazten duzun hurrengo aldian ibiliko da.',
+  'update.restartNow': 'Berrabiarazi orain',
   'confirm.deleteRemote': 'Biltegi-helburu hau ezabatu',
   'confirm.deleteRemoteStakes': '{name} helburuaren ezarpenak rclone-ren konfiguraziotik kentzen dira, han gordetako pasahitz edo gako oro barne. Aurretik ez da ezer inora kopiatzen eta ez dago atzera bueltarik: berriz konfiguratzeak kredentzialak berriz idaztea esan nahi du.',
   'targets.inUse': 'Lan batzuek helburu hau erabiltzen dute oraindik: {jobs}. Bideratu beste helburu batera edo ezabatu, eta gero ezabatu helburua.',

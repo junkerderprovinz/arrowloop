@@ -795,6 +795,7 @@ const lv: Translations = {
   'update.autoHint': 'Reizi dienā ArrowLoop meklē jaunu versiju, lejupielādē to fonā un pārbauda pēc kontrolsummām, kas publicētas kopā ar laidienu. Jaunā versija sāk darboties nākamajā reizē, kad palaižat ArrowLoop, tāpēc notiekoša sinhronizācija netiek pārtraukta. Instalēta un pārnēsājama kopija abas atjauninās tur, kur tās atrodas.',
   'update.autoContainerHint': 'Reizi dienā ArrowLoop pajautā GitHub, vai ir iznākusi jauna versija, un nosauc to šeit. Konteiners nevar aizstāt pats sevi no iekšpuses, tāpēc atjaunini to tāpat, kā to izvietoji (docker pull, Unraid Community Applications, Watchtower).',
   'update.ready': 'ArrowLoop {version} ir lejupielādēts un darbosies nākamajā reizē, kad palaidīsiet lietotni.',
+  'update.restartNow': 'Restartēt tagad',
   'confirm.deleteRemote': 'Dzēst šo krātuvi',
   'confirm.deleteRemoteStakes': '{name} iestatījumi tiek noņemti no rclone konfigurācijas kopā ar katru tur esošo paroli un atslēgu. Iepriekš nekas nekur netiek kopēts, un ceļa atpakaļ nav: iestatīt to no jauna nozīmē no jauna ievadīt pieteikšanās datus.',
   'targets.inUse': 'Šo galamērķi vēl izmanto uzdevumi: {jobs}. Novirziet tos uz citu galamērķi vai izdzēsiet, tad izdzēsiet galamērķi.',

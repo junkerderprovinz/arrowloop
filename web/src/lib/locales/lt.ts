@@ -795,6 +795,7 @@ const lt: Translations = {
   'update.autoHint': 'Kartą per dieną ArrowLoop ieško naujos versijos, atsisiunčia ją fone ir patikrina pagal kontrolines sumas, paskelbtas kartu su leidimu. Nauja versija pradeda veikti kitą kartą, kai paleisite ArrowLoop, todėl vykstantis sinchronizavimas nenutrūksta. Tiek įdiegta, tiek nešiojamoji kopija atsinaujina ten, kur yra.',
   'update.autoContainerHint': 'Kartą per dieną ArrowLoop paklausia GitHub, ar išėjo nauja versija, ir nurodo ją čia. Konteineris negali pakeisti savęs iš vidaus, todėl atnaujink jį taip, kaip jį diegei (docker pull, Unraid Community Applications, Watchtower).',
   'update.ready': 'ArrowLoop {version} atsisiųsta ir veiks kitą kartą, kai paleisite programą.',
+  'update.restartNow': 'Paleisti iš naujo dabar',
   'confirm.deleteRemote': 'Ištrinti šią saugyklą',
   'confirm.deleteRemoteStakes': '{name} nuostatos pašalinamos iš rclone konfigūracijos kartu su kiekvienu ten gulinčiu slaptažodžiu ir raktu. Prieš tai niekas niekur nekopijuojama ir kelio atgal nėra: nustatyti iš naujo reiškia iš naujo suvesti prisijungimo duomenis.',
   'targets.inUse': 'Šią paskirtį dar naudoja užduotys: {jobs}. Nukreipkite jas į kitą paskirtį arba ištrinkite, tada ištrinkite paskirtį.',

@@ -795,6 +795,7 @@ const fr: Translations = {
   'update.autoHint': 'Une fois par jour, ArrowLoop cherche une nouvelle version, la télécharge en arrière-plan et la vérifie avec les sommes de contrôle publiées avec la version. La nouvelle version prend le relais au prochain démarrage d\'ArrowLoop, donc une synchronisation en cours n\'est pas interrompue. Une copie installée et une copie portable se mettent toutes deux à jour là où elles se trouvent.',
   'update.autoContainerHint': 'Une fois par jour, ArrowLoop demande à GitHub si une nouvelle version est sortie et l’indique ici. Un conteneur ne peut pas se remplacer lui-même de l’intérieur, mettez-le donc à jour de la même façon que vous l’avez déployé (docker pull, Unraid Community Applications, Watchtower).',
   'update.ready': 'ArrowLoop {version} est téléchargé et fonctionnera la prochaine fois que vous lancerez l\'application.',
+  'update.restartNow': 'Redémarrer maintenant',
   'confirm.deleteRemote': 'Supprimer cette cible de stockage',
   'confirm.deleteRemoteStakes': 'Les réglages de {name} sont retirés de la configuration rclone, y compris tout mot de passe ou clé qui s\'y trouve. Rien n\'est copié ailleurs au préalable et il n\'y a pas de retour en arrière : le reconfigurer veut dire retaper les identifiants.',
   'targets.inUse': 'Des tâches utilisent encore cette cible : {jobs}. Faites-les pointer vers une autre cible ou supprimez-les, puis supprimez la cible.',

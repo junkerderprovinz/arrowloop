@@ -795,6 +795,7 @@ const vi: Translations = {
   'update.autoHint': 'Mỗi ngày một lần ArrowLoop tìm phiên bản mới, tải về ở chế độ nền và kiểm tra bằng mã tổng kiểm được công bố cùng bản phát hành. Phiên bản mới bắt đầu chạy vào lần tới bạn khởi động ArrowLoop, nên một lần đồng bộ đang chạy không bị ngắt. Bản đã cài đặt và bản di động đều được cập nhật ngay tại chỗ.',
   'update.autoContainerHint': 'Mỗi ngày một lần, ArrowLoop hỏi GitHub xem đã có phiên bản mới chưa và ghi tên phiên bản đó ở đây. Một container không thể tự thay thế chính nó từ bên trong, vì vậy hãy cập nhật nó theo cách bạn đã triển khai (docker pull, Unraid Community Applications, Watchtower).',
   'update.ready': 'ArrowLoop {version} đã được tải về và sẽ chạy vào lần tới bạn khởi động ứng dụng.',
+  'update.restartNow': 'Khởi động lại ngay',
   'confirm.deleteRemote': 'Xóa đích lưu trữ này',
   'confirm.deleteRemoteStakes': 'Thiết lập của {name} bị gỡ khỏi cấu hình rclone, kèm theo mọi mật khẩu và khóa nằm ở đó. Trước đó không có gì được sao đi đâu cả, và không có đường lui: dựng lại nghĩa là gõ lại thông tin đăng nhập.',
   'targets.inUse': 'Vẫn còn công việc dùng đích này: {jobs}. Hãy trỏ chúng sang đích khác hoặc xóa chúng, rồi xóa đích.',

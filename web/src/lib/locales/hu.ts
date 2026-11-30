@@ -795,6 +795,7 @@ const hu: Translations = {
   'update.autoHint': 'Az ArrowLoop naponta egyszer új verziót keres, a háttérben letölti, és a kiadással együtt közzétett ellenőrzőösszegekkel ellenőrzi. Az új verzió az ArrowLoop következő indításakor lép életbe, így a folyamatban lévő szinkronizálás nem szakad meg. A telepített és a hordozható példány egyaránt a helyén frissül.',
   'update.autoContainerHint': 'Az ArrowLoop naponta egyszer megkérdezi a GitHubot, hogy megjelent-e új verzió, és itt megnevezi. Egy konténer nem tudja belülről lecserélni önmagát, ezért úgy frissítsd, ahogyan telepítetted (docker pull, Unraid Community Applications, Watchtower).',
   'update.ready': 'Az ArrowLoop {version} letöltődött, és az alkalmazás következő indításakor fut.',
+  'update.restartNow': 'Újraindítás most',
   'confirm.deleteRemote': 'Ennek a tárolócélnak a törlése',
   'confirm.deleteRemoteStakes': 'A(z) {name} beállításai kikerülnek az rclone konfigurációjából, benne minden ott tárolt jelszóval és kulccsal. Előtte semmit nem másol sehová, és nincs visszaút: újra beállítani annyit tesz, mint újra begépelni az adatokat.',
   'targets.inUse': 'Ezt a célt még feladatok használják: {jobs}. Irányítsa őket másik célra vagy törölje őket, aztán törölje a célt.',

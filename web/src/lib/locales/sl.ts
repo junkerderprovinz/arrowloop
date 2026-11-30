@@ -795,6 +795,7 @@ const sl: Translations = {
   'update.autoHint': 'Enkrat na dan ArrowLoop poišče novo različico, jo prenese v ozadju in jo preveri s kontrolnimi vsotami, objavljenimi z izdajo. Nova različica začne delovati ob naslednjem zagonu ArrowLoopa, zato se sinhronizacija, ki teče, ne prekine. Nameščena in prenosna kopija se obe posodobita tam, kjer sta.',
   'update.autoContainerHint': 'Enkrat na dan ArrowLoop vpraša GitHub, ali je izšla nova različica, in jo navede tukaj. Vsebnik se ne more sam zamenjati od znotraj, zato ga posodobi tako, kot si ga namestil (docker pull, Unraid Community Applications, Watchtower).',
   'update.ready': 'ArrowLoop {version} je prenesen in bo tekel ob naslednjem zagonu aplikacije.',
+  'update.restartNow': 'Znova zaženi zdaj',
   'confirm.deleteRemote': 'Izbrisati to shrambo',
   'confirm.deleteRemoteStakes': 'Nastavitve za {name} se odstranijo iz nastavitev rclone, skupaj z vsakim geslom in ključem, ki leži tam. Prej se nič nikamor ne prekopira in poti nazaj ni: znova nastaviti pomeni znova vtipkati poverilnice.',
   'targets.inUse': 'Ta cilj še uporabljajo opravila: {jobs}. Usmerite jih na drug cilj ali jih izbrišite, nato izbrišite cilj.',

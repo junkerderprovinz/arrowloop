@@ -795,6 +795,7 @@ const id: Translations = {
   'update.autoHint': 'Sekali sehari ArrowLoop mencari versi baru, mengunduhnya di latar belakang, dan memeriksanya dengan checksum yang diterbitkan bersama rilisnya. Versi baru mulai dipakai saat Anda menjalankan ArrowLoop berikutnya, jadi sinkronisasi yang sedang berjalan tidak terputus. Salinan terpasang dan salinan portabel sama-sama diperbarui di tempatnya.',
   'update.autoContainerHint': 'Sekali sehari ArrowLoop bertanya ke GitHub apakah ada versi baru dan menyebutkannya di sini. Kontainer tidak bisa mengganti dirinya sendiri dari dalam, jadi perbarui dengan cara yang sama seperti saat kamu memasangnya (docker pull, Unraid Community Applications, Watchtower).',
   'update.ready': 'ArrowLoop {version} sudah diunduh dan berjalan saat Anda menjalankan aplikasi berikutnya.',
+  'update.restartNow': 'Mulai ulang sekarang',
   'confirm.deleteRemote': 'Hapus tujuan penyimpanan ini',
   'confirm.deleteRemoteStakes': 'Pengaturan {name} dikeluarkan dari konfigurasi rclone, termasuk setiap kata sandi dan kunci yang tersimpan di sana. Sebelumnya tidak ada yang disalin ke mana pun dan tidak ada jalan kembali: menyiapkannya lagi berarti mengetik ulang kredensialnya.',
   'targets.inUse': 'Masih ada tugas yang memakai tujuan ini: {jobs}. Arahkan ke tujuan lain atau hapus, lalu hapus tujuannya.',
