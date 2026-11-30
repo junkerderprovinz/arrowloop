@@ -218,7 +218,8 @@ directory hides everything under it. A pattern ending in `/**`, such as
 carries empty folders does not recreate it empty on the other side. A trailing
 slash names a folder the way it does in gitignore: `Cache/` and `**/Cache/` do
 the same as `**/Cache/**`, and `app/cache/` hides only the `cache` folder inside
-`app` at the root.
+`app` at the root. Unlike gitignore, a file with exactly that name is hidden as
+well.
 
 | Pattern | Hides |
 | --- | --- |
@@ -328,7 +329,7 @@ takes its contents along, so each line is widened to match the same files:
 | In the file | Matches | Becomes |
 |---|---|---|
 | `node_modules` | the name at any depth, and everything inside a folder of that name | `node_modules`, `**/node_modules/**` |
-| `cache/` | only folders of that name, at any depth, with their contents | `**/cache/**` |
+| `cache/` | folders of that name at any depth with their contents, and a file named exactly `cache` | `**/cache/**` |
 | `src/gen` | that path at any depth, not only at the top | `**/src/gen`, `**/src/gen/**` |
 | `/build` | `build` at the top of the side | `/build` |
 
