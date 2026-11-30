@@ -57,9 +57,9 @@ func TestAListFileReadsPatternsTheWayRsyncDoes(t *testing.T) {
 		kept     []string
 	}{
 		{"node_modules", []string{"node_modules/a.js", "web/node_modules/a.js"}, []string{"node_modules_old/a.js"}},
-		{"cache/", []string{"cache/a.bin", "app/cache/a.bin"}, []string{"cache", "app/cache"}},
+		{"cache/", []string{"cache", "cache/a.bin", "app/cache", "app/cache/a.bin"}, []string{"cached/a.bin"}},
 		{"/build", []string{"build", "build/a.o"}, []string{"src/build/a.o"}},
-		{"/build/", []string{"build/a.o"}, []string{"build", "src/build/a.o"}},
+		{"/build/", []string{"build", "build/a.o"}, []string{"src/build/a.o"}},
 		{"src/gen", []string{"src/gen", "app/src/gen/a.go"}, []string{"gen/a.go"}},
 		{"- *.log", []string{"a.log", "logs/b.log"}, []string{"a.txt"}},
 		{"**/tmp/**", []string{"tmp/a", "x/tmp/a"}, []string{"tmpfile"}},
