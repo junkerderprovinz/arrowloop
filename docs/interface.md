@@ -720,7 +720,7 @@ out, since it cannot replace itself from inside. The last line says where the up
 date** with when ArrowLoop last looked, and ends in **What's new**, **Check for
 updates** and, once a newer release is out, the one thing to do about it: **Update
 now** in the desktop app, which also restarts ArrowLoop into the new version
-(or **Restart for** that version once it waits for the next start), **How to
+(or **Restart now** once that version waits for the next start), **How to
 update** in a container,
 which opens [Updates](installing.md#updates). The Flatpak and the phone say that
 their store brings new versions and check nothing. **What's new** opens the

@@ -427,9 +427,8 @@ of the window says when it is ready. Pre-releases are never installed.
 turns this off; it is on from the start. Once **Check for updates** has found a
 newer release, **Update now** fetches it, puts it in place and restarts
 ArrowLoop into it. When a new version already waits for the next start, the
-card offers **Restart for** that version instead, and the note in the corner
-has **Restart now**. A restart stops a running sync the way quitting does, and
-its next run picks up where it ended.
+card and the note in the corner offer **Restart now** instead. A restart stops
+a running sync the way quitting does, and its next run picks up where it ended.
 
 A container cannot replace itself and is updated the way it was deployed, so
 there **Update automatically** stays greyed out. The switch beside it reads
@@ -443,15 +442,17 @@ write to its folder. A scheduled task named **ArrowLoop Update** does it instead
 once a day and five minutes after the computer starts, whether ArrowLoop is
 open or not. **Update now** starts that task at once, waits for it and restarts
 ArrowLoop into the new version. After the task's first run, anyone signed in
-at the computer may start it. Until then, and while **Update automatically** is
-off, Windows asks for administrator rights instead. The task replaces
+at the computer may start it. Until then, Windows asks for administrator
+rights instead. The task replaces
 `ArrowLoop.exe`, sets the version shown under Apps and writes what it did, or
 why it did not, to `%ProgramData%\ArrowLoop\update.log`.
 There is one installation, so the switch applies to everyone on the computer:
 it lives in `%ProgramData%\ArrowLoop\settings.json`, which every user may
-change, and the task skips its run while it is off. An open window notices
-within a few minutes when the task has put a new version in place and shows
-the note. The replaced program waits beside the new one as `ArrowLoop.exe.old`
+change, and the task skips its run while it is off. **Update now** still works
+while it is off: it writes the time of the click into that file, and the task
+honours that request once, as long as it is less than ten minutes old. An open
+window notices within a few minutes when the task has put a new version in
+place and shows the note. The replaced program waits beside the new one as `ArrowLoop.exe.old`
 until ArrowLoop starts again and has the task remove it, or until the next
 daily run.
 
