@@ -2183,6 +2183,8 @@ const fi: Translations = {
   'new.change.setupChoice': 'Kun kirjautuminen avaa useamman aseman tai työtilan, kohteen testi kysyy, mitä käytetään. Jottacloud ottaa henkilökohtaisen kirjautumistunnisteen suojaussivultaan, ja rclone authorizesta liitetty ShareFile- tai Zoho-tunniste tuo osoitteensa tai alueensa mukanaan.',
   'new.change.bucketField': 'S3-kohteelle voi antaa säilön, joten avain, joka saa avata vain yhden, kuten Cloudflare R2:n objektitunniste, läpäisee testin ja avaa sen säilön kansionvalitsimessa.',
   'new.change.targetFlags': '{field} kohdassa {more} antaa rclonelle yhden kohteen verkkovalitsimet, kuten --disable-http2, mikä nopeuttaa esimerkiksi Koofria.',
+  'new.change.listFiles': 'Jaetut listat voivat olla myös tekstitiedostoja kansiossa lists tiedoston arrowloop.json vieressä, yksi malli riviä kohden niin kuin rsync ne kirjoittaa, joten rsynciä varten pidetty poissulkutiedosto toimii sellaisenaan. Kortti {lists} kohdassa {sync} näyttää ne vain luettavina.',
+  'new.change.ignoreDenied': '{option} työn lomakkeessa estää tiedostoa, jota ArrowLoop ei saa lukea tai kirjoittaa, kaatamasta ajoa. Ajo ohittaa tiedoston edelleen ja näyttää sen syineen listassaan.',
   'new.change.providerMarks': 'Kohdassa {connect} Synology C2:lla on oma C2-kuvakkeensa, ja Enterprise File Fabric näyttää tyhjän ruudun sijaan tallennustilan merkin.',
   'new.change.twoFactorOnce': 'Mega kysyy {code} muiden kirjautumiskenttien kanssa, ja Megassa ja Proton Drivessa yksi koodi riittää: {test}, tallennus ja sen jälkeinen tarkistus käyttävät samaa istuntoa, jonka koodi avaa.',
   'new.change.targetInUse': 'Kohdetta, jota työt vielä käyttävät, ei poisteta. {delete} nimeää sen sijaan nämä työt, jotta voit ensin ohjata ne toiseen kohteeseen.',

@@ -2183,6 +2183,8 @@ const vi: Translations = {
   'new.change.setupChoice': 'Khi một lần đăng nhập mở được nhiều ổ đĩa hoặc không gian làm việc, phép thử đích sẽ hỏi dùng cái nào. Jottacloud nhận mã đăng nhập cá nhân từ trang bảo mật của nó, và mã ShareFile hoặc Zoho dán từ rclone authorize mang theo địa chỉ hoặc vùng của nó.',
   'new.change.bucketField': 'Đích S3 nhận một bucket, nên khóa chỉ được mở một bucket, như mã đối tượng của Cloudflare R2, vượt qua phép thử và mở đúng bucket đó trong bộ chọn thư mục.',
   'new.change.targetFlags': '{field} trong {more} chuyển cho rclone các cờ mạng như --disable-http2 cho một đích, chẳng hạn giúp Koofr chạy nhanh hơn.',
+  'new.change.listFiles': 'Danh sách dùng chung cũng có thể là tệp văn bản trong thư mục lists bên cạnh arrowloop.json, mỗi dòng một mẫu theo cách rsync viết, nên tệp loại trừ bạn giữ cho rsync dùng được ngay như vậy. Thẻ {lists} trong {sync} hiển thị chúng ở chế độ chỉ đọc.',
+  'new.change.ignoreDenied': '{option} trong biểu mẫu công việc giúp một tệp mà ArrowLoop không được đọc hoặc ghi không còn làm lần chạy thất bại. Lần chạy vẫn bỏ qua tệp đó và hiển thị nó kèm lý do trong danh sách của mình.',
   'new.change.providerMarks': 'Trong {connect}, Synology C2 mang biểu tượng C2 riêng, còn Enterprise File Fabric hiện ký hiệu lưu trữ thay cho một ô trống.',
   'new.change.twoFactorOnce': 'Mega hỏi {code} cùng các ô đăng nhập khác, và với Mega và Proton Drive chỉ cần một mã: {test}, lưu và lần kiểm tra sau đó dùng chung phiên mà mã đã mở.',
   'new.change.targetInUse': 'Một đích mà công việc vẫn đang dùng sẽ không bị xóa. Thay vào đó {delete} nêu tên các công việc ấy, để bạn trỏ chúng sang đích khác trước.',

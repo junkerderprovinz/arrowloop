@@ -320,7 +320,7 @@ export function SharedListField({
 function FileList({ name, patterns }: { name: string; patterns: string[] }) {
   const { t } = useT()
   return (
-    <div className="flex flex-col gap-1.5">
+    <div data-new="list-files" className="flex flex-col gap-1.5">
       <label className="flex flex-col gap-1.5">
         <span className="min-w-0 truncate font-mono text-subline font-medium">{name}</span>
         <textarea

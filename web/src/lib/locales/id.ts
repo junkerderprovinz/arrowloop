@@ -2183,6 +2183,8 @@ const id: Translations = {
   'new.change.setupChoice': 'Bila sebuah login membuka lebih dari satu drive atau ruang kerja, uji tujuan menanyakan mana yang dipakai. Jottacloud menerima token login pribadi dari halaman keamanannya, dan token ShareFile atau Zoho yang ditempel dari rclone authorize membawa alamat atau wilayahnya.',
   'new.change.bucketField': 'Tujuan S3 menerima bucket, jadi kunci yang hanya boleh membuka satu, seperti token objek Cloudflare R2, lolos uji dan membuka bucket itu di pemilih folder.',
   'new.change.targetFlags': '{field} di {more} memberi rclone flag jaringan seperti --disable-http2 untuk satu tujuan, yang misalnya membuat Koofr lebih cepat.',
+  'new.change.listFiles': 'Daftar bersama juga bisa berupa file teks di folder lists di samping arrowloop.json, satu pola per baris seperti yang ditulis rsync, jadi file pengecualian yang kamu simpan untuk rsync langsung bisa dipakai. Kartu {lists} di {sync} menampilkannya hanya untuk dibaca.',
+  'new.change.ignoreDenied': '{option} di formulir tugas mencegah file yang tidak boleh dibaca atau ditulis ArrowLoop menggagalkan proses. Proses tetap melewati file itu dan menampilkannya beserta alasannya di daftarnya.',
   'new.change.providerMarks': 'Di {connect}, Synology C2 memakai ikon C2 miliknya, dan Enterprise File Fabric menampilkan simbol penyimpanan alih-alih ubin kosong.',
   'new.change.twoFactorOnce': 'Mega meminta {code} bersama kolom masuk lainnya, dan untuk Mega serta Proton Drive satu kode sudah cukup: {test}, menyimpan, dan pemeriksaan sesudahnya memakai sesi yang dibuka kode itu.',
   'new.change.targetInUse': 'Tujuan yang masih dipakai tugas tidak dihapus. {delete} justru menyebut tugas-tugas itu, supaya Anda bisa mengarahkannya ke tujuan lain lebih dulu.',

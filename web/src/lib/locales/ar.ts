@@ -2183,6 +2183,8 @@ const ar: Translations = {
   'new.change.setupChoice': 'عندما يفتح تسجيل الدخول أكثر من محرك أو مساحة عمل، يسأل اختبار الوجهة أيها يُستخدم. ويقبل Jottacloud رمز الدخول الشخصي من صفحة الأمان، ورمز ShareFile أو Zoho الملصوق من rclone authorize يحمل معه عنوانه أو منطقته.',
   'new.change.bucketField': 'تقبل وجهة S3 اسم حاوية، فيجتاز المفتاح الذي يفتح حاوية واحدة فقط، مثل رمز كائنات Cloudflare R2، الاختبار ويفتح تلك الحاوية في منتقي المجلدات.',
   'new.change.targetFlags': '{field} تحت {more} يمرّر إلى rclone أعلام شبكة مثل --disable-http2 لوجهة واحدة، ما يسرّع Koofr مثلًا.',
+  'new.change.listFiles': 'يمكن أن تكون القوائم المشتركة أيضًا ملفات نصية في مجلد lists بجوار arrowloop.json، بنمط واحد في كل سطر كما يكتبها rsync، فيعمل ملف الاستبعاد المحفوظ لـ rsync كما هو. وتعرضها بطاقة {lists} ضمن {sync} للقراءة فقط.',
+  'new.change.ignoreDenied': '{option} في نموذج المهمة يمنع الملف الذي لا يُسمح لـ ArrowLoop بقراءته أو كتابته من إفشال التشغيل. ويظل التشغيل يتخطى الملف ويعرضه مع السبب في قائمته.',
   'new.change.providerMarks': 'في {connect} يظهر Synology C2 برمز C2 الخاص به، ويعرض Enterprise File Fabric رمز التخزين بدل مربع فارغ.',
   'new.change.twoFactorOnce': 'يطلب Mega {code} مع حقول تسجيل الدخول الأخرى، ويكفي رمز واحد في Mega وProton Drive: {test} والحفظ والفحص الذي يليه تتشارك الجلسة التي يفتحها الرمز.',
   'new.change.targetInUse': 'لا تُحذف وجهة ما زالت مهام تستخدمها. يذكر {delete} تلك المهام بدلًا من ذلك، لتوجّهها أولًا إلى وجهة أخرى.',

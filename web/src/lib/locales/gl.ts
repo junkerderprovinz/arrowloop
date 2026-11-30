@@ -2183,6 +2183,8 @@ const gl: Translations = {
   'new.change.setupChoice': 'Cando un inicio de sesión abre máis dunha unidade ou espazo de traballo, a proba dun destino pregunta cal usar. Jottacloud acepta o token persoal da súa páxina de seguranza, e un token de ShareFile ou Zoho pegado desde rclone authorize trae o seu enderezo ou rexión.',
   'new.change.bucketField': 'Un destino S3 admite un bucket, así que unha clave que só pode abrir un, como un token de obxectos de Cloudflare R2, pasa a proba e abre ese bucket no selector de cartafoles.',
   'new.change.targetFlags': '{field} en {more} pasa a rclone opcións de rede como --disable-http2 para un só destino, o que fai máis rápido Koofr, por exemplo.',
+  'new.change.listFiles': 'As listas compartidas tamén poden ser ficheiros de texto nun cartafol lists xunto a arrowloop.json, un patrón por liña como os escribe rsync, así un ficheiro de exclusión que tes para rsync funciona tal cal. A tarxeta {lists} en {sync} amósaas só para ler.',
+  'new.change.ignoreDenied': '{option} no formulario da tarefa evita que un ficheiro que ArrowLoop non pode ler nin escribir faga fallar a execución. A execución segue saltando o ficheiro e amósao co motivo na súa lista.',
   'new.change.providerMarks': 'En {connect}, Synology C2 leva a súa propia icona de C2 e Enterprise File Fabric mostra o glifo de almacenamento en vez dunha tella baleira.',
   'new.change.twoFactorOnce': 'Mega pide o {code} xunto cos demais campos de inicio de sesión, e para Mega e Proton Drive abonda cun código: {test}, gardar e a comprobación posterior comparten a sesión que abre o código.',
   'new.change.targetInUse': 'Un destino que aínda usan tarefas non se borra. {delete} nomea esas tarefas, para que primeiro as apuntes a outro destino.',

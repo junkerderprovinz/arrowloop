@@ -63,6 +63,27 @@ const JOBS: TranslationKey[] = ['nav.jobs']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '3.0.1',
+    changes: [
+      {
+        id: 'list-files',
+        at: ['/settings/sync'],
+        where: ['nav.settings', 'settings.sync'],
+        text: 'new.change.listFiles',
+        names: { lists: 'engine.sets', sync: 'settings.sync' },
+      },
+      {
+        id: 'ignore-denied',
+        at: ['/jobs/:name'],
+        via: 'edit-job',
+        go: '/jobs',
+        where: ['nav.jobs', 'new.where.jobPage'],
+        text: 'new.change.ignoreDenied',
+        names: { option: 'edit.ignoreDenied' },
+      },
+    ],
+  },
+  {
     after: '3.0.0',
     changes: [
       {

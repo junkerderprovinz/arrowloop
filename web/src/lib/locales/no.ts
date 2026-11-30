@@ -2183,6 +2183,8 @@ const no: Translations = {
   'new.change.setupChoice': 'Når en pålogging åpner mer enn én disk eller ett arbeidsområde, spør testen av et mål hvilken som skal brukes. Jottacloud tar det personlige påloggingstokenet fra sikkerhetssiden sin, og et ShareFile- eller Zoho-token limt inn fra rclone authorize har med seg adressen eller regionen.',
   'new.change.bucketField': 'Et S3-mål tar en bucket, så en nøkkel som bare kan åpne én, som et objekttoken fra Cloudflare R2, består testen og åpner den bucketen i mappevelgeren.',
   'new.change.targetFlags': '{field} under {more} gir rclone nettverksflagg som --disable-http2 for ett mål, noe som for eksempel gjør Koofr raskere.',
+  'new.change.listFiles': 'Delte lister kan også være tekstfiler i en mappe lists ved siden av arrowloop.json, ett mønster per linje slik rsync skriver dem, så en ekskluderingsfil du har for rsync, virker som den er. Kortet {lists} under {sync} viser dem skrivebeskyttet.',
+  'new.change.ignoreDenied': '{option} i jobbskjemaet gjør at en fil ArrowLoop ikke har lov til å lese eller skrive, ikke får kjøringen til å mislykkes. Kjøringen hopper fortsatt over filen og viser den med årsaken i listen sin.',
   'new.change.providerMarks': 'Under {connect} har Synology C2 sitt eget C2-ikon, og Enterprise File Fabric viser lagringssymbolet i stedet for en tom flis.',
   'new.change.twoFactorOnce': 'Mega spør etter {code} sammen med de andre påloggingsfeltene, og for Mega og Proton Drive holder én kode: {test}, lagring og kontrollen etterpå deler økten koden åpner.',
   'new.change.targetInUse': 'Et mål som jobber fortsatt bruker, slettes ikke. {delete} nevner i stedet de jobbene, så du først kan peke dem mot et annet mål.',

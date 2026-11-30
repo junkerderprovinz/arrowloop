@@ -2183,6 +2183,8 @@ const et: Translations = {
   'new.change.setupChoice': 'Kui sisselogimine avab mitu ketast või tööala, küsib sihtkoha test, millist kasutada. Jottacloud võtab isikliku sisselogimisloa oma turvalehelt ning rclone authorize\'ist kleebitud ShareFile\'i või Zoho luba toob kaasa oma aadressi või piirkonna.',
   'new.change.bucketField': 'S3-sihtkoht võtab ämbri, nii et võti, mis tohib avada ainult ühe, näiteks Cloudflare R2 objektiluba, läbib testi ja avab selle ämbri kaustavalijas.',
   'new.change.targetFlags': '{field} jaotises {more} annab rclone\'ile ühe sihtkoha jaoks võrgulipud nagu --disable-http2, mis teeb näiteks Koofri kiiremaks.',
+  'new.change.listFiles': 'Jagatud loendid võivad olla ka tekstifailid kaustas lists faili arrowloop.json kõrval, üks muster rea kohta nii, nagu rsync neid kirjutab, nii et rsynci jaoks peetav välistusfail töötab muutmata kujul. Kaart {lists} jaotises {sync} näitab neid ainult lugemiseks.',
+  'new.change.ignoreDenied': '{option} töö vormis hoolitseb, et fail, mida ArrowLoop ei tohi lugeda ega kirjutada, ei lase käivitusel nurjuda. Käivitus jätab faili ikka vahele ja näitab seda koos põhjusega oma loendis.',
   'new.change.providerMarks': 'Jaotises {connect} kannab Synology C2 oma C2 ikooni ja Enterprise File Fabric näitab tühja paani asemel hoidla märki.',
   'new.change.twoFactorOnce': 'Mega küsib {code} koos teiste sisselogimisväljadega ning Mega ja Proton Drive\'i jaoks piisab ühest koodist: {test}, salvestamine ja sellele järgnev kontroll kasutavad sama seanssi, mille kood avab.',
   'new.change.targetInUse': 'Sihtkohta, mida tööd veel kasutavad, ei kustutata. {delete} nimetab hoopis need tööd, et saaksid need enne teise sihtkohta suunata.',

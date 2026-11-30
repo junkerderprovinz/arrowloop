@@ -2183,6 +2183,8 @@ const he: Translations = {
   'new.change.setupChoice': 'כשכניסה פותחת יותר מכונן או סביבת עבודה אחת, בדיקת היעד שואלת באיזה להשתמש. Jottacloud מקבל את אסימון הכניסה האישי מדף האבטחה שלו, ואסימון ShareFile או Zoho שהודבק מ-rclone authorize מביא איתו את הכתובת או האזור שלו.',
   'new.change.bucketField': 'יעד S3 מקבל דלי, כך שמפתח שיכול לפתוח רק אחד, כמו אסימון אובייקטים של Cloudflare R2, עובר את הבדיקה ופותח את הדלי הזה בבוחר התיקיות.',
   'new.change.targetFlags': '{field} תחת {more} מעביר ל-rclone דגלי רשת כמו --disable-http2 עבור יעד אחד, מה שמאיץ למשל את Koofr.',
+  'new.change.listFiles': 'רשימות משותפות יכולות להיות גם קובצי טקסט בתיקייה lists שליד arrowloop.json, תבנית אחת בכל שורה כפי שכותב אותן rsync, כך שקובץ החרגה שנשמר עבור rsync עובד כמו שהוא. הכרטיס {lists} תחת {sync} מציג אותן לקריאה בלבד.',
+  'new.change.ignoreDenied': '{option} בטופס המשימה מונע מקובץ שאסור ל־ArrowLoop לקרוא או לכתוב להכשיל את ההרצה. ההרצה עדיין מדלגת על הקובץ ומציגה אותו עם הסיבה ברשימה שלה.',
   'new.change.providerMarks': 'ב-{connect} ל-Synology C2 יש סמל C2 משלו, ו-Enterprise File Fabric מציג את סמל האחסון במקום אריח ריק.',
   'new.change.twoFactorOnce': 'Mega מבקש את ה{code} יחד עם שאר שדות הכניסה, ול-Mega ול-Proton Drive מספיק קוד אחד: {test}, השמירה והבדיקה שאחריה חולקות את ההפעלה שהקוד פותח.',
   'new.change.targetInUse': 'יעד שמשימות עדיין משתמשות בו לא נמחק. במקום זאת {delete} מציג את המשימות האלה, כדי שתפנו אותן קודם ליעד אחר.',
