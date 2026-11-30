@@ -13,8 +13,10 @@ import (
 // leftAgain names the paths this run left for later that the job's previous
 // run had left for later too, or returns "" when there are none. Leaving a file
 // once is routine, since the next run tries again; leaving it twice means the
-// retry did not help and somebody has to look. The same few come back with
-// their reasons as codes, for an interface to word.
+// retry did not help and somebody has to look. A symlink or another entry the
+// engine never carries is left alone by every run, so it stays in the list
+// without failing the job. The same few come back with their reasons as codes,
+// for an interface to word.
 func (r *Runner) leftAgain(ctx context.Context, j job.Job, skipped []plan.Skip) (string, *failure.Twice) {
 	if r.hist == nil || len(skipped) == 0 {
 		return "", nil
@@ -26,7 +28,7 @@ func (r *Runner) leftAgain(ctx context.Context, j job.Job, skipped []plan.Skip) 
 	}
 	var again []plan.Skip
 	for _, s := range skipped {
-		if before[s.Path] {
+		if before[s.Path] && s.Reason.Code != "unsupported" {
 			again = append(again, s)
 		}
 	}
