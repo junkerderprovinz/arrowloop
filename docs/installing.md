@@ -425,7 +425,11 @@ ArrowLoop, so a sync that is running is never cut off, and a note in the corner
 of the window says when it is ready. Pre-releases are never installed.
 **Update automatically**, in the Version card on the Info tile under Settings,
 turns this off; it is on from the start. Once **Check for updates** has found a
-newer release, **Update now** fetches it at once, and **Restart** starts it.
+newer release, **Update now** fetches it, puts it in place and restarts
+ArrowLoop into it. When a new version already waits for the next start, the
+card offers **Restart for** that version instead, and the note in the corner
+has **Restart now**. A restart stops a running sync the way quitting does, and
+its next run picks up where it ended.
 
 A container cannot replace itself and is updated the way it was deployed, so
 there **Update automatically** stays greyed out. The switch beside it reads
@@ -437,15 +441,19 @@ updates through its store or a new APK, and the Flatpak through Flatpak (see
 **The installed copy** on Windows cannot replace itself, since no user may
 write to its folder. A scheduled task named **ArrowLoop Update** does it instead,
 once a day and five minutes after the computer starts, whether ArrowLoop is
-open or not. **Update now** runs the same update at once and asks Windows for
-administrator rights first. It replaces `ArrowLoop.exe`, sets the version shown under Apps and
-writes what it did, or why it did not, to `%ProgramData%\ArrowLoop\update.log`.
+open or not. **Update now** starts that task at once, waits for it and restarts
+ArrowLoop into the new version. After the task's first run, anyone signed in
+at the computer may start it. Until then, and while **Update automatically** is
+off, Windows asks for administrator rights instead. The task replaces
+`ArrowLoop.exe`, sets the version shown under Apps and writes what it did, or
+why it did not, to `%ProgramData%\ArrowLoop\update.log`.
 There is one installation, so the switch applies to everyone on the computer:
 it lives in `%ProgramData%\ArrowLoop\settings.json`, which every user may
 change, and the task skips its run while it is off. An open window notices
 within a few minutes when the task has put a new version in place and shows
 the note. The replaced program waits beside the new one as `ArrowLoop.exe.old`
-until a later run removes it.
+until ArrowLoop starts again and has the task remove it, or until the next
+daily run.
 
 **A portable copy**, such as the `arrowloop-windows-amd64-portable.exe` from the
 releases page, updates itself while it runs: a minute after it starts and once
