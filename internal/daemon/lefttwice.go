@@ -13,8 +13,9 @@ import (
 // leftAgain names the paths this run left for later that the job's previous
 // run had left for later too, or returns "" when there are none. Leaving a file
 // once is routine, since the next run tries again; leaving it twice means the
-// retry did not help and somebody has to look. The same few come back with
-// their reasons as codes, for an interface to word.
+// retry did not help and somebody has to look, unless the job was told to
+// ignore files it has no permission for. The same few come back with their
+// reasons as codes, for an interface to word.
 func (r *Runner) leftAgain(ctx context.Context, j job.Job, skipped []plan.Skip) (string, *failure.Twice) {
 	if r.hist == nil || len(skipped) == 0 {
 		return "", nil
@@ -26,7 +27,7 @@ func (r *Runner) leftAgain(ctx context.Context, j job.Job, skipped []plan.Skip) 
 	}
 	var again []plan.Skip
 	for _, s := range skipped {
-		if before[s.Path] {
+		if before[s.Path] && !(j.IgnoreDenied && denied(s.Reason)) {
 			again = append(again, s)
 		}
 	}
@@ -49,4 +50,15 @@ func (r *Runner) leftAgain(ctx context.Context, j job.Job, skipped []plan.Skip) 
 		fmt.Fprintf(&b, "; and %d more", twice.More)
 	}
 	return b.String(), twice
+}
+
+// denied reports whether a step failed because the backend refused access to
+// the file. A refused SSH key reads "permission denied" too, but failure.Of
+// sorts it under the sign-in, which says nothing about the file.
+func denied(r plan.Reason) bool {
+	if r.Code != "stepFailed" {
+		return false
+	}
+	f := failure.Of(r.Vars["error"])
+	return f != nil && f.Code == failure.PermissionDenied
 }
