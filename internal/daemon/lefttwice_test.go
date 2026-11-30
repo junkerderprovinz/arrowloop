@@ -134,7 +134,7 @@ func TestAJobIgnoringDeniedFilesStillFailsOverAnyOtherReason(t *testing.T) {
 		"another error": copyFailed("big.iso", "write /mnt/backup/big.iso: no space left on device"),
 		// An SSH key the server refused is a sign-in problem, not a file's.
 		"a refused key": copyFailed("notes.txt", "sftp: exit status 255: me@nas: Permission denied (publickey)."),
-		"a link":        {Path: "link.txt", Reason: plan.Because("unsupported", "kind", "symbolic link", "side", "left")},
+		"a folder":      {Path: "private", Reason: plan.Because("unreadable", "side", "left")},
 	}
 	for name, s := range cases {
 		t.Run(name, func(t *testing.T) {
