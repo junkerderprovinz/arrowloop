@@ -1,10 +1,12 @@
 package update
 
 import (
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -135,6 +137,33 @@ func TestReplaceFileWhileTwoVersionsRun(t *testing.T) {
 	stopWindow()
 	stopTask()
 	(&Updater{Path: prog, Logf: t.Logf}).Cleanup()
+	if got := dirEntries(t, dir); len(got) != 1 || got[0] != "prog.exe" {
+		t.Errorf("after cleanup the folder holds %v", got)
+	}
+}
+
+// A window opened before the update still runs from .old, which is no error:
+// it goes once that window ends.
+func TestCleanupNamesAnOldProgramThatStillRunsWithoutLoggingIt(t *testing.T) {
+	dir := t.TempDir()
+	prog, stop := startCopy(t, dir)
+	if err := replaceFile(prog, writeDownload(t, prog, "new")); err != nil {
+		t.Fatal(err)
+	}
+	var logged []string
+	u := &Updater{Path: prog, Logf: func(format string, args ...any) { logged = append(logged, fmt.Sprintf(format, args...)) }}
+
+	if got := u.Cleanup(); !slices.Equal(got, []string{prog + ".old"}) {
+		t.Errorf("cleanup reports %q as still running, want the .old", got)
+	}
+	if len(logged) > 0 {
+		t.Errorf("cleanup logged %q", logged)
+	}
+
+	stop()
+	if got := u.Cleanup(); len(got) > 0 {
+		t.Errorf("once the old program has ended, cleanup still reports %q", got)
+	}
 	if got := dirEntries(t, dir); len(got) != 1 || got[0] != "prog.exe" {
 		t.Errorf("after cleanup the folder holds %v", got)
 	}

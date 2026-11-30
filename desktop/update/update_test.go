@@ -268,7 +268,9 @@ func TestCleanupRemovesTheOldProgramAndStrayDownloads(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	(&Updater{Path: prog, Logf: t.Logf}).Cleanup()
+	if running := (&Updater{Path: prog, Logf: t.Logf}).Cleanup(); len(running) > 0 {
+		t.Errorf("cleanup reports %q as still running", running)
+	}
 	if got := dirEntries(t, dir); len(got) != 1 || got[0] != "prog" {
 		t.Errorf("left %v, want only prog", got)
 	}
