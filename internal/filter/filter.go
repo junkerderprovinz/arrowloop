@@ -131,7 +131,7 @@ func (s *Set) Excluded(rel string) bool {
 		return false
 	}
 	rel = norm.NFC.String(rel)
-	if matchesAny(s.patterns, s.res, rel) {
+	if s.hides(rel) {
 		return true
 	}
 	return s.none || s.Narrows() && !matchesAny(s.only, s.onlyRes, rel)
@@ -140,7 +140,22 @@ func (s *Set) Excluded(rel string) bool {
 // HidesFolder reports whether the exclude patterns hide a folder and all it
 // holds. Include patterns name files, so they hide no folder.
 func (s *Set) HidesFolder(rel string) bool {
-	return s != nil && matchesAny(s.patterns, s.res, norm.NFC.String(rel))
+	return s != nil && s.hides(norm.NFC.String(rel))
+}
+
+// hides reports whether an exclude pattern takes rel. A pattern ending in
+// "/**" takes the folder it names as well, or a job carrying empty folders
+// would recreate that folder, empty, on the other side.
+func (s *Set) hides(rel string) bool {
+	if matchesAny(s.patterns, s.res, rel) {
+		return true
+	}
+	for _, tree := range s.trees {
+		if tree != nil && tree.MatchString(rel) {
+			return true
+		}
+	}
+	return false
 }
 
 func matchesAny(patterns []string, res []*regexp.Regexp, rel string) bool {
@@ -157,11 +172,21 @@ func matchesAny(patterns []string, res []*regexp.Regexp, rel string) bool {
 			return true
 		}
 		// A pattern naming a directory takes everything under it.
-		if strings.HasPrefix(rel, patterns[i]+"/") {
+		if strings.HasPrefix(rel, patterns[i]+"/") || inFolderNamed(rel, patterns[i]) {
 			return true
 		}
 	}
 	return false
+}
+
+// inFolderNamed reports whether rel lies inside a folder called name at any
+// depth. Only a plain name counts: "*.tmp" describes files, and a folder that
+// happens to match it is still synced.
+func inFolderNamed(rel, name string) bool {
+	if strings.ContainsAny(name, "/*?") {
+		return false
+	}
+	return strings.Contains("/"+rel, "/"+name+"/")
 }
 
 // ExcludesTree reports whether every path below the directory dir is
@@ -175,7 +200,7 @@ func (s *Set) ExcludesTree(dir string) bool {
 	}
 	dir = norm.NFC.String(dir)
 	for i, p := range s.patterns {
-		if dir == p || strings.HasPrefix(dir, p+"/") {
+		if dir == p || strings.HasPrefix(dir, p+"/") || inFolderNamed(dir+"/", p) {
 			return true
 		}
 		if s.trees[i] != nil && s.trees[i].MatchString(dir) {

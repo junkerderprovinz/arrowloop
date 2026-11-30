@@ -17,6 +17,8 @@ func TestExcluded(t *testing.T) {
 		{"double star crosses directories", []string{"**/node_modules/**"}, "web/x/node_modules/y/z.js", true},
 		{"single star does not cross directories", []string{"build/*"}, "build/x/y.o", false},
 		{"naming a directory hides what is inside it", []string{"cache"}, "cache/a/b.bin", true},
+		{"at any depth", []string{"Cache"}, "a/b/Cache/data_0", true},
+		{"but not a folder whose name only starts the same", []string{"Cache"}, "a/CacheStorage/data_0", false},
 		{"question mark matches one character", []string{"log?.txt"}, "log1.txt", true},
 		{"and not two", []string{"log?.txt"}, "log12.txt", false},
 		{"a dot is literal, not any character", []string{"a.txt"}, "axtxt", false},
@@ -105,8 +107,8 @@ func TestALeadingDoubleStarAlsoMatchesTheTop(t *testing.T) {
 			t.Errorf("%q should be excluded", path)
 		}
 	}
-	if s.Excluded("System Volume Information") {
-		t.Error("the folder itself was excluded, only what is inside it is")
+	if !s.Excluded("System Volume Information") || !s.HidesFolder("D/System Volume Information") {
+		t.Error("a folder whose contents are all excluded is still carried as an empty folder")
 	}
 }
 
@@ -115,7 +117,7 @@ func TestExcludesTree(t *testing.T) {
 	if err != nil {
 		t.Fatalf("compile: %v", err)
 	}
-	whole := []string{"node_modules", "web/node_modules", "cache", "cache/sub"}
+	whole := []string{"node_modules", "web/node_modules", "cache", "cache/sub", "web/cache", "web/cache/sub"}
 	for _, dir := range whole {
 		if !s.ExcludesTree(dir) {
 			t.Errorf("everything below %q is excluded, so it need not be opened", dir)

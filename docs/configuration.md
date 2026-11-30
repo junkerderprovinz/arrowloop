@@ -186,10 +186,19 @@ ways drops it. A negative number, or more than 36500 days, is refused as well.
 
 ## Exclude patterns
 
-Patterns work much like gitignore. Without a slash they match the file name
-at any depth, so `*.tmp` catches `a/b/c.tmp`; with a slash they match the whole
-path relative to the side's root. `**` crosses directory separators, `*` and `?`
-do not, and naming a directory hides everything under it.
+Patterns work much like gitignore. Without a slash they match the name at
+any depth, so `*.tmp` catches `a/b/c.tmp`, and a plain name such as `Cache`
+hides every folder of that name with all it holds, wherever it sits. A pattern
+with a wildcard matches the name alone, so a folder called `old.tmp` is still
+synced. With a slash a pattern matches the whole path relative to the side's
+root. `**` crosses directory separators, `*` and `?` do not, and naming a
+directory hides everything under it. A pattern ending in `/**`, such as
+`**/Cache/**`, hides the folder it names along with its contents, so a job that
+carries empty folders does not recreate it empty on the other side.
+
+In the interface each line of the list is one pattern and blank lines are
+dropped. There are no comments: a line starting with `#` is a pattern like any
+other, which `#*#` needs to catch the files Emacs saves while you type.
 
 An exclude hides a path from the job entirely, on both sides and in the record,
 which is why adding one never deletes anything; see
