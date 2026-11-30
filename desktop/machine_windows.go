@@ -52,8 +52,9 @@ func installerChoices() (string, error) {
 
 // updateInstalled is what the scheduled task runs as the system account, which
 // may write to Program Files: one update of the installed copy, without a
-// window, logged beside the switch it obeys. "Update now" runs it with now,
-// which updates whatever the switch says.
+// window, logged beside the switch it obeys. "Update now" runs it with now as
+// an administrator where the task is closed to it, which updates whatever the
+// switch says.
 func updateInstalled(now bool) error {
 	dir, err := machineData()
 	if err != nil {
@@ -65,9 +66,18 @@ func updateInstalled(now bool) error {
 		return errors.New("not the installed copy")
 	}
 
+	// Run as SYSTEM or by an administrator, this may change the task.
+	if changed, err := installerTask().openToSignedIn(); err != nil {
+		logger.Printf("update: %v", err)
+	} else if changed {
+		logger.Printf("update: the people signed in at this computer may now start the update task, so Update now asks no administrator")
+	}
+
 	up := newUpdater(nil, logger, func(string) {})
 	up.u.UninstallKey = product
-	up.u.Cleanup()
+	for _, p := range up.u.Cleanup() {
+		logger.Printf("update: %s still runs, so it stays until the next update", p)
+	}
 	if !update.IsRelease(boot.Version) {
 		logger.Printf("update: %s is not a release build, so it does not update itself", boot.Version)
 		return nil
@@ -78,7 +88,7 @@ func updateInstalled(now bool) error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Hour)
 	defer cancel()
-	if err := up.once(ctx); err != nil {
+	if _, err := up.once(ctx); err != nil {
 		logger.Printf("update: %v", err)
 	}
 	return nil

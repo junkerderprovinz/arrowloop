@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -26,6 +27,9 @@ var (
 	updateAPI   = "https://api.github.com"
 	firstCheck  = time.Minute
 	followEvery = 10 * time.Minute
+	// inPlaceEvery is how often Update now looks for the version an
+	// administrator's run puts in place.
+	inPlaceEvery = 2 * time.Second
 )
 
 const checkEvery = 24 * time.Hour
@@ -47,8 +51,15 @@ type updater struct {
 	// good, so the process never exits halfway through a swap.
 	swapping sync.Mutex
 	// installed is the copy the installer put in place for all users, which
-	// only an elevated run can replace.
+	// only the installer's scheduled task or an elevated run can replace.
 	installed bool
+	// task runs the installer's update task and waits for it to end.
+	task func(ctx context.Context) error
+	// elevate runs the installed copy's update as an administrator, which
+	// Windows asks about first.
+	elevate func() error
+	// inPlace is the installed copy's version as its uninstall entry records it.
+	inPlace func() string
 	// restart ends the program and starts it again; set by the shell.
 	restart func()
 
@@ -70,7 +81,13 @@ func newUpdater(settings *deskset.Store, logger *log.Logger, announce func(versi
 	if image := appimage.Path(); image != "" {
 		u.ForAppImage(image)
 	}
-	up := &updater{settings: settings, log: logger, announce: announce, u: u, status: web.UpdateStatus{Percent: -1}}
+	up := &updater{
+		settings: settings, log: logger, announce: announce, u: u,
+		task:    func(ctx context.Context) error { return runTask(ctx, installerTask(), time.Second) },
+		elevate: updateElevated,
+		inPlace: func() string { return update.InstalledVersion(product) },
+		status:  web.UpdateStatus{Percent: -1},
+	}
 	u.Progress = up.progress
 	return up
 }
@@ -102,7 +119,9 @@ func (up *updater) run(ctx context.Context) {
 		up.log.Printf("update: the software centre keeps this Flatpak current")
 		return
 	}
-	up.u.Cleanup()
+	for _, p := range up.u.Cleanup() {
+		up.log.Printf("update: %s still runs, so it stays until the next start", p)
+	}
 	if !update.IsRelease(boot.Version) {
 		up.log.Printf("update: %s is not a release build, so it does not update itself", boot.Version)
 		return
@@ -116,7 +135,7 @@ func (up *updater) run(ctx context.Context) {
 		case <-timer.C:
 		}
 		if up.settings.Get().AutoUpdate {
-			if err := up.once(ctx); err != nil {
+			if _, err := up.once(ctx); err != nil {
 				up.log.Printf("update: %v", err)
 			}
 		}
@@ -136,26 +155,41 @@ func (up *updater) follow(ctx context.Context) {
 			return
 		case <-tick.C:
 		}
-		if v := update.InstalledVersion(product); update.Newer(v, boot.Version) {
+		if v := up.inPlace(); update.Newer(v, boot.Version) {
 			up.ready(v)
 			return
 		}
 	}
 }
 
-// once updates to the newest release, if there is a newer one.
-func (up *updater) once(ctx context.Context) error {
+// clearOld has the scheduled task remove the program the last update replaced
+// next to exe. The installed copy may not delete in its own folder, and the
+// task does it once that program has ended, as it has after a restart. A task
+// still closed to this account leaves it for the task's daily run, without
+// asking for an administrator.
+func (up *updater) clearOld(ctx context.Context, exe string) {
+	if _, err := os.Stat(exe + ".old"); err != nil {
+		return
+	}
+	if err := up.task(ctx); err != nil {
+		up.log.Printf("update: leaving %s.old to the daily update: %v", exe, err)
+	}
+}
+
+// once updates to the newest release, if there is a newer one, and returns the
+// version it put in place.
+func (up *updater) once(ctx context.Context) (string, error) {
 	rel, err := up.u.Check(ctx)
 	if err != nil {
-		return err
+		return "", err
 	}
 	if rel == nil {
 		up.log.Printf("update: no newer release")
-		return nil
+		return "", nil
 	}
 	download, err := up.u.Fetch(ctx, rel)
 	if err != nil {
-		return fmt.Errorf("not updating to %s: %w", rel.Version, err)
+		return "", fmt.Errorf("not updating to %s: %w", rel.Version, err)
 	}
 	defer os.Remove(download)
 
@@ -163,11 +197,11 @@ func (up *updater) once(ctx context.Context) error {
 	err = up.u.Swap(download, rel)
 	up.swapping.Unlock()
 	if err != nil {
-		return fmt.Errorf("not updating to %s: %w", rel.Version, err)
+		return "", fmt.Errorf("not updating to %s: %w", rel.Version, err)
 	}
 	up.log.Printf("update: %s is in place and starts next time", rel.Version)
 	up.ready(rel.Version)
-	return nil
+	return rel.Version, nil
 }
 
 // ready records the version in place for the next start and tells the windows.
@@ -194,9 +228,8 @@ func (up *updater) Status() web.UpdateStatus {
 	return up.status
 }
 
-// Start is "Update now". The installed copy cannot write to its own folder, so
-// it asks for an elevated run of the scheduled task's update and waits for the
-// new version to show up in the uninstall entry.
+// Start is "Update now": it puts the newest release in place and restarts the
+// program into it. A version already in place only needs the restart.
 func (up *updater) Start() {
 	up.mu.Lock()
 	if up.status.Busy {
@@ -209,39 +242,86 @@ func (up *updater) Start() {
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
 		defer cancel()
-		var err error
-		if up.installed {
-			err = up.elevated(ctx)
-		} else {
-			err = up.once(ctx)
-		}
-		if err != nil {
-			up.log.Printf("update: %v", err)
-		}
+		version, err := up.now(ctx)
 		up.mu.Lock()
 		up.status.Busy = false
-		if err != nil {
+		switch {
+		case err != nil:
 			up.status.Failed = err.Error()
+		case version == "":
+			up.status.Current = true
+		default:
+			up.status.Ready = version
 		}
 		up.mu.Unlock()
+		if err != nil {
+			up.log.Printf("update: %v", err)
+			return
+		}
+		if version != "" {
+			up.log.Printf("update: restarting into %s", version)
+			up.restart()
+		}
 	}()
 }
 
-func (up *updater) elevated(ctx context.Context) error {
-	if err := updateElevated(); err != nil {
-		return err
+// now puts the newest release in place and returns its version, or "" when
+// there is none newer.
+func (up *updater) now(ctx context.Context) (string, error) {
+	if v := up.Status().Ready; v != "" {
+		return v, nil
 	}
-	tick := time.NewTicker(2 * time.Second)
+	if up.installed {
+		return up.installedNow(ctx)
+	}
+	return up.once(ctx)
+}
+
+// installedNow updates the copy under Program Files, which this process may
+// not write to. The installer's scheduled task may, and runs without a
+// question once it lets the signed-in users start it. Until then, and while
+// the switch the task obeys is off, an administrator's run does it instead.
+func (up *updater) installedNow(ctx context.Context) (string, error) {
+	if v := up.inPlace(); update.Newer(v, boot.Version) {
+		return v, nil
+	}
+	rel, err := up.u.Check(ctx)
+	if err != nil || rel == nil {
+		return "", err
+	}
+	if up.settings.Get().AutoUpdate {
+		err := up.task(ctx)
+		if err == nil {
+			if v := up.inPlace(); update.Newer(v, boot.Version) {
+				return v, nil
+			}
+			dir, _ := machineData()
+			return "", fmt.Errorf("the update task did not put %s in place (see update.log in %s)", rel.Version, dir)
+		}
+		if !errors.Is(err, errTaskRefused) {
+			return "", err
+		}
+		up.log.Printf("update: %v, so Windows asks for an administrator", err)
+	}
+	return up.elevated(ctx)
+}
+
+// elevated runs the update as an administrator and waits for the uninstall
+// entry to record a newer version.
+func (up *updater) elevated(ctx context.Context) (string, error) {
+	if err := up.elevate(); err != nil {
+		return "", err
+	}
+	tick := time.NewTicker(inPlaceEvery)
 	defer tick.Stop()
 	for {
 		select {
 		case <-ctx.Done():
-			return ctx.Err()
+			return "", ctx.Err()
 		case <-tick.C:
 		}
-		if v := update.InstalledVersion(product); update.Newer(v, boot.Version) {
-			up.ready(v)
-			return nil
+		if v := up.inPlace(); update.Newer(v, boot.Version) {
+			return v, nil
 		}
 	}
 }
