@@ -115,6 +115,36 @@ func TestALeadingDoubleStarAlsoMatchesTheTop(t *testing.T) {
 	}
 }
 
+func TestATrailingSlashNamesAFolderAtAnyDepth(t *testing.T) {
+	for _, p := range []string{"Cache/", "**/Cache/"} {
+		s, err := New([]string{p})
+		if err != nil {
+			t.Fatalf("compile %q: %v", p, err)
+		}
+		for _, path := range []string{"Cache", "Cache/x", "a/Cache", "a/b/Cache/y"} {
+			if !s.Excluded(path) {
+				t.Errorf("%q should hide %q", p, path)
+			}
+		}
+		if !s.ExcludesTree("a/Cache") {
+			t.Errorf("%q should spare the listing of a/Cache", p)
+		}
+		if s.Excluded("a/CacheStorage/x") {
+			t.Errorf("%q hid a folder whose name only starts the same", p)
+		}
+	}
+	s, err := New([]string{"app/cache/"})
+	if err != nil {
+		t.Fatalf("compile: %v", err)
+	}
+	if !s.Excluded("app/cache") || !s.Excluded("app/cache/x") {
+		t.Error("a folder path with a trailing slash should hide that folder")
+	}
+	if s.Excluded("web/app/cache/x") {
+		t.Error("a slash inside the pattern ties it to the top, as in .gitignore")
+	}
+}
+
 func TestExcludesTree(t *testing.T) {
 	s, err := New([]string{"**/node_modules/**", "cache", "build/*", "*.tmp", "logs/**.log"})
 	if err != nil {

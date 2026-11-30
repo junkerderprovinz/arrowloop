@@ -215,11 +215,28 @@ root, so a leading slash, as in `/notes.txt`, ties a name to the top of the
 side. `**` crosses directory separators, `*` and `?` do not, and naming a
 directory hides everything under it. A pattern ending in `/**`, such as
 `**/Cache/**`, hides the folder it names along with its contents, so a job that
-carries empty folders does not recreate it empty on the other side.
+carries empty folders does not recreate it empty on the other side. A trailing
+slash names a folder the way it does in gitignore: `Cache/` and `**/Cache/` do
+the same as `**/Cache/**`, and `app/cache/` hides only the `cache` folder inside
+`app` at the root.
+
+| Pattern | Hides |
+| --- | --- |
+| `*.tmp` | every file ending in `.tmp`, at any depth |
+| `Thumbs.db` | every file or folder called `Thumbs.db`, at any depth |
+| `Cache`, `Cache/`, `**/Cache/**` | every folder called `Cache` with all it holds, at any depth |
+| `My Photos/` | every folder called `My Photos`, spaces typed as they are |
+| `build/*` | what lies directly in the `build` folder at the root, not below it |
+| `logs/*.log` | the `.log` files in the `logs` folder at the root |
+| `docs/**/draft.txt` | every `draft.txt` anywhere under `docs` at the root |
+| `photo-??.jpg` | `photo-01.jpg` but not `photo-1.jpg` |
 
 In the interface each line of the list is one pattern and blank lines are
-dropped. There are no comments: a line starting with `#` is a pattern like any
-other, which `#*#` needs to catch the files Emacs saves while you type.
+dropped. A pattern is read exactly as it is written: a space is a space and
+needs no backslash, and a backslash is a character of the name. Paths use `/`
+on every system, Windows included. There are no comments: a line starting with
+`#` is a pattern like any other, which `#*#` needs to catch the files Emacs
+saves while you type.
 
 An exclude hides a path from the job entirely, on both sides and in the record,
 which is why adding one never deletes anything; see

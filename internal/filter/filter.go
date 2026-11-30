@@ -65,7 +65,7 @@ func New(patterns []string) (*Set, error) {
 	// it uploads to may spell the same accent differently.
 	s := &Set{}
 	for _, p := range patterns {
-		s.patterns = append(s.patterns, norm.NFC.String(p))
+		s.patterns = append(s.patterns, folderPattern(norm.NFC.String(p)))
 	}
 	for _, p := range s.patterns {
 		re, err := compile(p)
@@ -92,7 +92,7 @@ func (s *Set) Only(patterns []string) (*Set, error) {
 	n := *s
 	n.only, n.onlyRes = nil, nil
 	for _, p := range patterns {
-		p = norm.NFC.String(p)
+		p = folderPattern(norm.NFC.String(p))
 		re, err := compile(p)
 		if err != nil {
 			return nil, fmt.Errorf("include pattern %q: %w", p, err)
@@ -210,6 +210,20 @@ func (s *Set) ExcludesTree(dir string) bool {
 		}
 	}
 	return false
+}
+
+// folderPattern reads a trailing slash the way .gitignore does: the pattern
+// names a folder and everything in it, at any depth unless another slash ties
+// it to the top.
+func folderPattern(p string) string {
+	head, ok := strings.CutSuffix(p, "/")
+	if !ok || head == "" {
+		return p
+	}
+	if !strings.Contains(head, "/") {
+		head = "**/" + head
+	}
+	return head + "/**"
 }
 
 // compile turns one glob into an anchored regular expression. path.Match has
