@@ -840,13 +840,22 @@ func (r *Runner) Cancel(ref string) bool {
 func (r *Runner) StopAll(ctx context.Context) {
 	tick := time.NewTicker(50 * time.Millisecond)
 	defer tick.Stop()
+	told := map[string]bool{}
 	for {
+		var stopping []string
 		r.mu.Lock()
-		for _, stop := range r.inflight {
+		for key, stop := range r.inflight {
+			if !told[key] {
+				told[key] = true
+				stopping = append(stopping, r.calledLocked(key))
+			}
 			stop()
 		}
 		left := len(r.inflight)
 		r.mu.Unlock()
+		for _, name := range stopping {
+			r.log("%s: stopping, ArrowLoop is ending", name)
+		}
 		if left == 0 {
 			return
 		}

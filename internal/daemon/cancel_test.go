@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -112,6 +114,43 @@ func TestQuittingStopsARunAndWaitsForItsRecord(t *testing.T) {
 	}
 	if len(runs) != 1 || !runs[0].Stopped {
 		t.Errorf("after quitting the log holds %+v, want the one stopped run", runs)
+	}
+}
+
+// The run log says which run quitting cut short, once, however long it takes
+// to wind down.
+func TestQuittingSaysWhichRunItStops(t *testing.T) {
+	r, _, _ := newRunner(t)
+	var mu sync.Mutex
+	var lines []string
+	r.log = func(format string, args ...any) {
+		mu.Lock()
+		lines = append(lines, fmt.Sprintf(format, args...))
+		mu.Unlock()
+	}
+
+	go func() { _, _ = r.Run(context.Background(), "test") }()
+	deadline := time.Now().Add(10 * time.Second)
+	for !r.Running()["test"] {
+		if time.Now().After(deadline) {
+			t.Fatal("the run never started")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	r.StopAll(ctx)
+
+	mu.Lock()
+	defer mu.Unlock()
+	said := 0
+	for _, l := range lines {
+		if strings.HasPrefix(l, "test: stopping") {
+			said++
+		}
+	}
+	if said != 1 {
+		t.Errorf("the log says %d times that the run stops, want once: %q", said, lines)
 	}
 }
 
