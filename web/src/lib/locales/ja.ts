@@ -915,6 +915,7 @@ const ja: Translations = {
   'update.autoRefused': 'コンテナは内側から自分自身を置き換えられません。設定したときと同じ方法で更新してください。',
   'update.autoRefusedServer': 'このインストールは自分自身を置き換えられません。設定したときと同じ方法で更新してください。',
   'update.ready': 'ArrowLoop {version} をダウンロードしました。次にアプリを起動したときから動きます。',
+  'update.restartNow': '今すぐ再起動',
   'confirm.deleteRemote': 'この保存先を削除',
   'confirm.deleteRemoteStakes': '{name} の設定は rclone の構成から消えます。そこに置かれたパスワードや鍵も一緒です。事前にどこへも複製せず、元には戻せません。もう一度使うには資格情報を打ち直すことになります。',
   'targets.inUse': 'まだこの接続先を使うジョブがあります: {jobs}。別の接続先に向けるか削除してから、接続先を削除してください。',

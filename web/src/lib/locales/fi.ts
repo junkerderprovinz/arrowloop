@@ -915,6 +915,7 @@ const fi: Translations = {
   'update.autoRefused': 'Kontti ei voi korvata itseään sisältäpäin. Päivitä se samalla tavalla kuin otit sen käyttöön.',
   'update.autoRefusedServer': 'Tämä asennus ei voi korvata itseään. Päivitä se samalla tavalla kuin otit sen käyttöön.',
   'update.ready': 'ArrowLoop {version} on ladattu ja on käytössä, kun seuraavan kerran käynnistät sovelluksen.',
+  'update.restartNow': 'Käynnistä uudelleen nyt',
   'confirm.deleteRemote': 'Poista tämä tallennuskohde',
   'confirm.deleteRemoteStakes': 'Kohteen {name} asetukset poistetaan rclonen määrityksistä, mukaan lukien siellä oleva salasana tai avain. Mitään ei kopioida ensin minnekään eikä paluuta ole: uudelleen määrittäminen tarkoittaa tunnusten kirjoittamista uudestaan.',
   'targets.inUse': 'Työt käyttävät vielä tätä kohdetta: {jobs}. Ohjaa ne toiseen kohteeseen tai poista ne, ja poista sitten kohde.',

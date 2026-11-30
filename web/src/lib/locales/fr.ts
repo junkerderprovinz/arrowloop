@@ -915,6 +915,7 @@ const fr: Translations = {
   'update.autoRefused': 'Un conteneur ne peut pas se remplacer lui-même de l’intérieur. Mettez-le à jour de la même façon que vous l’avez installé.',
   'update.autoRefusedServer': 'Cette installation ne peut pas se remplacer elle-même. Mets-la à jour comme tu l’as installée.',
   'update.ready': 'ArrowLoop {version} est téléchargé et fonctionnera la prochaine fois que vous lancerez l\'application.',
+  'update.restartNow': 'Redémarrer maintenant',
   'confirm.deleteRemote': 'Supprimer cette cible de stockage',
   'confirm.deleteRemoteStakes': 'Les réglages de {name} sont retirés de la configuration rclone, y compris tout mot de passe ou clé qui s\'y trouve. Rien n\'est copié ailleurs au préalable et il n\'y a pas de retour en arrière : le reconfigurer veut dire retaper les identifiants.',
   'targets.inUse': 'Des tâches utilisent encore cette cible : {jobs}. Faites-les pointer vers une autre cible ou supprimez-les, puis supprimez la cible.',

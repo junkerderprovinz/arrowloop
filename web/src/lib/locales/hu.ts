@@ -915,6 +915,7 @@ const hu: Translations = {
   'update.autoRefused': 'Egy konténer nem tudja belülről lecserélni önmagát. Úgy frissítsd, ahogyan beállítottad.',
   'update.autoRefusedServer': 'Ez a telepítés nem tudja önmagát lecserélni. Frissítsd úgy, ahogyan beállítottad.',
   'update.ready': 'Az ArrowLoop {version} letöltődött, és az alkalmazás következő indításakor fut.',
+  'update.restartNow': 'Újraindítás most',
   'confirm.deleteRemote': 'Ennek a tárolócélnak a törlése',
   'confirm.deleteRemoteStakes': 'A(z) {name} beállításai kikerülnek az rclone konfigurációjából, benne minden ott tárolt jelszóval és kulccsal. Előtte semmit nem másol sehová, és nincs visszaút: újra beállítani annyit tesz, mint újra begépelni az adatokat.',
   'targets.inUse': 'Ezt a célt még feladatok használják: {jobs}. Irányítsa őket másik célra vagy törölje őket, aztán törölje a célt.',

@@ -6,7 +6,6 @@ import { BottomBar } from './components/BottomBar'
 import { Sidebar } from './components/Sidebar'
 import { WhatsNewDots } from './components/WhatsNewDots'
 import { Card } from './lib/glimstone/Card'
-import { shownVersion } from './lib/infoTile'
 import { SignIn } from './pages/SignIn'
 import { Activity } from './pages/Activity'
 import { Anomalies } from './pages/Anomalies'
@@ -62,8 +61,9 @@ import { navigate, useLocation } from './lib/router'
 import { home, jobPlace, resolveRoute } from './lib/routes'
 import { followDevice, paintTheme, storedTheme, storeTheme, type ThemeChoice } from './lib/themeSetting'
 import { wireTooltips } from './lib/tooltip'
-import { isActivityView, onUpdateReady, useTrayWords } from './lib/desk'
+import { isActivityView, useTrayWords } from './lib/desk'
 import { ToastProvider, useToast } from './lib/toast'
+import { useUpdateReadyToast } from './lib/updateToast'
 import { startWhatsNew, useWhatsNew } from './lib/whatsNewStore'
 
 /**
@@ -606,32 +606,5 @@ export function App({ signOut = false }: { signOut?: boolean }) {
       <WhatsNewDots news={news} active={fresh === false && news?.version === running && view?.page !== 'welcome'} />
       <WhatsNewHost />
     </div>
-  )
-}
-
-/**
- * Says once that the desktop app has downloaded a newer version for its next
- * start. A minimised window says it when it comes back rather than to nobody;
- * while there is no window, the app keeps the news for the next one.
- */
-function useUpdateReadyToast() {
-  const { t } = useT()
-  const push = useToast()
-  useEffect(
-    () =>
-      onUpdateReady((version) => {
-        const show = () => push(t('update.ready', { version: shownVersion(version) }))
-        if (!document.hidden) {
-          show()
-          return
-        }
-        const onVisible = () => {
-          if (document.hidden) return
-          document.removeEventListener('visibilitychange', onVisible)
-          show()
-        }
-        document.addEventListener('visibilitychange', onVisible)
-      }),
-    [push, t],
   )
 }

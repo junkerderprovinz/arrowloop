@@ -915,6 +915,7 @@ const ms: Translations = {
   'update.autoRefused': 'Bekas tidak boleh menggantikan dirinya dari dalam. Kemas kini ia mengikut cara anda menyediakannya.',
   'update.autoRefusedServer': 'Pemasangan ini tidak boleh menggantikan dirinya sendiri. Kemas kini dengan cara anda menyediakannya.',
   'update.ready': 'ArrowLoop {version} sudah dimuat turun dan berjalan apabila anda memulakan aplikasi seterusnya.',
+  'update.restartNow': 'Mulakan semula sekarang',
   'confirm.deleteRemote': 'Padam destinasi simpanan ini',
   'confirm.deleteRemoteStakes': 'Tetapan {name} dikeluarkan daripada konfigurasi rclone, termasuk setiap kata laluan dan kunci yang tersimpan di situ. Sebelum itu tiada apa disalin ke mana-mana dan tiada jalan balik: menyediakannya semula bermakna menaip semula butiran log masuk.',
   'targets.inUse': 'Masih ada tugas yang menggunakan destinasi ini: {jobs}. Halakan ke destinasi lain atau padamkannya, kemudian padam destinasi itu.',

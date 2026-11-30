@@ -915,6 +915,7 @@ const id: Translations = {
   'update.autoRefused': 'Kontainer tidak bisa mengganti dirinya sendiri dari dalam. Perbarui dengan cara yang sama seperti saat kamu menyiapkannya.',
   'update.autoRefusedServer': 'Instalasi ini tidak bisa mengganti dirinya sendiri. Perbarui dengan cara kamu menyiapkannya.',
   'update.ready': 'ArrowLoop {version} sudah diunduh dan berjalan saat Anda menjalankan aplikasi berikutnya.',
+  'update.restartNow': 'Mulai ulang sekarang',
   'confirm.deleteRemote': 'Hapus tujuan penyimpanan ini',
   'confirm.deleteRemoteStakes': 'Pengaturan {name} dikeluarkan dari konfigurasi rclone, termasuk setiap kata sandi dan kunci yang tersimpan di sana. Sebelumnya tidak ada yang disalin ke mana pun dan tidak ada jalan kembali: menyiapkannya lagi berarti mengetik ulang kredensialnya.',
   'targets.inUse': 'Masih ada tugas yang memakai tujuan ini: {jobs}. Arahkan ke tujuan lain atau hapus, lalu hapus tujuannya.',

@@ -915,6 +915,7 @@ const sl: Translations = {
   'update.autoRefused': 'Vsebnik se ne more sam zamenjati od znotraj. Posodobi ga tako, kot si ga nastavil.',
   'update.autoRefusedServer': 'Ta namestitev ne more sama sebe zamenjati. Posodobi jo tako, kot si jo nastavil.',
   'update.ready': 'ArrowLoop {version} je prenesen in bo tekel ob naslednjem zagonu aplikacije.',
+  'update.restartNow': 'Znova zaženi zdaj',
   'confirm.deleteRemote': 'Izbrisati to shrambo',
   'confirm.deleteRemoteStakes': 'Nastavitve za {name} se odstranijo iz nastavitev rclone, skupaj z vsakim geslom in ključem, ki leži tam. Prej se nič nikamor ne prekopira in poti nazaj ni: znova nastaviti pomeni znova vtipkati poverilnice.',
   'targets.inUse': 'Ta cilj še uporabljajo opravila: {jobs}. Usmerite jih na drug cilj ali jih izbrišite, nato izbrišite cilj.',

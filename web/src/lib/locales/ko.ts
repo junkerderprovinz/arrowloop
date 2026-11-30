@@ -915,6 +915,7 @@ const ko: Translations = {
   'update.autoRefused': '컨테이너는 내부에서 스스로를 교체할 수 없습니다. 설정한 방식 그대로 업데이트하세요.',
   'update.autoRefusedServer': '이 설치본은 스스로를 교체할 수 없습니다. 설정했던 방식대로 업데이트하세요.',
   'update.ready': 'ArrowLoop {version}을(를) 내려받았습니다. 다음에 앱을 시작할 때부터 실행됩니다.',
+  'update.restartNow': '지금 다시 시작',
   'confirm.deleteRemote': '이 저장 대상 삭제',
   'confirm.deleteRemoteStakes': '{name}의 설정이 rclone 구성에서 사라집니다. 거기에 담긴 암호와 키도 함께입니다. 미리 어디에도 복사하지 않으며 되돌릴 수 없습니다. 다시 쓰려면 자격 증명을 다시 입력해야 합니다.',
   'targets.inUse': '아직 이 대상을 쓰는 작업이 있습니다: {jobs}. 다른 대상으로 바꾸거나 삭제한 뒤 대상을 삭제하세요.',

@@ -915,6 +915,7 @@ const et: Translations = {
   'update.autoRefused': 'Konteiner ei saa end seestpoolt asendada. Uuenda seda samal viisil, nagu selle seadistasid.',
   'update.autoRefusedServer': 'See paigaldus ei saa ennast ise asendada. Uuenda seda nii, nagu sa selle seadistasid.',
   'update.ready': 'ArrowLoop {version} on alla laaditud ja töötab järgmisel käivitamisel.',
+  'update.restartNow': 'Taaskäivita kohe',
   'confirm.deleteRemote': 'Kustuta see salvestuse sihtkoht',
   'confirm.deleteRemoteStakes': 'Sihtkoha {name} seaded eemaldatakse rclone\'i seadistusest koos iga seal oleva parooli ja võtmega. Enne seda ei kopeerita midagi kuhugi ja tagasiteed ei ole: uuesti seadistamine tähendab tunnuste uuesti sisestamist.',
   'targets.inUse': 'Seda sihtkohta kasutavad veel tööd: {jobs}. Suuna need teise sihtkohta või kustuta need, siis kustuta sihtkoht.',

@@ -311,6 +311,19 @@ describe('the Info tile', () => {
     expect(restart).toHaveBeenCalledTimes(1)
   })
 
+  it('says the desktop app is up to date when Update now finds nothing newer', async () => {
+    updateCheck.mockResolvedValue({ current: 'v1.8.0', latest: 'v1.9.0', updateAvailable: true, releaseUrl: '' })
+    windowUpdate.mockResolvedValueOnce({ busy: false, percent: -1 }).mockResolvedValue({ busy: true, percent: -1 })
+    render(<InfoPage version="v1.8.0" window={windowSettings} onWindow={() => {}} />)
+    await screen.findByRole('link', { name: '1.75.2' })
+    await click('Check for updates')
+    await click('Update now')
+
+    windowUpdate.mockResolvedValue({ busy: false, percent: -1, current: true })
+    await waitFor(() => expect(screen.getByText('Up to date')).toBeTruthy(), { timeout: 3000 })
+    expect(screen.queryByRole('button', { name: 'Update now' })).toBeNull()
+  })
+
   it('carries the update switch of the desktop app under its number', async () => {
     const onWindow = vi.fn()
     render(<InfoPage version="v1.8.0" window={windowSettings} onWindow={onWindow} />)

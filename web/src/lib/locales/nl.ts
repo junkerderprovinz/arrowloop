@@ -915,6 +915,7 @@ const nl: Translations = {
   'update.autoRefused': 'Een container kan zichzelf niet van binnenuit vervangen. Werk hem bij zoals je hem hebt ingericht.',
   'update.autoRefusedServer': 'Deze installatie kan zichzelf niet vervangen. Werk haar bij zoals je haar hebt ingericht.',
   'update.ready': 'ArrowLoop {version} is gedownload en draait zodra je de app weer start.',
+  'update.restartNow': 'Nu herstarten',
   'confirm.deleteRemote': 'Dit opslagdoel verwijderen',
   'confirm.deleteRemoteStakes': 'De instellingen van {name} worden uit de rclone-configuratie gehaald, inclusief elk wachtwoord en elke sleutel die daar ligt. Er wordt vooraf niets ergens heen gekopieerd en er is geen weg terug: opnieuw instellen betekent de gegevens opnieuw intypen.',
   'targets.inUse': 'Er zijn nog taken die dit doel gebruiken: {jobs}. Wijs ze naar een ander doel of verwijder ze, en verwijder dan het doel.',

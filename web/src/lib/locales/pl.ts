@@ -915,6 +915,7 @@ const pl: Translations = {
   'update.autoRefused': 'Kontener nie może zastąpić się sam od środka. Zaktualizuj go tak, jak go skonfigurowałeś.',
   'update.autoRefusedServer': 'Ta instalacja nie może sama się zastąpić. Zaktualizuj ją tak, jak ją skonfigurowałeś.',
   'update.ready': 'ArrowLoop {version} jest pobrany i zadziała przy następnym uruchomieniu aplikacji.',
+  'update.restartNow': 'Uruchom ponownie teraz',
   'confirm.deleteRemote': 'Usunąć ten cel magazynowy',
   'confirm.deleteRemoteStakes': 'Ustawienia {name} znikają z konfiguracji rclone, razem z każdym hasłem i kluczem, który tam leży. Wcześniej nic nigdzie nie jest kopiowane i nie ma odwrotu: skonfigurowanie tego od nowa znaczy ponowne wpisanie danych.',
   'targets.inUse': 'Ten cel wciąż jest używany przez zadania: {jobs}. Skieruj je na inny cel albo je usuń, a potem usuń cel.',

@@ -915,6 +915,7 @@ const it: Translations = {
   'update.autoRefused': 'Un container non può sostituirsi da solo dall’interno. Aggiornalo nel modo in cui l’hai configurato.',
   'update.autoRefusedServer': 'Questa installazione non può sostituirsi da sola. Aggiornala nel modo in cui l’hai configurata.',
   'update.ready': 'ArrowLoop {version} è scaricato e sarà in uso al prossimo avvio dell\'app.',
+  'update.restartNow': 'Riavvia ora',
   'confirm.deleteRemote': 'Eliminare questa destinazione di archiviazione',
   'confirm.deleteRemoteStakes': 'Le impostazioni di {name} vengono tolte dalla configurazione di rclone, compresa ogni password o chiave conservata lì. Prima non viene copiato nulla da nessuna parte e non si torna indietro: riconfigurarla significa ridigitare le credenziali.',
   'targets.inUse': 'Ci sono ancora lavori che usano questa destinazione: {jobs}. Puntali su un\'altra destinazione o eliminali, poi elimina la destinazione.',

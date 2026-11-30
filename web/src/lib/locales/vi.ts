@@ -915,6 +915,7 @@ const vi: Translations = {
   'update.autoRefused': 'Container không thể tự thay thế chính nó từ bên trong. Hãy cập nhật nó theo cách bạn đã thiết lập.',
   'update.autoRefusedServer': 'Bản cài đặt này không thể tự thay thế chính nó. Hãy cập nhật theo cách bạn đã thiết lập.',
   'update.ready': 'ArrowLoop {version} đã được tải về và sẽ chạy vào lần tới bạn khởi động ứng dụng.',
+  'update.restartNow': 'Khởi động lại ngay',
   'confirm.deleteRemote': 'Xóa đích lưu trữ này',
   'confirm.deleteRemoteStakes': 'Thiết lập của {name} bị gỡ khỏi cấu hình rclone, kèm theo mọi mật khẩu và khóa nằm ở đó. Trước đó không có gì được sao đi đâu cả, và không có đường lui: dựng lại nghĩa là gõ lại thông tin đăng nhập.',
   'targets.inUse': 'Vẫn còn công việc dùng đích này: {jobs}. Hãy trỏ chúng sang đích khác hoặc xóa chúng, rồi xóa đích.',

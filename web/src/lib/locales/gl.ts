@@ -915,6 +915,7 @@ const gl: Translations = {
   'update.autoRefused': 'Un contedor non se pode substituír a si mesmo desde dentro. Actualízao do mesmo xeito que o configuraches.',
   'update.autoRefusedServer': 'Esta instalación non se pode substituír a si mesma. Actualízaa do mesmo xeito que a configuraches.',
   'update.ready': 'ArrowLoop {version} está descargado e usarase a próxima vez que inicies a aplicación.',
+  'update.restartNow': 'Reiniciar agora',
   'confirm.deleteRemote': 'Borrar este destino de almacenamento',
   'confirm.deleteRemoteStakes': 'Os axustes de {name} retíranse da configuración do rclone, incluído calquera contrasinal ou chave que estea aí. Antes non se copia nada a ningures e non hai volta atrás: configuralo de novo significa tecleares as credenciais outra vez.',
   'targets.inUse': 'Aínda hai tarefas que usan este destino: {jobs}. Apúntaas a outro destino ou bórraas, e despois borra o destino.',

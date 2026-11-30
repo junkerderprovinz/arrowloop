@@ -106,7 +106,8 @@ export function InfoPage({
   }, [])
 
   // The desktop app's own update: where it stands when the tile opens, every
-  // second while a download runs, and the moment the shell has it in place.
+  // second while an update runs, and the moment the shell has it in place.
+  // An update that found nothing newer is as good as a check.
   const following = selfUpdating && desk?.busy === true
   useEffect(() => {
     if (!selfUpdating) return
@@ -114,7 +115,11 @@ export function InfoPage({
     const read = () =>
       api
         .windowUpdate()
-        .then((got) => live && setDesk(got))
+        .then((got) => {
+          if (!live) return
+          setDesk(got)
+          if (following && !got.busy && got.current) setChecked({ kind: 'current', checkedAt: new Date() })
+        })
         .catch(() => {})
     void read()
     const poll = following ? window.setInterval(read, 1000) : undefined

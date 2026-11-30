@@ -915,6 +915,7 @@ const ro: Translations = {
   'update.autoRefused': 'Un container nu se poate înlocui singur din interior. Actualizează-l la fel cum l-ai configurat.',
   'update.autoRefusedServer': 'Această instalare nu se poate înlocui singură. Actualizeaz-o așa cum ai configurat-o.',
   'update.ready': 'ArrowLoop {version} este descărcat și rulează data viitoare când pornești aplicația.',
+  'update.restartNow': 'Repornește acum',
   'confirm.deleteRemote': 'Ștergerea acestei destinații de stocare',
   'confirm.deleteRemoteStakes': 'Setările pentru {name} sunt scoase din configurația rclone, împreună cu orice parolă și cheie care stau acolo. Înainte nu se copiază nimic nicăieri și nu există cale de întoarcere: a o configura din nou înseamnă a retasta datele.',
   'targets.inUse': 'Încă există sarcini care folosesc această destinație: {jobs}. Îndreaptă-le spre altă destinație sau șterge-le, apoi șterge destinația.',

@@ -915,6 +915,7 @@ const ca: Translations = {
   'update.autoRefused': 'Un contenidor no es pot reemplaçar a si mateix des de dins. Actualitza’l tal com el vas configurar.',
   'update.autoRefusedServer': 'Aquesta instal·lació no es pot reemplaçar a si mateixa. Actualitza-la tal com la vas configurar.',
   'update.ready': 'ArrowLoop {version} s\'ha baixat i s\'executarà la propera vegada que inicieu l\'aplicació.',
+  'update.restartNow': 'Reinicia ara',
   'confirm.deleteRemote': 'Esborrar aquesta destinació d\'emmagatzematge',
   'confirm.deleteRemoteStakes': 'Els paràmetres de {name} es treuen de la configuració del rclone, inclosa qualsevol contrasenya o clau que hi hagi. Abans no es copia res enlloc i no hi ha marxa enrere: tornar-lo a configurar vol dir reescriure les credencials.',
   'targets.inUse': 'Encara hi ha tasques que fan servir aquesta destinació: {jobs}. Apunta-les a una altra destinació o esborra-les, i després esborra la destinació.',

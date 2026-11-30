@@ -915,6 +915,7 @@ const zh: Translations = {
   'update.autoRefused': '容器无法从内部替换自己。请按你设置它的方式来更新。',
   'update.autoRefusedServer': '此安装无法自行替换。请按你当初设置它的方式更新。',
   'update.ready': '已下载 ArrowLoop {version}，下次启动应用时生效。',
+  'update.restartNow': '立即重启',
   'confirm.deleteRemote': '删除这个存储目标',
   'confirm.deleteRemoteStakes': '{name} 的设置会从 rclone 的配置里移除，连同存在那里的任何口令和密钥。事先不会往任何地方复制，也没有回头路：再次配置意味着重新输入凭据。',
   'targets.inUse': '仍有任务在使用这个目标：{jobs}。请先把它们改指到别的目标或删除，再删除这个目标。',

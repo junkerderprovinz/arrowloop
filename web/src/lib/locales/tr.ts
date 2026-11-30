@@ -915,6 +915,7 @@ const tr: Translations = {
   'update.autoRefused': 'Bir konteyner kendini içeriden değiştiremez. Onu nasıl kurduysan öyle güncelle.',
   'update.autoRefusedServer': 'Bu kurulum kendini değiştiremez. Onu nasıl kurduysan öyle güncelle.',
   'update.ready': 'ArrowLoop {version} indirildi ve uygulamayı bir sonraki başlatışınızda çalışacak.',
+  'update.restartNow': 'Şimdi yeniden başlat',
   'confirm.deleteRemote': 'Bu depolama hedefini sil',
   'confirm.deleteRemoteStakes': '{name} ayarları rclone yapılandırmasından, orada duran her parola ve anahtarla birlikte kaldırılır. Öncesinde hiçbir şey hiçbir yere kopyalanmaz ve geri dönüş yoktur: yeniden kurmak, kimlik bilgilerini yeniden yazmak demektir.',
   'targets.inUse': 'Bu hedefi hâlâ kullanan işler var: {jobs}. Onları başka bir hedefe yönlendirin ya da silin, sonra hedefi silin.',

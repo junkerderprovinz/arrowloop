@@ -915,6 +915,7 @@ const is: Translations = {
   'update.autoRefused': 'Gámur getur ekki skipt sjálfum sér út innan frá. Uppfærðu hann á sama hátt og þú settir hann upp.',
   'update.autoRefusedServer': 'Þessi uppsetning getur ekki skipt sjálfri sér út. Uppfærðu hana á sama hátt og þú settir hana upp.',
   'update.ready': 'ArrowLoop {version} hefur verið sótt og keyrir næst þegar þú ræsir forritið.',
+  'update.restartNow': 'Endurræsa núna',
   'confirm.deleteRemote': 'Eyða þessum geymsluáfangastað',
   'confirm.deleteRemoteStakes': 'Stillingar fyrir {name} eru fjarlægðar úr uppsetningu rclone, þar með talið hvert lykilorð og lykill sem þar liggur. Ekkert er afritað neitt fyrst og engin leið er til baka: að setja það upp aftur þýðir að slá aðgangsupplýsingarnar inn á ný.',
   'targets.inUse': 'Verk nota enn þennan áfangastað: {jobs}. Beindu þeim á annan áfangastað eða eyddu þeim, og eyddu svo áfangastaðnum.',

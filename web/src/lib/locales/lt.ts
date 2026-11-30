@@ -915,6 +915,7 @@ const lt: Translations = {
   'update.autoRefused': 'Konteineris negali pakeisti savęs iš vidaus. Atnaujink jį taip, kaip jį nustatei.',
   'update.autoRefusedServer': 'Šis diegimas negali pats savęs pakeisti. Atnaujink jį taip, kaip jį nustatei.',
   'update.ready': 'ArrowLoop {version} atsisiųsta ir veiks kitą kartą, kai paleisite programą.',
+  'update.restartNow': 'Paleisti iš naujo dabar',
   'confirm.deleteRemote': 'Ištrinti šią saugyklą',
   'confirm.deleteRemoteStakes': '{name} nuostatos pašalinamos iš rclone konfigūracijos kartu su kiekvienu ten gulinčiu slaptažodžiu ir raktu. Prieš tai niekas niekur nekopijuojama ir kelio atgal nėra: nustatyti iš naujo reiškia iš naujo suvesti prisijungimo duomenis.',
   'targets.inUse': 'Šią paskirtį dar naudoja užduotys: {jobs}. Nukreipkite jas į kitą paskirtį arba ištrinkite, tada ištrinkite paskirtį.',

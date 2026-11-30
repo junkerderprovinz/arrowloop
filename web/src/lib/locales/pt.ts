@@ -915,6 +915,7 @@ const pt: Translations = {
   'update.autoRefused': 'Um contentor não se consegue substituir a si próprio a partir de dentro. Atualiza-o da forma como o configuraste.',
   'update.autoRefusedServer': 'Esta instalação não se pode substituir a si própria. Atualiza-a da mesma forma que a configuraste.',
   'update.ready': 'O ArrowLoop {version} foi transferido e corre da próxima vez que iniciar a aplicação.',
+  'update.restartNow': 'Reiniciar agora',
   'confirm.deleteRemote': 'Apagar este destino de armazenamento',
   'confirm.deleteRemoteStakes': 'As definições de {name} são retiradas da configuração do rclone, incluindo qualquer palavra-passe ou chave ali guardada. Antes não se copia nada para lado nenhum e não há volta atrás: voltar a configurá-lo significa escrever de novo as credenciais.',
   'targets.inUse': 'Ainda há tarefas que usam este destino: {jobs}. Aponte-as para outro destino ou elimine-as, e depois elimine o destino.',

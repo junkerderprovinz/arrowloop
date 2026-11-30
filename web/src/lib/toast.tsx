@@ -10,6 +10,7 @@ import {
   removeToast,
   resumeToast,
   TOAST_DURATION_MS,
+  type ToastAction,
   type ToastEngagement,
   type ToastEngagementKind,
   type ToastEntry,
@@ -24,7 +25,8 @@ import { useT } from './i18n'
 // The viewport is portalled to <body>, because a `position: fixed` element
 // under a transformed ancestor such as .glim-page-enter is clipped to it.
 
-type Push = (message: string, severity?: ToastSeverity) => void
+// A toast with an action stays until it is pressed or dismissed.
+type Push = (message: string, severity?: ToastSeverity, action?: ToastAction) => void
 
 // A no-op outside the provider, so a component can ask for it in a test.
 const ToastContext = createContext<Push>(() => {})
@@ -62,10 +64,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   )
 
   const push = useCallback<Push>(
-    (message, severity = 'success') => {
+    (message, severity = 'success', action) => {
       const id = `toast-${++nextId.current}`
       setToasts((list) => {
-        const next = addToast(list, { id, message, severity }, Date.now())
+        const next = addToast(list, { id, message, severity, action }, Date.now())
         // A toast the cap pushed out still has its timer.
         for (const dropped of list) {
           if (!next.some((kept) => kept.id === dropped.id)) {
@@ -75,7 +77,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         }
         return next
       })
-      schedule(id, TOAST_DURATION_MS)
+      if (!action) schedule(id, TOAST_DURATION_MS)
     },
     [clearTimer, schedule],
   )

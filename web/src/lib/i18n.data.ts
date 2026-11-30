@@ -1195,6 +1195,7 @@ export const en = {
   'update.autoRefused': 'A container can\'t replace itself from inside. Update it the way you set it up.',
   'update.autoRefusedServer': 'This installation can\'t replace itself. Update it the way you set it up.',
   'update.ready': 'ArrowLoop {version} is downloaded and runs the next time you start the app.',
+  'update.restartNow': 'Restart now',
 
   'progress.of': '{done} of {total}',
   'progress.starting': 'Starting',
@@ -4008,6 +4009,7 @@ export const de: Translations = {
   'update.autoRefused': 'Ein Container kann sich nicht von innen selbst ersetzen. Aktualisiere ihn so, wie du ihn eingerichtet hast.',
   'update.autoRefusedServer': 'Diese Installation kann sich nicht selbst ersetzen. Aktualisiere sie so, wie du sie eingerichtet hast.',
   'update.ready': 'ArrowLoop {version} ist heruntergeladen und läuft ab dem nächsten Start.',
+  'update.restartNow': 'Jetzt neu starten',
 
   'progress.of': '{done} von {total}',
   'progress.starting': 'Startet',

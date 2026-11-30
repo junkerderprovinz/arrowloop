@@ -915,6 +915,7 @@ const eu: Translations = {
   'update.autoRefused': 'Edukiontzi batek ezin du bere burua barrutik ordezkatu. Eguneratu konfiguratu zenuen modu berean.',
   'update.autoRefusedServer': 'Instalazio honek ezin du bere burua ordezkatu. Eguneratu konfiguratu zenuen moduan.',
   'update.ready': 'ArrowLoop {version} deskargatuta dago, eta aplikazioa abiarazten duzun hurrengo aldian ibiliko da.',
+  'update.restartNow': 'Berrabiarazi orain',
   'confirm.deleteRemote': 'Biltegi-helburu hau ezabatu',
   'confirm.deleteRemoteStakes': '{name} helburuaren ezarpenak rclone-ren konfiguraziotik kentzen dira, han gordetako pasahitz edo gako oro barne. Aurretik ez da ezer inora kopiatzen eta ez dago atzera bueltarik: berriz konfiguratzeak kredentzialak berriz idaztea esan nahi du.',
   'targets.inUse': 'Lan batzuek helburu hau erabiltzen dute oraindik: {jobs}. Bideratu beste helburu batera edo ezabatu, eta gero ezabatu helburua.',

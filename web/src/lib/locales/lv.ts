@@ -915,6 +915,7 @@ const lv: Translations = {
   'update.autoRefused': 'Konteiners nevar aizstāt pats sevi no iekšpuses. Atjaunini to tāpat, kā to iestatīji.',
   'update.autoRefusedServer': 'Šī instalācija nevar pati sevi aizstāt. Atjaunini to tā, kā to iestatīji.',
   'update.ready': 'ArrowLoop {version} ir lejupielādēts un darbosies nākamajā reizē, kad palaidīsiet lietotni.',
+  'update.restartNow': 'Restartēt tagad',
   'confirm.deleteRemote': 'Dzēst šo krātuvi',
   'confirm.deleteRemoteStakes': '{name} iestatījumi tiek noņemti no rclone konfigurācijas kopā ar katru tur esošo paroli un atslēgu. Iepriekš nekas nekur netiek kopēts, un ceļa atpakaļ nav: iestatīt to no jauna nozīmē no jauna ievadīt pieteikšanās datus.',
   'targets.inUse': 'Šo galamērķi vēl izmanto uzdevumi: {jobs}. Novirziet tos uz citu galamērķi vai izdzēsiet, tad izdzēsiet galamērķi.',

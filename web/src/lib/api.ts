@@ -246,6 +246,8 @@ export type DeskUpdate = {
   percent: number
   /** Why the last update started by hand did not happen. */
   failed?: string
+  /** The last update started by hand found no newer release. */
+  current?: boolean
 }
 
 /** One registered drive, attached or not. */
@@ -1279,7 +1281,7 @@ export const api = {
   /** Where the desktop app's own update stands. */
   windowUpdate: () => request<DeskUpdate>('/api/window/update'),
 
-  /** "Update now": the desktop app fetches the newest release in the background. */
+  /** "Update now": the desktop app puts the newest release in place and restarts into it. */
   startUpdate: () => request<DeskUpdate>('/api/window/update', { method: 'POST' }),
 
   /** Ends the desktop app, which starts again on the version in place. */

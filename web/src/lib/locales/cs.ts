@@ -915,6 +915,7 @@ const cs: Translations = {
   'update.autoRefused': 'Kontejner se nemůže nahradit sám zevnitř. Aktualizuj ho tak, jak jsi ho nastavil.',
   'update.autoRefusedServer': 'Tato instalace se nemůže nahradit sama. Aktualizuj ji tak, jak jsi ji nastavil.',
   'update.ready': 'ArrowLoop {version} je stažen a poběží při příštím spuštění aplikace.',
+  'update.restartNow': 'Restartovat nyní',
   'confirm.deleteRemote': 'Smazat toto úložiště',
   'confirm.deleteRemoteStakes': 'Nastavení {name} zmizí z konfigurace rclone, včetně každého hesla a klíče, který tam leží. Předtím se nic nikam nekopíruje a cesta zpět není: nastavit to znovu znamená znovu napsat přihlašovací údaje.',
   'targets.inUse': 'Tento cíl stále používají úlohy: {jobs}. Nasměrujte je na jiný cíl nebo je smažte a potom smažte cíl.',

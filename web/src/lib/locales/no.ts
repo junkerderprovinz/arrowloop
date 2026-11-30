@@ -915,6 +915,7 @@ const no: Translations = {
   'update.autoRefused': 'En container kan ikke erstatte seg selv innenfra. Oppdater den slik du satte den opp.',
   'update.autoRefusedServer': 'Denne installasjonen kan ikke erstatte seg selv. Oppdater den slik du satte den opp.',
   'update.ready': 'ArrowLoop {version} er lastet ned og kjører neste gang du starter appen.',
+  'update.restartNow': 'Start på nytt nå',
   'confirm.deleteRemote': 'Slett dette lagringsmålet',
   'confirm.deleteRemoteStakes': 'Innstillingene for {name} fjernes fra rclones oppsett, inkludert alle passord og nøkler som ligger der. Ingenting kopieres noe sted først, og det finnes ingen vei tilbake: å sette det opp igjen betyr å taste inn opplysningene på nytt.',
   'targets.inUse': 'Jobber bruker fortsatt dette målet: {jobs}. Pek dem mot et annet mål eller slett dem, og slett så målet.',
