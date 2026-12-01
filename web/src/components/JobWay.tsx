@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 
 import { brandMark } from './brandMarks'
 import { DirectionSwitch } from './Direction'
@@ -6,9 +6,10 @@ import { Text } from './Field'
 import { FolderPicker, type Known } from './FolderPicker'
 import { IconFolder, IconTabStorage } from './glyphs'
 import type { Direction, Remote } from '../lib/api'
+import { hueVars } from '../lib/appearance'
 import { placeOf } from '../lib/entryLabel'
 import { Button } from '../lib/glimstone/Button'
-import { SubCard } from '../lib/glimstone/SubCard'
+import { Card } from '../lib/glimstone/Card'
 import { useHost } from '../lib/host'
 import { useT } from '../lib/i18n'
 import { isLocalTarget } from '../lib/localTarget'
@@ -43,10 +44,21 @@ export function useStacked(el: RefObject<HTMLElement | null>): boolean {
   return stacked
 }
 
+type Side = 'left' | 'right'
+
+/** Whether files of a job going `direction` arrive on `side`. */
+export function arrivesAt(direction: Direction, side: Side): boolean {
+  return direction === 'both' || (direction === 'leftToRight') === (side === 'right')
+}
+
 /**
  * Both sides of a job with the direction between them, which is how the job
- * reads: from here, that way, to there. Narrow, the sides stack and the arrow
- * turns to point from the upper one to the lower one.
+ * reads: from here, that way, to there. In its window they stand above the
+ * card as the window's hero, each side a card of its own. Narrow, the sides
+ * stack and the arrow turns to point from the upper one to the lower one.
+ *
+ * The sides keep their places in a right-to-left language too: they are
+ * called left and right, and the arrows say "to the right".
  */
 export function JobWay({
   left,
@@ -75,14 +87,58 @@ export function JobWay({
       ref={row}
       data-new="job-window"
       data-stacked={stacked || undefined}
-      className={`flex gap-3 ${stacked ? 'flex-col items-stretch' : 'items-stretch'}`}
+      className={stacked ? 'flex flex-col items-stretch' : 'grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] [direction:ltr]'}
     >
       <SideCard label={t('edit.left')} path={left} onChange={onLeft} known={known} remotes={remotes} />
-      <div className="flex shrink-0 flex-col items-center justify-center">
-        <DirectionSwitch direction={direction} onChange={onDirection} vertical={stacked} />
-      </div>
+      <WayLink direction={direction} onChange={onDirection} stacked={stacked} />
       <SideCard label={t('edit.right')} path={right} onChange={onRight} known={known} remotes={remotes} />
     </div>
+  )
+}
+
+/**
+ * The direction switch on the rails that join it to both sides: a dot where
+ * files leave, an arrow where they arrive. Whenever the direction changes,
+ * and once as the window opens, a light runs the way the files go (`.al-way`
+ * in index.css).
+ */
+function WayLink({ direction, onChange, stacked }: { direction: Direction; onChange: (next: Direction) => void; stacked: boolean }) {
+  const [initial] = useState(direction)
+  const opening = useRef(true)
+  if (direction !== initial) opening.current = false
+  return (
+    <div
+      className={`al-way glim-hue flex items-center justify-center ${stacked ? 'flex-col' : ''}`}
+      data-way={direction}
+      data-stacked={stacked || undefined}
+      data-opening={opening.current || undefined}
+      style={hueVars(0) as CSSProperties}
+    >
+      <Rail side="left" direction={direction} />
+      <DirectionSwitch direction={direction} onChange={onChange} vertical={stacked} />
+      <Rail side="right" direction={direction} />
+    </div>
+  )
+}
+
+/**
+ * The stretch of the link between the switch and one side. Each light that
+ * crosses it is keyed on the direction, so a change starts it afresh: on the
+ * side files leave it runs first, toward the switch, and on the side they
+ * reach it runs second, away from it. The end mark is keyed on its kind, so
+ * only an arrow that was not there before lands.
+ */
+function Rail({ side, direction }: { side: Side; direction: Direction }) {
+  const lands = arrivesAt(direction, side)
+  const leaves = arrivesAt(direction, side === 'left' ? 'right' : 'left')
+  return (
+    <span className="al-way-rail" data-side={side} aria-hidden>
+      <span className="al-way-line">
+        {leaves && <span key={`out-${direction}`} className="al-way-light" data-run="in" />}
+        {lands && <span key={`in-${direction}`} className="al-way-light" data-run="out" />}
+      </span>
+      <span key={lands ? 'arrow' : 'dot'} className="al-way-end" data-end={lands ? 'arrow' : 'dot'} />
+    </span>
   )
 }
 
@@ -98,8 +154,9 @@ function placeFace(path: string, remotes: Remote[], drives: { id: string; label:
 }
 
 /**
- * One side as a card: the logo and name of where it is, the folder there, and
- * the picker that walks this machine, the registered drives and every target.
+ * One side as a card of its own: the logo and name of where it is with the
+ * picker that walks this machine, the registered drives and every target, and
+ * under them the folder there.
  */
 function SideCard({
   label,
@@ -129,20 +186,24 @@ function SideCard({
   const folder = target === undefined ? path : path.slice(target.length + 1)
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col *:flex-1">
-      <SubCard title={label}>
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-stone-surface3 text-accentGlyph [&_svg]:h-5 [&_svg]:w-5">
-            {face.mark}
+    <div className="flex min-w-0 flex-1 flex-col *:flex-1 rtl:[direction:rtl]">
+      <Card title={label}>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="flex min-w-0 flex-[1_1_10rem] items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-stone-surface3 text-accentGlyph [&_svg]:h-5 [&_svg]:w-5">
+              {face.mark}
+            </span>
+            <span
+              className={`min-w-0 flex-1 text-body font-medium [overflow-wrap:anywhere] sm:text-section sm:font-semibold ${path ? 'text-stone-text' : 'text-stone-textMuted'}`}
+            >
+              {name}
+            </span>
           </span>
-          <span className={`min-w-0 flex-1 text-body font-medium [overflow-wrap:anywhere] ${path ? 'text-stone-text' : 'text-stone-textMuted'}`}>
-            {name}
+          <span className="ms-auto">
+            <Button label={t('pick.open')} labelKey="pick.open" glyph={<IconFolder />} onClick={() => setPicking(true)} />
           </span>
         </div>
         <Text value={folder} onChange={(next) => onChange(target === undefined ? next : `${target}:${next}`)} label={label} mono />
-        <div className="flex justify-end">
-          <Button label={t('pick.open')} labelKey="pick.open" glyph={<IconFolder />} onClick={() => setPicking(true)} />
-        </div>
         <FolderPicker
           open={picking}
           known={known}
@@ -153,7 +214,7 @@ function SideCard({
             setPicking(false)
           }}
         />
-      </SubCard>
+      </Card>
     </div>
   )
 }

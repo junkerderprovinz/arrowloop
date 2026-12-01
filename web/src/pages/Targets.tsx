@@ -1153,7 +1153,7 @@ function Drives({ volumes, letters, onChanged }: { volumes: Volume[]; letters: b
   return (
     <Card title={t('targets.drives')} hint={t(letters ? 'targets.driveExplain' : 'targets.driveExplainMount')} hueIndex={3}>
       {volumes.length === 0 ? (
-        <Empty glyph={<IconTabStorage />}>{t(letters ? 'targets.drivesEmpty' : 'targets.drivesEmptyMount')}</Empty>
+        <Empty glyph={<IconTabStorage />}>{t('targets.drivesEmpty')}</Empty>
       ) : (
         <Rows className="-mx-2 flex flex-col">
           {volumes.map((v) => (

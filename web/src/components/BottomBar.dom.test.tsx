@@ -25,6 +25,13 @@ describe('the bottom bar', () => {
     expect(within(bar).getByRole('button', { name: 'More' })).toBeTruthy()
   })
 
+  it('stands on the sidebar surface like the rail it replaces', () => {
+    render(<BottomBar extras={extras} counts={counts} pathname="/jobs" signOut={false} />)
+    const bar = document.querySelector('[data-new="navigation"]') as HTMLElement
+    expect(bar.classList.contains('glim-sidebar')).toBe(true)
+    expect(bar.className).not.toMatch(/\b(rounded-card|bg-stone-sidebar)\b/)
+  })
+
   it('gives the Overview the first place and moves Settings into the sheet while it is pinned', () => {
     render(<BottomBar extras={{ ...extras, dashboard: true }} counts={counts} pathname="/dashboard" signOut={false} />)
     const bar = screen.getByRole('navigation')

@@ -100,7 +100,7 @@ export function BottomBar({
 
   return (
     <nav aria-label={t('nav.label')} className="shrink-0 pt-2">
-      <div data-new="navigation" className="flex h-12 gap-1 rounded-card bg-stone-sidebar p-1">
+      <div data-new="navigation" className="glim-sidebar flex h-12 gap-1 p-1">
         {slots.map((d, i) => {
           const active = onDestination(pathname, d)
           const label = t(d.labelKey)

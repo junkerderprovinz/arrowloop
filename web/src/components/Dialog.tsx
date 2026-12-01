@@ -50,6 +50,7 @@ export function Dialog({
   closeOnBackdrop = true,
   footer,
   bar,
+  hero,
   width = 'normal',
   sizeKey,
   children,
@@ -72,6 +73,12 @@ export function Dialog({
   footer?: ReactNode
   /** A selector between the window's views, under the heading, where it stays put while the body scrolls. */
   bar?: ReactNode
+  /**
+   * What the window is about, standing on the dimmed page above its card, as
+   * a job's two sides do. The keyboard reaches it first and it belongs to the
+   * window as much as the card does.
+   */
+  hero?: ReactNode
   /**
    * `wide` has room for a list or a form with two columns; `widest` for two
    * cards side by side with a folder path in each, as a job's window.
@@ -106,6 +113,65 @@ export function Dialog({
     }
   }
 
+  const modal = { ref: card, role: 'dialog', 'aria-modal': true, 'aria-label': title, tabIndex: -1 } as const
+  const bounds = sized ? 'max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)]' : `max-h-[85vh] ${WIDTH[width]}`
+  const surface = (
+    <div
+      {...(hero ? {} : modal)}
+      className={`glim-modal-card relative flex w-full flex-col rounded-card bg-stone-surface shadow-2xl outline-none ${
+        hero ? 'min-h-0 max-w-none' : bounds
+      }${hueIndex !== undefined ? ' glim-hue' : ''}`}
+      style={{
+        ...(hueIndex !== undefined ? (hueVars(hueIndex) as CSSProperties) : {}),
+        ...(sized ? { width: `${size.w}px`, height: `${size.h}px` } : {}),
+      }}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-2 pt-5">
+        <h2 className="flex items-center">
+          <Badge tone="heading" size="heading" wrap hueIndex={hueIndex}>
+            {title}
+            {hint && <InfoBubble tip={hint} onAccent />}
+          </Badge>
+        </h2>
+      </div>
+      {bar && <div className="px-5 pb-2 pt-1">{bar}</div>}
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-2">{children}</div>
+      <div className="glim-modal-foot flex flex-wrap items-center justify-end gap-2 px-5 py-4">
+        {footer ?? <Button label={t('common.close')} labelKey="common.close" glyph={<IconClose />} onClick={onClose} />}
+      </div>
+      {resizable && (
+        <span
+          data-testid="dialog-grip"
+          aria-hidden
+          className="absolute bottom-1 end-1 flex h-4 w-4 touch-none items-end justify-end text-stone-textMuted hover:text-stone-text ltr:cursor-nwse-resize rtl:cursor-nesw-resize"
+          onPointerDown={(e) => {
+            const box = e.currentTarget.parentElement!.getBoundingClientRect()
+            drag.current = { x: e.clientX, y: e.clientY, w: box.width, h: box.height }
+            e.currentTarget.setPointerCapture?.(e.pointerId)
+          }}
+          onPointerMove={(e) => {
+            if (drag.current) setSize(sizeAt(e))
+          }}
+          onPointerUp={(e) => {
+            if (!drag.current) return
+            const next = sizeAt(e)
+            drag.current = null
+            setSize(next)
+            try {
+              localStorage.setItem(storageKey(`dialog-${sizeKey}`), JSON.stringify(next))
+            } catch {
+              // Private windows may refuse storage; the size then lasts until the window closes.
+            }
+          }}
+        >
+          <svg viewBox="0 0 10 10" className="h-2.5 w-2.5 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+            <path d="M9 3 3 9M9 7 7 9" />
+          </svg>
+        </span>
+      )}
+    </div>
+  )
+
   return createPortal(
     <div
       className="glim-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -116,66 +182,14 @@ export function Dialog({
         if (closeOnBackdrop && pressedBackdrop.current && e.target === e.currentTarget) onClose()
       }}
     >
-      <div
-        ref={card}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        tabIndex={-1}
-        className={`glim-modal-card relative flex w-full flex-col rounded-card bg-stone-surface shadow-2xl outline-none ${
-          sized ? 'max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)]' : `max-h-[85vh] ${WIDTH[width]}`
-        }${hueIndex !== undefined ? ' glim-hue' : ''}`}
-        style={{
-          ...(hueIndex !== undefined ? (hueVars(hueIndex) as CSSProperties) : {}),
-          ...(sized ? { width: `${size.w}px`, height: `${size.h}px` } : {}),
-        }}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-2 pt-5">
-          <h2 className="flex items-center">
-            <Badge tone="heading" size="heading" wrap hueIndex={hueIndex}>
-              {title}
-              {hint && <InfoBubble tip={hint} onAccent />}
-            </Badge>
-          </h2>
+      {hero ? (
+        <div {...modal} className={`al-modal-stack flex w-full flex-col gap-8 outline-none ${bounds}`}>
+          <div className="al-modal-hero shrink-0">{hero}</div>
+          {surface}
         </div>
-        {bar && <div className="px-5 pb-2 pt-1">{bar}</div>}
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-2">{children}</div>
-        <div className="glim-modal-foot flex flex-wrap items-center justify-end gap-2 px-5 py-4">
-          {footer ?? (
-            <Button label={t('common.close')} labelKey="common.close" glyph={<IconClose />} onClick={onClose} />
-          )}
-        </div>
-        {resizable && (
-          <span
-            data-testid="dialog-grip"
-            aria-hidden
-            className="absolute bottom-1 end-1 flex h-4 w-4 touch-none items-end justify-end text-stone-textMuted hover:text-stone-text ltr:cursor-nwse-resize rtl:cursor-nesw-resize"
-            onPointerDown={(e) => {
-              const box = card.current!.getBoundingClientRect()
-              drag.current = { x: e.clientX, y: e.clientY, w: box.width, h: box.height }
-              e.currentTarget.setPointerCapture?.(e.pointerId)
-            }}
-            onPointerMove={(e) => {
-              if (drag.current) setSize(sizeAt(e))
-            }}
-            onPointerUp={(e) => {
-              if (!drag.current) return
-              const next = sizeAt(e)
-              drag.current = null
-              setSize(next)
-              try {
-                localStorage.setItem(storageKey(`dialog-${sizeKey}`), JSON.stringify(next))
-              } catch {
-                // Private windows may refuse storage; the size then lasts until the window closes.
-              }
-            }}
-          >
-            <svg viewBox="0 0 10 10" className="h-2.5 w-2.5 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-              <path d="M9 3 3 9M9 7 7 9" />
-            </svg>
-          </span>
-        )}
-      </div>
+      ) : (
+        surface
+      )}
     </div>,
     document.body,
   )

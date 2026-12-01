@@ -161,6 +161,22 @@ describe('the app', () => {
     expect(await screen.findByRole('switch', { name: 'Also show in the sidebar' })).toBeTruthy()
   })
 
+  it("starts every page on the rail's top line and lets its first badge reach into the gutter", async () => {
+    show()
+    await waitFor(() => expect(window.location.pathname).toBe('/welcome'))
+    const main = document.querySelector('main')!
+    expect(main.className.split(' ')).toContain('-mt-[var(--page-gutter)]')
+    expect((main.firstElementChild as HTMLElement).className.split(' ')).toContain('pt-[var(--page-gutter)]')
+    expect(document.querySelector('.glim-shell')!.className.split(' ')).toContain('sm:gap-[var(--page-gutter)]')
+  })
+
+  it('starts every page --space-12 from the rail, where the settings tiles start', async () => {
+    show()
+    await waitFor(() => expect(window.location.pathname).toBe('/welcome'))
+    const page = document.querySelector('main')!.firstElementChild as HTMLElement
+    expect(page.className.split(' ')).toContain('sm:ps-[calc(var(--space-12)-var(--page-gutter))]')
+  })
+
   it("marks a job failed by its own last run after other jobs' runs fill the recent list", async () => {
     const nightly = {
       name: 'nightly', left: 'D:/Docs', right: 'nas:docs', direction: 'both', schedule: '0 3 * * *',

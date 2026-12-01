@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Finding } from '../lib/anomalies'
-import type { Job, RawJob, Run } from '../lib/api'
+import type { Direction, Job, RawJob, Run } from '../lib/api'
 import { GoTo } from '../lib/goTo'
 import { en } from '../lib/i18n.data'
 import { LiveJobs } from '../lib/live'
@@ -482,5 +482,46 @@ describe('the minimum age in the job editor', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: new RegExp(`^${en['direction.label']}:`) }))
     expect(within(dialog).queryByRole('tablist', { name: en['edit.minAge'] })).toBeNull()
     expect((await written())?.minAgeDays).toBeUndefined()
+  })
+})
+
+describe("the link between a job's two sides", () => {
+  async function editor(direction: Direction) {
+    config.mockImplementation(() => Promise.resolve({ jobs: [{ ...pair()[0]!, direction }, pair()[1]!] }))
+    page()
+    await openEditor()
+    return screen.findByRole('dialog')
+  }
+
+  const ends = (dialog: HTMLElement) =>
+    (['left', 'right'] as const).map((side) => dialog.querySelector(`.al-way-rail[data-side="${side}"] .al-way-end`)?.getAttribute('data-end'))
+
+  it('puts a dot where files leave and an arrow where they arrive, following the switch', async () => {
+    const dialog = await editor('leftToRight')
+    const turn = () => fireEvent.click(within(dialog).getByRole('button', { name: new RegExp(`^${en['direction.label']}:`) }))
+    expect(ends(dialog)).toEqual(['dot', 'arrow'])
+    turn()
+    expect(ends(dialog)).toEqual(['arrow', 'dot'])
+    turn()
+    expect(ends(dialog)).toEqual(['arrow', 'arrow'])
+  })
+
+  it('stands the sides above the card that holds the rest, both in the one window', async () => {
+    const dialog = await editor('both')
+    const hero = dialog.querySelector('.al-modal-hero')
+    const card = dialog.querySelector('.glim-modal-card')
+    expect(hero?.querySelector('[data-new="job-window"]')).not.toBeNull()
+    expect(card?.contains(within(dialog).getByRole('textbox', { name: en['edit.name'] }))).toBe(true)
+    expect(hero!.compareDocumentPosition(card!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('keeps the name in a field of its own name', async () => {
+    const dialog = await editor('both')
+    expect((within(dialog).getByRole('textbox', { name: en['edit.name'] }) as HTMLInputElement).value).toBe('photos')
+  })
+
+  it('leaves Save the only filled accent button', async () => {
+    const dialog = await editor('both')
+    expect([...dialog.querySelectorAll('.glim-btn--accent')].map((b) => b.textContent)).toEqual([en['edit.save']])
   })
 })

@@ -191,7 +191,7 @@ export function Sidebar({
       ref={rail}
       data-nav-rail
       data-new="navigation"
-      className={`flex h-full shrink-0 flex-col overflow-x-hidden overflow-y-auto rounded-card bg-stone-sidebar ${
+      className={`glim-sidebar flex h-full shrink-0 flex-col overflow-x-hidden overflow-y-auto ${
         narrow ? 'w-(--rail-narrow)' : 'w-56'
       }`}
     >

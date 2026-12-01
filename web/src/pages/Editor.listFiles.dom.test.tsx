@@ -34,7 +34,7 @@ const host: Host = {
 function form(job: RawJob) {
   render(
     <HostContext.Provider value={host}>
-      <JobForm job={job} known={[]} remotes={[]} added={false} patch={vi.fn()} />
+      <JobForm job={job} remotes={[]} added={false} patch={vi.fn()} />
     </HostContext.Provider>,
   )
 }

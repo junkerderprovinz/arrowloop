@@ -211,13 +211,14 @@ describe('Drives', () => {
   it('speaks of folders rather than letters where the system has none', async () => {
     volumes.mockImplementation(() => Promise.resolve({ volumes: [], registering: true, letters: false }))
     show()
-    expect(await screen.findByText(/after it is mounted somewhere else/)).toBeTruthy()
-    expect(screen.queryByText(/letter/)).toBeNull()
+    expect(await screen.findByLabelText(/wherever it is mounted/)).toBeTruthy()
+    expect(screen.getByText('No drives are registered.')).toBeTruthy()
+    expect(screen.queryByLabelText(/letter/)).toBeNull()
   })
 
   it('offers to register a drive where drives go by letter', async () => {
     show()
     expect(await screen.findByRole('button', { name: 'Register a drive' })).toBeTruthy()
-    expect(await screen.findByText(/another letter/)).toBeTruthy()
+    expect(await screen.findByLabelText(/A drive letter is not an identity/)).toBeTruthy()
   })
 })

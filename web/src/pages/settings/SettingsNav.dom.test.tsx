@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -152,5 +155,44 @@ describe('the settings tiles with cards', () => {
     localStorage.setItem('arrowloop.settingsOrder', JSON.stringify(['safety', 'general']))
     open(null)
     expect(window.location.pathname).toBe('/settings/safety')
+  })
+})
+
+// jsdom lays nothing out, so where the column puts the list is pinned by its
+// classes and by the rules of index.css and GlimStone's tokens.css.
+describe('the settings column', () => {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const styles = readFileSync(join(here, '..', '..', 'index.css'), 'utf8')
+  const tokens = readFileSync(join(here, '..', '..', 'tokens.css'), 'utf8')
+  const column = () => document.querySelector<HTMLElement>('[data-settings-content]')!
+
+  // The rail stands the frame's gutter plus the column's start padding from the list.
+  it('stands the page as far from the tiles as the tiles from the rail', () => {
+    open('targets')
+    const between = tokens.match(/\.glim-settings \{[^}]*gap: var\((--[\w-]+)\)/)?.[1]
+    expect(between).toBe('--space-12')
+    expect(column().className.split(' ')).toContain(`sm:ps-[calc(var(${between})-var(--page-gutter))]`)
+    expect(document.querySelector('[data-glim="SettingsNav"]')!.className).not.toMatch(/gap-/)
+  })
+
+  it('reaches up through the gutter, so the first card meets the rail and its badge stays whole', () => {
+    open('targets')
+    const classes = column().className.split(' ')
+    expect(classes).toContain('-mt-[var(--page-gutter)]')
+    expect(classes).toContain('pt-[var(--page-gutter)]')
+    expect(styles).not.toMatch(/\.glim-notch-card[^{}]*\{\s*margin-top/)
+  })
+
+  it('keeps the back link clear of the first badge where the list and the page take turns', () => {
+    expect(styles).toMatch(/\[data-settings-content\] \.glim-settings-back \{\s*margin-bottom: var\(--space-8\);/)
+  })
+
+  it('holds the tiles on the top line while the page scrolls under them', () => {
+    const inset = (rule: string) => tokens.match(new RegExp(`\\.${rule} \\{[^}]*margin: calc\\(-1 \\* var\\((--[\\w-]+)\\)\\)`))?.[1]
+    const top = (rule: string) => styles.match(new RegExp(`\\[data-settings-content\\] \\.${rule} \\{\\s*top: calc\\(-1 \\* var\\((--[\\w-]+)\\)\\);`))?.[1]
+    expect(inset('glim-settings-tiles')).toBe('--space-6')
+    expect(top('glim-settings-tiles')).toBe(inset('glim-settings-tiles'))
+    expect(inset('glim-settings-nav')).toBe('--space-2')
+    expect(top('glim-settings-nav')).toBe(inset('glim-settings-nav'))
   })
 })

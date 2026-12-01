@@ -481,7 +481,7 @@ function tabMoves(state: MaterialTopTabBarProps["state"], navigation: MaterialTo
  * it narrows to the web's glyph rail.
  */
 function SideBar({ state, navigation }: MaterialTopTabBarProps) {
-  const { p, corners, barLabels } = useTheme();
+  const { p, corners, barLabels, edge } = useTheme();
   const { t } = useT();
   const waiting = useWaiting();
   const { overviewOnBar, instancesInMore } = useAppearance();
@@ -525,7 +525,7 @@ function SideBar({ state, navigation }: MaterialTopTabBarProps) {
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        style={[styles.rail, { width: railWidth(barLabels), backgroundColor: p.surface, ...corners.card }]}
+        style={[styles.rail, { width: railWidth(barLabels), backgroundColor: p.surface, ...corners.card }, edge]}
         contentContainerStyle={styles.railInside}
       >
         {/* Like the web's logo, it leads to the first place. */}

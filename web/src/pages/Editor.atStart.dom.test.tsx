@@ -17,7 +17,7 @@ const base: RawJob = { name: 'camera', left: '/a', right: '/b', state: 'camera.d
 
 function form(job: RawJob) {
   const patch = vi.fn()
-  render(<JobForm job={job} known={[]} remotes={[]} added={false} patch={patch} />)
+  render(<JobForm job={job} remotes={[]} added={false} patch={patch} />)
   return patch
 }
 

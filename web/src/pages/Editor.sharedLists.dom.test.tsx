@@ -52,7 +52,7 @@ function form(job: RawJob) {
   const patch = vi.fn()
   render(
     <HostContext.Provider value={host}>
-      <JobForm job={job} known={[]} remotes={[]} added={false} patch={patch} />
+      <JobForm job={job} remotes={[]} added={false} patch={patch} />
     </HostContext.Provider>,
   )
   return patch
