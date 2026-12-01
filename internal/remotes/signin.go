@@ -24,17 +24,20 @@ import (
 // An SFTP server's host key is pinned the same way, and returned so the
 // person can compare it with the one the provider publishes.
 func Try(ctx context.Context, name, backend string, form map[string]string) (Tried, error) {
-	form, err := withFlags(form)
-	if err != nil {
+	// Checked before the setup, which may spend a login token that works once.
+	if _, err := parseFlags(form[FlagsKey]); err != nil {
 		return Tried{}, err
 	}
-	// Save receives the form after the same setup, which it remembers, so
-	// the two name the form alike.
+	// Save receives the form, flag line and all, after the same setup, which
+	// it remembers, so the two name the form alike.
 	set, question, err := Setup(ctx, backend, form)
 	if err != nil || question != nil {
 		return Tried{Question: question}, err
 	}
 	key := formKey(backend, set)
+	if set, err = withFlags(set); err != nil {
+		return Tried{}, err
+	}
 	settings := map[string]string{}
 	maps.Copy(settings, WithSavedSecrets(name, backend, set))
 	for k, v := range tried.recall(key) {
@@ -241,12 +244,13 @@ func checkSettings(ctx context.Context, backend string, settings map[string]stri
 }
 
 // formKey names a form by its backend and the settings it holds. Try and Save
-// receive the same form, empty fields aside.
+// receive the same form, empty fields aside, and Save the target's name with
+// it.
 func formKey(backend string, form map[string]string) string {
 	h := sha256.New()
 	fmt.Fprintf(h, "%q", backend)
 	for _, k := range slices.Sorted(maps.Keys(form)) {
-		if k == "type" || form[k] == "" {
+		if k == "type" || k == LabelKey || form[k] == "" {
 			continue
 		}
 		fmt.Fprintf(h, "\x00%q=%q", k, form[k])
