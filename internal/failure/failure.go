@@ -5,7 +5,9 @@
 package failure
 
 import (
+	"errors"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -135,9 +137,16 @@ var rules = []rule{
 	}},
 }
 
+// OfError is Of for an error at hand. It also finds a connection that did not
+// get through in the system's error underneath, whatever language the system
+// words it in.
+func OfError(err error) *Failure { return of(err.Error(), err) }
+
 // Of names the failure in a run's error text, or returns nil for one the
 // interface has no sentence for, which then shows the text as it is.
-func Of(text string) *Failure {
+func Of(text string) *Failure { return of(text, nil) }
+
+func of(text string, err error) *Failure {
 	if text == "" {
 		return nil
 	}
@@ -184,6 +193,9 @@ func Of(text string) *Failure {
 	}
 	lower := strings.ToLower(text)
 	for _, r := range rules {
+		if r.code == Unreachable && slices.ContainsFunc(cutOff, func(e error) bool { return errors.Is(err, e) }) {
+			return &Failure{Code: r.code, Params: params}
+		}
 		for _, mark := range r.marks {
 			if strings.Contains(lower, mark) {
 				return &Failure{Code: r.code, Params: params}

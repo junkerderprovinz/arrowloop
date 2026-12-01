@@ -247,7 +247,7 @@ func (r *Runner) noNetwork(ctx context.Context, key string) bool {
 // outOfReach reports whether a run failed for want of a way to its server,
 // the failure a notification words as a server that could not be reached.
 func outOfReach(err error) bool {
-	f := failure.Of(err.Error())
+	f := failure.OfError(err)
 	return f != nil && f.Code == failure.Unreachable
 }
 

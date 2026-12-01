@@ -172,7 +172,7 @@ func (s *Server) listAllTrash(w http.ResponseWriter, r *http.Request) {
 				err = fmt.Errorf("no answer within %s: %w", trashWait, err)
 			}
 			if err != nil {
-				at.Error, at.Failure = err.Error(), failure.Of(err.Error())
+				at.Error, at.Failure = err.Error(), failure.OfError(err)
 				return
 			}
 			at.keptAnswer = answerOf(at.Job, at.Side, trash.Trash, entries, limit)

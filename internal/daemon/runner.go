@@ -276,7 +276,7 @@ func (r *Runner) fewerLogins(j job.Job, err error) bool {
 	if err == nil {
 		return false
 	}
-	f := failure.Of(err.Error())
+	f := failure.OfError(err)
 	if f == nil || f.Code != failure.TooManyLogins {
 		return false
 	}

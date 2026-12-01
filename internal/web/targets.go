@@ -195,7 +195,7 @@ type targetBody struct {
 func setUp(w http.ResponseWriter, r *http.Request, body targetBody) (map[string]string, bool) {
 	settings, question, err := remotes.Setup(r.Context(), body.Type, body.Settings)
 	if err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error(), "failure": failure.Of(err.Error())})
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error(), "failure": failure.OfError(err)})
 		return nil, false
 	}
 	if question != nil {
@@ -313,7 +313,7 @@ func (s *Server) checkRemote(w http.ResponseWriter, r *http.Request) {
 // the kind of failure where the page has a sentence for it, and a refused
 // certificate for the person to decide whether to trust it.
 func refused(err error) map[string]any {
-	answer := map[string]any{"ok": false, "reason": err.Error(), "failure": failure.Of(err.Error())}
+	answer := map[string]any{"ok": false, "reason": err.Error(), "failure": failure.OfError(err)}
 	if cert, ok := certpin.Find(err); ok {
 		answer["certificate"] = cert
 	}
