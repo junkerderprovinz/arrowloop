@@ -516,7 +516,7 @@ type skipView struct {
 func (s *Server) previewJob(w http.ResponseWriter, r *http.Request) {
 	p, err := s.Runner.Preview(r.Context(), r.PathValue("name"))
 	if err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error(), "failure": failure.Of(err.Error())})
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error(), "failure": failure.OfError(err)})
 		return
 	}
 	writeJSON(w, http.StatusOK, viewOf(p))

@@ -68,7 +68,7 @@ func (s *Server) listConflicts(w http.ResponseWriter, r *http.Request) {
 			out.Unread = append(out.Unread, unreadView{Job: u.Job, JobID: u.JobID, Unchecked: true})
 			continue
 		}
-		out.Unread = append(out.Unread, unreadView{Job: u.Job, JobID: u.JobID, Error: u.Err.Error(), Failure: failure.Of(u.Err.Error())})
+		out.Unread = append(out.Unread, unreadView{Job: u.Job, JobID: u.JobID, Error: u.Err.Error(), Failure: failure.OfError(u.Err)})
 	}
 	writeJSON(w, http.StatusOK, out)
 }

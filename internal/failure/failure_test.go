@@ -3,7 +3,10 @@ package failure_test
 import (
 	"errors"
 	"fmt"
+	"net"
+	"os"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/junkerderprovinz/arrowloop/internal/apply"
@@ -241,6 +244,67 @@ func TestAnUnknownErrorIsLeftAsItIs(t *testing.T) {
 	for _, text := range []string{"", "something nobody planned for", errors.New("bandwidth limit \"x\": bad").Error()} {
 		if got := failure.Of(text); got != nil {
 			t.Errorf("Of(%q) = %+v, want nil", text, got)
+		}
+	}
+}
+
+// worded is an error in the words of a system set to German, with the error
+// it stands for underneath.
+type worded struct {
+	text string
+	err  error
+}
+
+func (w worded) Error() string { return w.text }
+func (w worded) Unwrap() error { return w.err }
+
+// dialed is a connection to an FTP server on the right side that failed with
+// err, wrapped the way rclone and the engine wrap it, in words that name no
+// kind of failure.
+func dialed(err error) error {
+	return fmt.Errorf("right side %q: NewFs: failed to make FTP connection to %q: %w", ":ftp,host=nas:", "nas:21",
+		&net.OpError{Op: "dial", Net: "tcp", Err: os.NewSyscallError("connectex", err)})
+}
+
+func TestAConnectionThatDidNotGetThroughIsNamedInAnyLanguage(t *testing.T) {
+	const refusal = "Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung verweigerte."
+	right := map[string]string{"side": "right"}
+	cases := map[string]struct {
+		err  error
+		want *failure.Failure
+	}{
+		"refused": {dialed(worded{refusal, refused}), &failure.Failure{Code: failure.Unreachable, Params: right}},
+		"timed out": {
+			dialed(worded{"Ein Verbindungsversuch ist fehlgeschlagen, da die Gegenstelle nach einer bestimmten Zeitspanne nicht richtig reagiert hat.", timedOut}),
+			&failure.Failure{Code: failure.Unreachable, Params: right},
+		},
+		"the VPN's": {
+			fmt.Errorf("the VPN did not come up, so the run did not start: %w", worded{refusal, refused}),
+			&failure.Failure{Code: failure.VPNDown, Params: map[string]string{"output": refusal}},
+		},
+		"another socket error": {dialed(worded{"Ein ungültiges Argument wurde angegeben.", errors.New("invalid argument")}), nil},
+	}
+	for name, c := range cases {
+		if got := failure.OfError(c.err); !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: OfError(%q) = %+v, want %+v", name, c.err, got, c.want)
+		}
+	}
+}
+
+func TestTheReasonARunKeepsIsNamedFromItsTextAlone(t *testing.T) {
+	err := dialed(worded{"Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung verweigerte.", refused})
+	reason := failure.Reason(err)
+	want := &failure.Failure{Code: failure.Unreachable, Params: map[string]string{"side": "right"}}
+	if got := failure.Of(reason); !reflect.DeepEqual(got, want) {
+		t.Errorf("Of(%q) = %+v, want %+v", reason, got, want)
+	}
+	if !strings.HasSuffix(reason, err.Error()) {
+		t.Errorf("reason %q, want the system's own words %q at its end", reason, err.Error())
+	}
+
+	for _, text := range []string{"dial tcp 10.0.0.2:21: connect: connection refused", "something nobody planned for"} {
+		if got := failure.Reason(errors.New(text)); got != text {
+			t.Errorf("Reason(%q) = %q, want it as it is", text, got)
 		}
 	}
 }

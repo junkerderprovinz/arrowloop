@@ -9,6 +9,7 @@ import (
 
 	"github.com/robfig/cron/v3"
 
+	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 )
@@ -206,6 +207,12 @@ func (r *Runner) RunDue(ctx context.Context) Due {
 			// flight mode for the night. Nobody has anything to fix, and the
 			// job stays owed until a run works.
 			out.Held++
+		case err != nil && outOfReach(err):
+			// The phone has a network, but not one the server can be reached
+			// from, as with a NAS at home and a phone on mobile data. The job
+			// stays owed and its retries go on, and a server that stays away
+			// gets the note about a job that keeps failing.
+			out.Held++
 		case err != nil:
 			out.Failed++
 			if out.Reason == "" {
@@ -237,9 +244,16 @@ func (r *Runner) noNetwork(ctx context.Context, key string) bool {
 	return cond != nil && ok && errors.Is(cond(ctx, j), job.ErrNoNetwork)
 }
 
+// outOfReach reports whether a run failed for want of a way to its server,
+// the failure a notification words as a server that could not be reached.
+func outOfReach(err error) bool {
+	f := failure.OfError(err)
+	return f != nil && f.Code == failure.Unreachable
+}
+
 // Due is what a wake-up can tell somebody once it is over. Held counts jobs
-// waiting for a drive, the charger, a network or their own previous run, which
-// are not failures.
+// waiting for a drive, the charger, a network, a server out of reach or their
+// own previous run, which are not failures.
 type Due struct {
 	Ran     int `json:"ran"`
 	Failed  int `json:"failed"`

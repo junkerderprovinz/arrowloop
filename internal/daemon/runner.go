@@ -276,7 +276,7 @@ func (r *Runner) fewerLogins(j job.Job, err error) bool {
 	if err == nil {
 		return false
 	}
-	f := failure.Of(err.Error())
+	f := failure.OfError(err)
 	if f == nil || f.Code != failure.TooManyLogins {
 		return false
 	}
@@ -490,7 +490,7 @@ func (r *Runner) runAnswering(ctx context.Context, ref string, auto bool, ans an
 	// nothing wrong, whatever error its last step made of the cancel.
 	rec.Stopped = err != nil && errors.Is(ctx.Err(), context.Canceled)
 	if err != nil && !rec.Stopped {
-		rec.Err = err.Error()
+		rec.Err = failure.Reason(err)
 	}
 	if p != nil {
 		rec.Unchanged = p.Unchanged + len(p.Agreed)
