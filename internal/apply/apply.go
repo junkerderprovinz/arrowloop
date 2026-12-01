@@ -837,11 +837,39 @@ func retrying(ctx context.Context, what func() error) error {
 // are across, rclone compares checksums, and an SFTP host reads the whole file
 // for its own. A copy left behind ends in rclone's partial name or in the real
 // one, and either is what the next run finds and compares.
+//
+// A job carrying metadata sets each file's owner where the destination lets it.
+// rclone leaves out an owner a user other than root may not set, but Flatpak's
+// sandbox shows every user and group it does not map as one it then refuses,
+// and a drive without owners refuses them too. The file is sent again without
+// its owner rather than left behind.
 func copyFile(ctx context.Context, dst, src fs.Fs, dstPath, srcPath string) error {
-	_, err := detach.Until(ctx, func() (struct{}, error) {
-		return struct{}{}, operations.CopyFile(ctx, dst, src, dstPath, srcPath)
-	})
+	send := func(ctx context.Context) error {
+		_, err := detach.Until(ctx, func() (struct{}, error) {
+			return struct{}{}, operations.CopyFile(ctx, dst, src, dstPath, srcPath)
+		})
+		return err
+	}
+	err := send(ctx)
+	if ownerRefused(err) {
+		err = send(withoutOwner(ctx))
+	}
 	return err
+}
+
+// ownerRefused reports whether a copy failed because the destination would not
+// take the file's owner.
+func ownerRefused(err error) bool {
+	var pe *os.PathError
+	return errors.As(err, &pe) && strings.Contains(pe.Op, "chown")
+}
+
+// withoutOwner has rclone leave the owner and group of what it writes as the
+// destination makes them, which is what -1 means to chown.
+func withoutOwner(ctx context.Context) context.Context {
+	ctx, ci := fs.AddConfig(ctx)
+	ci.MetadataSet = fs.Metadata{"uid": "-1", "gid": "-1"}
+	return ctx
 }
 
 // sendFile copies a file onto a destination that held over when it was
