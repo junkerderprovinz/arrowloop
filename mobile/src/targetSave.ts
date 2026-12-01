@@ -29,11 +29,20 @@ export async function saveTarget(
   if (!label) return { refused: { key: "targets.nameNeeded" } };
   const body = { ...form, label };
   try {
-    return existing ? await calls.saveRemote(existing, body) : await calls.addRemote(body);
+    const done = existing ? await calls.saveRemote(existing, body) : await calls.addRemote(body);
+    saves.set(done.saved, savesOf(done.saved) + 1);
+    return done;
   } catch (e) {
     if ((e as { code?: string }).code === "target-name-taken") {
       return { refused: { key: "targets.nameTaken", vars: { name: label } } };
     }
     throw e;
   }
+}
+
+const saves = new Map<string, number>();
+
+/** How often the target with this id was saved from this app since it started. */
+export function savesOf(id: string): number {
+  return saves.get(id) ?? 0;
 }

@@ -1,5 +1,6 @@
 import { isLocalTarget } from "../../web/src/lib/localTarget.ts";
 import type { Remote } from "./api";
+import { savesOf } from "./targetSave.ts";
 
 /** A card on the Targets screen, and whether it asks the target how it is. */
 export interface TargetRow {
@@ -15,4 +16,13 @@ export interface TargetRow {
  */
 export function targetRows(remotes: Remote[]): TargetRow[] {
   return remotes.map((remote) => ({ remote, elsewhere: !isLocalTarget(remote) }));
+}
+
+/**
+ * What a list asks its targets again on: which targets it holds and how often
+ * each was saved here. A secret typed anew leaves the listed settings as they
+ * were, so they cannot tell, and refetching the same targets asks nothing.
+ */
+export function askAgainOn(remotes: Remote[]): string {
+  return remotes.map((r) => `${r.name}:${savesOf(r.name)}`).join("\n");
 }
