@@ -495,7 +495,8 @@ class EngineService : Service() {
             "volumeMissing" -> getString(if (left) R.string.failure_volume_left else R.string.failure_volume_right)
             "unreachable" -> getString(R.string.failure_unreachable)
             "signInFailed" -> getString(R.string.failure_sign_in)
-            "permissionDenied" -> getString(R.string.failure_permission)
+            "permissionDenied" -> getString(R.string.failure_permission) + "\n" +
+                getString(R.string.failure_engine_said, engineWords(due.reason, due.failedJob))
             "noFileAccess" -> getString(R.string.failure_no_file_access)
             "notFound" -> getString(R.string.failure_not_found)
             "quotaExceeded" -> getString(R.string.failure_quota)
