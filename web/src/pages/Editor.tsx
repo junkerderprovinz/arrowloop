@@ -290,21 +290,52 @@ export function useJobConfig(onSaved: () => void) {
 const PATH_W = 'w-[31rem]'
 
 /**
- * One job's fields: its name, its two sides with the direction between them
- * and when it runs, which is all a new job needs, and under "Advanced" every
- * other setting it carries. "Advanced" opens in place, the one exception to
- * GlimStone's rule 26 the job window makes, so a new job stays short. It is
- * closed for a new job and open for one that is edited.
+ * A job's two sides with the direction between them, which its window shows
+ * above the card holding the rest.
+ */
+export function JobSides({
+  job,
+  known,
+  remotes,
+  patch,
+}: {
+  job: RawJob
+  known: Known[]
+  remotes: Remote[]
+  patch: (next: Partial<RawJob>) => void
+}) {
+  return (
+    <JobWay
+      left={job.left ?? ''}
+      right={job.right ?? ''}
+      direction={job.direction ?? 'both'}
+      onLeft={(v) => patch({ left: v })}
+      onRight={(v) => patch({ right: v })}
+      // Mirror, move and a minimum age need a source side. A two-way job
+      // says sync rather than nothing, or it would take a default mirror.
+      onDirection={(v) =>
+        patch(v === 'both' ? { direction: v, mode: 'sync', minAgeDays: undefined } : { direction: v, mode: job.mode ?? 'sync' })
+      }
+      known={known}
+      remotes={remotes}
+    />
+  )
+}
+
+/**
+ * One job's settings besides its sides: its name and when it runs, which with
+ * the sides is all a new job needs, and under "Advanced" every other setting
+ * it carries. "Advanced" opens in place, the one exception to GlimStone's rule
+ * 26 the job window makes, so a new job stays short. It is closed for a new
+ * job and open for one that is edited.
  */
 export function JobForm({
   job,
-  known,
   remotes,
   added,
   patch,
 }: {
   job: RawJob
-  known: Known[]
   remotes: Remote[]
   /** A job made for this window, which opens with "Advanced" closed. */
   added: boolean
@@ -333,24 +364,11 @@ export function JobForm({
 
   return (
     <div className="flex flex-col gap-6 pb-2">
-      <JobWay
-        name={job.name ?? ''}
-        onName={(v) => patch({ name: v })}
-        left={job.left ?? ''}
-        right={job.right ?? ''}
-        direction={direction}
-        onLeft={(v) => patch({ left: v })}
-        onRight={(v) => patch({ right: v })}
-        // Mirror, move and a minimum age need a source side. A two-way job
-        // says sync rather than nothing, or it would take a default mirror.
-        onDirection={(v) =>
-          patch(v === 'both' ? { direction: v, mode: 'sync', minAgeDays: undefined } : { direction: v, mode: job.mode ?? 'sync' })
-        }
-        known={known}
-        remotes={remotes}
-      />
-
       <div className="flex flex-col gap-4">
+        {/* On a phone the field drops under its name and takes the line. */}
+        <FieldRow label={t('edit.name')} width="w-72 max-sm:grow">
+          <Text value={job.name ?? ''} onChange={(v) => patch({ name: v })} label={t('edit.name')} />
+        </FieldRow>
         <SettingRow label={t('edit.when')}>
           <span data-new="schedule-hs" className="flex max-w-full">
             <ScheduleKinds editor={schedule} />

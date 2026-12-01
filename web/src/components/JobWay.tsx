@@ -2,14 +2,14 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, 
 
 import { brandMark } from './brandMarks'
 import { DirectionSwitch } from './Direction'
-import { FieldRow, Text } from './Field'
+import { Text } from './Field'
 import { FolderPicker, type Known } from './FolderPicker'
 import { IconFolder, IconTabStorage } from './glyphs'
 import type { Direction, Remote } from '../lib/api'
 import { hueVars } from '../lib/appearance'
 import { placeOf } from '../lib/entryLabel'
 import { Button } from '../lib/glimstone/Button'
-import { SubCard } from '../lib/glimstone/SubCard'
+import { Card } from '../lib/glimstone/Card'
 import { useHost } from '../lib/host'
 import { useT } from '../lib/i18n'
 import { isLocalTarget } from '../lib/localTarget'
@@ -52,18 +52,15 @@ export function arrivesAt(direction: Direction, side: Side): boolean {
 }
 
 /**
- * A job's head: its name, and both sides with the direction between them,
- * which is how the job reads: from here, that way, to there. Wide, the name's
- * field stands over the right side, so the three share their edges. Narrow,
- * the sides stack and the arrow turns to point from the upper one to the
- * lower one.
+ * Both sides of a job with the direction between them, which is how the job
+ * reads: from here, that way, to there. In its window they stand above the
+ * card as the window's hero, each side a card of its own. Narrow, the sides
+ * stack and the arrow turns to point from the upper one to the lower one.
  *
  * The sides keep their places in a right-to-left language too: they are
  * called left and right, and the arrows say "to the right".
  */
 export function JobWay({
-  name,
-  onName,
   left,
   right,
   direction,
@@ -73,8 +70,6 @@ export function JobWay({
   known,
   remotes,
 }: {
-  name: string
-  onName: (next: string) => void
   left: string
   right: string
   direction: Direction
@@ -87,38 +82,16 @@ export function JobWay({
   const { t } = useT()
   const row = useRef<HTMLDivElement>(null)
   const stacked = useStacked(row)
-  const nameField = <Text value={name} onChange={onName} label={t('edit.name')} />
-  const sides = [
-    <SideCard key="left" label={t('edit.left')} path={left} onChange={onLeft} known={known} remotes={remotes} />,
-    <WayLink key="link" direction={direction} onChange={onDirection} stacked={stacked} />,
-    <SideCard key="right" label={t('edit.right')} path={right} onChange={onRight} known={known} remotes={remotes} />,
-  ]
-
-  if (stacked) {
-    return (
-      <div ref={row} data-new="job-window" data-stacked className="flex flex-col gap-8">
-        <FieldRow label={t('edit.name')} width="w-72 grow">
-          {nameField}
-        </FieldRow>
-        <div className="flex flex-col items-stretch">{sides}</div>
-      </div>
-    )
-  }
   return (
     <div
       ref={row}
       data-new="job-window"
-      className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-y-8 [direction:ltr]"
+      data-stacked={stacked || undefined}
+      className={stacked ? 'flex flex-col items-stretch' : 'grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] [direction:ltr]'}
     >
-      {/* The name follows the page's direction, so its field stands over the
-          side at the end of the line. */}
-      <label className="col-span-3 grid grid-cols-subgrid items-center rtl:[direction:rtl]">
-        <span data-glim-label={t('edit.name')} className="col-span-2 min-w-0 pe-4 text-body text-stone-text">
-          {t('edit.name')}
-        </span>
-        <span className="flex min-w-0">{nameField}</span>
-      </label>
-      {sides}
+      <SideCard label={t('edit.left')} path={left} onChange={onLeft} known={known} remotes={remotes} />
+      <WayLink direction={direction} onChange={onDirection} stacked={stacked} />
+      <SideCard label={t('edit.right')} path={right} onChange={onRight} known={known} remotes={remotes} />
     </div>
   )
 }
@@ -181,9 +154,9 @@ function placeFace(path: string, remotes: Remote[], drives: { id: string; label:
 }
 
 /**
- * One side as a card: the logo and name of where it is with the picker that
- * walks this machine, the registered drives and every target, and under them
- * the folder there.
+ * One side as a card of its own: the logo and name of where it is with the
+ * picker that walks this machine, the registered drives and every target, and
+ * under them the folder there.
  */
 function SideCard({
   label,
@@ -214,13 +187,15 @@ function SideCard({
 
   return (
     <div className="flex min-w-0 flex-1 flex-col *:flex-1 rtl:[direction:rtl]">
-      <SubCard title={label}>
+      <Card title={label}>
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
           <span className="flex min-w-0 flex-[1_1_10rem] items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-stone-surface3 text-accentGlyph [&_svg]:h-5 [&_svg]:w-5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-stone-surface3 text-accentGlyph [&_svg]:h-5 [&_svg]:w-5">
               {face.mark}
             </span>
-            <span className={`min-w-0 flex-1 text-body font-medium [overflow-wrap:anywhere] ${path ? 'text-stone-text' : 'text-stone-textMuted'}`}>
+            <span
+              className={`min-w-0 flex-1 text-body font-medium [overflow-wrap:anywhere] sm:text-section sm:font-semibold ${path ? 'text-stone-text' : 'text-stone-textMuted'}`}
+            >
               {name}
             </span>
           </span>
@@ -239,7 +214,7 @@ function SideCard({
             setPicking(false)
           }}
         />
-      </SubCard>
+      </Card>
     </div>
   )
 }

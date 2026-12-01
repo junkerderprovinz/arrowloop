@@ -506,6 +506,15 @@ describe("the link between a job's two sides", () => {
     expect(ends(dialog)).toEqual(['arrow', 'arrow'])
   })
 
+  it('stands the sides above the card that holds the rest, both in the one window', async () => {
+    const dialog = await editor('both')
+    const hero = dialog.querySelector('.al-modal-hero')
+    const card = dialog.querySelector('.glim-modal-card')
+    expect(hero?.querySelector('[data-new="job-window"]')).not.toBeNull()
+    expect(card?.contains(within(dialog).getByRole('textbox', { name: en['edit.name'] }))).toBe(true)
+    expect(hero!.compareDocumentPosition(card!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('keeps the name in a field of its own name', async () => {
     const dialog = await editor('both')
     expect((within(dialog).getByRole('textbox', { name: en['edit.name'] }) as HTMLInputElement).value).toBe('photos')

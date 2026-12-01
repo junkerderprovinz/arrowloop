@@ -241,6 +241,17 @@ body {
   }
 }
 
+/* A window's hero arrives on GlimStone's window entrance, and the card under
+   it follows a beat later, so the eye lands on the hero first. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off']) .al-modal-hero {
+    animation: glim-modal-in var(--motion-modal-dur) cubic-bezier(0.2, 0.6, 0.2, 1) both;
+  }
+  :root:not([data-motion='off']) .al-modal-stack > .glim-modal-card {
+    animation-delay: calc(var(--motion-modal-dur) / 3);
+  }
+}
+
 /* "Advanced" in a job's window starts under a hairline, like an accordion's
    next item, and its groups line up with the side cards above it. */
 .al-job-advanced {
@@ -592,12 +603,22 @@ body {
     align-items: flex-end;
     padding: 0;
   }
-  .glim-modal-backdrop > .glim-modal-card {
+  .glim-modal-backdrop > .glim-modal-card,
+  .al-modal-stack > .glim-modal-card {
     max-width: none;
     max-height: 90dvh;
     border-end-start-radius: 0;
     border-end-end-radius: 0;
     padding-bottom: env(safe-area-inset-bottom);
+  }
+  /* A window with a hero stands on the bottom edge as a whole, the hero above
+     its sheet. */
+  .glim-modal-backdrop > .al-modal-stack {
+    max-width: none;
+    max-height: 100dvh;
+  }
+  .al-modal-hero {
+    padding: 1.5rem 1rem 0;
   }
 }
 
