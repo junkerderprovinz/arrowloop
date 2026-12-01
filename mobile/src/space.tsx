@@ -4,6 +4,7 @@ import { isLocalTarget } from "../../web/src/lib/localTarget";
 import { checkWord } from "../../web/src/lib/targetCheck";
 import { api, type Remote, type Usage } from "./api";
 import { useT } from "./i18n";
+import { askAgainOn } from "./targetList";
 import { Badge, Caption, Meter, Press, Tip } from "./ui";
 import { usageShown } from "./usage";
 
@@ -51,8 +52,7 @@ export function unreachable(room: Room): boolean {
 export function useRoom(remotes: Remote[] | null): Record<string, Room> {
   const [room, setRoom] = useState<Record<string, Room>>({});
 
-  // Keyed on the names, so refetching the same targets does not ask again.
-  const names = (remotes ?? []).map((r) => r.name).join("\n");
+  const again = askAgainOn(remotes ?? []);
 
   useEffect(() => {
     if (!remotes) return;
@@ -67,7 +67,7 @@ export function useRoom(remotes: Remote[] | null): Record<string, Room> {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [names]);
+  }, [again]);
 
   return room;
 }
@@ -88,7 +88,7 @@ export interface Reach {
  */
 export function useReach(remotes: Remote[] | null): Record<string, Reach> {
   const [reach, setReach] = useState<Record<string, Reach>>({});
-  const names = (remotes ?? []).map((r) => r.name).join("\n");
+  const again = askAgainOn(remotes ?? []);
 
   useEffect(() => {
     if (!remotes) return;
@@ -104,7 +104,7 @@ export function useReach(remotes: Remote[] | null): Record<string, Reach> {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [names]);
+  }, [again]);
 
   return reach;
 }

@@ -106,6 +106,22 @@ func TestJottacloudTradesItsLoginTokenOnceForTheTestAndTheSave(t *testing.T) {
 	}
 }
 
+func TestAFormWithFlagsTradesItsLoginTokenOnceForTheTestAndTheSave(t *testing.T) {
+	trades = 0
+	ownConfig(t)
+	form := map[string]string{"token": "LOGIN", FlagsKey: "--disable-http2"}
+
+	// The fake has no backend to connect to, so the test fails after its
+	// setup, which is all this needs.
+	_, _ = Try(context.Background(), "", "fakejotta", form)
+	if _, _, err := Setup(context.Background(), "fakejotta", form); err != nil {
+		t.Fatalf("the save's setup: %v", err)
+	}
+	if trades != 1 {
+		t.Fatalf("the login token was traded %d times; it works once", trades)
+	}
+}
+
 func TestAJottacloudTokenThatIsAlreadyASignInIsLeftAlone(t *testing.T) {
 	trades = 0
 	for _, token := range []string{`{"access_token":"a"}`, Placeholder} {

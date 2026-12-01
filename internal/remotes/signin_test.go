@@ -70,6 +70,48 @@ func TestSavingATestedFormKeepsTheTokenTheTestRefreshed(t *testing.T) {
 	}
 }
 
+// saveAsTheScreenDoes saves a form the way the page and the phone do: after
+// rclone's setup, with the name the target goes by beside the settings.
+func saveAsTheScreenDoes(t *testing.T, id, backend, label string, form map[string]string) {
+	t.Helper()
+	settings, _, err := Setup(context.Background(), backend, form)
+	if err != nil {
+		t.Fatalf("setup: %v", err)
+	}
+	settings[LabelKey] = label
+	if err := Save(id, backend, settings); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+}
+
+func TestSavingATestedFormUnderItsNameKeepsTheRefreshedToken(t *testing.T) {
+	refreshingBackend(t)
+	ownConfig(t)
+	form := map[string]string{"token": "pasted"}
+
+	if _, err := Try(context.Background(), "", refreshing, form); err != nil {
+		t.Fatalf("try: %v", err)
+	}
+	saveAsTheScreenDoes(t, "box", refreshing, "Box", form)
+	if got, _ := config.LoadedData().GetValue("box", "token"); got != "pasted+1" {
+		t.Fatalf("the saved token is %q, want the refreshed pasted+1", got)
+	}
+}
+
+func TestSavingATestedFormWithFlagsKeepsTheRefreshedToken(t *testing.T) {
+	refreshingBackend(t)
+	ownConfig(t)
+	form := map[string]string{"token": "pasted", FlagsKey: "--disable-http2"}
+
+	if _, err := Try(context.Background(), "", refreshing, form); err != nil {
+		t.Fatalf("try: %v", err)
+	}
+	saveAsTheScreenDoes(t, "box", refreshing, "Box", form)
+	if got, _ := config.LoadedData().GetValue("box", "token"); got != "pasted+1" {
+		t.Fatalf("the saved token is %q, want the refreshed pasted+1", got)
+	}
+}
+
 // A token typed into the form is the one somebody means to save, so a test
 // of it leaves the saved target's own token alone until the form is saved.
 func TestATestOfATypedTokenLeavesTheSavedOneAlone(t *testing.T) {

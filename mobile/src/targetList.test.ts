@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Remote } from "./api";
-import { targetRows } from "./targetList.ts";
+import { askAgainOn, targetRows } from "./targetList.ts";
+import { saveTarget, type TargetCalls } from "./targetSave.ts";
 
 const target = (name: string, type: string, remote?: string): Remote =>
   ({ name, label: name, type, settings: remote ? [{ key: "remote", value: remote, secret: false }] : [] }) as unknown as Remote;
@@ -20,4 +21,25 @@ test("only storage elsewhere is asked whether it answers and how full it is", ()
     rows.map((r) => r.elsewhere),
     [false, true],
   );
+});
+
+const engine: TargetCalls = {
+  addRemote: async ({ label }) => ({ saved: label }),
+  saveRemote: async (id) => ({ saved: id }),
+};
+
+test("a target is asked again once its form is saved, though a new secret leaves its listing as it was", async () => {
+  const listed = () => [target("Drive", "drive"), target("SFTP-Home-Lab", "sftp")];
+  const before = askAgainOn(listed());
+  assert.equal(askAgainOn(listed()), before);
+
+  await saveTarget(engine, "Drive", "Drive", { type: "drive", settings: { token: "********" } });
+  assert.notEqual(askAgainOn(listed()), before);
+});
+
+test("a save the form refused asks nothing again", async () => {
+  const listed = [target("Box", "box")];
+  const before = askAgainOn(listed);
+  await saveTarget(engine, "Box", "   ", { type: "box", settings: {} });
+  assert.equal(askAgainOn(listed), before);
 });

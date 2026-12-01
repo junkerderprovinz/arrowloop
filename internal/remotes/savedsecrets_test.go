@@ -1,6 +1,14 @@
 package remotes
 
-import "testing"
+import (
+	"context"
+	"fmt"
+	"testing"
+
+	"github.com/rclone/rclone/backend/memory"
+	rclonefs "github.com/rclone/rclone/fs"
+	"github.com/rclone/rclone/fs/config/configmap"
+)
 
 // saved writes one target into a config of this test's own.
 func saved(t *testing.T, name, backend string, settings map[string]string) {
@@ -28,6 +36,55 @@ func TestAnAbsentSecretComesFromTheSavedTarget(t *testing.T) {
 
 	if got["pass"] != "letmein" {
 		t.Fatalf("pass = %q, want the saved password", got["pass"])
+	}
+}
+
+// The name a target goes by is kept beside its settings, and the form sends it
+// apart from them, so it says nothing about where a connection goes.
+func TestASavedSecretFillsTheFormOfANamedTarget(t *testing.T) {
+	saved(t, "cloud", "webdav", map[string]string{
+		LabelKey: "Cloud at home",
+		"url":    "https://example.invalid/",
+		"pass":   "letmein",
+	})
+
+	got := WithSavedSecrets("cloud", "webdav", map[string]string{"url": "https://example.invalid/", "pass": Placeholder})
+	if got["pass"] != "letmein" {
+		t.Fatalf("pass = %q, want the saved password", got["pass"])
+	}
+}
+
+// signedIn is a backend that accepts only the token it was saved with.
+const signedIn = "arrowloop-test-signed-in"
+
+// A target's form tested unchanged signs in with the secrets it shows as saved.
+func TestTestingAnAddedTargetsFormSignsInWithItsSavedToken(t *testing.T) {
+	fakeBackend(t, &rclonefs.RegInfo{
+		Name: signedIn,
+		NewFs: func(ctx context.Context, name, root string, m configmap.Mapper) (rclonefs.Fs, error) {
+			if token, _ := m.Get("token"); token != "the-saved-token" {
+				return nil, fmt.Errorf("signed in with %q", token)
+			}
+			return memory.NewFs(ctx, name, root, m)
+		},
+		Options: []rclonefs.Option{{Name: "client_id", Sensitive: true}, {Name: "token", Sensitive: true}},
+	})
+	ownConfig(t)
+	id, err := Add("Drive", signedIn, map[string]string{"client_id": "someone", "token": "the-saved-token"})
+	if err != nil {
+		t.Fatalf("add: %v", err)
+	}
+
+	form := map[string]string{}
+	for _, r := range List() {
+		if r.Name == id {
+			for _, s := range r.Settings {
+				form[s.Key] = s.Value
+			}
+		}
+	}
+	if _, err := Try(context.Background(), id, signedIn, form); err != nil {
+		t.Fatalf("testing the unchanged form: %v", err)
 	}
 }
 
