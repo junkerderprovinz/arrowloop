@@ -9,11 +9,11 @@ import (
 	"time"
 
 	"github.com/rclone/rclone/fs"
-	"github.com/rclone/rclone/fs/operations"
 
 	"github.com/junkerderprovinz/arrowloop/internal/pathid"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
 	"github.com/junkerderprovinz/arrowloop/internal/state"
+	"github.com/junkerderprovinz/arrowloop/internal/trash"
 )
 
 // runIDLayout is how a run is stamped into the names it leaves behind: the
@@ -255,7 +255,7 @@ func decide(ctx context.Context, ends Ends, rec recorder, d Decision, foldCase b
 			}
 			t.count(func(r *Result) { r.Trashed++ })
 			t.logged(Entry{Kind: "trash", Side: side.String(), Path: plain.Remote(), Note: binned, Size: plain.Size()})
-			if err := operations.MoveFile(ctx, f, f, p.plainNames[side], aside.Remote()); err != nil {
+			if err := trash.Move(ctx, f, p.plainNames[side], aside.Remote()); err != nil {
 				return fmt.Errorf("put the %s version under the plain name: %w", p.Side, err)
 			}
 			t.count(func(r *Result) { r.Moved++ })

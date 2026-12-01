@@ -42,7 +42,7 @@ func KeepVersion(ctx context.Context, f fs.Fs, rel, runID string, keep int) erro
 	// Moved rather than copied, since the caller replaces the file next. If
 	// the run dies in between, the next run sees a file deleted here and
 	// edited on the other side, which restores it.
-	if err := operations.MoveFile(ctx, f, f, dst, obj.Remote()); err != nil {
+	if err := Move(ctx, f, dst, obj.Remote()); err != nil {
 		return fmt.Errorf("keep the old version of %q: %w", rel, err)
 	}
 	return pruneVersions(ctx, f, obj.Remote(), keep)
