@@ -433,10 +433,10 @@ export function Jobs() {
             ListEmptyComponent={
               listed ? (
                 <ListPiece>
-                  <Empty nested glyph="IconSync" title={t("phone.jobsNone")} />
+                  <Empty nested glyph="IconSync" title={t("jobs.none")} />
                 </ListPiece>
               ) : (
-                <Empty glyph="IconSync" title={t("phone.jobsNone")} />
+                <Empty glyph="IconSync" title={t("jobs.none")} />
               )
             }
             ListFooterComponent={

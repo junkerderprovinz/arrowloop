@@ -68,9 +68,10 @@ export function StateLine({ on, children }: { on: boolean; children: ReactNode }
 
 /**
  * What a list or card shows while it holds nothing, as GlimStone's empty state
- * with the glyph of the page it is on. A wait passes no glyph, since nothing is
- * known to be missing yet.
+ * with the glyph of the page it is on and a title, so every empty card looks
+ * alike. The way out sits in the page's action bar. A wait passes no glyph,
+ * since nothing is known to be missing yet.
  */
-export function Empty({ children, glyph, action }: { children: string; glyph?: ReactNode; action?: ReactNode }) {
-  return <EmptyState nested glyph={glyph} title={children} action={action} />
+export function Empty({ children, glyph }: { children: string; glyph?: ReactNode }) {
+  return <EmptyState nested glyph={glyph} title={children} />
 }

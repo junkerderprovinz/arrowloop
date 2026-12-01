@@ -116,12 +116,7 @@ export function Overview({
 
       {empty ? (
         <Card title={t('nav.jobs')} hueIndex={0}>
-          <Empty
-            glyph={<IconDashboard />}
-            action={<Button label={t('edit.add')} labelKey="edit.add" glyph={<IconAdd />} tone="accent" disabled={!config.jobs} onClick={add} />}
-          >
-            {t('phone.noJobs')}
-          </Empty>
+          <Empty glyph={<IconDashboard />}>{t('jobs.none')}</Empty>
         </Card>
       ) : (
         // Side by side where there is room, the jobs taking the larger part.

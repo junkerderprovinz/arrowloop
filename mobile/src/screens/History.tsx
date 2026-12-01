@@ -481,7 +481,7 @@ function RunLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void }) 
               nested
               glyph="IconHistory"
               title={runs === null ? t("history.loading") : runs.length === 0 ? t("history.empty") : t("history.noMatch")}
-              detail={error || (runs?.length === 0 ? t("history.nothing") : undefined)}
+              detail={error || undefined}
             />
           </ListPiece>
         }

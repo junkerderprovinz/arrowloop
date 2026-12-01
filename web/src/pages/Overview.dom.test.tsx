@@ -157,11 +157,13 @@ describe('the overview', () => {
     expect(localStorage.getItem('arrowloop.history.lastView')).toBe('"runs"')
   })
 
-  it('says what to do when there is no job yet, and offers to add one', async () => {
+  it('shows the jobs card empty like every other card, and leaves adding a job to the action bar', async () => {
     page({ jobs: [] })
     expect(document.querySelector('.glim-status-summary')).toBeNull()
-    expect(screen.getByText(/Add the first one/)).toBeTruthy()
-    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Add a job' })[0]!.hasAttribute('disabled')).toBe(false))
+    const empty = document.querySelector('[data-glim="EmptyState"]') as HTMLElement
+    expect(empty.querySelector('.glim-empty-title')?.textContent).toBe('No jobs yet.')
+    expect(empty.querySelector('.glim-empty-hint, button')).toBeNull()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Add a job' }).hasAttribute('disabled')).toBe(false))
   })
 
   it('shows a paired instance with its jobs, when each ran and its latest runs', async () => {
