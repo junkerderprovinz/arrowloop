@@ -1,1 +1,0 @@
-Every target has a line for rclone flags under Other settings, such as --disable-http2, which makes Koofr much faster. The flags apply to that target alone, and only network flags are accepted.

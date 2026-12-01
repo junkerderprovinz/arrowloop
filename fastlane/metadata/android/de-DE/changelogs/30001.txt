@@ -1,1 +1,0 @@
-Jedes Ziel hat unter „Weitere Einstellungen“ eine Zeile für rclone-Flags, etwa --disable-http2, was Koofr deutlich schneller macht. Die Flags gelten nur für dieses Ziel, und es gehen nur Netzwerk-Flags.

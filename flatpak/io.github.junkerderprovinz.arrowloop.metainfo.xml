@@ -81,15 +81,9 @@
   <releases>
     <release version="3.1.0" date="2026-12-01">
       <description>
-        <p>Shared lists can come from text files, a job can ignore files it may not access, Import reads FolderSync's database backup, and plain exclude names work at any depth. The job window has a new look, and files owned by root or another group no longer fail a job that carries ownership.</p>
+        <p>Shared lists can come from text files, a target can carry its own rclone flags, a job can ignore files it may not access, Import reads FolderSync's database backup, and plain exclude names work at any depth. The job window has a new look, and files owned by root or another group no longer fail a job that carries ownership.</p>
       </description>
       <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.1.0</url>
-    </release>
-    <release version="3.0.1" date="2026-11-29">
-      <description>
-        <p>A target can carry its own rclone flags, such as --disable-http2 for Koofr, on the web and on the phone.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.0.1</url>
     </release>
     <release version="3.0.0" date="2026-11-29">
       <description>
