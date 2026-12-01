@@ -1786,9 +1786,9 @@ export function Disclosure({
 
 /**
  * GlimStone's empty state, in place of a list or a card that holds nothing, or
- * one still loading, so it does not look broken: the place's glyph in a well
- * of its own, what is missing and one quiet line. On a page it is a card of its
- * own, standing in for a whole screen it brings the page, and `nested` in a
+ * one still loading, so it does not look broken: the place's glyph, what is
+ * missing and one quiet line, all in the muted grey. On a page it is a card of
+ * its own, standing in for a whole screen it brings the page, and `nested` in a
  * card it takes that card's surface and its compact height.
  */
 export function Empty({
@@ -1803,15 +1803,11 @@ export function Empty({
   glyph?: string;
   nested?: boolean;
 }) {
-  const { p, corners } = useTheme();
+  const { p } = useTheme();
   const body = (
     <View style={[styles.empty, nested ? styles.emptyNested : null]}>
-      {glyph ? (
-        <View style={[styles.emptyGlyph, { backgroundColor: p.surface2, ...corners.control }]}>
-          <Glyph name={glyph} color={p.textSub} size={20} />
-        </View>
-      ) : null}
-      <Text style={[styles.emptyTitle, { color: p.textSub }]}>{title}</Text>
+      {glyph ? <Glyph name={glyph} color={p.textMuted} size={20} /> : null}
+      <Text style={[styles.emptyTitle, { color: p.textMuted }]}>{title}</Text>
       {detail ? <Text style={[styles.emptyHint, { color: p.textMuted }]}>{detail}</Text> : null}
     </View>
   );
@@ -2276,7 +2272,6 @@ const styles = StyleSheet.create({
   empty: { padding: space.xl, gap: space.md, alignItems: "center" },
   emptyNested: { ...NESTED_EMPTY, justifyContent: "center" },
   emptyCard: { padding: 0 },
-  emptyGlyph: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   emptyTitle: { fontSize: text.body, lineHeight: 20, textAlign: "center" },
   emptyHint: { fontSize: text.subline, lineHeight: 20, textAlign: "center", maxWidth: 520 },
 });

@@ -25,8 +25,8 @@ test("an empty state in a card takes GlimStone's compact block", { skip: compact
   assert.equal(NESTED_EMPTY.paddingVertical, px(/padding-block: ([^;]+);/.exec(rule)![1]!));
 });
 
-test("the well and the title fit the block, so every empty card is as tall as the next", () => {
-  const well = 40;
+test("the glyph and the title fit the block, so every empty card is as tall as the next", () => {
+  const glyph = 20;
   const title = 20;
-  assert.ok(well + NESTED_EMPTY.gap + title + 2 * NESTED_EMPTY.paddingVertical <= NESTED_EMPTY.minHeight);
+  assert.ok(glyph + NESTED_EMPTY.gap + title + 2 * NESTED_EMPTY.paddingVertical <= NESTED_EMPTY.minHeight);
 });

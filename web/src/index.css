@@ -253,13 +253,10 @@ body {
 }
 
 /* "Advanced" in a job's window starts under a hairline, like an accordion's
-   next item, and its groups line up with the side cards above it. */
+   next item. */
 .al-job-advanced {
   border-top: 1px solid color-mix(in srgb, var(--stone-border) 60%, transparent);
   padding-top: var(--space-2);
-}
-.al-job-advanced .glim-disclosure-body {
-  padding-inline: 0;
 }
 
 /* The easter egg, painted by LogoLoop.tsx. The flying arrows leave the mark's

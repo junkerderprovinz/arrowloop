@@ -2657,6 +2657,9 @@
   :is(:where(:root:not([data-layout="flat"])) .glim-subcard, .glim-connection) .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible) {
     background-color: var(--hover-raised);
   }
+  :is(.glim-modal-card, .glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible) {
+    background-color: light-dark(var(--hover), var(--hover-raised));
+  }
   :is(.glim-btn-neutral, .glim-btn-subtle):not(:disabled):is(:hover, :focus-visible) > .glim-btn-glyph,
   .glim-btn-bare:not(:disabled):is(:hover, :focus-visible) {
     color: var(--btn-tint);
@@ -5622,8 +5625,9 @@
   .glim-num-wrap:has(> .glim-num-field) { overflow: hidden; }
   .glim-num-wrap:has(> .glim-num-field:disabled) { opacity: 0.5; }
 
-  /* An empty list or panel ("Empty states"): a muted, oversized glyph above
-     a muted title, an optional hint and an optional action. */
+  /* An empty list or panel ("Empty states"): a glyph above a title, an
+     optional hint and an optional action, quiet enough that a page of empty
+     cards does not read as a page of messages. */
   .glim-empty {
     display: flex;
     flex-direction: column;
@@ -5632,16 +5636,12 @@
     padding: var(--space-10);
     text-align: center;
   }
-  /* The glyph sits in a well of its own at the rail size, not drawn large
-     and faded like a placeholder. */
+  /* The glyph stands bare at the rail size in the grey every resting glyph
+     takes: a tile behind it would make the card look as if it held something,
+     and a fade would take it under the contrast a mark needs. */
   .glim-empty-glyph {
-    display: inline-grid;
-    place-items: center;
-    width: var(--space-13);
-    height: var(--space-13);
-    border-radius: var(--radius-control);
-    background-color: var(--stone-surface2);
-    color: var(--stone-text-sub);
+    display: inline-flex;
+    color: var(--stone-text-muted);
   }
   .glim-empty-glyph svg {
     width: var(--glyph-l);
@@ -5651,7 +5651,7 @@
     margin: 0;
     font-size: var(--text-body);
     line-height: 1.25rem;
-    color: var(--stone-text-sub);
+    color: var(--stone-text-muted);
   }
   .glim-empty-hint {
     max-width: 65ch;
@@ -5660,9 +5660,9 @@
     line-height: 1.25rem;
     color: var(--stone-text-muted);
   }
-  /* Inside a card the empty state is compact and of one height, the glyph's
-     well and the title's line, so every empty card on a page stands as tall
-     as the next. A hint or an action under it grows it by what it needs. */
+  /* Inside a card the empty state is compact and of one height, the glyph
+     and the title's line, so every empty card on a page stands as tall as the
+     next. A hint or an action under it grows it by what it needs. */
   .glim-empty:not(.glim-card) {
     justify-content: center;
     gap: var(--space-3);
@@ -5839,6 +5839,12 @@
   :is(:where(:root:not([data-layout="flat"])) .glim-subcard, .glim-connection) .glim-btn--subtle,
   :where(:root:not([data-layout="flat"])) .glim-subcard .glim-sel--chip .glim-sel-seg:not(.glim-active) {
     background-color: var(--stone-surface3);
+  }
+  /* On the dark ramps what floats over the page stands within a hair of
+     surface2, so a quiet button there steps up one surface as it does in a
+     sub-card. On the light ramp it is as white as a card and keeps surface2. */
+  :is(.glim-modal-card, .glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-btn--subtle {
+    background-color: light-dark(var(--stone-surface2), var(--stone-surface3));
   }
   :where(:root:not([data-layout="flat"])) .glim-subcard .glim-sel--chip .glim-sel-seg:not(.glim-active):not(:disabled):hover,
   :is(:where(:root:not([data-layout="flat"])) .glim-subcard, .glim-well) .glim-sel-tile:not(.glim-active):hover {
@@ -8142,8 +8148,10 @@
   }
   .glim-disclosure-indicator[data-state="open"] { rotate: 180deg; }
   .glim-disclosure-content { overflow: hidden; }
+  /* The text starts where the label does, so a group inside the fold lines
+     up with the groups outside it. */
   .glim-disclosure-body {
-    padding: var(--space-2) var(--row-pad) var(--space-6);
+    padding: var(--space-2) 0 var(--space-6);
     color: var(--stone-text-sub);
     font-size: var(--text-body);
     line-height: 1.5;
