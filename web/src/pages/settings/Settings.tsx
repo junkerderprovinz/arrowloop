@@ -51,8 +51,8 @@ const LIST_AND_PAGE = 576
  * same amount, as the other pages do in App.tsx, so the list and the first
  * card start on the rail's top line and a page's actions rest on the window's
  * bottom edge exactly where theirs do. The list starts where every page's
- * content does, the frame's gutter and the column's padding away from the
- * rail, and the page stands the same distance from the list.
+ * content does, --space-12 from the rail, which is also the distance
+ * GlimStone keeps between the list and the page.
  */
 export function Settings(props: SettingsProps) {
   const { tile, tiles } = props
@@ -127,7 +127,7 @@ export function Settings(props: SettingsProps) {
     <div
       ref={content}
       data-settings-content
-      className="-mt-[var(--page-gutter)] flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto pt-[var(--page-gutter)] sm:-mb-[var(--page-gutter)] sm:px-6 md:px-8"
+      className="-mt-[var(--page-gutter)] flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto pt-[var(--page-gutter)] sm:-mb-[var(--page-gutter)] sm:ps-[calc(var(--space-12)-var(--page-gutter))] sm:pe-6 md:pe-8"
     >
       <SettingsNav
         data-new="settings-tiles"
@@ -139,7 +139,7 @@ export function Settings(props: SettingsProps) {
         onReorder={setTileOrder}
         text={componentText(lang).settingsNav}
         onChange={(next) => navigate(next ? `/settings/${next}` : '/settings')}
-        className="grow pb-4 sm:gap-[calc(var(--page-gutter)+--spacing(6))] sm:pb-[var(--page-gutter)] md:gap-[calc(var(--page-gutter)+--spacing(8))]"
+        className="grow pb-4 sm:pb-[var(--page-gutter)]"
       >
         <SettingsSearch tiles={tiles} tile={tile} />
         {tile && (

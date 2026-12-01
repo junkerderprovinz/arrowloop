@@ -166,15 +166,13 @@ describe('the settings column', () => {
   const tokens = readFileSync(join(here, '..', '..', 'tokens.css'), 'utf8')
   const column = () => document.querySelector<HTMLElement>('[data-settings-content]')!
 
-  // The rail stands the frame's gutter plus the column's padding from the list.
+  // The rail stands the frame's gutter plus the column's start padding from the list.
   it('stands the page as far from the tiles as the tiles from the rail', () => {
     open('targets')
-    const classes = column().className.split(' ')
-    const gaps = document.querySelector('[data-glim="SettingsNav"]')!.className.split(' ')
-    for (const [at, step] of [['sm', 6], ['md', 8]]) {
-      expect(classes).toContain(`${at}:px-${step}`)
-      expect(gaps).toContain(`${at}:gap-[calc(var(--page-gutter)+--spacing(${step}))]`)
-    }
+    const between = tokens.match(/\.glim-settings \{[^}]*gap: var\((--[\w-]+)\)/)?.[1]
+    expect(between).toBe('--space-12')
+    expect(column().className.split(' ')).toContain(`sm:ps-[calc(var(${between})-var(--page-gutter))]`)
+    expect(document.querySelector('[data-glim="SettingsNav"]')!.className).not.toMatch(/gap-/)
   })
 
   it('reaches up through the gutter, so the first card meets the rail and its badge stays whole', () => {
