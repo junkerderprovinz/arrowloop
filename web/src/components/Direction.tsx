@@ -1,6 +1,3 @@
-import type { CSSProperties } from 'react'
-
-import { hueVars } from '../lib/appearance'
 import { groupStage } from '../lib/controls'
 import { KEY_CONTROL_H } from './Field'
 import { IconBothWays, IconToLeft, IconToRight } from './glyphs'
@@ -65,6 +62,9 @@ export function nextDirection(current: Direction): Direction {
  * The editable direction, between the two sides it relates. It names the
  * current answer in words beside the arrow, since an arrow alone is easy to
  * pass over. Clicking or an arrow key cycles through the three answers.
+ *
+ * It stands on the neutral ground with the arrow in the accent, since the
+ * window's one filled accent button is Save (GlimStone rule 3).
  */
 export function DirectionSwitch({
   direction,
@@ -98,14 +98,15 @@ export function DirectionSwitch({
         }
       }}
       aria-label={`${t('direction.label')}: ${name}`}
-      className={`glim-btn glim-btn-key glim-hue inline-flex ${KEY_CONTROL_H} shrink-0 items-center justify-center gap-2 bg-accent px-4 text-body font-medium text-accentContrast transition hover:bg-accentHover`}
-      style={{
-        borderRadius: 'var(--radius-pill)',
-        minWidth: `var(--btn-w-${stage})`,
-        ...(hueVars(0) as CSSProperties),
-      }}
+      className={`glim-btn glim-btn-key glim-btn-neutral glim-btn--neutral inline-flex ${KEY_CONTROL_H} shrink-0 items-center justify-center gap-2 px-4 text-body font-medium`}
+      style={{ borderRadius: 'var(--radius-pill)', minWidth: `var(--btn-w-${stage})` }}
     >
-      <span className={`glim-btn-glyph${vertical ? ' rotate-90' : ''}`} data-turned={vertical || undefined} aria-hidden>
+      <span
+        key={direction}
+        className={`glim-btn-glyph al-way-glyph text-accentGlyph${vertical ? ' rotate-90' : ''}`}
+        data-turned={vertical || undefined}
+        aria-hidden
+      >
         {/* No size prop: `.glim-btn-key` sizes the mark in CSS, which a width
             attribute on the svg would lose to anyway. */}
         <DirectionGlyph direction={direction} />

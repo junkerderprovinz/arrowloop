@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useState } from 'react'
+import { Children, Fragment, isValidElement, useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { jobCopy, uniqueName } from '../lib/jobCopy.data'
 import { byJobOrder } from '../lib/jobOrder'
 
@@ -332,12 +332,10 @@ export function JobForm({
   })
 
   return (
-    <div className="flex flex-col gap-4 pb-2">
-      <FieldRow label={t('edit.name')}>
-        <Text value={job.name ?? ''} onChange={(v) => patch({ name: v })} label={t('edit.name')} />
-      </FieldRow>
-
+    <div className="flex flex-col gap-6 pb-2">
       <JobWay
+        name={job.name ?? ''}
+        onName={(v) => patch({ name: v })}
         left={job.left ?? ''}
         right={job.right ?? ''}
         direction={direction}
@@ -352,187 +350,204 @@ export function JobForm({
         remotes={remotes}
       />
 
-      <SettingRow label={t('edit.when')}>
-        <span data-new="schedule-hs" className="flex max-w-full">
-          <ScheduleKinds editor={schedule} />
-        </span>
-      </SettingRow>
-      <ScheduleDetails editor={schedule} />
+      <div className="flex flex-col gap-4">
+        <SettingRow label={t('edit.when')}>
+          <span data-new="schedule-hs" className="flex max-w-full">
+            <ScheduleKinds editor={schedule} />
+          </span>
+        </SettingRow>
+        <ScheduleDetails editor={schedule} />
+      </div>
 
-      <div data-new="job-advanced">
+      <div data-new="job-advanced" className="al-job-advanced">
         <Collapsible label={t('edit.advanced')} defaultOpen={!added}>
           <div className="flex flex-col gap-4 pt-2">
-            {/* Another instance has VPNs of its own or none, and keeps the
-                choice as its owner made it. */}
-            {!host.name && (
-              <VpnChoice
-                value={typeof job.vpn === 'string' ? job.vpn : ''}
-                network={overNetwork(job.left ?? '', remotes) || overNetwork(job.right ?? '', remotes)}
-                onChange={(vpn) => patch({ vpn: vpn || undefined })}
-              />
-            )}
+            <Staggered>
+              {/* Another instance has VPNs of its own or none, and keeps the
+                  choice as its owner made it. */}
+              {!host.name && (
+                <VpnChoice
+                  value={typeof job.vpn === 'string' ? job.vpn : ''}
+                  network={overNetwork(job.left ?? '', remotes) || overNetwork(job.right ?? '', remotes)}
+                  onChange={(vpn) => patch({ vpn: vpn || undefined })}
+                />
+              )}
 
-            <SubCard title={t('edit.schedule')}>
-              {/* Zero is written as 0s, since an empty quiet period would take
-                  the engine's own five seconds. */}
-              <SettingRow label={t('edit.quietPeriod')} hint={t('edit.quietHint')}>
-                <QuietPeriod value={job.quietPeriod ?? ''} onChange={(v) => patch({ quietPeriod: v || '0s' })} />
-              </SettingRow>
-              <SettingRow label={t('edit.runAtStart')}>
-                <span data-new="at-start-due" className="flex max-w-full">
-                  <Selector<AtStartChoice>
-                    scale="small"
-                    low
-                    hug
-                    label={t('edit.runAtStart')}
-                    hueOffset={HUE_OFFSET.atStart}
-                    value={atStartOf(job.runAtStart)}
-                    onChange={(v) => patch({ runAtStart: runAtStartFor(v) })}
-                    options={AT_START.map((c) => ({ value: c, label: t(`atStart.${c}`), hint: t(`atStart.${c}Hint`) }))}
-                  />
-                </span>
-              </SettingRow>
-            </SubCard>
-
-            <SubCard title={t('settings.transfer')}>
-              <SettingRow label={t('engine.transfers')} hint={t('engine.transfersHint')}>
-                <NumberField value={job.transfers ?? 4} min={1} max={64} label={t('engine.transfers')} onChange={(v) => patch({ transfers: v })} />
-              </SettingRow>
-              <SettingRow label={t('engine.modWindow')} hint={t('engine.modWindowHint')}>
-                <div className="w-32">
-                  <Text value={job.modWindow ?? ''} onChange={(v) => patch({ modWindow: v })} placeholder="1s" label={t('engine.modWindow')} mono />
-                </div>
-              </SettingRow>
-            </SubCard>
-
-            <SubCard title={t('edit.matching')}>
-              {/* The mode exists only once one side is the source, and a newer
-                  version can only win where both sides change. */}
-              {direction !== 'both' && (
-                <SettingRow label={t('mode.label')}>
-                  <span data-new="mode-hs" className="flex max-w-full">
-                    <Selector<Mode>
+              <SubCard title={t('edit.schedule')}>
+                {/* Zero is written as 0s, since an empty quiet period would take
+                    the engine's own five seconds. */}
+                <SettingRow label={t('edit.quietPeriod')} hint={t('edit.quietHint')}>
+                  <QuietPeriod value={job.quietPeriod ?? ''} onChange={(v) => patch({ quietPeriod: v || '0s' })} />
+                </SettingRow>
+                <SettingRow label={t('edit.runAtStart')}>
+                  <span data-new="at-start-due" className="flex max-w-full">
+                    <Selector<AtStartChoice>
                       scale="small"
                       low
                       hug
-                      label={t('mode.label')}
-                      hueOffset={HUE_OFFSET.mode}
-                      value={job.mode ?? 'sync'}
-                      onChange={(v) => patch({ mode: v })}
-                      options={MODES.map((m) => ({ value: m, label: t(`mode.${m}`), hint: t(`mode.${m}Hint`) }))}
+                      label={t('edit.runAtStart')}
+                      hueOffset={HUE_OFFSET.atStart}
+                      value={atStartOf(job.runAtStart)}
+                      onChange={(v) => patch({ runAtStart: runAtStartFor(v) })}
+                      options={AT_START.map((c) => ({ value: c, label: t(`atStart.${c}`), hint: t(`atStart.${c}Hint`) }))}
                     />
                   </span>
                 </SettingRow>
-              )}
-              {/* A file kept back on one side of a two-way job would look
-                  deleted there, so only a job with a source waits for a file
-                  to age. */}
-              {direction !== 'both' && (
-                <div data-new="min-age">
-                  <SettingRow label={t('edit.minAge')} hint={t('edit.minAgeHint')}>
-                    <MinAge value={job.minAgeDays} onChange={(days) => patch({ minAgeDays: days })} />
-                  </SettingRow>
-                </div>
-              )}
-              {direction === 'both' && (
-                <div data-new="newer-wins">
-                  <SettingRow label={t('edit.newerWins')} hint={t('edit.newerWinsHint')}>
-                    <Toggle checked={!!job.newerWins} onChange={(v) => patch({ newerWins: v })} label={t('edit.newerWins')} hideLabel />
-                  </SettingRow>
-                </div>
-              )}
-              <SettingRow label={t('edit.emptyDirs')}>
-                <Toggle checked={!!job.emptyDirs} onChange={(v) => patch({ emptyDirs: v })} label={t('edit.emptyDirs')} hideLabel />
-              </SettingRow>
-              <SettingRow label={t('edit.metadata')} hint={t('edit.metadataHint')}>
-                <Toggle checked={!!job.metadata} onChange={(v) => patch({ metadata: v })} label={t('edit.metadata')} hideLabel />
-              </SettingRow>
-              <div data-new="ignore-denied">
-                <SettingRow label={t('edit.ignoreDenied')} hint={t('edit.ignoreDeniedHint')}>
-                  <Toggle checked={!!job.ignoreDenied} onChange={(v) => patch({ ignoreDenied: v })} label={t('edit.ignoreDenied')} hideLabel />
+              </SubCard>
+
+              <SubCard title={t('settings.transfer')}>
+                <SettingRow label={t('engine.transfers')} hint={t('engine.transfersHint')}>
+                  <NumberField value={job.transfers ?? 4} min={1} max={64} label={t('engine.transfers')} onChange={(v) => patch({ transfers: v })} />
                 </SettingRow>
-              </div>
-              {/* Three answers rather than a switch, since asking the two sides
-                  differs from never folding. */}
-              <SettingRow label={t('engine.foldCase')} hint={t('engine.foldCaseHint')}>
-                <Selector<'auto' | 'on' | 'off'>
-                  scale="small"
-                  low
-                  hug
-                  label={t('engine.foldCase')}
-                  value={job.foldCase === undefined ? 'auto' : job.foldCase ? 'on' : 'off'}
-                  onChange={(next) => patch({ foldCase: next === 'auto' ? undefined : next === 'on' })}
-                  options={[
-                    { value: 'auto', label: t('engine.foldAuto') },
-                    { value: 'on', label: t('engine.foldOn') },
-                    { value: 'off', label: t('engine.foldOff') },
-                  ]}
-                />
-              </SettingRow>
-              {/* Inverted from the stored `noTrash`, since a switch labelled
-                  with a negative gets flipped the wrong way, and here that
-                  deletes files. Another instance keeps its trash as its owner
-                  set it. */}
+                <SettingRow label={t('engine.modWindow')} hint={t('engine.modWindowHint')}>
+                  <div className="w-32">
+                    <Text value={job.modWindow ?? ''} onChange={(v) => patch({ modWindow: v })} placeholder="1s" label={t('engine.modWindow')} mono />
+                  </div>
+                </SettingRow>
+              </SubCard>
+
+              <SubCard title={t('edit.matching')}>
+                {/* The mode exists only once one side is the source, and a newer
+                    version can only win where both sides change. */}
+                {direction !== 'both' && (
+                  <SettingRow label={t('mode.label')}>
+                    <span data-new="mode-hs" className="flex max-w-full">
+                      <Selector<Mode>
+                        scale="small"
+                        low
+                        hug
+                        label={t('mode.label')}
+                        hueOffset={HUE_OFFSET.mode}
+                        value={job.mode ?? 'sync'}
+                        onChange={(v) => patch({ mode: v })}
+                        options={MODES.map((m) => ({ value: m, label: t(`mode.${m}`), hint: t(`mode.${m}Hint`) }))}
+                      />
+                    </span>
+                  </SettingRow>
+                )}
+                {/* A file kept back on one side of a two-way job would look
+                    deleted there, so only a job with a source waits for a file
+                    to age. */}
+                {direction !== 'both' && (
+                  <div data-new="min-age">
+                    <SettingRow label={t('edit.minAge')} hint={t('edit.minAgeHint')}>
+                      <MinAge value={job.minAgeDays} onChange={(days) => patch({ minAgeDays: days })} />
+                    </SettingRow>
+                  </div>
+                )}
+                {direction === 'both' && (
+                  <div data-new="newer-wins">
+                    <SettingRow label={t('edit.newerWins')} hint={t('edit.newerWinsHint')}>
+                      <Toggle checked={!!job.newerWins} onChange={(v) => patch({ newerWins: v })} label={t('edit.newerWins')} hideLabel />
+                    </SettingRow>
+                  </div>
+                )}
+                <SettingRow label={t('edit.emptyDirs')}>
+                  <Toggle checked={!!job.emptyDirs} onChange={(v) => patch({ emptyDirs: v })} label={t('edit.emptyDirs')} hideLabel />
+                </SettingRow>
+                <SettingRow label={t('edit.metadata')} hint={t('edit.metadataHint')}>
+                  <Toggle checked={!!job.metadata} onChange={(v) => patch({ metadata: v })} label={t('edit.metadata')} hideLabel />
+                </SettingRow>
+                <div data-new="ignore-denied">
+                  <SettingRow label={t('edit.ignoreDenied')} hint={t('edit.ignoreDeniedHint')}>
+                    <Toggle checked={!!job.ignoreDenied} onChange={(v) => patch({ ignoreDenied: v })} label={t('edit.ignoreDenied')} hideLabel />
+                  </SettingRow>
+                </div>
+                {/* Three answers rather than a switch, since asking the two sides
+                    differs from never folding. */}
+                <SettingRow label={t('engine.foldCase')} hint={t('engine.foldCaseHint')}>
+                  <Selector<'auto' | 'on' | 'off'>
+                    scale="small"
+                    low
+                    hug
+                    label={t('engine.foldCase')}
+                    value={job.foldCase === undefined ? 'auto' : job.foldCase ? 'on' : 'off'}
+                    onChange={(next) => patch({ foldCase: next === 'auto' ? undefined : next === 'on' })}
+                    options={[
+                      { value: 'auto', label: t('engine.foldAuto') },
+                      { value: 'on', label: t('engine.foldOn') },
+                      { value: 'off', label: t('engine.foldOff') },
+                    ]}
+                  />
+                </SettingRow>
+                {/* Inverted from the stored `noTrash`, since a switch labelled
+                    with a negative gets flipped the wrong way, and here that
+                    deletes files. Another instance keeps its trash as its owner
+                    set it. */}
+                {!host.name && (
+                  <SettingRow label={t('edit.trash')} hint={t('edit.trashHint')}>
+                    <Toggle checked={!job.noTrash} onChange={(v) => patch({ noTrash: !v })} label={t('edit.trash')} hideLabel />
+                  </SettingRow>
+                )}
+              </SubCard>
+
+              <SubCard title={t('edit.inclusions')}>
+                <Field label={t('edit.excludeSets')} hint={t('edit.includeSetsHint')} plain>
+                  <SharedListField label={t('edit.inclusions')} job={job} way="include" lists={lists} onLists={setLists} onChange={patch} />
+                  {takesNothing(job, emptySets) && <p className="text-subline text-statusWarn">{t('edit.includesNothing')}</p>}
+                </Field>
+                <Field label={t('edit.ownInclude')} hint={t('edit.includeHint')}>
+                  <Lines value={job.include ?? []} onChange={(v) => patch({ include: v })} placeholder={'*.tar.gz\nsrc/**'} />
+                </Field>
+              </SubCard>
+
+              <SubCard title={t('edit.exclude')}>
+                <Field label={t('edit.excludeSets')} hint={t('edit.excludeSetsHint')} plain>
+                  <SharedListField label={t('edit.exclude')} job={job} way="exclude" lists={lists} onLists={setLists} onChange={patch} />
+                </Field>
+                <Field label={t('edit.ownExclude')} hint={t('edit.excludeHint')}>
+                  <Lines value={job.exclude ?? []} onChange={(v) => patch({ exclude: v })} placeholder={'*.tmp\n**/node_modules/**'} />
+                </Field>
+              </SubCard>
+
+              {/* The state database and the commands stay as the other instance
+                  has them, so a job there shows neither. */}
               {!host.name && (
-                <SettingRow label={t('edit.trash')} hint={t('edit.trashHint')}>
-                  <Toggle checked={!job.noTrash} onChange={(v) => patch({ noTrash: !v })} label={t('edit.trash')} hideLabel />
-                </SettingRow>
+                <FieldRow label={t('edit.state')} hint={t('edit.stateHint')} width={PATH_W}>
+                  <Text value={job.state ?? ''} onChange={(v) => patch({ state: v })} label={t('edit.state')} mono />
+                </FieldRow>
               )}
-            </SubCard>
-
-            <SubCard title={t('edit.inclusions')}>
-              <Field label={t('edit.excludeSets')} hint={t('edit.includeSetsHint')} plain>
-                <SharedListField label={t('edit.inclusions')} job={job} way="include" lists={lists} onLists={setLists} onChange={patch} />
-                {takesNothing(job, emptySets) && <p className="text-subline text-statusWarn">{t('edit.includesNothing')}</p>}
-              </Field>
-              <Field label={t('edit.ownInclude')} hint={t('edit.includeHint')}>
-                <Lines value={job.include ?? []} onChange={(v) => patch({ include: v })} placeholder={'*.tar.gz\nsrc/**'} />
-              </Field>
-            </SubCard>
-
-            <SubCard title={t('edit.exclude')}>
-              <Field label={t('edit.excludeSets')} hint={t('edit.excludeSetsHint')} plain>
-                <SharedListField label={t('edit.exclude')} job={job} way="exclude" lists={lists} onLists={setLists} onChange={patch} />
-              </Field>
-              <Field label={t('edit.ownExclude')} hint={t('edit.excludeHint')}>
-                <Lines value={job.exclude ?? []} onChange={(v) => patch({ exclude: v })} placeholder={'*.tmp\n**/node_modules/**'} />
-              </Field>
-            </SubCard>
-
-            {/* The state database and the commands stay as the other instance
-                has them, so a job there shows neither. */}
-            {!host.name && (
-              <FieldRow label={t('edit.state')} hint={t('edit.stateHint')} width={PATH_W}>
-                <Text value={job.state ?? ''} onChange={(v) => patch({ state: v })} label={t('edit.state')} mono />
-              </FieldRow>
-            )}
-            {/* Shown and never edited: the server keeps what the file says,
-                since a command set here would run with the rights of the
-                process. */}
-            {!host.name && (job.before || job.after) && (
-              <Field label={t('edit.commands')} hint={t('edit.commandsHint')} plain>
-                <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-body">
-                  {(
-                    [
-                      ['edit.before', job.before],
-                      ['edit.after', job.after],
-                    ] as const
-                  )
-                    .filter(([, command]) => command)
-                    .map(([key, command]) => (
-                      <Fragment key={key}>
-                        <dt className="text-stone-textMuted">{t(key)}</dt>
-                        <dd className="min-w-0 break-all font-mono">{command}</dd>
-                      </Fragment>
-                    ))}
-                </dl>
-              </Field>
-            )}
+              {/* Shown and never edited: the server keeps what the file says,
+                  since a command set here would run with the rights of the
+                  process. */}
+              {!host.name && (job.before || job.after) && (
+                <Field label={t('edit.commands')} hint={t('edit.commandsHint')} plain>
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-body">
+                    {(
+                      [
+                        ['edit.before', job.before],
+                        ['edit.after', job.after],
+                      ] as const
+                    )
+                      .filter(([, command]) => command)
+                      .map(([key, command]) => (
+                        <Fragment key={key}>
+                          <dt className="text-stone-textMuted">{t(key)}</dt>
+                          <dd className="min-w-0 break-all font-mono">{command}</dd>
+                        </Fragment>
+                      ))}
+                  </dl>
+                </Field>
+              )}
+            </Staggered>
           </div>
         </Collapsible>
       </div>
     </div>
   )
+}
+
+/**
+ * The groups of "Advanced", arriving one after another each time it opens, on
+ * GlimStone's list stagger: the fold shows them again after hiding them, which
+ * starts their entrance anew.
+ */
+function Staggered({ children }: { children: ReactNode }) {
+  return Children.toArray(children).map((child, i) => (
+    <div key={isValidElement(child) ? child.key : i} className="glim-stagger-row" style={{ '--row-i': i } as CSSProperties}>
+      {child}
+    </div>
+  ))
 }
 /**
  * The VPN of the settings the job's runs go through, or none, on an engine
