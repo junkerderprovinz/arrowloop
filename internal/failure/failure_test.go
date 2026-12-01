@@ -6,6 +6,7 @@ import (
 	"net"
 	"os"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/junkerderprovinz/arrowloop/internal/apply"
@@ -286,6 +287,24 @@ func TestAConnectionThatDidNotGetThroughIsNamedInAnyLanguage(t *testing.T) {
 	for name, c := range cases {
 		if got := failure.OfError(c.err); !reflect.DeepEqual(got, c.want) {
 			t.Errorf("%s: OfError(%q) = %+v, want %+v", name, c.err, got, c.want)
+		}
+	}
+}
+
+func TestTheReasonARunKeepsIsNamedFromItsTextAlone(t *testing.T) {
+	err := dialed(worded{"Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung verweigerte.", refused})
+	reason := failure.Reason(err)
+	want := &failure.Failure{Code: failure.Unreachable, Params: map[string]string{"side": "right"}}
+	if got := failure.Of(reason); !reflect.DeepEqual(got, want) {
+		t.Errorf("Of(%q) = %+v, want %+v", reason, got, want)
+	}
+	if !strings.HasSuffix(reason, err.Error()) {
+		t.Errorf("reason %q, want the system's own words %q at its end", reason, err.Error())
+	}
+
+	for _, text := range []string{"dial tcp 10.0.0.2:21: connect: connection refused", "something nobody planned for"} {
+		if got := failure.Reason(errors.New(text)); got != text {
+			t.Errorf("Reason(%q) = %q, want it as it is", text, got)
 		}
 	}
 }

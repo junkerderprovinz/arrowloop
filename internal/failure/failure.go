@@ -83,6 +83,10 @@ var (
 	binned = regexp.MustCompile(`(?:^|: )the trash cannot be kept on the (left|right) side: `)
 )
 
+// unreached is the engine's sentence for a server out of reach, which Reason
+// puts in front of a system's words that do not say so in English.
+const unreached = "the server could not be reached"
+
 // rule is a family of messages from rclone, the network or the system, matched
 // on lower-cased text. Each names the same trouble on every platform: Windows
 // words its socket and file errors differently from Linux.
@@ -126,7 +130,7 @@ var rules = []rule{
 		"connection refused", "actively refused", "no such host", "network is unreachable",
 		"host is unreachable", "no route to host", "i/o timeout", "connection timed out",
 		"connection reset", "did not properly respond", "couldn't connect", "could not connect",
-		"no answer within",
+		"no answer within", unreached,
 	}},
 	// daemon.ErrNoFileAccess, which is about the app rather than an account.
 	{NoFileAccess, []string{"may not read the files on this phone"}},
@@ -141,6 +145,20 @@ var rules = []rule{
 // get through in the system's error underneath, whatever language the system
 // words it in.
 func OfError(err error) *Failure { return of(err.Error(), err) }
+
+// Reason is the text a run keeps for err. Where only the system's error
+// underneath tells of a server out of reach, the engine's sentence for it goes
+// first, so Of names the run from its text when it is read back.
+func Reason(err error) string {
+	text := err.Error()
+	if f := OfError(err); f == nil || f.Code != Unreachable {
+		return text
+	}
+	if f := Of(text); f != nil && f.Code == Unreachable {
+		return text
+	}
+	return unreached + ": " + text
+}
 
 // Of names the failure in a run's error text, or returns nil for one the
 // interface has no sentence for, which then shows the text as it is.

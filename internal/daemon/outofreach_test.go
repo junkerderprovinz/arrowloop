@@ -3,16 +3,23 @@ package daemon
 import (
 	"context"
 	"fmt"
+	"net"
+	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/rclone/rclone/fs/config/obscure"
 
 	"github.com/junkerderprovinz/arrowloop/internal/anomaly"
+	"github.com/junkerderprovinz/arrowloop/internal/apply"
+	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/plan"
 )
 
 // dueTo is a phone's runner with one nightly job from a local folder to
@@ -81,5 +88,39 @@ func TestAServerThatRefusesTheSignInFailsTheWakeUp(t *testing.T) {
 
 	if due.Failed != 1 || due.Reason == "" {
 		t.Errorf("held %d, failed %d, reason %q, want the failure told", due.Held, due.Failed, due.Reason)
+	}
+}
+
+// germanRefusal is a refused connection as a Windows set to German words it.
+type germanRefusal struct{}
+
+func (germanRefusal) Error() string {
+	return "Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung verweigerte."
+}
+
+func (germanRefusal) Unwrap() error {
+	if runtime.GOOS == "windows" {
+		return syscall.Errno(10061) // WSAECONNREFUSED, which syscall does not name
+	}
+	return syscall.ECONNREFUSED
+}
+
+// The job card and History name a run from the text it kept.
+func TestARunRefusedInTheSystemsLanguageIsNamedInTheHistory(t *testing.T) {
+	r, _ := runnerFor(t, "0s")
+	key := r.config().Jobs[0].Key()
+	refused := fmt.Errorf("right side %q: %w", ":ftp,host=nas:", &net.OpError{Op: "dial", Net: "tcp", Err: os.NewSyscallError("connectex", germanRefusal{})})
+	if _, err := r.runAs(context.Background(), key, false, func(context.Context, job.Job, *history.Live) (apply.Result, *plan.Plan, error) {
+		return apply.Result{}, nil, refused
+	}); err == nil {
+		t.Fatal("the run did not fail")
+	}
+
+	runs, err := r.hist.Recent(context.Background(), key, history.ShowAll, 1)
+	if err != nil || len(runs) != 1 {
+		t.Fatalf("runs %+v, %v, want the failed run", runs, err)
+	}
+	if f := failure.Of(runs[0].Err); f == nil || f.Code != failure.Unreachable {
+		t.Errorf("Of(%q) = %+v, want a server out of reach", runs[0].Err, f)
 	}
 }
