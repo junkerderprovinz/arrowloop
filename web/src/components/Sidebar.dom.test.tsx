@@ -45,6 +45,13 @@ describe('the rail', () => {
     expect(screen.queryByRole('link', { name: 'Targets' })).toBeNull()
   })
 
+  it('stands on the sidebar surface, which takes the light edge like a card', () => {
+    show(false)
+    const rail = document.querySelector('aside') as HTMLElement
+    expect(rail.classList.contains('glim-sidebar')).toBe(true)
+    expect(rail.className).not.toMatch(/\b(rounded-card|bg-stone-sidebar)\b/)
+  })
+
   it('leaves Anomalies out while its notes are off', () => {
     render(<Sidebar extras={{ dashboard: false, targets: false, instances: false, anomalies: false }} counts={counts} pathname="/jobs" mode="textGlyph" signOut={false} />)
     expect(screen.queryByRole('link', { name: /Anomalies/ })).toBeNull()

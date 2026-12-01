@@ -807,6 +807,15 @@
     box-shadow: var(--elevation-raised), var(--hairline);
   }
 
+  /* The navigation rail ("The sidebar"): a card's shape on a stone of its own.
+     It takes the light engine's edge like every surface but none of the raised
+     step's shadow, since a lift would rank it among the content it navigates. */
+  .glim-sidebar {
+    background-color: var(--stone-sidebar);
+    border-radius: var(--radius-card);
+    box-shadow: var(--light-edge), var(--hairline);
+  }
+
   /* An inset well for tracks, drop zones and quiet groupings. */
   .glim-well {
     background-color: var(--stone-surface2);
@@ -8551,7 +8560,7 @@
      guarantees to read against each other. The small controls opt out of the
      forcing so their two states stay apart. */
   @media (forced-colors: active) {
-    :is(.glim-card, .glim-well, :where(:root:not([data-layout="flat"])) .glim-subcard, .glim-panel, .glim-bubble, .glim-menu,
+    :is(.glim-card, .glim-sidebar, .glim-well, :where(:root:not([data-layout="flat"])) .glim-subcard, .glim-panel, .glim-bubble, .glim-menu,
       .glim-select-content, .glim-popover, .glim-sheet-panel, .glim-modal-card, .glim-window,
       .glim-toast-card, .glim-notice, .glim-tile, .glim-sel--well, .glim-list) {
       border: 1px solid CanvasText;
