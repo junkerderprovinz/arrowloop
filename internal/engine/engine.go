@@ -325,7 +325,7 @@ func readSide(ctx context.Context, side plan.Side, f fs.Fs, opt scan.Options, ex
 		if root, local := apply.LocalPath(f, ""); local && errors.Is(err, scan.ErrGone) {
 			return nil, nil, &plan.GoneError{Side: side, Root: root}
 		}
-		return nil, nil, err
+		return nil, nil, fmt.Errorf("the %s side could not be listed: %w", side, err)
 	}
 	var skips []plan.Skip
 	for _, u := range listing.Unsupported {

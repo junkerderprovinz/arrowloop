@@ -13,6 +13,8 @@ import (
 	"github.com/rclone/rclone/fs/fserrors"
 
 	"github.com/junkerderprovinz/arrowloop/internal/apply"
+	"github.com/junkerderprovinz/arrowloop/internal/engine"
+	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
 )
 
@@ -210,5 +212,22 @@ func TestAnUnreadFolderDoesNotTripTheBrakes(t *testing.T) {
 	}
 	if len(rows) != 21 {
 		t.Fatalf("the record holds %d rows, want 21", len(rows))
+	}
+}
+
+// A side whose own folder cannot be read fails the run, and the failure names
+// the side, as a check does. Both sides of a job are often on this machine,
+// and "local" says nothing about which one.
+func TestASideThatCannotBeListedIsNamed(t *testing.T) {
+	j := newJob(t, quick())
+	write(t, j.left, "a.txt", "a")
+	j.ends.Right = shutOut{Fs: j.ends.Right, dir: ""}
+
+	_, _, err := engine.Prepare(context.Background(), j.ends, j.db, j.opt)
+	if err == nil {
+		t.Fatal("a side that could not be listed passed for an empty one")
+	}
+	if f := failure.Of(err.Error()); f == nil || f.Code != failure.PermissionDenied || f.Params["side"] != "right" {
+		t.Errorf("%q reads as %+v, want access to the right side denied", err, f)
 	}
 }
