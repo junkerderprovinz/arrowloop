@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 
 import type { Translate } from './i18n'
 import { at } from './base'
+import { failureSentences } from './failure'
 
 /** The tray's lines, in the language the interface shows. */
 export type TrayWords = {
@@ -24,6 +25,9 @@ export type TrayWords = {
   kindEmpty: string
   kindFailing: string
   kindOverdue: string
+  /** Why a failing job failed, as the history says it; see failureSentences. */
+  failures: Record<string, string>
+  engineSaid: string
 }
 
 /** The query the desktop app opens its tray window with. */
@@ -226,6 +230,8 @@ export function trayWords(t: Translate): TrayWords {
     kindEmpty: t('anomaly.kind.empty'),
     kindFailing: t('anomaly.kind.failing'),
     kindOverdue: t('anomaly.kind.overdue'),
+    failures: failureSentences(t),
+    engineSaid: t('failure.engineSaid'),
   }
 }
 

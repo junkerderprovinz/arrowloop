@@ -95,6 +95,23 @@ function leftFiles(twice: Twice, t: Translate, spell: Spelling): string[] {
 }
 
 /**
+ * The sentences above by kind, or by kind and side as in `permissionDenied.right`,
+ * for the desktop app to say why a job keeps failing while no page is open. A
+ * sentence that needs figures is left out, and the engine's words stand in.
+ */
+export function failureSentences(t: Translate): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const [code, sentences] of Object.entries(SAID)) {
+    for (const [side, key] of Object.entries(sentences)) {
+      const said = t(key)
+      if (said.includes('{')) continue
+      out[side === 'either' ? code : `${code}.${side}`] = said
+    }
+  }
+  return out
+}
+
+/**
  * Kinds whose engine words are a VPN provider's or the tunnel's own English,
  * which the run's page shows under the sentence and a one-line row leaves out.
  */

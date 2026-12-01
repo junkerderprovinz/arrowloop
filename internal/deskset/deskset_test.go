@@ -3,6 +3,7 @@ package deskset
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 )
 
@@ -222,18 +223,19 @@ func TestTheSettingsPageCannotResumeAPause(t *testing.T) {
 
 func TestTheTrayWordsSurviveARestart(t *testing.T) {
 	config := filepath.Join(t.TempDir(), "arrowloop.json")
-	if got := Open(config).Words(); got != DefaultWords() {
+	if got := Open(config).Words(); !reflect.DeepEqual(got, DefaultWords()) {
 		t.Fatalf("a first start has no English words: %+v", got)
 	}
 
 	german := Words{Open: "Öffnen", SyncNow: "Sync erzwingen", Pause: "Sync pausieren",
 		Resume: "Sync fortsetzen", Quit: "Beenden", Paused: "Sync ist pausiert",
-		Running: "laufende Jobs: {count}", Done: "fertig"}
+		Running: "laufende Jobs: {count}", Done: "fertig",
+		Failures: map[string]string{"permissionDenied": "Der Zugriff wurde verweigert."}}
 	if err := Open(config).SetWords(german); err != nil {
 		t.Fatalf("set words: %v", err)
 	}
 	again := Open(config)
-	if again.Words() != german {
+	if !reflect.DeepEqual(again.Words(), german) {
 		t.Errorf("the menu would start in English again: %+v", again.Words())
 	}
 	if again.Get() != Default() {
@@ -326,5 +328,40 @@ func TestAFindingIsSaidInTheInterfaceWordsOrInEnglish(t *testing.T) {
 	// An interface from before the findings handed over none of these words.
 	if got := (Words{}).Found("fotos", "overdue", false); got != `A note about "fotos": Overdue` {
 		t.Errorf("without words a note reads %q, want it in English", got)
+	}
+}
+
+func TestAFailingJobIsToldWhyAsTheHistorySaysIt(t *testing.T) {
+	german := Words{
+		Failures: map[string]string{
+			"permissionDenied":       "Der Zugriff wurde verweigert.",
+			"permissionDenied.right": "Der Zugriff auf die rechte Seite wurde verweigert.",
+			"leftTwice":              "Einige Dateien ließen sich zwei Läufe hintereinander nicht übertragen.",
+		},
+		EngineSaid: "Meldung des Motors:",
+	}
+	cases := map[string]struct{ detail, want string }{
+		"a kind with a side": {
+			"the last 3 runs failed: the right side could not be listed: open /backup: permission denied",
+			"Der Zugriff auf die rechte Seite wurde verweigert.",
+		},
+		"files left twice": {
+			"the last 3 runs failed: left for later in two runs in a row: a.conf (Copy failed: disk full.)",
+			"Einige Dateien ließen sich zwei Läufe hintereinander nicht übertragen. a.conf (Copy failed: disk full.)",
+		},
+		"a kind with no sentence": {
+			"the last 3 runs failed: something nobody planned for",
+			"Meldung des Motors: the last 3 runs failed: something nobody planned for",
+		},
+	}
+	for name, c := range cases {
+		if got := german.Failed(c.detail); got != c.want {
+			t.Errorf("%s reads %q, want %q", name, got, c.want)
+		}
+	}
+	// An interface from before this handed over no sentences.
+	denied := "the last 3 runs failed: open /backup: permission denied"
+	if got := (Words{}).Failed(denied); got != "The engine reported: "+denied {
+		t.Errorf("without words the reason reads %q, want the engine's English", got)
 	}
 }

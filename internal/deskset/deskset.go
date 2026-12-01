@@ -12,6 +12,8 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+
+	"github.com/junkerderprovinz/arrowloop/internal/failure"
 )
 
 // Settings is what a person can decide about the window itself.
@@ -73,6 +75,37 @@ type Words struct {
 	KindEmpty   string `json:"kindEmpty"`
 	KindFailing string `json:"kindFailing"`
 	KindOverdue string `json:"kindOverdue"`
+
+	// Failures are the history's sentences for the kinds of failure
+	// internal/failure names, keyed by kind, or by kind and side as in
+	// "permissionDenied.right". EngineSaid leads the engine's own words where
+	// none of them fits.
+	Failures   map[string]string `json:"failures,omitempty"`
+	EngineSaid string            `json:"engineSaid"`
+}
+
+// Failed says why a failing job's runs failed, from the finding's detail, the
+// way the history says it beside the run.
+func (w Words) Failed(detail string) string {
+	if f := failure.Of(detail); f != nil {
+		said, ok := w.Failures[f.Code+"."+f.Params["side"]]
+		if !ok {
+			said, ok = w.Failures[f.Code]
+		}
+		if ok {
+			// What a command printed or which files were left; a VPN's own
+			// English is left to the history.
+			if out := f.Params["output"]; out != "" && !strings.HasPrefix(f.Code, "vpn") {
+				return said + " " + out
+			}
+			return said
+		}
+	}
+	lead := w.EngineSaid
+	if lead == "" {
+		lead = DefaultWords().EngineSaid
+	}
+	return lead + " " + detail
 }
 
 // Found is the sentence a notification says about a finding. Words an older
@@ -119,6 +152,7 @@ func DefaultWords() Words {
 		KindEmpty:   "Empty side",
 		KindFailing: "Failing repeatedly",
 		KindOverdue: "Overdue",
+		EngineSaid:  "The engine reported:",
 	}
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { failureLine, sayFailure } from './failure'
+import { failureLine, failureSentences, sayFailure } from './failure'
 import { de, en, type Translate, type Translations } from './i18n.data'
 
 function tIn(table: Translations): Translate {
@@ -119,5 +119,13 @@ describe('a failed run in words', () => {
 
   it("falls back to the engine's words for a kind this version does not know", () => {
     expect(sayFailure('raw', { code: 'fromTheFuture' }, tIn(en), 'en').engine).toBe('raw')
+  })
+
+  it('hands the desktop the sentences a notification can say without figures', () => {
+    const said = failureSentences(tIn(de))
+    expect(said['permissionDenied.right']).toBe(de['failure.permissionDenied.right'])
+    expect(said.permissionDenied).toBe(de['failure.permissionDenied'])
+    expect(said.leftTwice).toBe(de['failure.leftTwice'])
+    expect(said['notEnoughSpace.right']).toBeUndefined()
   })
 })

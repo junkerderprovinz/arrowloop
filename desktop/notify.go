@@ -8,6 +8,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/services/notifications"
 
+	"github.com/junkerderprovinz/arrowloop/internal/anomaly"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/deskset"
 )
@@ -44,6 +45,16 @@ func (t *teller) ServiceShutdown() error {
 	return t.service.ServiceShutdown()
 }
 
+// notice is what a notification says about a finding, and for a job that
+// keeps failing also why, as the history says it beside the run.
+func notice(words deskset.Words, f anomaly.Finding) string {
+	said := words.Found(f.Job, string(f.Kind), f.Held)
+	if f.Kind == anomaly.Failing {
+		said += "\n" + words.Failed(f.Detail)
+	}
+	return said
+}
+
 // watch posts a notification for every finding the engine says is worth one,
 // in the words the interface last handed over. A click on it brings the main
 // window forward.
@@ -73,7 +84,7 @@ func (t *teller) watch(ctx context.Context, runner *daemon.Runner, store *deskse
 				err := t.service.SendNotification(notifications.NotificationOptions{
 					ID:    f.ID,
 					Title: "ArrowLoop",
-					Body:  store.Words().Found(f.Job, string(f.Kind), f.Held),
+					Body:  notice(store.Words(), f),
 					Sound: sound(),
 				})
 				if err != nil {
