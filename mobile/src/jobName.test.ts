@@ -38,17 +38,17 @@ test("an engine that sends no values for a new job leaves it empty", () => {
 const SRC = dirname(fileURLToPath(import.meta.url));
 const form = readFileSync(join(SRC, "screens", "JobEdit.tsx"), "utf8");
 
-test("the short form shows the name, the two sides, the direction and the schedule before Advanced", () => {
+test("the short form shows the two sides and the direction first, then the name and the schedule, before Advanced", () => {
   const at = (marker: string) => {
     const i = form.indexOf(marker);
     assert.ok(i >= 0, marker);
     return i;
   };
   const order = [
-    at('label={t("edit.name")}'),
     at("onChange={(left) => setSide({ left })}"),
     at("<WayButton"),
     at("onChange={(right) => setSide({ right })}"),
+    at('label={t("edit.name")}'),
     at('label={t("edit.when")}'),
     at('<Disclosure label={t("edit.advanced")}'),
   ];

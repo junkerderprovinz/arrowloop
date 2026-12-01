@@ -332,22 +332,9 @@ export function JobEdit() {
         />
       ) : null}
 
-      <Section title={t("phone.job")} hue={0}>
-        <View ref={nameRef} collapsable={false}>
-          <Field
-            label={t("edit.name")}
-            value={job.name}
-            onChange={(name) => {
-              named.current = true;
-              set({ name });
-            }}
-            error={reason("name")}
-          />
-        </View>
-      </Section>
-
-      {/* The way files go: the two sides one above the other, and the
-          direction between them pointing from the one to the other. */}
+      {/* The way files go comes first, as in the web's window: the two sides
+          one above the other, and the direction between them pointing from
+          the one to the other. */}
       <View ref={leftRef} collapsable={false}>
         <SideCard
           side={job.left}
@@ -378,7 +365,18 @@ export function JobEdit() {
         />
       </View>
 
-      <Section title={t("edit.schedule")} hue={1}>
+      <Section title={t("phone.job")} hue={0}>
+        <View ref={nameRef} collapsable={false}>
+          <Field
+            label={t("edit.name")}
+            value={job.name}
+            onChange={(name) => {
+              named.current = true;
+              set({ name });
+            }}
+            error={reason("name")}
+          />
+        </View>
         <View ref={scheduleRef} collapsable={false} style={styles.stack}>
           <Schedule
             label={t("edit.when")}
