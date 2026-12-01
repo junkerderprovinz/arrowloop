@@ -316,10 +316,12 @@ export function JobHead({
           )}
         </span>
         <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-0.5 text-subline text-stone-textSub">
-          <span className="flex min-w-0 flex-wrap items-center gap-x-2">
-            <span className="min-w-0 [overflow-wrap:anywhere]">{sideName(job.left, drives)}</span>
+          {/* Left and right keep their places in every language, so the
+              arrow between them points the way its name says. */}
+          <span className="flex min-w-0 flex-wrap items-center gap-x-2 [direction:ltr]">
+            <span className="min-w-0 [overflow-wrap:anywhere] rtl:[direction:rtl]">{sideName(job.left, drives)}</span>
             <DirectionMark direction={job.direction} />
-            <span className="min-w-0 [overflow-wrap:anywhere]">{sideName(job.right, drives)}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere] rtl:[direction:rtl]">{sideName(job.right, drives)}</span>
           </span>
           <span>{t('jobs.runs', { cadence: describeCadence(readCadence(job.schedule ?? '', !!job.watch), t) })}</span>
           {job.nextRun && !job.disabled && <span>{t('jobs.fact.next', { when: when(job.nextRun) })}</span>}

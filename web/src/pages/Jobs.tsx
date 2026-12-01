@@ -329,10 +329,12 @@ function JobCard({ job, hueIndex, held, note, conflict, event, onAnswered, more,
               <DirectionGlyph direction={job.direction} flowing={job.running} />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-subline text-stone-textSub">
-              <span className="flex min-w-0 flex-wrap items-center gap-x-2">
-                <span className="min-w-0 [overflow-wrap:anywhere]">{sideName(job.left, drives)}</span>
+              {/* Left and right keep their places in every language, so the
+                  arrow between them points the way its name says. */}
+              <span className="flex min-w-0 flex-wrap items-center gap-x-2 [direction:ltr]">
+                <span className="min-w-0 [overflow-wrap:anywhere] rtl:[direction:rtl]">{sideName(job.left, drives)}</span>
                 <DirectionMark direction={job.direction} />
-                <span className="min-w-0 [overflow-wrap:anywhere]">{sideName(job.right, drives)}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere] rtl:[direction:rtl]">{sideName(job.right, drives)}</span>
               </span>
               <span className="flex flex-wrap gap-x-4">
                 <span data-new={cadence.kind === 'none' ? 'manual-name' : undefined}>
