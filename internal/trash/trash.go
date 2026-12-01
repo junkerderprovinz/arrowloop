@@ -250,5 +250,15 @@ func Restore(ctx context.Context, f fs.Fs, store Store, rel, runID string) error
 		return fmt.Errorf("could not check whether %q is free: %w", dest, err)
 	}
 
-	return operations.MoveFile(ctx, f, f, dest, src)
+	return Move(ctx, f, dest, src)
+}
+
+// Move moves a file within one side, as the trash, kept versions and a run's
+// renames do. A rename keeps the file's owner, mode and times, so rclone is not
+// asked to carry them: it would set them again once the file had moved, which
+// only the owner may, and report a move that happened as failed.
+func Move(ctx context.Context, f fs.Fs, dst, src string) error {
+	ctx, ci := fs.AddConfig(ctx)
+	ci.Metadata = false
+	return operations.MoveFile(ctx, f, f, dst, src)
 }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { edgeAt } from './desk'
+import { edgeAt, trayWords } from './desk'
+import { failureSentences } from './failure'
+import { de, type Translate } from './i18n.data'
 
 describe('the edge a press resizes from', () => {
   it.each([
@@ -14,5 +16,16 @@ describe('the edge a press resizes from', () => {
     ['just inside the border', 6, 6, ''],
   ])('%s', (_, x, y, want) => {
     expect(edgeAt(x, y, 360, 480)).toBe(want)
+  })
+})
+
+const t: Translate = (key, vars) =>
+  Object.entries(vars ?? {}).reduce((said, [name, value]) => said.replaceAll(`{${name}}`, String(value)), de[key])
+
+describe('the tray words', () => {
+  it('carry why a failing job failed, in the words the history uses', () => {
+    const words = trayWords(t)
+    expect(words.failures).toEqual(failureSentences(t))
+    expect(words.engineSaid).toBe(de['failure.engineSaid'])
   })
 })
