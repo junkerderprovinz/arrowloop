@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { ApiError } from './api'
 import { en, type TranslationKey } from './i18n.data'
-import { kindName, pairStage, refusalText, seenAgo } from './pairing'
+import { hasPartners, kindName, pairStage, refusalText, seenAgo } from './pairing'
 
 const t = (key: TranslationKey, vars?: Record<string, string | number>) =>
   en[key].replace(/\{(\w+)\}/g, (_, name: string) => String(vars?.[name] ?? `{${name}}`))
@@ -60,5 +60,13 @@ describe('when an instance was last seen', () => {
   it('reads as a time ago in the reader language', () => {
     const now = Date.UTC(2026, 10, 7, 12, 0, 0)
     expect(seenAgo('en', now / 1000 - 300, now)).toBe('5 minutes ago')
+  })
+})
+
+describe('whether an instance has others to work with', () => {
+  it('counts members on hand and members away', () => {
+    expect(hasPartners({ members: [], away: [] })).toBe(false)
+    expect(hasPartners({ members: [member], away: [] })).toBe(true)
+    expect(hasPartners({ members: [], away: [{ id: 'b' }] as never })).toBe(true)
   })
 })

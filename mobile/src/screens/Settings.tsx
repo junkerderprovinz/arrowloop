@@ -57,6 +57,7 @@ import { componentText } from "@glimstone/core/componentTexts";
 import { ComponentsSection, VersionSection } from "../infoCards";
 import { updatesFrom } from "../store";
 import { MANUAL, PRIVACY } from "../../../web/src/lib/handbook";
+import { reopenNotices } from "../notice";
 import { nearestPreset } from "../../../web/src/lib/colorMath";
 import { stopEvery } from "../../../web/src/lib/stopEvery";
 import { flagEmoji } from "../../../web/src/lib/flagEmoji";
@@ -747,6 +748,19 @@ export function Settings() {
               <Button label={words.settingsNav.resetOrder} labelKey="look.orderReset" onPress={() => setAppearance({ settingsOrder: [] })} />
             </View>
           ) : null}
+          <Row
+            label={t("settings.hiddenNotices")}
+            hint={t("settings.hiddenNoticesHintPhone")}
+            control={
+              <Button
+                label={t("settings.hiddenNoticesShow")}
+                labelKey="settings.hiddenNoticesShow"
+                wide={false}
+                disabled={look.closedNotices.length === 0}
+                onPress={reopenNotices}
+              />
+            }
+          />
 
           {/* Three modes, without the web's pointer-based `reactive`. The bottom
               bar has its own setting, since it fits five words across the width. */}

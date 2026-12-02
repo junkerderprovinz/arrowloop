@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type OtherInstance } from '../../lib/api'
 import { RAINBOW, rainbowState } from '../../lib/appearance'
 import { LABEL_MODES } from '../../lib/controls'
+import { closeNotice, noticeClosed, reopenNotices } from '../../lib/notice'
 import { LookPage, PRESET_HEXES, type LookProps } from './LookPage'
 
 // jsdom cannot measure elements, which the selectors ask for.
@@ -259,5 +260,24 @@ describe('the job list choice', () => {
     localStorage.setItem('arrowloop.jobView', '"compact"')
     render(<LookPage {...props()} />)
     expect(screen.getByRole('tab', { name: 'Compact' }).getAttribute('aria-selected')).toBe('true')
+  })
+})
+
+describe('hidden notices', () => {
+  afterEach(() => {
+    reopenNotices()
+    localStorage.clear()
+  })
+
+  it('shows closed notices again and has nothing to do while none is closed', () => {
+    render(<LookPage {...props()} />)
+    const show = screen.getByRole('button', { name: 'Show again' }) as HTMLButtonElement
+    expect(show.disabled).toBe(true)
+
+    act(() => closeNotice('paired-no-files'))
+    expect(show.disabled).toBe(false)
+    fireEvent.click(show)
+    expect(noticeClosed('paired-no-files')).toBe(false)
+    expect(show.disabled).toBe(true)
   })
 })

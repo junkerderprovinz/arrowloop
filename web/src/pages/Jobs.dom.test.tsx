@@ -25,6 +25,7 @@ const runOnInstance = vi.fn((_id: string, job: string) => Promise.resolve({ job,
 vi.mock('../lib/api', () => ({
   api: {
     capabilities: () => Promise.resolve({ window: false, version: 'test' }),
+    connect: () => Promise.resolve({ members: [], away: [] }),
     config: () => config(),
     saveConfig: (jobs: RawJob[]) => saveConfig(jobs),
     settings: () => settings(),

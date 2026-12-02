@@ -27,6 +27,7 @@ const plan = vi.fn((_name: string) => new Promise(() => undefined))
 vi.mock('../lib/api', () => ({
   api: {
     capabilities: () => Promise.resolve({ window: false, version: 'test' }),
+    connect: () => Promise.resolve({ members: [], away: [] }),
     config: () => config(),
     saveConfig: (jobs: RawJob[]) => saveConfig(jobs),
     settings: () => Promise.resolve({}),

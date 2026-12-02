@@ -87,6 +87,8 @@ export interface Appearance {
   overviewOnBar: boolean;
   /** Whether the folder picker lists hidden folders. */
   hiddenFolders: boolean;
+  /** The notices closed with their cross, by key, until Settings shows them again. */
+  closedNotices: string[];
 }
 
 export type JobView = "cards" | "compact" | "list";
@@ -113,6 +115,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
   instancesInMore: false,
   overviewOnBar: true,
   hiddenFolders: false,
+  closedNotices: [],
 };
 
 const KEY = "arrowloop.appearance";
@@ -136,6 +139,7 @@ export async function loadAppearance(): Promise<Appearance> {
       if (!GLYPH_STYLES.includes(stored.glyphs as GlyphStyle)) delete stored.glyphs;
       if (!LAYOUTS.includes(stored.layout as Layout)) delete stored.layout;
       if (!Array.isArray(stored.settingsOrder)) delete stored.settingsOrder;
+      if (!Array.isArray(stored.closedNotices)) delete stored.closedNotices;
       stored.pickedJobView = storedJobView(stored);
       delete (stored as { jobView?: unknown }).jobView;
       cache = { ...DEFAULT_APPEARANCE, ...stored };

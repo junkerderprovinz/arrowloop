@@ -19,6 +19,11 @@ export function pairStage(g: ConnectInfo, createdHere: boolean): PairStage {
   return createdHere ? "new" : "searching";
 }
 
+/** Whether the group holds another instance, here now or away for a while. */
+export function hasPartners(g: Pick<ConnectInfo, "members" | "away">): boolean {
+  return g.members.length > 0 || g.away.length > 0;
+}
+
 const KIND: Record<string, TranslationKey> = {
   container: "instances.kind.container",
   server: "instances.kind.server",

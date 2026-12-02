@@ -34,6 +34,7 @@ vi.mock('../lib/api', async (original) => ({
   ...(await original<typeof import('../lib/api')>()),
   api: {
     instances: () => instances(),
+    connect: () => Promise.resolve({ members: [], away: [] }),
     instanceJob: (id: string, name: string) => instanceJob(id, name),
     saveInstanceJob: (id: string, name: string, job: RawJob) => saveInstanceJob(id, name, job),
     instancePlaces: (id: string) => instancePlaces(id),

@@ -46,6 +46,7 @@ import { InfoBubble } from '../../lib/glimstone/InfoBubble'
 import { GLYPH_STYLES, type GlyphStyle } from '../../lib/glyphStyle'
 import { useT } from '../../lib/i18n'
 import { useJobView, type JobView } from '../../lib/jobView'
+import { reopenNotices, useClosedNoticeCount } from '../../lib/notice'
 import { MOTION_INTENSITIES, type MotionIntensity } from '../../lib/motion'
 import { setNavPin, useNavPins } from '../../lib/navPins'
 import { applyOled, darkShowing, oledRefusal, storedOled, watchDarkShowing } from '../../lib/theme'
@@ -207,6 +208,7 @@ export function LookPage({
   pages?: readonly { id: string }[]
 }) {
   const { t } = useT()
+  const hiddenNotices = useClosedNoticeCount()
   const pins = useNavPins()
   const storm = useStormUnlock(motion, onMotion)
   const leaf = useLeafUnlock(shape, onShape)
@@ -339,6 +341,14 @@ export function LookPage({
             </span>
           </SettingsRow>
         )}
+        <SettingsRow label={t('settings.hiddenNotices')} hint={t('settings.hiddenNoticesHint')}>
+          <Button
+            label={t('settings.hiddenNoticesShow')}
+            labelKey="settings.hiddenNoticesShow"
+            disabled={hiddenNotices === 0}
+            onClick={reopenNotices}
+          />
+        </SettingsRow>
 
         <SettingsRow label={t('look.motion')} hint={t('look.motionHint')}>
           <Selector<MotionIntensity>
