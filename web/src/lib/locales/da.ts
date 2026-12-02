@@ -2182,6 +2182,7 @@ const da: Translations = {
   'new.change.setupChoice': 'Når et login åbner mere end ét drev eller arbejdsområde, spørger testen af et mål, hvilket der skal bruges. Jottacloud tager den personlige logintoken fra sin sikkerhedsside, og en ShareFile- eller Zoho-token indsat fra rclone authorize har sin adresse eller region med.',
   'new.change.bucketField': 'Et S3-mål tager en bucket, så en nøgle, der kun må åbne én, som en Cloudflare R2-objekttoken, består testen og åbner den bucket i mappevælgeren.',
   'new.change.targetFlags': '{field} under {more} giver rclone netværksflag som --disable-http2 for ét mål, hvilket for eksempel gør Koofr hurtigere.',
+  'new.change.pairedNoFiles': 'Parrede instanser kan læse i jobvinduet, at der ikke går filer gennem parringen, med et link til, hvordan en anden computer bliver et mål. {show} under {look} henter alle lukkede beskeder tilbage.',
   'new.change.listFiles': 'Delte lister kan også være tekstfiler i en mappe lists ved siden af arrowloop.json, ét mønster pr. linje, som rsync skriver dem, så en udelukkelsesfil til rsync virker, som den er. Kortet {lists} under {sync} viser dem skrivebeskyttet.',
   'new.change.ignoreDenied': '{option} i jobformularen sørger for, at en fil, ArrowLoop ikke må læse eller skrive, ikke får kørslen til at fejle. Kørslen springer stadig filen over og viser den med årsagen i sin liste.',
   'new.change.providerMarks': 'Under {connect} bærer Synology C2 sit eget C2-ikon, og Enterprise File Fabric viser lagersymbolet i stedet for en tom flise.',

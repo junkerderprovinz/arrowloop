@@ -2182,6 +2182,7 @@ const zh: Translations = {
   'new.change.setupChoice': '当一次登录能打开多个驱动器或工作区时，测试目标会询问要用哪一个。Jottacloud 接受其安全页面上的个人登录令牌，从 rclone authorize 粘贴的 ShareFile 或 Zoho 令牌会带上自己的地址或区域。',
   'new.change.bucketField': 'S3 目标可以指定存储桶，因此只能打开一个存储桶的密钥（例如 Cloudflare R2 对象令牌）也能通过测试，并在文件夹选择中打开那个存储桶。',
   'new.change.targetFlags': '{more} 里的 {field} 可以为单个目标给 rclone 传入 --disable-http2 等网络参数，比如能让 Koofr 更快。',
+  'new.change.pairedNoFiles': '已配对的实例会在任务窗口中说明配对不会传输任何文件，并附上如何把另一台电脑设为目标的链接。{look} 中的 {show} 会恢复你关闭过的所有提示。',
   'new.change.listFiles': '共享列表也可以是 arrowloop.json 旁边 lists 文件夹中的文本文件，每行一个模式，写法与 rsync 相同，所以为 rsync 准备的排除文件可以直接使用。{sync} 下的 {lists} 卡片以只读方式显示它们。',
   'new.change.ignoreDenied': '任务表单中的 {option} 让 ArrowLoop 无权读写的文件不再导致运行失败。运行仍会跳过该文件，并在其列表中连同原因一起显示。',
   'new.change.providerMarks': '在{connect}中，Synology C2 使用自己的 C2 图标，Enterprise File Fabric 显示存储符号，而不是空白图块。',

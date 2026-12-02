@@ -2182,6 +2182,7 @@ const ko: Translations = {
   'new.change.setupChoice': '로그인으로 드라이브나 작업 공간이 여러 개 열리면 대상 테스트가 어떤 것을 쓸지 묻습니다. Jottacloud는 보안 페이지의 개인 로그인 토큰을 받고, rclone authorize에서 붙여 넣은 ShareFile이나 Zoho 토큰은 주소나 지역을 함께 가져옵니다.',
   'new.change.bucketField': 'S3 대상에 버킷을 지정할 수 있어서, Cloudflare R2 객체 토큰처럼 버킷 하나만 열 수 있는 키도 테스트를 통과하고 폴더 선택에서 그 버킷을 엽니다.',
   'new.change.targetFlags': '{more}의 {field}에서 한 대상에 대해 --disable-http2 같은 네트워크 플래그를 rclone에 넘길 수 있습니다. 예를 들어 Koofr가 빨라집니다.',
+  'new.change.pairedNoFiles': '페어링한 인스턴스는 작업 창에서 페어링으로는 파일이 전송되지 않는다고 알려 주고, 다른 컴퓨터를 대상으로 만드는 방법을 링크로 보여 줍니다. {look}의 {show}는 닫은 알림을 모두 다시 보여 줍니다.',
   'new.change.listFiles': '공용 목록은 arrowloop.json 옆의 lists 폴더에 있는 텍스트 파일일 수도 있으며, rsync처럼 한 줄에 패턴 하나씩 쓰므로 rsync용 제외 파일을 그대로 쓸 수 있습니다. {sync}의 {lists} 카드는 이 목록을 읽기 전용으로 보여 줍니다.',
   'new.change.ignoreDenied': '작업 편집 화면의 {option}을 켜면 ArrowLoop가 읽거나 쓸 권한이 없는 파일 때문에 실행이 실패하지 않습니다. 그 파일은 여전히 건너뛰고, 실행 목록에 이유와 함께 표시됩니다.',
   'new.change.providerMarks': '{connect}에서 Synology C2는 자체 C2 아이콘을 쓰고, Enterprise File Fabric은 빈 타일 대신 저장소 기호를 보여 줍니다.',

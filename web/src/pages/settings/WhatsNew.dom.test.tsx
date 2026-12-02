@@ -195,7 +195,7 @@ describe('the changes', () => {
     engineAnswers([{ version: 'v2.3.0', body: 'A paragraph with [a link](javascript:alert(1)).' }])
     render(<Card />)
     act(() => openNewsWindow())
-    await screen.findByText(/a link/)
+    await screen.findByText(/A paragraph with/)
     expect(screen.queryByRole('link', { name: 'a link' })).toBeNull()
   })
 })

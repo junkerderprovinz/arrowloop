@@ -2182,6 +2182,7 @@ const hr: Translations = {
   'new.change.setupChoice': 'Kad prijava otvara više pogona ili radnih prostora, test odredišta pita koji koristiti. Jottacloud prima osobni token za prijavu sa svoje sigurnosne stranice, a token ShareFilea ili Zoha zalijepljen iz rclone authorize donosi svoju adresu ili regiju.',
   'new.change.bucketField': 'S3 odredište prima spremnik, pa ključ koji smije otvoriti samo jedan, poput Cloudflare R2 tokena za objekte, prolazi test i otvara taj spremnik pri odabiru mape.',
   'new.change.targetFlags': '{field} pod {more} daje rcloneu mrežne zastavice poput --disable-http2 za jedno odredište, što primjerice ubrzava Koofr.',
+  'new.change.pairedNoFiles': 'Uparene instance u prozoru zadatka govore da kroz uparivanje ne prolazi nijedna datoteka, uz poveznicu na to kako drugo računalo postaje odredište. {show} pod {look} vraća svaku obavijest koju si zatvorio.',
   'new.change.listFiles': 'Zajedničke liste mogu biti i tekstne datoteke u mapi lists pokraj arrowloop.json, jedan uzorak po retku kako ih piše rsync, pa datoteka isključenja koju vodiš za rsync radi takva kakva jest. Kartica {lists} pod {sync} prikazuje ih samo za čitanje.',
   'new.change.ignoreDenied': '{option} u obrascu zadatka sprječava da datoteka koju ArrowLoop ne smije čitati ni pisati sruši pokretanje. Pokretanje i dalje preskače datoteku i prikazuje je s razlogom na svom popisu.',
   'new.change.providerMarks': 'U {connect} Synology C2 nosi vlastitu ikonu C2, a Enterprise File Fabric prikazuje znak pohrane umjesto prazne pločice.',

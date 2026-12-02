@@ -2182,6 +2182,7 @@ const vi: Translations = {
   'new.change.setupChoice': 'Khi một lần đăng nhập mở được nhiều ổ đĩa hoặc không gian làm việc, phép thử đích sẽ hỏi dùng cái nào. Jottacloud nhận mã đăng nhập cá nhân từ trang bảo mật của nó, và mã ShareFile hoặc Zoho dán từ rclone authorize mang theo địa chỉ hoặc vùng của nó.',
   'new.change.bucketField': 'Đích S3 nhận một bucket, nên khóa chỉ được mở một bucket, như mã đối tượng của Cloudflare R2, vượt qua phép thử và mở đúng bucket đó trong bộ chọn thư mục.',
   'new.change.targetFlags': '{field} trong {more} chuyển cho rclone các cờ mạng như --disable-http2 cho một đích, chẳng hạn giúp Koofr chạy nhanh hơn.',
+  'new.change.pairedNoFiles': 'Các phiên bản đã ghép nối cho biết trong cửa sổ công việc rằng không có tệp nào đi qua ghép nối, kèm liên kết về cách biến một máy tính khác thành đích. {show} trong {look} đưa lại mọi thông báo bạn đã đóng.',
   'new.change.listFiles': 'Danh sách dùng chung cũng có thể là tệp văn bản trong thư mục lists bên cạnh arrowloop.json, mỗi dòng một mẫu theo cách rsync viết, nên tệp loại trừ bạn giữ cho rsync dùng được ngay như vậy. Thẻ {lists} trong {sync} hiển thị chúng ở chế độ chỉ đọc.',
   'new.change.ignoreDenied': '{option} trong biểu mẫu công việc giúp một tệp mà ArrowLoop không được đọc hoặc ghi không còn làm lần chạy thất bại. Lần chạy vẫn bỏ qua tệp đó và hiển thị nó kèm lý do trong danh sách của mình.',
   'new.change.providerMarks': 'Trong {connect}, Synology C2 mang biểu tượng C2 riêng, còn Enterprise File Fabric hiện ký hiệu lưu trữ thay cho một ô trống.',

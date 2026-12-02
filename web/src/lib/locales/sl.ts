@@ -2182,6 +2182,7 @@ const sl: Translations = {
   'new.change.setupChoice': 'Ko prijava odpre več pogonov ali delovnih prostorov, preizkus cilja vpraša, katerega uporabiti. Jottacloud sprejme osebni žeton za prijavo s svoje varnostne strani, žeton ShareFile ali Zoho, prilepljen iz rclone authorize, pa s seboj prinese naslov ali regijo.',
   'new.change.bucketField': 'Cilj S3 sprejme vedro, zato ključ, ki sme odpreti le eno, kot je žeton za predmete Cloudflare R2, opravi preizkus in v izbirniku map odpre to vedro.',
   'new.change.targetFlags': '{field} pod {more} poda rcloneu omrežne zastavice, kot je --disable-http2, za en cilj, kar na primer pospeši Koofr.',
+  'new.change.pairedNoFiles': 'Seznanjene instance v oknu opravila povedo, da prek seznanjanja ne gre nobena datoteka, s povezavo do tega, kako drug računalnik postane cilj. {show} pod {look} vrne vsako obvestilo, ki si ga zaprl.',
   'new.change.listFiles': 'Deljeni seznami so lahko tudi besedilne datoteke v mapi lists poleg arrowloop.json, en vzorec v vrstici, kot jih piše rsync, zato datoteka izključitev, ki jo vodiš za rsync, deluje kar takšna, kot je. Kartica {lists} pod {sync} jih prikaže samo za branje.',
   'new.change.ignoreDenied': '{option} v obrazcu opravila prepreči, da bi datoteka, ki je ArrowLoop ne sme brati ali pisati, povzročila neuspeh zagona. Zagon datoteko še vedno preskoči in jo z razlogom prikaže na svojem seznamu.',
   'new.change.providerMarks': 'V {connect} ima Synology C2 svojo ikono C2, Enterprise File Fabric pa namesto prazne ploščice kaže znak za shrambo.',

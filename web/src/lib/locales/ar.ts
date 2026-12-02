@@ -2182,6 +2182,7 @@ const ar: Translations = {
   'new.change.setupChoice': 'عندما يفتح تسجيل الدخول أكثر من محرك أو مساحة عمل، يسأل اختبار الوجهة أيها يُستخدم. ويقبل Jottacloud رمز الدخول الشخصي من صفحة الأمان، ورمز ShareFile أو Zoho الملصوق من rclone authorize يحمل معه عنوانه أو منطقته.',
   'new.change.bucketField': 'تقبل وجهة S3 اسم حاوية، فيجتاز المفتاح الذي يفتح حاوية واحدة فقط، مثل رمز كائنات Cloudflare R2، الاختبار ويفتح تلك الحاوية في منتقي المجلدات.',
   'new.change.targetFlags': '{field} تحت {more} يمرّر إلى rclone أعلام شبكة مثل --disable-http2 لوجهة واحدة، ما يسرّع Koofr مثلًا.',
+  'new.change.pairedNoFiles': 'تقرأ النسخ المقترنة في نافذة المهمة أنه لا تمر أي ملفات عبر الاقتران، مع رابط يشرح كيف يصبح حاسوب آخر وجهة. ويعيد {show} ضمن {look} كل تنبيه أغلقته.',
   'new.change.listFiles': 'يمكن أن تكون القوائم المشتركة أيضًا ملفات نصية في مجلد lists بجوار arrowloop.json، بنمط واحد في كل سطر كما يكتبها rsync، فيعمل ملف الاستبعاد المحفوظ لـ rsync كما هو. وتعرضها بطاقة {lists} ضمن {sync} للقراءة فقط.',
   'new.change.ignoreDenied': '{option} في نموذج المهمة يمنع الملف الذي لا يُسمح لـ ArrowLoop بقراءته أو كتابته من إفشال التشغيل. ويظل التشغيل يتخطى الملف ويعرضه مع السبب في قائمته.',
   'new.change.providerMarks': 'في {connect} يظهر Synology C2 برمز C2 الخاص به، ويعرض Enterprise File Fabric رمز التخزين بدل مربع فارغ.',

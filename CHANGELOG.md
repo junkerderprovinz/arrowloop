@@ -8,6 +8,22 @@ The full notes for each release are in
 [`.github/release-notes/`](.github/release-notes/) and on the
 [releases page](https://github.com/junkerderprovinz/arrowloop/releases).
 
+## 3.1.1 - 2026-12-02
+
+ArrowLoop 3.1.1 tells paired instances in the job editor that pairing carries no files, and the manual explains how a phone syncs with a computer.
+
+## ✨ Added
+
+- **A note about pairing in the job editor.** On an instance paired with others, the job editor says that pairing lets them see and start each other's jobs but carries no files, and that another computer joins a job as a target. How it works opens the new section of the manual. The note closes with its cross, and Show again under Look brings back every note you closed, on the web and on the phone. Thanks to @NearestWater262 for the question ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
+
+## ⚡ Improved
+
+- **From the phone to a computer, in the manual.** The Android section explains how a phone syncs with a computer: the computer takes connections over SFTP or as a shared folder, the phone adds it under More, Targets, and a job joins a phone folder with it. The README and the comparison say that files never go through a relay, since the relay that pairs your instances carries only their messages ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
+
+## 🌐 Translations
+
+- **The note and Show again, in all 42 languages.**
+
 ## 3.1.0 - 2026-12-01
 
 ArrowLoop 3.1.0 reads shared lists from text files, lets a target carry its own rclone flags, can leave files it may not access out of a run's result, imports FolderSync's database backup and gives the job window a new look.

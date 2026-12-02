@@ -63,6 +63,16 @@ const JOBS: TranslationKey[] = ['nav.jobs']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '3.1.0',
+    changes: [
+      {
+        id: 'paired-no-files',
+        text: 'new.change.pairedNoFiles',
+        names: { show: 'settings.hiddenNoticesShow', look: 'settings.look' },
+      },
+    ],
+  },
+  {
     after: '3.0.0',
     changes: [
       {

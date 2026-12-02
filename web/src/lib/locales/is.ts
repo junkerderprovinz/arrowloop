@@ -2182,6 +2182,7 @@ const is: Translations = {
   'new.change.setupChoice': 'Þegar innskráning opnar fleiri en eitt drif eða vinnusvæði spyr prófun áfangastaðar hvert eigi að nota. Jottacloud tekur persónulega innskráningarlykilinn af öryggissíðu sinni, og ShareFile- eða Zoho-lykill límdur úr rclone authorize tekur slóð sína eða svæði með sér.',
   'new.change.bucketField': 'S3-áfangastaður tekur fötu, svo lykill sem má aðeins opna eina, eins og hlutalykill Cloudflare R2, stenst prófið og opnar þá fötu í möppuvalinu.',
   'new.change.targetFlags': '{field} undir {more} sendir rclone netrofa eins og --disable-http2 fyrir einn áfangastað, sem gerir til dæmis Koofr hraðvirkara.',
+  'new.change.pairedNoFiles': 'Pöruð tilvik segja í verkglugganum að engar skrár fari í gegnum pörunina, með tengli á hvernig önnur tölva verður áfangastaður. {show} undir {look} sækir aftur hverja tilkynningu sem þú lokaðir.',
   'new.change.listFiles': 'Sameiginlegir listar geta líka verið textaskrár í möppunni lists við hliðina á arrowloop.json, eitt mynstur í línu eins og rsync skrifar þau, svo útilokunarskrá sem þú heldur fyrir rsync virkar óbreytt. Spjaldið {lists} undir {sync} sýnir þá eingöngu til lestrar.',
   'new.change.ignoreDenied': '{option} á eyðublaði verksins kemur í veg fyrir að skrá sem ArrowLoop má ekki lesa eða skrifa láti keyrsluna mistakast. Keyrslan sleppir skránni áfram og sýnir hana með ástæðunni í lista sínum.',
   'new.change.providerMarks': 'Í {connect} ber Synology C2 sitt eigið C2-tákn og Enterprise File Fabric sýnir geymslutáknið í stað tómrar flísar.',

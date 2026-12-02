@@ -79,6 +79,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.1.1" date="2026-12-02">
+      <description>
+        <p>The job editor tells paired instances that pairing carries no files, and the manual explains how a phone syncs with a computer.</p>
+      </description>
+      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.1.1</url>
+    </release>
     <release version="3.1.0" date="2026-12-01">
       <description>
         <p>Shared lists can come from text files, a target can carry its own rclone flags, a job can ignore files it may not access, Import reads FolderSync's database backup, and plain exclude names work at any depth. The job window has a new look, and files owned by root or another group no longer fail a job that carries ownership.</p>

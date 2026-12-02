@@ -2182,6 +2182,7 @@ const lv: Translations = {
   'new.change.setupChoice': 'Ja pierakstīšanās atver vairāk nekā vienu disku vai darbvietu, galamērķa pārbaude jautā, kuru izmantot. Jottacloud pieņem personīgo pierakstīšanās marķieri no savas drošības lapas, un no rclone authorize ielīmēts ShareFile vai Zoho marķieris atnes līdzi savu adresi vai reģionu.',
   'new.change.bucketField': 'S3 galamērķis pieņem spaini, tāpēc atslēga, kas drīkst atvērt tikai vienu, piemēram, Cloudflare R2 objektu marķieris, iztur pārbaudi un mapju izvēlē atver šo spaini.',
   'new.change.targetFlags': '{field} sadaļā {more} nodod rclone tīkla karodziņus, piemēram, --disable-http2, vienam galamērķim, kas, piemēram, paātrina Koofr.',
+  'new.change.pairedNoFiles': 'Pārotās instances uzdevuma logā norāda, ka caur pārošanu neplūst neviens fails, ar saiti uz to, kā cits dators kļūst par galamērķi. {show} sadaļā {look} atgriež katru aizvērto paziņojumu.',
   'new.change.listFiles': 'Kopīgie saraksti var būt arī teksta faili mapē lists blakus arrowloop.json, viens šablons rindā, kā tos raksta rsync, tāpēc rsync paredzēts izslēgšanas fails darbojas tāds, kāds tas ir. Kartīte {lists} sadaļā {sync} tos rāda tikai lasīšanai.',
   'new.change.ignoreDenied': '{option} uzdevuma veidlapā neļauj failam, ko ArrowLoop nedrīkst lasīt vai rakstīt, izgāzt palaišanu. Palaišana joprojām izlaiž failu un parāda to ar iemeslu savā sarakstā.',
   'new.change.providerMarks': 'Sadaļā {connect} Synology C2 ir sava C2 ikona, un Enterprise File Fabric tukšas flīzes vietā rāda krātuves zīmi.',

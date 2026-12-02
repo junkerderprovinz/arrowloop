@@ -2182,6 +2182,7 @@ const sk: Translations = {
   'new.change.setupChoice': 'Keď prihlásenie otvára viac diskov alebo pracovných priestorov, test cieľa sa opýta, ktorý použiť. Jottacloud berie osobný prihlasovací token zo svojej bezpečnostnej stránky a token ShareFile alebo Zoho vložený z rclone authorize so sebou prinesie adresu alebo oblasť.',
   'new.change.bucketField': 'Cieľ S3 prijíma bucket, takže kľúč, ktorý smie otvoriť len jeden, napríklad objektový token Cloudflare R2, prejde testom a otvorí tento bucket vo výbere priečinka.',
   'new.change.targetFlags': '{field} v časti {more} odovzdá rclone pre jeden cieľ sieťové prepínače ako --disable-http2, čo napríklad zrýchli Koofr.',
+  'new.change.pairedNoFiles': 'Spárované inštancie v okne úlohy upozornia, že cez párovanie neprechádzajú žiadne súbory, a odkážu na to, ako sa z iného počítača stane cieľ. {show} v časti {look} vráti každé zatvorené upozornenie.',
   'new.change.listFiles': 'Zdieľané zoznamy môžu byť aj textové súbory v priečinku lists vedľa arrowloop.json, jeden vzor na riadok tak, ako ich píše rsync, takže súbor vylúčení, ktorý máš pre rsync, funguje bez zmeny. Karta {lists} v sekcii {sync} ich ukazuje len na čítanie.',
   'new.change.ignoreDenied': '{option} vo formulári úlohy zaistí, že súbor, ktorý ArrowLoop nesmie čítať ani zapisovať, nenechá beh zlyhať. Beh ho naďalej preskočí a ukáže ho s dôvodom vo svojom zozname.',
   'new.change.providerMarks': 'V {connect} má Synology C2 vlastnú ikonu C2 a Enterprise File Fabric ukazuje symbol úložiska namiesto prázdnej dlaždice.',
