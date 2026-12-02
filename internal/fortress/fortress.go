@@ -27,7 +27,10 @@ type Snapshot struct {
 	// Latest is each job's newest stored run.
 	Latest  []history.Run
 	Working []daemon.Working
-	Now     time.Time
+	// LastTurns is when each job's last scheduled turn ended, by its key,
+	// which an interval counts from.
+	LastTurns map[string]time.Time
+	Now       time.Time
 }
 
 // Report builds the status report with its texts in lang.
@@ -90,7 +93,7 @@ func Report(s Snapshot, lang string) status.Report {
 		if j.Disabled || strings.TrimSpace(j.Schedule) == "" {
 			continue
 		}
-		schedule, err := job.ParseSchedule(j.Schedule)
+		schedule, err := job.ScheduleFrom(j.Schedule, s.LastTurns[j.Key()])
 		if err != nil {
 			continue
 		}

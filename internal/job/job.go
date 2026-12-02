@@ -985,6 +985,33 @@ func ParseSchedule(spec string) (cron.Schedule, error) {
 	return cron.ParseStandard(spec)
 }
 
+// ScheduleFrom parses spec like ParseSchedule and counts an @every interval
+// from last, when the job's last turn ended, so a restart or a saved job does
+// not push the next run back. A zero last counts from whenever it is asked.
+func ScheduleFrom(spec string, last time.Time) (cron.Schedule, error) {
+	parsed, err := ParseSchedule(spec)
+	if err != nil {
+		return nil, err
+	}
+	if every, ok := parsed.(cron.ConstantDelaySchedule); ok && !last.IsZero() {
+		return sinceLast{every: every.Delay, last: last}, nil
+	}
+	return parsed, nil
+}
+
+// sinceLast is an interval laid out from the end of the last turn. A turn
+// nobody was there for is skipped, as a cron expression skips its missed
+// times, and the rhythm stays.
+type sinceLast struct {
+	every time.Duration
+	last  time.Time
+}
+
+func (s sinceLast) Next(t time.Time) time.Time {
+	turns := max(t.Sub(s.last)/s.every+1, 1)
+	return s.last.Add(turns * s.every)
+}
+
 // Options turns a job's settings into what the engine takes, filling in the
 // defaults for everything left out.
 func (j Job) Options() (engine.Options, error) {

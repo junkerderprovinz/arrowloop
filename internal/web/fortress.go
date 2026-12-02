@@ -50,6 +50,12 @@ func (f fortressSource) Report(ctx context.Context, lang string) (status.Report,
 		Working:  s.Runner.Working(),
 		Now:      time.Now(),
 	}
+	snap.LastTurns = make(map[string]time.Time, len(snap.Jobs))
+	for _, j := range snap.Jobs {
+		if last, ok := s.Runner.LastTurn(ctx, j.Key()); ok {
+			snap.LastTurns[j.Key()] = last
+		}
+	}
 	if s.History != nil {
 		latest, err := s.History.Latest(ctx, time.Time{})
 		if err != nil {

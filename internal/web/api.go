@@ -407,11 +407,11 @@ const recentRuns = 14
 // no schedule, a paused job, any job while automatic runs are paused and an
 // expression that does not parse have no next run; a watching job still has
 // its scheduled time.
-func nextRun(cfg *job.Config, j job.Job, now time.Time) (time.Time, bool) {
+func nextRun(cfg *job.Config, j job.Job, last, now time.Time) (time.Time, bool) {
 	if !cfg.RunsOnItsOwn(j) || strings.TrimSpace(j.Schedule) == "" {
 		return time.Time{}, false
 	}
-	parsed, err := job.ParseSchedule(j.Schedule)
+	parsed, err := job.ScheduleFrom(j.Schedule, last)
 	if err != nil {
 		return time.Time{}, false
 	}
@@ -459,7 +459,8 @@ func (s *Server) listJobs(w http.ResponseWriter, r *http.Request) {
 			stamp := when.UTC().Format(time.RFC3339)
 			v.LastSuccess = &stamp
 		}
-		if when, ok := nextRun(cfg, j, time.Now()); ok {
+		last, _ := s.Runner.LastTurn(r.Context(), key)
+		if when, ok := nextRun(cfg, j, last, time.Now()); ok {
 			stamp := when.UTC().Format(time.RFC3339)
 			v.NextRun = &stamp
 		}

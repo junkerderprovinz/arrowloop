@@ -27,7 +27,7 @@ func TestWhenTheClockNextReachesAJob(t *testing.T) {
 			haveTime: true,
 		},
 		{
-			name:     "a plain interval counts from now",
+			name:     "an interval that never ran counts from now",
 			schedule: "@every 15m",
 			want:     now.Add(15 * time.Minute),
 			haveTime: true,
@@ -45,7 +45,7 @@ func TestWhenTheClockNextReachesAJob(t *testing.T) {
 		{name: "an expression that does not parse", schedule: "jeden dienstag bitte"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			got, ok := nextRun(&job.Config{}, job.Job{Schedule: c.schedule, Disabled: c.disabled}, now)
+			got, ok := nextRun(&job.Config{}, job.Job{Schedule: c.schedule, Disabled: c.disabled}, time.Time{}, now)
 			if ok != c.haveTime {
 				t.Fatalf("have a time = %v, want %v (got %v)", ok, c.haveTime, got)
 			}
@@ -59,7 +59,7 @@ func TestWhenTheClockNextReachesAJob(t *testing.T) {
 // The schedule behind a watcher is the run that will definitely happen.
 func TestAWatchingJobStillHasItsBackstop(t *testing.T) {
 	now := time.Date(2027, 3, 1, 12, 30, 0, 0, time.UTC)
-	when, ok := nextRun(&job.Config{}, job.Job{Schedule: "@every 1h", Watch: true}, now)
+	when, ok := nextRun(&job.Config{}, job.Job{Schedule: "@every 1h", Watch: true}, time.Time{}, now)
 	if !ok {
 		t.Fatal("a watching job with a schedule reported no next run")
 	}
@@ -70,7 +70,20 @@ func TestAWatchingJobStillHasItsBackstop(t *testing.T) {
 
 func TestNoJobHasANextRunWhileAutomaticRunsArePaused(t *testing.T) {
 	now := time.Date(2027, 3, 1, 12, 30, 0, 0, time.UTC)
-	if when, ok := nextRun(&job.Config{PauseAutomatic: true}, job.Job{Schedule: "0 3 * * *"}, now); ok {
+	if when, ok := nextRun(&job.Config{PauseAutomatic: true}, job.Job{Schedule: "0 3 * * *"}, time.Time{}, now); ok {
 		t.Errorf("next run %v while automatic runs are paused", when)
+	}
+}
+
+// Opening the app hours after a run must not push the next one back.
+func TestAnIntervalCountsFromTheLastRun(t *testing.T) {
+	last := time.Date(2027, 3, 1, 8, 39, 0, 0, time.UTC)
+	now := time.Date(2027, 3, 1, 13, 3, 0, 0, time.UTC)
+	when, ok := nextRun(&job.Config{}, job.Job{Schedule: "@every 10h"}, last, now)
+	if !ok {
+		t.Fatal("an interval job reported no next run")
+	}
+	if want := last.Add(10 * time.Hour); !when.Equal(want) {
+		t.Errorf("next run %v, want %v", when, want)
 	}
 }

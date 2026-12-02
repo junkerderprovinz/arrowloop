@@ -159,6 +159,15 @@ func TestNextListsTheScheduledJobsSoonestFirst(t *testing.T) {
 	}
 }
 
+func TestAnIntervalIsDueAnIntervalAfterItsLastTurn(t *testing.T) {
+	s := snapshot()
+	s.LastTurns = map[string]time.Time{s.Jobs[1].Key(): now.Add(-20 * time.Minute)}
+	r := Report(s, "en")
+	if len(r.Next) == 0 || r.Next[0].Title != "Musik" || !r.Next[0].At.Equal(now.Add(40*time.Minute)) {
+		t.Errorf("next is %+v, want Musik at %v", r.Next, now.Add(40*time.Minute))
+	}
+}
+
 func TestTheLogNamesEveryRunByItsOutcome(t *testing.T) {
 	runs := []history.Run{
 		{ID: 4, Job: "Fotos", Copied: 2, Finished: now},

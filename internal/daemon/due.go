@@ -41,23 +41,16 @@ func (r *Runner) owed(ctx context.Context, j job.Job, now time.Time) bool {
 		return false
 	}
 	key := j.Key()
-	last, ok, err := r.lastSuccess(ctx, key)
+	last, _, err := r.lastSuccess(ctx, key)
 	if err != nil {
 		// A broken log must not stop every schedule: a run too many costs
 		// a comparison, a run too few a night's backup.
 		r.log("%s: cannot read when it last succeeded (%v), treating it as due", j.Name, err)
 		return true
 	}
-	// A next tick after the last success that has already passed is a tick
-	// this job missed. A stopped run took its tick, though its work is still
-	// owed at the next one.
-	turn := last
-	if r.hist != nil {
-		if stopped, was, err := r.hist.LastStopped(ctx, key); err == nil && was && stopped.After(turn) {
-			turn, ok = stopped, true
-		}
-	}
-	if ok {
+	// A next tick after the last turn that has already passed is a tick
+	// this job missed.
+	if turn, ok := r.LastTurn(ctx, key); ok {
 		if next := parsed.Next(turn); next.After(now) {
 			return false
 		}
@@ -302,6 +295,23 @@ func (d Due) Changed() bool {
 
 // lastSuccess is the history lookup; a runner without a history has never
 // succeeded.
+// LastTurn is when the job's last scheduled turn ended: its last success, or a
+// later run somebody stopped, which took its turn though its work is still
+// owed at the next one. An unreadable history counts as no turn.
+func (r *Runner) LastTurn(ctx context.Context, key string) (time.Time, bool) {
+	if r.hist == nil {
+		return time.Time{}, false
+	}
+	turn, ok, err := r.hist.LastSuccess(ctx, key)
+	if err != nil {
+		turn, ok = time.Time{}, false
+	}
+	if stopped, was, err := r.hist.LastStopped(ctx, key); err == nil && was && stopped.After(turn) {
+		return stopped, true
+	}
+	return turn, ok
+}
+
 func (r *Runner) lastSuccess(ctx context.Context, key string) (time.Time, bool, error) {
 	if r.hist == nil {
 		return time.Time{}, false, nil

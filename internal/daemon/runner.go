@@ -935,7 +935,8 @@ func (r *Runner) schedule(ctx, round context.Context) *cron.Cron {
 			continue
 		}
 		key := j.Key()
-		parsed, err := job.ParseSchedule(j.Schedule)
+		last, _ := r.LastTurn(ctx, key)
+		parsed, err := job.ScheduleFrom(j.Schedule, last)
 		if err != nil {
 			// Load refuses this, so carry on with the jobs that are fine.
 			r.log("%s: unusable schedule %q: %v", j.Name, j.Schedule, err)
