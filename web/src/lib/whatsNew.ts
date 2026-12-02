@@ -63,7 +63,7 @@ const JOBS: TranslationKey[] = ['nav.jobs']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
-    after: '3.0.1',
+    after: '3.0.0',
     changes: [
       {
         id: 'list-files',
@@ -81,11 +81,6 @@ export const RELEASES: Release[] = [
         text: 'new.change.ignoreDenied',
         names: { option: 'edit.ignoreDenied' },
       },
-    ],
-  },
-  {
-    after: '3.0.0',
-    changes: [
       {
         id: 'target-flags',
         at: ['/targets', '/settings/targets'],
