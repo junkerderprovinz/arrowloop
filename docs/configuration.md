@@ -321,7 +321,9 @@ that is `/config/lists`. This is for lists kept outside ArrowLoop, such as the
 exclude files of an rsync script, which can then stay where they are and be
 linked or copied in.
 
-The file has one pattern per line. Blank lines and lines starting with `#` or
+The file is read the way rsync reads an exclude file (see
+[rsync's filter rules](https://download.samba.org/pub/rsync/rsync.1#FILTER_RULES)).
+It has one pattern per line. Blank lines and lines starting with `#` or
 `;` are skipped, and a leading `- ` is dropped, as rsync does. rsync matches a
 name at any depth even when the pattern has a slash, and excluding a folder
 takes its contents along, so each line is widened to match the same files:
