@@ -8,6 +8,14 @@ The full notes for each release are in
 [`.github/release-notes/`](.github/release-notes/) and on the
 [releases page](https://github.com/junkerderprovinz/arrowloop/releases).
 
+## 3.1.3 - 2026-12-02
+
+ArrowLoop 3.1.3 lets the phone tell you once when a server has been out of reach for longer than a job may be overdue.
+
+## ⚡ Improved
+
+- **A server that is gone gets one notification.** On a phone, a run that cannot reach its server waits quietly, as on mobile data with a NAS at home. Once such a job has missed its turn by more than Overdue after, two days by default, the phone says once that the job cannot reach its server and when it last synced, so a server that is gone for good does not go unnoticed. Thanks to @kdqic3 for the discussion ([#262](https://github.com/junkerderprovinz/arrowloop/issues/262)).
+
 ## 3.1.2 - 2026-12-02
 
 ArrowLoop 3.1.2 tests an SFTP target behind Tor or another SOCKS proxy through that proxy, and the manual explains how to set one up.
