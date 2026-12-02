@@ -8,6 +8,16 @@ The full notes for each release are in
 [`.github/release-notes/`](.github/release-notes/) and on the
 [releases page](https://github.com/junkerderprovinz/arrowloop/releases).
 
+## Unreleased
+
+## ⚠️ Before you update
+
+- **A desktop configuration folder copied to another computer or user account leaves its key behind.** If it holds a pairing, a VPN login or a password, ArrowLoop refuses to start there and names the file that needs the old key. Deleting that file lets it start, and you pair or set up the VPN again.
+
+## 🔒 Security
+
+- **The desktop and Android apps keep the install's key in the system's key store.** A copy of the configuration folder no longer opens the pairing, the VPN logins or the password: at the next start the key moves from `app.key` into Credential Manager, the Keychain, the Secret Service or the Android Keystore, and it stays in the file only where no key store answers. The container and the command line keep `app.key` and `ARROWLOOP_APP_KEY` as before.
+
 ## 3.1.4 - 2026-12-03
 
 ArrowLoop 3.1.4 lets the phone tell you once when a server has been out of reach for longer than a job may be overdue, and keeps it quiet when a job's VPN cannot connect.
