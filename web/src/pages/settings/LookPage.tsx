@@ -341,14 +341,6 @@ export function LookPage({
             </span>
           </SettingsRow>
         )}
-        <SettingsRow label={t('settings.hiddenNotices')} hint={t('settings.hiddenNoticesHint')}>
-          <Button
-            label={t('settings.hiddenNoticesShow')}
-            labelKey="settings.hiddenNoticesShow"
-            disabled={hiddenNotices === 0}
-            onClick={reopenNotices}
-          />
-        </SettingsRow>
 
         <SettingsRow label={t('look.motion')} hint={t('look.motionHint')}>
           <Selector<MotionIntensity>
@@ -387,6 +379,14 @@ export function LookPage({
             />
           </SettingsRow>
         </div>
+        <SettingsRow label={t('settings.hiddenNotices')} hint={t('settings.hiddenNoticesHint')}>
+          <Button
+            label={t('settings.hiddenNoticesShow')}
+            labelKey="settings.hiddenNoticesShow"
+            disabled={hiddenNotices === 0}
+            onClick={reopenNotices}
+          />
+        </SettingsRow>
       </Card>
 
       <Card title={t('look.labels')} hueIndex={1} hint={t('look.labelsHint')}>
