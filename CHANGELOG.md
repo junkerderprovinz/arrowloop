@@ -10,19 +10,15 @@ The full notes for each release are in
 
 ## 3.1.4 - 2026-12-03
 
-ArrowLoop 3.1.4 keeps the phone quiet when a job's VPN cannot connect.
-
-## 🐛 Fixed
-
-- **A VPN without internet no longer fails the sync.** On a phone, a job that goes through a VPN reported a failed sync whenever the tunnel could not connect, as on a wifi without internet. Such a job now waits quietly, like a job whose server is out of reach, and the phone tells you once if it stays that way for longer than Overdue after. A VPN provider that refuses the login is still reported straight away. Thanks to @kdqic3 for the discussion ([#262](https://github.com/junkerderprovinz/arrowloop/issues/262)).
-
-## 3.1.3 - 2026-12-02
-
-ArrowLoop 3.1.3 lets the phone tell you once when a server has been out of reach for longer than a job may be overdue.
+ArrowLoop 3.1.4 lets the phone tell you once when a server has been out of reach for longer than a job may be overdue, and keeps it quiet when a job's VPN cannot connect.
 
 ## ⚡ Improved
 
 - **A server that is gone gets one notification.** On a phone, a run that cannot reach its server waits quietly, as on mobile data with a NAS at home. Once such a job has missed its turn by more than Overdue after, two days by default, the phone says once that the job cannot reach its server and when it last synced, so a server that is gone for good does not go unnoticed. Thanks to @kdqic3 for the discussion ([#262](https://github.com/junkerderprovinz/arrowloop/issues/262)).
+
+## 🐛 Fixed
+
+- **A VPN without internet no longer fails the sync.** On a phone, a job that goes through a VPN reported a failed sync whenever the tunnel could not connect, as on a wifi without internet. Such a job now waits quietly, like a job whose server is out of reach, and the phone tells you once if it stays that way for longer than Overdue after. A VPN provider that refuses the login is still reported straight away. Thanks to @kdqic3 for the discussion ([#262](https://github.com/junkerderprovinz/arrowloop/issues/262)).
 
 ## 3.1.2 - 2026-12-02
 

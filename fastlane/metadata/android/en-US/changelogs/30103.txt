@@ -1,1 +1,0 @@
-When a job has not reached its server for longer than Overdue after, the phone tells you once, with the time of the last sync.

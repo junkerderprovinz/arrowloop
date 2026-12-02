@@ -1,1 +1,1 @@
-A job whose VPN cannot connect, as on a wifi without internet, waits quietly instead of reporting a failed sync.
+When a job has not reached its server for longer than Overdue after, the phone tells you once, with the time of the last sync. A job whose VPN cannot connect, as on a wifi without internet, waits quietly instead of reporting a failed sync.

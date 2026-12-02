@@ -1,1 +1,1 @@
-Ein Auftrag, dessen VPN keine Verbindung bekommt, etwa im WLAN ohne Internet, wartet still, statt einen fehlgeschlagenen Abgleich zu melden.
+Erreicht ein Auftrag seinen Server länger als „Überfällig nach“ nicht, sagt dir das Handy das einmal, mit der Zeit des letzten Abgleichs. Ein Auftrag, dessen VPN keine Verbindung bekommt, etwa im WLAN ohne Internet, wartet still, statt einen fehlgeschlagenen Abgleich zu melden.
