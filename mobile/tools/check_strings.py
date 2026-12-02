@@ -5,6 +5,9 @@
 fewer silently drops the remaining arguments. Android Lint calls this check
 StringFormatMatches; the build does not run Lint.
 
+A bare apostrophe ends the build: aapt2 wants it written as \\' unless the
+whole text is in double quotes, and the build is the first to notice.
+
 A translation may not add a key the original lacks, since it would never be
 read. Missing keys are fine: Android falls back to values/, and they are only
 counted.
@@ -27,6 +30,13 @@ def strings(path):
     return {el.get("name"): "".join(el.itertext()) for el in root.iter("string")}
 
 
+def bare_apostrophe(text):
+    """Whether text has an apostrophe aapt2 refuses."""
+    if len(text) > 1 and text.startswith('"') and text.endswith('"'):
+        return False
+    return "'" in re.sub(r"\\.", "", text)
+
+
 def marks(text):
     """The placeholders of a text, as a set, since a translation may move one
     or use it twice."""
@@ -43,7 +53,10 @@ def main():
     original = strings(base)
     stem = base.name
 
-    problems = []
+    problems = [
+        "values: %s has an apostrophe without a backslash" % key
+        for key, text in sorted(original.items()) if bare_apostrophe(text)
+    ]
     checked = 0
     for folder in sorted(res.glob("values-*")):
         path = folder / stem
@@ -59,6 +72,8 @@ def main():
                 )
                 continue
             checked += 1
+            if bare_apostrophe(text):
+                problems.append("%s: %s has an apostrophe without a backslash" % (folder.name, key))
             want, have = marks(original[key]), marks(text)
             if want != have:
                 problems.append(

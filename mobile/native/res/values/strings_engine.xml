@@ -63,7 +63,7 @@
     <!-- One placeholder: the job's name. -->
     <string name="notify_gone">%1$s cannot reach its server</string>
     <!-- One placeholder: the date and time of the job's last sync. -->
-    <string name="notify_gone_why">The last sync was on %1$s, and the server has not answered since. Check that it is switched on and that the address in the job is still right. If the phone is only away from the server's network, nothing needs doing: the job syncs again as soon as the server answers.</string>
+    <string name="notify_gone_why">The last sync was on %1$s, and the server has not answered since. Check that it is switched on and that the address in the job is still right. If the phone is only away from the server\'s network, nothing needs doing: the job syncs again as soon as the server answers.</string>
 
     <string name="notify_held">%1$s is held</string>
     <string name="notify_note">A note about %1$s</string>
