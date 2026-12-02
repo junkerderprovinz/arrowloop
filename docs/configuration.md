@@ -492,6 +492,13 @@ job whose wait is over. On Android the same rule decides what runs when the app
 wakes the engine, and without the limit a failed job would run at every
 wake-up, spending a night's battery on a remote that is still down.
 
+A phone run that cannot reach its server, such as a NAS at home while the
+phone is on mobile data, sends no notification and stays owed. Once the job
+has missed its turn by more than **Overdue after** under Anomalies, two days by
+default, the phone tells you once that the job cannot reach its server, with
+the time of its last sync. After the next run that works, the count starts
+again.
+
 ## Anomalies
 
 ```json
