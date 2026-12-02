@@ -126,7 +126,9 @@ func TestAnSFTPTargetOutsideARunDialsOnItsOwn(t *testing.T) {
 
 func TestAHostKeyIsReadThroughTheRunsProxy(t *testing.T) {
 	p := startConnectProxy(t, false)
-	if _, err := readHostKey(throughRun(p.url), "192.0.2.12", "2222"); err == nil {
+	server := map[string]string{"host": "192.0.2.12", "port": "2222"}
+	get := func(key string) string { return server[key] }
+	if _, err := readHostKey(throughRun(p.url), get); err == nil {
 		t.Fatal("a host key came from a server nobody runs")
 	}
 	if got := p.asked(); !slices.Contains(got, "CONNECT 192.0.2.12:2222") {

@@ -32,19 +32,23 @@ type HostKey struct {
 var errGotHostKey = errors.New("host key read")
 
 // dialServer connects to addr the way rclone's SFTP backend would with ctx:
-// through the run's VPN proxy when it has one.
-func dialServer(ctx context.Context, addr string) (net.Conn, error) {
+// through the target's SOCKS proxy, or through the run's VPN proxy when it has
+// one. A name goes to the SOCKS proxy unresolved, so an onion address works.
+func dialServer(ctx context.Context, addr, socks string) (net.Conn, error) {
+	d := &net.Dialer{}
+	if deadline, ok := ctx.Deadline(); ok {
+		d.Deadline = deadline
+	}
+	if socks != "" {
+		return proxy.SOCKS5Dial("tcp", addr, socks, d)
+	}
 	via := vpnconn.ProxyOf(ctx)
 	if via == "" {
-		return new(net.Dialer).DialContext(ctx, "tcp", addr)
+		return d.DialContext(ctx, "tcp", addr)
 	}
 	u, err := url.Parse(via)
 	if err != nil {
 		return nil, err
-	}
-	d := &net.Dialer{}
-	if deadline, ok := ctx.Deadline(); ok {
-		d.Deadline = deadline
 	}
 	return proxy.HTTPConnectDial("tcp", addr, u, d)
 }
@@ -53,14 +57,15 @@ func dialServer(ctx context.Context, addr string) (net.Conn, error) {
 // in. rclone negotiates only the algorithms of the keys pinned, so the one
 // key read here is all a target needs. Certificates are not asked for, since
 // rclone cannot pin one.
-func readHostKey(ctx context.Context, host, port string) (HostKey, error) {
+func readHostKey(ctx context.Context, get func(string) string) (HostKey, error) {
+	host, port := get("host"), get("port")
 	if port == "" {
 		port = "22"
 	}
 	ctx, cancel := context.WithTimeout(ctx, CheckWait)
 	defer cancel()
 	addr := net.JoinHostPort(host, port)
-	conn, err := dialServer(ctx, addr)
+	conn, err := dialServer(ctx, addr, get("socks_proxy"))
 	if err != nil {
 		return HostKey{}, fmt.Errorf("read the host key of %s: %w", addr, err)
 	}
@@ -126,7 +131,7 @@ func pinSaved(ctx context.Context, name string) error {
 	if get("type") != "sftp" || get("host") == "" || checksHostKey(get) {
 		return nil
 	}
-	key, err := readHostKey(ctx, get("host"), get("port"))
+	key, err := readHostKey(ctx, get)
 	if err != nil {
 		return err
 	}

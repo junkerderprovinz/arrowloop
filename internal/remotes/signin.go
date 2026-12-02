@@ -98,7 +98,7 @@ func pinTry(ctx context.Context, name string, settings map[string]string) (key *
 	if checksHostKey(get) || get("host") == "" {
 		return nil, false, nil
 	}
-	got, err := readHostKey(ctx, get("host"), get("port"))
+	got, err := readHostKey(ctx, get)
 	if err != nil {
 		return nil, false, err
 	}
