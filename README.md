@@ -176,7 +176,7 @@ If it has earned a place on your server or computer, toss a coin to your knight:
 
 ✅ yes · ⚠️ with a catch: off by default, a paid edition, one platform only or a community build · ❌ no · ❓ undocumented. Checked against each project's own documentation in September 2026, FolderSync and luckyBackup in November 2026.
 
-ArrowLoop has no relay of its own. To sync between two places over the internet, put both machines in one private network, as [Installing](https://junkerderprovinz.github.io/arrowloop/installing/#syncing-between-two-places-over-the-internet) describes.
+Files never go through a relay: ArrowLoop connects to each side itself, and the relay that pairs your instances carries only their messages. To sync between two places over the internet, put both machines in one private network, as [Installing](https://junkerderprovinz.github.io/arrowloop/installing/#syncing-between-two-places-over-the-internet) describes.
 
 <br>
 

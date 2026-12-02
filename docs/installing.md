@@ -489,6 +489,27 @@ instead, and has to be uninstalled before a release can be installed over it.
 What the app keeps on the phone and what it sends where is in the
 [privacy policy](https://github.com/junkerderprovinz/arrowloop/blob/main/PRIVACY.md).
 
+### From the phone to a computer
+
+The phone syncs with a computer the way it syncs with any server: the
+computer is a target. [Pairing](interface.md#pairing) lets the two see and
+start each other's jobs, but it moves no files.
+
+1. Let the computer take connections. On Linux, install and start the SSH
+   server, `openssh-server` on most distributions. On a Mac, switch on
+   **Remote Login** under System Settings, General, Sharing. On Windows,
+   share a folder, or add the optional OpenSSH Server feature.
+2. On the phone, open **More**, **Targets**, **Connect storage and clouds**
+   and pick **SFTP**, or **SMB / Windows share** for a shared folder. The host
+   is the computer's address on your network, and the user and password are
+   the ones you sign in to the computer with.
+3. Create a job with a folder on the phone on one side and that target on
+   the other.
+
+Away from home, the phone reaches the computer once both are in one private
+network, as [Syncing between two places over the internet](#syncing-between-two-places-over-the-internet)
+describes.
+
 ## As a single binary
 
 ```bash
@@ -501,8 +522,10 @@ and every storage backend it supports.
 ## Syncing between two places over the internet
 
 ArrowLoop connects to the other side itself, over SFTP, SMB, WebDAV or a
-cloud's own interface. It has no relay and no account of its own, so a laptop
-away from home reaches the server at home only if that server can be reached.
+cloud's own interface. No file goes through a relay, since the relay that
+pairs your instances carries only their messages, and there is no account to
+sign in to, so a laptop away from home reaches the server at home only if that
+server can be reached.
 Opening its SSH port to the internet is the way not to do that.
 
 Put both machines in one private network instead:

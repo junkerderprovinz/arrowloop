@@ -567,6 +567,13 @@ now** or **Cancel the run** works on them from there. Instances stands at the
 end of the Pairing tile, or in the sidebar once it is switched on in the
 **Sidebar** card on **Look**.
 
+Pairing carries these calls and no files. A job runs on one instance and
+syncs a folder there with a target that instance reaches, and nothing travels
+from one instance to another through the pairing or the relay. To sync the
+phone with a computer, add the computer as a target on the phone, as
+[From the phone to a computer](installing.md#from-the-phone-to-a-computer)
+describes.
+
 A job's name on such a card opens its page, marked **On** and the name of the
 instance it belongs to. **Edit** opens the usual editor for its sides,
 schedule, mode, exclusions and the other settings, and **Pause** holds it.

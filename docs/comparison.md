@@ -50,7 +50,8 @@ community build · ❌ no · ❓ undocumented.
 Checked against each project's own documentation in September 2026,
 FolderSync and luckyBackup in November 2026.
 
-ArrowLoop has no relay of its own. To sync between two places over the
-internet, put both machines in one private network, as
+Files never go through a relay: ArrowLoop connects to each side itself, and
+the relay that pairs your instances carries only their messages. To sync
+between two places over the internet, put both machines in one private network, as
 [Installing](installing.md#syncing-between-two-places-over-the-internet)
 describes.
