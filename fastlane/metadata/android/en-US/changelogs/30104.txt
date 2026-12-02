@@ -1,0 +1,1 @@
+A job whose VPN cannot connect, as on a wifi without internet, waits quietly instead of reporting a failed sync.

@@ -1,0 +1,1 @@
+Ein Auftrag, dessen VPN keine Verbindung bekommt, etwa im WLAN ohne Internet, wartet still, statt einen fehlgeschlagenen Abgleich zu melden.
