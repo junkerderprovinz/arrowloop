@@ -706,6 +706,25 @@ func (w touch) held(ends Ends) bool {
 	return lockprobe.Busy(full)
 }
 
+// refused opens a local file the action reads and returns the error when that
+// is not permitted. macOS copies between local folders with copyfile, which
+// reports such a file as "errno -1" and so hides why it failed.
+func (w touch) refused(ends Ends) error {
+	full, ok := LocalPath(ends.side(w.side), w.path)
+	if !ok || w.removes {
+		return nil
+	}
+	f, err := os.Open(full)
+	if err == nil {
+		f.Close()
+		return nil
+	}
+	if errors.Is(err, os.ErrPermission) {
+		return err
+	}
+	return nil
+}
+
 // wantsToTouch lists the existing files an action needs to get at, so a lock on
 // any of them is found before the action starts. A conflict touches a file on
 // each side, and a lock on either would stop it partway through.
@@ -791,6 +810,11 @@ func whyFailed(ends Ends, suspects []touch, what, ordinary string, err error) pl
 	}
 	if cloudOnly(err) {
 		return plan.Because("cloudOnly", "what", what, "error", err.Error())
+	}
+	for _, s := range suspects {
+		if denial := s.refused(ends); denial != nil {
+			return plan.Because(ordinary, "what", what, "error", denial.Error())
+		}
 	}
 	return plan.Because(ordinary, "what", what, "error", err.Error())
 }
