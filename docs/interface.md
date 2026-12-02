@@ -252,6 +252,20 @@ rclone.conf keeps each flag as an `override.` key in the target's section,
 for example `override.disable_http2 = true`, so rclone's command line uses
 them too.
 
+### Through Tor or another SOCKS proxy
+
+An SFTP or FTP target can take its own SOCKS5 proxy: **SOCKS5 proxy** under
+**Other settings**, written as `host:port` or `user:password@host:port`. Every
+connection of that target goes through the proxy, including the test that
+reads an SFTP server's host key, and the proxy resolves the host name itself.
+With Tor running on the same machine, enter `127.0.0.1:9050` and use the
+server's `.onion` address as the host.
+
+No other kind of target takes a proxy of its own, because a proxy would take
+it around the VPN it may be routed through. For the same reason, a target with
+a SOCKS proxy cannot be used in a job that goes
+[through a VPN](configuration.md#through-a-vpn).
+
 ### Targets built on another target
 
 Encrypted, Compressed, Split into pieces, Checksums, Cache, Archive files and
