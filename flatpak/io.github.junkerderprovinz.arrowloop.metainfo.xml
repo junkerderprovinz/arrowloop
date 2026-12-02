@@ -81,7 +81,7 @@
   <releases>
     <release version="3.1.1" date="2026-12-02">
       <description>
-        <p>The job editor tells paired instances that pairing carries no files, and the manual explains how a phone syncs with a computer.</p>
+        <p>The job editor tells paired instances that pairing carries no files, the manual explains how a phone syncs with a computer, and Every N counts from the end of the last run.</p>
       </description>
       <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.1.1</url>
     </release>

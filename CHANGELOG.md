@@ -10,7 +10,7 @@ The full notes for each release are in
 
 ## 3.1.1 - 2026-12-02
 
-ArrowLoop 3.1.1 tells paired instances in the job editor that pairing carries no files, and the manual explains how a phone syncs with a computer.
+ArrowLoop 3.1.1 tells paired instances in the job editor that pairing carries no files, explains in the manual how a phone syncs with a computer, and counts Every N from the end of the last run.
 
 ## ✨ Added
 
@@ -19,6 +19,10 @@ ArrowLoop 3.1.1 tells paired instances in the job editor that pairing carries no
 ## ⚡ Improved
 
 - **From the phone to a computer, in the manual.** The Android section explains how a phone syncs with a computer: the computer takes connections over SFTP or as a shared folder, the phone adds it under More, Targets, and a job joins a phone folder with it. The README and the comparison say that files never go through a relay, since the relay that pairs your instances carries only their messages ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
+
+## 🐛 Fixed
+
+- **Every N counts from the last run.** A job set to run every few hours counted from whenever ArrowLoop last set up its schedule, so opening the app, restarting it or saving a job pushed the next run back, and the job card showed the later time. The interval now counts from the end of the last run, and a turn missed while the computer was off keeps the same rhythm. Thanks to @Franzl123 for the report ([#323](https://github.com/junkerderprovinz/arrowloop/issues/323)).
 
 ## 🌐 Translations
 
