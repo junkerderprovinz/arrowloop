@@ -470,3 +470,20 @@ func TestASideTheVPNCannotCarryIsRefusedOnATrustedWifiToo(t *testing.T) {
 		t.Fatalf("the run ended with %v, want ErrVPNRefused", err)
 	}
 }
+
+// A VPN that does not come up, as on a network without internet, leaves the
+// job owed like a server out of reach rather than failing the wake-up.
+func TestAWakeUpHoldsAJobWhoseVPNDoesNotComeUp(t *testing.T) {
+	s := newVPNRunner(t, func(o *vpnconn.Options) { o.ConnectTimeout = 700 * time.Millisecond })
+	s.srv.Close()
+	cfg := s.r.Config()
+	cfg.Jobs = cfg.Jobs[:1]
+	cfg.Jobs[0].Schedule = "0 3 * * *"
+	s.r.Reload(cfg)
+	s.r.SetCondition(func(context.Context, job.Job) error { return nil })
+
+	due := s.r.RunDue(context.Background())
+	if due.Failed != 0 || due.Held != 1 || due.Reason != "" {
+		t.Errorf("held %d, failed %d, reason %q, want the job held", due.Held, due.Failed, due.Reason)
+	}
+}

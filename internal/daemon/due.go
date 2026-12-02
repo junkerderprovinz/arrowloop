@@ -275,6 +275,11 @@ func (r *Runner) noNetwork(ctx context.Context, key string) bool {
 // the failure a notification words as a server that could not be reached.
 func outOfReach(err error) bool {
 	f := failure.OfError(err)
+	if errors.Is(err, ErrVPNDown) {
+		// A tunnel that gets no handshake is mostly a network without
+		// internet. A provider refusing the login is something to fix.
+		return f == nil || f.Code != failure.SignInFailed
+	}
 	return f != nil && f.Code == failure.Unreachable
 }
 
