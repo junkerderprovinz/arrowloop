@@ -90,6 +90,9 @@ type Runner struct {
 	// told collects the new findings worth a message, for a wake-up that has
 	// nobody on the event stream to hear of them.
 	told []Found
+	// toldGone holds, per job, the last good run before a wake-up told that
+	// its server was gone, so a server that stays away is told once.
+	toldGone map[string]time.Time
 
 	// shadows lists the shadow copies runs have taken and not yet removed.
 	shadows string

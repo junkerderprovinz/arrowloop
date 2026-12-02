@@ -27,6 +27,9 @@
     <string name="notify_failed_no_engine">Der Motor ist nicht gestartet. Öffne ArrowLoop einmal und sieh auf der Motor-Karte nach.</string>
     <string name="notify_failed_cut">Android hat den Lauf abgebrochen, bevor er fertig war. Schalte die Akkuoptimierung für ArrowLoop aus, dann bekommen Läufe im Hintergrund mehr Zeit.</string>
 
+    <string name="notify_gone">„%1$s“ erreicht seinen Server nicht</string>
+    <string name="notify_gone_why">Der letzte Abgleich war am %1$s, seitdem antwortet der Server nicht. Prüfe, ob er eingeschaltet ist und die Adresse im Auftrag noch stimmt. Ist das Handy nur außerhalb seines Netzes, musst du nichts tun: Sobald der Server antwortet, gleicht der Auftrag wieder ab.</string>
+
     <string name="notify_held">„%1$s“ ist angehalten</string>
     <string name="notify_note">Hinweis zu „%1$s“</string>
     <string name="notify_held_why">%1$s. Öffne ArrowLoop und entscheide unter Anomalien.</string>

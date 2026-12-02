@@ -11,6 +11,7 @@ import (
 	"strings"
 	"syscall"
 	"testing"
+	"time"
 
 	"github.com/rclone/rclone/fs/config/obscure"
 
@@ -122,5 +123,44 @@ func TestARunRefusedInTheSystemsLanguageIsNamedInTheHistory(t *testing.T) {
 	}
 	if f := failure.Of(runs[0].Err); f == nil || f.Code != failure.Unreachable {
 		t.Errorf("Of(%q) = %+v, want a server out of reach", runs[0].Err, f)
+	}
+}
+
+// awayFor gives the runner's job a last good run that long ago.
+func awayFor(t *testing.T, r *Runner, ago time.Duration) {
+	t.Helper()
+	j := r.config().Jobs[0]
+	finished := time.Now().Add(-ago)
+	if err := r.hist.Record(context.Background(), history.Run{JobID: j.Key(), Job: j.Name, Started: finished.Add(-time.Minute), Finished: finished}, nil); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// A server that has been out of reach for longer than a job may be overdue is
+// probably gone, so the wake-up names it, once.
+func TestAServerGoneLongerThanTheJobMayBeOverdueIsNamedOnce(t *testing.T) {
+	r := dueTo(t, homeNAS())
+	r.config().Retry.Wait = "1ns"
+	awayFor(t, r, 5*24*time.Hour)
+
+	first := r.RunDue(context.Background())
+	if first.Failed != 0 || first.Held != 1 || len(first.Gone) != 1 || first.Gone[0].Job != "photos" {
+		t.Fatalf("held %d, failed %d, gone %+v, want photos named as gone", first.Held, first.Failed, first.Gone)
+	}
+	if since := time.Since(first.Gone[0].Since); since < 5*24*time.Hour-time.Minute || since > 5*24*time.Hour+time.Minute {
+		t.Errorf("gone since %s, want the last good run five days ago", first.Gone[0].Since)
+	}
+	if again := r.RunDue(context.Background()); len(again.Gone) != 0 || again.Held != 1 {
+		t.Errorf("next wake-up held %d, gone %+v, want it quiet once told", again.Held, again.Gone)
+	}
+}
+
+// A day away from home is not long enough to be told about.
+func TestAServerOutOfReachForADayStaysQuiet(t *testing.T) {
+	r := dueTo(t, homeNAS())
+	awayFor(t, r, 24*time.Hour)
+
+	if due := r.RunDue(context.Background()); due.Failed != 0 || due.Held != 1 || len(due.Gone) != 0 {
+		t.Errorf("held %d, failed %d, gone %+v, want the run held", due.Held, due.Failed, due.Gone)
 	}
 }

@@ -206,6 +206,9 @@ func (r *Runner) RunDue(ctx context.Context) Due {
 			// stays owed and its retries go on, and a server that stays away
 			// gets the note about a job that keeps failing.
 			out.Held++
+			if since, gone := r.goneTooLong(ctx, key, time.Now()); gone {
+				out.Gone = append(out.Gone, Gone{Job: name, Since: since})
+			}
 		case err != nil:
 			out.Failed++
 			if out.Reason == "" {
@@ -227,6 +230,37 @@ func (r *Runner) RunDue(ctx context.Context) Due {
 	}
 	out.Found = r.drainTold()
 	return out
+}
+
+// goneTooLong reports whether a job whose server is out of reach has missed
+// its turn by more than it may be overdue, and when it last succeeded. Such a
+// server is probably gone, so it answers yes once per last good run rather
+// than at every wake-up.
+func (r *Runner) goneTooLong(ctx context.Context, key string, now time.Time) (time.Time, bool) {
+	cfg := r.config()
+	after := cfg.Anomalies.OverdueAfter()
+	j, ok := cfg.Find(key)
+	if after == 0 || !ok {
+		return time.Time{}, false
+	}
+	parsed, err := job.ParseSchedule(j.Schedule)
+	if err != nil {
+		return time.Time{}, false
+	}
+	last, ok, err := r.lastSuccess(ctx, key)
+	if err != nil || !ok || now.Sub(parsed.Next(last)) <= after {
+		return time.Time{}, false
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.toldGone[key].Equal(last) {
+		return time.Time{}, false
+	}
+	if r.toldGone == nil {
+		r.toldGone = map[string]time.Time{}
+	}
+	r.toldGone[key] = last
+	return last, true
 }
 
 // noNetwork reports whether the run conditions would now hold a job for want of
@@ -258,6 +292,9 @@ type Due struct {
 	// leaves out.
 	Deleted   int `json:"deleted"`
 	Conflicts int `json:"conflicts"`
+	// Gone names the held jobs whose server has been out of reach for longer
+	// than they may be overdue, each once, for a notification that says so.
+	Gone []Gone `json:"gone,omitempty"`
 	// Reason is the first failure's message, which a notification shows.
 	Reason string `json:"reason,omitempty"`
 	// Found is what the wake-up found that somebody should hear of: a job a
@@ -265,6 +302,12 @@ type Due struct {
 	Found []Found `json:"found,omitempty"`
 	// Jobs is what each job came to, in the order they ran.
 	Jobs []Outcome `json:"-"`
+}
+
+// Gone is a job whose server a wake-up found gone, and when it last succeeded.
+type Gone struct {
+	Job   string    `json:"job"`
+	Since time.Time `json:"since"`
 }
 
 // Outcome is what one job of a wake-up came to. Err is the reason a run

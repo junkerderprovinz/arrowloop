@@ -11,6 +11,7 @@ import android.content.pm.ServiceInfo
 import android.os.Binder
 import android.os.Build
 import android.os.IBinder
+import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.util.Log
 import org.json.JSONArray
@@ -227,6 +228,7 @@ class EngineService : Service() {
      */
     private fun report(due: Due) {
         due.found.forEach(::tellFound)
+        due.gone.forEach(::tellGone)
         if (due.failed > 0) {
             tell(CHANNEL_FAILED, FAILED_ID, getString(R.string.notify_failed), whyFailed(due))
             return
@@ -260,6 +262,21 @@ class EngineService : Service() {
         val title = getString(if (found.held) R.string.notify_held else R.string.notify_note, found.job)
         val detail = if (found.held) getString(R.string.notify_held_why, getString(what)) else getString(what)
         tell(CHANNEL_ANOMALY, ANOMALY_ID + (found.job.hashCode() and 0xffff), title, detail)
+    }
+
+    /**
+     * Posts that a job has not reached its server for longer than it may be
+     * overdue. It stays up when the app opens, unlike a finding, since no
+     * screen tells it.
+     */
+    private fun tellGone(gone: Gone) {
+        val last = DateUtils.formatDateTime(this, gone.since, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME)
+        tell(
+            CHANNEL_FAILED,
+            GONE_ID + (gone.job.hashCode() and 0x7fff),
+            getString(R.string.notify_gone, gone.job),
+            getString(R.string.notify_gone_why, last),
+        )
     }
 
     /** Posts a notification that replaces the previous one with the same id. */
@@ -315,6 +332,7 @@ class EngineService : Service() {
         val failure: String = "",
         val params: Map<String, String> = emptyMap(),
         val found: List<Found> = emptyList(),
+        val gone: List<Gone> = emptyList(),
         /** The HTTP status of a start the engine turned down, counted in failed. */
         val refused: Int = 0,
     ) {
@@ -323,6 +341,9 @@ class EngineService : Service() {
 
     /** A new finding the engine thinks somebody should hear of. */
     private data class Found(val job: String, val kind: String, val held: Boolean)
+
+    /** A job whose server has been out of reach for longer than it may be overdue, and when it last synced. */
+    private data class Gone(val job: String, val since: Long)
 
     private fun runDueNow(): Due {
         val call = Engine.connect(this, "/api/run-due")
@@ -338,10 +359,15 @@ class EngineService : Service() {
 
         val json = JSONObject(body)
         val found = json.optJSONArray("found")
+        val gone = json.optJSONArray("gone")
         return Due(
             found = (0 until (found?.length() ?: 0)).map {
                 val one = found!!.getJSONObject(it)
                 Found(one.optString("job"), one.optString("kind"), one.optBoolean("held"))
+            },
+            gone = (0 until (gone?.length() ?: 0)).map {
+                val one = gone!!.getJSONObject(it)
+                Gone(one.optString("job"), lastSync(one.optString("since")))
             },
             ran = json.optInt("ran"),
             failed = json.optInt("failed"),
@@ -617,6 +643,8 @@ class EngineService : Service() {
         /** Fixed ids, so the latest run replaces the previous notification. */
         const val DONE_ID = 2
         const val FAILED_ID = 3
+        /** The first of a range of ids below the findings', one per job whose server is gone. */
+        const val GONE_ID = 0x8000
         /** The first of a range of ids, one per job with a finding. */
         const val ANOMALY_ID = 0x10000
         const val ACTION_STOP = "arrowloop.halleluja.design.STOP"
