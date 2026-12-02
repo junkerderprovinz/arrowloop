@@ -1,0 +1,1 @@
+An SFTP target behind Tor or another SOCKS proxy passes its test, since ArrowLoop reads the server's host key through the proxy too.

@@ -8,6 +8,18 @@ The full notes for each release are in
 [`.github/release-notes/`](.github/release-notes/) and on the
 [releases page](https://github.com/junkerderprovinz/arrowloop/releases).
 
+## 3.1.2 - 2026-12-02
+
+ArrowLoop 3.1.2 tests an SFTP target behind Tor or another SOCKS proxy through that proxy, and the manual explains how to set one up.
+
+## ⚡ Improved
+
+- **Tor and SOCKS proxies, in the manual.** The Targets section explains how an SFTP or FTP target reaches its server through Tor or another SOCKS5 proxy, and why the other kinds of target take no proxy of their own ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
+
+## 🐛 Fixed
+
+- **An SFTP target behind a SOCKS proxy passes its test.** Testing or saving an SFTP target with a SOCKS5 proxy read the server's host key over a direct connection, so a server that only the proxy can reach, such as a `.onion` address behind Tor, failed with "no such host". ArrowLoop reads the host key through the proxy too. Thanks to @NearestWater262 for asking about Tor ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
+
 ## 3.1.1 - 2026-12-02
 
 ArrowLoop 3.1.1 tells paired instances in the job editor that pairing carries no files, explains in the manual how a phone syncs with a computer, and counts Every N from the end of the last run.
