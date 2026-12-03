@@ -1,0 +1,323 @@
+package peerfs_test
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/rclone/rclone/fs"
+	"github.com/rclone/rclone/fs/accounting"
+	"github.com/rclone/rclone/fs/operations"
+	"github.com/rclone/rclone/fs/sync"
+	"github.com/rclone/rclone/fstest/fstests"
+
+	_ "github.com/rclone/rclone/backend/local"
+
+	"github.com/junkerderprovinz/parleyport/kit/group"
+	"github.com/junkerderprovinz/parleyport/kit/member"
+
+	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
+	"github.com/junkerderprovinz/arrowloop/internal/shares"
+)
+
+// cellar is the member the tests reach, which shares "docs" for writing and
+// "photos" for reading.
+const cellar = "cellar"
+
+var (
+	docs, photos string
+	reached      peerfs.Peer
+)
+
+func TestMain(m *testing.M) {
+	dir, err := os.MkdirTemp("", "arrowloop-peerfs-test")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	// fstests reads the rclone configuration named here instead of the one
+	// of whoever runs the tests.
+	conf := filepath.Join(dir, "rclone.conf")
+	if err := os.WriteFile(conf, nil, 0o600); err == nil {
+		err = os.Setenv("RCLONE_CONFIG", conf)
+	}
+	// fstests looks for the scripts that start rclone's test servers in
+	// fstest/testserver/init.d above the working folder, and this backend
+	// needs none.
+	servers := filepath.Join(dir, "fstest", "testserver", "init.d")
+	if err == nil {
+		err = os.MkdirAll(servers, 0o755)
+	}
+	if err == nil {
+		err = os.Chdir(dir)
+	}
+	docs, photos = filepath.Join(dir, "docs"), filepath.Join(dir, "photos")
+	for _, d := range []string{docs, photos} {
+		if err == nil {
+			err = os.Mkdir(d, 0o755)
+		}
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	srv := shares.New(func() []shares.Share {
+		return []shares.Share{{ID: "docs", Path: docs, Write: true}, {ID: "photos", Path: photos}}
+	})
+	srv.CallerOf = func(context.Context) (group.Caller, bool) {
+		return group.Caller{ID: "attic", Kind: member.KindInstance}, true
+	}
+	reached = direct{srv}
+	peerfs.Use(func() peerfs.Peer { return reached })
+	code := m.Run()
+	os.RemoveAll(dir)
+	os.Exit(code)
+}
+
+// direct reaches cellar by handing each call straight to its shares.Server,
+// the way the group hands on a call from an approved instance.
+type direct struct{ srv *shares.Server }
+
+func (d direct) serve(ctx context.Context, h http.Handler, id, method, path string, body io.Reader, n int64) (*httptest.ResponseRecorder, error) {
+	if id != cellar {
+		return nil, group.ErrUnreachable
+	}
+	req := httptest.NewRequestWithContext(ctx, method, path, body)
+	req.ContentLength = n
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	return rec, nil
+}
+
+func (d direct) Call(ctx context.Context, id, method, path string, body []byte) (int, []byte, error) {
+	rec, err := d.serve(ctx, d.srv.Handler(), id, method, path, bytes.NewReader(body), int64(len(body)))
+	if err != nil {
+		return 0, nil, err
+	}
+	return rec.Code, rec.Body.Bytes(), nil
+}
+
+func (d direct) Stream(ctx context.Context, id, path string) (int, io.ReadCloser, error) {
+	rec, err := d.serve(ctx, d.srv.Stream(), id, http.MethodGet, path, http.NoBody, 0)
+	if err != nil {
+		return 0, nil, err
+	}
+	if rec.Code == http.StatusOK && rec.Header().Get("Content-Length") != fmt.Sprint(rec.Body.Len()) {
+		return 0, nil, group.ErrStreamBroken
+	}
+	return rec.Code, io.NopCloser(rec.Body), nil
+}
+
+func (d direct) Upload(ctx context.Context, id, path string, body io.Reader, n int64) (int, []byte, error) {
+	rec, err := d.serve(ctx, d.srv.Upload(), id, http.MethodPost, path, &exact{r: body, left: n}, n)
+	if err != nil {
+		return 0, nil, err
+	}
+	return rec.Code, rec.Body.Bytes(), nil
+}
+
+// exact fails where an upload of the wrong length would end, as the group's
+// uploads do.
+type exact struct {
+	r    io.Reader
+	left int64
+}
+
+func (e *exact) Read(p []byte) (int, error) {
+	n, err := e.r.Read(p)
+	e.left -= int64(n)
+	switch {
+	case e.left < 0, errors.Is(err, io.EOF) && e.left != 0:
+		return n, group.ErrStreamBroken
+	}
+	return n, err
+}
+
+func TestIntegration(t *testing.T) {
+	fstests.Run(t, &fstests.Opt{
+		RemoteName:  ":arrowloop-peer,member=" + cellar + ",share=docs:",
+		NilObject:   (*peerfs.Object)(nil),
+		QuickTestOK: true,
+	})
+}
+
+func write(t *testing.T, dir, name, content string, when time.Time) {
+	t.Helper()
+	p := filepath.Join(dir, filepath.FromSlash(name))
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(p, when, when); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func newFs(t *testing.T, remote string) fs.Fs {
+	t.Helper()
+	f, err := fs.NewFs(context.Background(), remote)
+	if err != nil {
+		t.Fatalf("NewFs(%s): %v", remote, err)
+	}
+	return f
+}
+
+func TestASyncCarriesAFolderToTheShareAndBack(t *testing.T) {
+	// The errors fstests provoked on purpose count in the global stats, and a
+	// sync deletes nothing after an error.
+	ctx := accounting.WithStatsGroup(context.Background(), t.Name())
+	src, back := t.TempDir(), t.TempDir()
+	when := time.Date(2026, 5, 4, 3, 2, 1, 0, time.UTC)
+	write(t, src, "letters/to-anna.txt", "dear anna", when)
+	write(t, src, "letters/2026/q1.txt", strings.Repeat("ledger ", 40000), when)
+	write(t, src, "empty.txt", "", when)
+	write(t, src, "stale.txt", "gone soon", when)
+
+	peer := newFs(t, ":arrowloop-peer,member="+cellar+",share=docs:roundtrip")
+	if err := sync.Sync(ctx, peer, newFs(t, src), false); err != nil {
+		t.Fatalf("sync to the share: %v", err)
+	}
+	if err := os.Remove(filepath.Join(src, "stale.txt")); err != nil {
+		t.Fatal(err)
+	}
+	write(t, src, "letters/to-anna.txt", "dear anna, again", when.Add(time.Hour))
+	if err := sync.Sync(ctx, peer, newFs(t, src), false); err != nil {
+		t.Fatalf("second sync to the share: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(docs, "roundtrip", "stale.txt")); !errors.Is(err, os.ErrNotExist) {
+		t.Error("a file deleted at the source is still in the share")
+	}
+
+	if err := sync.Sync(ctx, newFs(t, back), peer, false); err != nil {
+		t.Fatalf("sync from the share: %v", err)
+	}
+	if err := operations.Check(ctx, &operations.CheckOpt{Fdst: newFs(t, back), Fsrc: newFs(t, src), OneWay: false}); err != nil {
+		t.Errorf("what came back differs from what was sent: %v", err)
+	}
+	info, err := os.Stat(filepath.Join(back, "letters", "to-anna.txt"))
+	if err != nil || !info.ModTime().Equal(when.Add(time.Hour)) {
+		t.Errorf("to-anna.txt came back as %v, %v, want it from %v", info, err, when.Add(time.Hour))
+	}
+}
+
+func TestARangeIsReadFromTheMiddleOfAFile(t *testing.T) {
+	ctx := context.Background()
+	write(t, docs, "range/digits.txt", "0123456789", time.Now())
+	o, err := newFs(t, ":arrowloop-peer,member="+cellar+",share=docs:range").NewObject(ctx, "digits.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		option fs.OpenOption
+		want   string
+	}{
+		{&fs.SeekOption{Offset: 7}, "789"},
+		{&fs.RangeOption{Start: 2, End: 4}, "234"},
+		{&fs.RangeOption{Start: -1, End: 3}, "789"},
+	} {
+		rc, err := o.Open(ctx, c.option)
+		if err != nil {
+			t.Fatalf("open %v: %v", c.option, err)
+		}
+		got, err := io.ReadAll(rc)
+		_ = rc.Close()
+		if err != nil || string(got) != c.want {
+			t.Errorf("open %v = %q, %v, want %q", c.option, got, err, c.want)
+		}
+	}
+}
+
+func TestAReadOnlyShareTakesNoFile(t *testing.T) {
+	ctx := context.Background()
+	f := newFs(t, ":arrowloop-peer,member="+cellar+",share=photos:")
+	_, err := operations.Rcat(ctx, f, "planted.txt", io.NopCloser(strings.NewReader("x")), time.Now(), nil)
+	if err == nil {
+		t.Fatal("a read-only share took a file")
+	}
+	if _, err := os.Stat(filepath.Join(photos, "planted.txt")); !errors.Is(err, os.ErrNotExist) {
+		t.Error("the file landed in the read-only share")
+	}
+	if err := f.Mkdir(ctx, "new"); err == nil {
+		t.Error("a read-only share took a new folder")
+	}
+}
+
+func TestAnUnknownShareIsNoEmptyFolder(t *testing.T) {
+	f := newFs(t, ":arrowloop-peer,member="+cellar+",share=attic:")
+	_, err := f.List(context.Background(), "")
+	if err == nil || errors.Is(err, fs.ErrorDirNotFound) {
+		t.Errorf("listing a share that does not exist = %v, want it named as such", err)
+	}
+}
+
+func TestWithoutAGroupNothingIsReached(t *testing.T) {
+	peerfs.Use(func() peerfs.Peer { return nil })
+	defer peerfs.Use(func() peerfs.Peer { return reached })
+	f := newFs(t, ":arrowloop-peer,member="+cellar+",share=docs:")
+	if _, err := f.List(context.Background(), ""); !errors.Is(err, peerfs.ErrNoGroup) {
+		t.Errorf("listing outside a group = %v, want ErrNoGroup", err)
+	}
+}
+
+func TestTheOptionsAreRequired(t *testing.T) {
+	for _, remote := range []string{":arrowloop-peer,share=docs:", ":arrowloop-peer,member=" + cellar + ":"} {
+		if _, err := fs.NewFs(context.Background(), remote); err == nil {
+			t.Errorf("NewFs(%s) took a remote with an option missing", remote)
+		}
+	}
+}
+
+// busyOnce turns the first call and the first stream away, as a member does
+// that is serving as many as it may.
+type busyOnce struct {
+	direct
+	called, streamed bool
+}
+
+func (b *busyOnce) Call(ctx context.Context, id, method, path string, body []byte) (int, []byte, error) {
+	if !b.called {
+		b.called = true
+		return http.StatusTooManyRequests, []byte(`{"code":"memberBusy"}`), nil
+	}
+	return b.direct.Call(ctx, id, method, path, body)
+}
+
+func (b *busyOnce) Stream(ctx context.Context, id, path string) (int, io.ReadCloser, error) {
+	if !b.streamed {
+		b.streamed = true
+		return http.StatusServiceUnavailable, io.NopCloser(strings.NewReader(`{"code":"streamBusy"}`)), nil
+	}
+	return b.direct.Stream(ctx, id, path)
+}
+
+func TestABusyMemberIsAskedAgain(t *testing.T) {
+	ctx := context.Background()
+	write(t, docs, "busy/note.txt", "later", time.Now())
+	busy := &busyOnce{direct: reached.(direct)}
+	peerfs.Use(func() peerfs.Peer { return busy })
+	defer peerfs.Use(func() peerfs.Peer { return reached })
+
+	o, err := newFs(t, ":arrowloop-peer,member="+cellar+",share=docs:busy").NewObject(ctx, "note.txt")
+	if err != nil {
+		t.Fatalf("finding a file at a busy member: %v", err)
+	}
+	rc, err := o.Open(ctx)
+	if err != nil {
+		t.Fatalf("reading a file at a busy member: %v", err)
+	}
+	defer rc.Close()
+	if got, err := io.ReadAll(rc); err != nil || string(got) != "later" {
+		t.Errorf("read %q, %v", got, err)
+	}
+}
