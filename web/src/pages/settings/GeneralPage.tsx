@@ -7,13 +7,14 @@ import { useT } from '../../lib/i18n'
 import { AutoBackupCard } from './AutoBackupCard'
 import { Reading, useEngineSettings } from './engineSettings'
 import { HistoryCard } from './HistoryCard'
+import { KeyBackupCard } from './KeyBackupCard'
 import { SettingsRow } from './rows'
 import { SystemLogCard } from './SystemLogCard'
 
 /**
- * What concerns the app as a whole: this computer's window and start where
- * there is a desktop app, the settings backups, how hard the engine may work
- * on this machine, how long its history keeps a run and what went wrong
+ * What concerns the app as a whole: this computer's window, start and key
+ * where there is a desktop app, the settings backups, how hard the engine may
+ * work on this machine, how long its history keeps a run and what went wrong
  * outside the runs.
  */
 export function GeneralPage({
@@ -63,9 +64,11 @@ export function GeneralPage({
       )}
 
       <AutoBackupCard hueIndex={windowSettings ? 1 : 0} />
-      <WorkloadCard hueIndex={windowSettings ? 2 : 1} />
-      <HistoryCard hueIndex={windowSettings ? 3 : 2} />
-      <SystemLogCard hueIndex={windowSettings ? 4 : 3} />
+      {/* The window has no Security tile, since nobody else signs in there. */}
+      {windowSettings && <KeyBackupCard hueIndex={2} />}
+      <WorkloadCard hueIndex={windowSettings ? 3 : 1} />
+      <HistoryCard hueIndex={windowSettings ? 4 : 2} />
+      <SystemLogCard hueIndex={windowSettings ? 5 : 3} />
     </Stack>
   )
 }

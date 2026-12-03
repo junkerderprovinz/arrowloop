@@ -765,6 +765,8 @@ export const api = {
     call<ConnectInfo>("/api/connect/join", { method: "POST", body: JSON.stringify({ phrase }) }),
   /** The phone's engine has no password, so the words come back without one. */
   revealPhrase: () => call<Phrase>("/api/connect/reveal", { method: "POST", body: "{}" }),
+  /** This install's key as 64 hex characters, for a backup. */
+  showKey: () => call<{ key: string }>("/api/key/show", { method: "POST", body: "{}" }),
   leaveGroup: () => call<void>("/api/connect", { method: "DELETE" }),
   /** What the others call this phone; empty for the engine's host name. */
   renameInstance: (instance: string) =>

@@ -9,6 +9,7 @@ import { useT } from '../lib/i18n'
 import { arrivalCode, dropArrival, signIn } from '../lib/signIn'
 import { tileText } from '../lib/signInWords'
 import { useToast } from '../lib/toast'
+import { KeyBackupCard } from './settings/KeyBackupCard'
 
 // One account with one role, so the accounts card stays out.
 const CARDS: SignInTileCard[] = ['password', 'askPassword', 'twoFactor', 'passkeys', 'sessions', 'tokens', 'services']
@@ -90,6 +91,7 @@ export function Security() {
           hueStart={fromEnv ? 1 : 0}
         />
       </div>
+      <KeyBackupCard hueIndex={CARDS.length} />
     </div>
   )
 }

@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import Constants from "expo-constants";
 import { api } from "../api";
+import { AppKeySection } from "../appKeySection";
 import { AutoBackupSection } from "../autoBackup";
 import { HistorySection } from "../historySection";
 import { SystemLogSection } from "../systemLogSection";
@@ -1060,6 +1061,10 @@ export function Settings() {
 
       <OnTile section="autoBackup">
         <AutoBackupSection hue={11} />
+      </OnTile>
+
+      <OnTile section="appKey">
+        <AppKeySection hue={14} />
       </OnTile>
 
       <OnTile section="history">

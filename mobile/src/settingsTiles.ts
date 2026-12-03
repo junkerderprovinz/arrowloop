@@ -29,7 +29,7 @@ const TILES: SettingsTile[] = [
 /**
  * The settings pages in the web's order. The web's Safety and Security have
  * no phone counterpart: the phone's lock sits with the phone's other
- * permissions under General.
+ * permissions under General, and the key's backup beside the settings' own.
  */
 export function settingsTiles(can: { pairable: boolean; vpn: boolean }): SettingsTile[] {
   return TILES.filter((tile) => (tile.id !== "pairing" || can.pairable) && (tile.id !== "integrations" || can.vpn));
@@ -88,6 +88,7 @@ export type SectionId =
   | "engine"
   | "backup"
   | "autoBackup"
+  | "appKey"
   | "history"
   | "systemLog"
   | "server"
@@ -113,6 +114,7 @@ export const SECTION_TILE: Record<SectionId, TileId> = {
   engine: "general",
   backup: "general",
   autoBackup: "general",
+  appKey: "general",
   history: "general",
   systemLog: "general",
   server: "apps",

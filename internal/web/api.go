@@ -242,6 +242,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/settings", s.readSettings)
 	mux.HandleFunc("PUT /api/settings", s.writeSettings)
 	mux.HandleFunc("POST /api/notify/test", s.testNotify)
+	mux.HandleFunc("POST /api/key/show", s.showKey)
 	if s.VPN != nil {
 		s.vpnRoutes(mux)
 	}

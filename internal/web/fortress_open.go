@@ -33,7 +33,8 @@ func openedPath(p string) bool {
 // closedPrefixes are the doors closed to a page another app opened through
 // the fortress, each with what lies under it: whoever holds the phrase may
 // try, so nothing there resets or replaces the way in, mints a key or a
-// token, feeds a dashboard, or opens a page in turn.
+// token, hands out the install's key, feeds a dashboard, or opens a page in
+// turn.
 var closedPrefixes = []string{
 	signin.APIPrefix + "reset",
 	signin.APIPrefix + "reset-code",
@@ -47,6 +48,7 @@ var closedPrefixes = []string{
 	status.LogPath,
 	"/api/fortress/open",
 	"/api/fortress/members",
+	"/api/key",
 	strings.TrimSuffix(kitfortress.OpenPath, "/"),
 }
 
