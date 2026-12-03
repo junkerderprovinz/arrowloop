@@ -11,6 +11,7 @@ import { AccessNotice, mayRunAll, useFileAccess } from "../fileAccess";
 import { useT } from "../i18n";
 import { animateNext, useMotion } from "../motion";
 import type { Nav, OverviewStack } from "../nav";
+import { KeyLostNotice } from "../notice";
 import { OtherInstances } from "../otherInstances";
 import { RunProgress, useRunProgress, type Progress } from "../progress";
 import { useEngineSettings } from "../settings";
@@ -159,6 +160,7 @@ export function Overview() {
     <Floating>
       <Page fab spread>
         {access === false ? <AccessNotice /> : null}
+        <KeyLostNotice />
 
         <Summary jobs={jobs} />
 

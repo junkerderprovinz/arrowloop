@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/parleyport/kit/signin"
+	"github.com/junkerderprovinz/parleyport/kit/signin/filestore"
 )
 
 // install is an ArrowLoop folder as the version before the sign-in package
@@ -402,4 +403,40 @@ func (m memStore) Apply(_ context.Context, docs ...signin.Doc) error {
 		m[d.Kind+"/"+d.ID] = d.Data
 	}
 	return nil
+}
+
+func TestASignInFileSealedBeforeAgeIsSealedWithAgeOnOpen(t *testing.T) {
+	in := newInstall(t)
+	path := filepath.Join(filepath.Dir(in.config), SignInFileName)
+	older, err := signin.NewSealer(testKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := filestore.Open(path, older)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := signin.Doc{Kind: "note", ID: "kept", Data: []byte(`"across the upgrade"`)}
+	if err := before.Apply(context.Background(), doc); err != nil {
+		t.Fatal(err)
+	}
+
+	in.start("", "")
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.HasPrefix(raw, []byte("age-encryption.org/v1\n")) {
+		t.Fatalf("%s is not sealed with age: %q", SignInFileName, raw[:min(len(raw), 40)])
+	}
+	after, err := filestore.Open(path, &fileSeal{Sealer: older, key: testKey})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := after.Get(context.Background(), doc.Kind, doc.ID); err != nil || !bytes.Equal(got, doc.Data) {
+		t.Errorf("the document came back as %q, %v", got, err)
+	}
+	if _, err := OpenSignIn(SignIn{ConfigPath: in.config, Key: otherKey}); err == nil {
+		t.Error("the sign-in opened under another key")
+	}
 }

@@ -573,6 +573,16 @@ class EngineModule(private val context: ReactApplicationContext) :
         }
     }
 
+    /** Whether the Android Keystore lost the engine's key and the notice about it is still unread. */
+    @ReactMethod
+    fun lostKey(promise: Promise) = promise.resolve(keyLost(Engine.home(context)))
+
+    @ReactMethod
+    fun readLostKey(promise: Promise) {
+        keyLostRead(Engine.home(context))
+        promise.resolve(null)
+    }
+
     /**
      * Copies a string to the clipboard, since React Native's own Clipboard is
      * deprecated. The label, shown in the clipboard history, is the app's name.

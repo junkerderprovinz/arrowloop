@@ -38,4 +38,12 @@ describe('the General tile', () => {
     expect(screen.queryByRole('switch', { name: 'Update automatically' })).toBeNull()
     expect(screen.queryByText('Updates come through your software centre')).toBeNull()
   })
+
+  it('offers the key backup in the desktop window only', () => {
+    render(<GeneralPage window={windowSettings} onWindow={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Show key' })).toBeTruthy()
+    cleanup()
+    render(<GeneralPage window={null} onWindow={() => {}} />)
+    expect(screen.queryByRole('button', { name: 'Show key' })).toBeNull()
+  })
 })

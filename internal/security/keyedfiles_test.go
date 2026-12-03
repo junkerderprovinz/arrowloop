@@ -1,7 +1,11 @@
 package security_test
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
+	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
@@ -15,6 +19,20 @@ func TestEveryStoreSealedWithTheKeyKeepsAnUnfinishedKeyFile(t *testing.T) {
 	for _, name := range []string{security.FileName, security.SignInFileName, pairing.FileName, vpnconn.FileName} {
 		if !slices.Contains(security.KeyedFiles, name) {
 			t.Errorf("%s is sealed with the key but missing from the list", name)
+		}
+	}
+}
+
+// The phone app moves these aside itself when the Android Keystore lost the
+// key, before the engine runs, so its list has to name every one of them.
+func TestThePhoneMovesAsideEveryStoreSealedWithALostKey(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "mobile", "native", "java", "arrowloop", "halleluja", "design", "AppKey.kt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range security.KeyedFiles {
+		if !strings.Contains(string(raw), strconv.Quote(name)) {
+			t.Errorf("AppKey.kt does not move %s aside", name)
 		}
 	}
 }

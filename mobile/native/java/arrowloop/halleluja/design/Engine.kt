@@ -270,6 +270,7 @@ object Engine {
         builder.directory(home(context))
         builder.environment()["ARROWLOOP_ADDR"] = ADDRESS
         builder.environment()["ARROWLOOP_APP_TOKEN"] = renewToken(context)
+        builder.environment().putAll(AppKey.environment(context) { note(context, it) })
         // HOME is where rclone looks for its own configuration, and without it
         // the engine would write the remotes somewhere that is not this app's.
         builder.environment()["HOME"] = home(context).absolutePath

@@ -84,10 +84,13 @@ again for it, apart from the sign-in a restart always cost before.
 
 The key comes from `ARROWLOOP_APP_KEY`, 64 hexadecimal characters such as
 `openssl rand -hex 32` prints, or without it from `/config/app.key`, drawn on
-the first start. A copy of all of `/config` carries that file too, so setting
-the variable keeps the key out of it. Keep the key: under another one
-`signin.json` does not open, and the container refuses to start until the old
-key is back or the file is deleted.
+the first start. The sign-in, the pairing and the VPN logins are sealed with
+[age](https://age-encryption.org) to a post-quantum hybrid key made from it,
+so the key alone is enough to open them again. Files an older version sealed
+are sealed this way at the next start. A copy of all of `/config` carries
+`app.key` too, so setting the variable keeps the key out of it. Keep the key:
+under another one `signin.json` does not open, and the container refuses to
+start until the old key is back or the file is deleted.
 
 #### A forgotten password
 
@@ -250,6 +253,19 @@ instead; see [the command line](cli.md). To sync on schedule without keeping the
 app open at all, let cron, Task Scheduler or a systemd timer start
 `ArrowLoop run-due` now and then, which runs whatever is due and exits; see
 [from the desktop app](cli.md#from-the-desktop-app).
+
+The install's key, which seals the pairing, the VPN logins and the password,
+lives in the system's key store rather than beside the configuration: in
+Credential Manager on Windows, the Keychain on macOS and the Secret Service
+(GNOME Keyring, KWallet) on Linux. A copy of the configuration folder therefore
+opens none of them. An `app.key` from an earlier version moves into
+the key store at the next start, and the file goes once the key reads back
+unchanged. Where no key store answers, such as on a Linux desktop without one,
+the key stays in `app.key` and the log says so. `ARROWLOOP_APP_KEY` wins over
+both. Moved to another computer or user account, the folder finds no key: if
+it holds a pairing, a VPN login or a password, ArrowLoop refuses to start and
+names the file, and deleting it lets ArrowLoop start so you can set that up
+again.
 
 ### As a Flatpak
 
@@ -497,6 +513,9 @@ for Chromebooks with an Intel or AMD processor and the Android emulator.
 The APK is signed with the project's own key, so a later release installs over
 an earlier one. An APK from an ordinary CI run carries the public debug key
 instead, and has to be uninstalled before a release can be installed over it.
+
+The app seals the install's key with a key the Android Keystore never hands
+out, so a copy of the app's files opens neither the pairing nor the VPN logins.
 
 What the app keeps on the phone and what it sends where is in the
 [privacy policy](https://github.com/junkerderprovinz/arrowloop/blob/main/PRIVACY.md).

@@ -157,7 +157,7 @@ func run() error {
 	}
 	cfg = cfg.StateByID(log.Printf)
 	// Checks a password that ARROWLOOP_PASSWORD_HASH sets for this window.
-	key, err := security.LoadKey(configPath)
+	key, err := security.LoadKeyFrom(configPath, systemKeyStore{folder: filepath.Dir(configPath)}, log.Printf)
 	if err != nil {
 		return err
 	}

@@ -423,7 +423,7 @@ func TestALoginIsSealedAndNeverShown(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if bytes.Contains(raw, []byte(key)) || !bytes.Contains(raw, []byte("sealed:")) {
+	if bytes.Contains(raw, []byte(key)) || !bytes.Contains(raw, []byte("age:")) {
 		t.Errorf("%s holds the private key in clear:\n%s", FileName, raw)
 	}
 	if info, _ := os.Stat(filepath.Join(m.opts.Dir, FileName)); info != nil && info.Mode().Perm()&0o077 != 0 && os.PathSeparator == '/' {

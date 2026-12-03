@@ -18,6 +18,7 @@ finish-args:
   - --filesystem=/mnt
   - --talk-name=org.freedesktop.Notifications
   - --talk-name=org.kde.StatusNotifierWatcher
+  - --talk-name=org.freedesktop.secrets
 modules:
   - name: arrowloop
     buildsystem: simple

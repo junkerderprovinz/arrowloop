@@ -637,6 +637,7 @@ run with the side it is about. Nothing is sent.
 The VPNs and their logins are kept in `vpn.json` beside the configuration, each login sealed with
 the install's key from `ARROWLOOP_APP_KEY` or `app.key` (see
 [A password for the interface](installing.md#a-password-for-the-interface)),
+or in the desktop and Android apps from the system's key store,
 and they never come back to the interface. The file is not part of `arrowloop.json`, so a settings backup does
 not carry a VPN login.
 

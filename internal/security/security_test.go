@@ -137,7 +137,7 @@ func TestTheSecondFactorIsSealedOnDisk(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(body), sampleSecret) || !strings.Contains(string(body), sealedPrefix) {
+	if strings.Contains(string(body), sampleSecret) || !strings.Contains(string(body), agePrefix) {
 		t.Fatalf("the secret is in the file in clear:\n%s", body)
 	}
 
@@ -169,6 +169,28 @@ func TestASecretAnOlderBuildLeftInClearIsSealed(t *testing.T) {
 	body, _ := os.ReadFile(path)
 	if strings.Contains(string(body), sampleSecret) {
 		t.Errorf("the secret is still in clear:\n%s", body)
+	}
+}
+
+func TestASecretSealedBeforeAgeIsSealedWithAgeOnOpen(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, FileName)
+	if err := os.WriteFile(path, []byte(`{"passwordHash":"x","totp":{"secret":"`+sealedBeforeAge+`","enabled":true}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s, err := Open(filepath.Join(dir, "arrowloop.json"), testKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Get().TOTP.Secret != sampleSecret {
+		t.Fatalf("the secret read as %q", s.Get().TOTP.Secret)
+	}
+	body, _ := os.ReadFile(path)
+	if strings.Contains(string(body), sealedPrefix) || !strings.Contains(string(body), agePrefix) {
+		t.Errorf("the secret is not sealed with age:\n%s", body)
+	}
+	if _, err := Open(filepath.Join(dir, "arrowloop.json"), otherKey); !errors.Is(err, ErrWrongKey) {
+		t.Errorf("another key gave %v, want ErrWrongKey", err)
 	}
 }
 

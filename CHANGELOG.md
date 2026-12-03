@@ -8,6 +8,25 @@ The full notes for each release are in
 [`.github/release-notes/`](.github/release-notes/) and on the
 [releases page](https://github.com/junkerderprovinz/arrowloop/releases).
 
+## Unreleased
+
+## ⚠️ Before you update
+
+- **A desktop configuration folder copied to another computer or user account leaves its key behind.** If it holds a pairing, a VPN login or a password, ArrowLoop refuses to start there and names the file that needs the old key. Deleting that file lets it start, and you pair or set up the VPN again.
+
+## 🔒 Security
+
+- **The desktop and Android apps keep the install's key in the system's key store.** A copy of the configuration folder no longer opens the pairing, the VPN logins or the password: at the next start the key moves from `app.key` into Credential Manager, the Keychain, the Secret Service or the Android Keystore, and it stays in the file only where no key store answers. The container and the command line keep `app.key` and `ARROWLOOP_APP_KEY` as before.
+- **The sign-in, the pairing and the VPN logins are sealed with age.** They are sealed to a post-quantum hybrid key made from the install's key, so that key alone still restores everything. Files an older version wrote are sealed this way at the first start, and an older version cannot open them afterwards.
+
+## ✨ Added
+
+- **Back up key.** The install's key can be shown for copying, under Settings, Security in the web interface and under Settings, General in the desktop and phone apps. Where a password is set it asks for it again, as showing the pairing phrase does, and the phone asks for its lock where there is one. When you move ArrowLoop, set `ARROWLOOP_APP_KEY` to it on the new install and the pairing, the VPN logins and the password come along.
+
+## 🐛 Fixed
+
+- **A phone whose Android Keystore lost the key starts over cleanly.** It used to draw a new key quietly and leave the pairing and the VPN logins sealed under the old one. It now moves them aside, starts with a new key and tells you once to set up the pairing and the VPNs again.
+
 ## 3.1.6 - 2026-12-03
 
 ArrowLoop 3.1.6 moves to GlimStone 5.0.4.

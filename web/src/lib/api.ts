@@ -1153,6 +1153,9 @@ export const api = {
   capabilities: () =>
     request<{ window: boolean; security?: boolean; passwordFromEnv?: boolean; pairing?: boolean; vpn?: boolean; version: string }>('/api/capabilities'),
 
+  /** This install's key as 64 hex characters, behind a fresh sign-in as the phrase is. */
+  showKey: () => post<{ key: string }>('/api/key/show'),
+
   /**
    * The versions this build is made of, for the Info tile. `newRelease` is the
    * newer release the last check found and `checkedAt` when it ran;
