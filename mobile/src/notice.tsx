@@ -39,10 +39,10 @@ export function Notice({ id, action, children }: { id: string; action?: ReactNod
 }
 
 /**
- * Tells a paired phone in the job editor that pairing moves no files, since
+ * Points a paired phone in the job editor to the paired device target, since
  * people who just paired two devices look for the other one among the sides.
  */
-export function PairingMovesNoFiles() {
+export function PairedFilesNotice() {
   const { t } = useT();
   const [paired, setPaired] = useState(false);
   useEffect(() => {
@@ -58,17 +58,17 @@ export function PairingMovesNoFiles() {
   if (!paired) return null;
   return (
     <Notice
-      id="paired-no-files"
+      id="paired-files"
       action={
         <Button
-          label={t("job.pairedNoFilesHow")}
-          labelKey="job.pairedNoFilesHow"
+          label={t("job.pairedFilesHow")}
+          labelKey="job.pairedFilesHow"
           wide={false}
-          onPress={() => void Linking.openURL(`${MANUAL}installing/#from-the-phone-to-a-computer`)}
+          onPress={() => void Linking.openURL(`${MANUAL}installing/#between-paired-devices`)}
         />
       }
     >
-      {t("job.pairedNoFiles")}
+      {t("job.pairedFiles")}
     </Notice>
   );
 }

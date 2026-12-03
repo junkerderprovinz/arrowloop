@@ -8,7 +8,7 @@ import { FolderPicker } from "../FolderPicker";
 import { JobLive } from "./JobLive";
 import { brandTile, Glyph, ProviderMark } from "../glyphs";
 import { AccessNotice, tellAfterSaving, useFileAccess } from "../fileAccess";
-import { PairingMovesNoFiles } from "../notice";
+import { PairedFilesNotice } from "../notice";
 import { useT, type T } from "../i18n";
 import type { JobsStack, Nav } from "../nav";
 import { space, text } from "../theme";
@@ -332,7 +332,7 @@ export function JobEdit() {
           onDelete={remove}
         />
       ) : null}
-      <PairingMovesNoFiles />
+      <PairedFilesNotice />
 
       {/* The way files go comes first, as in the web's window: the two sides
           one above the other, and the direction between them pointing from

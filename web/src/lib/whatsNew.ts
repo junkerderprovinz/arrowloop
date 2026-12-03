@@ -66,7 +66,7 @@ export const RELEASES: Release[] = [
     after: '3.1.0',
     changes: [
       {
-        id: 'paired-no-files',
+        id: 'paired-files',
         text: 'new.change.pairedNoFiles',
         names: { show: 'settings.hiddenNoticesShow', look: 'settings.look' },
       },
