@@ -1262,6 +1262,7 @@ const tr: Translations = {
   'appKey.hint': 'Bu kurulumun anahtarı eşleştirmeyi, VPN\'leri ve parolayı korur. Bir kopyasını güvenli bir yerde sakla.',
   'appKey.move': 'ArrowLoop\'u taşıdığında, yeni kurulumda ARROWLOOP_APP_KEY değerini bu anahtar yap.',
   'appKey.show': 'Anahtarı göster',
+  'appKey.gone': 'Bu cihazın anahtarı kayboldu. Lütfen eşleştirmeyi ve VPN\'leri yeniden kur.',
   'settings.app': 'Uygulama',
   'settings.apps': 'Uygulamalar',
   'apps.phoneTitle': 'Telefon uygulaması',

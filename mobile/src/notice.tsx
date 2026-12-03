@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Linking, StyleSheet, Text, View } from "react-native";
 
 import { api } from "./api";
+import { engine } from "./engine";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { hasPartners } from "./pairing";
@@ -19,8 +20,11 @@ export function reopenNotices(): void {
   setAppearance({ closedNotices: [] });
 }
 
-/** A note somebody reads once and may then close. Closed, it stays away on this phone under its key. */
-export function Notice({ id, action, children }: { id: string; action?: ReactNode; children: string }) {
+/**
+ * A note somebody reads once and may then close. Closed, it stays away on this
+ * phone under its key, unless `onClose` decides what closing it does.
+ */
+export function Notice({ id, action, onClose, children }: { id: string; action?: ReactNode; onClose?: () => void; children: string }) {
   const { t } = useT();
   const { p, corners } = useTheme();
   const { closedNotices } = useAppearance();
@@ -31,7 +35,7 @@ export function Notice({ id, action, children }: { id: string; action?: ReactNod
         <Text style={[styles.text, { color: p.text }]}>{children}</Text>
         {action}
       </View>
-      <Press onPress={() => closeNotice(id)} accessibilityRole="button" accessibilityLabel={t("common.close")} hitSlop={space.sm} style={styles.close}>
+      <Press onPress={onClose ?? (() => closeNotice(id))} accessibilityRole="button" accessibilityLabel={t("common.close")} hitSlop={space.sm} style={styles.close}>
         <Glyph name="IconClose" color={p.textSub} size={16} />
       </Press>
     </View>
@@ -69,6 +73,38 @@ export function PairingMovesNoFiles() {
       }
     >
       {t("job.pairedNoFiles")}
+    </Notice>
+  );
+}
+
+/**
+ * Tells once that the Android Keystore lost the engine's key, and with it the
+ * pairing and the VPNs. Closing it marks it read on the engine's side rather
+ * than among the closed notes, so a later loss is told again.
+ */
+export function KeyLostNotice() {
+  const { t } = useT();
+  const [lost, setLost] = useState(false);
+  useEffect(() => {
+    let live = true;
+    engine.lostKey().then(
+      (got) => live && setLost(got),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!lost) return null;
+  return (
+    <Notice
+      id="key-lost"
+      onClose={() => {
+        setLost(false);
+        void engine.readLostKey().catch(() => {});
+      }}
+    >
+      {t("appKey.gone")}
     </Notice>
   );
 }

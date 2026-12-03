@@ -1262,6 +1262,7 @@ const lv: Translations = {
   'appKey.hint': 'Šīs instalācijas atslēga aizsargā pārošanu, VPN un paroli. Glabā tās kopiju drošā vietā.',
   'appKey.move': 'Kad pārcel ArrowLoop, jaunajā instalācijā iestati ARROWLOOP_APP_KEY uz šo atslēgu.',
   'appKey.show': 'Rādīt atslēgu',
+  'appKey.gone': 'Šīs ierīces atslēga ir zudusi. Lūdzu, vēlreiz iestati pārošanu un VPN.',
   'settings.app': 'Lietotne',
   'settings.apps': 'Lietotnes',
   'apps.phoneTitle': 'Tālruņa lietotne',

@@ -22,6 +22,10 @@ The full notes for each release are in
 
 - **Back up key.** The install's key can be shown for copying, under Settings, Security in the web interface and under Settings, General in the desktop and phone apps. Where a password is set it asks for it again, as showing the pairing phrase does, and the phone asks for its lock where there is one. When you move ArrowLoop, set `ARROWLOOP_APP_KEY` to it on the new install and the pairing, the VPN logins and the password come along.
 
+## 🐛 Fixed
+
+- **A phone whose Android Keystore lost the key starts over cleanly.** It used to draw a new key quietly and leave the pairing and the VPN logins sealed under the old one. It now moves them aside, starts with a new key and tells you once to set up the pairing and the VPNs again.
+
 ## 3.1.4 - 2026-12-03
 
 ArrowLoop 3.1.4 lets the phone tell you once when a server has been out of reach for longer than a job may be overdue, and keeps it quiet when a job's VPN cannot connect.

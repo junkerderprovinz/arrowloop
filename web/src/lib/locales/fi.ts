@@ -1262,6 +1262,7 @@ const fi: Translations = {
   'appKey.hint': 'Tämän asennuksen avain suojaa pariliitoksen, VPN:t ja salasanan. Säilytä kopio turvallisessa paikassa.',
   'appKey.move': 'Kun siirrät ArrowLoopin, aseta uudessa asennuksessa ARROWLOOP_APP_KEY tähän avaimeen.',
   'appKey.show': 'Näytä avain',
+  'appKey.gone': 'Tämän laitteen avain on kadonnut. Määritä pariliitos ja VPN:t uudelleen.',
   'settings.app': 'Sovellus',
   'settings.apps': 'Sovellukset',
   'apps.phoneTitle': 'Puhelinsovellus',

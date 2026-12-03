@@ -1262,6 +1262,7 @@ const et: Translations = {
   'appKey.hint': 'Selle paigalduse võti kaitseb sidumist, VPN-e ja parooli. Hoia koopiat kindlas kohas.',
   'appKey.move': 'Kui kolid ArrowLoopi mujale, sea uues paigalduses ARROWLOOP_APP_KEY selleks võtmeks.',
   'appKey.show': 'Näita võtit',
+  'appKey.gone': 'Selle seadme võti on kadunud. Seadista sidumine ja VPN-id palun uuesti.',
   'settings.app': 'Rakendus',
   'settings.apps': 'Rakendused',
   'apps.phoneTitle': 'Telefonirakendus',

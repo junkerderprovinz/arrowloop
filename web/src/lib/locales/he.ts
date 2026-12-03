@@ -1262,6 +1262,7 @@ const he: Translations = {
   'appKey.hint': 'המפתח של ההתקנה הזו מגן על הצימוד, על רשתות ה-VPN ועל הסיסמה. כדאי לשמור עותק במקום בטוח.',
   'appKey.move': 'כשמעבירים את ArrowLoop, יש להגדיר בהתקנה החדשה את ARROWLOOP_APP_KEY למפתח הזה.',
   'appKey.show': 'הצגת המפתח',
+  'appKey.gone': 'המפתח של המכשיר הזה אבד. יש להגדיר מחדש את הצימוד ואת רשתות ה-VPN.',
   'settings.app': 'אפליקציה',
   'settings.apps': 'אפליקציות',
   'apps.phoneTitle': 'אפליקציה לטלפון',

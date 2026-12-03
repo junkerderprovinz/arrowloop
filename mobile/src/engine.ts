@@ -49,6 +49,9 @@ interface EngineNativeModule {
   installer(): Promise<string>;
   /** Copies to the clipboard; React Native's own Clipboard is deprecated. */
   copy(value: string): Promise<void>;
+  /** Whether the Android Keystore lost the engine's key and nobody has read so yet. */
+  lostKey(): Promise<boolean>;
+  readLostKey(): Promise<void>;
   /** Material You's primary for each look, or null below Android 12. */
   systemAccent(): Promise<AccentTones | null>;
   /** Hands the look to the automation picker, which draws it without React Native; see pluginLook.ts. */
@@ -255,6 +258,8 @@ export const engine = {
   batteryExempt: () => (native ? native.batteryExempt() : Promise.resolve(true)),
   installer: () => (native ? native.installer() : Promise.resolve("")),
   copy: (value: string) => (native ? native.copy(value) : missing()),
+  lostKey: () => (native ? native.lostKey() : Promise.resolve(false)),
+  readLostKey: () => (native ? native.readLostKey() : Promise.resolve()),
   systemAccent: (): Promise<AccentTones | null> => (native ? native.systemAccent() : Promise.resolve(null)),
   setLook: (json: string) => (native ? native.setLook(json) : Promise.resolve()),
   appData: (): Promise<AppData> => (native ? native.appData() : Promise.resolve(NO_APP_DATA)),

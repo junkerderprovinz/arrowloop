@@ -1262,6 +1262,7 @@ const hr: Translations = {
   'appKey.hint': 'Ključ ove instalacije štiti uparivanje, VPN-ove i lozinku. Spremite kopiju na sigurno mjesto.',
   'appKey.move': 'Kada premjestite ArrowLoop, na novoj instalaciji postavite ARROWLOOP_APP_KEY na ovaj ključ.',
   'appKey.show': 'Prikaži ključ',
+  'appKey.gone': 'Ključ ovog uređaja je nestao. Molimo ponovno postavite uparivanje i VPN-ove.',
   'settings.app': 'Aplikacija',
   'settings.apps': 'Aplikacije',
   'apps.phoneTitle': 'Aplikacija za mobitel',

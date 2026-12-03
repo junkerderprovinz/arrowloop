@@ -1262,6 +1262,7 @@ const nl: Translations = {
   'appKey.hint': 'De sleutel van deze installatie beschermt de koppeling, de VPN\'s en het wachtwoord. Bewaar een kopie op een veilige plek.',
   'appKey.move': 'Verhuis je ArrowLoop, zet dan op de nieuwe installatie ARROWLOOP_APP_KEY op deze sleutel.',
   'appKey.show': 'Sleutel tonen',
+  'appKey.gone': 'De sleutel van dit apparaat is weg. Stel de koppeling en de VPN\'s opnieuw in.',
   'settings.app': 'App',
   'settings.apps': 'Apps',
   'apps.phoneTitle': 'Telefoonapp',

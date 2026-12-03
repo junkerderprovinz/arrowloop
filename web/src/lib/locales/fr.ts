@@ -1262,6 +1262,7 @@ const fr: Translations = {
   'appKey.hint': 'La clé de cette installation protège l\'appairage, les VPN et le mot de passe. Gardez-en une copie en lieu sûr.',
   'appKey.move': 'Lorsque vous déplacez ArrowLoop, définissez ARROWLOOP_APP_KEY sur cette clé dans la nouvelle installation.',
   'appKey.show': 'Afficher la clé',
+  'appKey.gone': 'La clé de cet appareil a disparu. Veuillez configurer à nouveau l\'appairage et les VPN.',
   'settings.app': 'App',
   'settings.apps': 'Apps',
   'apps.phoneTitle': 'App mobile',

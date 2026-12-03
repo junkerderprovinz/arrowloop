@@ -1262,6 +1262,7 @@ const is: Translations = {
   'appKey.hint': 'Lykill þessarar uppsetningar verndar pörunina, VPN-tengingarnar og lykilorðið. Geymdu afrit á öruggum stað.',
   'appKey.move': 'Þegar þú flytur ArrowLoop skaltu stilla ARROWLOOP_APP_KEY á þennan lykil í nýju uppsetningunni.',
   'appKey.show': 'Sýna lykil',
+  'appKey.gone': 'Lykill þessa tækis er horfinn. Settu pörunina og VPN-tengingarnar upp aftur.',
   'settings.app': 'Forrit',
   'settings.apps': 'Forrit',
   'apps.phoneTitle': 'Símaforrit',

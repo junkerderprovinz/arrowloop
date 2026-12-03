@@ -1262,6 +1262,7 @@ const sl: Translations = {
   'appKey.hint': 'Ključ te namestitve ščiti seznanjanje, omrežja VPN in geslo. Kopijo shranite na varno mesto.',
   'appKey.move': 'Ko ArrowLoop preselite, na novi namestitvi nastavite ARROWLOOP_APP_KEY na ta ključ.',
   'appKey.show': 'Pokaži ključ',
+  'appKey.gone': 'Ključ te naprave je izginil. Znova nastavite seznanjanje in omrežja VPN.',
   'settings.app': 'Aplikacija',
   'settings.apps': 'Aplikacije',
   'apps.phoneTitle': 'Aplikacija za telefon',

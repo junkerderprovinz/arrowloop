@@ -1262,6 +1262,7 @@ const vi: Translations = {
   'appKey.hint': 'Khóa của bản cài đặt này bảo vệ việc ghép nối, các VPN và mật khẩu. Bạn hãy giữ một bản sao ở nơi an toàn.',
   'appKey.move': 'Khi chuyển ArrowLoop sang nơi khác, bạn đặt ARROWLOOP_APP_KEY thành khóa này trên bản cài đặt mới.',
   'appKey.show': 'Hiện khóa',
+  'appKey.gone': 'Khóa của thiết bị này đã mất. Bạn hãy thiết lập lại việc ghép nối và các VPN.',
   'settings.app': 'Ứng dụng',
   'settings.apps': 'Ứng dụng',
   'apps.phoneTitle': 'Ứng dụng điện thoại',

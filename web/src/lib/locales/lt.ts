@@ -1262,6 +1262,7 @@ const lt: Translations = {
   'appKey.hint': 'Šio diegimo raktas saugo susiejimą, VPN ir slaptažodį. Laikyk jo kopiją saugioje vietoje.',
   'appKey.move': 'Kai perkelsi ArrowLoop, naujame diegime nustatyk ARROWLOOP_APP_KEY į šį raktą.',
   'appKey.show': 'Rodyti raktą',
+  'appKey.gone': 'Šio įrenginio raktas dingo. Iš naujo nustatyk susiejimą ir VPN.',
   'settings.app': 'Programėlė',
   'settings.apps': 'Programėlės',
   'apps.phoneTitle': 'Telefono programėlė',

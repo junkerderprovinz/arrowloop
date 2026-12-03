@@ -1262,6 +1262,7 @@ const pl: Translations = {
   'appKey.hint': 'Klucz tej instalacji chroni parowanie, sieci VPN i hasło. Przechowuj jego kopię w bezpiecznym miejscu.',
   'appKey.move': 'Gdy przenosisz ArrowLoop, ustaw w nowej instalacji ARROWLOOP_APP_KEY na ten klucz.',
   'appKey.show': 'Pokaż klucz',
+  'appKey.gone': 'Klucz tego urządzenia zniknął. Skonfiguruj ponownie parowanie i sieci VPN.',
   'settings.app': 'Aplikacja',
   'settings.apps': 'Aplikacje',
   'apps.phoneTitle': 'Aplikacja na telefon',

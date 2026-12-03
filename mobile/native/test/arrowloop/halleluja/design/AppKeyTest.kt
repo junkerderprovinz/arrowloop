@@ -2,6 +2,7 @@ package arrowloop.halleluja.design
 
 import java.io.File
 import java.security.GeneralSecurityException
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
@@ -30,6 +31,15 @@ private open class TestSealer : KeySealer {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, sealed, 0, 12))
         return cipher.doFinal(sealed, 12, sealed.size - 12)
+    }
+}
+
+/** Stands for a Keystore that lost the key a sealed file was made with. */
+private class ForgetfulSealer : TestSealer() {
+    override fun open(sealed: ByteArray): ByteArray = try {
+        super.open(sealed)
+    } catch (_: AEADBadTagException) {
+        throw SealingKeyGone("no key under the alias")
     }
 }
 
@@ -138,5 +148,49 @@ class AppKeyTest {
         assertTrue(keyFile.exists())
         assertArrayEquals(keyA, load())
         assertFalse(keyFile.exists())
+    }
+
+    private val keyed = listOf("security.json", "signin.json", "pairing.json", "group.json", "vpn.json")
+
+    @Test
+    fun `a key the Keystore lost starts the engine over with a new key`() {
+        sealed.writeBytes(ByteArray(60) { 3 })
+        keyed.forEach { File(folder.root, it).writeText("{}") }
+        val sealer = ForgetfulSealer()
+        val key = load(sealer)
+        assertNotNull(key)
+        assertEquals(32, key!!.size)
+        assertArrayEquals(key, sealer.open(sealed.readBytes()))
+        assertFalse(keyFile.exists())
+        for (name in keyed) {
+            assertFalse(name, File(folder.root, name).exists())
+            assertEquals(name, "{}", File(File(folder.root, "lost-key"), name).readText())
+        }
+        assertArrayEquals(key, load(sealer))
+    }
+
+    @Test
+    fun `a lost key is told once`() {
+        assertFalse(keyLost(folder.root))
+        sealed.writeBytes(ByteArray(60) { 3 })
+        load(ForgetfulSealer())
+        assertTrue(keyLost(folder.root))
+        keyLostRead(folder.root)
+        assertFalse(keyLost(folder.root))
+        load(ForgetfulSealer())
+        assertFalse(keyLost(folder.root))
+    }
+
+    @Test
+    fun `a lost key gives way to the key in app key`() {
+        sealed.writeBytes(ByteArray(60) { 3 })
+        keyFile.writeText(hex(keyA))
+        File(folder.root, "pairing.json").writeText("{}")
+        val sealer = ForgetfulSealer()
+        assertArrayEquals(keyA, load(sealer))
+        assertArrayEquals(keyA, sealer.open(sealed.readBytes()))
+        assertFalse(keyFile.exists())
+        assertTrue(File(folder.root, "pairing.json").exists())
+        assertFalse(keyLost(folder.root))
     }
 }

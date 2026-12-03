@@ -1262,6 +1262,7 @@ const no: Translations = {
   'appKey.hint': 'Nøkkelen til denne installasjonen beskytter paringen, VPN-ene og passordet. Ta vare på en kopi et trygt sted.',
   'appKey.move': 'Når du flytter ArrowLoop, setter du ARROWLOOP_APP_KEY til denne nøkkelen på den nye installasjonen.',
   'appKey.show': 'Vis nøkkel',
+  'appKey.gone': 'Nøkkelen til denne enheten er borte. Sett opp paringen og VPN-ene på nytt.',
   'settings.app': 'App',
   'settings.apps': 'Apper',
   'apps.phoneTitle': 'Telefonapp',

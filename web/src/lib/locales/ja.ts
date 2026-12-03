@@ -1262,6 +1262,7 @@ const ja: Translations = {
   'appKey.hint': 'このインストールのキーは、ペアリング、VPN、パスワードを保護しています。コピーを安全な場所に保管してください。',
   'appKey.move': 'ArrowLoop を移行するときは、新しいインストールで ARROWLOOP_APP_KEY にこのキーを設定してください。',
   'appKey.show': 'キーを表示',
+  'appKey.gone': 'このデバイスのキーが失われました。ペアリングと VPN をもう一度設定してください。',
   'settings.app': 'アプリ',
   'settings.apps': 'アプリ',
   'apps.phoneTitle': 'スマホアプリ',

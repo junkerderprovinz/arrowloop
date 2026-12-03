@@ -1262,6 +1262,7 @@ const sv: Translations = {
   'appKey.hint': 'Nyckeln till den här installationen skyddar parkopplingen, VPN-anslutningarna och lösenordet. Spara en kopia på ett säkert ställe.',
   'appKey.move': 'När du flyttar ArrowLoop ställer du in ARROWLOOP_APP_KEY på den här nyckeln i den nya installationen.',
   'appKey.show': 'Visa nyckel',
+  'appKey.gone': 'Nyckeln till den här enheten är borta. Ställ in parkopplingen och VPN-anslutningarna igen.',
   'settings.app': 'App',
   'settings.apps': 'Appar',
   'apps.phoneTitle': 'Telefonapp',

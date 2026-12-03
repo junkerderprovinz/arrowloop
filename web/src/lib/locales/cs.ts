@@ -1262,6 +1262,7 @@ const cs: Translations = {
   'appKey.hint': 'Klíč této instalace chrání párování, VPN a heslo. Uložte si jeho kopii na bezpečné místo.',
   'appKey.move': 'Když ArrowLoop přesunete, nastavte na nové instalaci ARROWLOOP_APP_KEY na tento klíč.',
   'appKey.show': 'Zobrazit klíč',
+  'appKey.gone': 'Klíč tohoto zařízení zmizel. Nastavte prosím znovu párování a VPN.',
   'settings.app': 'Aplikace',
   'settings.apps': 'Aplikace',
   'apps.phoneTitle': 'Aplikace pro telefon',

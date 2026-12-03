@@ -1262,6 +1262,7 @@ const pt: Translations = {
   'appKey.hint': 'A chave desta instalação protege o emparelhamento, as VPN e a palavra-passe. Guarde uma cópia num local seguro.',
   'appKey.move': 'Quando mudar o ArrowLoop de sítio, defina ARROWLOOP_APP_KEY com esta chave na nova instalação.',
   'appKey.show': 'Mostrar chave',
+  'appKey.gone': 'A chave deste dispositivo desapareceu. Configure novamente o emparelhamento e as VPN.',
   'settings.app': 'App',
   'settings.apps': 'Apps',
   'apps.phoneTitle': 'App do telemóvel',

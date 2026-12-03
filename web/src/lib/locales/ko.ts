@@ -1262,6 +1262,7 @@ const ko: Translations = {
   'appKey.hint': '이 설치의 키는 페어링, VPN, 비밀번호를 보호합니다. 사본을 안전한 곳에 보관하세요.',
   'appKey.move': 'ArrowLoop를 옮길 때는 새 설치에서 ARROWLOOP_APP_KEY를 이 키로 설정하세요.',
   'appKey.show': '키 보기',
+  'appKey.gone': '이 기기의 키가 사라졌습니다. 페어링과 VPN을 다시 설정해 주세요.',
   'settings.app': '앱',
   'settings.apps': '앱',
   'apps.phoneTitle': '휴대폰 앱',

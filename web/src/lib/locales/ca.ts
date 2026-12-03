@@ -1262,6 +1262,7 @@ const ca: Translations = {
   'appKey.hint': 'La clau d\'aquesta instal·lació protegeix l\'aparellament, les VPN i la contrasenya. Deseu-ne una còpia en un lloc segur.',
   'appKey.move': 'Quan moveu ArrowLoop, definiu ARROWLOOP_APP_KEY amb aquesta clau a la instal·lació nova.',
   'appKey.show': 'Mostra la clau',
+  'appKey.gone': 'La clau d\'aquest dispositiu s\'ha perdut. Torneu a configurar l\'aparellament i les VPN.',
   'settings.app': 'App',
   'settings.apps': 'Apps',
   'apps.phoneTitle': 'App del mòbil',

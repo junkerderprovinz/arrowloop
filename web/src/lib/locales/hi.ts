@@ -1262,6 +1262,7 @@ const hi: Translations = {
   'appKey.hint': 'इस इंस्टॉलेशन की कुंजी पेयरिंग, VPN और पासवर्ड को सुरक्षित रखती है। इसकी एक कॉपी किसी सुरक्षित जगह पर रखें।',
   'appKey.move': 'ArrowLoop को कहीं और ले जाते समय, नए इंस्टॉलेशन पर ARROWLOOP_APP_KEY में यह कुंजी डालें।',
   'appKey.show': 'कुंजी दिखाएँ',
+  'appKey.gone': 'इस डिवाइस की कुंजी खो गई है। कृपया पेयरिंग और VPN फिर से सेट करें।',
   'settings.app': 'ऐप',
   'settings.apps': 'ऐप्स',
   'apps.phoneTitle': 'फ़ोन ऐप',

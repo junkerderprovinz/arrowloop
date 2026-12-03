@@ -6,9 +6,10 @@ import android.security.keystore.KeyProperties
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.security.GeneralSecurityException
 import java.security.KeyStore
-import java.security.KeyStoreException
 import java.security.SecureRandom
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -47,31 +48,67 @@ object AppKey {
 
 internal interface KeySealer {
     fun seal(plain: ByteArray): ByteArray
+
+    /** Throws [SealingKeyGone] once nothing sealed before can open again. */
     fun open(sealed: ByteArray): ByteArray
+}
+
+/** The key the sealed file was made with is gone, which no retry brings back. */
+internal class SealingKeyGone(message: String) : GeneralSecurityException(message)
+
+/**
+ * The engine's stores sealed with its key, security.keyedFiles in the engine,
+ * which a lost key leaves unreadable.
+ */
+private val KEYED = listOf("security.json", "signin.json", "pairing.json", "group.json", "vpn.json")
+
+/** Where a lost key's stores go, beside the engine's files. */
+private const val LOST = "lost-key"
+
+/** Stays in [LOST] until the person has read that the key is gone. */
+private const val UNREAD = "unread"
+
+/** Whether the Keystore lost the key and nobody has read so yet. */
+internal fun keyLost(home: File) = File(File(home, LOST), UNREAD).exists()
+
+internal fun keyLostRead(home: File) {
+    File(File(home, LOST), UNREAD).delete()
 }
 
 /**
  * Returns the engine's key from [sealedFile], sealing it there on first use:
  * the key from the engine's [keyFile] if it has one, else a new one. The file
  * goes only once the sealed key has been read back and opened, since a key
- * lost is everything sealed with it lost. Null leaves the key to the engine,
- * which reads its file or draws one as it does without the Keystore.
+ * lost is everything sealed with it lost. Once the Keystore has lost it
+ * anyway, the engine starts over with a new key. Null leaves the key to the
+ * engine, which reads its file or draws one as it does without the Keystore.
  */
 internal fun appKey(sealedFile: File, keyFile: File, sealer: KeySealer, log: (String) -> Unit): ByteArray? {
-    val inFile = readKeyFile(keyFile)
+    var inFile = readKeyFile(keyFile)
     if (sealedFile.exists()) {
-        val key = try {
-            sealer.open(sealedFile.readBytes())
+        try {
+            val key = sealer.open(sealedFile.readBytes())
+            when {
+                inFile == KeyFile.Missing -> {}
+                inFile is KeyFile.Holds && inFile.key.contentEquals(key) -> keyFile.delete()
+                else -> log("app.key does not hold the sealed key, which is the one in use, so the file is left as it is")
+            }
+            return key
+        } catch (_: SealingKeyGone) {
+            // A key in app.key may be what the stores were made with, and it
+            // is the only one left to try.
+            if (inFile is KeyFile.Holds) {
+                sealedFile.delete()
+                log("the Android Keystore lost the sealed key, so the key in app.key is sealed in its place")
+            } else {
+                startOver(sealedFile, keyFile)
+                inFile = KeyFile.Missing
+                log("the Android Keystore lost the key, so its stores went to $LOST and the engine starts with a new one")
+            }
         } catch (e: Exception) {
             log("the sealed key does not open (${e.javaClass.simpleName}), so the engine keeps to app.key")
             return null
         }
-        when {
-            inFile == KeyFile.Missing -> {}
-            inFile is KeyFile.Holds && inFile.key.contentEquals(key) -> keyFile.delete()
-            else -> log("app.key does not hold the sealed key, which is the one in use, so the file is left as it is")
-        }
-        return key
     }
 
     val key = when (inFile) {
@@ -95,6 +132,20 @@ internal fun appKey(sealedFile: File, keyFile: File, sealer: KeySealer, log: (St
         }
     }
     return key
+}
+
+/**
+ * Moves what the lost key sealed out of the engine's way, so it starts as a
+ * new install, and leaves the note that the key is gone. A file that cannot be
+ * moved is removed, since the engine would refuse to start beside it.
+ */
+private fun startOver(sealedFile: File, keyFile: File) {
+    val home = keyFile.parentFile
+    val aside = File(home, LOST).apply { mkdirs() }
+    for (file in listOf(sealedFile, keyFile) + KEYED.map { File(home, it) }) {
+        if (file.exists() && !file.renameTo(File(aside, file.name))) file.delete()
+    }
+    File(aside, UNREAD).createNewFile()
 }
 
 private fun sealInto(file: File, key: ByteArray, sealer: KeySealer) {
@@ -137,7 +188,7 @@ private object KeystoreSealer : KeySealer {
     private fun keyStore() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
 
     private fun existingKey(): SecretKey =
-        keyStore().getKey(ALIAS, null) as? SecretKey ?: throw KeyStoreException("no key under $ALIAS")
+        keyStore().getKey(ALIAS, null) as? SecretKey ?: throw SealingKeyGone("no key under $ALIAS")
 
     private fun keyForSealing(): SecretKey {
         (keyStore().getKey(ALIAS, null) as? SecretKey)?.let { return it }
@@ -161,6 +212,11 @@ private object KeystoreSealer : KeySealer {
     override fun open(sealed: ByteArray): ByteArray {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, existingKey(), GCMParameterSpec(TAG_BITS, sealed, 0, IV_SIZE))
-        return cipher.doFinal(sealed, IV_SIZE, sealed.size - IV_SIZE)
+        return try {
+            cipher.doFinal(sealed, IV_SIZE, sealed.size - IV_SIZE)
+        } catch (_: AEADBadTagException) {
+            // Sealed under another key than the one under the alias.
+            throw SealingKeyGone("the sealed key does not match the key under $ALIAS")
+        }
     }
 }

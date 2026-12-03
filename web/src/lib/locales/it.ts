@@ -1262,6 +1262,7 @@ const it: Translations = {
   'appKey.hint': 'La chiave di questa installazione protegge l\'associazione, le VPN e la password. Conservane una copia in un posto sicuro.',
   'appKey.move': 'Quando sposti ArrowLoop, imposta ARROWLOOP_APP_KEY su questa chiave nella nuova installazione.',
   'appKey.show': 'Mostra la chiave',
+  'appKey.gone': 'La chiave di questo dispositivo non c\'è più. Configura di nuovo l\'associazione e le VPN.',
   'settings.app': 'App',
   'settings.apps': 'App',
   'apps.phoneTitle': 'App per telefono',

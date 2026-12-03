@@ -1262,6 +1262,7 @@ const hu: Translations = {
   'appKey.hint': 'Ennek a telepítésnek a kulcsa védi a párosítást, a VPN-eket és a jelszót. Őrizzen meg róla egy másolatot biztonságos helyen.',
   'appKey.move': 'Ha áthelyezi az ArrowLoopot, az új telepítésen állítsa az ARROWLOOP_APP_KEY értékét erre a kulcsra.',
   'appKey.show': 'Kulcs megjelenítése',
+  'appKey.gone': 'Ennek az eszköznek a kulcsa elveszett. Kérjük, állítsa be újra a párosítást és a VPN-eket.',
   'settings.app': 'Alkalmazás',
   'settings.apps': 'Alkalmazások',
   'apps.phoneTitle': 'Telefonos alkalmazás',

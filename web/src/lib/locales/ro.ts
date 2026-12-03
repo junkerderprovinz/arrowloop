@@ -1262,6 +1262,7 @@ const ro: Translations = {
   'appKey.hint': 'Cheia acestei instalări protejează împerecherea, VPN-urile și parola. Păstrează o copie într-un loc sigur.',
   'appKey.move': 'Când muți ArrowLoop, setează ARROWLOOP_APP_KEY la această cheie pe noua instalare.',
   'appKey.show': 'Arată cheia',
+  'appKey.gone': 'Cheia acestui dispozitiv a dispărut. Te rog configurează din nou împerecherea și VPN-urile.',
   'settings.app': 'Aplicație',
   'settings.apps': 'Aplicații',
   'apps.phoneTitle': 'Aplicația de telefon',

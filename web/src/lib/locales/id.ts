@@ -1262,6 +1262,7 @@ const id: Translations = {
   'appKey.hint': 'Kunci instalasi ini melindungi pemasangan, VPN, dan kata sandi. Simpan salinannya di tempat yang aman.',
   'appKey.move': 'Saat Anda memindahkan ArrowLoop, isi ARROWLOOP_APP_KEY dengan kunci ini di instalasi yang baru.',
   'appKey.show': 'Tampilkan kunci',
+  'appKey.gone': 'Kunci perangkat ini hilang. Silakan siapkan pemasangan dan VPN sekali lagi.',
   'settings.app': 'Aplikasi',
   'settings.apps': 'Aplikasi',
   'apps.phoneTitle': 'Aplikasi ponsel',
