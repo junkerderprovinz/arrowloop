@@ -1923,6 +1923,7 @@ const cs: Translations = {
   'info.help': 'Nápověda',
   'info.helpHint': 'Hlášení chyby je jeden soubor s verzemi, nastavením a úlohami bez hesel a klíčů, posledními 100 běhy a otevřenými anomáliemi. Nic se neodesílá: přiložíš ho sám k hlášení na GitHubu. Výstup tvých příkazů, názvy tvých souborů a název tvé uživatelské složky v něm také nejsou, takže může jít do veřejného hlášení.',
   'info.manual': 'Příručka',
+  'info.flatpakRepo': 'Repozitář Flatpak',
   'info.bugReport': 'Hlášení chyby',
   'info.download': 'Stáhnout',
   'new.title': 'Co je nového',

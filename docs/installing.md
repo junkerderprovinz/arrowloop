@@ -262,11 +262,16 @@ flatpak install junkerderprovinz io.github.junkerderprovinz.arrowloop
 ```
 
 [Its page](https://junkerderprovinz.github.io/flatpak/) has an Install button
-that does both in your software centre.
+that does both in your software centre. Each release carries the same thing as
+`arrowloop.flatpakref`, and one command does both in a terminal:
+
+```sh
+flatpak install --user --from https://junkerderprovinz.github.io/flatpak/io.github.junkerderprovinz.arrowloop.flatpakref
+```
 
 Each release also carries `arrowloop-linux-amd64.flatpak` and
-`arrowloop-linux-arm64.flatpak`, for a machine that should not add the
-repository. Open the file with your software centre, or install it in a
+`arrowloop-linux-arm64.flatpak`, for a machine that cannot reach the repository
+while installing. Open the file with your software centre, or install it in a
 terminal:
 
 ```sh
@@ -276,8 +281,8 @@ flatpak install --user arrowloop-linux-amd64.flatpak
 The Flatpak brings its own WebKitGTK and pulls the GNOME runtime from Flathub,
 so nothing else needs installing. It never replaces itself, and the Info tile
 says so where the other copies show **Update automatically**. A copy from the
-file updates when you install the next release's file the same way. Its
-settings and jobs live in
+file knows the repository too and updates from it the same way. Its settings
+and jobs live in
 `~/.var/app/io.github.junkerderprovinz.arrowloop/config/ArrowLoop`.
 
 The sandbox lets ArrowLoop reach your home folder, `/media`, `/run/media` and

@@ -1923,6 +1923,7 @@ const sl: Translations = {
   'info.help': 'Pomoč',
   'info.helpHint': 'Poročilo o napaki je ena datoteka z različicami, nastavitvami in opravili brez gesel ali ključev, zadnjimi 100 zagoni in odprtimi anomalijami. Nič se ne pošlje: datoteko sam priložiš zahtevku na GitHubu. Izpis tvojih ukazov, imena tvojih datotek in ime tvoje uporabniške mape prav tako ostanejo zunaj, zato lahko gre v javni zahtevek.',
   'info.manual': 'Priročnik',
+  'info.flatpakRepo': 'Repozitorij Flatpak',
   'info.bugReport': 'Poročilo o napaki',
   'info.download': 'Prenesi',
   'new.title': 'Kaj je novega',

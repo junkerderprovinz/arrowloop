@@ -1923,6 +1923,7 @@ const hr: Translations = {
   'info.help': 'Pomoć',
   'info.helpHint': 'Izvješće o grešci jedna je datoteka s verzijama, postavkama i zadacima bez lozinki i ključeva, posljednjih 100 izvođenja i otvorenim anomalijama. Ništa se ne šalje: datoteku sami priložite uz issue. Ispis vaših naredbi, nazivi vaših datoteka i naziv vaše korisničke mape također ostaju izvan nje, pa može ići u javni issue.',
   'info.manual': 'Priručnik',
+  'info.flatpakRepo': 'Flatpak repozitorij',
   'info.bugReport': 'Izvješće o grešci',
   'info.download': 'Preuzmi',
   'new.title': 'Što je novo',

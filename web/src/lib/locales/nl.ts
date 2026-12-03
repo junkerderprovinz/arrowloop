@@ -1923,6 +1923,7 @@ const nl: Translations = {
   'info.help': 'Hulp',
   'info.helpHint': 'Het foutrapport is één bestand met de versies, de instellingen en taken zonder wachtwoorden of sleutels, de laatste 100 runs en de openstaande afwijkingen. Er wordt niets verstuurd: je voegt het zelf toe aan een issue. De uitvoer van je opdrachten, de namen van je bestanden en de naam van je gebruikersmap blijven er ook buiten, zodat het in een openbare issue kan.',
   'info.manual': 'Handleiding',
+  'info.flatpakRepo': 'Flatpak-repository',
   'info.bugReport': 'Foutrapport',
   'info.download': 'Downloaden',
   'new.title': 'Wat is nieuw',

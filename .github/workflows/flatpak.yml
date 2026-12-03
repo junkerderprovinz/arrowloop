@@ -64,10 +64,16 @@ jobs:
             flatpak/.build flatpak/io.github.junkerderprovinz.arrowloop.yml
 
       # The runtime comes from Flathub, which the bundle names, so installing
-      # the file pulls it in.
+      # the file pulls it in. The repository and its key go in too, so a copy
+      # installed from the file finds its updates there.
       - name: Bundle
         run: |
+          set -eu
+          curl -fsSL https://junkerderprovinz.github.io/flatpak/junkerderprovinz.flatpakrepo \
+            | sed -n 's/^GPGKey=//p' | base64 -d > repo.gpg
+          test -s repo.gpg
           flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
+            --repo-url=https://junkerderprovinz.github.io/flatpak/repo/ --gpg-keys=repo.gpg \
             flatpak/.repo arrowloop-${{ matrix.slug }}.flatpak io.github.junkerderprovinz.arrowloop
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

@@ -30,16 +30,20 @@ const REFUSED: Record<string, TranslationKey> = {
 /** Where a container learns how to update, which it cannot do from inside. */
 const GUIDE = `${MANUAL}installing/#updates`
 
+/** The commands that add the Flatpak repository a Flatpak updates from. */
+const FLATPAK_REPO = `${MANUAL}installing/#as-a-flatpak`
+
 type Versions = Awaited<ReturnType<typeof api.versions>>
 
 /**
  * How this copy gets a new version: the desktop app installs its own, a
  * Flatpak and the phone leave it to their store, and a container or a server
- * is updated the way it was deployed.
+ * is updated the way it was deployed. A phone reached from here does not say
+ * which store installed it, so none is named.
  */
 export function routeOf(deployment: Deployment | undefined, windowSettings: WindowSettings | null): { route: UpdateRoute; store?: string } {
-  if (windowSettings) return windowSettings.updatesFromStore ? { route: 'store', store: 'Flathub' } : { route: 'install' }
-  if (deployment === 'phone' || deployment === 'android') return { route: 'store', store: 'F-Droid' }
+  if (windowSettings) return windowSettings.updatesFromStore ? { route: 'store', store: 'Flatpak' } : { route: 'install' }
+  if (deployment === 'phone' || deployment === 'android') return { route: 'store' }
   return { route: 'guide' }
 }
 
@@ -223,6 +227,14 @@ export function InfoPage({
             mark={<BrandMark svg={MANUAL_SVG} />}
             markClass="glim-docs-mark"
           />
+          {windowSettings?.updatesFromStore && (
+            <ReadmeButton
+              brand="docs"
+              parts={[{ name: t('info.flatpakRepo'), sub: t('settings.open'), onClick: () => openExternal(FLATPAK_REPO) }]}
+              mark={<BrandMark svg={MANUAL_SVG} />}
+              markClass="glim-docs-mark"
+            />
+          )}
           {/* The file goes with an issue on GitHub, so it lights up beside it. */}
           <ReadmeButton
             brand="github"

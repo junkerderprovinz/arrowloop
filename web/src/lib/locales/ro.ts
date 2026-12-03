@@ -1923,6 +1923,7 @@ const ro: Translations = {
   'info.help': 'Ajutor',
   'info.helpHint': 'Raportul de eroare este un singur fișier cu versiunile, setările și sarcinile fără parole sau chei, ultimele 100 de rulări și anomaliile deschise. Nu se trimite nimic: îl atașați singur la un issue. Ieșirea comenzilor dvs., numele fișierelor dvs. și numele folderului dvs. de utilizator rămân și ele afară, ca fișierul să poată merge într-un issue public.',
   'info.manual': 'Manual',
+  'info.flatpakRepo': 'Depozit Flatpak',
   'info.bugReport': 'Raport de eroare',
   'info.download': 'Descarcă',
   'new.title': 'Noutăți',

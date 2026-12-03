@@ -1923,6 +1923,7 @@ const vi: Translations = {
   'info.help': 'Trợ giúp',
   'info.helpHint': 'Báo cáo lỗi là một tệp gồm các phiên bản, cài đặt và công việc không kèm mật khẩu hay khóa, 100 lần chạy gần nhất và các bất thường đang mở. Không có gì được gửi đi: bạn tự đính kèm tệp vào một issue. Đầu ra của các lệnh, tên các tệp và tên thư mục người dùng của bạn cũng được bỏ ra, nên có thể đính kèm vào một issue công khai.',
   'info.manual': 'Hướng dẫn',
+  'info.flatpakRepo': 'Kho Flatpak',
   'info.bugReport': 'Báo cáo lỗi',
   'info.download': 'Tải xuống',
   'new.title': 'Có gì mới',
