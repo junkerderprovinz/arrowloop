@@ -609,6 +609,13 @@
 :root,
 [data-theme] {
   --accent-hover: light-dark(var(--accent-hover-light, color-mix(in srgb, var(--accent) 85%, var(--stone-text))), var(--accent-hover-dark, color-mix(in srgb, var(--accent) 85%, var(--stone-text))));
+
+  /* The accent a quiet button fills with under the pointer where it rests on
+     --hover-raised, as a list row's action does on the lit row. Where the
+     accent sits within a hair of that step, applyAccent sets one a step further
+     the way the ramp goes as --accent-raised-light or --accent-raised-dark
+     (accentRaised in contrast.ts). */
+  --accent-raised: light-dark(var(--accent-raised-light, var(--accent)), var(--accent-raised-dark, var(--accent)));
 }
 
 /* The ground of whatever the pointer is over, in the accent's hue (rule 21). A
@@ -1176,14 +1183,15 @@
      where it is declared, so the --accent-ink from :root arrives here already
      computed on the single accent, and these rules leave it alone. A line-drawn
      glyph reads --accent-glyph instead, which they do redefine. --accent-hover
-     is restated for the same reason, so a filled button's hover steps from its
-     own hue. */
+     and --accent-raised are restated for the same reason, so a filled button's
+     hover and a quiet button's fill step from its own hue. */
   [data-rainbow] .glim-hue {
     --accent: var(--item-hue);
     --accent-contrast: var(--item-hue-ink);
     --accent-soft: var(--item-hue-soft);
     --accent-glyph: var(--item-hue-glyph);
     --accent-hover: color-mix(in srgb, var(--item-hue) 85%, var(--stone-text));
+    --accent-raised: var(--item-hue-raised);
     /* Reactive mode leaves this alone: the ring only paints on focus, which
        brings the hue back through :focus-within. */
     --focus-ring: var(--item-hue-ring);
@@ -3938,12 +3946,12 @@
   .glim-btn--danger { background-color: var(--status-fail-wash); color: var(--status-fail-text); }
   .glim-btn--warn { background-color: var(--status-warn-wash); color: var(--status-warn-text); }
   @media (hover: hover) {
-    .glim-btn--accent:hover { background-color: var(--accent-hover); }
-    .glim-btn--neutral:hover { background-color: var(--hover-raised); }
-    .glim-btn--subtle:hover { background-color: var(--hover); }
-    .glim-btn--ok:hover { background-color: var(--status-ok-wash-hover); }
-    .glim-btn--danger:hover { background-color: var(--status-fail-wash-hover); }
-    .glim-btn--warn:hover { background-color: var(--status-warn-wash-hover); }
+    .glim-btn--accent:not(:disabled):hover { background-color: var(--accent-hover); }
+    .glim-btn--neutral:not(:disabled):hover { background-color: var(--hover-raised); }
+    .glim-btn--subtle:not(:disabled):hover { background-color: var(--hover); }
+    .glim-btn--ok:not(:disabled):hover { background-color: var(--status-ok-wash-hover); }
+    .glim-btn--danger:not(:disabled):hover { background-color: var(--status-fail-wash-hover); }
+    .glim-btn--warn:not(:disabled):hover { background-color: var(--status-warn-wash-hover); }
   }
 
   /* The switch (Toggle). It is never a checkbox (rule 23). The thumb reads the
@@ -5565,7 +5573,7 @@
     box-shadow: var(--elevation-raised), var(--hairline);
   }
   .glim-settings-tile.glim-active { box-shadow: var(--elevation-raised), var(--elevation-accent), var(--light-halo); }
-  .glim-settings-tile > .glim-sel-tile-label { flex: 1 1 auto; }
+  .glim-settings-tile > .glim-sel-tile-label { flex: 1 1 auto; text-align: start; }
   .glim-settings-tiles--reorder > .glim-settings-tile {
     -webkit-touch-callout: none;
     user-select: none;
@@ -6640,10 +6648,10 @@
   }
   /* The lit row already wears --hover, which a quiet button would hover to and
      vanish into, so under the pointer it fills with the accent, as the row's
-     tile does. */
+     tile does, in the step that stands off --hover-raised. */
   .glim-list-row:is(:hover, :focus-within) > :is(.glim-list-row-actions, .glim-list-row-end) .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible),
   :is(.glim-modal-card, .glim-toast-card, .glim-popover, .glim-hovercard, .glim-fpanel) .glim-list-row:is(:hover, :focus-within) .glim-list-row-more:is(:hover, :focus-visible) {
-    background-color: var(--accent);
+    background-color: var(--accent-raised);
     color: var(--accent-contrast);
   }
   .glim-list-row:is(:hover, :focus-within) > :is(.glim-list-row-actions, .glim-list-row-end) .glim-btn-subtle:not(:disabled):is(:hover, :focus-visible) > .glim-btn-glyph {
@@ -8600,7 +8608,7 @@
     }
 
     :is(.glim-sel .glim-sel-seg.glim-active, .glim-sel-tile.glim-active, .glim-nav-row.glim-active,
-      .glim-tree-row[aria-selected="true"], .glim-menu-item--current, .glim-btn--accent, .glim-badge--active) {
+      .glim-tree-row[aria-selected="true"], .glim-menu-item--current, .glim-btn--accent:not(:disabled), .glim-badge--active) {
       forced-color-adjust: none;
       border-color: Highlight;
       background-color: Highlight;
@@ -8645,6 +8653,11 @@
     :is(.glim-meter-fill, .glim-progress-fill, .glim-slider-range, .glim-slider-thumb) {
       forced-color-adjust: none;
       background-color: Highlight;
+    }
+    /* The ring's arcs are gradients, which a contrast theme would drop. */
+    .glim-busy-ring {
+      forced-color-adjust: none;
+      color: CanvasText;
     }
 
     /* The ring keeps the system's own focus colour. */

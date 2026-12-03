@@ -84,6 +84,10 @@
   /* The accent-filled button's hover step (rule 21). */
   --color-accentHover: var(--accent-hover);
 
+  /* The accent a quiet button resting on hoverRaised fills with under the
+     pointer: hover:bg-accentRaised. */
+  --color-accentRaised: var(--accent-raised);
+
   /* The accent's hover (rule 21): hover:bg-hover on anything the pointer can
      reach, a button, a row, a menu entry or a tile. */
   --color-hover: var(--hover);
@@ -104,7 +108,9 @@
   --color-accentSoft: var(--item-hue-soft);
   --color-accentGlyph: var(--accent-glyph);
   --color-accentHover: var(--accent-hover);
+  --color-accentRaised: var(--accent-raised);
   --color-hover: var(--hover);
+  --color-hoverRaised: var(--hover-raised);
 }
 [data-rainbow='reactive'] .glim-hue {
   --color-accent: var(--stone-text-muted);
