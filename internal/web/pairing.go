@@ -60,6 +60,7 @@ func (s *Server) pairingRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/instances/{id}/jobs/{name}/config", s.instanceJobConfig)
 	mux.HandleFunc("GET /api/instances/{id}/places", s.instancePlaces)
 	mux.HandleFunc("GET /api/instances/{id}/browse", s.instanceBrowse)
+	mux.HandleFunc("GET /api/instances/{id}/shares", s.instanceShares)
 }
 
 // StartPairing joins the group this instance is in. Call it once the server

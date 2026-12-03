@@ -15,6 +15,7 @@ import (
 	"github.com/rclone/rclone/fs/sync"
 
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
+	"github.com/junkerderprovinz/arrowloop/internal/shares"
 )
 
 func TestTheRelayBridgeExistsOnlyWhileServingAGroup(t *testing.T) {
@@ -90,5 +91,23 @@ func TestAPairedInstanceSyncsIntoAFolderAnotherShares(t *testing.T) {
 	}
 	if err := operations.CheckDownload(ctx, &operations.CheckOpt{Fdst: remote, Fsrc: local}); err != nil {
 		t.Errorf("the share read back differs: %v", err)
+	}
+}
+
+func TestTheTargetFormListsTheFoldersAPairedInstanceShares(t *testing.T) {
+	url := testRelay(t)
+	a := newNode(t, url)
+	b := newNode(t, url)
+	aID, _ := pair(t, a, b)
+	a.share(t, t.TempDir())
+
+	var listed []shares.Shared
+	eventually(t, "the other instance's shares", func() bool {
+		status, body := b.send(t, http.MethodGet, "/api/instances/"+aID+"/shares", "")
+		return status == http.StatusOK && json.Unmarshal(body, &listed) == nil
+	})
+	want := shares.Shared{ID: "docs", Name: "Documents", Write: true}
+	if len(listed) != 1 || listed[0] != want {
+		t.Errorf("the shares listed = %+v, want %+v", listed, want)
 	}
 }
