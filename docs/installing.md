@@ -253,9 +253,21 @@ app open at all, let cron, Task Scheduler or a systemd timer start
 
 ### As a Flatpak
 
+Add the Flatpak repository once, and new versions come through
+`flatpak update` or your software centre like your other Flatpaks:
+
+```sh
+flatpak remote-add --user --if-not-exists junkerderprovinz https://junkerderprovinz.github.io/flatpak/junkerderprovinz.flatpakrepo
+flatpak install junkerderprovinz io.github.junkerderprovinz.arrowloop
+```
+
+[Its page](https://junkerderprovinz.github.io/flatpak/) has an Install button
+that does both in your software centre.
+
 Each release also carries `arrowloop-linux-amd64.flatpak` and
-`arrowloop-linux-arm64.flatpak`. Open the file with your software centre, or
-install it in a terminal:
+`arrowloop-linux-arm64.flatpak`, for a machine that should not add the
+repository. Open the file with your software centre, or install it in a
+terminal:
 
 ```sh
 flatpak install --user arrowloop-linux-amd64.flatpak
@@ -537,6 +549,8 @@ Put both machines in one network that reaches across the internet instead:
   Syncthing and Resilio make, taken once for every program rather than per
   program. [Headscale](https://github.com/juanfont/headscale) runs the
   coordination on your own server.
+  [NetBird](https://netbird.io) works the same way, is open source throughout
+  and can run its coordination on your own server as well.
 - **WireGuard** on its own needs nobody else's server, but one UDP port
   forwarded on the router at home.
 - **Yggdrasil** needs neither an account nor a forwarded port. Each machine

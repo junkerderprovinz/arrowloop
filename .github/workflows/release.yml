@@ -161,6 +161,21 @@ jobs:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: node .github/scripts/play-upload.mjs play/arrowloop-play.aab production
 
+  # The Flatpak repository rebuilds from the newest release of every app and
+  # would otherwise only see this one on its weekly run. A job of its own, so
+  # an expired token cannot hold up Play or the image.
+  flatpak-repo:
+    needs: publish
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Update the Flatpak repository
+        env:
+          GH_TOKEN: ${{ secrets.FLATPAK_DISPATCH_TOKEN }}
+        run: gh api repos/junkerderprovinz/flatpak/dispatches -f event_type=release
+
   # `latest` on the image means the newest released version. It follows the
   # answer publish-release.sh gave for the "Latest" badge, so a version whose
   # release never came out cannot take it and re-cutting an older one cannot
