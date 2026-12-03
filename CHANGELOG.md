@@ -8,6 +8,14 @@ The full notes for each release are in
 [`.github/release-notes/`](.github/release-notes/) and on the
 [releases page](https://github.com/junkerderprovinz/arrowloop/releases).
 
+## 3.1.6 - 2026-12-03
+
+ArrowLoop 3.1.6 moves to GlimStone 5.0.4.
+
+## 🎨 Design
+
+- **ArrowLoop follows GlimStone 5.0.4 on the web and on the phone.** A disabled button no longer lights up under the pointer, and in a Windows contrast theme it stays grey and the busy ring shows.
+
 ## 3.1.5 - 2026-12-03
 
 ArrowLoop 3.1.5 reaches SFTP, SMB and FTP targets at an IPv6 address, and the manual describes Yggdrasil for syncing without a forwarded port.

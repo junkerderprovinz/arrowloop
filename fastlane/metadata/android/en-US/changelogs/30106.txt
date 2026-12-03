@@ -1,0 +1,1 @@
+ArrowLoop follows GlimStone 5.0.4: a disabled button no longer lights up under the pointer, and in a Windows contrast theme it stays grey and the busy ring shows.
