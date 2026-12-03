@@ -331,11 +331,14 @@ export function JobSides({
  */
 export function JobForm({
   job,
+  others = [],
   remotes,
   added,
   patch,
 }: {
   job: RawJob
+  /** The configuration's other jobs, any of which this one can start next. */
+  others?: RawJob[]
   remotes: Remote[]
   /** A job made for this window, which opens with "Advanced" closed. */
   added: boolean
@@ -408,6 +411,19 @@ export function JobForm({
                       value={atStartOf(job.runAtStart)}
                       onChange={(v) => patch({ runAtStart: runAtStartFor(v) })}
                       options={AT_START.map((c) => ({ value: c, label: t(`atStart.${c}`), hint: t(`atStart.${c}Hint`) }))}
+                    />
+                  </span>
+                </SettingRow>
+                <SettingRow label={t('edit.then')} hint={t('edit.thenHint')}>
+                  <span className="grid w-72 max-w-full">
+                    <Choice
+                      value={job.then ?? ''}
+                      onChange={(v) => patch({ then: v || undefined })}
+                      label={t('edit.then')}
+                      options={[
+                        { value: '', label: t('edit.thenNone') },
+                        ...others.filter((o) => o.name).map((o) => ({ value: o.id ?? o.name!, label: o.name! })),
+                      ]}
                     />
                   </span>
                 </SettingRow>

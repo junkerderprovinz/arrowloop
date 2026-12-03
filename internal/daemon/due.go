@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -181,12 +182,19 @@ func (r *Runner) RunDue(ctx context.Context) Due {
 	}
 	r.log("due now: %s", strings.Join(names, ", "))
 	var out Due
-	for i, key := range due {
+	// A job a run hands on to joins the round, so the wake-up lasts until the
+	// chain is through.
+	round := context.WithValue(ctx, wakeUp{}, true)
+	for i := 0; i < len(due); i++ {
 		if ctx.Err() != nil {
 			break
 		}
-		name := names[i]
-		rec, err := r.runAndReport(ctx, key)
+		key, name := due[i], names[i]
+		rec, err := r.runAndReport(round, key)
+		if next := r.nextAfter(key, rec, err); next != "" && !slices.Contains(due[i+1:], next) {
+			due = append(due, next)
+			names = append(names, r.nameOf(next))
+		}
 		out.Ran++
 		o := Outcome{Job: name, Run: rec, Err: err}
 		out.Jobs = append(out.Jobs, o)

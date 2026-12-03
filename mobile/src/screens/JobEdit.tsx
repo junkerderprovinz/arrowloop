@@ -22,6 +22,7 @@ import { ADVANCED_SPOTS, durationWritten, spotOf, type Spot } from "../jobSpot";
 import { nameFromSides, startingJob } from "../jobName";
 import { rootWritten } from "../rootTarget";
 import { vpnChoiceShown, vpnOptions } from "../vpn";
+import { nextJobOptions } from "../nextJob";
 import {
   AxisLabel,
   Badge,
@@ -420,6 +421,14 @@ export function JobEdit() {
               due, and a job's runAtStart from another machine is saved back
               as it came. */}
           <Body muted>{t("edit.atStartPhone")}</Body>
+          <AxisLabel hint={t("edit.thenHint")}>{t("edit.then")}</AxisLabel>
+          <Dropdown
+            wide
+            label={t("edit.then")}
+            value={job.then ?? ""}
+            options={nextJobOptions(jobs, job, t("edit.thenNone"))}
+            onChange={(then) => set({ then: then || undefined }, true)}
+          />
           {way === "both" ? (
             <Toggle
               label={t("edit.newerWins")}

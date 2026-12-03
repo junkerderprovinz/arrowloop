@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -603,6 +604,10 @@ type Job struct {
 	Before string `json:"before,omitempty"`
 	After  string `json:"after,omitempty"`
 
+	// Then is the id or name of the job that starts once a run of this one
+	// ends well. A failed or stopped run ends the chain there.
+	Then string `json:"then,omitempty"`
+
 	refused error
 }
 
@@ -868,6 +873,9 @@ func load(path string) (*Config, error) {
 			return nil, fmt.Errorf("job %q watches but has no schedule; watching can miss an event and never know it did, so it needs a schedule behind it", j.Name)
 		}
 	}
+	if err := cfg.checkChains(); err != nil {
+		return nil, err
+	}
 	if !cfg.KeepJobOrder {
 		// As a person reads names rather than by bytes, so case and accents
 		// do not split the alphabet. A collator is not safe for concurrent use.
@@ -880,6 +888,40 @@ func load(path string) (*Config, error) {
 		})
 	}
 	return &cfg, nil
+}
+
+// checkChains refuses a job that comes back to itself through the jobs it
+// starts next, since that chain would never stop running. A next job that is
+// not there ends the chain, which the run that hands on to it reports.
+func (c *Config) checkChains() error {
+	for _, start := range c.Jobs {
+		names := []string{start.Name}
+		seen := map[string]bool{start.Key(): true}
+		for j := start; j.Then != ""; {
+			next, ok := c.Find(j.Then)
+			if !ok {
+				break
+			}
+			if next.Key() == start.Key() {
+				if len(names) == 1 {
+					return fmt.Errorf("job %q starts itself once it ends, so it would never stop running", start.Name)
+				}
+				quoted := make([]string, len(names))
+				for i, n := range names {
+					quoted[i] = strconv.Quote(n)
+				}
+				return fmt.Errorf("jobs %s start each other in a ring, so they would never stop running; one of them has to end the chain", strings.Join(quoted, ", "))
+			}
+			// A ring further on is reported when its own jobs are checked.
+			if seen[next.Key()] {
+				break
+			}
+			seen[next.Key()] = true
+			names = append(names, next.Name)
+			j = next
+		}
+	}
+	return nil
 }
 
 // written is the sides a run of the job may change.
