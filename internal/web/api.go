@@ -240,6 +240,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/config", s.readConfig)
 	mux.HandleFunc("PUT /api/config", s.writeConfig)
 	mux.HandleFunc("PUT /api/jobs/order", s.writeJobOrder)
+	mux.HandleFunc("PUT /api/groups", s.writeGroups)
 	mux.HandleFunc("GET /api/settings", s.readSettings)
 	mux.HandleFunc("PUT /api/settings", s.writeSettings)
 	mux.HandleFunc("POST /api/notify/test", s.testNotify)
@@ -985,7 +986,11 @@ func (s *Server) readConfig(w http.ResponseWriter, r *http.Request) {
 	if jobs == nil {
 		jobs = []map[string]any{}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"jobs": jobs})
+	groups := s.Runner.Config().Groups
+	if groups == nil {
+		groups = []job.Group{}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"jobs": jobs, "groups": groups})
 }
 
 // readRawConfig hands back the configuration file byte for byte, so a backup
@@ -1275,6 +1280,29 @@ func (s *Server) writeJobOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	s.Runner.Reload(next)
 	writeJSON(w, http.StatusOK, map[string]any{"jobs": len(next.Jobs)})
+}
+
+// writeGroups writes the groups and where the list puts each job. Like a move,
+// it carries no job settings.
+func (s *Server) writeGroups(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Groups []job.Group  `json:"groups"`
+		Jobs   []job.Placed `json:"jobs"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
+		return
+	}
+
+	s.saving.Lock()
+	defer s.saving.Unlock()
+	next, err := s.Runner.Config().SaveGroups(body.Groups, body.Jobs)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	s.Runner.Reload(next)
+	writeJSON(w, http.StatusOK, map[string]any{"groups": next.Groups})
 }
 
 // writeConfig replaces the job list and reloads the schedules. The whole list

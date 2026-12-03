@@ -1183,26 +1183,29 @@ func (c *Config) AddJobs(add ...map[string]any) (*Config, error) {
 // keeps that order from then on. A job missing from refs stays, after the
 // ordered ones, since the list refs came from may be older than the file.
 func (c *Config) SaveOrder(refs []string) (*Config, error) {
+	return c.save(func(doc map[string]any) { c.order(doc, refs) })
+}
+
+// order sorts the file's jobs as refs lists them and keeps that order.
+func (c *Config) order(doc map[string]any, refs []string) {
 	place := make(map[string]int, len(refs))
 	for i, ref := range refs {
 		if j, ok := c.Find(ref); ok {
 			place[j.ID] = i
 		}
 	}
-	return c.save(func(doc map[string]any) {
-		key := jobsKey(doc)
-		jobs, _ := doc[key].([]any)
-		at := func(j any) int {
-			m, _ := j.(map[string]any)
-			if i, ok := place[c.idIn(m)]; ok {
-				return i
-			}
-			return len(refs)
+	key := jobsKey(doc)
+	jobs, _ := doc[key].([]any)
+	at := func(j any) int {
+		m, _ := j.(map[string]any)
+		if i, ok := place[c.idIn(m)]; ok {
+			return i
 		}
-		sort.SliceStable(jobs, func(a, b int) bool { return at(jobs[a]) < at(jobs[b]) })
-		doc[key] = jobs
-		doc["keepJobOrder"] = true
-	})
+		return len(refs)
+	}
+	sort.SliceStable(jobs, func(a, b int) bool { return at(jobs[a]) < at(jobs[b]) })
+	doc[key] = jobs
+	doc["keepJobOrder"] = true
 }
 
 // jobsKey is the job list's key as the file spells it, since Load reads it in

@@ -65,6 +65,8 @@ manager happened to start the process in.
 | `watchSettle` | `2s` | How long the tree must go quiet before a change counts. |
 | `runAtStart` | `false` | `true` runs the job once as soon as the program starts, before waiting for the schedule. `"due"` runs it then only if it is due, as `run-due` decides. Fires once per start and never on a configuration reload. See [Running at start](#running-at-start). |
 | `then` | none | The id or name of the job that starts once a run of this one ends well. See [One job after another](#one-job-after-another). |
+| `group` | none | The id of the group the job is listed in. See [Groups](#groups). |
+| `color` | none | One of the eight row colours, for the job on the jobs page. See [Groups](#groups). |
 | `disabled` | `false` | Keeps the job in the file without running it on its own. It can still be started by hand. |
 | `exclude` | none | Globs of paths to leave alone entirely; see [Exclude patterns](#exclude-patterns). |
 | `excludeSets` | none | Names of [shared lists](#shared-lists) whose patterns the job keeps out. They are added to `exclude`. |
@@ -487,6 +489,38 @@ stop.
 
 On the phone a wake-up runs the whole chain before the phone goes back to
 sleep. In the job window the setting is **Then start**, under Advanced.
+
+## Groups
+
+```json
+{
+  "groups": [{ "id": "backup", "name": "Backup", "color": "teal" }],
+  "jobs": [
+    { "name": "SSD to HDD", "group": "backup", "left": "/mnt/ssd", "right": "/mnt/hdd", "state": "state/ssd.db" },
+    { "name": "HDD to cloud", "group": "backup", "left": "/mnt/hdd", "right": "b2:backup", "state": "state/cloud.db" }
+  ]
+}
+```
+
+A group gathers jobs under one heading on the jobs page. The jobs without a
+group come first, then each group with its jobs in the order you gave them.
+Drag a job below a heading to put it in that group, or above the first one to
+take it out. **New group** is in the More menu beside **Add a job**, and the
+menu on a heading changes the group's name and colour or deletes it. Deleting
+a group leaves its jobs, which then stand without one. A heading folds its
+group away, and each browser remembers what it folded.
+
+**Run group** on the heading runs the group's jobs one after another and stops
+at the first run that does not end well. A paused job is passed over. The
+heading also says how many of its jobs last ran well, and shows a failure in
+its colour.
+
+`color` takes one of `red`, `orange`, `sunflower`, `green`, `teal`, `blue`,
+`purple` and `magenta`, the same colours the list gives its rows, so a chosen
+one works in light and dark and in every colour mode. A job can have one of
+its own under **In the list** in the job window, and a job without one takes
+its group's. A group has no schedule of its own: give the first job one and
+start the others with [Then start](#one-job-after-another).
 
 ## A job never overlaps itself
 

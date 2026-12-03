@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Finding } from '../lib/anomalies'
 import type { Job, OtherInstance, RawJob, Run } from '../lib/api'
+import type { JobGroup } from '../lib/jobGroups'
 import { GoTo } from '../lib/goTo'
 import { en } from '../lib/i18n.data'
 import { OpenJob } from '../lib/openJob'
@@ -18,6 +19,8 @@ const saveConfig = vi.fn((jobs: RawJob[]) => Promise.resolve({ jobs }))
 const run = vi.fn((name: string) => Promise.resolve({ job: name, status: 'started' }))
 const stopJob = vi.fn((_name: string) => Promise.resolve({ stopped: true }))
 const orderJobs = vi.fn((names: string[]) => Promise.resolve({ jobs: names.length }))
+const saveGroups = vi.fn((groups: JobGroup[], _jobs: { job: string; group: string }[]) => Promise.resolve({ groups }))
+const runGroup = vi.fn((id: string) => Promise.resolve({ group: id }))
 const instances = vi.fn(() => Promise.resolve([] as OtherInstance[]))
 const settings = vi.fn(() => Promise.resolve({} as { newJob?: Partial<RawJob> }))
 const runOnInstance = vi.fn((_id: string, job: string) => Promise.resolve({ job, status: 'started' }))
@@ -34,6 +37,8 @@ vi.mock('../lib/api', () => ({
     run: (name: string) => run(name),
     stopJob: (name: string) => stopJob(name),
     orderJobs: (names: string[]) => orderJobs(names),
+    saveGroups: (groups: JobGroup[], jobs: { job: string; group: string }[]) => saveGroups(groups, jobs),
+    runGroup: (id: string) => runGroup(id),
     instances: () => instances(),
     runOnInstance: (id: string, job: string) => runOnInstance(id, job),
   },
@@ -110,6 +115,8 @@ beforeEach(() => {
   config.mockReset()
   config.mockImplementation(() => Promise.resolve({ jobs: pair() }))
   saveConfig.mockReset()
+  saveGroups.mockClear()
+  runGroup.mockClear()
   saveConfig.mockImplementation((jobs: RawJob[]) => Promise.resolve({ jobs }))
   run.mockClear()
   orderJobs.mockClear()
@@ -188,6 +195,58 @@ describe('moving a job', () => {
     page()
     fireEvent.click(await screen.findByRole('button', { name: 'Move music' }))
     expect(opened).not.toHaveBeenCalled()
+  })
+})
+
+describe('job groups', () => {
+  const grouped = () => {
+    config.mockImplementation(() =>
+      Promise.resolve({
+        jobs: [{ ...pair()[0], group: 'backup' }, pair()[1]],
+        groups: [{ id: 'backup', name: 'Backup', color: 'teal' }],
+      }),
+    )
+    page()
+  }
+  const items = () => [...document.querySelectorAll('[data-job]')].map((n) => n.getAttribute('data-job'))
+
+  it('lists the jobs without a group first and a group under its heading', async () => {
+    grouped()
+    await screen.findByText('Backup')
+    expect(items()).toEqual(['music', 'group:backup', 'photos'])
+  })
+
+  it('folds a group away and keeps it folded in this browser', async () => {
+    grouped()
+    fireEvent.click(await screen.findByRole('button', { name: 'Fold Backup' }))
+    expect(items()).toEqual(['music', 'group:backup'])
+    expect(JSON.parse(localStorage.getItem('arrowloop.foldedGroups') ?? '[]')).toEqual(['backup'])
+  })
+
+  it('moves a job into a group with Alt and an arrow key past its heading', async () => {
+    grouped()
+    await screen.findByText('Backup')
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Move music' }), { key: 'ArrowDown', altKey: true })
+    await waitFor(() =>
+      expect(saveGroups).toHaveBeenCalledWith(
+        [{ id: 'backup', name: 'Backup', color: 'teal' }],
+        [
+          { job: 'music', group: 'backup' },
+          { job: 'photos', group: 'backup' },
+        ],
+      ),
+    )
+  })
+
+  it('runs a group from its heading', async () => {
+    grouped()
+    fireEvent.click(await screen.findByRole('button', { name: 'Run group' }))
+    await waitFor(() => expect(runGroup).toHaveBeenCalledWith('backup'))
+  })
+
+  it('says how the jobs of a group stand', async () => {
+    grouped()
+    expect((await screen.findByTestId('group-state')).textContent).toBe('1 of 1 fine')
   })
 })
 

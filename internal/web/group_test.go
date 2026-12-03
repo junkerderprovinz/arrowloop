@@ -31,3 +31,30 @@ func TestAGroupThatIsNotThereIsNotFound(t *testing.T) {
 		t.Fatalf("run: %s, want 404", resp.Status)
 	}
 }
+
+func TestTheEditorReadsAndWritesTheGroups(t *testing.T) {
+	h := newHarness(t)
+	resp, body := h.put(t, "/api/groups", `{"groups":[{"id":"backup","name":"Backup","color":"teal"}],"jobs":[{"job":"photos","group":"backup"}]}`)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("write: %s %s", resp.Status, body)
+	}
+	var got struct {
+		Groups []struct{ ID, Name, Color string } `json:"groups"`
+		Jobs   []map[string]any                   `json:"jobs"`
+	}
+	h.get(t, "/api/config", &got)
+	if len(got.Groups) != 1 || got.Groups[0].Color != "teal" {
+		t.Fatalf("the groups read back as %+v", got.Groups)
+	}
+	if got.Jobs[0]["group"] != "backup" {
+		t.Errorf("photos is in %v, want backup", got.Jobs[0]["group"])
+	}
+}
+
+func TestAGroupInAColourOfItsOwnIsRefused(t *testing.T) {
+	h := newHarness(t)
+	resp, _ := h.put(t, "/api/groups", `{"groups":[{"id":"b","name":"Backup","color":"#123456"}],"jobs":[]}`)
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("write: %s, want 400", resp.Status)
+	}
+}

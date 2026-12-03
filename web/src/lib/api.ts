@@ -7,6 +7,7 @@ import type { RunAtStart } from './atStart'
 import type { RefusedCertificate } from './certificate'
 import type { Failure } from './failure'
 import type { ImportPlan } from './importPlan'
+import type { JobGroup } from './jobGroups'
 import type { Channel, Notify } from './notify'
 import type { VpnField, VpnState } from './vpn'
 
@@ -383,6 +384,10 @@ export type RawJob = {
   after?: string
   /** The id of the job that starts once a run of this one ends well. */
   then?: string
+  /** The id of the group the job is listed in. */
+  group?: string
+  /** One of JOB_COLORS, for the job's row. */
+  color?: string
   [key: string]: unknown
 }
 
@@ -1250,7 +1255,18 @@ export const api = {
   forgetVolume: (id: string) =>
     request<{ forgotten: string }>(`/api/volumes/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
-  config: () => request<{ jobs: RawJob[] }>('/api/config'),
+  config: () => request<{ jobs: RawJob[]; groups?: JobGroup[] }>('/api/config'),
+
+  /** Writes the groups and where the list puts each job, in one go, since a drop changes both. */
+  saveGroups: (groups: JobGroup[], jobs: { job: string; group: string }[]) =>
+    request<{ groups: JobGroup[] }>('/api/groups', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ groups, jobs }),
+    }),
+
+  /** Runs a group's jobs one after another, stopping at the first that does not end well. */
+  runGroup: (id: string) => post<{ group: string }>(`/api/groups/${encodeURIComponent(id)}/run`),
 
   /** Write the whole job list back. It is validated as a whole, and a refusal changes nothing. */
   saveConfig: (jobs: RawJob[]) =>

@@ -20,6 +20,51 @@ type Group struct {
 // every colour mode.
 var Colors = []string{"red", "orange", "sunflower", "green", "teal", "blue", "purple", "magenta"}
 
+// Placed is where a list puts one job: the job's id or name, and the id of
+// its group, empty for none.
+type Placed struct {
+	Job   string `json:"job"`
+	Group string `json:"group"`
+}
+
+// SaveGroups writes the groups and puts the jobs in the order and the groups
+// placed gives, all in one write, since a job dragged into a group changes
+// both. A job missing from placed keeps its group and goes after the others,
+// as SaveOrder keeps one.
+func (c *Config) SaveGroups(groups []Group, placed []Placed) (*Config, error) {
+	refs := make([]string, len(placed))
+	into := map[string]string{}
+	for i, p := range placed {
+		refs[i] = p.Job
+		if j, ok := c.Find(p.Job); ok {
+			into[j.ID] = p.Group
+		}
+	}
+	return c.save(func(doc map[string]any) {
+		if len(groups) == 0 {
+			delete(doc, "groups")
+		} else {
+			doc["groups"] = groups
+		}
+		jobs, _ := doc[jobsKey(doc)].([]any)
+		for _, raw := range jobs {
+			m, ok := raw.(map[string]any)
+			if !ok {
+				continue
+			}
+			g, ok := into[c.idIn(m)]
+			switch {
+			case !ok:
+			case g == "":
+				delete(m, "group")
+			default:
+				m["group"] = g
+			}
+		}
+		c.order(doc, refs)
+	})
+}
+
 // FindGroup returns the group with the id.
 func (c *Config) FindGroup(id string) (Group, bool) {
 	for _, g := range c.Groups {
