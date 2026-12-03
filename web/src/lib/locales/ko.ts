@@ -1126,6 +1126,7 @@ const ko: Translations = {
   // German and a second table would drift from the first.
   'phone.access': '파일 접근',
   'phone.permissionHint': '이 스위치는 Android의 것입니다. 누르면 권한을 주거나 거두는 화면이 열립니다.',
+  'phone.everyFloor': 'Android는 약 15분마다 ArrowLoop를 깨우므로 작업이 그보다 자주 실행되지 않습니다.',
   'phone.accessNone': '이 Android 버전은 그 권한을 모르므로 폴더를 하나씩 넘겨야 합니다.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Android/data의 각 폴더는 하나의 앱에 속하며, Android 11부터는 다른 앱이 안을 들여다볼 수 없습니다. ArrowLoop도 마찬가지입니다. 루팅된 휴대폰에서는 ArrowLoop가 그곳을 읽고 쓰며, Shizuku로는 읽기만 할 수 있습니다. 이 스위치를 켜면 폴더가 Android라는 이름의 대상으로 나타납니다.',

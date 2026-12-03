@@ -1126,6 +1126,7 @@ const ms: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Akses fail',
   'phone.permissionHint': 'Suis ini milik Android. Sentuhan membuka halaman tempat kebenaran diberi atau ditarik balik.',
+  'phone.everyFloor': 'Android membangunkan ArrowLoop kira-kira setiap lima belas minit, jadi tugas tidak berjalan lebih kerap daripada itu.',
   'phone.accessNone': 'Versi Android ini tidak mengenali kebenaran itu, jadi folder perlu diserahkan satu demi satu.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Setiap folder dalam Android/data milik satu apl, dan sejak Android 11 tiada apl lain boleh melihat ke dalamnya, termasuk ArrowLoop. Pada telefon yang di-root, ArrowLoop membaca dan menulis di situ; dengan Shizuku ia hanya boleh membaca. Apabila suis ini dihidupkan, folder itu muncul sebagai destinasi bernama Android.',

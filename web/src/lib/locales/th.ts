@@ -1126,6 +1126,7 @@ const th: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'การเข้าถึงไฟล์',
   'phone.permissionHint': 'สวิตช์นี้เป็นของ Android การแตะจะเปิดหน้าที่ให้หรือเพิกถอนสิทธิ์',
+  'phone.everyFloor': 'Android ปลุก ArrowLoop ประมาณทุกสิบห้านาที งานจึงไม่ทำงานบ่อยกว่านั้น',
   'phone.accessNone': 'Android รุ่นนี้ไม่รู้จักสิทธิ์ดังกล่าว จึงต้องส่งมอบโฟลเดอร์ทีละโฟลเดอร์',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'แต่ละโฟลเดอร์ใน Android/data เป็นของแอปเดียว และตั้งแต่ Android 11 ไม่มีแอปอื่นใดมองเข้าไปได้ รวมถึง ArrowLoop ด้วย บนโทรศัพท์ที่รูทแล้ว ArrowLoop อ่านและเขียนที่นั่นได้ ส่วนเมื่อใช้ Shizuku จะอ่านได้อย่างเดียว เมื่อเปิดสวิตช์นี้ โฟลเดอร์จะแสดงเป็นปลายทางชื่อ Android',

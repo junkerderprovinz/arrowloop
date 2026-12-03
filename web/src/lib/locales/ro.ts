@@ -1126,6 +1126,7 @@ const ro: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Acces la fișiere',
   'phone.permissionHint': 'Acest comutator aparține Android. O atingere deschide pagina unde permisiunea se acordă sau se retrage.',
+  'phone.everyFloor': 'Android trezește ArrowLoop cam la fiecare cincisprezece minute, așa că sarcina nu rulează mai des.',
   'phone.accessNone': 'Această versiune de Android nu cunoaște acea permisiune, așa că folderele trebuie predate pe rând.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Fiecare dosar din Android/data aparține unei singure aplicații, iar din Android 11 nicio altă aplicație nu se poate uita înăuntru, nici ArrowLoop. Pe un telefon cu root, ArrowLoop citește și scrie acolo; cu Shizuku poate doar să citească. Cu acest comutator activ, dosarele apar ca o destinație numită Android.',

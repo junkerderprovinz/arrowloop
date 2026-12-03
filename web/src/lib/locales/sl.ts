@@ -1126,6 +1126,7 @@ const sl: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Dostop do datotek',
   'phone.permissionHint': 'To stikalo pripada Androidu. Dotik odpre stran, kjer se dovoljenje podeli ali odvzame.',
+  'phone.everyFloor': 'Android zbudi ArrowLoop približno vsakih petnajst minut, zato se opravilo ne izvede pogosteje.',
   'phone.accessNone': 'Ta različica Androida tega dovoljenja ne pozna, zato je treba mape predajati eno po eno.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Vsaka mapa v Android/data pripada eni aplikaciji in od Androida 11 nobena druga aplikacija ne sme pogledati vanjo, tudi ArrowLoop ne. Na telefonu z rootom ArrowLoop tam bere in piše; s Shizukujem lahko samo bere. Ko je stikalo vklopljeno, se mape prikažejo kot cilj z imenom Android.',

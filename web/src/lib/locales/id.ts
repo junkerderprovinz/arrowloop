@@ -1126,6 +1126,7 @@ const id: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Akses berkas',
   'phone.permissionHint': 'Sakelar ini milik Android. Ketukan membuka halaman tempat izin diberikan atau dicabut.',
+  'phone.everyFloor': 'Android membangunkan ArrowLoop kira-kira setiap lima belas menit, jadi tugas tidak berjalan lebih sering dari itu.',
   'phone.accessNone': 'Versi Android ini tidak mengenal izin tersebut, jadi folder harus diserahkan satu per satu.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Setiap folder di Android/data milik satu aplikasi, dan sejak Android 11 tidak ada aplikasi lain yang boleh melihat ke dalamnya, termasuk ArrowLoop. Di ponsel yang di-root, ArrowLoop membaca dan menulis di sana; dengan Shizuku ia hanya bisa membaca. Saat sakelar ini aktif, folder-folder itu muncul sebagai tujuan bernama Android.',

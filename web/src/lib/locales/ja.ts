@@ -1126,6 +1126,7 @@ const ja: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'ファイルへのアクセス',
   'phone.permissionHint': 'このスイッチは Android のものです。触れると、権限を与えたり取り消したりする画面が開きます。',
+  'phone.everyFloor': 'Android が ArrowLoop を起こすのはおよそ15分ごとなので、ジョブはそれより頻繁には動きません。',
   'phone.accessNone': 'この Android のバージョンはその許可を知らないため、フォルダーは一つずつ渡す必要があります。',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Android/data の各フォルダーは一つのアプリのもので、Android 11 以降はほかのアプリが中を見ることはできません。ArrowLoop も同じです。root 化した電話では ArrowLoop はそこを読み書きでき、Shizuku では読むだけです。このスイッチをオンにすると、フォルダーは Android という名前の接続先として表示されます。',

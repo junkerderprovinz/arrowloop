@@ -1126,6 +1126,7 @@ const fr: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Accès aux fichiers',
   'phone.permissionHint': 'Cet interrupteur appartient à Android. Un appui ouvre la page où l\'autorisation se donne ou se retire.',
+  'phone.everyFloor': 'Android réveille ArrowLoop environ toutes les quinze minutes, la tâche ne s’exécute donc pas plus souvent.',
   'phone.accessNone': 'Cette version d\'Android ne connaît pas cette autorisation, les dossiers doivent donc être confiés un par un.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Chaque dossier de Android/data appartient à une seule application, et depuis Android 11 aucune autre application ne peut y regarder, ArrowLoop compris. Sur un téléphone rooté, ArrowLoop y lit et y écrit ; avec Shizuku, il peut seulement lire. Une fois cet interrupteur activé, les dossiers apparaissent comme une cible nommée Android.',

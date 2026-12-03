@@ -1126,6 +1126,7 @@ const et: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Juurdepääs failidele',
   'phone.permissionHint': 'See lüliti kuulub Androidile. Puudutus avab lehe, kus luba antakse või võetakse ära.',
+  'phone.everyFloor': 'Android äratab ArrowLoopi umbes iga viieteistkümne minuti järel, nii et töö ei käivitu sagedamini.',
   'phone.accessNone': 'See Androidi versioon sellist luba ei tunne, seega tuleb kaustad üle anda ükshaaval.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Iga Android/data kaust kuulub ühele rakendusele ja alates Android 11-st ei tohi ükski teine rakendus sinna sisse vaadata, ka ArrowLoop mitte. Juurõigustega telefonis loeb ja kirjutab ArrowLoop seal, Shizukuga saab see ainult lugeda. Kui lüliti on sees, ilmuvad kaustad sihtkohana nimega Android.',

@@ -1126,6 +1126,7 @@ const lt: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Prieiga prie failų',
   'phone.permissionHint': 'Šis jungiklis priklauso Android. Palietus atsidaro puslapis, kuriame leidimas suteikiamas arba atšaukiamas.',
+  'phone.everyFloor': 'Android pažadina ArrowLoop maždaug kas penkiolika minučių, todėl užduotis nevykdoma dažniau.',
   'phone.accessNone': 'Ši Android versija tokio leidimo nežino, todėl aplankus tenka perduoti po vieną.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Kiekvienas Android/data aplankas priklauso vienai programai, o nuo Android 11 jokia kita programa negali žvilgtelėti vidun, net ArrowLoop. Telefone su root ArrowLoop ten skaito ir rašo; su Shizuku jis gali tik skaityti. Įjungus šį jungiklį, aplankai rodomi kaip paskirtis pavadinimu Android.',

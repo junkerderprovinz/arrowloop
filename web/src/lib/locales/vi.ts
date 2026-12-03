@@ -1126,6 +1126,7 @@ const vi: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Quyền truy cập tệp',
   'phone.permissionHint': 'Công tắc này thuộc về Android. Chạm vào sẽ mở trang cấp hoặc thu hồi quyền.',
+  'phone.everyFloor': 'Android đánh thức ArrowLoop khoảng mười lăm phút một lần, nên công việc không chạy thường xuyên hơn.',
   'phone.accessNone': 'Phiên bản Android này không biết quyền đó, nên các thư mục phải được giao từng cái một.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Mỗi thư mục trong Android/data thuộc về một ứng dụng, và từ Android 11 không ứng dụng nào khác được nhìn vào bên trong, kể cả ArrowLoop. Trên điện thoại đã root, ArrowLoop đọc và ghi ở đó; với Shizuku nó chỉ có thể đọc. Khi bật công tắc này, các thư mục hiện ra như một đích tên là Android.',

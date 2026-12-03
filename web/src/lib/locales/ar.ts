@@ -1126,6 +1126,7 @@ const ar: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'الوصول إلى الملفات',
   'phone.permissionHint': 'هذا المفتاح يملكه أندرويد. اللمس يفتح الصفحة التي يُمنح فيها الإذن أو يُسحب.',
+  'phone.everyFloor': 'يوقظ أندرويد ArrowLoop كل خمس عشرة دقيقة تقريباً، لذا لا تعمل المهمة أكثر من ذلك.',
   'phone.accessNone': 'هذه النسخة من أندرويد لا تعرف ذلك الإذن، لذا يجب تسليم المجلدات واحدًا تلو الآخر.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'كل مجلد في Android/data يخص تطبيقًا واحدًا، ومنذ Android 11 لا يحق لأي تطبيق آخر أن ينظر بداخله، بما في ذلك ArrowLoop. على هاتف مزوّد بصلاحيات الروت يقرأ ArrowLoop ويكتب هناك، ومع Shizuku يستطيع القراءة فقط. عند تشغيل هذا المفتاح تظهر المجلدات كوجهة باسم Android.',

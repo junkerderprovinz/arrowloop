@@ -1126,6 +1126,7 @@ const sr: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Приступ датотекама',
   'phone.permissionHint': 'Овај прекидач припада Android-у. Додир отвара страницу на којој се дозвола даје или одузима.',
+  'phone.everyFloor': 'Android буди ArrowLoop отприлике сваких петнаест минута, па посао не ради чешће.',
   'phone.accessNone': 'Ова верзија Android-а не познаје ту дозволу, па се фасцикле морају предавати једна по једна.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Свака фасцикла у Android/data припада једној апликацији, а од Android 11 ниједна друга апликација не сме да завири унутра, па ни ArrowLoop. На телефону са root приступом ArrowLoop тамо чита и пише; са Shizuku може само да чита. Када је прекидач укључен, фасцикле се појављују као одредиште под именом Android.',

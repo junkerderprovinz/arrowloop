@@ -1126,6 +1126,7 @@ const pt: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Acesso aos ficheiros',
   'phone.permissionHint': 'Este interruptor pertence ao Android. Tocar abre a página onde a permissão se dá ou se retira.',
+  'phone.everyFloor': 'O Android acorda o ArrowLoop mais ou menos de quinze em quinze minutos, por isso a tarefa não corre mais vezes.',
   'phone.accessNone': 'Esta versão do Android não conhece essa permissão, por isso as pastas têm de ser entregues uma a uma.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Cada pasta em Android/data pertence a uma só aplicação, e desde o Android 11 nenhuma outra aplicação pode olhar lá para dentro, nem o ArrowLoop. Num telefone com root, o ArrowLoop lê e escreve lá; com o Shizuku só pode ler. Com este interruptor ligado, as pastas aparecem como um destino chamado Android.',

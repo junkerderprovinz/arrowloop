@@ -1126,6 +1126,7 @@ const sv: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Filåtkomst',
   'phone.permissionHint': 'Den här strömbrytaren ägs av Android. En tryckning öppnar sidan där behörigheten ges eller tas bort.',
+  'phone.everyFloor': 'Android väcker ArrowLoop ungefär var femtonde minut, så jobbet körs inte oftare än så.',
   'phone.accessNone': 'Den här Android-versionen känner inte till den behörigheten, så mappar måste lämnas över en i taget.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Varje mapp i Android/data tillhör en app, och sedan Android 11 får ingen annan app titta in, inte heller ArrowLoop. På en rootad telefon läser och skriver ArrowLoop där; med Shizuku kan den bara läsa. När reglaget är på visas mapparna som ett mål som heter Android.',

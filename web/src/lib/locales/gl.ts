@@ -1126,6 +1126,7 @@ const gl: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Acceso aos ficheiros',
   'phone.permissionHint': 'Este interruptor pertence a Android. Ao tocalo ábrese a páxina onde se concede ou se retira o permiso.',
+  'phone.everyFloor': 'Android esperta ArrowLoop máis ou menos cada quince minutos, así que a tarefa non se executa máis a miúdo.',
   'phone.accessNone': 'Esta versión de Android non coñece ese permiso, así que os cartafoles hai que entregalos un a un.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Cada cartafol de Android/data pertence a unha soa aplicación, e desde Android 11 ningunha outra aplicación pode mirar dentro, ArrowLoop incluído. Nun teléfono con root, ArrowLoop le e escribe aí; con Shizuku só pode ler. Con este interruptor activado, os cartafoles aparecen como un destino chamado Android.',

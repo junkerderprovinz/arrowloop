@@ -1126,6 +1126,7 @@ const he: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'גישה לקבצים',
   'phone.permissionHint': 'המתג הזה שייך לאנדרואיד. נגיעה פותחת את הדף שבו ההרשאה ניתנת או נלקחת.',
+  'phone.everyFloor': 'אנדרואיד מעיר את ArrowLoop בערך כל רבע שעה, כך שהמשימה לא רצה לעיתים קרובות יותר.',
   'phone.accessNone': 'גרסת האנדרואיד הזו אינה מכירה את ההרשאה, ולכן יש למסור תיקיות אחת אחת.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'כל תיקייה ב־Android/data שייכת לאפליקציה אחת, ומאז Android 11 אף אפליקציה אחרת לא רשאית להציץ פנימה, גם לא ArrowLoop. בטלפון עם רוט ArrowLoop קורא וכותב שם; עם Shizuku הוא יכול רק לקרוא. כשהמתג פועל, התיקיות מופיעות כיעד בשם Android.',

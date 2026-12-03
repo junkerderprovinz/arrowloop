@@ -1126,6 +1126,7 @@ const nl: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Bestandstoegang',
   'phone.permissionHint': 'Deze schakelaar is van Android. Tikken opent de pagina waar de toestemming wordt gegeven of ingetrokken.',
+  'phone.everyFloor': 'Android wekt ArrowLoop ongeveer elk kwartier, dus de taak loopt niet vaker dan dat.',
   'phone.accessNone': 'Deze Android-versie kent die toestemming niet, dus mappen moeten een voor een worden overgedragen.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Elke map in Android/data hoort bij één app, en sinds Android 11 mag geen andere app erin kijken, ook ArrowLoop niet. Op een geroote telefoon leest en schrijft ArrowLoop daar; met Shizuku kan het alleen lezen. Met deze schakelaar aan verschijnen de mappen als een doel met de naam Android.',

@@ -1126,6 +1126,7 @@ const it: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Accesso ai file',
   'phone.permissionHint': 'Questo interruttore appartiene ad Android. Toccarlo apre la pagina dove il permesso si concede o si revoca.',
+  'phone.everyFloor': 'Android sveglia ArrowLoop circa ogni quindici minuti, quindi il lavoro non parte più spesso.',
   'phone.accessNone': 'Questa versione di Android non conosce quel permesso, quindi le cartelle vanno consegnate una alla volta.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Ogni cartella in Android/data appartiene a una sola app, e da Android 11 nessun\'altra app può guardarci dentro, ArrowLoop compreso. Su un telefono con root ArrowLoop vi legge e scrive; con Shizuku può solo leggere. Con questo interruttore attivo, le cartelle compaiono come una destinazione chiamata Android.',

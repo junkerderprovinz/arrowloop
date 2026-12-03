@@ -1126,6 +1126,7 @@ const el: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Πρόσβαση στα αρχεία',
   'phone.permissionHint': 'Αυτόν τον διακόπτη τον ελέγχει το Android. Το πάτημα ανοίγει τη σελίδα όπου δίνεται ή αφαιρείται η άδεια.',
+  'phone.everyFloor': 'Το Android ξυπνά το ArrowLoop περίπου κάθε δεκαπέντε λεπτά, οπότε η εργασία δεν τρέχει συχνότερα.',
   'phone.accessNone': 'Αυτή η έκδοση του Android δεν γνωρίζει αυτή την άδεια, οπότε οι φάκελοι πρέπει να παραδίδονται ένας ένας.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Κάθε φάκελος στο Android/data ανήκει σε μία εφαρμογή, και από το Android 11 καμία άλλη εφαρμογή δεν μπορεί να κοιτάξει μέσα, ούτε το ArrowLoop. Σε τηλέφωνο με root το ArrowLoop διαβάζει και γράφει εκεί· με το Shizuku μπορεί μόνο να διαβάζει. Με τον διακόπτη ενεργό, οι φάκελοι εμφανίζονται ως προορισμός με όνομα Android.',
