@@ -17,10 +17,14 @@ The full notes for each release are in
 ## 🔒 Security
 
 - **The desktop and Android apps keep the install's key in the system's key store.** A copy of the configuration folder no longer opens the pairing, the VPN logins or the password: at the next start the key moves from `app.key` into Credential Manager, the Keychain, the Secret Service or the Android Keystore, and it stays in the file only where no key store answers. The container and the command line keep `app.key` and `ARROWLOOP_APP_KEY` as before.
+- **Calls between paired devices are sealed to the one device they are for.** Each device has its own age key with post-quantum hybrid keys (ML-KEM-768 with X25519), made from the key it already has, so nothing has to be paired again. Devices on an older version keep working with it.
 - **The sign-in, the pairing and the VPN logins are sealed with age.** They are sealed to a post-quantum hybrid key made from the install's key, so that key alone still restores everything. Files an older version wrote are sealed this way at the first start, and an older version cannot open them afterwards.
 
 ## ✨ Added
 
+- **Sync with a paired device's folders.** One paired ArrowLoop shares a folder from the Pairing tile, read only or read and write, and another picks it under Targets, Connect storage and clouds, Paired device. Servers, the desktop app and the phone app work both ways. The device that shares checks every request against its own list and refuses paths that lead out of the folder. Thanks to @NearestWater262 for the idea ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
+- **Files take the shortest way between paired devices.** They go directly on one network or over Tailscale, NetBird, WireGuard or Yggdrasil, and through the relay of the pairing when nothing else connects the two, sealed with the keys of both devices. The project relay carries up to 5 MB/s and 2 GB a day for each group, and a relay of your own sets no limit. Paired devices tell each other their Yggdrasil address, and a device at home without Yggdrasil takes the home address right away.
+- **The desktop and phone apps listen for their group.** Once they are in a group they take the group's calls on port 8423, or on a free port when another program holds it, and nothing else. Windows may ask once whether ArrowLoop may take connections.
 - **Back up key.** The install's key can be shown for copying, under Settings, Security in the web interface and under Settings, General in the desktop and phone apps. Where a password is set it asks for it again, as showing the pairing phrase does, and the phone asks for its lock where there is one. When you move ArrowLoop, set `ARROWLOOP_APP_KEY` to it on the new install and the pairing, the VPN logins and the password come along.
 
 ## 🐛 Fixed
