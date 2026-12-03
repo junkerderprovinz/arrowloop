@@ -30,10 +30,12 @@ The full notes for each release are in
 ## ⚡ Improved
 
 - **The phone tells you when a job asks for less than fifteen minutes.** Android wakes ArrowLoop at most every fifteen minutes, so the Every field says so under the number when it is set shorter ([#324](https://github.com/junkerderprovinz/arrowloop/issues/324)).
+- **Flatpak copies installed from a release file get updates.** The `.flatpak` files carry the Flatpak repository and its key, so `flatpak update` finds new versions for them too. Each release also carries `arrowloop.flatpakref`, which installs ArrowLoop and adds the repository in one command ([#325](https://github.com/junkerderprovinz/arrowloop/issues/325)).
 
 ## 🐛 Fixed
 
 - **A phone whose Android Keystore lost the key starts over cleanly.** It used to draw a new key quietly and leave the pairing and the VPN logins sealed under the old one. It now moves them aside, starts with a new key and tells you once to set up the pairing and the VPNs again.
+- **The Info tile names the right place for updates.** A Flatpak said its updates came from Flathub, where ArrowLoop is not listed. It now says Flatpak and has a button to the repository's commands in the manual. The web interface of a phone engine names no store, since it cannot tell which one installed the app ([#325](https://github.com/junkerderprovinz/arrowloop/issues/325)).
 
 ## 3.1.6 - 2026-12-03
 
