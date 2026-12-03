@@ -2185,6 +2185,8 @@ const lv: Translations = {
   'new.change.pairedNoFiles': 'Pārotās instances uzdevuma logā norāda, ka caur pārošanu neplūst neviens fails, ar saiti uz to, kā cits dators kļūst par galamērķi. {show} sadaļā {look} atgriež katru aizvērto paziņojumu.',
   'new.change.listFiles': 'Kopīgie saraksti var būt arī teksta faili mapē lists blakus arrowloop.json, viens šablons rindā, kā tos raksta rsync, tāpēc rsync paredzēts izslēgšanas fails darbojas tāds, kāds tas ir. Kartīte {lists} sadaļā {sync} tos rāda tikai lasīšanai.',
   'new.change.ignoreDenied': '{option} uzdevuma veidlapā neļauj failam, ko ArrowLoop nedrīkst lasīt vai rakstīt, izgāzt palaišanu. Palaišana joprojām izlaiž failu un parāda to ar iemeslu savā sarakstā.',
+  'new.change.sharedFolders': 'Kartīte {shares} sadaļā {pairing} kopīgo šīs ierīces mapes ar citām tavas grupas ierīcēm, katru tikai lasīšanai vai lasīšanai un rakstīšanai.',
+  'new.change.pairedDevice': 'Sapārota ierīce var būt galamērķis: izvēlies {peer} un vienu no mapēm, ko tā kopīgo. Faili iet tieši starp ierīcēm, kad tās sasniedz cita citu, un citādi caur releju, šifrēti tā, lai relejs tos nevarētu izlasīt.',
   'new.change.providerMarks': 'Sadaļā {connect} Synology C2 ir sava C2 ikona, un Enterprise File Fabric tukšas flīzes vietā rāda krātuves zīmi.',
   'new.change.twoFactorOnce': 'Mega prasa {code} kopā ar citiem pieteikšanās laukiem, un Mega un Proton Drive pietiek ar vienu kodu: {test}, saglabāšana un pēc tam sekojošā pārbaude izmanto sesiju, ko kods atver.',
   'new.change.targetInUse': 'Galamērķis, ko vēl izmanto uzdevumi, netiek izdzēsts. {delete} tā vietā nosauc šos uzdevumus, lai vispirms varētu tos novirzīt uz citu galamērķi.',

@@ -2185,6 +2185,8 @@ const ja: Translations = {
   'new.change.pairedNoFiles': 'ペアリングしたインスタンスでは、ジョブの画面にペアリングではファイルが送られないことが表示され、別のコンピューターを接続先にする方法へのリンクが付きます。{look} の {show} で、閉じたお知らせがすべて戻ります。',
   'new.change.listFiles': '共通のリストは arrowloop.json の隣の lists フォルダーにあるテキストファイルにもでき、rsync と同じく 1 行に 1 つのパターンを書くので、rsync 用の除外ファイルがそのまま使えます。{sync} の {lists} カードでは読み取り専用で表示されます。',
   'new.change.ignoreDenied': 'ジョブの編集画面の{option}をオンにすると、ArrowLoop に読み書きの権限がないファイルで実行が失敗しなくなります。そのファイルは引き続きスキップされ、理由と一緒に実行の一覧に表示されます。',
+  'new.change.sharedFolders': '{pairing} の {shares} カードで、このデバイスのフォルダーをグループのほかのデバイスと共有します。フォルダーごとに、読み取り専用か読み取りと書き込みかを選べます。',
+  'new.change.pairedDevice': 'ペアリング済みのデバイスを接続先にできます。{peer} と、そのデバイスが共有しているフォルダーを 1 つ選んでください。デバイス同士が直接つながるときはファイルが直接やり取りされ、そうでないときはリレーを通ります。ファイルはリレーが読めないように暗号化されます。',
   'new.change.providerMarks': '{connect} では、Synology C2 に専用の C2 アイコンが付き、Enterprise File Fabric は空のタイルではなくストレージの記号を表示します。',
   'new.change.twoFactorOnce': 'Mega はほかのサインイン項目と一緒に{code}を尋ねます。Mega と Proton Drive ではコードは一つで足ります。{test}、保存、その後の確認はコードが開いたセッションを共有します。',
   'new.change.targetInUse': 'ジョブがまだ使っている接続先は削除されません。代わりに{delete}がそのジョブを示すので、先に別の接続先へ向けられます。',

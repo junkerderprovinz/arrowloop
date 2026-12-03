@@ -2185,6 +2185,8 @@ const da: Translations = {
   'new.change.pairedNoFiles': 'Parrede instanser kan læse i jobvinduet, at der ikke går filer gennem parringen, med et link til, hvordan en anden computer bliver et mål. {show} under {look} henter alle lukkede beskeder tilbage.',
   'new.change.listFiles': 'Delte lister kan også være tekstfiler i en mappe lists ved siden af arrowloop.json, ét mønster pr. linje, som rsync skriver dem, så en udelukkelsesfil til rsync virker, som den er. Kortet {lists} under {sync} viser dem skrivebeskyttet.',
   'new.change.ignoreDenied': '{option} i jobformularen sørger for, at en fil, ArrowLoop ikke må læse eller skrive, ikke får kørslen til at fejle. Kørslen springer stadig filen over og viser den med årsagen i sin liste.',
+  'new.change.sharedFolders': 'Kortet {shares} under {pairing} deler mapper på denne enhed med de andre enheder i din gruppe, hver med kun læsning eller med læsning og skrivning.',
+  'new.change.pairedDevice': 'En parret enhed kan være et mål: vælg {peer} og en af de mapper, den deler. Filerne går direkte mellem enhederne, når de kan nå hinanden, og ellers gennem videresenderen, krypteret, så videresenderen ikke kan læse dem.',
   'new.change.providerMarks': 'Under {connect} bærer Synology C2 sit eget C2-ikon, og Enterprise File Fabric viser lagersymbolet i stedet for en tom flise.',
   'new.change.twoFactorOnce': 'Mega beder om {code} sammen med de andre loginfelter, og til Mega og Proton Drive er én kode nok: {test}, gem og kontrollen bagefter deler den session, koden åbner.',
   'new.change.targetInUse': 'Et mål, som job stadig bruger, slettes ikke. {delete} nævner i stedet de job, så du først kan pege dem mod et andet mål.',

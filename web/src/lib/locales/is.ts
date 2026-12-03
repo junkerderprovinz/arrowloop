@@ -2185,6 +2185,8 @@ const is: Translations = {
   'new.change.pairedNoFiles': 'Pöruð tilvik segja í verkglugganum að engar skrár fari í gegnum pörunina, með tengli á hvernig önnur tölva verður áfangastaður. {show} undir {look} sækir aftur hverja tilkynningu sem þú lokaðir.',
   'new.change.listFiles': 'Sameiginlegir listar geta líka verið textaskrár í möppunni lists við hliðina á arrowloop.json, eitt mynstur í línu eins og rsync skrifar þau, svo útilokunarskrá sem þú heldur fyrir rsync virkar óbreytt. Spjaldið {lists} undir {sync} sýnir þá eingöngu til lestrar.',
   'new.change.ignoreDenied': '{option} á eyðublaði verksins kemur í veg fyrir að skrá sem ArrowLoop má ekki lesa eða skrifa láti keyrsluna mistakast. Keyrslan sleppir skránni áfram og sýnir hana með ástæðunni í lista sínum.',
+  'new.change.sharedFolders': 'Spjaldið {shares} undir {pairing} deilir möppum þessa tækis með hinum tækjunum í hópnum þínum, hverri annaðhvort aðeins til lestrar eða til lestrar og skrifa.',
+  'new.change.pairedDevice': 'Parað tæki getur verið áfangastaður: veldu {peer} og eina af möppunum sem það deilir. Skrárnar fara beint á milli tækjanna þegar þau ná hvort til annars, og annars um relay, dulkóðaðar þannig að relay getur ekki lesið þær.',
   'new.change.providerMarks': 'Í {connect} ber Synology C2 sitt eigið C2-tákn og Enterprise File Fabric sýnir geymslutáknið í stað tómrar flísar.',
   'new.change.twoFactorOnce': 'Mega biður um {code} með hinum innskráningarreitunum, og fyrir Mega og Proton Drive dugar einn kóði: {test}, vistun og athugunin á eftir nota sömu lotu og kóðinn opnar.',
   'new.change.targetInUse': 'Áfangastað sem verk nota enn er ekki eytt. {delete} nefnir þess í stað þau verk, svo þú getir fyrst beint þeim á annan áfangastað.',

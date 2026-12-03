@@ -2185,6 +2185,8 @@ const hr: Translations = {
   'new.change.pairedNoFiles': 'Uparene instance u prozoru zadatka govore da kroz uparivanje ne prolazi nijedna datoteka, uz poveznicu na to kako drugo računalo postaje odredište. {show} pod {look} vraća svaku obavijest koju si zatvorio.',
   'new.change.listFiles': 'Zajedničke liste mogu biti i tekstne datoteke u mapi lists pokraj arrowloop.json, jedan uzorak po retku kako ih piše rsync, pa datoteka isključenja koju vodiš za rsync radi takva kakva jest. Kartica {lists} pod {sync} prikazuje ih samo za čitanje.',
   'new.change.ignoreDenied': '{option} u obrascu zadatka sprječava da datoteka koju ArrowLoop ne smije čitati ni pisati sruši pokretanje. Pokretanje i dalje preskače datoteku i prikazuje je s razlogom na svom popisu.',
+  'new.change.sharedFolders': 'Kartica {shares} pod {pairing} dijeli mape ovog uređaja s ostalim uređajima tvoje grupe, svaku samo za čitanje ili za čitanje i pisanje.',
+  'new.change.pairedDevice': 'Upareni uređaj može biti odredište: odaberi {peer} i jednu od mapa koje dijeli. Datoteke idu izravno između uređaja kad dođu jedan do drugoga, a inače preko releja, šifrirane tako da ih relej ne može čitati.',
   'new.change.providerMarks': 'U {connect} Synology C2 nosi vlastitu ikonu C2, a Enterprise File Fabric prikazuje znak pohrane umjesto prazne pločice.',
   'new.change.twoFactorOnce': 'Mega traži {code} zajedno s ostalim poljima za prijavu, a za Megu i Proton Drive dovoljan je jedan kod: {test}, spremanje i provjera nakon toga dijele sesiju koju kod otvara.',
   'new.change.targetInUse': 'Odredište koje zadaci još koriste ne briše se. {delete} umjesto toga navodi te zadatke, da ih najprije usmjerite na drugo odredište.',

@@ -2185,6 +2185,8 @@ const no: Translations = {
   'new.change.pairedNoFiles': 'Parede instanser forteller i jobbvinduet at ingen filer går gjennom paringen, med en lenke til hvordan en annen datamaskin blir et mål. {show} under {look} henter tilbake hver melding du har lukket.',
   'new.change.listFiles': 'Delte lister kan også være tekstfiler i en mappe lists ved siden av arrowloop.json, ett mønster per linje slik rsync skriver dem, så en ekskluderingsfil du har for rsync, virker som den er. Kortet {lists} under {sync} viser dem skrivebeskyttet.',
   'new.change.ignoreDenied': '{option} i jobbskjemaet gjør at en fil ArrowLoop ikke har lov til å lese eller skrive, ikke får kjøringen til å mislykkes. Kjøringen hopper fortsatt over filen og viser den med årsaken i listen sin.',
+  'new.change.sharedFolders': 'Kortet {shares} under {pairing} deler mapper på denne enheten med de andre enhetene i gruppen din, hver med bare lesing eller med lesing og skriving.',
+  'new.change.pairedDevice': 'En paret enhet kan være et mål: velg {peer} og en av mappene den deler. Filene går direkte mellom enhetene når de når hverandre, og ellers gjennom reléet, kryptert slik at reléet ikke kan lese dem.',
   'new.change.providerMarks': 'Under {connect} har Synology C2 sitt eget C2-ikon, og Enterprise File Fabric viser lagringssymbolet i stedet for en tom flis.',
   'new.change.twoFactorOnce': 'Mega spør etter {code} sammen med de andre påloggingsfeltene, og for Mega og Proton Drive holder én kode: {test}, lagring og kontrollen etterpå deler økten koden åpner.',
   'new.change.targetInUse': 'Et mål som jobber fortsatt bruker, slettes ikke. {delete} nevner i stedet de jobbene, så du først kan peke dem mot et annet mål.',

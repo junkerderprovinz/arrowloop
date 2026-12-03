@@ -2185,6 +2185,8 @@ const cs: Translations = {
   'new.change.pairedNoFiles': 'Spárované instance si v okně úlohy přečtou, že přes párování nejdou žádné soubory, s odkazem na to, jak se z jiného počítače stane cíl. {show} v části {look} vrátí každé zavřené upozornění.',
   'new.change.listFiles': 'Sdílené seznamy mohou být i textové soubory ve složce lists vedle arrowloop.json, jeden vzor na řádek tak, jak je píše rsync, takže soubor vyloučení, který máš pro rsync, funguje beze změn. Karta {lists} v sekci {sync} je ukazuje jen ke čtení.',
   'new.change.ignoreDenied': '{option} ve formuláři úlohy zajistí, že soubor, který ArrowLoop nesmí číst ani zapisovat, nenechá běh selhat. Běh ho dál přeskočí a ukáže ho s důvodem ve svém seznamu.',
+  'new.change.sharedFolders': 'Karta {shares} v sekci {pairing} sdílí složky tohoto zařízení s ostatními zařízeními tvé skupiny, každou jen pro čtení, nebo pro čtení a zápis.',
+  'new.change.pairedDevice': 'Spárované zařízení může být cílem: vyber {peer} a jednu ze složek, které sdílí. Soubory jdou přímo mezi zařízeními, když se k sobě dostanou, a jinak přes přeposílač, zašifrované tak, že je přeposílač nemůže přečíst.',
   'new.change.providerMarks': 'V {connect} má Synology C2 vlastní ikonu C2 a Enterprise File Fabric ukazuje symbol úložiště místo prázdné dlaždice.',
   'new.change.twoFactorOnce': 'Mega se ptá na {code} spolu s ostatními přihlašovacími poli a u Mega a Proton Drive stačí jeden kód: {test}, uložení i následná kontrola sdílejí relaci, kterou kód otevře.',
   'new.change.targetInUse': 'Cíl, který ještě používají úlohy, se nesmaže. {delete} místo toho vyjmenuje tyto úlohy, abyste je mohli nejdřív nasměrovat na jiný cíl.',

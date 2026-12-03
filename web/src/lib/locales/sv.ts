@@ -2185,6 +2185,8 @@ const sv: Translations = {
   'new.change.pairedNoFiles': 'Parkopplade instanser berättar i jobbfönstret att inga filer går genom parkopplingen, med en länk till hur en annan dator blir ett mål. {show} under {look} tar tillbaka varje meddelande du har stängt.',
   'new.change.listFiles': 'Delade listor kan också vara textfiler i en mapp lists bredvid arrowloop.json, ett mönster per rad så som rsync skriver dem, så en exkluderingsfil du har för rsync fungerar som den är. Kortet {lists} under {sync} visar dem skrivskyddade.',
   'new.change.ignoreDenied': '{option} i jobbformuläret gör att en fil som ArrowLoop inte får läsa eller skriva inte längre får körningen att misslyckas. Körningen hoppar fortfarande över filen och visar den med orsaken i sin lista.',
+  'new.change.sharedFolders': 'Kortet {shares} under {pairing} delar mappar på den här enheten med de andra enheterna i din grupp, var och en med bara läsning eller med läsning och skrivning.',
+  'new.change.pairedDevice': 'En parkopplad enhet kan vara ett mål: välj {peer} och en av mapparna den delar. Filerna går direkt mellan enheterna när de når varandra, och annars via reläet, krypterade så att reläet inte kan läsa dem.',
   'new.change.providerMarks': 'Under {connect} har Synology C2 sin egen C2-ikon, och Enterprise File Fabric visar lagringssymbolen i stället för en tom ruta.',
   'new.change.twoFactorOnce': 'Mega frågar efter {code} tillsammans med de andra inloggningsfälten, och för Mega och Proton Drive räcker en kod: {test}, sparandet och kontrollen efteråt delar sessionen som koden öppnar.',
   'new.change.targetInUse': 'Ett mål som jobb fortfarande använder tas inte bort. {delete} nämner i stället de jobben, så att du först kan peka dem mot ett annat mål.',

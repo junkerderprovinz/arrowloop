@@ -2185,6 +2185,8 @@ const zh: Translations = {
   'new.change.pairedNoFiles': '已配对的实例会在任务窗口中说明配对不会传输任何文件，并附上如何把另一台电脑设为目标的链接。{look} 中的 {show} 会恢复你关闭过的所有提示。',
   'new.change.listFiles': '共享列表也可以是 arrowloop.json 旁边 lists 文件夹中的文本文件，每行一个模式，写法与 rsync 相同，所以为 rsync 准备的排除文件可以直接使用。{sync} 下的 {lists} 卡片以只读方式显示它们。',
   'new.change.ignoreDenied': '任务表单中的 {option} 让 ArrowLoop 无权读写的文件不再导致运行失败。运行仍会跳过该文件，并在其列表中连同原因一起显示。',
+  'new.change.sharedFolders': '{pairing} 下的 {shares} 卡片会把这台设备的文件夹共享给你的组里的其他设备，每个文件夹可设为只读或读写。',
+  'new.change.pairedDevice': '已配对的设备可以作为目标：选择 {peer}，再选一个它共享的文件夹。设备之间能直接连通时，文件直接在它们之间传输，否则经过中继，并且经过加密，中继无法读取。',
   'new.change.providerMarks': '在{connect}中，Synology C2 使用自己的 C2 图标，Enterprise File Fabric 显示存储符号，而不是空白图块。',
   'new.change.twoFactorOnce': 'Mega 会和其他登录字段一起询问{code}，而 Mega 和 Proton Drive 只需一个验证码：{test}、保存以及之后的检查共用验证码打开的会话。',
   'new.change.targetInUse': '仍有任务在用的目标不会被删除。{delete} 会改为列出这些任务，让你先把它们改指到别的目标。',

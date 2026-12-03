@@ -2185,6 +2185,8 @@ const et: Translations = {
   'new.change.pairedNoFiles': 'Seotud eksemplarid loevad tööaknas, et sidumise kaudu ei liigu ühtegi faili, koos lingiga sellele, kuidas teisest arvutist saab sihtkoht. {show} jaotises {look} toob tagasi iga suletud teate.',
   'new.change.listFiles': 'Jagatud loendid võivad olla ka tekstifailid kaustas lists faili arrowloop.json kõrval, üks muster rea kohta nii, nagu rsync neid kirjutab, nii et rsynci jaoks peetav välistusfail töötab muutmata kujul. Kaart {lists} jaotises {sync} näitab neid ainult lugemiseks.',
   'new.change.ignoreDenied': '{option} töö vormis hoolitseb, et fail, mida ArrowLoop ei tohi lugeda ega kirjutada, ei lase käivitusel nurjuda. Käivitus jätab faili ikka vahele ja näitab seda koos põhjusega oma loendis.',
+  'new.change.sharedFolders': 'Kaart {shares} jaotises {pairing} jagab selle seadme kaustu sinu grupi teiste seadmetega, igaüht kas ainult lugemiseks või lugemiseks ja kirjutamiseks.',
+  'new.change.pairedDevice': 'Seotud seade võib olla sihtkoht: vali {peer} ja üks kaustadest, mida see jagab. Failid liiguvad seadmete vahel otse, kui need jõuavad üksteiseni, ja muidu edastaja kaudu, krüpteeritult nii, et edastaja ei saa neid lugeda.',
   'new.change.providerMarks': 'Jaotises {connect} kannab Synology C2 oma C2 ikooni ja Enterprise File Fabric näitab tühja paani asemel hoidla märki.',
   'new.change.twoFactorOnce': 'Mega küsib {code} koos teiste sisselogimisväljadega ning Mega ja Proton Drive\'i jaoks piisab ühest koodist: {test}, salvestamine ja sellele järgnev kontroll kasutavad sama seanssi, mille kood avab.',
   'new.change.targetInUse': 'Sihtkohta, mida tööd veel kasutavad, ei kustutata. {delete} nimetab hoopis need tööd, et saaksid need enne teise sihtkohta suunata.',

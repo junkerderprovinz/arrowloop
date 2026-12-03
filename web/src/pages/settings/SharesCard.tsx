@@ -44,65 +44,67 @@ export function SharesCard({ hueIndex }: { hueIndex: number }) {
     setEditing({ id: newShareId((shares ?? []).map((s) => s.id)), name: '', path: '', write: false })
 
   return (
-    <Card title={t('shares.title')} hint={t('shares.hint')} hueIndex={hueIndex}>
-      {shares === null ? (
-        error && <p className="text-subline text-statusFail">{error}</p>
-      ) : (
-        <>
-          {shares.length === 0 ? (
-            <Empty glyph={<IconFolder />}>{t('shares.none')}</Empty>
-          ) : (
-            shares.map((share) => (
-              <ConnectionRow
-                key={share.id}
-                name={shareName(share)}
-                mark={<IconFolder />}
-                status={share.path}
-                text={{ test: '', edit: t('shares.edit'), remove: t('edit.remove') }}
-                labelKeys={{ edit: 'shares.edit', remove: 'edit.remove' }}
-                onEdit={() => setEditing(share)}
-                onRemove={() => setRemoving(share)}
-              >
-                <p className="glim-connection-status">{t(share.write ? 'shares.readWrite' : 'shares.readOnly')}</p>
-              </ConnectionRow>
-            ))
-          )}
-          {error && <p className="text-subline text-statusFail">{error}</p>}
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button label={t('shares.add')} labelKey="shares.add" glyph={<IconAdd />} onClick={add} />
-          </div>
-        </>
-      )}
+    <div data-new="shared-folders">
+      <Card title={t('shares.title')} hint={t('shares.hint')} hueIndex={hueIndex}>
+        {shares === null ? (
+          error && <p className="text-subline text-statusFail">{error}</p>
+        ) : (
+          <>
+            {shares.length === 0 ? (
+              <Empty glyph={<IconFolder />}>{t('shares.none')}</Empty>
+            ) : (
+              shares.map((share) => (
+                <ConnectionRow
+                  key={share.id}
+                  name={shareName(share)}
+                  mark={<IconFolder />}
+                  status={share.path}
+                  text={{ test: '', edit: t('shares.edit'), remove: t('edit.remove') }}
+                  labelKeys={{ edit: 'shares.edit', remove: 'edit.remove' }}
+                  onEdit={() => setEditing(share)}
+                  onRemove={() => setRemoving(share)}
+                >
+                  <p className="glim-connection-status">{t(share.write ? 'shares.readWrite' : 'shares.readOnly')}</p>
+                </ConnectionRow>
+              ))
+            )}
+            {error && <p className="text-subline text-statusFail">{error}</p>}
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button label={t('shares.add')} labelKey="shares.add" glyph={<IconAdd />} onClick={add} />
+            </div>
+          </>
+        )}
 
-      {editing && shares && (
-        <ShareForm
-          share={editing}
-          isNew={!shares.some((s) => s.id === editing.id)}
-          hueIndex={hueIndex}
-          onSave={async (share) => {
-            await save(withShare(shares, share))
-            setEditing(null)
-          }}
-          onClose={() => setEditing(null)}
-        />
-      )}
-      {removing && shares && (
-        <ConfirmWindow
-          title={t('shares.removeTitle', { name: shareName(removing) })}
-          message={t('shares.removeStakes')}
-          confirmLabel={t('shares.stop')}
-          confirmLabelKey="shares.stop"
-          confirmGlyph={<IconTrash />}
-          cancelLabel={t('confirm.cancel')}
-          onCancel={() => setRemoving(null)}
-          onConfirm={() => {
-            const gone = removing
-            setRemoving(null)
-            save(withoutShare(shares, gone.id)).catch((e) => setError(errorText(t, e)))
-          }}
-        />
-      )}
-    </Card>
+        {editing && shares && (
+          <ShareForm
+            share={editing}
+            isNew={!shares.some((s) => s.id === editing.id)}
+            hueIndex={hueIndex}
+            onSave={async (share) => {
+              await save(withShare(shares, share))
+              setEditing(null)
+            }}
+            onClose={() => setEditing(null)}
+          />
+        )}
+        {removing && shares && (
+          <ConfirmWindow
+            title={t('shares.removeTitle', { name: shareName(removing) })}
+            message={t('shares.removeStakes')}
+            confirmLabel={t('shares.stop')}
+            confirmLabelKey="shares.stop"
+            confirmGlyph={<IconTrash />}
+            cancelLabel={t('confirm.cancel')}
+            onCancel={() => setRemoving(null)}
+            onConfirm={() => {
+              const gone = removing
+              setRemoving(null)
+              save(withoutShare(shares, gone.id)).catch((e) => setError(errorText(t, e)))
+            }}
+          />
+        )}
+      </Card>
+    </div>
   )
 }
 

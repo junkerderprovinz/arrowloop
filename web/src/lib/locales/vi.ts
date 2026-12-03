@@ -2185,6 +2185,8 @@ const vi: Translations = {
   'new.change.pairedNoFiles': 'Các phiên bản đã ghép nối cho biết trong cửa sổ công việc rằng không có tệp nào đi qua ghép nối, kèm liên kết về cách biến một máy tính khác thành đích. {show} trong {look} đưa lại mọi thông báo bạn đã đóng.',
   'new.change.listFiles': 'Danh sách dùng chung cũng có thể là tệp văn bản trong thư mục lists bên cạnh arrowloop.json, mỗi dòng một mẫu theo cách rsync viết, nên tệp loại trừ bạn giữ cho rsync dùng được ngay như vậy. Thẻ {lists} trong {sync} hiển thị chúng ở chế độ chỉ đọc.',
   'new.change.ignoreDenied': '{option} trong biểu mẫu công việc giúp một tệp mà ArrowLoop không được đọc hoặc ghi không còn làm lần chạy thất bại. Lần chạy vẫn bỏ qua tệp đó và hiển thị nó kèm lý do trong danh sách của mình.',
+  'new.change.sharedFolders': 'Trong {pairing}, thẻ {shares} chia sẻ thư mục của thiết bị này với các thiết bị khác trong nhóm của bạn, mỗi thư mục ở chế độ chỉ đọc hoặc đọc và ghi.',
+  'new.change.pairedDevice': 'Thiết bị đã ghép nối có thể làm đích: hãy chọn {peer} và một trong các thư mục mà thiết bị đó chia sẻ. Tệp đi thẳng giữa các thiết bị khi chúng kết nối được với nhau, còn không thì đi qua relay, được mã hóa để relay không thể đọc.',
   'new.change.providerMarks': 'Trong {connect}, Synology C2 mang biểu tượng C2 riêng, còn Enterprise File Fabric hiện ký hiệu lưu trữ thay cho một ô trống.',
   'new.change.twoFactorOnce': 'Mega hỏi {code} cùng các ô đăng nhập khác, và với Mega và Proton Drive chỉ cần một mã: {test}, lưu và lần kiểm tra sau đó dùng chung phiên mà mã đã mở.',
   'new.change.targetInUse': 'Một đích mà công việc vẫn đang dùng sẽ không bị xóa. Thay vào đó {delete} nêu tên các công việc ấy, để bạn trỏ chúng sang đích khác trước.',

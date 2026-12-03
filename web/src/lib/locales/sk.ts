@@ -2185,6 +2185,8 @@ const sk: Translations = {
   'new.change.pairedNoFiles': 'Spárované inštancie v okne úlohy upozornia, že cez párovanie neprechádzajú žiadne súbory, a odkážu na to, ako sa z iného počítača stane cieľ. {show} v časti {look} vráti každé zatvorené upozornenie.',
   'new.change.listFiles': 'Zdieľané zoznamy môžu byť aj textové súbory v priečinku lists vedľa arrowloop.json, jeden vzor na riadok tak, ako ich píše rsync, takže súbor vylúčení, ktorý máš pre rsync, funguje bez zmeny. Karta {lists} v sekcii {sync} ich ukazuje len na čítanie.',
   'new.change.ignoreDenied': '{option} vo formulári úlohy zaistí, že súbor, ktorý ArrowLoop nesmie čítať ani zapisovať, nenechá beh zlyhať. Beh ho naďalej preskočí a ukáže ho s dôvodom vo svojom zozname.',
+  'new.change.sharedFolders': 'Karta {shares} v sekcii {pairing} zdieľa priečinky tohto zariadenia s ostatnými zariadeniami tvojej skupiny, každý len na čítanie, alebo na čítanie a zápis.',
+  'new.change.pairedDevice': 'Spárované zariadenie môže byť cieľom: vyber {peer} a jeden z priečinkov, ktoré zdieľa. Súbory idú priamo medzi zariadeniami, keď sa navzájom dosiahnu, a inak cez relé, zašifrované tak, že ich relé nemôže čítať.',
   'new.change.providerMarks': 'V {connect} má Synology C2 vlastnú ikonu C2 a Enterprise File Fabric ukazuje symbol úložiska namiesto prázdnej dlaždice.',
   'new.change.twoFactorOnce': 'Mega sa pýta na {code} spolu s ostatnými prihlasovacími poľami a pri Mega a Proton Drive stačí jeden kód: {test}, uloženie aj následná kontrola zdieľajú reláciu, ktorú kód otvorí.',
   'new.change.targetInUse': 'Cieľ, ktorý ešte používajú úlohy, sa nezmaže. {delete} namiesto toho vymenuje tieto úlohy, aby ste ich mohli najprv nasmerovať na iný cieľ.',

@@ -8,7 +8,11 @@ import { nameAndKind, providerHint, providerName } from '../lib/optionHint'
 import type { Backend, Provider } from '../lib/api'
 
 /** The rows whose mark a What's new entry points at, by provider id. */
-const NEW_MARKS: Record<string, string> = { synologyc2: 'provider-marks', filefabric: 'provider-marks' }
+const NEW_MARKS: Record<string, string> = {
+  synologyc2: 'provider-marks',
+  filefabric: 'provider-marks',
+  peer: 'paired-device-target',
+}
 
 /**
  * The picker's groups. A target built on another one has a group of its own

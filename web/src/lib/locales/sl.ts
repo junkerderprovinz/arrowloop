@@ -2185,6 +2185,8 @@ const sl: Translations = {
   'new.change.pairedNoFiles': 'Seznanjene instance v oknu opravila povedo, da prek seznanjanja ne gre nobena datoteka, s povezavo do tega, kako drug računalnik postane cilj. {show} pod {look} vrne vsako obvestilo, ki si ga zaprl.',
   'new.change.listFiles': 'Deljeni seznami so lahko tudi besedilne datoteke v mapi lists poleg arrowloop.json, en vzorec v vrstici, kot jih piše rsync, zato datoteka izključitev, ki jo vodiš za rsync, deluje kar takšna, kot je. Kartica {lists} pod {sync} jih prikaže samo za branje.',
   'new.change.ignoreDenied': '{option} v obrazcu opravila prepreči, da bi datoteka, ki je ArrowLoop ne sme brati ali pisati, povzročila neuspeh zagona. Zagon datoteko še vedno preskoči in jo z razlogom prikaže na svojem seznamu.',
+  'new.change.sharedFolders': 'Kartica {shares} pod {pairing} deli mape te naprave z drugimi napravami tvoje skupine, vsako samo za branje ali za branje in pisanje.',
+  'new.change.pairedDevice': 'Seznanjena naprava je lahko cilj: izberi {peer} in eno od map, ki jih deli. Datoteke gredo neposredno med napravama, ko se dosežeta, sicer pa prek releja, šifrirane tako, da jih rele ne more prebrati.',
   'new.change.providerMarks': 'V {connect} ima Synology C2 svojo ikono C2, Enterprise File Fabric pa namesto prazne ploščice kaže znak za shrambo.',
   'new.change.twoFactorOnce': 'Mega vpraša za {code} skupaj z drugimi polji za prijavo, za Mego in Proton Drive pa zadošča ena koda: {test}, shranjevanje in preverjanje po njem si delijo sejo, ki jo koda odpre.',
   'new.change.targetInUse': 'Cilj, ki ga opravila še uporabljajo, se ne izbriše. {delete} namesto tega navede ta opravila, da jih najprej usmerite na drug cilj.',

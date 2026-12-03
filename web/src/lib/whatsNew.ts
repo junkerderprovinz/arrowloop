@@ -63,10 +63,30 @@ const JOBS: TranslationKey[] = ['nav.jobs']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '3.1.4',
+    changes: [
+      {
+        id: 'shared-folders',
+        at: ['/settings/pairing'],
+        where: ['nav.settings', 'settings.pairing'],
+        text: 'new.change.sharedFolders',
+        names: { shares: 'shares.title', pairing: 'settings.pairing' },
+      },
+      {
+        id: 'paired-device-target',
+        at: ['/targets', '/settings/targets'],
+        via: 'connect',
+        where: ['nav.targets'],
+        text: 'new.change.pairedDevice',
+        names: { peer: 'provider.peer' },
+      },
+    ],
+  },
+  {
     after: '3.1.0',
     changes: [
       {
-        id: 'paired-files',
+        id: 'paired-no-files',
         text: 'new.change.pairedNoFiles',
         names: { show: 'settings.hiddenNoticesShow', look: 'settings.look' },
       },
