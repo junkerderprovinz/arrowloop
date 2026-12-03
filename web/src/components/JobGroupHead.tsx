@@ -20,6 +20,7 @@ import { hueOf, type JobGroup, type groupState } from '../lib/jobGroups'
 export function JobGroupHead({
   group,
   hueIndex,
+  own,
   folded,
   state,
   look,
@@ -30,6 +31,8 @@ export function JobGroupHead({
 }: {
   group: JobGroup
   hueIndex: number
+  /** The group has a colour of its own, which shows with the rainbow off too. */
+  own: boolean
   folded: boolean
   state: ReturnType<typeof groupState>
   /** The drag class, since the heading moves aside for a job carried past it. */
@@ -54,7 +57,7 @@ export function JobGroupHead({
       data-job={`group:${group.id}`}
       data-testid="group-head"
       style={hueVars(hueIndex) as CSSProperties}
-      className={`glim-hue relative mt-4 flex items-center gap-3 rounded-card bg-[var(--item-hue-wash)] py-2 ps-2 pe-3 first:mt-0 ${look}`}
+      className={`glim-hue glim-tint ${own ? 'glim-hue-own' : ''} glim-card relative mt-4 flex items-center gap-3 py-2 ps-2 pe-3 first:mt-0 ${look}`}
     >
       <button
         type="button"

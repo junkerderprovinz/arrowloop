@@ -1405,3 +1405,34 @@ body {
     opacity: 1;
   }
 }
+
+/* Local addition, bound for GlimStone with the list group: a colour somebody
+   chose for one item shows whatever the rainbow setting, since it means
+   something the row's place does not. The same redefinitions as
+   [data-rainbow] .glim-hue, for the item and every hue position inside it. */
+:is(.glim-hue-own, .glim-hue-own .glim-hue) {
+  --accent: var(--item-hue);
+  --accent-contrast: var(--item-hue-ink);
+  --accent-soft: var(--item-hue-soft);
+  --accent-glyph: var(--item-hue-glyph);
+  --accent-hover: color-mix(in srgb, var(--item-hue) 85%, var(--stone-text));
+  --accent-raised: var(--item-hue-raised);
+  --focus-ring: var(--item-hue-ring);
+  --hover: light-dark(oklab(from var(--accent) 0.885 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.345 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+  --hover-raised: light-dark(oklab(from var(--accent) 0.86 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.41 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+  --color-accent: var(--item-hue);
+  --color-accentContrast: var(--item-hue-ink);
+  --color-accentSoft: var(--item-hue-soft);
+  --color-accentGlyph: var(--accent-glyph);
+  --color-accentHover: var(--accent-hover);
+  --color-accentRaised: var(--accent-raised);
+  --color-hover: var(--hover);
+  --color-hoverRaised: var(--hover-raised);
+}
+[data-oled] :is(.glim-hue-own, .glim-hue-own .glim-hue) {
+  --hover: light-dark(oklab(from var(--accent) 0.885 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.315 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+  --hover-raised: light-dark(oklab(from var(--accent) 0.86 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.405 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+}
+.glim-tint.glim-hue-own {
+  box-shadow: inset 0 0 0 999px var(--item-hue-wash);
+}

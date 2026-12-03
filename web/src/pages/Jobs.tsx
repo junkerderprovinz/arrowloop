@@ -225,6 +225,7 @@ export function Jobs({
                     key={id}
                     group={head.group}
                     hueIndex={hueOf(head.group.color) ?? i}
+                    own={hueOf(head.group.color) !== undefined}
                     folded={folded.has(head.group.id)}
                     state={groupState(
                       inside.map((j) =>
@@ -246,9 +247,11 @@ export function Jobs({
               const j = shown.find((job) => job.name === id)
               if (!j) return null
               const inGroup = arranged.groups.find((g) => g.jobs.includes(j.name))?.group
+              const chosen = hueOf(settings.get(j.name)?.color) ?? hueOf(inGroup?.color)
               const props: JobItemProps = {
                 job: j,
-                hueIndex: hueOf(settings.get(j.name)?.color) ?? hueOf(inGroup?.color) ?? i,
+                hueIndex: chosen ?? i,
+                own: chosen !== undefined,
                 nested: !!inGroup,
                 held: findings.find((f) => f.held && f.job === j.name),
                 note: findings.find((f) => !f.held && f.job === j.name),
@@ -353,6 +356,8 @@ function keepInCard(e: MouseEvent) {
 type JobItemProps = {
   job: Job
   hueIndex: number
+  /** The hue is a colour somebody chose, which shows with the rainbow off too. */
+  own?: boolean
   /** Whether the job stands in a group, which indents it under the heading. */
   nested?: boolean
   /** The finding that holds the job, if a brake does. */
@@ -402,7 +407,7 @@ function JobButtons({ job, more, onAnswered, narrow = false }: { job: Job; more:
  * the notch, the handle that moves it, the tile of its direction, what it
  * joins and when it runs, its status, and Run now with More beside it.
  */
-function JobCard({ job, hueIndex, nested, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag }: JobItemProps) {
+function JobCard({ job, hueIndex, own, nested, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag }: JobItemProps) {
   const { t, locale } = useT()
   const open = useOpenJob()
   const { drives } = usePlaces()
@@ -416,7 +421,8 @@ function JobCard({ job, hueIndex, nested, held, note, conflict, event, onAnswere
       data-new-way="/jobs/:name"
       onClick={(e) => endsDrag(e) || open(job.name)}
       onKeyDown={onStep}
-      className={`relative cursor-pointer rounded-card ${nested ? 'ms-6 sm:ms-10' : ''} ${look}`}
+      style={own ? (hueVars(hueIndex) as CSSProperties) : undefined}
+      className={`relative cursor-pointer rounded-card ${own ? 'glim-hue-own' : ''} ${nested ? 'ms-6 sm:ms-10' : ''} ${look}`}
     >
       <CardName name={job.name} />
       <Card title={job.name} hueIndex={hueIndex}>
@@ -467,7 +473,7 @@ function JobCard({ job, hueIndex, nested, held, note, conflict, event, onAnswere
  * its glyph, so the name keeps its room. A click anywhere else opens the job,
  * as on the card.
  */
-function JobRow({ job, hueIndex, nested, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag }: JobItemProps) {
+function JobRow({ job, hueIndex, own, nested, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag }: JobItemProps) {
   const { t, locale } = useT()
   const open = useOpenJob()
   const narrow = useNarrow()
@@ -483,7 +489,7 @@ function JobRow({ job, hueIndex, nested, held, note, conflict, event, onAnswered
       onClick={(e) => endsDrag(e) || open(job.name)}
       onKeyDown={onStep}
       style={hueVars(hueIndex) as CSSProperties}
-      className={`glim-card glim-hue relative flex cursor-pointer items-center gap-3 py-2 ps-2 pe-3 transition-colors hover:bg-hover ${nested ? 'ms-6 sm:ms-10' : ''} ${look}`}
+      className={`glim-card glim-hue ${own ? 'glim-hue-own' : ''} relative flex cursor-pointer items-center gap-3 py-2 ps-2 pe-3 transition-colors hover:bg-hover ${nested ? 'ms-6 sm:ms-10' : ''} ${look}`}
     >
       <CardName name={job.name} />
       <Grip name={job.name} onGrab={onGrab} />
