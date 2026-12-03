@@ -1126,6 +1126,7 @@ const fi: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Tiedostojen käyttöoikeus',
   'phone.permissionHint': 'Tämä kytkin kuuluu Androidille. Napautus avaa sivun, jolla lupa annetaan tai perutaan.',
+  'phone.everyFloor': 'Android herättää ArrowLoopin noin vartin välein, joten työtä ei ajeta tätä useammin.',
   'phone.accessNone': 'Tämä Android-versio ei tunne kyseistä lupaa, joten kansiot on luovutettava yksi kerrallaan.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Jokainen Android/data-kansio kuuluu yhdelle sovellukselle, eikä Android 11:stä lähtien mikään muu sovellus saa katsoa sisään, ei myöskään ArrowLoop. Rootatussa puhelimessa ArrowLoop lukee ja kirjoittaa siellä; Shizukun kanssa se voi vain lukea. Kun kytkin on päällä, kansiot näkyvät kohteena nimeltä Android.',

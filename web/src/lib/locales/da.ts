@@ -1126,6 +1126,7 @@ const da: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Filadgang',
   'phone.permissionHint': 'Denne kontakt tilhører Android. Et tryk åbner siden, hvor tilladelsen gives eller fjernes.',
+  'phone.everyFloor': 'Android vækker ArrowLoop cirka hvert kvarter, så jobbet kører ikke oftere end det.',
   'phone.accessNone': 'Denne Android-version kender ikke den tilladelse, så mapper skal overdrages en ad gangen.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Hver mappe i Android/data tilhører én app, og siden Android 11 må ingen anden app kigge ind, heller ikke ArrowLoop. På en rootet telefon læser og skriver ArrowLoop der; med Shizuku kan den kun læse. Når kontakten er slået til, vises mapperne som et mål ved navn Android.',

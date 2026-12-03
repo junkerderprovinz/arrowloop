@@ -1126,6 +1126,7 @@ const ru: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Доступ к файлам',
   'phone.permissionHint': 'Этим переключателем управляет Android. Нажатие открывает страницу, где разрешение выдают или отзывают.',
+  'phone.everyFloor': 'Android будит ArrowLoop примерно раз в пятнадцать минут, поэтому задание не запускается чаще.',
   'phone.accessNone': 'Эта версия Android такого разрешения не знает, поэтому папки приходится передавать по одной.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Каждая папка в Android/data принадлежит одному приложению, и начиная с Android 11 ни одно другое приложение не может заглянуть внутрь, включая ArrowLoop. На телефоне с root ArrowLoop читает и пишет там; с Shizuku он может только читать. Когда переключатель включён, папки появляются как назначение с именем Android.',

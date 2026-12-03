@@ -57,6 +57,7 @@ import {
   type ScheduleMode,
   type ScheduleState,
 } from "../../../web/src/lib/schedule.data";
+import { wakesLater } from "../wakeFloor";
 import { phoneFolder } from "../../../web/src/lib/side.data";
 import { overNetwork } from "../../../web/src/lib/localTarget";
 import { vpnChoiceNote, type VpnState } from "../../../web/src/lib/vpn";
@@ -1138,7 +1139,7 @@ export function Schedule({
     <>
       <NumberField
         label={label}
-        hint={hint}
+        hint={wakesLater(state.everyCount, state.everyUnit) ? t("phone.everyFloor") : hint}
         value={String(state.everyCount)}
         onChange={(v) => set({ everyCount: Math.max(1, Math.round(Number(v) || 1)) })}
       />

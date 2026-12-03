@@ -1126,6 +1126,7 @@ const pl: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Dostęp do plików',
   'phone.permissionHint': 'Ten przełącznik należy do Androida. Dotknięcie otwiera stronę, na której nadaje się lub cofa uprawnienie.',
+  'phone.everyFloor': 'Android budzi ArrowLoop mniej więcej co piętnaście minut, więc zadanie nie działa częściej.',
   'phone.accessNone': 'Ta wersja Androida nie zna tego uprawnienia, więc foldery trzeba przekazywać pojedynczo.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Każdy folder w Android/data należy do jednej aplikacji i od Androida 11 żadna inna aplikacja nie może zajrzeć do środka, także ArrowLoop. Na telefonie z rootem ArrowLoop czyta i zapisuje tam pliki; z Shizuku może tylko czytać. Gdy ten przełącznik jest włączony, foldery pojawiają się jako cel o nazwie Android.',

@@ -1126,6 +1126,7 @@ const fa: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'دسترسی به فایل‌ها',
   'phone.permissionHint': 'این کلید در اختیار اندروید است. لمس آن صفحه‌ای را باز می‌کند که اجازه در آن داده یا پس گرفته می‌شود.',
+  'phone.everyFloor': 'اندروید ArrowLoop را تقریباً هر پانزده دقیقه بیدار می‌کند، پس کار بیشتر از این اجرا نمی‌شود.',
   'phone.accessNone': 'این نسخهٔ اندروید چنین اجازه‌ای را نمی‌شناسد، بنابراین پوشه‌ها باید یکی‌یکی سپرده شوند.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'هر پوشه در Android/data به یک برنامه تعلق دارد و از Android 11 به بعد هیچ برنامهٔ دیگری اجازه ندارد داخل آن را ببیند، حتی ArrowLoop. روی گوشی روت‌شده ArrowLoop آنجا می‌خواند و می‌نویسد؛ با Shizuku فقط می‌تواند بخواند. وقتی این کلید روشن باشد، پوشه‌ها به‌صورت مقصدی به نام Android نمایش داده می‌شوند.',

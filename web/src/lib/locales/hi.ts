@@ -1126,6 +1126,7 @@ const hi: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'फ़ाइल पहुँच',
   'phone.permissionHint': 'यह स्विच Android का है। छूने पर वह पन्ना खुलता है जहाँ अनुमति दी या वापस ली जाती है।',
+  'phone.everyFloor': 'Android ArrowLoop को लगभग हर पंद्रह मिनट में जगाता है, इसलिए काम इससे ज़्यादा बार नहीं चलता।',
   'phone.accessNone': 'Android का यह संस्करण उस अनुमति को नहीं जानता, इसलिए फ़ोल्डर एक-एक करके सौंपने पड़ते हैं।',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Android/data का हर फ़ोल्डर एक ही ऐप का होता है, और Android 11 से कोई दूसरा ऐप उसके अंदर नहीं देख सकता, ArrowLoop भी नहीं। रूट किए गए फ़ोन पर ArrowLoop वहाँ पढ़ता और लिखता है; Shizuku के साथ वह केवल पढ़ सकता है। यह स्विच चालू होने पर फ़ोल्डर Android नाम के गंतव्य के रूप में दिखते हैं।',

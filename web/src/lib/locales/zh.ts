@@ -1126,6 +1126,7 @@ const zh: Translations = {
   // German and a second table would drift from the first.
   'phone.access': '文件访问',
   'phone.permissionHint': '这个开关归 Android 管。点一下会打开授予或收回权限的页面。',
+  'phone.everyFloor': 'Android 大约每十五分钟唤醒一次 ArrowLoop，所以任务不会比这更频繁地运行。',
   'phone.accessNone': '这个 Android 版本不认识该权限，因此文件夹只能一个一个地交出来。',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Android/data 中的每个文件夹都只属于一个应用，从 Android 11 起，其他应用都不能查看里面的内容，ArrowLoop 也不例外。在已 root 的手机上，ArrowLoop 可以在那里读写；使用 Shizuku 时只能读取。打开此开关后，这些文件夹会显示为名为 Android 的目标。',

@@ -1126,6 +1126,7 @@ const lv: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Piekļuve failiem',
   'phone.permissionHint': 'Šis slēdzis pieder Android. Pieskāriens atver lapu, kur atļauju piešķir vai atsauc.',
+  'phone.everyFloor': 'Android pamodina ArrowLoop aptuveni ik pēc piecpadsmit minūtēm, tāpēc uzdevums neizpildās biežāk.',
   'phone.accessNone': 'Šī Android versija tādu atļauju nepazīst, tāpēc mapes jānodod pa vienai.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Katra Android/data mape pieder vienai lietotnei, un kopš Android 11 neviena cita lietotne nedrīkst ieskatīties iekšā, arī ArrowLoop ne. Tālrunī ar root ArrowLoop tur lasa un raksta; ar Shizuku tā var tikai lasīt. Kad slēdzis ir ieslēgts, mapes parādās kā galamērķis ar nosaukumu Android.',

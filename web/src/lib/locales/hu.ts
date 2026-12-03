@@ -1126,6 +1126,7 @@ const hu: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Fájlhozzáférés',
   'phone.permissionHint': 'Ez a kapcsoló az Androidé. Megérintve megnyílik az oldal, ahol az engedély megadható vagy visszavonható.',
+  'phone.everyFloor': 'Az Android nagyjából negyedóránként ébreszti fel az ArrowLoopot, így a feladat ennél gyakrabban nem fut.',
   'phone.accessNone': 'Ez az Android-verzió nem ismeri ezt a jogosultságot, így a mappákat egyesével kell átadni.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Az Android/data minden mappája egyetlen alkalmazásé, és az Android 11 óta más alkalmazás nem nézhet bele, az ArrowLoop sem. Rootolt telefonon az ArrowLoop olvas és ír ott; Shizukuval csak olvasni tud. Ha a kapcsoló be van kapcsolva, a mappák Android nevű célként jelennek meg.',

@@ -1126,6 +1126,7 @@ const ca: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Accés als fitxers',
   'phone.permissionHint': 'Aquest interruptor és de l\'Android. En tocar-lo s\'obre la pàgina on es dona o es retira el permís.',
+  'phone.everyFloor': 'Android desperta ArrowLoop més o menys cada quinze minuts, així que la tasca no s’executa més sovint.',
   'phone.accessNone': 'Aquesta versió de l\'Android no coneix aquest permís, així que les carpetes s\'han de lliurar una a una.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Cada carpeta d\'Android/data pertany a una sola aplicació, i des d\'Android 11 cap altra aplicació no hi pot mirar, ArrowLoop inclòs. En un telèfon amb root, ArrowLoop hi llegeix i hi escriu; amb Shizuku només pot llegir. Amb aquest interruptor activat, les carpetes apareixen com una destinació anomenada Android.',

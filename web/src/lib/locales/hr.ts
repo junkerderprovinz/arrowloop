@@ -1126,6 +1126,7 @@ const hr: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Pristup datotekama',
   'phone.permissionHint': 'Ovaj prekidač pripada Androidu. Dodir otvara stranicu na kojoj se dopuštenje daje ili oduzima.',
+  'phone.everyFloor': 'Android budi ArrowLoop otprilike svakih petnaest minuta, pa zadatak ne radi češće.',
   'phone.accessNone': 'Ova verzija Androida ne poznaje tu dozvolu, pa se mape moraju predavati jedna po jedna.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Svaka mapa u Android/data pripada jednoj aplikaciji, a od Androida 11 nijedna druga aplikacija ne smije pogledati unutra, pa ni ArrowLoop. Na rootanom telefonu ArrowLoop ondje čita i piše; sa Shizukuom može samo čitati. Kad je prekidač uključen, mape se pojavljuju kao odredište imena Android.',

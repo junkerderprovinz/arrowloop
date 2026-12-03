@@ -1126,6 +1126,7 @@ const eu: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Fitxategietarako sarbidea',
   'phone.permissionHint': 'Etengailu hau Androidena da. Ukituz gero, baimena eman edo kentzen den orria irekitzen da.',
+  'phone.everyFloor': 'Androidek hamabost minuturo gutxi gorabehera esnatzen du ArrowLoop, beraz lana ez da maizago exekutatzen.',
   'phone.accessNone': 'Android bertsio honek ez du baimen hori ezagutzen, beraz karpetak banaka eman behar dira.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Android/data-ko karpeta bakoitza aplikazio batena da, eta Android 11az geroztik beste ezein aplikaziok ezin du barrura begiratu, ArrowLoopek ere ez. Root duen telefono batean ArrowLoopek bertan irakurri eta idazten du; Shizukurekin irakurri baino ezin du egin. Etengailu hau piztuta, karpetak Android izeneko helburu gisa agertzen dira.',

@@ -1126,6 +1126,7 @@ const is: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Aðgangur að skrám',
   'phone.permissionHint': 'Þessi rofi tilheyrir Android. Bank opnar síðuna þar sem heimildin er veitt eða tekin af.',
+  'phone.everyFloor': 'Android vekur ArrowLoop um það bil á fimmtán mínútna fresti, svo verkið keyrir ekki oftar en það.',
   'phone.accessNone': 'Þessi Android-útgáfa þekkir ekki þá heimild, svo möppur þarf að afhenda eina í einu.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Hver mappa í Android/data tilheyrir einu forriti, og frá Android 11 má ekkert annað forrit líta inn, ekki heldur ArrowLoop. Á rótuðum síma les ArrowLoop og skrifar þar; með Shizuku getur það aðeins lesið. Þegar rofinn er á birtast mappurnar sem áfangastaður sem heitir Android.',

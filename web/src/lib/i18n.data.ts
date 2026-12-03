@@ -1201,6 +1201,7 @@ export const en = {
   // The phone: Android's own questions, which the container never asks.
   'phone.access': 'File access',
   'phone.permissionHint': 'Android owns this switch. Tapping it opens the page where the permission is given or taken away.',
+  'phone.everyFloor': 'Android wakes ArrowLoop about every fifteen minutes, so the job runs no more often than that.',
   'phone.accessNone': 'This version of Android does not offer that permission, so folders have to be handed over one at a time.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Each folder in Android/data belongs to one app, and since Android 11 no other app may look inside, ArrowLoop included. On a rooted phone ArrowLoop reads and writes there; with Shizuku it can only read. With this switch on, the folders show up as a target called Android.',
@@ -3824,6 +3825,7 @@ export const de: Translations = {
   // The phone: Android's own questions, which the container never asks.
   'phone.access': 'Dateizugriff',
   'phone.permissionHint': 'Diesen Schalter besitzt Android. Ein Tippen öffnet die Seite, auf der die Berechtigung erteilt oder entzogen wird.',
+  'phone.everyFloor': 'Android weckt ArrowLoop nur etwa alle fünfzehn Minuten, öfter läuft der Auftrag also nicht.',
   'phone.accessNone': 'Diese Android-Version kennt die Berechtigung nicht, Ordner müssen also einzeln übergeben werden.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Jeder Ordner in Android/data gehört einer App, und seit Android 11 darf keine andere App hineinschauen, auch ArrowLoop nicht. Auf einem gerooteten Telefon liest und schreibt ArrowLoop dort, mit Shizuku kann es nur lesen. Ist der Schalter an, erscheinen die Ordner als Ziel namens Android.',

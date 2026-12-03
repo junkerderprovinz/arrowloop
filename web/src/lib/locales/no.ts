@@ -1126,6 +1126,7 @@ const no: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Filtilgang',
   'phone.permissionHint': 'Denne bryteren tilhører Android. Et trykk åpner siden der tillatelsen gis eller fjernes.',
+  'phone.everyFloor': 'Android vekker ArrowLoop omtrent hvert kvarter, så jobben kjører ikke oftere enn det.',
   'phone.accessNone': 'Denne Android-versjonen kjenner ikke den tillatelsen, så mapper må overleveres én om gangen.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Hver mappe i Android/data tilhører én app, og siden Android 11 får ingen annen app se inn, heller ikke ArrowLoop. På en rootet telefon leser og skriver ArrowLoop der; med Shizuku kan den bare lese. Når bryteren er på, vises mappene som et mål som heter Android.',

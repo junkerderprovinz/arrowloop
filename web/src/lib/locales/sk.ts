@@ -1126,6 +1126,7 @@ const sk: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Prístup k súborom',
   'phone.permissionHint': 'Tento prepínač patrí Androidu. Ťuknutie otvorí stránku, kde sa povolenie udeľuje alebo odoberá.',
+  'phone.everyFloor': 'Android prebúdza ArrowLoop zhruba každých pätnásť minút, takže úloha nebeží častejšie.',
   'phone.accessNone': 'Táto verzia Androidu také povolenie nepozná, priečinky treba preto odovzdávať po jednom.',
   'phone.appData': 'Android/data',
   'phone.appDataHint': 'Každý priečinok v Android/data patrí jednej aplikácii a od Androidu 11 doň žiadna iná aplikácia nesmie nahliadnuť, ani ArrowLoop. Na telefóne s rootom v nich ArrowLoop číta aj zapisuje; so Shizuku môže len čítať. Keď je prepínač zapnutý, priečinky sa zobrazia ako cieľ s názvom Android.',
