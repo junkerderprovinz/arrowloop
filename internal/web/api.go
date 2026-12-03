@@ -37,6 +37,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
+	"github.com/junkerderprovinz/arrowloop/internal/shares"
 	"github.com/junkerderprovinz/arrowloop/internal/systemlog"
 	"github.com/junkerderprovinz/arrowloop/internal/vpnconn"
 )
@@ -180,6 +181,11 @@ type Server struct {
 	// while the owner has it switched on.
 	servedOnce sync.Once
 	served     *relay.Server
+
+	// sharedOnce builds shared, which serves the shared folders to the
+	// other instances.
+	sharedOnce sync.Once
+	shared     *shares.Server
 
 	// browserOnce builds browser, the interface as a browser reaches it,
 	// which the members of the fortress open. tails keeps the end of each

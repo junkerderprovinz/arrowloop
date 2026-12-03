@@ -75,6 +75,8 @@ func (s *Server) openFortressLocked(st pairing.State, id member.Identity, mode g
 			Store:    s.Pairing.GroupStore(),
 			Kinds:    []member.Kind{member.KindInstance},
 			Ports:    s.groupPorts(),
+			Stream:   s.sharedFolders().Stream(),
+			Upload:   s.sharedFolders().Upload(),
 			OnChange: func() {
 				s.noteMemberSeen(gen)
 				s.groupChanged()

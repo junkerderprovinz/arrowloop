@@ -32,6 +32,7 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/relay"
 
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
+	"github.com/junkerderprovinz/arrowloop/internal/shares"
 )
 
 // pairingRoutes registers what the Pairing tile and the overview ask.
@@ -50,6 +51,7 @@ func (s *Server) pairingRoutes(mux *http.ServeMux) {
 	// Open like a relay of its own: the relay key in the first frame is the
 	// credential, and nothing but this group's key gets in.
 	mux.HandleFunc("GET "+servedRelayPath, s.serveRelay)
+	mux.HandleFunc("GET "+servedBridgePath, s.serveBridge)
 	mux.HandleFunc("GET /api/instances", s.listInstances)
 	mux.HandleFunc("POST /api/instances/{id}/jobs/{name}/{action}", s.instanceJob)
 	mux.HandleFunc("GET /api/instances/{id}/jobs/{name}/config", s.instanceJobConfig)
@@ -152,8 +154,10 @@ func (s *Server) openGroupLocked() {
 		Store:    s.Pairing.GroupStore(),
 		// Every ArrowLoop is an instance, its phone and desktop app included,
 		// so a device of another kind holds the phrase and nothing else.
-		Kinds: []member.Kind{member.KindInstance},
-		Ports: s.groupPorts(),
+		Kinds:  []member.Kind{member.KindInstance},
+		Ports:  s.groupPorts(),
+		Stream: s.sharedFolders().Stream(),
+		Upload: s.sharedFolders().Upload(),
 		OnChange: func() {
 			s.noteMemberSeen(gen)
 			s.groupChanged()
@@ -842,6 +846,10 @@ func relayTarget(st pairing.State) string {
 // address that has no path, so members may enter the bare address.
 const servedRelayPath = "/relay/connect"
 
+// servedBridgePath is where the served relay joins two members for a stream
+// or an upload, beside the socket, where the kit looks for it.
+const servedBridgePath = "/relay/bridge"
+
 // canServe reports whether the others can reach this instance at all. The
 // phone's engine answers only the app that started it, and the desktop app's
 // only its own window.
@@ -880,6 +888,15 @@ func (s *Server) serveRelay(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.servedRelay().ServeHTTP(w, r)
+}
+
+// serveBridge is the served relay's bridge, there exactly while its socket is.
+func (s *Server) serveBridge(w http.ResponseWriter, r *http.Request) {
+	if !s.serving(s.Pairing.Get()) {
+		writeError(w, http.StatusNotFound, fmt.Errorf("no such address: %s", r.URL.Path))
+		return
+	}
+	s.servedRelay().ServeBridge(w, r)
 }
 
 // serveDirect takes the calls other instances on this network make here.
@@ -927,6 +944,14 @@ func groupRoutes() []groupRoute {
 		{"POST /api/connect/devices/{id}/approve", (*Server).groupApproveMember},
 		{"POST /api/connect/devices/{id}/refuse", (*Server).groupRefuseMember},
 		{"POST " + changedPhrasePath, (*Server).takeChangedPhrase},
+		{"GET " + shares.CallPath + "shares", (*Server).peerCall},
+		{"GET " + shares.CallPath + "list", (*Server).peerCall},
+		{"GET " + shares.CallPath + "stat", (*Server).peerCall},
+		{"POST " + shares.CallPath + "mkdir", (*Server).peerCall},
+		{"POST " + shares.CallPath + "rmdir", (*Server).peerCall},
+		{"POST " + shares.CallPath + "delete", (*Server).peerCall},
+		{"POST " + shares.CallPath + "mtime", (*Server).peerCall},
+		{"POST " + shares.CallPath + "move", (*Server).peerCall},
 	}
 }
 

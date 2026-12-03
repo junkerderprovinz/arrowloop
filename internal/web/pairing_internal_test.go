@@ -27,6 +27,14 @@ var groupAllowlist = []string{
 	"POST /api/connect/devices/{id}/approve",
 	"POST /api/connect/devices/{id}/refuse",
 	"POST " + changedPhrasePath,
+	"GET /api/peer/v1/shares",
+	"GET /api/peer/v1/list",
+	"GET /api/peer/v1/stat",
+	"POST /api/peer/v1/mkdir",
+	"POST /api/peer/v1/rmdir",
+	"POST /api/peer/v1/delete",
+	"POST /api/peer/v1/mtime",
+	"POST /api/peer/v1/move",
 }
 
 func TestTheGroupRoutesAreTheAllowlist(t *testing.T) {

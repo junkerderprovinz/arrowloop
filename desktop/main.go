@@ -36,6 +36,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
+	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 	"github.com/junkerderprovinz/arrowloop/internal/systemlog"
 	"github.com/junkerderprovinz/arrowloop/internal/vpnconn"
@@ -233,6 +234,7 @@ func run() error {
 	api = server.Handler()
 	server.StartPairing()
 	defer server.StopPairing()
+	peerfs.Use(server.Peer)
 
 	// An autostart entry records a path, which goes stale when the program
 	// moves. A failure only warns: opening the window matters more.

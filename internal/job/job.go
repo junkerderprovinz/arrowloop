@@ -24,6 +24,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/jobid"
 	"github.com/junkerderprovinz/arrowloop/internal/notify"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
+	"github.com/junkerderprovinz/arrowloop/internal/shares"
 )
 
 // Config is the whole file.
@@ -79,6 +80,10 @@ type Config struct {
 	// release is out and report it. A container is updated the way it was
 	// deployed, so this only asks.
 	UpdateCheck bool `json:"updateCheck,omitempty"`
+
+	// Shares are the folders this instance shares with the other instances
+	// of its group.
+	Shares []shares.Share `json:"shares,omitempty"`
 
 	// dir is where the file was read from, so relative paths inside it are
 	// relative to the file.
@@ -744,6 +749,9 @@ func load(path string) (*Config, error) {
 		return nil, err
 	}
 	if err := cfg.AutoBackup.check(); err != nil {
+		return nil, err
+	}
+	if err := shares.Check(cfg.Shares); err != nil {
 		return nil, err
 	}
 	if err := cfg.readFileLists(); err != nil {
