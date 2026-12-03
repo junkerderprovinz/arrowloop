@@ -1929,6 +1929,7 @@ const is: Translations = {
   'info.help': 'Hjálp',
   'info.helpHint': 'Villuskýrslan er ein skrá með útgáfunum, stillingunum og verkunum án lykilorða eða lykla, síðustu 100 keyrslum og opnum frávikum. Ekkert er sent: þú hengir skrána við issue þegar þér hentar. Úttak skipananna þinna, nöfn skránna þinna og nafn notandamöppunnar þinnar eru líka skilin eftir, svo skráin má fara í opinbert issue.',
   'info.manual': 'Handbók',
+  'info.flatpakRepo': 'Flatpak-safn',
   'info.bugReport': 'Villuskýrsla',
   'info.download': 'Sækja',
   'new.title': 'Hvað er nýtt',

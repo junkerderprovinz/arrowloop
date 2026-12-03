@@ -1929,6 +1929,7 @@ const ja: Translations = {
   'info.help': 'ヘルプ',
   'info.helpHint': 'バグレポートは、バージョン、パスワードやキーを除いた設定とジョブ、直近100回の実行、未解決の異常をまとめた一つのファイルです。何も送信されません。Issueには自分で添付してください。 コマンドの出力、ファイル名、ユーザーフォルダーの名前も含まれないため、公開のIssueにも添付できます。',
   'info.manual': 'マニュアル',
+  'info.flatpakRepo': 'Flatpak リポジトリ',
   'info.bugReport': 'バグレポート',
   'info.download': 'ダウンロード',
   'new.title': '新機能',

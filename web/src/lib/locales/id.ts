@@ -1929,6 +1929,7 @@ const id: Translations = {
   'info.help': 'Bantuan',
   'info.helpHint': 'Laporan bug adalah satu berkas berisi versi, pengaturan, dan tugas tanpa kata sandi atau kunci, 100 proses terakhir, dan anomali yang masih terbuka. Tidak ada yang dikirim: Anda sendiri yang melampirkannya ke sebuah issue. Keluaran perintah Anda, nama berkas Anda, dan nama folder pengguna Anda juga tidak disertakan, jadi berkas ini boleh dilampirkan ke issue publik.',
   'info.manual': 'Panduan',
+  'info.flatpakRepo': 'Repositori Flatpak',
   'info.bugReport': 'Laporan bug',
   'info.download': 'Unduh',
   'new.title': 'Yang baru',

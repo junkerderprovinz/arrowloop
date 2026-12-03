@@ -1929,6 +1929,7 @@ const tr: Translations = {
   'info.help': 'Yardım',
   'info.helpHint': 'Hata raporu; sürümleri, parola ve anahtar içermeyen ayarları ve işleri, son 100 çalıştırmayı ve açık anormallikleri içeren tek bir dosyadır. Hiçbir şey gönderilmez: dosyayı bir issue\'ya kendiniz eklersiniz. Komutlarınızın çıktısı, dosyalarınızın adları ve kullanıcı klasörünüzün adı da dışarıda kalır; böylece dosya herkese açık bir issue\'ya eklenebilir.',
   'info.manual': 'Kılavuz',
+  'info.flatpakRepo': 'Flatpak deposu',
   'info.bugReport': 'Hata raporu',
   'info.download': 'İndir',
   'new.title': 'Yenilikler',

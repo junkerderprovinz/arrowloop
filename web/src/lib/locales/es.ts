@@ -1929,6 +1929,7 @@ const es: Translations = {
   'info.help': 'Ayuda',
   'info.helpHint': 'El informe de errores es un archivo con las versiones, los ajustes y las tareas sin contraseñas ni claves, las últimas 100 ejecuciones y las anomalías abiertas. No se envía nada: lo adjuntas tú a un issue. Lo que imprimen tus comandos, los nombres de tus archivos y el nombre de tu carpeta de usuario también quedan fuera, para que pueda ir en un issue público.',
   'info.manual': 'Manual',
+  'info.flatpakRepo': 'Repositorio Flatpak',
   'info.bugReport': 'Informe de errores',
   'info.download': 'Descargar',
   'new.title': 'Novedades',

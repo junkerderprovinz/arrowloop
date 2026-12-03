@@ -1929,6 +1929,7 @@ const ca: Translations = {
   'info.help': 'Ajuda',
   'info.helpHint': 'L\'informe d\'error és un sol fitxer amb les versions, els ajustos i les tasques sense contrasenyes ni claus, les últimes 100 execucions i les anomalies obertes. No s\'envia res: l\'adjuntes tu mateix a una incidència. El que escriuen les teves ordres, els noms dels teus fitxers i el nom de la teva carpeta d\'usuari també en queden fora, perquè pugui anar a una incidència pública.',
   'info.manual': 'Manual',
+  'info.flatpakRepo': 'Repositori Flatpak',
   'info.bugReport': 'Informe d\'error',
   'info.download': 'Baixa',
   'new.title': 'Novetats',

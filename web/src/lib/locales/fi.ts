@@ -1929,6 +1929,7 @@ const fi: Translations = {
   'info.help': 'Ohje',
   'info.helpHint': 'Virheraportti on yksi tiedosto, jossa ovat versiot, asetukset ja työt ilman salasanoja tai avaimia, viimeiset 100 ajoa ja avoimet poikkeamat. Mitään ei lähetetä: liität sen itse ongelmailmoitukseen. Komentojesi tuloste, tiedostojesi nimet ja käyttäjäkansiosi nimi jäävät myös pois, joten sen voi liittää julkiseen ilmoitukseen.',
   'info.manual': 'Käyttöohje',
+  'info.flatpakRepo': 'Flatpak-lähde',
   'info.bugReport': 'Virheraportti',
   'info.download': 'Lataa',
   'new.title': 'Uutta',

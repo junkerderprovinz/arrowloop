@@ -1929,6 +1929,7 @@ const et: Translations = {
   'info.help': 'Abi',
   'info.helpHint': 'Veaaruanne on üks fail, kus on versioonid, seaded ja tööd ilma paroolide ja võtmeteta, viimased 100 käivitust ja avatud anomaaliad. Midagi ei saadeta: lisad selle ise issue\'le. Sinu käskude väljund, failide nimed ja kasutajakausta nimi jäävad samuti välja, nii et selle võib lisada avalikku issue\'sse.',
   'info.manual': 'Käsiraamat',
+  'info.flatpakRepo': 'Flatpaki hoidla',
   'info.bugReport': 'Veaaruanne',
   'info.download': 'Laadi alla',
   'new.title': 'Mis on uut',

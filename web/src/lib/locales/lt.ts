@@ -1929,6 +1929,7 @@ const lt: Translations = {
   'info.help': 'Pagalba',
   'info.helpHint': 'Klaidos ataskaita yra vienas failas su versijomis, nustatymais ir užduotimis be slaptažodžių ar raktų, paskutiniais 100 vykdymų ir atviromis anomalijomis. Niekas nesiunčiama: prie problemos jį prisegi pats. Tavo komandų išvestis, tavo failų pavadinimai ir tavo naudotojo aplanko pavadinimas taip pat lieka už jos ribų, todėl ją galima pridėti prie viešos problemos.',
   'info.manual': 'Vadovas',
+  'info.flatpakRepo': 'Flatpak saugykla',
   'info.bugReport': 'Klaidos ataskaita',
   'info.download': 'Atsisiųsti',
   'new.title': 'Kas naujo',

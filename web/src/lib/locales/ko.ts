@@ -1929,6 +1929,7 @@ const ko: Translations = {
   'info.help': '도움말',
   'info.helpHint': '버그 보고서는 버전, 비밀번호와 키를 뺀 설정과 작업, 최근 실행 100건, 열려 있는 이상 징후를 담은 파일 하나입니다. 아무것도 전송되지 않으며, 이슈에는 직접 첨부하세요. 명령의 출력, 파일 이름, 사용자 폴더 이름도 빠지므로 공개 이슈에 올려도 됩니다.',
   'info.manual': '설명서',
+  'info.flatpakRepo': 'Flatpak 저장소',
   'info.bugReport': '버그 보고서',
   'info.download': '다운로드',
   'new.title': '새로운 기능',
