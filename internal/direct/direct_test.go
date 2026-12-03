@@ -39,19 +39,39 @@ func TestTheURLIsWhereTheNetworkReachesTheListener(t *testing.T) {
 	}
 }
 
-func TestAYggdrasilAddressIsOfferedBeforeTheHomeNetwork(t *testing.T) {
+func TestTheNetworkHearsTheHomeAddressAndTheWideOneIsYggdrasil(t *testing.T) {
 	local := addrs("127.0.0.1", "fe80::1", "192.168.10.10", "201:5d3a:9c4e::1", "fd00::10")
-	got := urlAmong(&net.TCPAddr{IP: net.IPv6unspecified, Port: 8423}, local)
-	if want := "http://[201:5d3a:9c4e::1]:8423"; got != want {
-		t.Errorf("the address offered = %q, want %q", got, want)
+	every := &net.TCPAddr{IP: net.IPv6unspecified, Port: 8423}
+	if got, want := urlAmong(every, local), "http://192.168.10.10:8423"; got != want {
+		t.Errorf("the near address = %q, want %q", got, want)
+	}
+	if got, want := wideAmong(every, local), "http://[201:5d3a:9c4e::1]:8423"; got != want {
+		t.Errorf("the wide address = %q, want %q", got, want)
+	}
+}
+
+func TestAMachineOnYggdrasilAloneOffersItNearAndWide(t *testing.T) {
+	local := addrs("127.0.0.1", "201:5d3a:9c4e::1")
+	every := &net.TCPAddr{IP: net.IPv6unspecified, Port: 8423}
+	if got, want := urlAmong(every, local), "http://[201:5d3a:9c4e::1]:8423"; got != want {
+		t.Errorf("the near address = %q, want %q", got, want)
 	}
 }
 
 func TestAListenerForIPv4AloneNeverOffersYggdrasil(t *testing.T) {
 	local := addrs("201:5d3a:9c4e::1", "192.168.10.10")
-	got := urlAmong(&net.TCPAddr{IP: net.IPv4zero, Port: 8422}, local)
-	if want := "http://192.168.10.10:8422"; got != want {
+	ipv4 := &net.TCPAddr{IP: net.IPv4zero, Port: 8422}
+	if got, want := urlAmong(ipv4, local), "http://192.168.10.10:8422"; got != want {
 		t.Errorf("the address offered = %q, want %q", got, want)
+	}
+	if got := wideAmong(ipv4, local); got != "" {
+		t.Errorf("the wide address = %q, want none", got)
+	}
+}
+
+func TestAMachineWithoutYggdrasilHasNoWideAddress(t *testing.T) {
+	if got := wideAmong(&net.TCPAddr{IP: net.IPv6unspecified, Port: 8423}, addrs("192.168.10.10", "fd00::10")); got != "" {
+		t.Errorf("the wide address = %q, want none", got)
 	}
 }
 

@@ -133,9 +133,11 @@ type Server struct {
 	// LAN is where the instances of the group on this network find each
 	// other, started by the caller; nil leaves them to the relay. DirectURL is
 	// where the others on the network reach this instance, "" where nothing
-	// does until a browser shows the address.
+	// does until a browser shows the address, and WideURL where those beyond
+	// it do, such as over Yggdrasil.
 	LAN       *lan.Service
 	DirectURL string
+	WideURL   string
 	// OpenRoute, for an app whose interface answers only itself, opens a port
 	// of its own on the network for the group's direct calls. It runs the
 	// first time the instance is in a group, so one that never pairs listens

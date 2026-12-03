@@ -129,6 +129,14 @@ func (s *Server) directURL() string {
 	return s.DirectURL
 }
 
+// wideURL is where the others beyond this network reach this instance.
+func (s *Server) wideURL() string {
+	if r := s.ownRoute(); r != nil {
+		return r.WideURL
+	}
+	return s.WideURL
+}
+
 // relayTimeout bounds what the interface waits for another instance.
 const relayTimeout = 15 * time.Second
 
@@ -282,7 +290,7 @@ func (s *Server) groupChanged() {
 
 // self is what the other members see of this instance.
 func (s *Server) self(st pairing.State) group.Self {
-	self := group.Self{Name: s.instanceName(st), Deployment: s.Deployment, DirectURL: s.directURL()}
+	self := group.Self{Name: s.instanceName(st), Deployment: s.Deployment, DirectURL: s.directURL(), WideURL: s.wideURL()}
 	// The other apps of a fortress name a member by GlimStone's forms, where
 	// the phone app is "android".
 	if st.Fortress && self.Deployment == "phone" {

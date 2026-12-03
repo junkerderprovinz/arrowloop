@@ -165,7 +165,7 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	if url := direct.URL(listener.Addr()); url != "" {
 		network := direct.Announce()
 		defer network.Close()
-		server.LAN, server.DirectURL = network, url
+		server.LAN, server.DirectURL, server.WideURL = network, url, direct.WideURL(listener.Addr())
 	} else if deployed == "phone" {
 		server.OpenRoute = direct.Open
 	}

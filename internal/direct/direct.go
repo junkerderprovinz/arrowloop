@@ -38,13 +38,30 @@ func Announce() *lan.Service {
 	return network
 }
 
-// URL is where the other instances reach a listener at addr, "" when it
-// listens on the loopback only or the machine has no address to offer.
+// URL is where the other instances on this network reach a listener at addr,
+// "" when it listens on the loopback only or the machine has no address to
+// offer.
 func URL(addr net.Addr) string {
 	return urlAmong(addr, localAddrs())
 }
 
+// WideURL is where instances beyond this network reach a listener at addr: its
+// address on Yggdrasil, "" when the machine has none.
+func WideURL(addr net.Addr) string {
+	return wideAmong(addr, localAddrs())
+}
+
 func urlAmong(addr net.Addr, local []netip.Addr) string {
+	return listenURL(addr, local, near)
+}
+
+func wideAmong(addr net.Addr, local []netip.Addr) string {
+	return listenURL(addr, local, wide)
+}
+
+// listenURL is the address of a listener at addr, with pick choosing among
+// this machine's addresses when it listens on all of them.
+func listenURL(addr net.Addr, local []netip.Addr, pick func([]netip.Addr, bool) netip.Addr) string {
 	tcp, ok := addr.(*net.TCPAddr)
 	if !ok || tcp.IP.IsLoopback() {
 		return ""
@@ -54,28 +71,30 @@ func urlAmong(addr net.Addr, local []netip.Addr) string {
 		return ""
 	}
 	ip = ip.Unmap()
-	if ip.IsUnspecified() {
-		if ip = reachable(local, ip.Is4()); !ip.IsValid() {
+	switch {
+	case ip.IsUnspecified():
+		if ip = pick(local, ip.Is4()); !ip.IsValid() {
 			return ""
 		}
+	case pick([]netip.Addr{ip}, false) != ip:
+		return ""
 	}
 	return "http://" + net.JoinHostPort(ip.String(), strconv.Itoa(tcp.Port))
 }
 
-// reachable is the address of this machine the others most likely reach: one
-// on Yggdrasil, which works at home and away, then one on the home network,
-// then any other IPv4 address, such as a VPN's.
-func reachable(local []netip.Addr, ipv4Only bool) netip.Addr {
-	var home, other netip.Addr
+// near is the address of this machine the others on its network most likely
+// reach: one on the home network, then any other IPv4 address, such as a
+// VPN's, then any other, such as one on Yggdrasil.
+func near(local []netip.Addr, ipv4Only bool) netip.Addr {
+	var home, other, rest netip.Addr
 	for _, ip := range local {
 		ip = ip.Unmap()
 		switch {
 		case ip.IsLoopback() || ip.IsLinkLocalUnicast():
-		case yggdrasil.Contains(ip):
-			if !ipv4Only {
-				return ip
-			}
 		case !ip.Is4():
+			if !ipv4Only && !rest.IsValid() {
+				rest = ip
+			}
 		case lan.PrivateIPv4(ip):
 			if !home.IsValid() {
 				home = ip
@@ -84,10 +103,27 @@ func reachable(local []netip.Addr, ipv4Only bool) netip.Addr {
 			other = ip
 		}
 	}
-	if home.IsValid() {
+	switch {
+	case home.IsValid():
 		return home
+	case other.IsValid():
+		return other
 	}
-	return other
+	return rest
+}
+
+// wide is this machine's address on Yggdrasil, which reaches it from anywhere
+// on that network.
+func wide(local []netip.Addr, ipv4Only bool) netip.Addr {
+	if ipv4Only {
+		return netip.Addr{}
+	}
+	for _, ip := range local {
+		if yggdrasil.Contains(ip.Unmap()) {
+			return ip.Unmap()
+		}
+	}
+	return netip.Addr{}
 }
 
 func localAddrs() []netip.Addr {
@@ -112,6 +148,9 @@ type Route struct {
 	// URL is where the others reach the route, "" when the machine has no
 	// address to offer them.
 	URL string
+	// WideURL is where instances beyond this network reach it, "" without
+	// one.
+	WideURL string
 	// LAN announces the route on this network.
 	LAN    *lan.Service
 	server *http.Server
@@ -125,7 +164,9 @@ func Open(h http.Handler) (*Route, error) {
 	if err != nil {
 		return nil, err
 	}
-	return Serve(ln, URL(ln.Addr()), Announce(), h), nil
+	r := Serve(ln, URL(ln.Addr()), Announce(), h)
+	r.WideURL = WideURL(ln.Addr())
+	return r, nil
 }
 
 func listen(port int) (net.Listener, error) {
