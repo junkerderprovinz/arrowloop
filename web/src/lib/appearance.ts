@@ -6,7 +6,7 @@
 //
 // It has no framework dependency; the React and Vue packages wrap it.
 
-import { accentHovers, accentInks, contrastOn, validHex as valid } from './contrast.ts';
+import { accentHovers, accentInks, accentRaised, contrastOn, raisedCss, validHex as valid } from './contrast.ts';
 import { warnDeprecatedAfterLoad } from './deprecated.ts';
 import { applyGlyphs, DEFAULT_GLYPHS } from './glyphStyle.ts';
 import { inkCss } from './oklab.ts';
@@ -313,7 +313,9 @@ const systemListeners = new Set<() => void>();
  * tokens.css, so they also follow a later light or dark switch. Where the ink's
  * OKLab step would fall short of 4.5:1 on a ramp, the ramp's ink is set here
  * instead, as `--accent-ink-light` or `--accent-ink-dark`, and the same goes for
- * a hover the ink would not read on (`--accent-hover-light`, `-dark`).
+ * a hover the ink would not read on (`--accent-hover-light`, `-dark`) and for a
+ * quiet button's fill that would sit within a hair of `--hover-raised`
+ * (`--accent-raised-light`, `-dark`).
  */
 export function applyAccent(accent: string | undefined): void {
   accentSetting = accent;
@@ -327,11 +329,15 @@ function paintAccent(hex: string | undefined): void {
     if (ink) root.setProperty(`--accent-ink-${ramp}`, ink);
     else root.removeProperty(`--accent-ink-${ramp}`);
   }
-  // The stylesheet's gold needs its hover worked out too, or it barely moves on the dark ramp.
-  const hovers = accentHovers(valid(hex) ? hex : DEFAULT_ACCENT);
-  for (const [ramp, hover] of Object.entries(hovers)) {
-    if (hover) root.setProperty(`--accent-hover-${ramp}`, hover);
-    else root.removeProperty(`--accent-hover-${ramp}`);
+  // The stylesheet's gold needs its hover and its raised fill worked out too:
+  // the hover barely moves on the dark ramp, the fill barely leaves
+  // --hover-raised on the light one.
+  const accent = valid(hex) ? hex : DEFAULT_ACCENT;
+  for (const [name, steps] of [['hover', accentHovers(accent)], ['raised', accentRaised(accent)]] as const) {
+    for (const [ramp, step] of Object.entries(steps)) {
+      if (step) root.setProperty(`--accent-${name}-${ramp}`, step);
+      else root.removeProperty(`--accent-${name}-${ramp}`);
+    }
   }
   if (!valid(hex)) {
     root.removeProperty('--accent');
@@ -396,9 +402,9 @@ export function subscribeRainbow(fn: () => void): () => void {
 
 /**
  * Stores the new state, mirrors it onto the document root and wakes the
- * readers. The `--rb-N` and `--rb-ink-N` properties are set even when the mode
- * is off, because hueVars() points every hued element at them; the
- * `data-rainbow` attribute is what turns the look on.
+ * readers. The `--rb-N`, `--rb-ink-N` and `--rb-raised-N` properties are set
+ * even when the mode is off, because hueVars() points every hued element at
+ * them; the `data-rainbow` attribute is what turns the look on.
  */
 export function applyRainbow(next: Partial<RainbowState> | undefined): void {
   const merged: RainbowState = { ...RAINBOW_OFF, ...next };
@@ -410,6 +416,7 @@ export function applyRainbow(next: Partial<RainbowState> | undefined): void {
   for (let i = 0; i < RAINBOW.length; i++) {
     root.style.setProperty(`--rb-${i}`, rainbowAt(i));
     root.style.setProperty(`--rb-ink-${i}`, contrastOn(rainbowAt(i)));
+    root.style.setProperty(`--rb-raised-${i}`, raisedCss(rainbowAt(i)));
   }
   if (!merged.on) root.removeAttribute('data-rainbow');
   else root.setAttribute('data-rainbow', merged.reactive ? 'reactive' : 'on');
@@ -490,6 +497,9 @@ export function hueVars(i: number): Record<string, string> {
     // focus ring, so a gold ring never sits around a teal tab.
     '--item-hue-glyph': inkCss(hue),
     '--item-hue-ring': 'var(--item-hue-glyph)',
+    // A quiet button's fill under the pointer on a lit row, the hue itself on a
+    // root that sets only --rb-N.
+    '--item-hue-raised': `var(--rb-raised-${n}, ${hue})`,
   };
 }
 

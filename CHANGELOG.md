@@ -8,6 +8,26 @@ The full notes for each release are in
 [`.github/release-notes/`](.github/release-notes/) and on the
 [releases page](https://github.com/junkerderprovinz/arrowloop/releases).
 
+## 3.1.6 - 2026-12-03
+
+ArrowLoop 3.1.6 moves to GlimStone 5.0.4.
+
+## 🎨 Design
+
+- **ArrowLoop follows GlimStone 5.0.4 on the web and on the phone.** A disabled button no longer lights up under the pointer, and in a Windows contrast theme it stays grey and the busy ring shows.
+
+## 3.1.5 - 2026-12-03
+
+ArrowLoop 3.1.5 reaches SFTP, SMB and FTP targets at an IPv6 address, and the manual describes Yggdrasil for syncing without a forwarded port.
+
+## ⚡ Improved
+
+- **Yggdrasil in the manual.** [Syncing between two places over the internet](https://junkerderprovinz.github.io/arrowloop/installing/#syncing-between-two-places-over-the-internet) describes Yggdrasil next to Tailscale and WireGuard. It needs neither an account nor a forwarded port, and the section says how to keep the rest of the mesh away from your SSH server. Thanks to @NearestWater262 for the idea ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
+
+## 🐛 Fixed
+
+- **Targets at an IPv6 address connect.** An SFTP, SMB or FTP target whose host was a bare IPv6 address, such as a Yggdrasil one, failed with "too many colons in address". ArrowLoop puts such an address in brackets before it reaches rclone, so these targets connect and their connection test reads the host key as usual.
+
 ## 3.1.4 - 2026-12-03
 
 ArrowLoop 3.1.4 lets the phone tell you once when a server has been out of reach for longer than a job may be overdue, and keeps it quiet when a job's VPN cannot connect.

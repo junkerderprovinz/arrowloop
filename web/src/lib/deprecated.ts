@@ -169,9 +169,11 @@ export function warnDeprecated(name: string): void {
  */
 export function deprecatedReads(declarations: string): string[] {
   const reads: string[] = [];
-  for (const [, property, value] of declarations.matchAll(/([\w-]+)\s*:([^;]*)/g)) {
-    if (DEPRECATED[property!]) continue;
-    for (const [, name] of value!.matchAll(/var\(\s*(--[\w-]+)/g)) if (DEPRECATED[name!]) reads.push(name!);
+  // Split by hand: a single regex over the block backtracks quadratically on a long run of dashes.
+  for (const declaration of declarations.split(';')) {
+    const colon = declaration.indexOf(':');
+    if (colon < 0 || DEPRECATED[declaration.slice(0, colon).trim()]) continue;
+    for (const [, name] of declaration.slice(colon + 1).matchAll(/var\(\s*(--[\w-]+)/g)) if (DEPRECATED[name!]) reads.push(name!);
   }
   return reads;
 }

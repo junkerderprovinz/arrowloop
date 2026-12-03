@@ -1,0 +1,1 @@
+SFTP, SMB and FTP targets at an IPv6 address connect, such as a computer reached over Yggdrasil. The manual describes Yggdrasil for syncing without a forwarded port.

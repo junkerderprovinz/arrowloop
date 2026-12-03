@@ -253,9 +253,21 @@ app open at all, let cron, Task Scheduler or a systemd timer start
 
 ### As a Flatpak
 
+Add the Flatpak repository once, and new versions come through
+`flatpak update` or your software centre like your other Flatpaks:
+
+```sh
+flatpak remote-add --user --if-not-exists junkerderprovinz https://junkerderprovinz.github.io/flatpak/junkerderprovinz.flatpakrepo
+flatpak install junkerderprovinz io.github.junkerderprovinz.arrowloop
+```
+
+[Its page](https://junkerderprovinz.github.io/flatpak/) has an Install button
+that does both in your software centre.
+
 Each release also carries `arrowloop-linux-amd64.flatpak` and
-`arrowloop-linux-arm64.flatpak`. Open the file with your software centre, or
-install it in a terminal:
+`arrowloop-linux-arm64.flatpak`, for a machine that should not add the
+repository. Open the file with your software centre, or install it in a
+terminal:
 
 ```sh
 flatpak install --user arrowloop-linux-amd64.flatpak
@@ -569,7 +581,7 @@ Opening its SSH port to the internet is the way not to do that. Between
 [paired devices](#between-paired-devices) the relay carries the files when
 nothing else does, but the direct way is faster and has no daily limit.
 
-Put both machines in one private network instead:
+Put both machines in one network that reaches across the internet instead:
 
 - **Tailscale** is the quickest. Install it on both machines and they reach
   each other by name, from anywhere, with no port forwarded. It needs a
@@ -583,20 +595,24 @@ Put both machines in one private network instead:
   your own machine as well.
 - **WireGuard** on its own needs nobody else's server, but one UDP port
   forwarded on the router at home.
-- **[Yggdrasil](https://yggdrasil-network.github.io/)** needs no account and
-  no coordination server. Each machine gets a fixed IPv6 address made from its
-  own key, in `200::/7`, and the machines find each other through peers you
-  choose or public ones. Paired devices tell each other their Yggdrasil
-  address over the relay on their own, so between them nothing has to be
-  entered. Every machine on Yggdrasil can reach the open ports of every other,
-  so let the firewall take only what you use on its interface, such as 8423
-  for ArrowLoop and 22 for SSH.
+- **[Yggdrasil](https://yggdrasil-network.github.io/)** needs neither an
+  account, a coordination server nor a forwarded port. Each machine connects
+  out to peers you choose or public ones and gets a fixed IPv6 address made
+  from its own key, in `200::/7`. Paired devices tell each other their
+  Yggdrasil address over the relay on their own, so between them nothing has
+  to be entered. Every machine on Yggdrasil can reach the open ports of every
+  other, so let the firewall take only what you use on its interface, such as
+  8423 for ArrowLoop, and SSH only from the phone's Yggdrasil address. On
+  Android the
+  [Yggdrasil app](https://f-droid.org/packages/eu.neilalexander.yggdrasil/)
+  runs as the phone's VPN, so it cannot run beside another VPN app.
 
 Then add the server in ArrowLoop as usual, under Targets, Add a server or
 share, with its name or address inside that network as the host. With
 Tailscale or NetBird that is the machine name it shows (`server` or
 `server.your-tailnet.ts.net`), with WireGuard the address the tunnel gives it,
-and with Yggdrasil the machine's Yggdrasil address, such as `200:1234::1`.
+and with Yggdrasil the address `yggdrasilctl getSelf` shows on the computer,
+such as `200:1234::1`.
 A job between the laptop and that target then runs the same at home and away.
 While the laptop has no connection, its scheduled runs fail and say so, and
 the next one that gets through catches up.

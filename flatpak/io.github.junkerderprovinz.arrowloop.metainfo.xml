@@ -79,6 +79,18 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.1.6" date="2026-12-03">
+      <description>
+        <p>ArrowLoop follows GlimStone 5.0.4: a disabled button no longer lights up under the pointer, and in a Windows contrast theme it stays grey and the busy ring shows.</p>
+      </description>
+      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.1.6</url>
+    </release>
+    <release version="3.1.5" date="2026-12-03">
+      <description>
+        <p>SFTP, SMB and FTP targets at an IPv6 address connect, and the manual describes Yggdrasil for syncing without a forwarded port.</p>
+      </description>
+      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.1.5</url>
+    </release>
     <release version="3.1.4" date="2026-12-03">
       <description>
         <p>The phone tells you once when a job has not reached its server for longer than it may be overdue, and a job whose VPN cannot connect waits quietly instead of failing.</p>
