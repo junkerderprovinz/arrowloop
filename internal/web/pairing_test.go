@@ -27,6 +27,7 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/phrase"
 	"github.com/junkerderprovinz/parleyport/kit/relay"
 
+	"github.com/junkerderprovinz/arrowloop/internal/direct"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/systemlog"
 	"github.com/junkerderprovinz/arrowloop/internal/web"
@@ -91,6 +92,8 @@ type setup struct {
 	// public serves the instance over TLS on an address of its own, which a
 	// sign-in service needs.
 	public bool
+	// route opens the instance's own port for the group, as an app's is.
+	route func(http.Handler) (*direct.Route, error)
 }
 
 func nodeWith(t *testing.T, su setup, h *harness) *node {
@@ -123,7 +126,7 @@ func nodeWith(t *testing.T, su setup, h *harness) *node {
 	log := &lockedLog{}
 	system := systemlog.New(h.history)
 	t.Cleanup(system.Close)
-	s := &web.Server{History: h.history, Runner: h.runner, Pairing: store, LAN: su.lan, Deployment: deployment, Log: log.printf, SystemLog: system}
+	s := &web.Server{History: h.history, Runner: h.runner, Pairing: store, LAN: su.lan, Deployment: deployment, Log: log.printf, SystemLog: system, OpenRoute: su.route}
 	h.srv = httptest.NewUnstartedServer(nil)
 	public := ""
 	if su.public {
@@ -480,6 +483,34 @@ func TestTwoInstancesOnOneNetworkPairWithoutARelay(t *testing.T) {
 		t.Fatalf("run on the other instance = %d %s", status, body)
 	}
 	waitForRun(t, b.harness, 1)
+}
+
+func TestAnAppListensForItsGroupOnlyOnceItIsInOne(t *testing.T) {
+	network := onOneNetwork(t)
+	appLAN := network()
+	var opened atomic.Int32
+	route := func(h http.Handler) (*direct.Route, error) {
+		opened.Add(1)
+		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			return nil, err
+		}
+		return direct.Serve(ln, "http://"+ln.Addr().String(), appLAN, h), nil
+	}
+	app := nodeWith(t, setup{deployment: "phone", route: route}, newHarness(t))
+	other := nodeWith(t, setup{lan: network()}, newHarness(t))
+	if n := opened.Load(); n != 0 {
+		t.Fatalf("an app in no group opened %d routes, want none", n)
+	}
+	_, appID := pair(t, other, app)
+
+	eventually(t, "the app's jobs over its own port", func() bool {
+		rows := other.instances(t)
+		return len(rows) == 1 && rows[0].ID == appID && rows[0].State == "ok" && len(rows[0].Jobs) == 1
+	})
+	if n := opened.Load(); n != 1 {
+		t.Errorf("the app opened %d routes, want one", n)
+	}
 }
 
 // beforeKit is where the pairing package keeps the files ArrowLoop 2.6 wrote

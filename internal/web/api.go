@@ -28,6 +28,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/deskset"
+	"github.com/junkerderprovinz/arrowloop/internal/direct"
 	"github.com/junkerderprovinz/arrowloop/internal/engine"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
@@ -135,8 +136,13 @@ type Server struct {
 	// does until a browser shows the address.
 	LAN       *lan.Service
 	DirectURL string
+	// OpenRoute, for an app whose interface answers only itself, opens a port
+	// of its own on the network for the group's direct calls. It runs the
+	// first time the instance is in a group, so one that never pairs listens
+	// on nothing, and the route stays open until StopPairing.
+	OpenRoute func(http.Handler) (*direct.Route, error)
 	// Ports are where the instances of the group listen, for an address the
-	// group remembers; empty means ArrowLoop's default port.
+	// group remembers; empty means direct.Ports.
 	Ports []int
 
 	// VPN brings the tunnel up for the jobs that go through it; nil where the
@@ -155,6 +161,8 @@ type Server struct {
 	liveMu  sync.Mutex
 	live    *group.Group
 	liveGen uint64
+	// route is what OpenRoute opened, guarded by liveMu.
+	route *direct.Route
 	// fort is the fortress this instance is in and fortLAN where it announces
 	// itself there, both nil outside one, and changing is set while this
 	// instance changes the fortress phrase itself. movers is the pairing on

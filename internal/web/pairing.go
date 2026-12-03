@@ -27,10 +27,12 @@ import (
 
 	kitfortress "github.com/junkerderprovinz/parleyport/kit/fortress"
 	"github.com/junkerderprovinz/parleyport/kit/group"
+	"github.com/junkerderprovinz/parleyport/kit/lan"
 	"github.com/junkerderprovinz/parleyport/kit/member"
 	"github.com/junkerderprovinz/parleyport/kit/phrase"
 	"github.com/junkerderprovinz/parleyport/kit/relay"
 
+	"github.com/junkerderprovinz/arrowloop/internal/direct"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/shares"
 )
@@ -76,6 +78,54 @@ func (s *Server) StopPairing() {
 	s.groupMu.Lock()
 	defer s.groupMu.Unlock()
 	s.closeGroupLocked()
+	s.liveMu.Lock()
+	r := s.route
+	s.route = nil
+	s.liveMu.Unlock()
+	if r != nil {
+		if err := r.Close(); err != nil {
+			s.logf("pairing: could not close the port the group called: %v", err)
+		}
+	}
+}
+
+// openRouteLocked opens the app's own port for the group, once.
+func (s *Server) openRouteLocked() {
+	if s.OpenRoute == nil || s.ownRoute() != nil {
+		return
+	}
+	r, err := s.OpenRoute(http.HandlerFunc(s.serveDirect))
+	if err != nil {
+		s.trouble("pairing: could not listen on the network, so the others of the group reach this instance over the relay alone: %v", err)
+		return
+	}
+	s.liveMu.Lock()
+	s.route = r
+	s.liveMu.Unlock()
+}
+
+func (s *Server) ownRoute() *direct.Route {
+	s.liveMu.Lock()
+	defer s.liveMu.Unlock()
+	return s.route
+}
+
+// network is where the instances of the group on this network find this
+// one, nil where they do not.
+func (s *Server) network() *lan.Service {
+	if r := s.ownRoute(); r != nil {
+		return r.LAN
+	}
+	return s.LAN
+}
+
+// directURL is where the others on the network reach this instance, "" where
+// nothing does until a browser shows the address.
+func (s *Server) directURL() string {
+	if r := s.ownRoute(); r != nil {
+		return r.URL
+	}
+	return s.DirectURL
 }
 
 // relayTimeout bounds what the interface waits for another instance.
@@ -137,6 +187,7 @@ func (s *Server) openGroupLocked() {
 	if !ok {
 		return
 	}
+	s.openRouteLocked()
 	mode, relayURL := relayOf(st)
 	gen := s.generation()
 	if st.Fortress {
@@ -150,7 +201,7 @@ func (s *Server) openGroupLocked() {
 		Self:     s.self(st),
 		Relay:    mode,
 		RelayURL: relayURL,
-		LAN:      s.LAN,
+		LAN:      s.network(),
 		Store:    s.Pairing.GroupStore(),
 		// Every ArrowLoop is an instance, its phone and desktop app included,
 		// so a device of another kind holds the phrase and nothing else.
@@ -230,7 +281,7 @@ func (s *Server) groupChanged() {
 
 // self is what the other members see of this instance.
 func (s *Server) self(st pairing.State) group.Self {
-	self := group.Self{Name: s.instanceName(st), Deployment: s.Deployment, DirectURL: s.DirectURL}
+	self := group.Self{Name: s.instanceName(st), Deployment: s.Deployment, DirectURL: s.directURL()}
 	// The other apps of a fortress name a member by GlimStone's forms, where
 	// the phone app is "android".
 	if st.Fortress && self.Deployment == "phone" {
@@ -239,16 +290,13 @@ func (s *Server) self(st pairing.State) group.Self {
 	return self
 }
 
-// defaultPort is where an ArrowLoop listens unless told otherwise.
-const defaultPort = 8422
-
 // groupPorts are where the instances of the group take calls, for an address
 // the group learned rather than one announced.
 func (s *Server) groupPorts() []int {
 	if len(s.Ports) > 0 {
 		return s.Ports
 	}
-	return []int{defaultPort}
+	return direct.Ports
 }
 
 // noteMemberSeen records when another instance first showed up in the group,
@@ -397,7 +445,7 @@ func (s *Server) readConnect(w http.ResponseWriter, r *http.Request) {
 // noteAddress tells the group the address a signed-in browser reached this
 // instance at, which is where the others on the network reach it too. From
 // inside a container nothing else tells it. A phone and the desktop app take
-// no calls from the network at all.
+// the group's calls on a port of their own, which no browser address names.
 func (s *Server) noteAddress(r *http.Request) {
 	if g := s.joined(); g != nil && s.canServe() {
 		g.NoteAddress(r)

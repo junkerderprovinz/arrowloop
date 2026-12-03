@@ -31,6 +31,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/autostart"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/deskset"
+	"github.com/junkerderprovinz/arrowloop/internal/direct"
 	"github.com/junkerderprovinz/arrowloop/internal/engine"
 	"github.com/junkerderprovinz/arrowloop/internal/flatpak"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
@@ -230,6 +231,9 @@ func run() error {
 		Deployment:   "desktop",
 		Installer:    pommelPorter,
 		Updates:      updates,
+		// The window reaches the interface inside the process, so the others
+		// of the group get a port of their own once it is in one.
+		OpenRoute: direct.Open,
 	}
 	api = server.Handler()
 	server.StartPairing()
