@@ -11,6 +11,7 @@ import type { RefusedCertificate } from "../../web/src/lib/certificate";
 import type { Failure } from "../../web/src/lib/failure";
 import type { FortressInfo, FortressLeft, FortressPermission } from "../../web/src/lib/fortress";
 import type { ImportPlan } from "../../web/src/lib/importPlan";
+import type { Shared } from "../../web/src/lib/shares";
 import type { VpnField, VpnState } from "../../web/src/lib/vpn";
 import { learnTargets } from "../../web/src/lib/targetLabels";
 
@@ -795,6 +796,8 @@ export const api = {
     call<RelayConfig>("/api/relay/config", { method: "PUT", body: JSON.stringify(change) }),
   /** The other instances of the group with their jobs. */
   instances: () => call<OtherInstance[]>("/api/instances"),
+  /** The folders another instance of the group shares. */
+  instanceShares: (id: string) => call<Shared[]>(`/api/instances/${name(id)}/shares`),
   runOnInstance: (id: string, job: string) =>
     call<void>(`/api/instances/${name(id)}/jobs/${name(job)}/run`, { method: "POST" }),
   stopOnInstance: (id: string, job: string) =>

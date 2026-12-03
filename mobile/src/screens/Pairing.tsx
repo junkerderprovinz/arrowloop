@@ -14,6 +14,7 @@ import { Glyph } from "../glyphs";
 import { useT, type TranslationKey } from "../i18n";
 import { useEngineStream } from "../useEngine";
 import { OtherInstances } from "../otherInstances";
+import { SharesSection } from "../sharedFolders";
 import { FORMS, kindName, modeOf, pairStage, refusalText, relayForm, seenAt, type PairStage, type RelayForm } from "../pairing";
 import { checkPhrase, PHRASE_WORDS } from "../phraseWords";
 import {
@@ -36,7 +37,7 @@ const SETTLE_MS = 800;
 /**
  * Pairing, as on the web's tile and in BombVault and KnightLoader: three
  * numbered steps, the twelve words, who came with them, this phone, the relay
- * that carries the rest, and the fortress. While Instances is not under More,
+ * that carries the rest, the folders the others may reach, and the fortress. While Instances is not under More,
  * its cards follow. The phone's own engine does the pairing, and this screen
  * only asks it. In a fortress its phrase is the pairing's, so the fortress
  * card shows and changes it and the group's phrase card steps aside.
@@ -119,10 +120,11 @@ export function Pairing() {
               onRefresh={load}
             />
           ) : null}
+          <SharesSection hue={7} />
           {fortress ? <FortressCard fortress={fortress} pairedWith={pairedWith(group)} onFortress={setFortress} onRefresh={load} /> : null}
         </>
       ) : null}
-      {inMore ? null : <OtherInstances firstHue={7 + (fortress ? fortressHues(fortress) : 0)} />}
+      {inMore ? null : <OtherInstances firstHue={8 + (fortress ? fortressHues(fortress) : 0)} />}
     </Page>
   );
 }
@@ -808,7 +810,7 @@ function FortressCard({
   }
 
   return (
-    <Section title={t("fortress.title")} hint={text.about} hue={7}>
+    <Section title={t("fortress.title")} hint={text.about} hue={8}>
       {said && said.ok ? (
         <Said>
           {said.text}
