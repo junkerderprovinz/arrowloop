@@ -26,6 +26,7 @@ The full notes for each release are in
 - **Files take the shortest way between paired devices.** They go directly on one network or over Tailscale, NetBird, WireGuard or Yggdrasil, and through the relay of the pairing when nothing else connects the two, sealed with the keys of both devices. The project relay carries up to 5 MB/s and 2 GB a day for each group, and a relay of your own sets no limit. Paired devices tell each other their Yggdrasil address, and a device at home without Yggdrasil takes the home address right away.
 - **The desktop and phone apps listen for their group.** Once they are in a group they take the group's calls on port 8423, or on a free port when another program holds it, and nothing else. Windows may ask once whether ArrowLoop may take connections.
 - **Back up key.** The install's key can be shown for copying, under Settings, Security in the web interface and under Settings, General in the desktop and phone apps. Where a password is set it asks for it again, as showing the pairing phrase does, and the phone asks for its lock where there is one. When you move ArrowLoop, set `ARROWLOOP_APP_KEY` to it on the new install and the pairing, the VPN logins and the password come along.
+- **A job can start another once its run ends well.** Pick it under Then start in the job window, and files can go from one drive to another and only then on to the cloud. A run that fails or is stopped ends the chain, and on the phone a wake-up runs the whole chain before the phone sleeps again. Thanks to @rassimfaskhutdinov for the idea ([#327](https://github.com/junkerderprovinz/arrowloop/issues/327)).
 
 ## ⚡ Improved
 
@@ -36,6 +37,7 @@ The full notes for each release are in
 
 - **A phone whose Android Keystore lost the key starts over cleanly.** It used to draw a new key quietly and leave the pairing and the VPN logins sealed under the old one. It now moves them aside, starts with a new key and tells you once to set up the pairing and the VPNs again.
 - **The Info tile names the right place for updates.** A Flatpak said its updates came from Flathub, where ArrowLoop is not listed. It now says Flatpak and has a button to the repository's commands in the manual. The web interface of a phone engine names no store, since it cannot tell which one installed the app ([#325](https://github.com/junkerderprovinz/arrowloop/issues/325)).
+- On the phone, the Show and Review buttons in Waiting for you no longer run into each other ([#328](https://github.com/junkerderprovinz/arrowloop/issues/328)).
 
 ## 3.1.6 - 2026-12-03
 
