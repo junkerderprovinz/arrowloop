@@ -58,6 +58,7 @@ import { FTP_TLS, ftpTls, withFtpTls } from '../lib/ftpTls'
 import { KDRIVE_ROOTS, kdriveRoot, kdriveRootValue } from '../lib/kdriveRoot'
 import { ToggleRow } from '../components/ToggleRow'
 import { TargetId, UpstreamsPick, WrapPick } from '../components/WrappedTarget'
+import { PEER, PeerPick } from '../components/PeerTarget'
 import { SecretRow } from './settings/rows'
 import { failureLine, type Failure } from '../lib/failure'
 import { CERTIFICATE_KEY, type RefusedCertificate } from '../lib/certificate'
@@ -676,8 +677,14 @@ function useRemoteForm({
   const others = useMemo(() => targets.filter((r) => r.name !== existing?.name), [targets, existing])
   const setOption = (key: string) => (next: string) => setValues((prev) => ({ ...prev, [key]: next }))
 
+  // Explicit TLS is part of the TLS choice, and a shared folder is picked
+  // under its device.
+  const folded = (name: string) => (kind === 'ftp' && name === 'explicit_tls') || (kind === PEER && name === 'share')
+
   const plainField = (o: Backend['options'][number]) =>
-    kind === 'ftp' && o.name === 'explicit_tls' ? null : o.name === 'remote' ? (
+    folded(o.name) ? null : kind === PEER && o.name === 'member' ? (
+      <PeerPick key={o.name} values={values} onChange={(next) => setValues((prev) => ({ ...prev, ...next }))} />
+    ) : o.name === 'remote' ? (
       <WrapPick
         key={o.name}
         label={optionLabel(o.name, t, kind)}

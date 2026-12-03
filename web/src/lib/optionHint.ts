@@ -111,6 +111,7 @@ const PROVIDER_HINTS: Record<string, TranslationKey> = {
   ceph: 'provider.selfHostedHint',
   garage: 'provider.selfHostedHint',
   doi: 'provider.doiHint',
+  peer: 'provider.peerHint',
   alias: 'provider.aliasHint',
   archive: 'provider.archiveHint',
   cache: 'provider.cacheHint',
@@ -134,6 +135,7 @@ export function providerHint(id: string, t: Translate): string | undefined {
 const PROVIDER_NAMES: Record<string, TranslationKey> = {
   smb: 'provider.smb',
   s3: 'provider.s3',
+  peer: 'provider.peer',
   crypt: 'provider.crypt',
   alias: 'provider.alias',
   archive: 'provider.archive',

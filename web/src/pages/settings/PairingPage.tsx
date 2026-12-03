@@ -14,6 +14,7 @@ import { InstanceCard } from './pairing/InstanceCard'
 import { PairingSteps } from './pairing/PairingSteps'
 import { PhraseCard } from './pairing/PhraseCard'
 import { RelayCard } from './pairing/RelayCard'
+import { SharesCard } from './SharesCard'
 
 /**
  * Counts on from the seconds the engine last reported, so the search timer
@@ -38,10 +39,11 @@ function useJoinedAgo(group: ConnectInfo | null): number {
 
 /**
  * Pairing, as in BombVault and KnightLoader: three steps that explain it, the
- * twelve words, who came with them, this instance, and the relay that carries
- * the rest, then the fortress. While Instances is not in the sidebar, its
- * cards follow. In a fortress its phrase is the pairing's, so the fortress
- * shows and changes it and the group's phrase card steps aside.
+ * twelve words, who came with them, this instance, the relay that carries the
+ * rest and the folders the others may reach, then the fortress. While
+ * Instances is not in the sidebar, its cards follow. In a fortress its phrase
+ * is the pairing's, so the fortress shows and changes it and the group's
+ * phrase card steps aside.
  */
 export function PairingPage() {
   const { t } = useT()
@@ -123,12 +125,13 @@ export function PairingPage() {
               onRefresh={load}
             />
           )}
+          <SharesCard hueIndex={7} />
           {fortress && (
-            <FortressSection fortress={fortress} pairedWith={pairedWith(group)} hueStart={7} onFortress={setFortress} onRefresh={load} />
+            <FortressSection fortress={fortress} pairedWith={pairedWith(group)} hueStart={8} onFortress={setFortress} onRefresh={load} />
           )}
         </>
       )}
-      {!pinned && <OtherInstances firstHue={7 + (fortress ? fortressHues(fortress) : 0)} />}
+      {!pinned && <OtherInstances firstHue={8 + (fortress ? fortressHues(fortress) : 0)} />}
     </Stack>
   )
 }

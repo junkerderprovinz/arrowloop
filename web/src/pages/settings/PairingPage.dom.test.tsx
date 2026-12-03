@@ -32,6 +32,7 @@ vi.mock('../../lib/api', async (original) => ({
     renameInstance: vi.fn(),
     saveRelay: vi.fn(),
     instances: () => Promise.resolve([]),
+    settings: () => Promise.resolve({ shares: [] }),
     watch: (onEvent: (ev: { job: string; phase: string }) => void) => {
       heard = onEvent
       return () => {

@@ -7,8 +7,11 @@ import type { RunAtStart } from './atStart'
 import type { RefusedCertificate } from './certificate'
 import type { Failure } from './failure'
 import type { ImportPlan } from './importPlan'
+import type { Shared, SharedFolder } from './shares'
 import type { Channel, Notify } from './notify'
 import type { VpnField, VpnState } from './vpn'
+
+export type { Shared, SharedFolder }
 
 export type Direction = 'both' | 'leftToRight' | 'rightToLeft'
 
@@ -478,6 +481,8 @@ export type Settings = {
   }
   /** Shared lists, by name. A job includes or excludes each by name. */
   excludeSets?: Record<string, string[]>
+  /** The folders this instance shares with the others of its group. */
+  shares?: SharedFolder[]
   /** Shared lists read from the text files in the lists folder, which only those files change. */
   listFiles?: Record<string, string[]>
   notify?: Notify
@@ -1348,6 +1353,9 @@ export const api = {
     }),
 
   instancePlaces: (id: string) => request<InstancePlaces>(`/api/instances/${encodeURIComponent(id)}/places`),
+
+  /** The folders another instance of the group shares. */
+  instanceShares: (id: string) => request<Shared[]>(`/api/instances/${encodeURIComponent(id)}/shares`),
 
   /** The folders inside one folder of another instance, or its roots for an empty path. */
   browseOnInstance: (id: string, path?: string, hidden?: boolean) =>

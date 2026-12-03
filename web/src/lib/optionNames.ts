@@ -222,6 +222,7 @@ const NAMES: Record<string, TranslationKey> = {
   md5_memory_limit: 'opt.md5MemoryLimit',
   md5sum_command: 'opt.md5sumCommand',
   media_extensions: 'opt.mediaExtensions',
+  member: 'opt.member',
   memory_pool_flush_time: 'opt.memoryPoolFlushTime',
   memory_pool_use_mmap: 'opt.memoryPoolUseMmap',
   meta_format: 'opt.metaFormat',
