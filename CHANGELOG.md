@@ -27,6 +27,10 @@ The full notes for each release are in
 - **The desktop and phone apps listen for their group.** Once they are in a group they take the group's calls on port 8423, or on a free port when another program holds it, and nothing else. Windows may ask once whether ArrowLoop may take connections.
 - **Back up key.** The install's key can be shown for copying, under Settings, Security in the web interface and under Settings, General in the desktop and phone apps. Where a password is set it asks for it again, as showing the pairing phrase does, and the phone asks for its lock where there is one. When you move ArrowLoop, set `ARROWLOOP_APP_KEY` to it on the new install and the pairing, the VPN logins and the password come along.
 
+## ⚡ Improved
+
+- **The phone tells you when a job asks for less than fifteen minutes.** Android wakes ArrowLoop at most every fifteen minutes, so the Every field says so under the number when it is set shorter ([#324](https://github.com/junkerderprovinz/arrowloop/issues/324)).
+
 ## 🐛 Fixed
 
 - **A phone whose Android Keystore lost the key starts over cleanly.** It used to draw a new key quietly and leave the pairing and the VPN logins sealed under the old one. It now moves them aside, starts with a new key and tells you once to set up the pairing and the VPNs again.
