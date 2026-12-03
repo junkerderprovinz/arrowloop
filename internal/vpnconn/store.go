@@ -58,7 +58,7 @@ type store struct {
 // openStore reads FileName, and writes a file from before there could be
 // several tunnels as tunnels: one per stored login, named after its provider,
 // with the one in use first and kept as Former. place names a tunnel from its
-// login.
+// login. Logins an older build sealed are sealed again right away.
 func openStore(dir string, key []byte, place func(Login) string) (*store, error) {
 	s := &store{path: filepath.Join(dir, FileName), key: key}
 	b, err := os.ReadFile(s.path)
@@ -71,10 +71,17 @@ func openStore(dir string, key []byte, place func(Login) string) (*store, error)
 	if err := json.Unmarshal(b, &s.data); err != nil {
 		return nil, fmt.Errorf("read %s: %w", s.path, err)
 	}
-	if len(s.data.Logins) == 0 {
+	outdated := slices.ContainsFunc(s.data.Tunnels, func(t keptTunnel) bool { return security.Outdated(t.Login) })
+	if len(s.data.Logins) == 0 && !outdated {
 		return s, nil
 	}
 	err = s.update(func(k *kept) {
+		for i := range k.Tunnels {
+			k.Tunnels[i].Login = s.sealAgain(k.Tunnels[i].Login)
+		}
+		if len(k.Logins) == 0 {
+			return
+		}
 		ids := make([]string, 0, len(k.Logins))
 		for id := range k.Logins {
 			ids = append(ids, id)
@@ -86,7 +93,7 @@ func openStore(dir string, key []byte, place func(Login) string) (*store, error)
 		}
 		for _, id := range ids {
 			login, _ := s.open(k.Logins[id])
-			k.Tunnels = append(k.Tunnels, keptTunnel{ID: id, Provider: id, Place: place(login), Login: k.Logins[id]})
+			k.Tunnels = append(k.Tunnels, keptTunnel{ID: id, Provider: id, Place: place(login), Login: s.sealAgain(k.Logins[id])})
 		}
 		k.Provider, k.Logins = "", nil
 	})
@@ -103,6 +110,23 @@ func (s *store) open(sealed string) (Login, error) {
 		return login, fmt.Errorf("the stored login cannot be read: %w", err)
 	}
 	return login, json.Unmarshal([]byte(plain), &login)
+}
+
+// sealAgain seals a login an older build sealed with the current sealing. A
+// login that does not open or seal stays as it is, for login to report.
+func (s *store) sealAgain(sealed string) string {
+	if !security.Outdated(sealed) {
+		return sealed
+	}
+	plain, err := security.Unseal(s.key, sealed)
+	if err != nil {
+		return sealed
+	}
+	again, err := security.Seal(s.key, plain)
+	if err != nil {
+		return sealed
+	}
+	return again
 }
 
 func (s *store) seal(login Login) (string, error) {

@@ -84,10 +84,13 @@ again for it, apart from the sign-in a restart always cost before.
 
 The key comes from `ARROWLOOP_APP_KEY`, 64 hexadecimal characters such as
 `openssl rand -hex 32` prints, or without it from `/config/app.key`, drawn on
-the first start. A copy of all of `/config` carries that file too, so setting
-the variable keeps the key out of it. Keep the key: under another one
-`signin.json` does not open, and the container refuses to start until the old
-key is back or the file is deleted.
+the first start. The sign-in, the pairing and the VPN logins are sealed with
+[age](https://age-encryption.org) to a post-quantum hybrid key made from it,
+so the key alone is enough to open them again. Files an older version sealed
+are sealed this way at the next start. A copy of all of `/config` carries
+`app.key` too, so setting the variable keeps the key out of it. Keep the key:
+under another one `signin.json` does not open, and the container refuses to
+start until the old key is back or the file is deleted.
 
 #### A forgotten password
 

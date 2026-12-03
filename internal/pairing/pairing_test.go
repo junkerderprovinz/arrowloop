@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
 var key = bytes.Repeat([]byte{7}, 32)
@@ -188,5 +190,38 @@ func TestAnotherPhraseStartsTheGroupStateOver(t *testing.T) {
 	}
 	if raw, _ := s.GroupStore().Load(); raw != nil {
 		t.Errorf("after leaving the group its state = %s, want none", raw)
+	}
+}
+
+// sealedBeforeAge are the secret and the member seed of the test above as a
+// build that sealed with AES-GCM wrote them under key.
+var sealedBeforeAge = struct{ secret, member string }{
+	"sealed:kll/c3Oj6MHvpl3H+RyW84bqsuMevegH61erk5GlillP5g4UtltuO75vQJJuJI/kD3ACk1dQOg0qoEtp",
+	"sealed:ury5injstBbKX+2i7mCJp8AaekJWjyNRrwQm2A/Gr/r36E+pwvTEn1PW3dHdFqe0W6jqbie4nesdjQW2xUJV35md6nJYeEheWg7uwSrxqYnDCLTTg7R2d389Pq4",
+}
+
+func TestAFileSealedBeforeAgeIsSealedWithAgeOnOpen(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, FileName)
+	older := `{"secret":"` + sealedBeforeAge.secret + `","member":"` + sealedBeforeAge.member + `","name":"Cellar"}`
+	if err := os.WriteFile(path, []byte(older), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s, err := Open(dir, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st := s.Get(); string(st.Secret) != "0123456789abcdef" || !bytes.Equal(st.Member, bytes.Repeat([]byte{9}, 32)) || st.Name != "Cellar" {
+		t.Fatalf("the file read as %+v", st)
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(raw, []byte(`"sealed:`)) || !bytes.Contains(raw, []byte(`"age:`)) {
+		t.Errorf("%s is not sealed with age:\n%s", FileName, raw)
+	}
+	if _, err := Open(dir, bytes.Repeat([]byte{8}, 32)); !errors.Is(err, security.ErrWrongKey) {
+		t.Errorf("another key gave %v, want ErrWrongKey", err)
 	}
 }

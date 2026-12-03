@@ -17,6 +17,7 @@ The full notes for each release are in
 ## 🔒 Security
 
 - **The desktop and Android apps keep the install's key in the system's key store.** A copy of the configuration folder no longer opens the pairing, the VPN logins or the password: at the next start the key moves from `app.key` into Credential Manager, the Keychain, the Secret Service or the Android Keystore, and it stays in the file only where no key store answers. The container and the command line keep `app.key` and `ARROWLOOP_APP_KEY` as before.
+- **The sign-in, the pairing and the VPN logins are sealed with age.** They are sealed to a post-quantum hybrid key made from the install's key, so that key alone still restores everything. Files an older version wrote are sealed this way at the first start, and an older version cannot open them afterwards.
 
 ## ✨ Added
 
