@@ -24,11 +24,16 @@ import (
 // returns the form of a target that reaches it and that key's fingerprint.
 func sftpServer(t *testing.T) (map[string]string, string) {
 	t.Helper()
+	return sftpServerAt(t, "127.0.0.1")
+}
+
+func sftpServerAt(t *testing.T, ip string) (map[string]string, string) {
+	t.Helper()
 	seed := make([]byte, 32)
 	if _, err := rand.Read(seed); err != nil {
 		t.Fatal(err)
 	}
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	ln, err := net.Listen("tcp", net.JoinHostPort(ip, "0"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,7 +45,7 @@ func sftpServer(t *testing.T) (map[string]string, string) {
 		t.Fatal(err)
 	}
 	return map[string]string{
-		"host": "127.0.0.1",
+		"host": ip,
 		"port": strconv.Itoa(ln.Addr().(*net.TCPAddr).Port),
 		"user": appdata.User,
 		"pass": "letmein",
@@ -82,6 +87,29 @@ func TestATestShowsTheServersKeyAndTheSavePinsIt(t *testing.T) {
 	}
 	if !strings.HasPrefix(savedPin("box"), "ssh-ed25519 ") {
 		t.Fatalf("the saved target is pinned to %q, want the server's key", savedPin("box"))
+	}
+}
+
+// Networks such as Yggdrasil give a machine only an IPv6 address.
+func TestAServerAtAnIPv6AddressIsReached(t *testing.T) {
+	freshConfig(t)
+	form, fingerprint := sftpServerAt(t, "::1")
+	settings, _, err := remotes.Setup(context.Background(), "sftp", form)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := remotes.Save("box", "sftp", settings); err != nil {
+		t.Fatal(err)
+	}
+	if err := remotes.Check(context.Background(), "box"); err != nil {
+		t.Fatalf("check: %v", err)
+	}
+	got, err := remotes.Try(context.Background(), "", "sftp", form)
+	if err != nil {
+		t.Fatalf("try: %v", err)
+	}
+	if key := got.HostKey; key == nil || key.Fingerprint != fingerprint {
+		t.Fatalf("the test showed %+v, want the server's %s", got.HostKey, fingerprint)
 	}
 }
 

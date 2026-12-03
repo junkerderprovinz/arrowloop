@@ -58,7 +58,7 @@ func dialServer(ctx context.Context, addr, socks string) (net.Conn, error) {
 // key read here is all a target needs. Certificates are not asked for, since
 // rclone cannot pin one.
 func readHostKey(ctx context.Context, get func(string) string) (HostKey, error) {
-	host, port := get("host"), get("port")
+	host, port := strings.Trim(get("host"), "[]"), get("port")
 	if port == "" {
 		port = "22"
 	}

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"net/netip"
 	"sort"
 	"strings"
 	"sync"
@@ -102,6 +103,7 @@ func Setup(ctx context.Context, backend string, settings map[string]string) (map
 		out[k] = v
 	}
 	unpackAuthorize(out)
+	bracketIPv6(backend, out)
 	if backend == "s3" {
 		tidyS3(out)
 		awsRegion(ctx, out)
@@ -250,4 +252,17 @@ func (s *setupMemory) keep(key string, settings map[string]string) {
 		}
 	}
 	s.done[key] = remembered{settings: maps.Clone(settings), at: time.Now()}
+}
+
+// bracketIPv6 writes an IPv6 host the way a URL does. rclone's sftp, smb and
+// ftp backends join host and port with a colon, and Go cannot dial a bare
+// address such as a Yggdrasil one joined that way.
+func bracketIPv6(backend string, settings map[string]string) {
+	if backend != "sftp" && backend != "smb" && backend != "ftp" {
+		return
+	}
+	host := strings.TrimSpace(settings["host"])
+	if addr, err := netip.ParseAddr(host); err == nil && addr.Is6() {
+		settings["host"] = "[" + host + "]"
+	}
 }
