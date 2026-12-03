@@ -121,7 +121,13 @@ export function JobEditor({
       }
     >
       <PairingMovesNoFiles />
-      <JobForm job={job} remotes={config.remotes} added={added} patch={patch} />
+      <JobForm
+        job={job}
+        others={(config.jobs ?? []).filter((_, i) => i !== at)}
+        remotes={config.remotes}
+        added={added}
+        patch={patch}
+      />
     </Dialog>
   )
 }

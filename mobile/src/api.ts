@@ -164,6 +164,8 @@ export interface JobConfig {
   watch?: boolean;
   watchSettle?: string;
   runAtStart?: RunAtStart;
+  /** The id of the job that starts once a run of this one ends well. */
+  then?: string;
   disabled?: boolean;
   keepVersions?: number;
   reportOnly?: boolean;

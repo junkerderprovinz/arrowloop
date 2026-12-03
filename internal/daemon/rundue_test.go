@@ -100,3 +100,26 @@ func TestARunThatFailedWithTheNetworkThereIsAFailure(t *testing.T) {
 		})
 	}
 }
+
+func TestAWakeUpRunsTheChainBeforeThePhoneSleeps(t *testing.T) {
+	cfg, hist, _, _ := fixture(t, func(dir, left, right string) string {
+		return fmt.Sprintf(`{"jobs":[
+			{"name":"ssd","left":"%s","right":"%s","state":"%s","schedule":"0 3 * * *","quietPeriod":"0s","then":"cloud"},
+			{"name":"cloud","left":"%s","right":"%s","state":"%s","quietPeriod":"0s"}]}`,
+			jsonPath(left), jsonPath(right), jsonPath(filepath.Join(dir, "ssd.db")),
+			jsonPath(right), jsonPath(left), jsonPath(filepath.Join(dir, "cloud.db")))
+	})
+
+	due := daemon.New(cfg, hist, nil).RunDue(context.Background())
+
+	var ran []string
+	for _, o := range due.Jobs {
+		ran = append(ran, o.Job)
+	}
+	if len(ran) != 2 || ran[0] != "ssd" || ran[1] != "cloud" {
+		t.Fatalf("the wake-up ran %v, want ssd and then cloud", ran)
+	}
+	if due.Ran != 2 {
+		t.Errorf("the wake-up counted %d runs, want 2", due.Ran)
+	}
+}

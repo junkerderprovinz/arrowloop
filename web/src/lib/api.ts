@@ -381,6 +381,8 @@ export type RawJob = {
   /** Shell commands around every run. Only the file sets them; a save keeps them. */
   before?: string
   after?: string
+  /** The id of the job that starts once a run of this one ends well. */
+  then?: string
   [key: string]: unknown
 }
 

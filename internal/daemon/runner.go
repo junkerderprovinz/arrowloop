@@ -543,7 +543,41 @@ func (r *Runner) runAnswering(ctx context.Context, ref string, auto bool, ans an
 		finished.Error = err.Error()
 	}
 	r.publish(finished)
+	// A wake-up runs the next job itself, so the phone stays awake for it.
+	if next := r.nextAfter(key, rec, err); next != "" && ctx.Value(wakeUp{}) == nil {
+		// Asked for the way another app asks, so a next job that is running
+		// already runs once more after it.
+		if _, rErr := r.Request(next, name); rErr != nil {
+			r.log("%s: the job it starts next did not start: %v", name, rErr)
+		}
+	}
 	return rec, err
+}
+
+// wakeUp marks the context of a run that RunDue started.
+type wakeUp struct{}
+
+// nextAfter is the key of the job a run hands on to, or "" when the run did
+// not end well or there is no next job that may run on its own.
+func (r *Runner) nextAfter(key string, rec history.Run, err error) string {
+	if err != nil || rec.Stopped || rec.Offline {
+		return ""
+	}
+	cfg := r.config()
+	j, ok := cfg.Find(key)
+	if !ok || j.Then == "" {
+		return ""
+	}
+	next, ok := cfg.Find(j.Then)
+	switch {
+	case !ok:
+		r.log("%s: the job it starts next is gone", j.Name)
+		return ""
+	case !cfg.RunsOnItsOwn(next):
+		r.log("%s: %s, which it starts next, is paused", j.Name, next.Name)
+		return ""
+	}
+	return next.Key()
 }
 
 // hookEnv is what a job's commands learn about it: the job always, and the

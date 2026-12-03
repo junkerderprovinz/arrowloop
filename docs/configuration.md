@@ -64,6 +64,7 @@ manager happened to start the process in.
 | `watch` | `false` | Run when a local side changes. Needs a schedule as well; see below. |
 | `watchSettle` | `2s` | How long the tree must go quiet before a change counts. |
 | `runAtStart` | `false` | `true` runs the job once as soon as the program starts, before waiting for the schedule. `"due"` runs it then only if it is due, as `run-due` decides. Fires once per start and never on a configuration reload. See [Running at start](#running-at-start). |
+| `then` | none | The id or name of the job that starts once a run of this one ends well. See [One job after another](#one-job-after-another). |
 | `disabled` | `false` | Keeps the job in the file without running it on its own. It can still be started by hand. |
 | `exclude` | none | Globs of paths to leave alone entirely; see [Exclude patterns](#exclude-patterns). |
 | `excludeSets` | none | Names of [shared lists](#shared-lists) whose patterns the job keeps out. They are added to `exclude`. |
@@ -459,6 +460,33 @@ The phone app has no such choice. It wakes every fifteen minutes and whenever
 it is opened, and each time it runs whatever is due, so it catches up on its
 own. A job that brings `runAtStart` from another machine keeps it when it is
 edited on the phone.
+
+## One job after another
+
+```json
+{
+  "jobs": [
+    { "id": "ssd", "name": "SSD to HDD", "left": "/mnt/ssd", "right": "/mnt/hdd", "state": "state/ssd.db", "schedule": "0 2 * * *", "then": "cloud" },
+    { "id": "cloud", "name": "HDD to cloud", "left": "/mnt/hdd", "right": "b2:backup", "state": "state/cloud.db" }
+  ]
+}
+```
+
+`then` names the job that starts once a run of this one ends well, by its id
+or its name. The job window keeps the id, so renaming the next job does not
+break the chain. Here the files go from the SSD to the HDD at two in the
+morning, and only once that run has finished without a failure do they go on to
+the cloud. The second job needs no schedule of its own.
+
+A run that fails, is stopped, or loses the network on the way ends the chain
+there, and the failure is reported as usual. So does a next job that is paused
+or no longer there, with a line in the log. A next job that is running already
+runs once more when it ends. A job that comes back to itself, on its own or
+through others, is refused when the file is read, since that chain would never
+stop.
+
+On the phone a wake-up runs the whole chain before the phone goes back to
+sleep. In the job window the setting is **Then start**, under Advanced.
 
 ## A job never overlaps itself
 
