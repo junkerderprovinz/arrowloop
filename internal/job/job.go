@@ -31,6 +31,9 @@ import (
 type Config struct {
 	Jobs []Job `json:"jobs"`
 
+	// Groups are the headings the list gathers jobs under, in their order.
+	Groups []Group `json:"groups,omitempty"`
+
 	// History is where run records go. Empty means alongside the config file.
 	History string `json:"history,omitempty"`
 
@@ -603,6 +606,12 @@ type Job struct {
 	// ends well. A failed or stopped run ends the chain there.
 	Then string `json:"then,omitempty"`
 
+	// Group is the id of the group the job is listed in.
+	Group string `json:"group,omitempty"`
+
+	// Color is one of Colors, for the job's row in the list.
+	Color string `json:"color,omitempty"`
+
 	refused error
 }
 
@@ -759,6 +768,11 @@ func load(path string) (*Config, error) {
 	// and after the last one is deleted.
 	seen := map[string]bool{}
 	cfg.unsettled = cfg.giveIDs()
+	gaveGroups, err := cfg.checkGroups()
+	if err != nil {
+		return nil, err
+	}
+	cfg.unsettled = cfg.unsettled || gaveGroups
 	for i := range cfg.Jobs {
 		j := &cfg.Jobs[i]
 		if j.Name == "" {
@@ -1289,6 +1303,7 @@ func (c *Config) save(edit func(map[string]any)) (*Config, error) {
 	}
 	edit(doc)
 	c.settleIDs(doc)
+	settleGroupIDs(doc)
 	c.followRenames(doc)
 	keepCommands(c, doc)
 

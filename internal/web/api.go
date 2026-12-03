@@ -208,6 +208,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/jobs", s.createJob)
 	mux.HandleFunc("GET /api/jobs/{name}/plan", s.previewJob)
 	mux.HandleFunc("POST /api/jobs/{name}/run", s.runJob)
+	mux.HandleFunc("POST /api/groups/{id}/run", s.runGroup)
 	mux.HandleFunc("POST /api/jobs/{name}/stop", s.stopJob)
 	mux.HandleFunc("POST /api/jobs/{name}/check", s.checkJob)
 	mux.HandleFunc("GET /api/jobs/{name}/verify", s.verifyJob)
@@ -629,6 +630,20 @@ func (s *Server) runJob(w http.ResponseWriter, r *http.Request) {
 		_, _ = s.Runner.RunChosen(context.Background(), name, only, req.Shown, resolve)
 	}()
 	writeJSON(w, http.StatusAccepted, map[string]string{"job": name, "status": "started"})
+}
+
+func (s *Server) runGroup(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if _, ok := s.Runner.Config().FindGroup(id); !ok {
+		writeError(w, http.StatusNotFound, fmt.Errorf("no group with the id %q", id))
+		return
+	}
+	// The runs outlive the request, as a single job's run does.
+	go func() {
+		// Each failure is already in its run's log and goes to the notifier.
+		_ = s.Runner.RunGroup(context.Background(), id)
+	}()
+	writeJSON(w, http.StatusAccepted, map[string]string{"group": id, "status": "started"})
 }
 
 // parseDay reads a plain date in the machine's own time zone. With end set it

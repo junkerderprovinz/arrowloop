@@ -1,0 +1,73 @@
+package daemon
+
+import (
+	"context"
+	"errors"
+	"os"
+	"testing"
+
+	"github.com/junkerderprovinz/arrowloop/internal/job"
+)
+
+func groupRunner(t *testing.T, jobs ...job.Job) *Runner {
+	t.Helper()
+	r := requestRunner(t, jobs...)
+	r.config().Groups = []job.Group{{ID: "backup", Name: "Backup"}}
+	return r
+}
+
+func TestAGroupRunsItsJobsOneAfterAnother(t *testing.T) {
+	r := groupRunner(t,
+		job.Job{ID: "ssd", Name: "ssd", Group: "backup"},
+		job.Job{ID: "notes", Name: "notes"},
+		job.Job{ID: "hdd", Name: "hdd", Group: "backup"})
+	if err := r.RunGroup(context.Background(), "backup"); err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]int{"ssd": 1, "hdd": 1, "notes": 0} {
+		if n := recordedRuns(t, r, name); n != want {
+			t.Errorf("%s ran %d times, want %d", name, n, want)
+		}
+	}
+}
+
+func TestAFailureStopsTheGroup(t *testing.T) {
+	r := groupRunner(t,
+		job.Job{ID: "ssd", Name: "ssd", Group: "backup"},
+		job.Job{ID: "hdd", Name: "hdd", Group: "backup"})
+	ssd, _ := r.config().Find("ssd")
+	if err := os.RemoveAll(ssd.Right); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ssd.Right, []byte("in the way"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.RunGroup(context.Background(), "backup"); err == nil {
+		t.Fatal("the group ran through a failed job")
+	}
+	if n := recordedRuns(t, r, "hdd"); n != 0 {
+		t.Errorf("hdd ran %d times after ssd failed", n)
+	}
+}
+
+func TestAGroupPassesOverAPausedJob(t *testing.T) {
+	r := groupRunner(t,
+		job.Job{ID: "ssd", Name: "ssd", Group: "backup", Disabled: true},
+		job.Job{ID: "hdd", Name: "hdd", Group: "backup"})
+	if err := r.RunGroup(context.Background(), "backup"); err != nil {
+		t.Fatal(err)
+	}
+	if n := recordedRuns(t, r, "ssd"); n != 0 {
+		t.Errorf("the paused job ran %d times", n)
+	}
+	if n := recordedRuns(t, r, "hdd"); n != 1 {
+		t.Errorf("hdd ran %d times, want once", n)
+	}
+}
+
+func TestAGroupThatIsGoneIsNotRun(t *testing.T) {
+	r := groupRunner(t, job.Job{ID: "ssd", Name: "ssd"})
+	if err := r.RunGroup(context.Background(), "nowhere"); !errors.Is(err, ErrNoSuchGroup) {
+		t.Fatalf("got %v, want ErrNoSuchGroup", err)
+	}
+}
