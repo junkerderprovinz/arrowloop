@@ -480,7 +480,8 @@ const styles = StyleSheet.create({
   summaryLine: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.xs },
   summaryMark: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   summaryText: { flex: 1, minWidth: 0, gap: 2 },
-  needs: { padding: space.sm, gap: 0 },
+  // A button is as tall as its row, so without a gap two of them meet.
+  needs: { padding: space.sm, gap: space.sm },
   need: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: TOUCH, paddingStart: space.sm },
   count: { minWidth: 28, height: 24, paddingHorizontal: space.sm, alignItems: "center", justifyContent: "center" },
   countText: { fontSize: text.subline, fontWeight: "600", fontVariant: ["tabular-nums", "lining-nums"] },
