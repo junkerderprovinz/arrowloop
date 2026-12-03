@@ -554,7 +554,8 @@ func (r *Runner) runAnswering(ctx context.Context, ref string, auto bool, ans an
 	return rec, err
 }
 
-// wakeUp marks the context of a run that RunDue started.
+// wakeUp marks the context of a run that RunDue or RunGroup started, which
+// take the job it hands on to into their own row.
 type wakeUp struct{}
 
 // nextAfter is the key of the job a run hands on to, or "" when the run did

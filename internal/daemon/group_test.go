@@ -71,3 +71,27 @@ func TestAGroupThatIsGoneIsNotRun(t *testing.T) {
 		t.Fatalf("got %v, want ErrNoSuchGroup", err)
 	}
 }
+
+func TestAGroupRunsAChainedJobOnceAndInItsTurn(t *testing.T) {
+	r := groupRunner(t,
+		job.Job{ID: "ssd", Name: "ssd", Group: "backup", Then: "hdd"},
+		job.Job{ID: "hdd", Name: "hdd", Group: "backup"})
+	if err := r.RunGroup(context.Background(), "backup"); err != nil {
+		t.Fatal(err)
+	}
+	if n := recordedRuns(t, r, "hdd"); n != 1 {
+		t.Errorf("hdd had run %d times when the group ended, want once", n)
+	}
+}
+
+func TestAGroupWaitsForAJobItHandsOnToOutsideIt(t *testing.T) {
+	r := groupRunner(t,
+		job.Job{ID: "ssd", Name: "ssd", Group: "backup", Then: "cloud"},
+		job.Job{ID: "cloud", Name: "cloud"})
+	if err := r.RunGroup(context.Background(), "backup"); err != nil {
+		t.Fatal(err)
+	}
+	if n := recordedRuns(t, r, "cloud"); n != 1 {
+		t.Errorf("cloud had run %d times when the group ended, want once", n)
+	}
+}
