@@ -528,7 +528,7 @@ sign in to, so a laptop away from home reaches the server at home only if that
 server can be reached.
 Opening its SSH port to the internet is the way not to do that.
 
-Put both machines in one private network instead:
+Put both machines in one network that reaches across the internet instead:
 
 - **Tailscale** is the quickest. Install it on both machines and they reach
   each other by name, from anywhere, with no port forwarded. It needs a
@@ -539,11 +539,19 @@ Put both machines in one private network instead:
   coordination on your own server.
 - **WireGuard** on its own needs nobody else's server, but one UDP port
   forwarded on the router at home.
+- **Yggdrasil** needs neither an account nor a forwarded port. Each machine
+  connects out to a public peer of its mesh and gets a fixed IPv6 address
+  made from its own key. Every machine on the mesh can reach that address, so
+  let the computer's firewall accept SSH on it only from the phone's
+  Yggdrasil address. On Android the
+  [Yggdrasil app](https://f-droid.org/packages/eu.neilalexander.yggdrasil/)
+  runs as the phone's VPN, so it cannot run beside another VPN app.
 
 Then add the server in ArrowLoop as usual, under Targets, Add a server or
 share, with its name or address inside that network as the host: with
 Tailscale, the machine name it shows (`server` or
-`server.your-tailnet.ts.net`); with WireGuard, the address the tunnel gives it.
+`server.your-tailnet.ts.net`); with WireGuard, the address the tunnel gives it;
+with Yggdrasil, the address `yggdrasilctl getSelf` shows on the computer.
 A job between the laptop and that target then runs the same at home and away.
 While the laptop has no connection, its scheduled runs fail and say so, and
 the next one that gets through catches up.
