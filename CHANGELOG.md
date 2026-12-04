@@ -10,6 +10,10 @@ The full notes for each release are in
 
 ## Unreleased
 
+## 3.1.7 - 2026-12-04
+
+ArrowLoop 3.1.7 syncs with the folders of a paired device, keeps the install's key in the system's key store and seals the sign-in, the pairing and the VPN logins with age.
+
 ## ⚠️ Before you update
 
 - **A desktop configuration folder copied to another computer or user account leaves its key behind.** If it holds a pairing, a VPN login or a password, ArrowLoop refuses to start there and names the file that needs the old key. Deleting that file lets it start, and you pair or set up the VPN again.
@@ -17,7 +21,7 @@ The full notes for each release are in
 ## 🔒 Security
 
 - **The desktop and Android apps keep the install's key in the system's key store.** A copy of the configuration folder no longer opens the pairing, the VPN logins or the password: at the next start the key moves from `app.key` into Credential Manager, the Keychain, the Secret Service or the Android Keystore, and it stays in the file only where no key store answers. The container and the command line keep `app.key` and `ARROWLOOP_APP_KEY` as before.
-- **Calls between paired devices are sealed to the one device they are for.** Each device has its own age key with post-quantum hybrid keys (ML-KEM-768 with X25519), made from the key it already has, so nothing has to be paired again. Devices on an older version keep working with it.
+- **Calls between paired devices are sealed with age to the one device they are for.** Each device has its own age key with post-quantum hybrid keys (ML-KEM-768 with X25519), made from the key it already has, so nothing has to be paired again. Devices on an older version keep working with it.
 - **The sign-in, the pairing and the VPN logins are sealed with age.** They are sealed to a post-quantum hybrid key made from the install's key, so that key alone still restores everything. Files an older version wrote are sealed this way at the first start, and an older version cannot open them afterwards.
 
 ## ✨ Added
@@ -30,6 +34,7 @@ The full notes for each release are in
 
 ## ⚡ Improved
 
+- **age in the Components card.** The Info tile lists the version of age that ArrowLoop is built with, next to rclone, and its (i) says what age seals.
 - **The phone tells you when a job asks for less than fifteen minutes.** Android wakes ArrowLoop at most every fifteen minutes, so the Every field says so under the number when it is set shorter ([#324](https://github.com/junkerderprovinz/arrowloop/issues/324)).
 - **Flatpak copies installed from a release file get updates.** The `.flatpak` files carry the Flatpak repository and its key, so `flatpak update` finds new versions for them too. Each release also carries `arrowloop.flatpakref`, which installs ArrowLoop and adds the repository in one command ([#325](https://github.com/junkerderprovinz/arrowloop/issues/325)).
 
