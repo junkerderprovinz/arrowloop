@@ -12,6 +12,7 @@ const versions = vi.fn(() =>
   Promise.resolve<{
     arrowloop: string
     rclone: string
+    age?: string
     go: string
     deployment?: string
     newRelease?: string
@@ -20,6 +21,7 @@ const versions = vi.fn(() =>
   }>({
     arrowloop: 'v1.8.0',
     rclone: 'v1.75.2',
+    age: 'v1.4.0',
     go: 'go1.27.1',
   }),
 )
@@ -131,6 +133,16 @@ describe('the Info tile', () => {
     expect(card.querySelector('.glim-version-sub')).toBeNull()
     expect(within(card).queryByText('PommelPorter')).toBeNull()
     expect(within(card).queryByRole('switch')).toBeNull()
+  })
+
+  it('lists age beside rclone, with what it seals behind the (i)', async () => {
+    render(<InfoPage version="v1.8.0" {...server} />)
+    const card = document.querySelector('[data-glim="InfoComponentsCard"]') as HTMLElement
+    const age = await within(card).findByRole('link', { name: '1.4.0' })
+    expect(age.getAttribute('href')).toBe('https://github.com/FiloSottile/age/releases/latest')
+    const names = [...card.querySelectorAll('.glim-version-part')].map((n) => n.textContent)
+    expect(names).toEqual(['age', 'rclone', 'GlimStone'])
+    expect(within(card).getByLabelText(/Seals calls and stored logins/)).toBeTruthy()
   })
 
   it('names the installer of a desktop build last', async () => {

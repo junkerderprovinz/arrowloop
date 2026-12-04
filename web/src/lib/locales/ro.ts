@@ -1924,6 +1924,7 @@ const ro: Translations = {
   'info.versionHint': 'Un clic pe un număr arată ce s-a schimbat în versiunea respectivă.',
   'info.glimstoneHint': 'Limbajul de design',
   'info.rcloneHint': 'rclone este un program open source care copiază și sincronizează fișiere între discuri locale și peste 70 de servicii de stocare, de la unități cloud până la S3 și SFTP. ArrowLoop rulează fiecare sarcină prin el.',
+  'info.ageHint': 'Sigilează apelurile și autentificările salvate pentru dispozitivul căruia îi sunt destinate, cu chei post-cuantice.',
   'info.check': 'Caută actualizări',
   'info.refusedDevBuild': 'Această versiune de build nu are număr de versiune, deci nu există cu ce să fie comparată.',
   'info.refusedOffline': 'GitHub nu a putut fi contactat.',

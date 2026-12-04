@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"runtime"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"time"
@@ -38,6 +39,7 @@ const (
 type versions struct {
 	ArrowLoop string `json:"arrowloop"`
 	Rclone    string `json:"rclone"`
+	Age       string `json:"age"`
 	Go        string `json:"go"`
 	// Deployment is what kind of instance answers, as in Server.Deployment.
 	Deployment string `json:"deployment,omitempty"`
@@ -52,7 +54,25 @@ type versions struct {
 func currentVersions() versions {
 	// VersionTag rather than Version, which carries a "-DEV" suffix whenever
 	// rclone is built as a library.
-	return versions{ArrowLoop: boot.Version, Rclone: fs.VersionTag, Go: runtime.Version()}
+	return versions{ArrowLoop: boot.Version, Rclone: fs.VersionTag, Age: moduleVersion("filippo.io/age"), Go: runtime.Version()}
+}
+
+// moduleVersion is the version of a library as go.mod pinned it for this build.
+func moduleVersion(path string) string {
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return ""
+	}
+	for _, m := range info.Deps {
+		if m.Path != path {
+			continue
+		}
+		if m.Replace != nil {
+			return m.Replace.Version
+		}
+		return m.Version
+	}
+	return ""
 }
 
 func (s *Server) versions(w http.ResponseWriter, _ *http.Request) {

@@ -1924,6 +1924,7 @@ const eu: Translations = {
   'info.versionHint': 'Zenbaki batean klik eginda, bertsio horretan zer aldatu den ikusiko duzu.',
   'info.glimstoneHint': 'Diseinu-hizkuntza',
   'info.rcloneHint': 'rclone kode irekiko programa bat da, fitxategiak disko lokalen eta 70 biltegiratze-zerbitzu baino gehiagoren artean kopiatu eta sinkronizatzen dituena, hodeiko unitateetatik S3 eta SFTPraino. ArrowLoop-ek lan guztiak haren bidez exekutatzen ditu.',
+  'info.ageHint': 'Deiak eta gordetako sarbideak zigilatzen ditu dagozkien gailurako, gako postkuantikoekin.',
   'info.check': 'Bilatu eguneratzeak',
   'info.refusedDevBuild': 'Konpilazio honek ez du bertsio-zenbakirik, beraz ez dago zerekin konparatu.',
   'info.refusedOffline': 'Ezin izan da GitHub-ekin konektatu.',

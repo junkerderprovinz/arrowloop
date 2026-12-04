@@ -1924,6 +1924,7 @@ const fi: Translations = {
   'info.versionHint': 'Numeroa napsauttamalla näet, mikä siinä versiossa muuttui.',
   'info.glimstoneHint': 'Suunnittelukieli',
   'info.rcloneHint': 'rclone on avoimen lähdekoodin ohjelma, joka kopioi ja synkronoi tiedostoja paikallisten levyjen ja yli 70 tallennuspalvelun välillä pilvilevyistä S3:een ja SFTP:hen. ArrowLoop ajaa jokaisen työn sen kautta.',
+  'info.ageHint': 'Sinetöi kutsut ja tallennetut kirjautumistiedot sille laitteelle, jolle ne on tarkoitettu, kvanttiturvallisilla avaimilla.',
   'info.check': 'Tarkista päivitykset',
   'info.refusedDevBuild': 'Tällä koontiversiolla ei ole julkaisunumeroa, joten vertailtavaa ei ole.',
   'info.refusedOffline': 'GitHubiin ei saatu yhteyttä.',

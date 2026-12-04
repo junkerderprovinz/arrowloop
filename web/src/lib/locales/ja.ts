@@ -1924,6 +1924,7 @@ const ja: Translations = {
   'info.versionHint': '番号をクリックすると、そのリリースでの変更点が開きます。',
   'info.glimstoneHint': 'デザイン言語',
   'info.rcloneHint': 'rclone は、ローカルディスクと 70 以上のストレージサービスの間でファイルをコピー・同期するオープンソースのプログラムです。クラウドドライブから S3 や SFTP まで対応しています。ArrowLoop はすべてのジョブを rclone で実行します。',
+  'info.ageHint': '呼び出しと保存されたログイン情報を、宛先のデバイス専用に耐量子鍵で封印します。',
   'info.check': '更新を確認',
   'info.refusedDevBuild': 'このビルドにはリリース番号がないため、比べる相手がありません。',
   'info.refusedOffline': 'GitHubに接続できませんでした。',

@@ -1924,6 +1924,7 @@ const et: Translations = {
   'info.versionHint': 'Numbril klõpsates näed, mis selles versioonis muutus.',
   'info.glimstoneHint': 'Kujunduskeel',
   'info.rcloneHint': 'rclone on avatud lähtekoodiga programm, mis kopeerib ja sünkroonib faile kohalike ketaste ja enam kui 70 salvestusteenuse vahel, pilvekettastest kuni S3 ja SFTP-ni. ArrowLoop teeb iga töö selle kaudu.',
+  'info.ageHint': 'Pitseerib päringud ja salvestatud sisselogimised seadmele, millele need on mõeldud, kvantkindlate võtmetega.',
   'info.check': 'Otsi uuendusi',
   'info.refusedDevBuild': 'Sellel järgul pole väljalaskenumbrit, seega pole millegagi võrrelda.',
   'info.refusedOffline': 'GitHubiga ei saanud ühendust.',

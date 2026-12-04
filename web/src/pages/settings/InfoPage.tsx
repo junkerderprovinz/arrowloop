@@ -9,7 +9,7 @@ import { api, ApiError, type DeskUpdate, type Deployment, type WindowSettings } 
 import { MANUAL_SVG } from '../../lib/appMarks'
 import { onUpdateReady } from '../../lib/desk'
 import { download } from '../../lib/download'
-import { DISCORD, MANUAL, POMMELPORTER_REPO, RCLONE_REPO, REPO } from '../../lib/donate'
+import { AGE_REPO, DISCORD, MANUAL, POMMELPORTER_REPO, RCLONE_REPO, REPO } from '../../lib/donate'
 import { openExternal } from '../../lib/external'
 import { InfoComponentsCard, InfoVersionCard } from '../../lib/glimstone/InfoTile'
 import { Card } from '../../lib/glimstone/Card'
@@ -167,6 +167,7 @@ export function InfoPage({
   const rows: ComponentRow[] = versions
     ? [
         { name: 'rclone', kind: 'tool', hint: t('info.rcloneHint'), version: versions.rclone, repoUrl: RCLONE_REPO },
+        ...(versions.age ? [{ name: 'age', kind: 'tool' as const, hint: t('info.ageHint'), version: versions.age, repoUrl: AGE_REPO }] : []),
         ...(versions.installer
           ? [{ name: 'PommelPorter', kind: 'installer' as const, hint: words.componentsCard.installer, version: versions.installer, repoUrl: POMMELPORTER_REPO }]
           : []),

@@ -1924,6 +1924,7 @@ const ms: Translations = {
   'info.versionHint': 'Klik pada nombor untuk melihat apa yang berubah dalam keluaran itu.',
   'info.glimstoneHint': 'Bahasa reka bentuk',
   'info.rcloneHint': 'rclone ialah program sumber terbuka yang menyalin dan menyegerakkan fail antara cakera tempatan dan lebih 70 perkhidmatan storan, daripada pemacu awan hingga S3 dan SFTP. ArrowLoop menjalankan setiap tugas melaluinya.',
+  'info.ageHint': 'Memeterai panggilan dan log masuk tersimpan untuk peranti yang dituju, dengan kunci pascakuantum.',
   'info.check': 'Semak kemas kini',
   'info.refusedDevBuild': 'Binaan ini tidak mempunyai nombor keluaran, jadi tiada apa untuk dibandingkan.',
   'info.refusedOffline': 'GitHub tidak dapat dihubungi.',

@@ -1924,6 +1924,7 @@ const lv: Translations = {
   'info.versionHint': 'Noklikšķinot uz numura, atveras tas, kas tajā laidienā mainījies.',
   'info.glimstoneHint': 'Dizaina valoda',
   'info.rcloneHint': 'rclone ir atvērtā koda programma, kas kopē un sinhronizē failus starp lokālajiem diskiem un vairāk nekā 70 krātuves pakalpojumiem, no mākoņa diskiem līdz S3 un SFTP. ArrowLoop katru uzdevumu izpilda caur to.',
+  'info.ageHint': 'Aizzīmogo izsaukumus un saglabātos pieteikšanās datus ierīcei, kurai tie paredzēti, ar pēckvantu atslēgām.',
   'info.check': 'Meklēt atjauninājumus',
   'info.refusedDevBuild': 'Šim būvējumam nav laidiena numura, tāpēc nav ar ko salīdzināt.',
   'info.refusedOffline': 'GitHub nevarēja sasniegt.',

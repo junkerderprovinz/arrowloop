@@ -1924,6 +1924,7 @@ const tr: Translations = {
   'info.versionHint': 'Bir numaraya tıklamak, o sürümde nelerin değiştiğini gösterir.',
   'info.glimstoneHint': 'Tasarım dili',
   'info.rcloneHint': 'rclone, dosyaları yerel diskler ile 70’ten fazla depolama hizmeti arasında kopyalayan ve eşitleyen açık kaynaklı bir programdır; bulut sürücülerden S3 ve SFTP’ye kadar. ArrowLoop her işi onun üzerinden çalıştırır.',
+  'info.ageHint': 'Çağrıları ve kayıtlı oturum açma bilgilerini, hedefledikleri cihaz için kuantum sonrası anahtarlarla mühürler.',
   'info.check': 'Güncellemeleri denetle',
   'info.refusedDevBuild': 'Bu derlemenin sürüm numarası yok, bu yüzden karşılaştırılacak bir şey yok.',
   'info.refusedOffline': 'GitHub\'a ulaşılamadı.',

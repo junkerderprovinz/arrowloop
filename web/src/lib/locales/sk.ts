@@ -1924,6 +1924,7 @@ const sk: Translations = {
   'info.versionHint': 'Kliknutím na číslo sa zobrazí, čo sa v tej verzii zmenilo.',
   'info.glimstoneHint': 'Dizajnový jazyk',
   'info.rcloneHint': 'rclone je open-source program, ktorý kopíruje a synchronizuje súbory medzi miestnymi diskami a viac ako 70 úložnými službami, od cloudových diskov po S3 a SFTP. ArrowLoop cez neho spúšťa každú úlohu.',
+  'info.ageHint': 'Zapečatí volania a uložené prihlasovacie údaje pre zariadenie, ktorému sú určené, postkvantovými kľúčmi.',
   'info.check': 'Skontrolovať aktualizácie',
   'info.refusedDevBuild': 'Tento build nemá číslo verzie, takže nie je s čím porovnávať.',
   'info.refusedOffline': 'GitHub nie je dostupný.',

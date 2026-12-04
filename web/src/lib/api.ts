@@ -1167,6 +1167,7 @@ export const api = {
     request<{
       arrowloop: string
       rclone: string
+      age?: string
       go: string
       deployment?: Deployment
       newRelease?: string

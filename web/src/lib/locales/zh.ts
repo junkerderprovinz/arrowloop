@@ -1924,6 +1924,7 @@ const zh: Translations = {
   'info.versionHint': '点击版本号，可查看该版本的更新内容。',
   'info.glimstoneHint': '设计语言',
   'info.rcloneHint': 'rclone 是一款开源程序，可在本地磁盘与 70 多种存储服务之间复制和同步文件，从云盘到 S3 和 SFTP。ArrowLoop 的每个任务都通过它运行。',
+  'info.ageHint': '用抗量子密钥为目标设备封存调用和已保存的登录信息。',
   'info.check': '检查更新',
   'info.refusedDevBuild': '此构建没有版本号，因此无从比较。',
   'info.refusedOffline': '无法连接到 GitHub。',
