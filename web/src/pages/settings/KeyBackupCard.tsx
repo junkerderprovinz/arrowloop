@@ -40,24 +40,26 @@ export function KeyBackupCard({ hueIndex }: { hueIndex: number }) {
   }
 
   return (
-    <Card title={t('appKey.title')} hint={t('appKey.hint')} hueIndex={hueIndex} data-key-card>
-      <p className="glim-signin-tile-text">{t('appKey.move')}</p>
-      {key && <code className="block select-all break-all rounded-control bg-stone-surface2 p-3 font-mono text-body text-stone-text">{key}</code>}
-      <CardFoot>
-        {key ? (
-          <>
-            <Button label={t('common.close')} labelKey="common.close" glyph={<IconClose />} onClick={hide} />
-            <Button
-              label={copied ? t('common.copied') : t('common.copy')}
-              labelKey={copied ? 'common.copied' : 'common.copy'}
-              glyph={copied ? <IconCheck /> : <IconCopy />}
-              onClick={() => void copyText(key).then(setCopied)}
-            />
-          </>
-        ) : (
-          <Button label={t('appKey.show')} labelKey="appKey.show" busy={busy} disabled={busy} onClick={() => void show()} />
-        )}
-      </CardFoot>
-    </Card>
+    <div data-new="key-backup">
+      <Card title={t('appKey.title')} hint={t('appKey.hint')} hueIndex={hueIndex} data-key-card>
+        <p className="glim-signin-tile-text">{t('appKey.move')}</p>
+        {key && <code className="block select-all break-all rounded-control bg-stone-surface2 p-3 font-mono text-body text-stone-text">{key}</code>}
+        <CardFoot>
+          {key ? (
+            <>
+              <Button label={t('common.close')} labelKey="common.close" glyph={<IconClose />} onClick={hide} />
+              <Button
+                label={copied ? t('common.copied') : t('common.copy')}
+                labelKey={copied ? 'common.copied' : 'common.copy'}
+                glyph={copied ? <IconCheck /> : <IconCopy />}
+                onClick={() => void copyText(key).then(setCopied)}
+              />
+            </>
+          ) : (
+            <Button label={t('appKey.show')} labelKey="appKey.show" busy={busy} disabled={busy} onClick={() => void show()} />
+          )}
+        </CardFoot>
+      </Card>
+    </div>
   )
 }

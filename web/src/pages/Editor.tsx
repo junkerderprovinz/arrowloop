@@ -414,19 +414,21 @@ export function JobForm({
                     />
                   </span>
                 </SettingRow>
-                <SettingRow label={t('edit.then')} hint={t('edit.thenHint')}>
-                  <span className="grid w-72 max-w-full">
-                    <Choice
-                      value={job.then ?? ''}
-                      onChange={(v) => patch({ then: v || undefined })}
-                      label={t('edit.then')}
-                      options={[
-                        { value: '', label: t('edit.thenNone') },
-                        ...others.filter((o) => o.name).map((o) => ({ value: o.id ?? o.name!, label: o.name! })),
-                      ]}
-                    />
-                  </span>
-                </SettingRow>
+                <div data-new="job-chain">
+                  <SettingRow label={t('edit.then')} hint={t('edit.thenHint')}>
+                    <span className="grid w-72 max-w-full">
+                      <Choice
+                        value={job.then ?? ''}
+                        onChange={(v) => patch({ then: v || undefined })}
+                        label={t('edit.then')}
+                        options={[
+                          { value: '', label: t('edit.thenNone') },
+                          ...others.filter((o) => o.name).map((o) => ({ value: o.id ?? o.name!, label: o.name! })),
+                        ]}
+                      />
+                    </span>
+                  </SettingRow>
+                </div>
               </SubCard>
 
               <SubCard title={t('settings.transfer')}>

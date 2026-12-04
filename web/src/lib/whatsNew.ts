@@ -80,6 +80,26 @@ export const RELEASES: Release[] = [
         text: 'new.change.pairedDevice',
         names: { peer: 'provider.peer' },
       },
+      {
+        id: 'key-backup',
+        at: ['/settings/security'],
+        where: ['nav.settings', 'settings.security'],
+        text: 'new.change.keyBackup',
+        names: { key: 'appKey.title' },
+      },
+      {
+        id: 'job-chain',
+        at: ['/jobs/:name'],
+        via: 'edit-job',
+        go: '/jobs',
+        where: ['nav.jobs', 'new.where.jobPage'],
+        text: 'new.change.jobChain',
+        names: { then: 'edit.then' },
+      },
+      {
+        id: 'apps-listen',
+        text: 'new.change.appsListen',
+      },
     ],
   },
   {
