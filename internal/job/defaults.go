@@ -22,6 +22,7 @@ type Starting struct {
 	Transfers         int    `json:"transfers"`
 	EmptyDirs         bool   `json:"emptyDirs"`
 	Metadata          bool   `json:"metadata"`
+	Links             bool   `json:"links"`
 	KeepVersions      int    `json:"keepVersions"`
 	ReportOnly        bool   `json:"reportOnly"`
 	NoTrash           bool   `json:"noTrash"`

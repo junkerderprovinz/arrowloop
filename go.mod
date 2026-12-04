@@ -282,3 +282,6 @@ require (
 	storj.io/picobuf v0.0.4 // indirect
 	storj.io/uplink v1.14.5 // indirect
 )
+
+// The SFTP backend translates symlinks only on the sftp-links branch of rclone.
+replace github.com/rclone/rclone => ../../rclone

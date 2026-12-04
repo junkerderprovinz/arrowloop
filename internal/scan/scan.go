@@ -270,7 +270,7 @@ func (p pruned) List(ctx context.Context, dir string) (fs.DirEntries, error) {
 	if dir == "" {
 		entries, err := p.Fs.List(ctx, dir)
 		if err == nil {
-			p.noteUnsupported(dir)
+			p.noteUnsupported(dir, entries)
 		}
 		return entries, err
 	}
@@ -279,7 +279,7 @@ func (p pruned) List(ctx context.Context, dir string) (fs.DirEntries, error) {
 	}
 	entries, err := listCounted(ctx, p.Fs, dir)
 	if err == nil {
-		p.noteUnsupported(dir)
+		p.noteUnsupported(dir, entries)
 		return entries, nil
 	}
 	gone := errors.Is(err, fs.ErrorDirNotFound)

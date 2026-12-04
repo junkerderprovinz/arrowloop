@@ -4,6 +4,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strings"
 
 	rclonefs "github.com/rclone/rclone/fs"
 )
@@ -20,11 +21,11 @@ type Unsupported struct {
 //
 // rclone's local backend drops symlinks and special files from the listing
 // (Object.Storable) with only a log line, so without this they would be
-// silently left out. They are only named: following a link would turn it into
-// a second full copy, and rclone's .rclonelink files are of no use to other
-// programs. Remote sides offer no way to look, so only local sides are
-// inspected.
-func (p pruned) noteUnsupported(dir string) {
+// silently left out. Following a link would turn it into a second full copy,
+// so a link is carried only by a job that keeps links, where the backend lists
+// it under its own name plus ".rclonelink" (see engine.Options.Links). Remote
+// sides offer no way to look, so only local sides are inspected.
+func (p pruned) noteUnsupported(dir string, listed rclonefs.DirEntries) {
 	if p.local == "" {
 		return
 	}
@@ -34,6 +35,7 @@ func (p pruned) noteUnsupported(dir string) {
 	if err != nil {
 		return
 	}
+	var carried map[string]bool
 	for _, d := range entries {
 		kind := unsupportedKind(d.Type())
 		if kind == "" {
@@ -43,10 +45,28 @@ func (p pruned) noteUnsupported(dir string) {
 		if IsReserved(rel) || p.exclude.Excluded(rel) {
 			continue
 		}
+		if carried == nil {
+			carried = translatedLinks(listed)
+		}
+		if carried[rel] {
+			continue
+		}
 		p.mu.Lock()
 		*p.unsupported = append(*p.unsupported, Unsupported{Path: rel, Kind: kind})
 		p.mu.Unlock()
 	}
+}
+
+// translatedLinks returns the paths of the links a listing holds as
+// ".rclonelink" files.
+func translatedLinks(listed rclonefs.DirEntries) map[string]bool {
+	links := map[string]bool{}
+	for _, entry := range listed {
+		if name, ok := strings.CutSuffix(entry.Remote(), rclonefs.LinkSuffix); ok {
+			links[name] = true
+		}
+	}
+	return links
 }
 
 // unsupportedKind names the entry type, or returns "" for something the engine

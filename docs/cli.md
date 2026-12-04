@@ -37,6 +37,7 @@ plain paths.
 | `-bwlimit` | - | bandwidth limit in rclone syntax, `1M` or a timetable like `08:00,512k 19:00,off` |
 | `-empty-dirs` | off | also carry folders that hold no files |
 | `-metadata` | off | carry permissions, ownership and extended attributes where both sides can |
+| `-links` | off | keep symlinks as symlinks on local and SFTP sides |
 | `-brake-percent` | 50 | refuse a run deleting more than this share of known files, 0 disables |
 | `-change-percent` | 50 | refuse a run overwriting more than this share of known files, 0 disables |
 | `-brake-floor` | 10 | never trip a brake below this many deletions or overwrites |
