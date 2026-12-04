@@ -341,6 +341,8 @@ export type RawJob = {
   minAgeDays?: number
   emptyDirs?: boolean
   metadata?: boolean
+  /** Keeps symlinks on local and SFTP sides as symlinks. */
+  links?: boolean
   /** Names of shared lists whose patterns this job keeps out. */
   excludeSets?: string[]
   /** Names of shared lists whose patterns this job takes. */

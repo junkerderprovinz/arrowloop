@@ -466,6 +466,12 @@ export function JobEdit() {
             onChange={(metadata) => set({ metadata }, true)}
           />
           <Toggle
+            label={t("edit.links")}
+            hint={t("edit.linksHint")}
+            value={Boolean(job.links)}
+            onChange={(links) => set({ links }, true)}
+          />
+          <Toggle
             label={t("edit.ignoreDenied")}
             hint={t("edit.ignoreDeniedHint")}
             value={Boolean(job.ignoreDenied)}
