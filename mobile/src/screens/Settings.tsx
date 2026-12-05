@@ -12,8 +12,8 @@ import {
   View,
 } from "react-native";
 import Constants from "expo-constants";
-import { api } from "../api";
-import { AppKeySection } from "../appKeySection";
+import { api, EngineError } from "../api";
+import { ownBackup, ownBackupFile } from "../backupFile";
 import { AutoBackupSection } from "../autoBackup";
 import { HistorySection } from "../historySection";
 import { SystemLogSection } from "../systemLogSection";
@@ -66,6 +66,7 @@ import { flagEmoji } from "../../../web/src/lib/flagEmoji";
 import { oledRefusal } from "../../../web/src/lib/theme";
 import { errorText } from "../../../web/src/lib/errorText";
 import { importSections } from "../../../web/src/lib/importPlan";
+import { backupLocked } from "../../../web/src/lib/backupKey";
 import { useClosingLoop, useDiscoUnlock, useLeafUnlock, useStoneUnlock, useStormUnlock } from "../eggs";
 import { animateNext, useMotion, useSystemReduced, type MotionIntensity } from "../motion";
 import { ColorPicker, EditableSwatch, ResetMark } from "../ColorPicker";
@@ -94,6 +95,7 @@ import {
   ReadmeRow,
   Row,
   Section,
+  Sheet,
   Toggle,
   useTheme,
 } from "../ui";
@@ -164,6 +166,11 @@ export function Settings() {
   const [backupFolder, setBackupFolder] = useState(false);
   const [backupBusy, setBackupBusy] = useState(false);
   const [backupSaid, setBackupSaid] = useState("");
+  /** The password sheet: to lock the key of an export, or with restore, to open the key of a backup being put back. */
+  const [lock, setLock] = useState<{ restore?: (password: string) => Promise<unknown> } | null>(null);
+  const [password, setPassword] = useState("");
+  const [again, setAgain] = useState("");
+  const [lockSaid, setLockSaid] = useState("");
   // Counters, so each export, import or copy that lands swells its button again.
   const [exported, setExported] = useState(0);
   const [imported, setImported] = useState(0);
@@ -218,19 +225,37 @@ export function Settings() {
   const tiles = settingsTiles({ pairable, vpn: vpnOffered });
   const groups = settingsGroups(tiles);
 
+  const openLock = (next: { restore?: (password: string) => Promise<unknown> }, said = "") => {
+    setPassword("");
+    setAgain("");
+    setLockSaid(said);
+    setLock(next);
+  };
+
+  const settleLock = () => {
+    if (!lock) return;
+    if (!lock.restore && password !== again) {
+      setLockSaid(t("backup.passwordMismatch"));
+      return;
+    }
+    setLock(null);
+    if (lock.restore) void restore(lock.restore, password);
+    else void exportSettings(password);
+  };
+
   /**
-   * Backs up the engine's settings and the jobs. The appearance and the lock
-   * belong to this install and stay out.
+   * Backs up the engine's settings and the jobs with the install's key, which
+   * the phone's own lock guards where there is one. The appearance and the
+   * lock belong to this install and stay out.
    */
-  const exportSettings = async () => {
+  const exportSettings = async (password: string) => {
+    const locked = await engine.hasDeviceLock().catch(() => false);
+    if (locked && !(await engine.confirmDeviceLock(t("settings.export"), t("backup.passwordHint")).catch(() => false))) return;
     setBackupBusy(true);
     setBackupSaid("");
     try {
-      const [config, current] = await Promise.all([api.config(), settingsApi.read()]);
-      const where = await engine.exportSettings(
-        JSON.stringify({ kind: "arrowloop-settings", version: 1, settings: current, config }, null, 2),
-        backupFile,
-      );
+      const [config, current, key] = await Promise.all([api.config(), settingsApi.read(), api.backupKey(password)]);
+      const where = await engine.exportSettings(ownBackupFile(current, config, key.appKey), backupFile);
       setBackupFile(where);
       setBackupSaid(t("settings.exported", { path: where }));
       setExported((n) => n + 1);
@@ -255,14 +280,20 @@ export function Settings() {
       const file = await read();
       if (!file) return;
       const { name, text } = file;
-      const askReplace = (put: () => Promise<unknown>) =>
+      // A backup whose key is locked asks for the password once the replace is confirmed.
+      const askReplace = (put: (password: string) => Promise<unknown>) =>
         Alert.alert(t("backup.import"), t("backup.confirm", { file: name }), [
           { text: t("confirm.cancel"), style: "cancel" },
-          { text: t("backup.import"), onPress: () => void restore(put) },
+          {
+            text: t("backup.import"),
+            onPress: () => (backupLocked(text) ? openLock({ restore: put }) : void restore(put, "")),
+          },
         ]);
       const backup = ownBackup(text);
       if (backup) {
-        askReplace(async () => {
+        // The key goes first, so a wrong password stops the restore before anything changed.
+        askReplace(async (password) => {
+          if (backup.appKey) await api.restoreKey(backup.appKey, password);
           await settingsApi.write(backup.settings as EngineSettings);
           await api.writeConfig(backup.config as never);
         });
@@ -274,7 +305,7 @@ export function Settings() {
         .join("\n\n");
       if (plan.source === "ArrowLoop") {
         // The engine's whole file, as an automatic backup keeps it.
-        askReplace(() => api.replaceConfig(text));
+        askReplace((password) => api.restoreConfig(text, password));
       } else if (plan.jobs.length === 0 && plan.targets.length === 0) {
         setBackupSaid([t("import.nothing"), sections].filter(Boolean).join("\n\n"));
       } else {
@@ -307,16 +338,20 @@ export function Settings() {
     }
   };
 
-  const restore = async (put: () => Promise<unknown>) => {
+  const restore = async (put: (password: string) => Promise<unknown>, password: string) => {
     setBackupBusy(true);
     setBackupSaid("");
     try {
-      await put();
+      await put(password);
       setBackupSaid(t("settings.imported"));
       setImported((n) => n + 1);
       await refresh();
     } catch (e) {
-      setBackupSaid((e as Error).message);
+      // Nothing was replaced, so the sheet comes back for another try.
+      const code = e instanceof EngineError ? e.code : undefined;
+      if (code === "backup-password") openLock({ restore: put }, t("backup.wrongPassword"));
+      else if (code === "backup-locked") openLock({ restore: put });
+      else setBackupSaid((e as Error).message);
     } finally {
       setBackupBusy(false);
     }
@@ -1038,7 +1073,7 @@ export function Settings() {
               labelKey="settings.export"
               busy={backupBusy}
               confirm={exported}
-              onPress={exportSettings}
+              onPress={() => openLock({})}
             />
             <Button
               label={t("settings.import")}
@@ -1057,15 +1092,41 @@ export function Settings() {
             onPress={() => void confirmImport(engine.pickBackup)}
           />
           {backupSaid ? <Body>{backupSaid}</Body> : null}
+          <Sheet open={lock !== null} title={lock?.restore ? t("backup.import") : t("settings.export")} centred onClose={() => setLock(null)}>
+            <Body>{lock?.restore ? t("backup.locked") : t("backup.passwordHint")}</Body>
+            <Field
+              label={t("backup.password")}
+              value={password}
+              secret
+              onChange={(next) => {
+                setPassword(next);
+                setLockSaid("");
+              }}
+              error={lock?.restore ? lockSaid || undefined : undefined}
+            />
+            {lock && !lock.restore ? (
+              <Field
+                label={t("backup.passwordRepeat")}
+                value={again}
+                secret
+                onChange={(next) => {
+                  setAgain(next);
+                  setLockSaid("");
+                }}
+                error={lockSaid || undefined}
+              />
+            ) : null}
+            <Button
+              label={lock?.restore ? t("backup.import") : t("settings.export")}
+              labelKey={lock?.restore ? "backup.import" : "settings.export"}
+              onPress={settleLock}
+            />
+          </Sheet>
         </Section>
       </OnTile>
 
       <OnTile section="autoBackup">
         <AutoBackupSection hue={11} />
-      </OnTile>
-
-      <OnTile section="appKey">
-        <AppKeySection hue={14} />
       </OnTile>
 
       <OnTile section="history">
@@ -1514,24 +1575,6 @@ function langName(code: string): string {
   // Required lazily; LANGUAGES is all this needs from the module.
   const { LANGUAGES } = require("../i18n") as typeof import("../i18n");
   return LANGUAGES.find((l) => l.code === code)?.label ?? code;
-}
-
-/** A backup this app exported, which carries the engine's settings beside the jobs. */
-interface OwnBackup {
-  settings: unknown;
-  config: unknown;
-}
-
-/** The backup in text, or null for any other file. */
-function ownBackup(text: string): OwnBackup | null {
-  try {
-    const backup = JSON.parse(text) as { kind?: string; settings?: unknown; config?: unknown };
-    return backup.kind === "arrowloop-settings" && backup.settings && backup.config
-      ? { settings: backup.settings, config: backup.config }
-      : null;
-  } catch {
-    return null;
-  }
 }
 
 /** The flag's country code for a language, empty for one the app does not list. */

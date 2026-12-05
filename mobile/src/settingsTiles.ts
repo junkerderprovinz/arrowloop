@@ -88,7 +88,6 @@ export type SectionId =
   | "engine"
   | "backup"
   | "autoBackup"
-  | "appKey"
   | "history"
   | "systemLog"
   | "server"
@@ -114,7 +113,6 @@ export const SECTION_TILE: Record<SectionId, TileId> = {
   engine: "general",
   backup: "general",
   autoBackup: "general",
-  appKey: "general",
   history: "general",
   systemLog: "general",
   server: "apps",
