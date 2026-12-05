@@ -1464,6 +1464,13 @@ body {
   gap: var(--space-2);
   padding-inline-start: var(--space-2);
 }
+/* Where Run group shrinks to its glyph the status gives way as well, so a
+   long name in the notch keeps clear of the edge. Its rows say the same. */
+@media (max-width: 40rem) {
+  .al-group .glim-panel-action > .glim-badge {
+    display: none;
+  }
+}
 
 /* The fold beside a group's name in the notch, in the notch's own ink, a
    finger wide while it takes no more room than the badge's padding. */

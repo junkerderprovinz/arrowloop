@@ -503,23 +503,24 @@ sleep. In the job window the setting is **Then start**, under Advanced.
 }
 ```
 
-A group gathers jobs under one heading on the jobs page. The jobs without a
-group come first, then each group with its jobs in the order you gave them.
-Hold the mouse button or a finger on a job until it lifts, then drag it below
-a heading or onto it to put it in that group, or above the first one to take
-it out. A folded group opens when a job rests on its heading for a moment.
-Headings move the same way and take their jobs along. **Move up** and **Move
+A group gathers jobs in a card of its own on the jobs page, and under one
+heading on the phone. The jobs without a group come first, then each group
+with its jobs in the order you gave them. Hold the mouse button or a finger
+on a job until it lifts, then carry it into a group's card to put it in that
+group, or above the groups' cards to take it out. On the phone, drag it below
+a heading or onto it. A folded group opens when a job rests on it for a
+moment. A group's card or heading moves the same way and takes its jobs
+along. **Move up** and **Move
 down** in the menus, and Alt with an arrow key, do the same from the keyboard.
 **New group** is in the More menu beside **Add a job** and in the group field
-of the job window, and the menu on a heading changes the group's name and
-colour or deletes it. Deleting a group leaves its jobs, which then stand
-without one. A heading folds its group away, and each browser remembers what
-it folded.
+of the job window, and a group's menu changes its name and colour or
+deletes it. Deleting a group leaves its jobs, which then stand without one.
+The arrow beside a group's name folds it away, and each browser remembers
+what it folded.
 
-**Run group** on the heading runs the group's jobs one after another and stops
-at the first run that does not end well. A paused job is passed over. The
-heading also says how many of its jobs last ran well, and shows a failure in
-its colour.
+**Run group** runs the group's jobs one after another and stops at the first
+run that does not end well. A paused job is passed over. Beside it the group
+says how many of its jobs last ran well, and shows a failure in its colour.
 
 `color` takes one of `red`, `orange`, `sunflower`, `green`, `teal`, `blue`,
 `purple` and `magenta`, the same colours the list gives its rows, so a chosen

@@ -139,7 +139,7 @@ export function Jobs({
   )
   const showing = useMemo(() => listShown(arranged, facts, look.filter, look.sort, lang), [arranged, facts, look, lang])
   const [folded, setFolded] = useFolded()
-  // A group's heading carries its jobs, so they leave the list while it is held.
+  // A group's card carries its jobs, so they leave the list while it is held.
   const [carried, setCarried] = useState<string | null>(null)
   const hidden = carried ? new Set([...folded, carried]) : folded
   const ids = dragIds(showing, hidden)
@@ -156,8 +156,8 @@ export function Jobs({
   }
 
   function place(next: string[]) {
-    // A heading that moved changes only the groups' order: every job keeps its
-    // group, wherever the heading was let go among the jobs without one.
+    // A group that moved changes only the groups' order: every job keeps its
+    // group.
     const nextGroups = groupsInOrder(next, groups)
     const regroup = nextGroups.some((g, i) => g.id !== groups[i]?.id)
     void write(nextGroups, regroup ? placedByGroups(arranged, nextGroups) : placedFrom(next, arranged, hidden))
@@ -191,7 +191,7 @@ export function Jobs({
   })
   useEffect(() => setCarried((drag.held && headingOf(drag.held)) ?? null), [drag.held])
 
-  // Moves a job a place, past a group's heading into that group or out of it,
+  // Moves a job a place, past the top of a group's card into that group or out of it,
   // and says where it went. The focus goes back to the same control once the
   // list is drawn in its new order.
   function stepTo(name: string, by: -1 | 1, which?: string | null) {
@@ -206,7 +206,7 @@ export function Jobs({
     })
   }
 
-  // Alt and an arrow key on a job's row or a group's heading.
+  // Alt and an arrow key on a job's row or a group's card.
   function step(e: KeyboardEvent<HTMLElement>, id: string) {
     if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
     e.preventDefault()
@@ -299,6 +299,7 @@ export function Jobs({
     if (group !== undefined) grouped.push({ id: group, jobs: [] })
     else (grouped.at(-1)?.jobs ?? loose).push({ name: id, at })
   })
+  const looseCard = loose.length > 0 || draftRows.length > 0 || hidesAll
 
   function jobRow(name: string, at: number, group?: JobGroup) {
     const j = shown.find((job) => job.name === name)
@@ -354,7 +355,7 @@ export function Jobs({
           <JobListTools look={look} onChange={setLook} />
           {/* The rows' cards stand in this box, which a drag measures in. */}
           <div ref={list} className="al-job-list glim-drag-rows relative flex flex-col gap-8">
-            {(loose.length > 0 || draftRows.length > 0 || hidesAll) && (
+            {looseCard && (
               <Card title={t('nav.jobs')} hueIndex={0} data-held={loose.some((job) => job.name === drag.held) ? 'true' : undefined}>
                 {hidesAll && (
                   <EmptyState
@@ -384,7 +385,7 @@ export function Jobs({
                 <JobGroupCard
                   key={id}
                   group={head.group}
-                  hueIndex={nth + (loose.length > 0 || draftRows.length > 0 || hidesAll ? 1 : 0)}
+                  hueIndex={nth + (looseCard ? 1 : 0)}
                   own={own}
                   folded={folded.has(id)}
                   state={groupState(
