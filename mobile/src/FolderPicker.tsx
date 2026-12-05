@@ -10,7 +10,8 @@ import { DIALOG } from "./layout";
 import { softOn, space, text, TOUCH } from "./theme";
 import { Body, Button, Caption, Empty, Press, Toggle, useKeyboardOverlap, useTheme } from "./ui";
 import { pickTrouble, silentTarget, withPatience } from "../../web/src/lib/outOfReach";
-import { labelledSide, targetLabel } from "../../web/src/lib/targetLabels";
+import { targetLabel } from "../../web/src/lib/targetLabels";
+import { fallbackFor, pickView, type Silent } from "./pickView";
 
 /**
  * A dialog for choosing a folder on the phone or on a target instead of typing
@@ -42,8 +43,7 @@ export function FolderPicker({
   const [entries, setEntries] = useState<{ name: string; path: string }[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  // The target that did not answer and the folder that was asked for on it.
-  const [silent, setSilent] = useState<{ id: string; path: string } | null>(null);
+  const [silent, setSilent] = useState<Silent>(null);
   // The folder being listed, named before it answers so the one just left
   // cannot pass for it. null while nothing is being opened.
   const [opening, setOpening] = useState<string | null>(null);
@@ -53,10 +53,11 @@ export function FolderPicker({
   const { hiddenFolders } = useAppearance();
 
   /**
-   * Opens a folder and reports whether it could be read. A target that does
-   * not answer is named, and stays named while the picker falls back.
+   * Opens a folder and reports whether it could be read, and which target did
+   * not answer where one did not. That target stays named while the picker
+   * falls back.
    */
-  const go = useCallback(async (path: string, keepSilent = false) => {
+  const go = useCallback(async (path: string, keepSilent = false): Promise<{ read: boolean; silent?: string }> => {
     setBusy(true);
     setOpening(path);
     setError("");
@@ -71,13 +72,13 @@ export function FolderPicker({
       setAt(answer.path ?? path);
       setParent(answer.parent ?? "");
       setEntries(answer.entries ?? []);
-      return true;
+      return { read: true };
     } catch (e) {
       // The listing stays, so an unreadable folder does not jump back to the top.
       const id = silentTarget(path, e);
       if (id === undefined) setError(pickTrouble(path, e, t));
       else setSilent({ id, path });
-      return false;
+      return { read: false, silent: id };
     } finally {
       setBusy(false);
       setOpening(null);
@@ -90,7 +91,7 @@ export function FolderPicker({
    * phone's shared folders would otherwise end there.
    */
   const climb = async () => {
-    if (!(await go(parent))) await go(within);
+    if (!(await go(parent)).read) await go(within);
   };
 
   /** Makes the folder and opens it, since it is usually the one about to be chosen. */
@@ -116,10 +117,15 @@ export function FolderPicker({
   useEffect(() => {
     if (!visible) return;
     setNaming(null);
-    void go(start || within).then((read) => {
-      if (!read && start && start !== within) void go(within, true);
+    void go(start || within).then(({ read, silent }) => {
+      const back = read ? undefined : fallbackFor(start, within, silent);
+      if (back !== undefined) void go(back, true);
     });
   }, [visible, start, within, go]);
+
+  // Targets stand among the folders at the top level.
+  const listed = entries.length + (at ? 0 : targets.length);
+  const view = pickView({ at, opening, silent, busy, entries: listed });
 
   const row = (label: string, onPress: () => void, glyph: string) => (
     <Press
@@ -149,7 +155,7 @@ export function FolderPicker({
           onPress={() => {}}
         >
           <Body>{t("pick.title")}</Body>
-          <Caption>{labelledSide(opening ?? at) || t("pick.roots")}</Caption>
+          <Caption>{view.place || t("pick.roots")}</Caption>
 
           {silent && !busy ? (
             <View
@@ -177,7 +183,7 @@ export function FolderPicker({
                 <ActivityIndicator color={accent} size="small" />
                 <Caption>{t("pick.loading")}</Caption>
               </View>
-            ) : (
+            ) : !view.list ? null : (
               <>
                 {at && at !== within ? row(t("pick.up"), () => void climb(), "IconBack") : null}
                 {/* Targets at the top level only, where they cannot pass for a subfolder. */}
