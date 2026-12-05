@@ -1442,6 +1442,9 @@ body {
 [data-testid="group-card"] .glim-panel .glim-panel {
   background-color: var(--stone-surface2);
 }
+[data-testid="group-card"] .glim-panel .glim-panel .glim-row-glyph {
+  background-color: var(--stone-surface3);
+}
 
 /* The group card a job is carried out of stays above the cards it passes, or
    the job would slide under the next one. */

@@ -515,7 +515,7 @@ down** in the menus, and Alt with an arrow key, do the same from the keyboard.
 **New group** is in the More menu beside **Add a job** and in the group field
 of the job window, and a group's menu changes its name and colour or
 deletes it. Deleting a group leaves its jobs, which then stand without one.
-The arrow beside a group's name folds it away, and each browser remembers
+The arrow at the start of a group's card folds it away, and each browser remembers
 what it folded.
 
 **Run group** runs the group's jobs one after another and stops at the first

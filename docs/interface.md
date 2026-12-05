@@ -71,21 +71,21 @@ settings** brings back every job from a backup file; **Start** goes to Jobs.
 
 ## Jobs
 
-Every job is a row on the Jobs page: the tile of its direction, its name,
-how its last run went, **Run now** and **More**. The jobs without a group
-stand in the **Jobs** card, and each group has a card of its own below it.
-The jobs stand in the order of their names until you move one. Hold a job
-down with the mouse or a finger and drag it, and the others make room while
-it is carried. Drag it into another card and it joins that group. Alt and an
-arrow key move the job that has the focus. The first move keeps that order in the
+Every job is a card on the Jobs page. Its name stands in the notch, and the
+card shows the tile of its direction, its two sides, its schedule, how its last
+run went, **Run now** and **More**. The jobs without a group come first, and each group follows as a
+card that holds its jobs' cards. The jobs stand in the order of their names
+until you move one. Hold a job down with the mouse or a finger and drag it,
+and the others make room while it is carried. Drag it into a group's card and
+it joins that group, or above the groups to take it out. Alt and an arrow key
+move the job that has the focus. The first move keeps that order in the
 configuration file, a new job goes to the end, and History, Trash and
 Conflicts offer the jobs in the same order in their Job filter.
 
 **Detailed** and **Compact** under **Job list** on the **Look** tile switch the
-view, and each browser keeps its choice. Detailed puts the job's two sides, its
-schedule and its next run on a second line under the name. Compact keeps every
-job to one line and moves those into the (i) beside the name, which also says
-why the last run failed. More holds everything else the job's page offers: **Edit**,
+view, and each browser keeps its choice. Detailed shows each job as a card.
+Compact keeps every job to one row with its name, its status, its last run and
+the buttons, and says under the name why the last run failed. More holds everything else the job's page offers: **Edit**,
 **Duplicate**, **Preview**, **Check this job**, **Find duplicates**, **Open this
 job's trash** and **Remove**. Edit, Duplicate and Remove open their window on
 the jobs page; Preview, Check and Find duplicates open the job's page at that
@@ -97,14 +97,15 @@ orange and lead to the finding or the conflict. The counts beside
 **Conflicts** and **Anomalies** in the sidebar say how much waits across all
 jobs.
 
-A click anywhere else on the row opens the job's page.
+A click anywhere else on the card opens the job's page.
 
-A group's name stands in the notch of its card, and the arrow beside it folds
-the card down to its head. The top edge says how many of the group's jobs
-last ran well and holds **Run group** and a menu that renames the group,
-changes its colour, moves it or deletes it. Hold a group's card down to drag
-it past the others, and its jobs go with it. A colour chosen for a group
-colours its notch, and a colour chosen for a job or its group tints its row.
+A group's name stands in the notch of its card. The line under it starts with
+the arrow that folds the card down to that line, says how many of the group's
+jobs last ran well and ends with **Run group** and a menu that renames the
+group, changes its colour, moves it or deletes it. A group without jobs says
+so and waits for one to be dragged in. Hold a group's card down to drag it
+past the others, and its jobs go with it. A colour chosen for a group colours
+its notch and those of its jobs, unless a job has a colour of its own.
 
 **Add a job** stands at the bottom right. **More** beside it has **Run all**,
 **Stop all** and **Pause automatic runs**, which holds every schedule, watcher

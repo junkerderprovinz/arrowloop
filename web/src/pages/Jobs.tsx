@@ -52,7 +52,7 @@ import { useToast } from '../lib/toast'
  * Making a job is what the page is for, so it is the corner's action.
  *
  * The cards and rows stand in the engine's order. Holding the mouse button
- * or a finger on a job or a group's heading lifts it to be dragged, and Alt
+ * or a finger on a job or a group's card lifts it to be dragged, and Alt
  * with an arrow key or its menu moves it a place. The first move makes that
  * order the person's own. Filter and Sort above them narrow and order the
  * list for this browser, and while either is on a held job says why it stays
