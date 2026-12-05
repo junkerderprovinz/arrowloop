@@ -1502,3 +1502,30 @@ body {
 .glim-empty:not(.glim-card) {
   min-height: 3.5rem;
 }
+
+/* An empty card with an action keeps its words in the middle of the card and
+   the action in the corner under them, both in one cell with the heading.
+   Bound for GlimStone with the rule above. A phone keeps them stacked, so
+   a title that wraps never runs into the button. */
+@media (min-width: 40rem) {
+  .glim-panel:has(> .glim-empty:not(.glim-card) + :last-child),
+  .glim-panel:has(> .glim-signin-tile-body > .glim-empty + .glim-signin-tile-foot),
+  .glim-signin-tile-body:has(> .glim-empty + .glim-signin-tile-foot) {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  :is(.glim-panel, .glim-signin-tile-body):has(> .glim-empty:not(.glim-card) + :last-child) > *,
+  .glim-panel:has(> .glim-signin-tile-body > .glim-empty + .glim-signin-tile-foot) > * {
+    grid-area: 1 / 1;
+  }
+  .glim-panel:has(> .glim-empty:not(.glim-card) + :last-child) > .glim-panel-heading,
+  .glim-panel:has(> .glim-signin-tile-body > .glim-empty + .glim-signin-tile-foot) > .glim-panel-heading {
+    align-self: start;
+  }
+  :is(.glim-panel, .glim-signin-tile-body) > .glim-empty:not(.glim-card):has(+ :last-child) {
+    min-height: 7.5rem;
+  }
+  :is(.glim-panel, .glim-signin-tile-body) > .glim-empty:not(.glim-card) + :last-child {
+    align-self: end;
+  }
+}
