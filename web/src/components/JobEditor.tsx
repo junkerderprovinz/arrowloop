@@ -23,6 +23,9 @@ export type JobConfig = ReturnType<typeof useJobConfig>
  */
 export type EditedJobs = Pick<JobConfig, 'jobs' | 'known' | 'remotes' | 'busy' | 'patch' | 'replace' | 'save'> & {
   remove?: JobConfig['remove']
+  /** The groups the job can join. Another instance's job window offers none. */
+  groups?: JobConfig['groups']
+  addGroup?: JobConfig['addGroup']
 }
 
 /**
@@ -124,6 +127,8 @@ export function JobEditor({
       <JobForm
         job={job}
         others={(config.jobs ?? []).filter((_, i) => i !== at)}
+        groups={config.groups}
+        onAddGroup={config.addGroup}
         remotes={config.remotes}
         added={added}
         patch={patch}

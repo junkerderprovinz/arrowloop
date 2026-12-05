@@ -169,6 +169,9 @@ func run() error {
 		return err
 	}
 	defer hist.Close()
+	if first, err := hist.FirstRuns(ctx); err == nil {
+		cfg = cfg.Backdate(first, log.Printf)
+	}
 	// Closed ahead of the history, so the lines still waiting are written.
 	system := systemlog.New(hist)
 	defer system.Close()

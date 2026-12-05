@@ -116,6 +116,13 @@ export const RELEASES: Release[] = [
         text: 'new.change.keepLinks',
         names: { option: 'edit.links' },
       },
+      {
+        id: 'job-list-tools',
+        at: ['/jobs'],
+        where: JOBS,
+        text: 'new.change.jobListTools',
+        names: { filter: 'list.filter', sort: 'list.sort' },
+      },
     ],
   },
   {

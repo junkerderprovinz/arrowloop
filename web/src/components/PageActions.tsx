@@ -67,6 +67,7 @@ export function PageAction({
   disabled = false,
   busy = false,
   title,
+  panel,
   ref,
 }: {
   label: string
@@ -79,6 +80,8 @@ export function PageAction({
   busy?: boolean
   /** What changes about the action: that it runs, or why it cannot. */
   title?: string
+  /** Whether the panel the button opens stands open, for a button that opens one. */
+  panel?: boolean
   ref?: Ref<HTMLButtonElement>
 }) {
   const narrow = useNarrow()
@@ -96,6 +99,7 @@ export function PageAction({
       title={title}
       size="key"
       className={narrow ? 'glim-glyph-only' : undefined}
+      {...(panel === undefined ? {} : { 'aria-haspopup': 'dialog' as const, 'aria-expanded': panel })}
     />
   )
 }

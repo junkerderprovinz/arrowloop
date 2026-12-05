@@ -1430,3 +1430,69 @@ body {
 [data-fortress-card] .glim-fortress-actions > * {
   box-shadow: none;
 }
+
+/* Local addition, bound for GlimStone with the list group: a colour somebody
+   chose for one item shows whatever the rainbow setting, since it means
+   something the row's place does not. The same redefinitions as
+   [data-rainbow] .glim-hue, for the item and every hue position inside it. */
+:is(.glim-hue-own, .glim-hue-own .glim-hue) {
+  --accent: var(--item-hue);
+  --accent-contrast: var(--item-hue-ink);
+  --accent-soft: var(--item-hue-soft);
+  --accent-glyph: var(--item-hue-glyph);
+  --accent-hover: color-mix(in srgb, var(--item-hue) 85%, var(--stone-text));
+  --accent-raised: var(--item-hue-raised);
+  --focus-ring: var(--item-hue-ring);
+  --hover: light-dark(oklab(from var(--accent) 0.885 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.345 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+  --hover-raised: light-dark(oklab(from var(--accent) 0.86 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.41 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+  --color-accent: var(--item-hue);
+  --color-accentContrast: var(--item-hue-ink);
+  --color-accentSoft: var(--item-hue-soft);
+  --color-accentGlyph: var(--accent-glyph);
+  --color-accentHover: var(--accent-hover);
+  --color-accentRaised: var(--accent-raised);
+  --color-hover: var(--hover);
+  --color-hoverRaised: var(--hover-raised);
+}
+[data-oled] :is(.glim-hue-own, .glim-hue-own .glim-hue) {
+  --hover: light-dark(oklab(from var(--accent) 0.885 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.315 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+  --hover-raised: light-dark(oklab(from var(--accent) 0.86 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.405 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+}
+.glim-tint.glim-hue-own {
+  box-shadow: inset 0 0 0 999px var(--item-hue-wash);
+}
+
+/* Local addition, bound for GlimStone: the choices in a filter panel are list
+   entries, which since GlimStone 5 have no tile of their own: the chosen one
+   is filled, and one under the pointer takes the hover tile as a thumb strip's
+   segment does. */
+.al-choice-list .glim-sel--chip .glim-sel-seg:not(.glim-active) {
+  background-color: transparent;
+}
+.al-choice-list .glim-sel--chip .glim-sel-seg:not(.glim-active):not(:disabled):hover {
+  background-color: var(--hover-raised);
+}
+.al-choice-list .glim-sel--chip .glim-sel-seg {
+  justify-content: flex-start;
+}
+
+/* A job's card in its group's card lies on the group's surface, so it takes
+   the nested step a SubCard takes. */
+[data-testid="group-card"] .glim-panel .glim-panel {
+  background-color: var(--stone-surface2);
+}
+[data-testid="group-card"] .glim-panel .glim-panel .glim-row-glyph {
+  background-color: var(--stone-surface3);
+}
+
+/* The group card a job is carried out of stays above the cards it passes, or
+   the job would slide under the next one. */
+.glim-drag-rows > [data-held="true"] {
+  z-index: var(--drag-lift-z);
+}
+
+/* Local addition, bound for GlimStone: the open list of a select stands with
+   the menus above the windows. A window of this app is a layer of the page
+   rather than the top layer, and a field that comes with the window puts its
+   list into the page before the window itself, where the same layer hid it. */
+.glim-select-positioner { z-index: var(--z-menu); }

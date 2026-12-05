@@ -10,6 +10,7 @@ import { brandTile, Glyph, ProviderMark } from "../glyphs";
 import { AccessNotice, tellAfterSaving, useFileAccess } from "../fileAccess";
 import { PairedFilesNotice } from "../notice";
 import { useT, type T } from "../i18n";
+import { GroupWindow, HueRow, newGroupId } from "../jobGroups";
 import type { JobsStack, Nav } from "../nav";
 import { space, text } from "../theme";
 import { useEngineSettings } from "../settings";
@@ -63,6 +64,7 @@ import { phoneFolder } from "../../../web/src/lib/side.data";
 import { overNetwork } from "../../../web/src/lib/localTarget";
 import { vpnChoiceNote, type VpnState } from "../../../web/src/lib/vpn";
 import { capitalized } from "../../../web/src/lib/capitalized";
+import type { JobGroup } from "../../../web/src/lib/jobGroups";
 import {
   MAX_MIN_AGE,
   MIN_AGE_PRESETS,
@@ -79,6 +81,9 @@ import { nameAndKind, providerName } from "../../../web/src/lib/optionHint";
 /** How long a field waits before it writes itself, so a typed path is one write. */
 const WRITE_AFTER = 700;
 
+/** The group field's entry that names a new group, which no group id can be. */
+const NEW_GROUP = "+";
+
 export function JobEdit() {
   // Opening and editing a job share this screen; see App.tsx.
   const route = useRoute<RouteProp<JobsStack, "JobEdit" | "JobDetail">>();
@@ -89,6 +94,9 @@ export function JobEdit() {
 
   const [job, setJob] = useState<JobConfig | null>(null);
   const [jobs, setJobs] = useState<JobConfig[]>([]);
+  const [groups, setGroups] = useState<JobGroup[]>([]);
+  // The group the editor is naming, to put the job in once it is saved.
+  const [making, setMaking] = useState<JobGroup | null>(null);
   const [error, setError] = useState("");
 
   const { settings: engineSettings, reload: reloadSettings } = useEngineSettings(true);
@@ -99,6 +107,7 @@ export function JobEdit() {
     api.config().then(
       (c) => {
         setJobs(c.jobs);
+        setGroups(c.groups ?? []);
         const found = editing ? c.jobs.find((j) => j.name === editing) : undefined;
         setJob((was) => was ?? (found ? { ...found } : startingJob(engineSettings?.newJob, t("edit.newJob"))));
       },
@@ -204,6 +213,7 @@ export function JobEdit() {
       api.config().then(
         (c) => {
           setJobs(c.jobs);
+          setGroups(c.groups ?? []);
           const found = c.jobs.find((j) => j.name === (savedAs.current ?? editing));
           if (found && !pending.current) setJob({ ...found });
         },
@@ -286,6 +296,19 @@ export function JobEdit() {
         },
       },
     ]);
+  };
+
+  // A group made here is saved at once and alone, so the job's own edits
+  // still wait for its Save or its pause, and the job goes into it.
+  const addGroup = async (group: JobGroup) => {
+    try {
+      const saved = await api.saveGroups([...groups, group], []);
+      setGroups(saved.groups);
+      set({ group: group.id }, true);
+      setMaking(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
   };
 
   if (!job) return <Empty title={t("jobs.historyLoading")} detail={error || undefined} />;
@@ -511,6 +534,24 @@ export function JobEdit() {
           ) : null}
         </Section>
 
+        <Section title={t("edit.cardList")} hue={1}>
+          <AxisLabel hint={t("edit.groupHint")}>{t("edit.group")}</AxisLabel>
+          <Dropdown
+            wide
+            label={t("edit.group")}
+            value={job.group ?? ""}
+            options={[
+              { value: "", label: t("edit.groupNone") },
+              ...groups.map((g) => ({ value: g.id, label: g.name })),
+              { value: NEW_GROUP, label: t("groups.add") },
+            ]}
+            onChange={(group) => (group === NEW_GROUP ? setMaking({ id: newGroupId(), name: "" }) : set({ group: group || undefined }, true))}
+          />
+          <AxisLabel hint={t("edit.colorHint")}>{t("edit.color")}</AxisLabel>
+          {/* Written after a pause, since the picker hands over every colour it passes. */}
+          <HueRow value={job.color} onChange={(color) => set({ color })} />
+        </Section>
+
         <Section title={t("edit.inclusions")} hue={3}>
           <AxisLabel hint={t("edit.includeSetsHint")}>{t("edit.excludeSets")}</AxisLabel>
           <SharedListPicker job={job} lists={lists} jobs={jobs} way="include" set={set} onLists={reloadSettings} onManage={manageLists} />
@@ -558,6 +599,15 @@ export function JobEdit() {
         </Section>
         {editing ? <UsualSection job={editing} /> : null}
       </Disclosure>
+
+      {making ? (
+        <GroupWindow
+          group={making}
+          taken={groups.map((g) => g.name)}
+          onSave={(group) => void addGroup(group)}
+          onClose={() => setMaking(null)}
+        />
+      ) : null}
 
       {/* The control that goes ahead sits on the right. A saved job writes
           itself, so its Save only writes what waits and closes the screen. */}

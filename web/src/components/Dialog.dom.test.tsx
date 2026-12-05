@@ -1,9 +1,15 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { storageKey } from '../lib/storage'
 import { Dialog } from './Dialog'
+import { Choice } from './Field'
+
+const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'index.css'), 'utf8')
 
 afterEach(cleanup)
 
@@ -65,6 +71,21 @@ describe('a window', () => {
     expect(document.activeElement).toBe(behind)
     behind.remove()
   })
+
+  it('leaves Escape to a colour picker opened from inside it', () => {
+    const onClose = vi.fn()
+    render(
+      <Dialog title="Edit" onClose={onClose}>
+        <p>Body</p>
+      </Dialog>,
+    )
+    const picker = document.createElement('div')
+    picker.className = 'glim-picker-popover'
+    document.body.append(picker)
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(onClose).not.toHaveBeenCalled()
+    picker.remove()
+  })
 })
 
 describe('a window that can be resized', () => {
@@ -95,5 +116,25 @@ describe('a window that can be resized', () => {
     fireEvent.pointerMove(grip, { clientX: 150, clientY: 130, pointerId: 1 })
     fireEvent.pointerUp(grip, { clientX: 150, clientY: 130, pointerId: 1 })
     expect(JSON.parse(localStorage.getItem(storageKey('dialog-run')) ?? 'null')).toEqual({ w: 700, h: 460 })
+  })
+})
+
+describe('a window with a field', () => {
+  it("opens the field's list above itself, though the list lands earlier in the page", () => {
+    globalThis.ResizeObserver ??= class {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    } as unknown as typeof ResizeObserver
+    render(
+      <Dialog title="Edit" onClose={() => undefined}>
+        <Choice value="a" onChange={() => undefined} label="Group" options={[{ value: 'a', label: 'A' }]} />
+      </Dialog>,
+    )
+    const list = document.querySelector('.glim-select-positioner')!
+    const window = document.querySelector('.glim-modal-backdrop')!
+    // Both stand on the same layer, where the later one in the page covers the other.
+    expect(list.compareDocumentPosition(window) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(css).toMatch(/\.glim-select-positioner\s*\{\s*z-index:\s*var\(--z-menu\);?\s*\}/)
   })
 })

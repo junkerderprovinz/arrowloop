@@ -745,6 +745,27 @@ func (d *DB) EachRecent(ctx context.Context, jobs []string, n int) (map[string][
 	return out, nil
 }
 
+// FirstRuns returns when each job's oldest run the history still holds
+// started, by the job's id, or by its name for a run from before the ids.
+func (d *DB) FirstRuns(ctx context.Context) (map[string]time.Time, error) {
+	rows, err := d.sql.QueryContext(ctx,
+		`SELECT COALESCE(NULLIF(job_id, ''), job), MIN(started) FROM runs GROUP BY 1`)
+	if err != nil {
+		return nil, fmt.Errorf("first runs: %w", err)
+	}
+	defer rows.Close()
+	out := map[string]time.Time{}
+	for rows.Next() {
+		var key string
+		var started int64
+		if err := rows.Scan(&key, &started); err != nil {
+			return nil, fmt.Errorf("first runs: %w", err)
+		}
+		out[key] = time.Unix(0, started).UTC()
+	}
+	return out, rows.Err()
+}
+
 // LastSuccess returns when a job last finished its work without an error, and
 // whether it ever has. A stopped run did not finish it, nor did one the
 // network left.

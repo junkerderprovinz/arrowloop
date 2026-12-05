@@ -24,6 +24,9 @@ import { takesNothing } from '../lib/sharedLists'
 import { overNetwork } from '../lib/localTarget'
 import { tunnelName, vpnChoiceNote, type VpnState } from '../lib/vpn'
 import { useT } from '../lib/i18n'
+import type { JobGroup } from '../lib/jobGroups'
+import { HueChoice } from '../components/HueChoice'
+import { JobGroupWindow, newGroupId } from '../components/JobGroupCard'
 
 /**
  * What a new job starts out ignoring: files the operating system or a tool
@@ -60,6 +63,7 @@ export const DEFAULT_EXCLUDES = [
 export function useJobConfig(onSaved: () => void) {
   const { t } = useT()
   const [jobs, setJobs] = useState<RawJob[] | null>(null)
+  const [groups, setGroups] = useState<JobGroup[]>([])
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -70,7 +74,10 @@ export function useJobConfig(onSaved: () => void) {
   useEffect(() => {
     api
       .config()
-      .then((c) => setJobs(c.jobs))
+      .then((c) => {
+        setJobs(c.jobs)
+        setGroups(c.groups ?? [])
+      })
       .catch((e: Error) => setError(e.message))
     // The engine's own values for every setting a job carries, which a new
     // job starts from. Without them it starts empty and the engine fills in
@@ -257,6 +264,47 @@ export function useJobConfig(onSaved: () => void) {
   )
 
   /**
+   * Writes the groups and where each job stands, as a drop or a change to a
+   * group leaves them, and takes back the order and the groups from the file.
+   */
+  const regroup = useCallback(
+    async (next: JobGroup[], placed: { job: string; group: string }[]) => {
+      setError(null)
+      try {
+        const saved = await api.saveGroups(next, placed)
+        setGroups(saved.groups ?? [])
+        const { jobs: file } = await api.config()
+        setJobs(file)
+        onSaved()
+        return true
+      } catch (e) {
+        setError((e as Error).message)
+        return false
+      }
+    },
+    [onSaved],
+  )
+
+  /**
+   * Adds a group, made in a job's window, and leaves the jobs alone: the job
+   * joins it with the window's own save, and the other jobs keep their edits.
+   */
+  const addGroup = useCallback(
+    async (group: JobGroup) => {
+      setError(null)
+      try {
+        const saved = await api.saveGroups([...groups, group], [])
+        setGroups(saved.groups ?? [])
+        return true
+      } catch (e) {
+        setError((e as Error).message)
+        return false
+      }
+    },
+    [groups],
+  )
+
+  /**
    * Copies a job as a draft in the form, not yet written, and returns its
    * index. The copy's name, own state database and held state come from
    * jobCopy, shared with the phone.
@@ -283,7 +331,7 @@ export function useJobConfig(onSaved: () => void) {
     [jobs, t],
   )
 
-  return { jobs, known, remotes, newJob, error, saved, busy, patch, replace, save, add, remove, setDisabled, amend, duplicate, reorder }
+  return { jobs, groups, known, remotes, newJob, error, saved, busy, patch, replace, save, add, remove, setDisabled, amend, duplicate, reorder, regroup, addGroup }
 }
 
 /** The state file's box, wide enough to read a path beside its name. */
@@ -332,6 +380,8 @@ export function JobSides({
 export function JobForm({
   job,
   others = [],
+  groups = [],
+  onAddGroup,
   remotes,
   added,
   patch,
@@ -339,6 +389,10 @@ export function JobForm({
   job: RawJob
   /** The configuration's other jobs, any of which this one can start next. */
   others?: RawJob[]
+  /** The groups the job can be listed in. */
+  groups?: JobGroup[]
+  /** Writes a group made here, which the job then joins. Without it no group can be made here. */
+  onAddGroup?: (group: JobGroup) => Promise<boolean>
   remotes: Remote[]
   /** A job made for this window, which opens with "Advanced" closed. */
   added: boolean
@@ -357,6 +411,7 @@ export function JobForm({
     ? Object.entries({ ...lists.sets, ...lists.files }).flatMap(([name, patterns]) => (patterns.length === 0 ? [name] : []))
     : []
   const direction: Direction = job.direction ?? 'both'
+  const [making, setMaking] = useState<JobGroup | null>(null)
   const schedule = useSchedule({
     value: job.schedule ?? '',
     watch: !!job.watch,
@@ -429,6 +484,26 @@ export function JobForm({
                     </span>
                   </SettingRow>
                 </div>
+              </SubCard>
+
+              <SubCard title={t('edit.cardList')}>
+                <SettingRow label={t('edit.group')} hint={t('edit.groupHint')}>
+                  <span className="grid w-72 max-w-full">
+                    <Choice
+                      value={job.group ?? ''}
+                      onChange={(v) => (v === NEW_GROUP ? setMaking({ id: newGroupId(), name: '' }) : patch({ group: v || undefined }))}
+                      label={t('edit.group')}
+                      options={[
+                        { value: '', label: t('edit.groupNone') },
+                        ...groups.map((g) => ({ value: g.id, label: g.name })),
+                        ...(onAddGroup ? [{ value: NEW_GROUP, label: t('groups.add') }] : []),
+                      ]}
+                    />
+                  </span>
+                </SettingRow>
+                <SettingRow label={t('edit.color')} hint={t('edit.colorHint')}>
+                  <HueChoice value={job.color} onChange={(color) => patch({ color })} label={t('edit.color')} />
+                </SettingRow>
               </SubCard>
 
               <SubCard title={t('settings.transfer')}>
@@ -574,9 +649,26 @@ export function JobForm({
           </div>
         </Collapsible>
       </div>
+      {making && onAddGroup && (
+        <JobGroupWindow
+          group={making}
+          taken={groups.map((g) => g.name)}
+          onSave={(group) =>
+            void onAddGroup(group).then((ok) => {
+              if (!ok) return
+              patch({ group: group.id })
+              setMaking(null)
+            })
+          }
+          onClose={() => setMaking(null)}
+        />
+      )}
     </div>
   )
 }
+
+/** The group field's entry that makes a new group, which no id the engine gives can be. */
+const NEW_GROUP = '+'
 
 /**
  * The groups of "Advanced", arriving one after another each time it opens, on

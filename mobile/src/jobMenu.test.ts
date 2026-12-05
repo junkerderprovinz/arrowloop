@@ -17,12 +17,11 @@ const act: JobMenuActions = {
 const sides = ["Photos", "NAS"] as const;
 const rows = (entries: CardEntry[]) => entries.map((e) => (e === "-" ? "-" : e.label));
 
-test("the job card lists every action in the shared groups, with no line above Delete", () => {
+test("the job card lists every action in the shared order, with no lines between them", () => {
   assert.deepEqual(rows(jobMenu(t, sides, act, "card")), [
     "action.open",
     "action.edit",
     "edit.duplicate",
-    "-",
     "jobs.preview",
     "jobs.check",
     "jobs.dupes",

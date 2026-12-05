@@ -224,6 +224,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/jobs", s.createJob)
 	mux.HandleFunc("GET /api/jobs/{name}/plan", s.previewJob)
 	mux.HandleFunc("POST /api/jobs/{name}/run", s.runJob)
+	mux.HandleFunc("POST /api/groups/{id}/run", s.runGroup)
 	mux.HandleFunc("POST /api/jobs/{name}/stop", s.stopJob)
 	mux.HandleFunc("POST /api/jobs/{name}/check", s.checkJob)
 	mux.HandleFunc("GET /api/jobs/{name}/verify", s.verifyJob)
@@ -255,6 +256,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/config", s.readConfig)
 	mux.HandleFunc("PUT /api/config", s.writeConfig)
 	mux.HandleFunc("PUT /api/jobs/order", s.writeJobOrder)
+	mux.HandleFunc("PUT /api/groups", s.writeGroups)
 	mux.HandleFunc("GET /api/settings", s.readSettings)
 	mux.HandleFunc("PUT /api/settings", s.writeSettings)
 	mux.HandleFunc("POST /api/notify/test", s.testNotify)
@@ -650,6 +652,20 @@ func (s *Server) runJob(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusAccepted, map[string]string{"job": name, "status": "started"})
 }
 
+func (s *Server) runGroup(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if _, ok := s.Runner.Config().FindGroup(id); !ok {
+		writeError(w, http.StatusNotFound, fmt.Errorf("no group with the id %q", id))
+		return
+	}
+	// The runs outlive the request, as a single job's run does.
+	go func() {
+		// Each failure is already in its run's log and goes to the notifier.
+		_ = s.Runner.RunGroup(context.Background(), id)
+	}()
+	writeJSON(w, http.StatusAccepted, map[string]string{"group": id, "status": "started"})
+}
+
 // parseDay reads a plain date in the machine's own time zone. With end set it
 // means the last instant of the day, so "until the 9th" includes the 9th.
 func parseDay(raw string, end bool) time.Time {
@@ -989,7 +1005,11 @@ func (s *Server) readConfig(w http.ResponseWriter, r *http.Request) {
 	if jobs == nil {
 		jobs = []map[string]any{}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"jobs": jobs})
+	groups := s.Runner.Config().Groups
+	if groups == nil {
+		groups = []job.Group{}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"jobs": jobs, "groups": groups})
 }
 
 // readRawConfig hands back the configuration file byte for byte, so a backup
@@ -1271,6 +1291,29 @@ func (s *Server) writeJobOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	s.Runner.Reload(next)
 	writeJSON(w, http.StatusOK, map[string]any{"jobs": len(next.Jobs)})
+}
+
+// writeGroups writes the groups and where the list puts each job. Like a move,
+// it carries no job settings.
+func (s *Server) writeGroups(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Groups []job.Group  `json:"groups"`
+		Jobs   []job.Placed `json:"jobs"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
+		return
+	}
+
+	s.saving.Lock()
+	defer s.saving.Unlock()
+	next, err := s.Runner.Config().SaveGroups(body.Groups, body.Jobs)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	s.Runner.Reload(next)
+	writeJSON(w, http.StatusOK, map[string]any{"groups": next.Groups})
 }
 
 // writeConfig replaces the job list and reloads the schedules. The whole list

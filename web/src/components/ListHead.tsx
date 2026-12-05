@@ -415,18 +415,22 @@ function ResizeHandle({
 }
 
 /** What a head's ▾ opens, under the ▾, until a press outside it or Escape. */
-function FilterPanel({
+export function FilterPanel({
   label,
   anchor,
   onClose,
+  narrow = false,
   children,
 }: {
   label: string
   anchor: RefObject<HTMLElement | null>
   onClose: () => void
+  /** For a single list of short choices, which a wide panel would only stretch. */
+  narrow?: boolean
   children: ReactNode
 }) {
   const panel = useRef<HTMLDivElement>(null)
+  const widest = narrow ? '16rem' : '26rem'
   const [at, setAt] = useState<{ left: number; top: number; maxHeight: number; room: number } | null>(null)
   const hue = usePortalHue(true, anchor)
   const close = useRef(onClose)
@@ -436,17 +440,26 @@ function FilterPanel({
     const trigger = anchor.current
     const el = panel.current
     if (!trigger || !el) return
-    const viewport = { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }
-    const head = (trigger.closest('[role="columnheader"]') ?? trigger).getBoundingClientRect()
-    const column = trigger.closest('main')?.getBoundingClientRect() ?? { left: 0, right: viewport.width, top: 0, bottom: viewport.height }
-    const place = placeUnderHead(
-      head,
-      trigger.getBoundingClientRect(),
-      { width: el.offsetWidth, height: el.scrollHeight },
-      { left: column.left, right: column.right, top: Math.max(0, column.top), bottom: Math.min(viewport.height, column.bottom) },
-      document.documentElement.dir === 'rtl',
-    )
-    setAt({ ...place, room: column.right - column.left - 2 * BUBBLE_VIEWPORT_MARGIN })
+    const place = () => {
+      const viewport = { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }
+      const head = (trigger.closest('[role="columnheader"]') ?? trigger).getBoundingClientRect()
+      const column = trigger.closest('main')?.getBoundingClientRect() ?? { left: 0, right: viewport.width, top: 0, bottom: viewport.height }
+      const spot = placeUnderHead(
+        head,
+        trigger.getBoundingClientRect(),
+        { width: el.offsetWidth, height: el.scrollHeight },
+        { left: column.left, right: column.right, top: Math.max(0, column.top), bottom: Math.min(viewport.height, column.bottom) },
+        document.documentElement.dir === 'rtl',
+      )
+      setAt({ ...spot, room: column.right - column.left - 2 * BUBBLE_VIEWPORT_MARGIN })
+    }
+    place()
+    // Narrowed to the column, the choices wrap and the panel grows, which a
+    // panel opening upwards from the corner has to rise by.
+    if (typeof ResizeObserver === 'undefined') return
+    const watch = new ResizeObserver(place)
+    watch.observe(el)
+    return () => watch.disconnect()
   }, [anchor])
 
   useEffect(() => {
@@ -480,14 +493,14 @@ function FilterPanel({
         ref={panel}
         role="dialog"
         aria-label={label}
-        className={`fixed z-50 flex w-max min-w-[16rem] max-w-[min(90vw,26rem)] flex-col gap-4 overflow-y-auto rounded-card bg-stone-surface p-4 shadow-2xl glim-fade${
+        className={`fixed z-50 flex w-max min-w-[16rem] max-w-[90vw] flex-col gap-4 overflow-y-auto rounded-card bg-stone-surface p-4 shadow-2xl glim-fade${
           hue.className ? ` ${hue.className}` : ''
         }`}
         style={
           {
             left: at?.left ?? -9999,
             top: at?.top ?? -9999,
-            maxWidth: at ? `min(26rem, ${at.room}px)` : undefined,
+            maxWidth: `min(${widest}, ${at ? `${at.room}px` : '90vw'})`,
             maxHeight: at?.maxHeight,
             ...(hue.style ?? {}),
           } as CSSProperties
@@ -509,15 +522,17 @@ export function FilterChoice<T extends string>({
   options,
   value,
   onChange,
+  titled = true,
 }: {
   label: string
   options: Option<T>[]
   value: T
   onChange: (next: T) => void
+  titled?: boolean
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <span className="text-meta text-stone-textMuted">{label}</span>
+    <div className="al-choice-list flex flex-col gap-1.5">
+      {titled && <span className="text-meta text-stone-textMuted">{label}</span>}
       <Selector<T> label={label} options={options} value={value} onChange={onChange} scale="small" variant="chip" hug stack dense={options.length > DENSE_FROM} />
     </div>
   )

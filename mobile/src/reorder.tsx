@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 import { Animated, Easing, View, type CellRendererProps, type GestureResponderEvent, type LayoutChangeEvent, type ViewProps } from "react-native";
 
 import { dropIndex, type DropRect } from "../../web/src/lib/glimstone/dropIndex";
+import { withArrivals } from "../../web/src/lib/jobOrder";
+import { takerAt } from "./listGroups";
 import { useMotion, useSystemReduced } from "./motion";
 
 // A list's items put in a new order by a long press and a drag, the phone's
@@ -33,6 +35,9 @@ const PHASES = [0, 0.5, 0.33] as const;
 /** Samples of one swing there and back, enough for the interpolation to read as a curve. */
 const STEPS = 16;
 
+/** How long the held item rests on one that takes it before that one is told, as the web's REST_MS. */
+const REST_MS = 500;
+
 interface Slot {
   y: number;
   height: number;
@@ -56,6 +61,8 @@ export function MoveScope({ cells, children }: { cells: Cells; children: ReactNo
 export interface Reorder {
   /** The item in the hand, or null. */
   held: string | null;
+  /** The item the held one is over and would go into if let go, or null. */
+  target: string | null;
   /** For an item's long press: lifts it under the finger. */
   lift: (id: string, e: GestureResponderEvent) => void;
   /** For an item's press out: puts a lifted item down where it is if the finger never moved. */
@@ -68,20 +75,36 @@ export interface Reorder {
   cells: Cells;
 }
 
+export interface MoveOptions {
+  /** Whether the item `over` takes the held one when it is let go there, as a group's heading takes a job. */
+  takes?: (held: string, over: string) => boolean;
+  /** The held item has rested on one that takes it for a moment, as a folded group opens then. */
+  onRest?: (over: string) => void;
+}
+
 /**
  * The drag for a column of ids. `onReorder` gets the full new order after a
- * drop that changed it, and the caller draws the items in that order.
+ * drop that changed it, and the caller draws the items in that order. A drop
+ * on an item that takes the held one comes with `drop`, whatever the order.
  */
-export function useHoldToMove(ids: readonly string[], onReorder: (ids: string[]) => void): Reorder {
+export function useHoldToMove(
+  ids: readonly string[],
+  onReorder: (ids: string[], drop?: { held: string; into: string }) => void,
+  options: MoveOptions = {},
+): Reorder {
   const { intensity, ms } = useMotion();
   // Unlike the lift, the tremble yields to Android's setting at storm too.
   const reduced = useSystemReduced();
   const [held, setHeld] = useState<string | null>(null);
+  const [target, setTarget] = useState<string | null>(null);
   const slots = useRef(new Map<string, Slot>());
   const shifts = useRef(new Map<string, Animated.Value>());
+  // Where each shift is headed, which the search for a target reads.
+  const offsets = useRef(new Map<string, number>());
   const follow = useRef(new Animated.Value(0)).current;
   const grow = useRef(new Animated.Value(1)).current;
-  const drag = useRef<{ id: string; startY: number; order: string[]; taken: boolean } | null>(null);
+  const drag = useRef<{ id: string; startY: number; lastY: number; order: string[]; taken: boolean; into: string | null } | null>(null);
+  const rest = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Set at a drop, so the offsets go only once the list is drawn in its new order.
   const landed = useRef(false);
 
@@ -89,6 +112,8 @@ export function useHoldToMove(ids: readonly string[], onReorder: (ids: string[])
   idsRef.current = ids;
   const onReorderRef = useRef(onReorder);
   onReorderRef.current = onReorder;
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
 
   const shift = (id: string) => {
     let v = shifts.current.get(id);
@@ -99,7 +124,9 @@ export function useHoldToMove(ids: readonly string[], onReorder: (ids: string[])
     return v;
   };
 
-  const glide = (v: Animated.Value, toValue: number) => {
+  const glide = (id: string, toValue: number) => {
+    const v = shift(id);
+    offsets.current.set(id, toValue);
     if (ms.layout === 0) v.setValue(toValue);
     else Animated.timing(v, { toValue, duration: ms.layout / 2, useNativeDriver: true }).start();
   };
@@ -108,7 +135,14 @@ export function useHoldToMove(ids: readonly string[], onReorder: (ids: string[])
     follow.setValue(0);
     grow.setValue(1);
     for (const v of shifts.current.values()) v.setValue(0);
+    offsets.current.clear();
   };
+
+  const stopRest = () => {
+    if (rest.current) clearTimeout(rest.current);
+    rest.current = null;
+  };
+  useEffect(() => stopRest, []);
 
   useLayoutEffect(() => {
     if (!landed.current) return;
@@ -143,7 +177,7 @@ export function useHoldToMove(ids: readonly string[], onReorder: (ids: string[])
     idsRef.current.forEach((other, at) => {
       if (other === id) return;
       const by = to > from && at > from && at <= to ? -step : to < from && at < from && at >= to ? step : 0;
-      glide(shift(other), by);
+      glide(other, by);
     });
   }
 
@@ -159,7 +193,8 @@ export function useHoldToMove(ids: readonly string[], onReorder: (ids: string[])
   }
 
   function lift(id: string, e: GestureResponderEvent) {
-    drag.current = { id, startY: e.nativeEvent.pageY, order: [...idsRef.current], taken: false };
+    const y = e.nativeEvent.pageY;
+    drag.current = { id, startY: y, lastY: y, order: [...idsRef.current], taken: false, into: null };
     follow.setValue(0);
     setHeld(id);
     if (ms.layout === 0) grow.setValue(LIFT[intensity]);
@@ -171,7 +206,12 @@ export function useHoldToMove(ids: readonly string[], onReorder: (ids: string[])
   function drop() {
     const d = drag.current;
     drag.current = null;
+    stopRest();
+    setTarget(null);
     if (!d) return;
+    // The list may have changed under the held item, as a group opening.
+    d.order = withArrivals(d.order, idsRef.current);
+    if (d.into) return dropInto(d.id, d.into, d.order);
     const changed = d.order.join("\n") !== idsRef.current.join("\n");
     if (!changed) makeRoom(d.id, d.order);
     const settle = () => {
@@ -188,6 +228,39 @@ export function useHoldToMove(ids: readonly string[], onReorder: (ids: string[])
     ]).start(settle);
   }
 
+  // Let go on an item that takes it, the held one goes wherever the caller
+  // puts it, so it shrinks back in place rather than sliding to a gap.
+  function dropInto(id: string, into: string, order: string[]) {
+    const settle = () => {
+      setHeld(null);
+      landed.current = true;
+      onReorderRef.current(order, { held: id, into });
+      // A job already in the group changes nothing, and no new order comes to clear the offsets.
+      setTimeout(() => {
+        if (!landed.current) return;
+        landed.current = false;
+        reset();
+      }, 100);
+    };
+    if (ms.layout === 0) return settle();
+    Animated.timing(grow, { toValue: 1, duration: ms.layout / 2, useNativeDriver: true }).start(settle);
+  }
+
+  /** Whether the held item's middle is over one that takes it, which then holds the list still. */
+  function aimAt(d: NonNullable<typeof drag.current>, dy: number): boolean {
+    const { takes, onRest } = optionsRef.current;
+    const own = slots.current.get(d.id);
+    if (!takes || !own) return false;
+    const over = takerAt(slots.current, offsets.current, idsRef.current, d.id, own.y + dy + own.height / 2, takes);
+    if (over !== d.into) {
+      d.into = over;
+      setTarget(over);
+      stopRest();
+      if (over && onRest) rest.current = setTimeout(() => onRest(over), REST_MS);
+    }
+    return over !== null;
+  }
+
   const catcher: ViewProps = {
     // Asked on every move before the list or a card, so a lifted item keeps
     // the finger and the list does not scroll under it.
@@ -199,8 +272,10 @@ export function useHoldToMove(ids: readonly string[], onReorder: (ids: string[])
     onResponderMove: (e) => {
       const d = drag.current;
       if (!d) return;
-      const dy = e.nativeEvent.pageY - d.startY;
+      d.lastY = e.nativeEvent.pageY;
+      const dy = d.lastY - d.startY;
       follow.setValue(dy);
+      if (aimAt(d, dy)) return;
       const next = aim(d.id, dy);
       if (next.join("\n") !== d.order.join("\n")) {
         d.order = next;
@@ -211,7 +286,10 @@ export function useHoldToMove(ids: readonly string[], onReorder: (ids: string[])
     onResponderRelease: drop,
     // Taken away by the system, as by an incoming call: nothing moves.
     onResponderTerminate: () => {
-      if (drag.current) drag.current.order = [...idsRef.current];
+      if (drag.current) {
+        drag.current.order = [...idsRef.current];
+        drag.current.into = null;
+      }
       drop();
     },
   };
@@ -259,11 +337,19 @@ export function useHoldToMove(ids: readonly string[], onReorder: (ids: string[])
   }
 
   // A transform does not move the layout, so a shifted cell still reports
-  // its own slot.
-  const measure = useRef((id: string, slot: Slot) => slots.current.set(id, slot)).current;
+  // its own slot. The held one moves only when the list changes mid-drag, as
+  // when a group opens above it, and stays under the finger.
+  const measure = useRef((id: string, slot: Slot) => {
+    const before = slots.current.get(id);
+    slots.current.set(id, slot);
+    const d = drag.current;
+    if (!d || d.id !== id || !before || before.y === slot.y) return;
+    d.startY += slot.y - before.y;
+    follow.setValue(d.lastY - d.startY);
+  }).current;
   const cells = useMemo(() => ({ held, measure }), [held, measure]);
 
-  return { held, lift, release, catcher, style, cells };
+  return { held, target, lift, release, catcher, style, cells };
 }
 
 /**

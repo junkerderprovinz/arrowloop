@@ -71,37 +71,41 @@ settings** brings back every job from a backup file; **Start** goes to Jobs.
 
 ## Jobs
 
-Every job is a card of its own, with the job's name on the card's edge. The
-jobs stand in the order of their names until you move one. Drag a job by the
-handle at its left, and the others make room while it is carried. On a touch
-screen, hold the handle first. Alt and an arrow key move the job that has the
-focus. The first move keeps that order in the configuration file, a new job
-goes to the end, and History, Trash and Conflicts offer the jobs in the same
-order in their Job filter.
+Every job is a card on the Jobs page. Its name stands in the notch, and the
+card shows the tile of its direction, its two sides, its schedule, how its last
+run went, **Run now** and **More**. The jobs without a group come first, and each group follows as a
+card that holds its jobs' cards. The jobs stand in the order of their names
+until you move one. Hold a job down with the mouse or a finger and drag it,
+and the others make room while it is carried. Drag it into a group's card and
+it joins that group, or above the groups to take it out. Alt and an arrow key
+move the job that has the focus. The first move keeps that order in the
+configuration file, a new job goes to the end, and History, Trash and
+Conflicts offer the jobs in the same order in their Job filter.
 
-**Cards** and **Compact** under **Job list** on the **Look** tile switch the
-view, and each browser keeps its choice. Compact shows a job on one row: its colour, its
-name, its status, its last run, **More** and **Run now**, with **Pause** moved
-into More. A click on the row opens the job, and the handle moves it as on the
-cards. On the left the card shows the tile of the job's
-direction, its two sides, the schedule and the next run. On the right the last
-fourteen runs stand as a strip with the job's one status right after it, and
-under them **More**, **Pause** and **Run now**. Both halves are centred on each
-other, and in a narrow window the right one moves under the left. More holds everything else the job's page offers: **Edit**,
+**Detailed** and **Compact** under **Job list** on the **Look** tile switch the
+view, and each browser keeps its choice. Detailed shows each job as a card.
+Compact keeps every job to one row with its name, its status, its last run and
+the buttons, and says under the name why the last run failed. More holds everything else the job's page offers: **Edit**,
 **Duplicate**, **Preview**, **Check this job**, **Find duplicates**, **Open this
 job's trash** and **Remove**. Edit, Duplicate and Remove open their window on
 the jobs page; Preview, Check and Find duplicates open the job's page at that
-card and start it where there is only one thing to start. In the strip a green square is a run
-that worked, orange one that worked but left something such as a conflict, red
-one that failed, and grey a run that has not happened yet. The status is the
-loudest thing that applies: **Running** with its progress, **Held**,
-**Failed**, **Conflict waiting**, **Needs a look**, **Paused**, **Not run
-yet**, or, when nothing waits, a green dot and the time of the last run. A
-held job, a waiting conflict and a note are orange and lead to the finding or
-the conflict. The counts beside **Conflicts** and **Anomalies** in the sidebar
-say how much waits across all jobs.
+card and start it where there is only one thing to start. The status is the loudest thing that applies:
+**Running** with its progress, **Held**, **Failed**, **Conflict waiting**,
+**Needs a look**, **Paused**, **Not run yet**, or, when nothing waits, a green
+dot and the time of the last run. A held job, a waiting conflict and a note are
+orange and lead to the finding or the conflict. The counts beside
+**Conflicts** and **Anomalies** in the sidebar say how much waits across all
+jobs.
 
 A click anywhere else on the card opens the job's page.
+
+A group's name stands in the notch of its card. The line under it starts with
+the arrow that folds the card down to that line, says how many of the group's
+jobs last ran well and ends with **Run group** and a menu that renames the
+group, changes its colour, moves it or deletes it. A group without jobs says
+so and waits for one to be dragged in. Hold a group's card down to drag it
+past the others, and its jobs go with it. A colour chosen for a group colours
+its notch and those of its jobs, unless a job has a colour of its own.
 
 **Add a job** stands at the bottom right. **More** beside it has **Run all**,
 **Stop all** and **Pause automatic runs**, which holds every schedule, watcher
@@ -539,7 +543,7 @@ row on **Look** brings back the original one.
   In the desktop app this computer comes first: the window and starting with
   the system.
 - **Look**: language, design (Dark, Light or System) with the **OLED** switch,
-  corners, motion, the job list (Cards or Compact), the tile order, labels and
+  corners, motion, the job list (Detailed or Compact), the tile order, labels and
   colours.
 - **Sync**: the switch for automatic runs, retries and the shared lists. A list
   read from a file in the `lists` folder stands there to read, with the file it

@@ -65,6 +65,8 @@ manager happened to start the process in.
 | `watchSettle` | `2s` | How long the tree must go quiet before a change counts. |
 | `runAtStart` | `false` | `true` runs the job once as soon as the program starts, before waiting for the schedule. `"due"` runs it then only if it is due, as `run-due` decides. Fires once per start and never on a configuration reload. See [Running at start](#running-at-start). |
 | `then` | none | The id or name of the job that starts once a run of this one ends well. See [One job after another](#one-job-after-another). |
+| `group` | none | The id of the group the job is listed in. See [Groups](#groups). |
+| `color` | none | One of the eight row colours or a mixed `#rrggbb`, for the job on the jobs page. See [Groups](#groups). |
 | `disabled` | `false` | Keeps the job in the file without running it on its own. It can still be started by hand. |
 | `exclude` | none | Globs of paths to leave alone entirely; see [Exclude patterns](#exclude-patterns). |
 | `excludeSets` | none | Names of [shared lists](#shared-lists) whose patterns the job keeps out. They are added to `exclude`. |
@@ -488,6 +490,46 @@ stop.
 
 On the phone a wake-up runs the whole chain before the phone goes back to
 sleep. In the job window the setting is **Then start**, under Advanced.
+
+## Groups
+
+```json
+{
+  "groups": [{ "id": "backup", "name": "Backup", "color": "teal" }],
+  "jobs": [
+    { "name": "SSD to HDD", "group": "backup", "left": "/mnt/ssd", "right": "/mnt/hdd", "state": "state/ssd.db" },
+    { "name": "HDD to cloud", "group": "backup", "left": "/mnt/hdd", "right": "b2:backup", "state": "state/cloud.db" }
+  ]
+}
+```
+
+A group gathers jobs in a card of its own on the jobs page, and under one
+heading on the phone. The jobs without a group come first, then each group
+with its jobs in the order you gave them. Hold the mouse button or a finger
+on a job until it lifts, then carry it into a group's card to put it in that
+group, or above the groups' cards to take it out. On the phone, drag it below
+a heading or onto it. A folded group opens when a job rests on it for a
+moment. A group's card or heading moves the same way and takes its jobs
+along. **Move up** and **Move
+down** in the menus, and Alt with an arrow key, do the same from the keyboard.
+**New group** is in the More menu beside **Add a job** and in the group field
+of the job window, and a group's menu changes its name and colour or
+deletes it. Deleting a group leaves its jobs, which then stand without one.
+The arrow at the start of a group's card folds it away, and each browser remembers
+what it folded.
+
+**Run group** runs the group's jobs one after another and stops at the first
+run that does not end well. A paused job is passed over. Beside it the group
+says how many of its jobs last ran well, and shows a failure in its colour.
+
+`color` takes one of `red`, `orange`, `sunflower`, `green`, `teal`, `blue`,
+`purple` and `magenta`, the same colours the list gives its rows, so a chosen
+one works in light and dark and in every colour mode. A colour mixed in the
+picker beside them is written as `#rrggbb` and stays the same in every mode.
+A job can have one of
+its own under **In the list** in the job window, and a job without one takes
+its group's. A group has no schedule of its own: give the first job one and
+start the others with [Then start](#one-job-after-another).
 
 ## A job never overlaps itself
 

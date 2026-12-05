@@ -52,6 +52,7 @@ import { useT } from "./i18n";
 import { useAppearance, type BarLabelMode, type LabelMode } from "./settings";
 import { useSystemAccent } from "./systemAccent";
 import { useWalkedPalette } from "./disco";
+import { chosenHue } from "./listGroups";
 import { animateNext, springOf, useConfirm, useMotion, useSystemReduced, type MotionIntensity } from "./motion";
 import { arrivalDelay, arrivalSide, edgeReach } from "./motionNative";
 import { COLUMN, floatingInset, GUTTER, pageRoom, pageTop, panelWidth, titleRow } from "./layout";
@@ -92,6 +93,8 @@ export interface Theme {
   accentInk: string;
   /** The colour for one position in a set, or undefined with the mode off. */
   hueAt: (index: number) => string | undefined;
+  /** The colour a job or a group chose for itself, which shows with the rainbow off too, or undefined. */
+  chosen: (color: string | undefined) => string | undefined;
   /** How a chosen row, tile, segment or bar place is filled, at its rainbow position where it has one. */
   selection: (index?: number) => Selection;
   /**
@@ -148,6 +151,7 @@ export function useTheme(): Theme {
     accentContrast: contrastOn(accent),
     accentInk: inkFor(accent, scheme),
     hueAt,
+    chosen: (color: string | undefined) => chosenHue(color, a.palette.length ? a.palette : RAINBOW),
     selection: (index?: number) => selectionOf((index === undefined ? undefined : hueAt(index)) ?? accent, a.light, base.text),
     flat,
   };
@@ -560,19 +564,22 @@ export function ListEnd() {
  * its title as a badge, the content scrolling between, and Close in the
  * bottom row, in reach of the thumb. Beside the side bar it stands as the
  * web's panel along the end edge, or `centred` as the web's dialog where the
- * web opens one.
+ * web opens one. A window that saves something brings its own buttons for
+ * the bottom row.
  */
 export function Sheet({
   open,
   title,
   onClose,
   centred,
+  foot,
   children,
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
   centred?: boolean;
+  foot?: ReactNode;
   children: ReactNode;
 }) {
   const { p, corners, accent } = useTheme();
@@ -617,7 +624,7 @@ export function Sheet({
             {children}
           </ScrollView>
           <View style={styles.sheetFoot}>
-            <Button label={t("common.close")} labelKey="common.close" wide={false} onPress={onClose} />
+            {foot ?? <Button label={t("common.close")} labelKey="common.close" wide={false} onPress={onClose} />}
           </View>
         </View>
       </View>
@@ -2265,7 +2272,7 @@ const styles = StyleSheet.create({
   dialogGround: { flex: 1, alignItems: "center", justifyContent: "center" },
   dialog: { width: "100%", maxWidth: COLUMN, maxHeight: "100%", overflow: "hidden", elevation: 8 },
   sheetBody: { padding: space.lg, gap: space.md },
-  sheetFoot: { flexDirection: "row", justifyContent: "flex-end", padding: space.lg, paddingTop: 0 },
+  sheetFoot: { flexDirection: "row", justifyContent: "flex-end", gap: space.sm, padding: space.lg, paddingTop: 0 },
   mark: { width: 20, height: 20, alignItems: "center", justifyContent: "center" },
   pickRow: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md },
   pickBody: { flex: 1, minWidth: 0, gap: space.xs },
