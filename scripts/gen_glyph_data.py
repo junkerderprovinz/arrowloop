@@ -22,7 +22,6 @@ GLYPHS_TSX = ROOT / "web" / "src" / "components" / "glyphs.tsx"
 BRANDS_TSX = ROOT / "web" / "src" / "components" / "brandGlyphs.tsx"
 BRANDS_CSS = ROOT / "web" / "src" / "brandGlyphs.css"
 DONATE_TSX = ROOT / "web" / "src" / "components" / "donateMarks.tsx"
-DONATE_CSS = ROOT / "web" / "src" / "donateMarks.css"
 LINE_JSON = ROOT / "scripts" / "glyphs-line.json"
 OUT = ROOT / "web" / "src" / "lib" / "glyphs.data.ts"
 
@@ -93,8 +92,6 @@ def brand_colours() -> dict[str, dict[str, str]]:
     read on one of the two grounds, such as a black wordmark on a dark page.
     """
     text = io.open(BRANDS_CSS, encoding="utf-8").read()
-    # The coin discs' stylesheet has the same dark-first shape.
-    text += "\n" + io.open(DONATE_CSS, encoding="utf-8").read()
 
     # A block inside `@media (prefers-color-scheme: light)` is the light answer
     # whatever its own selector says, and the innermost-block regex below never
@@ -121,7 +118,7 @@ def brand_colours() -> dict[str, dict[str, str]]:
     for block in re.finditer(r"([^{}]*)\{([^{}]*)\}", text):
         selector, body = block.groups()
         if in_light(block.start()):
-            for name, value in re.findall(r"(--(?:brand|coin)-[\w-]+):\s*([^;]+);", body):
+            for name, value in re.findall(r"(--brand-[\w-]+):\s*([^;]+);", body):
                 out.setdefault(name, {})["light"] = value.strip()
             continue
         if ":hover" in selector:
@@ -137,7 +134,7 @@ def brand_colours() -> dict[str, dict[str, str]]:
             theme = "dark"
         else:
             continue
-        for name, value in re.findall(r"(--(?:brand|coin)-[\w-]+):\s*([^;]+);", body):
+        for name, value in re.findall(r"(--brand-[\w-]+):\s*([^;]+);", body):
             out.setdefault(name, {})[theme] = value.strip()
 
     # No mark differing between the themes means the stylesheet was misread.
@@ -183,36 +180,6 @@ def brand_glyphs(colours: dict[str, dict[str, str]]) -> dict[str, dict]:
             if lit_used:
                 raise SystemExit("gen_glyph_data: %s's lit drawing carries a theme colour" % name)
             out[name]["lit"] = {"box": re.search(r'viewBox="([^"]+)"', hover).group(1), "svg": lit}
-    return out
-
-
-def coin_marks(colours: dict[str, dict[str, str]]) -> dict[str, dict]:
-    """The donation window's coin logos, out of the COINS map.
-
-    They travel in the brand marks' structure, a box and some markup. XRP and
-    Solana carry a theme colour inside the drawing, the inverted lockup their
-    brands publish for a dark ground.
-    """
-    text = io.open(DONATE_TSX, encoding="utf-8").read()
-    start = text.index("const COINS: Record<string, ReactNode> = {")
-    body = text[start:text.index("\n};", start)]
-
-    out: dict[str, dict] = {}
-    for match in re.finditer(r"\n  (\w+): \(\s*<>(.*?)</>\s*\),", body, re.S):
-        coin, markup = match.groups()
-        drawing, used = detokenise(unjsx(markup).strip(), colours)
-        left = re.search(r"\w+=\{", drawing)
-        if left:
-            raise SystemExit("gen_glyph_data: JSX left in coin %s: %r" % (coin, drawing[:80]))
-        out[coin] = {
-            # Every coin disc is drawn on this grid.
-            "box": "0 0 32 32",
-            "fill": None,
-            "svg": drawing,
-            "vars": used,
-        }
-    if len(out) < 5:
-        raise SystemExit("gen_glyph_data: only %d coin marks parsed" % len(out))
     return out
 
 
@@ -274,7 +241,7 @@ def resolve(match, colours) -> dict[str, str] | str | None:
     if not match:
         return None
     value = LIT.sub(r"\2", match.group(1))
-    var = re.fullmatch(r"var\((--(?:brand|coin)-[\w-]+)\)", value)
+    var = re.fullmatch(r"var\((--brand-[\w-]+)\)", value)
     if not var:
         return value
     pair = colours.get(var.group(1))
@@ -311,11 +278,6 @@ STYLE_ATTR = {
 STYLE = re.compile(r'style=\{\{(.*?)\}\}', re.S)
 PAIR = re.compile(r'(\w+):\s*"([^"]*)"')
 
-# `{/* why this disc is black */}`: a JSX comment in the hand-written coin marks,
-# which is an expression rather than markup and must not reach an XML parser.
-JSX_COMMENT = re.compile(r"\{/\*.*?\*/\}\s*", re.S)
-
-
 def unjsx(markup: str) -> str:
     """React inline styles, rewritten as plain SVG attributes, since an SVG
     parser draws a mark carrying `style={{ fill: ... }}` blank."""
@@ -329,7 +291,7 @@ def unjsx(markup: str) -> str:
             out.append('%s="%s"' % (attr, value))
         return " ".join(out)
 
-    return STYLE.sub(one, JSX_COMMENT.sub("", markup))
+    return STYLE.sub(one, markup)
 
 
 def detokenise(body: str, colours) -> tuple[str, dict]:
@@ -354,7 +316,7 @@ def detokenise(body: str, colours) -> tuple[str, dict]:
         }
         return "{{%s}}" % name
 
-    body = re.sub(r"var\((--(?:brand|coin)-[\w-]+)\)", one, body)
+    body = re.sub(r"var\((--brand-[\w-]+)\)", one, body)
 
     # Any other `var(...)` would reach the phone as a fill nothing resolves, a
     # blank square where a logo belongs.
@@ -582,7 +544,7 @@ HEADER = """// The drawings, as data.
 //
 // The phone and the browser draw one icon set. The components return `<svg>`,
 // which React Native has no element for, so only the path data travels: the
-// app's own glyphs, the storage providers' brand marks and the donation coins.
+// app's own glyphs, the storage providers' brand marks and the give buttons' marks.
 
 export interface GlyphPart {
   /** SVG path data. */
@@ -643,7 +605,6 @@ def main() -> int:
     brands = brand_glyphs(colours)
     if len(brands) < 40:
         raise SystemExit("gen_glyph_data: only %d brand marks parsed" % len(brands))
-    coins = coin_marks(colours)
     links = link_marks()
     lines = line_glyphs(set(glyphs))
 
@@ -653,8 +614,6 @@ def main() -> int:
         json.dumps(glyphs, indent=2, ensure_ascii=False),
         "\n\nexport const BRANDS: Record<string, BrandData> = ",
         json.dumps(brands, indent=2, ensure_ascii=False),
-        "\n\nexport const COINS: Record<string, BrandData> = ",
-        json.dumps(coins, indent=2, ensure_ascii=False),
         "\n\nexport const DONATE_GLYPHS: Record<string, GlyphData> = ",
         json.dumps(links, indent=2, ensure_ascii=False),
         "\n\nexport const GLYPH_LINES: Record<string, GlyphLine> = ",
@@ -663,8 +622,8 @@ def main() -> int:
     ]
     io.open(OUT, "w", encoding="utf-8", newline="\n").write("".join(body))
     print(
-        "wrote %s: %d glyphs (%d with a line drawing), %d brand marks, %d coin marks, %d link marks"
-        % (OUT, len(glyphs), len(lines), len(brands), len(coins), len(links))
+        "wrote %s: %d glyphs (%d with a line drawing), %d brand marks, %d link marks"
+        % (OUT, len(glyphs), len(lines), len(brands), len(links))
     )
     return 0
 

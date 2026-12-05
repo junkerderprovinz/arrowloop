@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { BRANDS, COINS, DONATE_GLYPHS, GLYPHS } from './glyphs.data'
+import { BRANDS, DONATE_GLYPHS, GLYPHS } from './glyphs.data'
 
 /**
  * The data file against the components it was generated from.
@@ -19,14 +19,6 @@ function component(file: string): string {
 
 function exported(file: string): string[] {
   return [...component(file).matchAll(/^export function (Icon\w+)\(/gm)].map((m) => m[1]!).sort()
-}
-
-/** The coin ids in donateMarks.tsx's COINS map, which are map keys rather than
- *  exported functions. */
-function coins(): string[] {
-  const source = component('donateMarks.tsx')
-  const map = source.slice(source.indexOf('const COINS: Record<string, ReactNode> = {'))
-  return [...map.slice(0, map.indexOf('\n};')).matchAll(/^ {2}(\w+): \(/gm)].map((m) => m[1]!).sort()
 }
 
 describe.each([
@@ -56,24 +48,7 @@ describe('donateMarks.tsx', () => {
       expect(glyph.groups.flatMap((g) => g.parts).length, name).toBeGreaterThan(0)
     }
   })
-
-  it('has the same coins as COINS in glyphs.data.ts', () => {
-    const source = coins()
-    const data = Object.keys(COINS).sort()
-    expect(source.length).toBeGreaterThan(5)
-    expect(
-      {
-        missing: source.filter((n) => !data.includes(n)),
-        extra: data.filter((n) => !source.includes(n)),
-      },
-      'donateMarks.tsx and glyphs.data.ts disagree - re-run scripts/gen_glyph_data.py',
-    ).toEqual({ missing: [], extra: [] })
-  })
 })
-
-/** The drawings carried as whole markup strings rather than parsed. Brand names
- *  are `IconX` and coin ids are lowercase tickers, so the spread overwrites nothing. */
-const WHOLE = { ...BRANDS, ...COINS }
 
 describe('the drawings survived the lift', () => {
   it('gives every app glyph a box and at least one part', () => {
@@ -88,8 +63,8 @@ describe('the drawings survived the lift', () => {
     }
   })
 
-  it('gives every brand mark and coin a box and some markup', () => {
-    for (const [name, brand] of Object.entries(WHOLE)) {
+  it('gives every brand mark a box and some markup', () => {
+    for (const [name, brand] of Object.entries(BRANDS)) {
       expect(brand.box, name).toMatch(/^[\d. -]+$/)
       expect(brand.svg.length, name).toBeGreaterThan(20)
     }
@@ -97,18 +72,16 @@ describe('the drawings survived the lift', () => {
 
   it('leaves no JSX in a mark carried whole', () => {
     // An SVG parser does not understand `style={{ ... }}` and draws a blank
-    // mark without logging anything. The hand-written coins can also carry a
-    // `{/* */}` comment, which is an expression rather than markup.
-    for (const [name, brand] of Object.entries(WHOLE)) {
+    // mark without logging anything.
+    for (const [name, brand] of Object.entries(BRANDS)) {
       expect(brand.svg, `${name} still carries JSX`).not.toMatch(/\w+=\{/)
-      expect(brand.svg, `${name} still carries a JSX comment`).not.toContain('{/*')
     }
   })
 
   it('leaves no colour a stylesheet has to resolve', () => {
     // react-native-svg cannot resolve `var(--x)` and draws the shape invisible,
     // so colours travel as `{{name}}` and are filled in when the theme is known.
-    for (const [name, brand] of Object.entries(WHOLE)) {
+    for (const [name, brand] of Object.entries(BRANDS)) {
       expect(brand.svg, `${name} still carries a CSS colour`).not.toMatch(/var\(/)
       for (const slot of brand.svg.matchAll(/\{\{([^}]+)\}\}/g)) {
         expect(Object.keys(brand.vars), `${name} has no answer for ${slot[1]}`).toContain(slot[1]!)

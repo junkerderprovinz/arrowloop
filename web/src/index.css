@@ -1,10 +1,8 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./tailwind-theme.css";
-/* Both are measured against the surface values tokens.css sets, so they come
-   after it. */
+/* Measured against the surface values tokens.css sets, so it comes after it. */
 @import "./brandGlyphs.css";
-@import "./donateMarks.css";
 
 /* Everything above is GlimStone; a rule below is one the design language does
    not know about, so keep them few. */

@@ -1,7 +1,6 @@
 import Svg, { G, Path, Rect, SvgXml } from "react-native-svg";
 import {
   BRANDS,
-  COINS,
   DONATE_GLYPHS,
   GLYPH_LINES,
   GLYPHS,
@@ -231,28 +230,6 @@ function whole(mark: BrandData, scheme: "dark" | "light", lit?: Lit): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${drawing.box}"${
     fill ? ` fill="${fill}"` : ""
   }>${body}</svg>`;
-}
-
-/**
- * A coin's logo for the crypto dialog, passed explicitly rather than through
- * the glyph rule table. An unknown id draws nothing; the tile still shows its
- * ticker.
- */
-export function CoinMark({
-  coin,
-  size = 22,
-  scheme,
-  lit,
-}: {
-  coin: string;
-  size?: number;
-  scheme: "dark" | "light";
-  /** Painted for a lit tile: the disc in the ink, the symbol cut out of it. */
-  lit?: Lit;
-}) {
-  const mark = COINS[coin];
-  if (!mark) return null;
-  return <SvgXml xml={whole(mark, scheme, lit)} width={size} height={size} />;
 }
 
 /**

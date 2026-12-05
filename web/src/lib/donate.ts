@@ -59,7 +59,7 @@ export interface CryptoNetwork {
 
 /** One coin, and every chain it can be sent on here. */
 export interface CryptoCoin {
-  /** Stable id, and the key components/donateMarks.tsx draws the mark by. */
+  /** Stable id, and the key @glimstone/core/cryptoMarks draws the mark by. */
   id: string;
   /** The ticker, on the tile under the mark. */
   symbol: string;

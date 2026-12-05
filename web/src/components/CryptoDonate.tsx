@@ -2,15 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { copyText } from '@glimstone/core'
 
 import { CryptoDonateDialog } from '../lib/glimstone/CryptoDonateDialog'
-import { CoinMark } from './donateMarks'
-import { QRCode } from './QRCode'
 import { CRYPTO_COINS, type CryptoCoin, type CryptoNetwork } from '../lib/donate'
 import { useT } from '../lib/i18n'
 
 /**
  * The crypto window's state: the picked coin and chain, Escape, focus and the
- * copied label. GlimStone's dialog owns the markup and is handed the QR encoder
- * and the coin marks, since the language ships neither.
+ * copied label. GlimStone's dialog owns the markup, the QR code and the coin
+ * marks.
  */
 export function CryptoDonate({ onClose }: { onClose: () => void }) {
   const { t } = useT()
@@ -57,8 +55,6 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
         copyLabel: copied ? t('common.copied') : t('common.copy'),
         closeLabel: t('common.close'),
       }}
-      renderQr={(value) => <QRCode value={value} size={168} />}
-      renderMark={(c) => <CoinMark coin={c.id} size={22} />}
       onCopy={(_, n) => {
         void copyText(n.address).then(setCopied)
       }}

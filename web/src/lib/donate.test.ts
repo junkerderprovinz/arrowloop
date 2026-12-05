@@ -4,7 +4,7 @@
 import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 import { ADDRESS_BY_CHAIN, CRYPTO_COINS } from "./donate";
-import { hasCoinMark } from "../components/donateMarks";
+import { CRYPTO_MARKS } from "@glimstone/core/cryptoMarks";
 
 const BECH32 = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
@@ -111,7 +111,7 @@ it("gives every coin a mark, a ticker and a unique id", () => {
     expect(c.symbol.length, c.id).toBeGreaterThan(1);
     expect(c.name.length, c.id).toBeGreaterThan(1);
     // A bare ticker beside drawn marks reads as a missing image.
-    expect(hasCoinMark(c.id), `${c.id} has no mark in donateMarks.tsx`).toBe(true);
+    expect(c.id in CRYPTO_MARKS, `${c.id} has no mark in @glimstone/core/cryptoMarks`).toBe(true);
   }
   expect(new Set(CRYPTO_COINS.map((c) => c.id)).size).toBe(CRYPTO_COINS.length);
   // Unique within a coin as well, since the chain row keys on them.

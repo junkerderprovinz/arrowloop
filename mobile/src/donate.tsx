@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import Svg, { Path, Rect } from "react-native-svg";
+import Svg, { Path, Rect, SvgXml } from "react-native-svg";
 
 import { CRYPTO_COINS, type CryptoCoin, type CryptoNetwork } from "../../web/src/lib/donate";
 import { buildQR } from "../../web/src/lib/qr";
-import { CoinMark } from "./glyphs";
+import { coinMarkXml } from "./coinMarks";
 import { useT } from "./i18n";
 import { engine } from "./engine";
 import { animateNext, useMotion } from "./motion";
@@ -34,6 +34,9 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
   }, [copied]);
 
   const picked = CRYPTO_COINS.findIndex((c) => c.id === coin.id);
+  // The mark stands at half the tile's height, as on the web.
+  const [tile, setTile] = useState(0);
+  const mark = tile > 0 ? Math.round(tile / 2) : 22;
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
@@ -140,7 +143,12 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
 
             {/* The coin marks show in every label mode, since the grid is
                 scanned by mark. */}
-            <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel={t("about.cryptoTitle")}>
+            <View
+              style={styles.grid}
+              accessibilityRole="radiogroup"
+              accessibilityLabel={t("about.cryptoTitle")}
+              onLayout={(e) => setTile((e.nativeEvent.layout.width - 3 * space.sm) / 4)}
+            >
               {CRYPTO_COINS.map((c, i) => {
                 const on = c.id === coin.id;
                 const chosen = selection(i);
@@ -170,12 +178,13 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
                     ]}
                   >
                     {({ pressed }) => {
-                      const lit = !on && pressed ? { ink: c.tile.ink, cut: c.tile.color } : undefined;
+                      const ink = on ? chosen.ink : pressed ? c.tile.ink : undefined;
+                      const xml = coinMarkXml(c.id, scheme, ink);
                       return (
                         <>
-                          <CoinMark coin={c.id} size={22} scheme={scheme} lit={lit} />
+                          {xml ? <SvgXml xml={xml} width={mark} height={mark} /> : null}
                           <Text
-                            style={[styles.ticker, { color: on ? chosen.ink : lit ? lit.ink : p.textSub }, on ? styles.chosen : null]}
+                            style={[styles.ticker, { color: ink ?? p.textSub }, on ? styles.chosen : null]}
                           >
                             {c.symbol}
                           </Text>
@@ -257,7 +266,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: space.xs,
-    paddingVertical: space.md,
+    paddingVertical: space.xs,
   },
   ticker: { fontSize: CAPTION, fontWeight: "500" },
 
