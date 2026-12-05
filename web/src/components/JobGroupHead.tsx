@@ -1,21 +1,24 @@
 import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { ListRow } from '@glimstone/react/ListRow'
 
 import { Dialog } from './Dialog'
 import { FieldRow, Text } from './Field'
 import { HueChoice } from './HueChoice'
-import { IconAction } from './IconAction'
-import { Menu, type MenuEntry } from './Menu'
+import type { MenuEntry } from './Menu'
 import { SettingRow } from './SettingRow'
 import { IconClose, IconExpand, IconSave } from './glyphs'
 import { Button } from '../lib/glimstone/Button'
+import { glyphFor } from '../lib/glyphFor'
 import { useT } from '../lib/i18n'
 import { hueOf, type JobGroup, type groupState } from '../lib/jobGroups'
+import { rowMenu } from '../lib/jobRow'
 
 /**
- * A group's heading in the job list: the fold, its name, how its jobs stand,
- * Run group and a menu to change, move or delete it. The heading is one of
- * the list's items, so a job dragged below it or let go on it joins the group,
- * and the heading held and dragged takes the group's jobs along.
+ * A group's heading in the job list, drawn as a list row: the fold in the
+ * tile's place, its name over how its jobs stand, Run group and a menu to
+ * change, move or delete it. The heading is one of the list's items, so a job
+ * dragged below it or let go on it joins the group, and the heading held and
+ * dragged takes the group's jobs along.
  */
 export function JobGroupHead({
   group,
@@ -59,48 +62,47 @@ export function JobGroupHead({
         : state.state === 'failed'
           ? t('groups.failed', { fine: state.fine, total: state.total })
           : t('groups.fine', { fine: state.fine, total: state.total })
+  const fold = t(folded ? 'groups.unfold' : 'groups.fold', { group: group.name })
 
   return (
     <li
       data-job={`group:${group.id}`}
       data-testid="group-head"
-      style={hue}
       onPointerDown={(e) => ownPress(e) && onGrab(e)}
       onKeyDown={onStep}
-      className={`glim-hue glim-tint ${own ? 'glim-hue-own' : ''} glim-card relative mt-4 flex cursor-grab flex-wrap items-center gap-x-3 gap-y-1 py-2 ps-2 pe-3 first:mt-0 ${look}`}
+      className={`relative mt-4 cursor-grab select-none rounded-control [-webkit-touch-callout:none] first:mt-0 ${look}`}
     >
-      <button
-        type="button"
-        aria-expanded={!folded}
-        aria-label={t(folded ? 'groups.unfold' : 'groups.fold', { group: group.name })}
-        data-tip={t(folded ? 'groups.unfold' : 'groups.fold', { group: group.name })}
-        onClick={onFold}
-        className="glim-row-glyph flex h-10 w-10 shrink-0 items-center justify-center rounded-control [&_svg]:h-5 [&_svg]:w-5"
-      >
-        <IconExpand className={`transition-transform duration-200 ${folded ? '-rotate-90 rtl:rotate-90' : ''}`} />
-      </button>
-      <span className="flex min-w-40 flex-1 flex-col gap-0.5">
-        <span className="min-w-0 truncate text-title font-semibold">{group.name}</span>
-        <span
-          data-testid="group-state"
-          className={`text-subline ${state.state === 'failed' ? 'text-statusFail' : 'text-stone-textSub'}`}
-        >
-          {said}
-        </span>
-      </span>
-      <span className="ms-auto flex shrink-0 items-center gap-1.5">
-        <IconAction title={t('groups.run')} labelKey="groups.run" hint={t('groups.runHint')} disabled={state.total === 0 || state.state === 'running'} onClick={onRun} />
-        <Menu
-          label={t('list.more')}
-          labelKey="list.more"
-          glyphOnly
-          items={[
-            { label: t('groups.edit'), labelKey: 'groups.edit', onSelect: onEdit },
-            { label: t('groups.delete'), labelKey: 'groups.delete', tip: t('groups.deleteHint'), onSelect: onDelete },
-            ...moves,
-          ]}
-        />
-      </span>
+      <ListRow
+        name={group.name}
+        meta={said}
+        status={state.state === 'failed' ? { tone: 'fail', label: t('status.failed') } : undefined}
+        tile={
+          <button
+            type="button"
+            aria-expanded={!folded}
+            aria-label={fold}
+            data-tip={fold}
+            onClick={onFold}
+            className="grid h-full w-full place-items-center rounded-control [&_svg]:h-4 [&_svg]:w-4"
+          >
+            <IconExpand className={`transition-transform duration-200 ${folded ? '-rotate-90 rtl:rotate-90' : ''}`} />
+          </button>
+        }
+        action={{ label: t('groups.run'), labelKey: 'groups.run', disabled: state.total === 0 || state.state === 'running', onClick: onRun }}
+        menu={{
+          label: t('list.more'),
+          items: rowMenu(
+            [
+              { label: t('groups.edit'), labelKey: 'groups.edit', onSelect: onEdit },
+              { label: t('groups.delete'), labelKey: 'groups.delete', onSelect: onDelete },
+              ...moves,
+            ],
+            glyphFor,
+          ),
+        }}
+        style={hue}
+        className={`al-group-head glim-hue glim-tint ${own ? 'glim-hue-own' : ''}`}
+      />
     </li>
   )
 }

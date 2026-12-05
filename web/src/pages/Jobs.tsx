@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { EmptyState } from '@glimstone/react/EmptyState'
+import { ListRow } from '@glimstone/react/ListRow'
 import { ListTable, type ListColumn } from '@glimstone/react/ListTable'
 
 import { Empty, Stack } from '../components/Shell'
 import { IconAction } from '../components/IconAction'
 import { Menu, type MenuEntry } from '../components/Menu'
-import { useNarrow } from '../lib/narrow'
-import { DirectionGlyph, DirectionMark } from '../components/Direction'
+import { DirectionGlyph } from '../components/Direction'
 import { IconAdd, IconSync } from '../components/glyphs'
 import { useConfigErrors } from '../components/JobEditor'
 import { useJobMenu } from '../components/JobMenu'
@@ -20,18 +20,20 @@ import { JobListTools, SORT_NAME } from '../components/JobListTools'
 import { useJobConfig } from './Editor'
 import { useEngineSettings } from './settings/engineSettings'
 import type { Finding } from '../lib/anomalies'
-import { api, type Job, type OpenConflict, type OtherInstance, type Run, type RunEvent } from '../lib/api'
+import { api, type Job, type OpenConflict, type OtherInstance, type RunEvent } from '../lib/api'
 import { hueVars } from '../lib/appearance'
 import { describeCadence, readCadence } from '../lib/cadence'
 import { dayTime } from '../lib/dayTime'
 import { useReorder } from '../lib/dragLift'
 import { sideName } from '../lib/entryLabel'
-import { failureLine, sayFailure } from '../lib/failure'
+import { sayFailure } from '../lib/failure'
+import { glyphFor } from '../lib/glyphFor'
 import { useT } from '../lib/i18n'
 import { jobStatus } from '../lib/jobList'
 import { byJobOrder, stepJob } from '../lib/jobOrder'
 import { arrange, dragIds, groupState, groupsInOrder, headingOf, intoGroup, moveGroup, placedByGroups, placedFrom, type JobGroup } from '../lib/jobGroups'
 import { chosenColor } from '../lib/jobColor'
+import { rowMenu, rowStatus, wayLine } from '../lib/jobRow'
 import { filtering, listShown, NO_FILTER, passes, PLAIN_LOOK, readLook, type Facts, type ListLook } from '../lib/jobListView'
 import { JobGroupHead, JobGroupWindow, newGroupId, ownPress } from '../components/JobGroupHead'
 import { ConfirmWindow } from '../components/ConfirmWindow'
@@ -45,13 +47,14 @@ import { useStartStop } from '../lib/startStop'
 import { useToast } from '../lib/toast'
 
 /**
- * The jobs page: every job as a card of its own that opens its page, with its
+ * The jobs page: every job as a row of one list that opens its page, with its
  * status, Run now and a More menu with everything else the job's page offers,
- * or in the compact view as one row. Once another instance is connected the
- * jobs can also stand as one list under column heads, a section per instance.
- * Making a job is what the page is for, so it is the corner's action.
+ * on two lines or in the compact view on one. Once another instance is
+ * connected the jobs can also stand as one list under column heads, a section
+ * per instance. Making a job is what the page is for, so it is the corner's
+ * action.
  *
- * The cards and rows stand in the engine's order. Holding the mouse button
+ * The rows stand in the engine's order. Holding the mouse button
  * or a finger on a job or a group's heading lifts it to be dragged, and Alt
  * with an arrow key or its menu moves it a place. The first move makes that
  * order the person's own. Filter and Sort above them narrow and order the
@@ -211,7 +214,7 @@ export function Jobs({
     })
   }
 
-  // Alt and an arrow key on the card's name or a group's heading.
+  // Alt and an arrow key on a job's row or a group's heading.
   function step(e: KeyboardEvent<HTMLElement>, id: string) {
     if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
     e.preventDefault()
@@ -291,8 +294,8 @@ export function Jobs({
 
   const draftsShown = narrowed ? drafts.filter(({ job }) => passes(job.name ?? '', job.color, look.filter, lang)) : drafts
   const hidesAll = narrowed && showing.loose.length === 0 && showing.groups.length === 0 && draftsShown.length === 0
-  const draftCards = draftsShown.map(({ job, at }, i) => (
-    <DraftCard key={`draft-${at}`} name={job.name || t('edit.unnamed')} hueIndex={shown.length + i} onOpen={() => menu.edit(at, false)} />
+  const draftRows = draftsShown.map(({ job, at }, i) => (
+    <DraftRow key={`draft-${at}`} name={job.name || t('edit.unnamed')} hueIndex={shown.length + i} onOpen={() => menu.edit(at, false)} />
   ))
 
   return (
@@ -313,13 +316,17 @@ export function Jobs({
             onAnswered={onSaved}
             onRemoteChanged={reloadInstances}
           />
-          {draftCards.length > 0 && <ul className="flex flex-col gap-8">{draftCards}</ul>}
+          {draftRows.length > 0 && (
+            <Card hueIndex={0}>
+              <ul className="-mx-2 flex flex-col gap-0.5">{draftRows}</ul>
+            </Card>
+          )}
         </>
       ) : (
         <>
           <JobListTools look={look} onChange={setLook} />
-          {hidesAll && (
-            <Card title={t('nav.jobs')} hueIndex={0}>
+          <Card title={t('nav.jobs')} hueIndex={0}>
+            {hidesAll && (
               <EmptyState
                 nested
                 glyph={<IconSync />}
@@ -328,69 +335,71 @@ export function Jobs({
                   <Button label={t('list.showAll')} labelKey="list.showAll" tone="subtle" onClick={() => setLook({ ...look, filter: NO_FILTER })} />
                 }
               />
-            </Card>
-          )}
-          {/* The list is the cards' offsetParent, which a drag measures in. Cards
-              and rows alike are as wide as the list, so they tremble as rows. */}
-          <ul ref={list} className={`glim-drag-rows relative flex flex-col ${view === 'compact' ? 'gap-2' : 'gap-8'}`}>
-            {drag.order.map((id, i) => {
-              const heading = headingOf(id)
-              const head = heading === undefined ? undefined : arranged.groups.find((g) => g.group.id === heading)
-              if (head) {
-                const inside = shown.filter((j) => head.jobs.includes(j.name))
-                const own = chosenColor(head.group.color)
-                const place = groups.findIndex((g) => g.id === head.group.id)
+            )}
+            {/* The list is the rows' offsetParent, which a drag measures in. */}
+            <ul ref={list} className="al-job-list glim-drag-rows relative -mx-2 flex flex-col gap-0.5">
+              {drag.order.map((id, i) => {
+                const heading = headingOf(id)
+                const head = heading === undefined ? undefined : arranged.groups.find((g) => g.group.id === heading)
+                if (head) {
+                  const inside = shown.filter((j) => head.jobs.includes(j.name))
+                  const own = chosenColor(head.group.color)
+                  const place = groups.findIndex((g) => g.id === head.group.id)
+                  return (
+                    <JobGroupHead
+                      key={id}
+                      group={head.group}
+                      hue={own ?? (hueVars(i) as CSSProperties)}
+                      own={!!own}
+                      folded={folded.has(head.group.id)}
+                      state={groupState(
+                        inside.map((j) =>
+                          jobStatus(j, {
+                            held: findings.some((f) => f.held && f.job === j.name),
+                            conflict: conflicted.has(j.name),
+                            notes: false,
+                          }),
+                        ),
+                      )}
+                      look={drag.look(id)}
+                      moves={moves({ first: place === 0, last: place === groups.length - 1 }, (by) => shiftGroup(head.group.id, by))}
+                      onGrab={(e) => drag.press(e, id)}
+                      onStep={(e) => step(e, id)}
+                      onFold={() => setFolded(head.group.id)}
+                      onRun={() => runGroup(head.group)}
+                      onEdit={() => setEditing(head.group)}
+                      onDelete={() => setDeleting(head.group)}
+                    />
+                  )
+                }
+                const j = shown.find((job) => job.name === id)
+                if (!j) return null
+                const inGroup = arranged.groups.find((g) => g.jobs.includes(j.name))?.group
+                const at = ids.indexOf(j.name)
                 return (
-                  <JobGroupHead
-                    key={id}
-                    group={head.group}
-                    hue={own ?? (hueVars(i) as CSSProperties)}
-                    own={!!own}
-                    folded={folded.has(head.group.id)}
-                    state={groupState(
-                      inside.map((j) =>
-                        jobStatus(j, {
-                          held: findings.some((f) => f.held && f.job === j.name),
-                          conflict: conflicted.has(j.name),
-                          notes: false,
-                        }),
-                      ),
-                    )}
-                    look={drag.look(id)}
-                    moves={moves({ first: place === 0, last: place === groups.length - 1 }, (by) => shiftGroup(head.group.id, by))}
-                    onGrab={(e) => drag.press(e, id)}
-                    onStep={(e) => step(e, id)}
-                    onFold={() => setFolded(head.group.id)}
-                    onRun={() => runGroup(head.group)}
-                    onEdit={() => setEditing(head.group)}
-                    onDelete={() => setDeleting(head.group)}
+                  <JobItem
+                    key={j.name}
+                    job={j}
+                    roomy={view !== 'compact'}
+                    hueIndex={i}
+                    own={chosenColor(settings.get(j.name)?.color) ?? chosenColor(inGroup?.color)}
+                    nested={!!inGroup}
+                    held={findings.find((f) => f.held && f.job === j.name)}
+                    note={findings.find((f) => !f.held && f.job === j.name)}
+                    conflict={conflicted.has(j.name)}
+                    event={progress[j.name]}
+                    onAnswered={onSaved}
+                    more={[...menu.more(j), ...moves({ first: at === 0, last: at === ids.length - 1 }, (by) => stepTo(j.name, by))]}
+                    look={drag.look(j.name)}
+                    onGrab={(e) => ownPress(e) && drag.press(e, j.name)}
+                    onStep={(e) => step(e, j.name)}
+                    endsDrag={drag.endsDrag}
                   />
                 )
-              }
-              const j = shown.find((job) => job.name === id)
-              if (!j) return null
-              const inGroup = arranged.groups.find((g) => g.jobs.includes(j.name))?.group
-              const at = ids.indexOf(j.name)
-              const props: JobItemProps = {
-                job: j,
-                hueIndex: i,
-                own: chosenColor(settings.get(j.name)?.color) ?? chosenColor(inGroup?.color),
-                nested: !!inGroup,
-                held: findings.find((f) => f.held && f.job === j.name),
-                note: findings.find((f) => !f.held && f.job === j.name),
-                conflict: conflicted.has(j.name),
-                event: progress[j.name],
-                onAnswered: onSaved,
-                more: [...menu.more(j), ...moves({ first: at === 0, last: at === ids.length - 1 }, (by) => stepTo(j.name, by))],
-                look: drag.look(j.name),
-                onGrab: (e) => ownPress(e) && drag.press(e, j.name),
-                onStep: (e) => step(e, j.name),
-                endsDrag: drag.endsDrag,
-              }
-              return view === 'compact' ? <JobRow key={j.name} {...props} /> : <JobCard key={j.name} {...props} />
-            })}
-            {draftCards}
-          </ul>
+              })}
+              {draftRows}
+            </ul>
+          </Card>
           <span className="sr-only" aria-live="polite">
             {moved}
           </span>
@@ -470,14 +479,58 @@ export function Jobs({
   )
 }
 
-// A click on something inside the card that acts by itself must not open the card.
-function keepInCard(e: MouseEvent) {
+// A click on a button inside a row that acts by itself must not open the row.
+function keepInRow(e: MouseEvent) {
   e.stopPropagation()
 }
 
-/** What a card and a compact row both show and do. */
-type JobItemProps = {
+// ListRow draws its More button itself, so the mark What's new looks for is
+// set on the element it renders.
+function markMore(li: HTMLLIElement | null) {
+  li?.querySelector('.glim-list-row-more')?.setAttribute('data-new', 'job-more')
+}
+
+/** Run now or Cancel, and More beside it, for a job in the list by instance. */
+function JobButtons({ job, more, onAnswered }: { job: Job; more: MenuEntry[]; onAnswered: () => void }) {
+  const { t } = useT()
+  const startStop = useStartStop(job, onAnswered)
+  return (
+    <span data-testid="job-actions" className="flex shrink-0 items-center gap-1.5" onClick={keepInRow}>
+      <IconAction title={startStop.label} labelKey={startStop.labelKey} hint={startStop.hint} disabled={startStop.disabled} onClick={startStop.press} />
+      <span data-new="job-more" className="flex">
+        <Menu label={t('list.more')} labelKey="list.more" items={more} glyphOnly />
+      </span>
+    </span>
+  )
+}
+
+/**
+ * One job as a row of the list that opens its page wherever it is clicked:
+ * the tile of its direction, its name, how its last run went and Run now
+ * with More beside it. On two lines, what it joins and when it runs stand
+ * under the name; the bubble beside the name holds why the last run failed
+ * and whatever else the row leaves out.
+ */
+function JobItem({
+  job,
+  roomy,
+  hueIndex,
+  own,
+  nested,
+  held,
+  note,
+  conflict,
+  event,
+  onAnswered,
+  more,
+  look,
+  onGrab,
+  onStep,
+  endsDrag,
+}: {
   job: Job
+  /** Two lines rather than one. */
+  roomy: boolean
   hueIndex: number
   /** The hue variables of a colour somebody chose for the job or its group, which shows with the rainbow off too. */
   own?: CSSProperties
@@ -498,144 +551,71 @@ type JobItemProps = {
   look: string
   /** A press on the job, which becomes a drag once held. */
   onGrab: (e: PointerEvent<HTMLElement>) => void
-  /** A key on the job's name, which may move the job. */
+  /** A key on the row, which may move the job. */
   onStep: (e: KeyboardEvent<HTMLElement>) => void
   /** Whether a click is the release of a drag rather than one on the job. */
   endsDrag: (e: { detail: number }) => boolean
-}
-
-/** Run now or Cancel, and More beside it, which every job's card and row keep in view. */
-function JobButtons({ job, more, onAnswered, narrow = false }: { job: Job; more: MenuEntry[]; onAnswered: () => void; narrow?: boolean }) {
-  const { t } = useT()
-  const startStop = useStartStop(job, onAnswered)
-  return (
-    <span data-testid="job-actions" className="flex shrink-0 items-center gap-1.5" onClick={keepInCard}>
-      <IconAction
-        title={startStop.label}
-        labelKey={startStop.labelKey}
-        hint={startStop.hint}
-        disabled={startStop.disabled}
-        className={narrow ? 'glim-glyph-only' : ''}
-        onClick={startStop.press}
-      />
-      <span data-new="job-more" className="flex">
-        <Menu label={t('list.more')} labelKey="list.more" items={more} glyphOnly />
-      </span>
-    </span>
-  )
-}
-
-/**
- * One job as a card that opens its page wherever it is clicked: its name in
- * the notch, the tile of its direction, what it joins and when it runs, its
- * status, and Run now with More beside it.
- */
-function JobCard({ job, hueIndex, own, nested, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag }: JobItemProps) {
-  const { t, locale } = useT()
+}) {
+  const { t, lang, locale } = useT()
   const open = useOpenJob()
   const { drives } = usePlaces()
+  const startStop = useStartStop(job, onAnswered)
   const status = jobStatus(job, { held: !!held, conflict, notes: !!note })
   const cadence = readCadence(job.schedule ?? '', !!job.watch)
+  const when = (at: string) => dayTime(at, locale, (p) => t('list.when', p))
+  const last = job.recent[0]
+
+  const facts = [
+    wayLine(sideName(job.left, drives), job.direction, sideName(job.right, drives)),
+    t('jobs.runs', { cadence: describeCadence(cadence, t) }),
+    ...(job.nextRun && !job.disabled ? [t('jobs.fact.next', { when: when(job.nextRun) })] : []),
+    ...(job.minAgeDays ? [t('jobs.fact.minAge', { days: job.minAgeDays })] : []),
+  ]
+  let failure: string | undefined
+  if (status === 'failed') {
+    const { said, engine } = sayFailure(last.Err, last.Failure, t, lang)
+    failure = engine ? `${said} ${engine}` : said
+  }
+  // The status of a job that ran fine is already the time of that run.
+  const lastRun = status !== 'last' && last?.Finished ? t('jobs.lastRun', { when: when(last.Finished) }) : undefined
+  const tip = [failure, ...(roomy ? [] : facts), lastRun].filter(Boolean).join(' · ')
+  const plain = rowStatus(status, last?.Finished ? when(last.Finished) : '', t('status.failed'))
 
   return (
     <li
+      ref={markMore}
       data-testid="job-row"
       data-job={job.name}
       data-new-way="/jobs/:name"
       onPointerDown={onGrab}
-      onClick={(e) => endsDrag(e) || open(job.name)}
       onKeyDown={onStep}
-      style={own}
-      className={`relative cursor-pointer select-none rounded-card [-webkit-touch-callout:none] ${own ? 'glim-hue-own' : ''} ${nested ? 'ms-6 sm:ms-10' : ''} ${look}`}
+      className={`relative select-none rounded-control [-webkit-touch-callout:none] ${nested ? 'ms-6 sm:ms-10' : ''} ${look}`}
     >
-      <CardName name={job.name} />
-      <Card title={job.name} hueIndex={own ? undefined : hueIndex}>
-        {/* What the job joins on the left, and on the right its status
-            before its buttons. Where the window is too narrow for both, the
-            right block moves under the left one. */}
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <span className="flex min-w-0 flex-1 basis-72 items-center gap-4">
-            <span className="glim-row-glyph flex h-10 w-10 shrink-0 items-center justify-center rounded-control [&_svg]:h-5 [&_svg]:w-5">
-              <DirectionGlyph direction={job.direction} flowing={job.running} />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-subline text-stone-textSub">
-              {/* Left and right keep their places in every language, so the
-                  arrow between them points the way its name says. */}
-              <span className="flex min-w-0 flex-wrap items-center gap-x-2 [direction:ltr]">
-                <span className="min-w-0 [overflow-wrap:anywhere] rtl:[direction:rtl]">{sideName(job.left, drives)}</span>
-                <DirectionMark direction={job.direction} />
-                <span className="min-w-0 [overflow-wrap:anywhere] rtl:[direction:rtl]">{sideName(job.right, drives)}</span>
-              </span>
-              <span className="flex flex-wrap gap-x-4">
-                <span data-new={cadence.kind === 'none' ? 'manual-name' : undefined}>
-                  {t('jobs.runs', { cadence: describeCadence(cadence, t) })}
-                </span>
-                {job.nextRun && !job.disabled && (
-                  <span>{t('jobs.fact.next', { when: dayTime(job.nextRun, locale, (p) => t('list.when', p)) })}</span>
-                )}
-                {job.minAgeDays ? <span>{t('jobs.fact.minAge', { days: job.minAgeDays })}</span> : null}
-              </span>
-              {status === 'failed' && <FailedBecause run={job.recent[0]} />}
-            </span>
-          </span>
-          <span className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-4 gap-y-2">
-            <span data-testid="job-status" className="flex justify-end">
+      <ListRow
+        name={job.name}
+        tip={tip || undefined}
+        meta={roomy ? facts.join(' · ') : undefined}
+        tile={<DirectionGlyph direction={job.direction} flowing={job.running} />}
+        status={plain}
+        badges={
+          plain ? undefined : (
+            <span data-testid="job-status" className="flex">
               <JobStatusLine job={job} status={status} heldFinding={held?.id} noteFinding={note?.id} event={event} />
             </span>
-            <JobButtons job={job} more={more} onAnswered={onAnswered} />
-          </span>
-        </div>
-      </Card>
+          )
+        }
+        action={{ label: startStop.label, labelKey: startStop.labelKey, disabled: startStop.disabled, onClick: startStop.press }}
+        menu={{ label: t('list.more'), items: rowMenu(more, glyphFor) }}
+        onClick={(e) => endsDrag(e) || open(job.name)}
+        data-focus="row"
+        data-new={cadence.kind === 'none' ? 'manual-name' : undefined}
+        aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+        style={own ?? (hueVars(hueIndex) as CSSProperties)}
+        className={`glim-hue glim-tint ${own ? 'glim-hue-own' : ''}`}
+      />
     </li>
   )
 }
-
-/**
- * One job on one line: its name, its status, its last run, and Run now with
- * More beside it. On a phone the status goes under the name and Run now shows
- * its glyph, so the name keeps its room. A click anywhere else opens the job,
- * as on the card.
- */
-function JobRow({ job, hueIndex, own, nested, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag }: JobItemProps) {
-  const { t, locale } = useT()
-  const open = useOpenJob()
-  const narrow = useNarrow()
-  const status = jobStatus(job, { held: !!held, conflict, notes: !!note })
-  // The status of a job that ran fine is already the time of that run.
-  const last = status !== 'last' && job.recent[0]
-
-  return (
-    <li
-      data-testid="job-row"
-      data-job={job.name}
-      data-new-way="/jobs/:name"
-      onPointerDown={onGrab}
-      onClick={(e) => endsDrag(e) || open(job.name)}
-      onKeyDown={onStep}
-      style={own ?? (hueVars(hueIndex) as CSSProperties)}
-      className={`glim-card glim-hue ${own ? 'glim-hue-own' : ''} relative flex cursor-pointer select-none items-center gap-3 py-2 ps-3 pe-3 transition-colors [-webkit-touch-callout:none] hover:bg-hover ${nested ? 'ms-6 sm:ms-10' : ''} ${look}`}
-    >
-      <CardName name={job.name} />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
-        <span className="flex min-w-0 flex-col sm:flex-1">
-          <span className="min-w-0 truncate text-body font-medium">{job.name}</span>
-          {status === 'failed' && <FailedBecause run={job.recent[0]} />}
-        </span>
-        <span data-testid="job-status" className="flex shrink-0 sm:justify-end">
-          <JobStatusLine job={job} status={status} heldFinding={held?.id} noteFinding={note?.id} event={event} />
-        </span>
-      </span>
-      {last && (
-        <span className="glim-num hidden shrink-0 whitespace-nowrap text-subline text-stone-textSub sm:inline">
-          {t('jobs.lastRun', { when: dayTime(last.Finished, locale, (p) => t('list.when', p)) })}
-        </span>
-      )}
-      <JobButtons job={job} more={more} onAnswered={onAnswered} narrow={narrow} />
-    </li>
-  )
-}
-
-const ARROW: Record<Job['direction'], string> = { both: '⇄', leftToRight: '→', rightToLeft: '←' }
 
 /** One row of the list by instance. The fields a column shows are text, so the list sorts, filters and searches them. */
 type Line = {
@@ -686,7 +666,7 @@ function JobList({
       key: `${other?.id ?? ''}/${job.name}`,
       instance,
       name: job.name,
-      way: `${sideName(job.left, drives)} ${ARROW[job.direction]} ${sideName(job.right, drives)}`,
+      way: wayLine(sideName(job.left, drives), job.direction, sideName(job.right, drives)),
       schedule: describeCadence(readCadence(job.schedule ?? '', !!job.watch), t),
       next: job.nextRun && !job.disabled ? t('jobs.fact.next', { when: when(job.nextRun) }) : '',
       last: finished ? when(finished) : '',
@@ -754,59 +734,26 @@ function RemoteButtons({ instance, job, onChanged }: { instance: OtherInstance; 
   const { t } = useT()
   const run = useRemoteRun(instance, job, onChanged)
   return (
-    <span data-testid="job-actions" className="flex shrink-0 items-center gap-1.5" onClick={keepInCard}>
+    <span data-testid="job-actions" className="flex shrink-0 items-center gap-1.5" onClick={keepInRow}>
       <IconAction title={run.label} labelKey={run.labelKey} busy={run.busy} disabled={run.disabled} onClick={run.press} />
       <Menu label={t('list.more')} labelKey="list.more" glyphOnly items={remoteMore(instance, job, t)} />
     </span>
   )
 }
 
-/**
- * Why the job's last run failed, cut to one line, with the whole sentence and
- * the engine's words after it on hover.
- */
-function FailedBecause({ run }: { run: Run }) {
-  const { t, lang } = useT()
-  const why = failureLine(run.Err, run.Failure, t, lang)
-  const { said, engine } = sayFailure(run.Err, run.Failure, t, lang)
-  return (
-    <span data-testid="job-failure" data-tip={engine ? `${said} ${engine}` : said} className="min-w-0 truncate text-subline text-statusFail">
-      {why}
-    </span>
-  )
-}
-
-/**
- * The card's name as a button for the keyboard and screen readers, spread over
- * the card so its focus ring goes round it. A pointer passes through to the
- * card underneath, and a press of Enter reaches the card's click as well.
- */
-function CardName({ name }: { name: string }) {
-  return (
-    <button
-      type="button"
-      data-focus="card"
-      aria-label={name}
-      aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-      className="pointer-events-none absolute inset-0 z-10 rounded-card"
-    />
-  )
-}
-
 /** A job the configuration holds but the engine does not run yet, which opens in the editor. */
-function DraftCard({ name, hueIndex, onOpen }: { name: string; hueIndex: number; onOpen: () => void }) {
+function DraftRow({ name, hueIndex, onOpen }: { name: string; hueIndex: number; onOpen: () => void }) {
   const { t } = useT()
   return (
-    <li className="relative cursor-pointer" onClick={onOpen}>
-      <CardName name={name} />
-      <Card title={name} hueIndex={hueIndex}>
-        <span className="flex items-center gap-3">
-          <span className="glim-row-glyph flex h-10 w-10 shrink-0 items-center justify-center rounded-control [&_svg]:h-5 [&_svg]:w-5">
-            <DirectionGlyph direction="both" />
-          </span>
-          <Badge tone="neutral">{t('edit.unsaved')}</Badge>
-        </span>
-      </Card>
+    <li className="relative">
+      <ListRow
+        name={name}
+        tile={<DirectionGlyph direction="both" />}
+        badges={<Badge tone="neutral">{t('edit.unsaved')}</Badge>}
+        onClick={onOpen}
+        style={hueVars(hueIndex) as CSSProperties}
+        className="glim-hue glim-tint"
+      />
     </li>
   )
 }

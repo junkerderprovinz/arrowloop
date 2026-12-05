@@ -1450,6 +1450,18 @@ body {
   opacity: 0.45;
 }
 
+/* A row carried in the jobs list floats over the others, which would show
+   through a row that has no ground of its own. */
+.al-job-list > :is(.glim-drag-lift, .glim-drag-settle) {
+  background-color: var(--stone-surface);
+}
+
+/* Bound for GlimStone with the list group: a group's heading names the rows
+   under it, so its name stands a weight above theirs. */
+.al-group-head .glim-list-row-title {
+  font-weight: 600;
+}
+
 /* Local addition, bound for GlimStone: the open list of a select stands with
    the menus above the windows. A window of this app is a layer of the page
    rather than the top layer, and a field that comes with the window puts its

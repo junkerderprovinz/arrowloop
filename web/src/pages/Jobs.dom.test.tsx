@@ -99,6 +99,13 @@ function page({ jobs = [job('photos'), job('music')], findings = [] as Finding[]
 }
 
 const row = (name: string) => screen.getByText(name).closest('li') as HTMLElement
+/** The row itself, which the keyboard reaches and which carries the moves. */
+const rowOf = (name: string) => screen.getByRole('group', { name })
+/** The buttons at a row's end in their order: its one action, then More. */
+const endButtons = (li: HTMLElement) =>
+  within(li.querySelector('.glim-list-row-end') as HTMLElement)
+    .getAllByRole('button')
+    .map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())
 
 /** Waits until the job list has loaded, which Add a job waits for too. */
 const loaded = () =>
@@ -140,19 +147,23 @@ describe('the jobs page', () => {
     expect(screen.queryByRole('button', { name: 'Search' })).toBeNull()
   })
 
-  it('gives every job a card of its own, in the order the engine lists them', async () => {
+  it('lists every job as a row of one card, in the order the engine lists them', async () => {
     page()
     const rows = await screen.findAllByTestId('job-row')
-    expect(rows.map((r) => r.querySelectorAll('.glim-notch-card').length)).toEqual([1, 1])
-    expect(rows.map((r) => r.querySelector('h2')?.textContent)).toEqual(['photos', 'music'])
+    expect(rows.map((r) => r.querySelector('[data-glim="ListRow"] .glim-list-row-title')?.textContent)).toEqual(['photos', 'music'])
+    expect(rows.map((r) => r.querySelectorAll('.glim-notch-card, .glim-card').length)).toEqual([0, 0])
+    expect(document.querySelectorAll('.glim-notch-card')).toHaveLength(1)
+    expect(rows.every((r) => r.closest('.glim-notch-card'))).toBe(true)
   })
 
-  it('says on the card how old a file has to be before the job sends it', async () => {
+  it('says under the name what the job joins, when it runs and how old a file has to be before it sends it', async () => {
     page({ jobs: [job('photos', { direction: 'leftToRight', minAgeDays: 30 }), job('music')] })
     const wait = en['jobs.fact.minAge'].replace('{days}', '30')
     await screen.findAllByTestId('job-row')
-    expect(within(row('photos')).getByText(wait)).toBeTruthy()
-    expect(within(row('music')).queryByText(/older than/)).toBeNull()
+    const meta = row('photos').querySelector('.glim-list-row-meta')?.textContent ?? ''
+    expect(meta).toMatch(/^\u2066\u2068D:\/Photos\u2069 → \u2068nas: ?photos\u2069\u2069 · /)
+    expect(meta).toContain(wait)
+    expect(row('music').querySelector('.glim-list-row-meta')?.textContent).not.toMatch(/older than/)
   })
 })
 
@@ -162,7 +173,7 @@ describe('moving a job', () => {
   it('takes Alt and an arrow key on its name, says where it went and writes the whole order', async () => {
     page()
     await loaded()
-    fireEvent.keyDown(screen.getByRole('button', { name: 'music' }), { key: 'ArrowUp', altKey: true })
+    fireEvent.keyDown(rowOf('music'), { key: 'ArrowUp', altKey: true })
     expect(shownOrder()).toEqual(['music', 'photos'])
     expect(screen.getByText('Moved music to place 1')).toBeTruthy()
     await waitFor(() => expect(orderJobs).toHaveBeenCalledWith(['music', 'photos']))
@@ -181,7 +192,7 @@ describe('moving a job', () => {
   it('writes nothing for a move past either end', async () => {
     page()
     await loaded()
-    fireEvent.keyDown(screen.getByRole('button', { name: 'photos' }), { key: 'ArrowUp', altKey: true })
+    fireEvent.keyDown(rowOf('photos'), { key: 'ArrowUp', altKey: true })
     expect(orderJobs).not.toHaveBeenCalled()
     expect(shownOrder()).toEqual(['photos', 'music'])
   })
@@ -190,7 +201,7 @@ describe('moving a job', () => {
     orderJobs.mockImplementationOnce(() => Promise.reject(new Error('the file is read-only')))
     page()
     await loaded()
-    fireEvent.keyDown(screen.getByRole('button', { name: 'music' }), { key: 'ArrowUp', altKey: true })
+    fireEvent.keyDown(rowOf('music'), { key: 'ArrowUp', altKey: true })
     await waitFor(() => expect(shownOrder()).toEqual(['photos', 'music']))
   })
 
@@ -204,7 +215,7 @@ describe('moving a job', () => {
       act(() => vi.advanceTimersByTime(300))
       expect(row('music').className).toContain('glim-drag-lift')
       fireEvent.pointerUp(document, { pointerId: 1, pointerType: 'mouse' })
-      fireEvent.click(row('music'), { detail: 1 })
+      fireEvent.click(rowOf('music'), { detail: 1 })
       expect(opened).not.toHaveBeenCalled()
     } finally {
       vi.useRealTimers()
@@ -216,7 +227,7 @@ describe('moving a job', () => {
     await loaded()
     fireEvent.pointerDown(row('music'), { button: 0, pointerId: 1, pointerType: 'mouse' })
     fireEvent.pointerUp(document, { pointerId: 1, pointerType: 'mouse' })
-    fireEvent.click(row('music'), { detail: 1 })
+    fireEvent.click(rowOf('music'), { detail: 1 })
     expect(opened).toHaveBeenCalledWith('music')
   })
 })
@@ -249,7 +260,7 @@ describe('job groups', () => {
   it('moves a job into a group with Alt and an arrow key past its heading', async () => {
     grouped()
     await screen.findByText('Backup')
-    fireEvent.keyDown(screen.getByRole('button', { name: 'music' }), { key: 'ArrowDown', altKey: true })
+    fireEvent.keyDown(rowOf('music'), { key: 'ArrowDown', altKey: true })
     await waitFor(() =>
       expect(saveGroups).toHaveBeenCalledWith(
         [{ id: 'backup', name: 'Backup', color: 'teal' }],
@@ -319,6 +330,18 @@ describe('job groups', () => {
     )
   })
 
+  it('washes a group and its jobs in the colour asked for, with the rainbow look off too', async () => {
+    grouped()
+    await screen.findByText('Backup')
+    const washed = (li: Element) => li.querySelector('[data-glim="ListRow"]') as HTMLElement
+    for (const li of [screen.getByTestId('group-head'), row('photos')]) {
+      expect(washed(li).className).toMatch(/\bglim-hue\b.*\bglim-tint\b|\bglim-tint\b.*\bglim-hue\b/)
+      expect(washed(li).classList.contains('glim-hue-own')).toBe(true)
+      expect(washed(li).style.getPropertyValue('--item-hue')).toBe('var(--rb-4)')
+    }
+    expect(washed(row('music')).classList.contains('glim-hue-own')).toBe(false)
+  })
+
   it('runs a group from its heading', async () => {
     grouped()
     fireEvent.click(await screen.findByRole('button', { name: 'Run group' }))
@@ -327,7 +350,9 @@ describe('job groups', () => {
 
   it('says how the jobs of a group stand', async () => {
     grouped()
-    expect((await screen.findByTestId('group-state')).textContent).toBe('1 of 1 fine')
+    const head = await screen.findByTestId('group-head')
+    expect(head.querySelector('.glim-list-row-meta')?.textContent).toBe('1 of 1 fine')
+    expect(head.querySelector('.glim-list-row-status')).toBeNull()
   })
 
   it('offers the groups in the job window', async () => {
@@ -425,7 +450,7 @@ describe('filtering and sorting the list', () => {
       act(() => vi.advanceTimersByTime(300))
       expect(row('music').className).not.toContain('glim-drag-lift')
       fireEvent.pointerUp(document, { pointerId: 1, pointerType: 'mouse' })
-      fireEvent.click(row('music'), { detail: 1 })
+      fireEvent.click(rowOf('music'), { detail: 1 })
     } finally {
       vi.useRealTimers()
     }
@@ -438,7 +463,7 @@ describe('filtering and sorting the list', () => {
     await loaded()
     filterBy('s')
     fireEvent.keyDown(document, { key: 'Escape' })
-    fireEvent.keyDown(screen.getByRole('button', { name: 'music' }), { key: 'ArrowUp', altKey: true })
+    fireEvent.keyDown(rowOf('music'), { key: 'ArrowUp', altKey: true })
     expect(orderJobs).not.toHaveBeenCalled()
     expect(screen.getByText(/^A filter hides some jobs/)).toBeTruthy()
     const menu = await more('photos')
@@ -454,19 +479,18 @@ describe('the compact view', () => {
     await screen.findAllByTestId('job-row')
   }
 
-  it('shows one row per job with its status, Run now and More, and no card', async () => {
+  it('shows each job on one line with its status, Run now and More', async () => {
     await compact()
     const rows = screen.getAllByTestId('job-row')
     expect(rows).toHaveLength(2)
-    expect(document.querySelectorAll('[data-testid="job-row"] .glim-notch-card')).toHaveLength(0)
-    const actions = within(row('photos')).getByTestId('job-actions')
-    expect(within(actions).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Run now', 'More'])
-    expect(within(row('photos')).getByTestId('job-status')).toBeTruthy()
+    expect(document.querySelectorAll('[data-testid="job-row"] .glim-list-row-meta')).toHaveLength(0)
+    expect(endButtons(row('photos'))).toEqual(['Run now', 'More'])
+    expect(row('photos').querySelector('.glim-list-row-status .glim-status-dot')).toBeTruthy()
   })
 
   it('opens the job from its row', async () => {
     await compact()
-    fireEvent.click(row('music'))
+    fireEvent.click(rowOf('music'))
     expect(opened).toHaveBeenCalledWith('music')
   })
 
@@ -475,40 +499,38 @@ describe('the compact view', () => {
     expect((await more('photos')).getByRole('menuitem', { name: 'Pause' })).toBeTruthy()
   })
 
-  it('moves a job with the keyboard as the cards do', async () => {
+  it('moves a job with the keyboard as on two lines', async () => {
     await compact()
-    fireEvent.keyDown(screen.getByRole('button', { name: 'music' }), { key: 'ArrowUp', altKey: true })
+    fireEvent.keyDown(rowOf('music'), { key: 'ArrowUp', altKey: true })
     expect(shownOrder()).toEqual(['music', 'photos'])
   })
 
-  it('says under the name why the last run failed', async () => {
+  it('says in the bubble beside the name why the last run failed', async () => {
     localStorage.setItem('arrowloop.jobView', JSON.stringify('compact'))
     page({ jobs: [job('photos', { recent: [ran('photos', 'boom')] }), job('music')] })
-    const why = await within(row('photos')).findByTestId('job-failure')
-    expect(why.textContent).toBe(`${en['failure.engineSaid']} boom`)
-    expect(why.getAttribute('data-tip')).toBe(why.textContent)
-    expect(within(row('music')).queryByTestId('job-failure')).toBeNull()
+    await screen.findAllByTestId('job-row')
+    expect(within(row('photos')).getByRole('img', { name: new RegExp(`^${en['failure.engineSaid']} boom`) })).toBeTruthy()
   })
 
   it('leaves the switch to Settings, Look', async () => {
     page()
     await screen.findAllByTestId('job-row')
     expect(screen.queryByRole('tab', { name: 'Compact' })).toBeNull()
-    expect(screen.queryByRole('tab', { name: 'Cards' })).toBeNull()
+    expect(screen.queryByRole('tab', { name: 'Detailed' })).toBeNull()
   })
 })
 
 describe('the view the layout brings', () => {
   afterEach(() => document.documentElement.removeAttribute('data-layout'))
-  const cards = () => document.querySelectorAll('[data-testid="job-row"] .glim-notch-card').length
+  const cards = () => document.querySelectorAll('[data-testid="job-row"] .glim-list-row-meta').length
 
-  it('is the cards with cards', async () => {
+  it('is two lines a job with cards', async () => {
     page()
     await loaded()
     expect(cards()).toBe(2)
   })
 
-  it('is the compact rows without cards', async () => {
+  it('is one line a job without cards', async () => {
     document.documentElement.setAttribute('data-layout', 'flat')
     page()
     await loaded()
@@ -516,14 +538,13 @@ describe('the view the layout brings', () => {
     expect(cards()).toBe(0)
   })
 
-  it('draws each compact row as a card the layout can take the surface from, lit whole under the pointer', async () => {
+  it('draws each job as a list row and never as a card of its own', async () => {
     document.documentElement.setAttribute('data-layout', 'flat')
     page()
     await loaded()
     for (const row of screen.getAllByTestId('job-row')) {
-      expect(row.classList.contains('glim-card')).toBe(true)
-      expect(row.className).toContain('hover:bg-hover')
-      expect(row.className).not.toMatch(/(^|\s)bg-stone-surface(\s|$)/)
+      expect(row.querySelector('[data-glim="ListRow"]')).toBeTruthy()
+      expect(row.querySelector('.glim-card, .glim-notch-card')).toBeNull()
     }
   })
 
@@ -536,20 +557,28 @@ describe('the view the layout brings', () => {
   })
 })
 
-describe('a job card', () => {
+describe('a job row', () => {
   it('keeps one quiet action and More in view, and opens the job anywhere else', async () => {
     page()
     await loaded()
     const photos = row('photos')
-    const actions = within(photos).getByTestId('job-actions')
-    expect(within(actions).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Run now', 'More'])
+    expect(endButtons(photos)).toEqual(['Run now', 'More'])
 
-    fireEvent.click(photos)
+    fireEvent.click(rowOf('photos'))
     expect(opened).toHaveBeenCalledWith('photos')
     opened.mockClear()
-    fireEvent.click(within(actions).getByRole('button', { name: 'Run now' }))
+    fireEvent.click(within(photos).getByRole('button', { name: 'Run now' }))
     expect(opened).not.toHaveBeenCalled()
     expect(run).toHaveBeenCalledWith('photos')
+  })
+
+  it("keeps the marks What's new points at: the way into a job, its More button and a job that runs by hand", async () => {
+    page({ jobs: [job('photos'), job('music', { schedule: '@daily' })] })
+    await loaded()
+    expect(row('photos').getAttribute('data-new-way')).toBe('/jobs/:name')
+    expect(row('photos').querySelector('[data-new="job-more"]')).toBe(within(row('photos')).getByRole('button', { name: 'More' }))
+    expect(row('photos').querySelector('[data-new="manual-name"]')).toBe(rowOf('photos'))
+    expect(row('music').querySelector('[data-new="manual-name"]')).toBeNull()
   })
 
   it('offers Resume in More for a paused job', async () => {
@@ -557,20 +586,20 @@ describe('a job card', () => {
     expect((await more('photos')).getByRole('menuitem', { name: 'Resume' })).toBeTruthy()
   })
 
-  it('names the job in a button the keyboard reaches first, which opens it once', async () => {
+  it('lets the keyboard reach the row by its name and open the job with Enter, once', async () => {
     page()
     await loaded()
-    const name = within(row('photos')).getAllByRole('button')[0]!
-    expect(name).toBe(screen.getByRole('button', { name: 'photos' }))
-    fireEvent.click(name)
+    const photos = rowOf('photos')
+    expect(photos.tabIndex).toBe(0)
+    fireEvent.keyDown(photos, { key: 'Enter' })
     expect(opened).toHaveBeenCalledOnce()
     expect(opened).toHaveBeenCalledWith('photos')
   })
 
-  it('names a draft in a button that opens it in the editor', async () => {
+  it('lists a draft as a row that opens it in the editor', async () => {
     config.mockImplementation(() => Promise.resolve({ jobs: [...pair(), { name: 'draft', left: '', right: '' }] }))
     page()
-    fireEvent.click(await screen.findByRole('button', { name: 'draft' }))
+    fireEvent.click(await screen.findByRole('group', { name: 'draft' }))
     expect(await screen.findByRole('dialog')).toBeTruthy()
   })
 
@@ -583,7 +612,7 @@ describe('a job card', () => {
     expect(opened).not.toHaveBeenCalled()
   })
 
-  it('edits a job from its card in a window on the jobs page', async () => {
+  it('edits a job from its row in a window on the jobs page', async () => {
     page()
     await loaded()
     fireEvent.click(within(row('photos')).getByRole('button', { name: 'More' }))
@@ -592,7 +621,7 @@ describe('a job card', () => {
     expect(opened).not.toHaveBeenCalled()
   })
 
-  it('removes only that job from its card, after asking', async () => {
+  it('removes only that job from its row, after asking', async () => {
     page()
     await loaded()
     fireEvent.click(within(row('photos')).getByRole('button', { name: 'More' }))
@@ -611,7 +640,7 @@ describe('a job card', () => {
     window.history.replaceState(null, '', '/')
   })
 
-  it("leads to the job's trash from its card", async () => {
+  it("leads to the job's trash from its row", async () => {
     page()
     await loaded()
     fireEvent.click(within(row('photos')).getByRole('button', { name: 'More' }))
@@ -622,7 +651,7 @@ describe('a job card', () => {
   it('marks a run that worked with the quiet dot and draws no strip of past runs', async () => {
     page()
     const photos = row('photos')
-    expect(within(photos).getByTestId('job-status').querySelector('.bg-statusOkSolid')).toBeTruthy()
+    expect(photos.querySelector('.glim-list-row-status .glim-status-dot')).toBeTruthy()
     expect(within(photos).queryByRole('img', { name: /Last runs/ })).toBeNull()
     expect(within(photos).queryByText('Failed')).toBeNull()
   })
@@ -636,7 +665,7 @@ describe('a job card', () => {
     expect(status.textContent).toBe('Held')
     const badge = within(status).getByText('Held')
     expect(badge.className).toContain('glim-badge--warn')
-    expect(status.querySelector('.bg-statusOkSolid')).toBeNull()
+    expect(status.querySelector('.glim-status-dot')).toBeNull()
     fireEvent.click(badge)
     expect(went).toHaveBeenLastCalledWith({ tab: 'anomalies', job: 'music', finding: 'f1' })
     expect(opened).not.toHaveBeenCalled()
@@ -670,8 +699,8 @@ describe('a job card', () => {
     expect(status.textContent).toBe('Conflict waiting')
     const badge = within(status).getByText('Conflict waiting')
     expect(badge.className).toContain('glim-badge--warn')
-    expect(status.querySelector('.bg-statusOkSolid')).toBeNull()
-    expect(within(row('music')).getByTestId('job-status').querySelector('.bg-statusOkSolid')).toBeTruthy()
+    expect(status.querySelector('.glim-status-dot')).toBeNull()
+    expect(row('music').querySelector('.glim-status-dot')).toBeTruthy()
     fireEvent.click(badge)
     expect(went).toHaveBeenLastCalledWith({ tab: 'conflicts', job: 'photos' })
     expect(opened).not.toHaveBeenCalled()
@@ -679,9 +708,8 @@ describe('a job card', () => {
 
   it('shows a run that left files for the next one as synced', async () => {
     page({ jobs: [job('photos', { recent: [{ ...ran('photos'), Skipped: 2 }] }), job('music')] })
-    const status = within(row('photos')).getByTestId('job-status')
-    expect(status.textContent).not.toBe('Needs a look')
-    expect(status.querySelector('.bg-statusOkSolid')).toBeTruthy()
+    expect(within(row('photos')).queryByText('Needs a look')).toBeNull()
+    expect(row('photos').querySelector('.glim-status-dot')).toBeTruthy()
   })
 
   it('gives a job a note speaks of no synced dot, and leads to the note', async () => {
@@ -690,24 +718,24 @@ describe('a job card', () => {
     }
     page({ findings: [note] })
     const status = within(row('music')).getByTestId('job-status')
-    expect(status.querySelector('.bg-statusOkSolid')).toBeNull()
+    expect(status.querySelector('.glim-status-dot')).toBeNull()
     fireEvent.click(within(status).getByText('Needs a look'))
     expect(went).toHaveBeenLastCalledWith({ tab: 'anomalies', job: 'music', finding: 'n1' })
   })
 
-  it('says a job failed by its own last run', async () => {
+  it('says a job failed by its own last run, with the failure mark', async () => {
     page({ jobs: [job('photos', { recent: [ran('photos', 'boom'), ran('photos')] })] })
-    expect(within(row('photos')).getByText('Failed')).toBeTruthy()
+    const status = row('photos').querySelector('.glim-list-row-status') as HTMLElement
+    expect(status.getAttribute('data-tone')).toBe('fail')
+    expect(status.textContent).toBe('Failed')
   })
 
-  it('says under a failed job why its last run failed, with the whole sentence on hover', async () => {
+  it('says in the bubble beside a failed job why its last run failed', async () => {
     const refused = { ...ran('photos', 'x509: certificate signed by unknown authority'), Failure: { code: 'certificateUntrusted' } }
     page({ jobs: [job('photos', { recent: [refused] }), job('music')] })
-    const why = within(row('photos')).getByTestId('job-failure')
-    expect(why.textContent).toBe(en['failure.certificateUntrusted'])
-    expect(why.getAttribute('data-tip')).toBe(en['failure.certificateUntrusted'])
-    expect(why.className).toContain('text-statusFail')
-    expect(within(row('music')).queryByTestId('job-failure')).toBeNull()
+    await screen.findAllByTestId('job-row')
+    expect(within(row('photos')).getByRole('img', { name: (name) => name.startsWith(`${en['failure.certificateUntrusted']} · `) })).toBeTruthy()
+    expect(within(row('music')).queryByRole('img')).toBeNull()
   })
 
   it("says a VPN that did not come up in the reader's words, with the provider's own on hover", async () => {
@@ -717,15 +745,14 @@ describe('a job card', () => {
       Failure: { code: 'vpnDown', params: { output } },
     }
     page({ jobs: [job('photos', { recent: [down] })] })
-    const why = within(row('photos')).getByTestId('job-failure')
-    expect(why.textContent).toBe(en['failure.vpnDown'])
-    expect(why.getAttribute('data-tip')).toBe(`${en['failure.vpnDown']} ${output}`)
+    await screen.findAllByTestId('job-row')
+    expect(within(row('photos')).getByRole('img', { name: (name) => name.startsWith(`${en['failure.vpnDown']} ${output} · `) })).toBeTruthy()
   })
 
   it('says nothing of a failure the last run put right', async () => {
     page({ jobs: [job('photos', { recent: [ran('photos'), ran('photos', 'boom')] })] })
     await loaded()
-    expect(within(row('photos')).queryByTestId('job-failure')).toBeNull()
+    expect(within(row('photos')).queryByRole('img')).toBeNull()
   })
 
   it('offers cancel instead of run while the job runs', async () => {
@@ -769,7 +796,7 @@ describe('the list by instance', () => {
   }
   const listView = () => localStorage.setItem('arrowloop.jobView', JSON.stringify('list'))
 
-  it('keeps the familiar cards while no other instance is connected', async () => {
+  it('keeps the familiar rows while no other instance is connected', async () => {
     listView()
     instances.mockImplementation(() => Promise.resolve([{ ...cellar, state: 'away', jobs: undefined }]))
     page()
