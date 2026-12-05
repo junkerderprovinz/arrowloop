@@ -1,4 +1,4 @@
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
@@ -12,14 +12,12 @@ import { fortressText } from "../glimstone/fortressTexts";
 import { joinRefusalText } from "../glimstone/joinRefusal";
 import { Glyph } from "../glyphs";
 import { useT, type TranslationKey } from "../i18n";
+import type { MoreStack, Nav } from "../nav";
 import { useEngineStream } from "../useEngine";
-import { OtherInstances } from "../otherInstances";
-import { SharesSection } from "../sharedFolders";
 import { FORMS, kindName, modeOf, pairStage, refusalText, relayForm, seenAt, type PairStage, type RelayForm } from "../pairing";
 import { checkPhrase, PHRASE_WORDS } from "../phraseWords";
 import {
   fortressApps,
-  fortressHues,
   fortressPermissions,
   leftNames,
   pairedWith,
@@ -27,7 +25,6 @@ import {
   SELF,
   type FortressInfo,
 } from "../../../web/src/lib/fortress";
-import { useAppearance } from "../settings";
 import { contrastOn, softOn, space, text, TOUCH } from "../theme";
 import { AxisLabel, Badge, Body, Button, Caption, Choice, InfoBubble, Page, Press, Section, SubCard, Toggle, useTheme, type Tone } from "../ui";
 
@@ -36,11 +33,12 @@ const SETTLE_MS = 800;
 
 /**
  * Pairing, as on the web's tile and in BombVault and KnightLoader: three
- * numbered steps, the twelve words, who came with them, this phone, the relay
- * that carries the rest, the folders the others may reach, and the fortress. While Instances is not under More,
- * its cards follow. The phone's own engine does the pairing, and this screen
- * only asks it. In a fortress its phrase is the pairing's, so the fortress
- * card shows and changes it and the group's phrase card steps aside.
+ * numbered steps, the twelve words, who came with them, this phone and the
+ * relay that carries the rest. The folders the others may reach stand with
+ * the targets and the fortress under Integrations. The phone's own engine does
+ * the pairing, and this screen only asks it. In a fortress its phrase is the
+ * pairing's, so the fortress card shows and changes it and the phrase card
+ * leads there.
  */
 export function Pairing() {
   const { t } = useT();
@@ -49,15 +47,13 @@ export function Pairing() {
   const [fortress, setFortress] = useState<FortressInfo | null>(null);
   const [error, setError] = useState(false);
   const [createdHere, setCreatedHere] = useState(false);
-  const inMore = useAppearance().instancesInMore;
   // Counts the reads and the answers the cards hand up, so a read that was out
   // while a newer answer came back cannot put back the state from before.
   const asked = useRef(0);
 
   const load = useCallback(() => {
     const read = ++asked.current;
-    // The fortress has a card of its own, so a fortress that cannot be read
-    // leaves the pairing cards standing.
+    // A fortress that cannot be read leaves the pairing cards standing.
     Promise.all([api.connect(), api.relay(), api.fortress().catch(() => null)]).then(
       ([g, r, f]) => {
         if (read !== asked.current) return;
@@ -103,7 +99,9 @@ export function Pairing() {
       ) : null}
       {group ? (
         <>
-          {inFortress ? null : (
+          {inFortress ? (
+            <InFortress />
+          ) : (
             <PhraseCard group={group} stage={stage} onCreatedHere={setCreatedHere} onGroup={takeGroup} onRefresh={load} />
           )}
           <GroupCard group={group} stage={stage} onRefresh={load} />
@@ -120,12 +118,23 @@ export function Pairing() {
               onRefresh={load}
             />
           ) : null}
-          <SharesSection hue={7} />
-          {fortress ? <FortressCard fortress={fortress} pairedWith={pairedWith(group)} onFortress={setFortress} onRefresh={load} /> : null}
         </>
       ) : null}
-      {inMore ? null : <OtherInstances firstHue={8 + (fortress ? fortressHues(fortress) : 0)} />}
     </Page>
+  );
+}
+
+/** The phrase card while the phone is in a fortress, whose card under Integrations holds the phrase. */
+function InFortress() {
+  const { t } = useT();
+  const nav = useNavigation<Nav<MoreStack>>();
+  return (
+    <Section title={t("pairing.phraseTitle")} hue={3}>
+      <Body>{t("pairing.phraseInFortress", { fortress: t("fortress.title"), integrations: t("settings.integrations") })}</Body>
+      <View style={[styles.actions, styles.end]}>
+        <Button label={t("settings.open")} labelKey="settings.open" onPress={() => nav.navigate("SettingsPage", { tile: "integrations" })} />
+      </View>
+    </Section>
   );
 }
 
@@ -520,22 +529,61 @@ function PhraseEntry({
 const DEVICE_GLYPH: Record<string, string> = { phone: "IconPhone", pc: "IconApp", laptop: "IconLaptop" };
 
 /**
- * The fortress, as on the web's Pairing tile: outside one, the twelve words
- * join it; inside, the other apps with the permissions that involve ArrowLoop,
- * the phrase with its QR code, a new phrase and the way out. The words show
- * behind the password where the engine has one, else behind the phone's own
- * lock. Every switch saves as it flips. Once a member says the phrase changed
- * and nobody in reach hands the new one over, it asks for the new words.
+ * The fortress on the Integrations tile, with the group it takes along on
+ * joining. An engine that cannot pair answers neither, and then the card stays
+ * away. The other apps tell the engine nothing, so the card reads again
+ * whenever the settings come to the front.
+ */
+export function FortressSection({ hue }: { hue: number }) {
+  const [fortress, setFortress] = useState<FortressInfo | null>(null);
+  const [group, setGroup] = useState<ConnectInfo | null>(null);
+  // A read that was out while a join or a leave came back cannot put back the
+  // fortress from before.
+  const asked = useRef(0);
+
+  const load = useCallback(() => {
+    const read = ++asked.current;
+    Promise.all([api.fortress(), api.connect().catch(() => null)]).then(
+      ([f, g]) => {
+        if (read !== asked.current) return;
+        setFortress(f);
+        setGroup(g);
+      },
+      () => read === asked.current && setFortress(null),
+    );
+  }, []);
+
+  const take = useCallback((f: FortressInfo) => {
+    asked.current++;
+    setFortress(f);
+  }, []);
+
+  useFocusEffect(useCallback(() => load(), [load]));
+
+  if (!fortress) return null;
+  return <FortressCard fortress={fortress} pairedWith={group ? pairedWith(group) : []} hue={hue} onFortress={take} onRefresh={load} />;
+}
+
+/**
+ * The fortress, as on the web's Integrations tile: outside one, the twelve
+ * words join it; inside, the other apps with the permissions that involve
+ * ArrowLoop, the phrase with its QR code, a new phrase and the way out. The
+ * words show behind the password where the engine has one, else behind the
+ * phone's own lock. Every switch saves as it flips. Once a member says the
+ * phrase changed and nobody in reach hands the new one over, it asks for the
+ * new words.
  */
 function FortressCard({
   fortress,
   pairedWith: paired,
+  hue,
   onFortress,
   onRefresh,
 }: {
   fortress: FortressInfo;
   /** The instances whose pairing comes along on joining and ends on leaving. */
   pairedWith: string[];
+  hue: number;
   onFortress: (f: FortressInfo) => void;
   /** Reads the group again, which joining and leaving change as well. */
   onRefresh: () => void;
@@ -810,7 +858,7 @@ function FortressCard({
   }
 
   return (
-    <Section title={t("fortress.title")} hint={text.about} hue={8}>
+    <Section title={t("fortress.title")} hint={text.about} hue={hue}>
       {said && said.ok ? (
         <Said>
           {said.text}

@@ -169,7 +169,7 @@ function TilePage({ tile, tiles, look, version, window, onWindow, targets }: Set
     case 'notifications':
       return <NotificationsPage />
     case 'targets':
-      return <TargetsTile page={targets} />
+      return <TargetsTile page={targets} shares={tiles.some((x) => x.id === 'pairing')} />
     case 'integrations':
       return <IntegrationsPage />
     case 'security':

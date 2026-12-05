@@ -547,7 +547,8 @@ row on **Look** brings back the original one.
   Gotify or ntfy), Matrix, email, Apprise, Shoutrrr and Healthchecks.io, each
   with its switch and **Send a test**. A saved secret shows as **Saved** with
   **Change** beside it; see [Notifications](configuration.md#notifications).
-- **Targets**: the storage targets and drives; see [Drives](#drives).
+- **Targets**: the storage targets and drives, see [Drives](#drives), and the
+  folders this instance shares with paired devices.
 - **Integrations**: the **VPN**s the jobs can go through. Until one is set up,
   the card only offers **Set up a VPN**, which opens the providers as tiles
   with their logos and a search, and **WireGuard** for a server of your own
@@ -555,11 +556,13 @@ row on **Look** brings back the original one.
   the jobs that go through it, **Test**, which brings the tunnel up once and
   says where traffic leaves, **Change login** and **Remove**; see
   [Through a VPN](configuration.md#through-a-vpn). A tunnel is off whenever no
-  job on it runs, which is how it should be.
+  job on it runs, which is how it should be. Where ArrowLoop pairs, the
+  **Fortress** card follows; see [The fortress](#the-fortress).
 - **Security**: password, the password check on changes, two-factor
   authentication, passkeys, sessions, API tokens and sign-in services such as
-  Pocket ID. The desktop app has no such tile, since nobody else reaches its
-  window.
+  Pocket ID. Until a password is set, two-factor, passkeys and sessions show
+  their buttons greyed out and say why. The desktop app has no such tile,
+  since nobody else reaches its window.
 - **Pairing**: the twelve words that pair this instance with your others, who
   is in the group, and the relay; see [Pairing](#pairing).
 - **Apps**: the other ways to run ArrowLoop, each with its version, and the
@@ -577,13 +580,14 @@ Pairing puts your ArrowLoop instances in one group, as BombVault and
 KnightLoader do: a server, the desktop app and the phone app alike. Once two
 instances approved each other, **Instances** on each one shows the jobs of the
 others, a card per instance with their last runs and their status, and **Run
-now** or **Cancel the run** works on them from there. Instances stands at the
-end of the Pairing tile, or in the sidebar once it is switched on in the
-**Sidebar** card on **Look**.
+now** or **Cancel the run** works on them from there. Instances stands on
+the Overview, and in the sidebar once it is switched on in the **Sidebar** card
+on **Look**.
 
 A job runs on one instance and syncs a folder there with a target that
 instance reaches. Files travel between the instances only for the folders one
-of them shares on the **Shared folders** card, which the others then use as a
+of them shares on the **Shared folders** card on the Targets tile, which the
+others then use as a
 **Paired device** target, as
 [Between paired devices](installing.md#between-paired-devices) describes.
 
@@ -671,15 +675,16 @@ The words themselves never leave an instance.
 ### The fortress
 
 A fortress is all the apps of one household that share a phrase: ArrowLoop,
-BombVault, KnightLoader and the others. **Enter phrase** on the Pairing tile,
-on the web or on the phone, joins ArrowLoop with that phrase, and from then on
-the fortress's phrase is also the phrase of the pairing. The instances ArrowLoop
+BombVault, KnightLoader and the others. **Join a fortress** on the **Fortress**
+card under Integrations, on the web or on the phone, joins ArrowLoop with that
+phrase, and from then on the fortress's phrase is also the phrase of the
+pairing. The instances ArrowLoop
 was paired with come along with their approvals. One that is away gets the
 phrase once it is back, and the old pairing stays open for it for 30 days.
-After that the old pairing closes, and the tile names every instance that never
+After that the old pairing closes, and the card names every instance that never
 came, so you can bring it in with the phrase or remove it.
 
-**Show the other apps of the fortress**, under your instances, shows a card for
+**Show the other apps of the fortress**, on the same card, shows a card for
 every other app with its instances, and the permissions. A permission is one
 thing another app may do here: see the jobs, start a job, see the targets for
 new jobs, add a job, fetch a backup or put a backup back. Each has its own
@@ -704,7 +709,8 @@ takes ArrowLoop out of the fortress and out of the pairing with it.
 The last tile has four cards. **Version** shows ArrowLoop and its number,
 which opens the newest release. Under it stands **Update automatically** in the
 desktop app, or **Check for updates automatically** in a container, which asks
-GitHub once a day. The last line says where the updates stand, such as **Up to
+GitHub once a day. A container also shows **Update automatically**, greyed
+out, since it cannot replace itself from inside. The last line says where the updates stand, such as **Up to
 date** with when ArrowLoop last looked, and ends in **What's new**, **Check for
 updates** and, once a newer release is out, the one thing to do about it: **Update
 now** and then **Restart** in the desktop app, **How to update** in a container,

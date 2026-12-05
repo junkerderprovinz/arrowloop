@@ -1405,3 +1405,28 @@ body {
     opacity: 1;
   }
 }
+
+/* Outside a fortress GlimStone draws an empty place in an Instances grid, with
+   its button floating in the page's corner. Here the fortress is one card on
+   the Integrations tile, so the place becomes the card's text and the button
+   stands at the card's end like any card's action. */
+[data-fortress-card] .glim-fortress {
+  min-height: 0;
+  gap: var(--space-8);
+}
+[data-fortress-card] .glim-instance--out {
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  text-align: start;
+}
+[data-fortress-card] .glim-fortress-actions {
+  position: static;
+  margin-top: 0;
+  padding: 0;
+  background-color: transparent;
+}
+[data-fortress-card] .glim-fortress-actions > * {
+  box-shadow: none;
+}

@@ -34,8 +34,12 @@ test("the phone offers every web tile it has something for", () => {
   assert.deepEqual(ids(true), ["general", "look", "sync", "targets", "integrations", "pairing", "apps", "info"]);
 });
 
-test("an engine without the built-in VPN has no integrations tile", () => {
-  assert.ok(!ids(true, false).includes("integrations"));
+test("an engine without the built-in VPN keeps the integrations tile for the fortress where it pairs", () => {
+  assert.ok(ids(true, false).includes("integrations"));
+});
+
+test("an engine that neither pairs nor has the built-in VPN has no integrations tile", () => {
+  assert.ok(!ids(false, false).includes("integrations"));
 });
 
 test("an engine that cannot be paired has no pairing tile", () => {
@@ -77,7 +81,7 @@ test("each card of the phone's settings page lands on the tile the web keeps it 
   assert.deepEqual(on("look"), ["language", "appearance", "motion"]);
   assert.deepEqual(on("apps"), ["server", "desktop"]);
   assert.deepEqual(on("info"), ["version", "components", "help", "about"]);
-  assert.deepEqual(on("integrations"), ["integrations"]);
+  assert.deepEqual(on("integrations"), ["integrations", "fortress"]);
 });
 
 test("a tile without a screen of its own always has cards to show", () => {

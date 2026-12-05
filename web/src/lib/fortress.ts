@@ -156,15 +156,6 @@ export function fortressPermissions(permissions: FortressPermission[], members: 
   })
 }
 
-/**
- * How many rainbow positions the fortress takes: its first card, and once
- * joined a card per other app, the permissions and the card that leaves.
- */
-export function fortressHues(f: FortressInfo): number {
-  if (!f.joined) return 1
-  return new Set(f.members.filter((m) => m.app !== SELF.id).map(cardOf)).size + 3
-}
-
 /** The permission an id of fortressPermissions names. */
 export function permissionOf(id: string, on: boolean): FortressPermission {
   const [from = '', to = '', action = ''] = id.split(' ')

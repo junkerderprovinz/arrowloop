@@ -94,7 +94,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
       rows: [
         { key: 'nav.overview', hint: 'look.overviewHint' },
         { key: 'nav.targets', hint: 'look.pinTileHint' },
-        { key: 'nav.instances', hint: 'look.pinTileHint' },
+        { key: 'nav.instances', hint: 'look.instancesPinHint' },
       ],
     },
     {
@@ -156,7 +156,10 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
       ],
     },
   ],
-  targets: [{ title: 'targets.pageCard', rows: [SIDEBAR_ROW, { key: 'nav.targets' }, { key: 'targets.drives' }] }],
+  targets: [
+    { title: 'targets.pageCard', rows: [SIDEBAR_ROW, { key: 'nav.targets' }, { key: 'targets.drives' }] },
+    { title: 'shares.title', hint: 'shares.hint', rows: [{ key: 'shares.add' }], body: ['shares.accessHint'] },
+  ],
   integrations: [
     {
       title: 'vpn.title',
@@ -164,6 +167,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
       rows: [{ key: 'vpn.jobs', hint: 'vpn.jobsHint' }],
       body: ['vpn.setUp', 'vpn.customHint', 'vpn.test'],
     },
+    { title: 'fortress.title', rows: [], body: ['fortress.outBody', 'fortress.phraseWhere', 'fortress.changePhraseAbout'] },
   ],
   security: [
     { title: 'login.password', hint: 'password.hint', rows: [] },
@@ -178,7 +182,6 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
     { title: 'nav.instances', hint: 'pairing.groupHint', rows: [{ key: 'pairing.pendingTitle', hint: 'pairing.pendingTip' }] },
     { title: 'pairing.thisInstance', rows: [{ key: 'pairing.nameLabel', hint: 'pairing.nameHint' }] },
     { title: 'relay.title', hint: 'relay.hint', rows: [{ key: 'relay.project' }, { key: 'relay.own' }, { key: 'relay.off' }, { key: 'relay.address' }] },
-    { title: 'shares.title', hint: 'shares.hint', rows: [{ key: 'shares.add' }], body: ['shares.accessHint'] },
   ],
   apps: [
     { title: 'apps.serverTitle', hint: 'apps.serverHint', rows: [] },

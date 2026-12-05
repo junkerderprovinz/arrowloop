@@ -200,6 +200,7 @@ export function InfoPage({
         unseen={news?.unseen.length ?? 0}
         autoUpdate={autoUpdate}
         onAutoUpdateChange={setAutoUpdate}
+        autoRefused={versions?.deployment === 'container' ? t('update.autoRefused') : undefined}
       />
 
       <InfoComponentsCard hueIndex={1} openUrl={openExternal} text={words.componentsCard} name="ArrowLoop" rows={rows} />

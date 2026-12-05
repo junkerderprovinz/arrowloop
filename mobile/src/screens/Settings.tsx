@@ -34,7 +34,7 @@ import { FrameProvider, useFrame } from "../frame";
 import { Glyph } from "../glyphs";
 import { SettingsBack, SettingsColumn, SettingsRoot } from "../settingsNav";
 import { SECTION_TILE, paneWidth, settingsGroups, settingsTiles, shownTile, tilesReordered, type SectionId, type TileId } from "../settingsTiles";
-import { Pairing } from "./Pairing";
+import { FortressSection, Pairing } from "./Pairing";
 import { SyncSettings } from "./SyncSettings";
 import { Targets } from "./Targets";
 import { ACCENTS, BRAND, DEFAULT_ACCENT, PLATFORM, RAINBOW, space, SYSTEM_ACCENT, text, TILE, TOUCH } from "../theme";
@@ -486,6 +486,7 @@ export function Settings() {
 
       {/* An older engine has no built-in VPN, and then no such card. */}
       <OnTile section="integrations">{vpnOffered ? <IntegrationsSection hue={8} /> : null}</OnTile>
+      <OnTile section="fortress">{pairable ? <FortressSection hue={9} /> : null}</OnTile>
 
       {/* Each switch reads Android's state; a tap opens the request dialog or
           the settings page, and the switch follows what Android reports when
@@ -789,7 +790,7 @@ export function Settings() {
           {pairable ? (
             <Toggle
               label={t("look.instancesInMore")}
-              hint={t("look.pinTileHint")}
+              hint={t("look.instancesPinHint")}
               value={look.instancesInMore}
               onChange={(instancesInMore) => setAppearance({ instancesInMore })}
             />

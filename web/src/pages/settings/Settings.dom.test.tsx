@@ -134,14 +134,14 @@ describe('the anomalies switch', () => {
 
 describe('the Targets tile', () => {
   it('draws the whole page under its card while the page is not in the sidebar', async () => {
-    render(<TargetsTile page={<p>the targets page</p>} />)
+    render(<TargetsTile page={<p>the targets page</p>} shares={false} />)
     expect(screen.getByText('the targets page')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Open' })).toBeNull()
     expect(await screen.findByText('2')).toBeTruthy()
   })
 
   it('leaves the page to the sidebar once pinned and leads there', async () => {
-    render(<TargetsTile page={<p>the targets page</p>} />)
+    render(<TargetsTile page={<p>the targets page</p>} shares={false} />)
     act(() => setNavPin('targets', true))
     expect(screen.queryByText('the targets page')).toBeNull()
     expect(screen.getByRole('switch', { name: 'Also show in the sidebar' }).getAttribute('aria-checked')).toBe('true')

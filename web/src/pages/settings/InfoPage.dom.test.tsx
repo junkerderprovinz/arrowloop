@@ -61,6 +61,7 @@ globalThis.ResizeObserver ??= class {
 beforeEach(() => {
   pushed.length = 0
   updateCheck.mockReset()
+  saveSettings.mockClear()
   downloaded.mockReset()
   localStorage.clear()
 })
@@ -213,6 +214,25 @@ describe('the Info tile', () => {
     expect(toggle.getAttribute('aria-checked')).toBe('false')
     fireEvent.click(toggle)
     await waitFor(() => expect(saveSettings).toHaveBeenCalledWith({ updateCheck: true }), { timeout: 3000 })
+  })
+
+  it('greys out updating automatically in a container and says why', async () => {
+    versions.mockResolvedValueOnce({ arrowloop: 'v1.8.0', rclone: 'v1.75.2', go: 'go1.27.1', deployment: 'container' })
+    render(<InfoPage version="v1.8.0" {...server} />)
+    const toggle = await screen.findByRole('switch', { name: 'Update automatically' })
+    expect(toggle.getAttribute('aria-disabled')).toBe('true')
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+    const reason = document.getElementById(toggle.getAttribute('aria-describedby')!)
+    expect(reason?.textContent).toBe("A container can't replace itself from inside. Update it the way you set it up.")
+    fireEvent.click(toggle)
+    expect(saveSettings).not.toHaveBeenCalled()
+  })
+
+  it('leaves the refused switch out on a server, which may update itself some other way', async () => {
+    versions.mockResolvedValueOnce({ arrowloop: 'v1.8.0', rclone: 'v1.75.2', go: 'go1.27.1', deployment: 'server' })
+    render(<InfoPage version="v1.8.0" {...server} />)
+    await screen.findByRole('switch', { name: 'Check for updates automatically' })
+    expect(screen.queryByRole('switch', { name: 'Update automatically' })).toBeNull()
   })
 
   it('lets the desktop app update now, follows the download and restarts into it', async () => {

@@ -101,7 +101,7 @@ export function PeerField({
 
 /**
  * The folders this phone shares with the devices paired with it, as on the
- * web's Pairing tile. The engine keeps the list whole, so every change writes
+ * web's Targets tile. The engine keeps the list whole, so every change writes
  * all of it.
  */
 export function SharesSection({ hue }: { hue: number }) {

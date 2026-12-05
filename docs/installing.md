@@ -425,9 +425,9 @@ of the window says when it is ready. Pre-releases are never installed.
 turns this off; it is on from the start. Once **Check for updates** has found a
 newer release, **Update now** fetches it at once, and **Restart** starts it.
 
-A container cannot replace itself and is updated the way it was deployed. There
-the switch reads **Check for updates automatically**, is off from the start and
-only reports: switched on, the container asks GitHub once a day for a newer
+A container cannot replace itself and is updated the way it was deployed, so
+there **Update automatically** stays greyed out. The switch beside it reads
+**Check for updates automatically**, is off from the start and only reports: switched on, the container asks GitHub once a day for a newer
 release, names it in the Version card and writes it to its log. The phone
 updates through its store or a new APK, and the Flatpak through Flatpak (see
 [As a Flatpak](#as-a-flatpak)). Neither shows the switch.
