@@ -436,17 +436,26 @@ export function FilterPanel({
     const trigger = anchor.current
     const el = panel.current
     if (!trigger || !el) return
-    const viewport = { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }
-    const head = (trigger.closest('[role="columnheader"]') ?? trigger).getBoundingClientRect()
-    const column = trigger.closest('main')?.getBoundingClientRect() ?? { left: 0, right: viewport.width, top: 0, bottom: viewport.height }
-    const place = placeUnderHead(
-      head,
-      trigger.getBoundingClientRect(),
-      { width: el.offsetWidth, height: el.scrollHeight },
-      { left: column.left, right: column.right, top: Math.max(0, column.top), bottom: Math.min(viewport.height, column.bottom) },
-      document.documentElement.dir === 'rtl',
-    )
-    setAt({ ...place, room: column.right - column.left - 2 * BUBBLE_VIEWPORT_MARGIN })
+    const place = () => {
+      const viewport = { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }
+      const head = (trigger.closest('[role="columnheader"]') ?? trigger).getBoundingClientRect()
+      const column = trigger.closest('main')?.getBoundingClientRect() ?? { left: 0, right: viewport.width, top: 0, bottom: viewport.height }
+      const spot = placeUnderHead(
+        head,
+        trigger.getBoundingClientRect(),
+        { width: el.offsetWidth, height: el.scrollHeight },
+        { left: column.left, right: column.right, top: Math.max(0, column.top), bottom: Math.min(viewport.height, column.bottom) },
+        document.documentElement.dir === 'rtl',
+      )
+      setAt({ ...spot, room: column.right - column.left - 2 * BUBBLE_VIEWPORT_MARGIN })
+    }
+    place()
+    // Narrowed to the column, the choices wrap and the panel grows, which a
+    // panel opening upwards from the corner has to rise by.
+    if (typeof ResizeObserver === 'undefined') return
+    const watch = new ResizeObserver(place)
+    watch.observe(el)
+    return () => watch.disconnect()
   }, [anchor])
 
   useEffect(() => {
