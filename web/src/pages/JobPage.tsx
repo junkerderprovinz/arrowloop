@@ -20,6 +20,7 @@ import { TouchRow, touchKey } from '../components/TouchRow'
 import { Badge } from '../lib/glimstone/Badge'
 import { Button } from '../lib/glimstone/Button'
 import { Card } from '../lib/glimstone/Card'
+import { unreachedLine } from '../lib/outOfReach'
 import { amount, type JobLearning } from '../lib/anomalies'
 import { useAnomaliesOn } from '../lib/anomalyModule'
 import { api, type Job, type Run, type RunEvent, type Touch } from '../lib/api'
@@ -399,7 +400,12 @@ function RunsCard({ job, event, speed }: { job: Job; event?: RunEvent; speed?: n
     <Card title={t('job.runs')} hueIndex={0}>
       {job.running && <Now event={event} speed={speed} queued={job.queued} />}
       {!job.running && last && last.Err !== '' && (
-        <FailureText raw={last.Err} failure={last.Failure} className="rounded-control bg-statusFailBg px-3 py-2.5 text-statusFail" />
+        <FailureText
+          raw={last.Err}
+          failure={last.Failure}
+          said={unreachedLine(last, job.left, job.right, t)}
+          className="rounded-control bg-statusFailBg px-3 py-2.5 text-statusFail"
+        />
       )}
       {runs === null ? (
         <Empty>{t('history.working')}</Empty>

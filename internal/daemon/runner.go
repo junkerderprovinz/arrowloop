@@ -618,11 +618,11 @@ func (r *Runner) open(ctx context.Context, j job.Job) (apply.Ends, *state.DB, er
 		return apply.Ends{}, nil, err
 	}
 
-	left, err := rclonefs.NewFs(ctx, job.Narrow(leftPath))
+	left, err := openSide(ctx, job.Narrow(leftPath))
 	if err != nil {
 		return apply.Ends{}, nil, fmt.Errorf("left side %q: %w", leftPath, err)
 	}
-	right, err := rclonefs.NewFs(ctx, job.Narrow(rightPath))
+	right, err := openSide(ctx, job.Narrow(rightPath))
 	if err != nil {
 		apply.Ends{Left: left}.Close(ctx)
 		return apply.Ends{}, nil, fmt.Errorf("right side %q: %w", rightPath, err)
@@ -634,6 +634,32 @@ func (r *Runner) open(ctx context.Context, j job.Job) (apply.Ends, *state.DB, er
 		return apply.Ends{}, nil, err
 	}
 	return ends, db, nil
+}
+
+// openSide opens one side and gives up once the run is stopped, since rclone
+// keeps dialling a server that never answers for minutes past a cancel. A side
+// that opens after all is closed again.
+func openSide(ctx context.Context, path string) (rclonefs.Fs, error) {
+	type opened struct {
+		f   rclonefs.Fs
+		err error
+	}
+	done := make(chan opened, 1)
+	go func() {
+		f, err := rclonefs.NewFs(ctx, path)
+		done <- opened{f, err}
+	}()
+	select {
+	case o := <-done:
+		return o.f, o.err
+	case <-ctx.Done():
+		go func() {
+			if o := <-done; o.f != nil {
+				apply.Ends{Left: o.f}.Close(context.Background())
+			}
+		}()
+		return nil, ctx.Err()
+	}
 }
 
 // hideMeta hides ArrowLoop's own folder on each side that is a folder this

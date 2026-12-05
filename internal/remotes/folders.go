@@ -73,7 +73,10 @@ func startsAtHome(name string) bool {
 func Folders(ctx context.Context, name, dir string) ([]string, error) {
 	ctx, stop := context.WithTimeout(ctx, CheckWait)
 	defer stop()
+	return inTime(ctx, func() ([]string, error) { return folders(ctx, name, dir) })
+}
 
+func folders(ctx context.Context, name, dir string) ([]string, error) {
 	f, err := rclonefs.NewFs(ctx, Join(name, dir))
 	// A file comes back with its folder opened.
 	if f != nil {
@@ -107,7 +110,10 @@ func Folders(ctx context.Context, name, dir string) ([]string, error) {
 func MakeFolder(ctx context.Context, name, dir, child string) (string, error) {
 	ctx, stop := context.WithTimeout(ctx, CheckWait)
 	defer stop()
+	return inTime(ctx, func() (string, error) { return makeFolder(ctx, name, dir, child) })
+}
 
+func makeFolder(ctx context.Context, name, dir, child string) (string, error) {
 	f, err := rclonefs.NewFs(ctx, makeAt(name, dir))
 	if err != nil {
 		return "", checkErr(ctx, err)

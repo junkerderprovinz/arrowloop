@@ -71,6 +71,7 @@ import {
   type MinAgeChoice,
 } from "../../../web/src/lib/minAge.data";
 import { targetLabel } from "../../../web/src/lib/targetLabels";
+import { nameAndKind, providerName } from "../../../web/src/lib/optionHint";
 
 // Creates and edits a job. It edits the configuration file's own fields and
 // writes the whole file back through /api/config, as the desktop editor does.
@@ -648,12 +649,16 @@ function SideCard({
         />
       );
     }
-    const logo = remotes.find((r) => r.name === place)?.mark;
+    const remote = remotes.find((r) => r.name === place);
+    const logo = remote?.mark;
     const tile = brandTile(logo) ?? phoneTile;
+    // What kind of place it is, so a paired device's shared folder reads as one.
+    const kind = remote?.provider ? nameAndKind(providerName({ id: remote.provider, name: remote.type }, t)).name : undefined;
     return (
       <ReadmeButton
         key={place}
         label={targetLabel(place)}
+        sub={kind}
         tile={tile}
         chosen={where === place}
         mark={(lit, ink) =>

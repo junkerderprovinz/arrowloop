@@ -20,6 +20,7 @@ import { markForSide } from "../jobMark";
 import { groupFindings, shortLine, type Finding } from "../../../web/src/lib/anomalies";
 import { describeCadence, readCadence } from "../../../web/src/lib/cadence";
 import { failureLine } from "../../../web/src/lib/failure";
+import { unreachedLine } from "../../../web/src/lib/outOfReach";
 import { jobCopy } from "../../../web/src/lib/jobCopy.data";
 import { jobStatus, type JobStatus } from "../../../web/src/lib/jobList";
 import { byJobOrder, stepJob } from "../../../web/src/lib/jobOrder";
@@ -611,7 +612,7 @@ function JobCard({
         progress={progress}
         hue={hue}
       />
-      {jobStatus(job, { held, conflict, notes: noted }) === "failed" ? <FailedBecause run={job.recent[0]!} lines={2} /> : null}
+      {jobStatus(job, { held, conflict, notes: noted }) === "failed" ? <FailedBecause run={job.recent[0]!} job={job} lines={2} /> : null}
       {jobStatus(job, { held, conflict, notes: noted }) === "empty" ? <TakesNothing lines={3} /> : null}
 
       {/* The one action people come to the card for, quiet, since Add at the
@@ -709,7 +710,7 @@ function JobRow({
       <Text style={[styles.rowName, { color: p.text }]} numberOfLines={1}>
         {job.name}
       </Text>
-      {status === "failed" ? <FailedBecause run={last!} lines={1} /> : null}
+      {status === "failed" ? <FailedBecause run={last!} job={job} lines={1} /> : null}
       {status === "empty" ? <TakesNothing lines={1} /> : null}
     </>
   );
@@ -998,13 +999,16 @@ function JobStatus({
   }
 }
 
-/** Why the job's last run failed, cut short, since the job's own screen has it whole. */
-function FailedBecause({ run, lines }: { run: Run; lines: number }) {
+/**
+ * Why the job's last run failed, cut short, since the job's own screen has it
+ * whole. A target that did not answer is named.
+ */
+function FailedBecause({ run, job, lines }: { run: Run; job: Job; lines: number }) {
   const { t, lang } = useT();
   const { p } = useTheme();
   return (
     <Text style={[styles.failure, { color: p.failInk }]} numberOfLines={lines}>
-      {failureLine(run.Err, run.Failure, t, lang)}
+      {unreachedLine(run, job.left, job.right, t) ?? failureLine(run.Err, run.Failure, t, lang)}
     </Text>
   );
 }

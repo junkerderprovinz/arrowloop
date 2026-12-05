@@ -141,7 +141,7 @@ describe('a job of another instance', () => {
     const picker = await screen.findByRole('dialog', { name: 'Choose a folder on Cellar' })
     await waitFor(() => expect(browseOnInstance).toHaveBeenCalledWith(CELLAR, '/mnt/user/photos'))
     expect(browse).not.toHaveBeenCalled()
-    expect(within(picker).getByText('A configured target: vault')).toBeTruthy()
+    expect(within(within(picker).getByRole('list', { name: 'Drives and roots' })).getByText('vault')).toBeTruthy()
     expect(within(picker).queryByRole('button', { name: 'New folder' })).toBeNull()
   })
 

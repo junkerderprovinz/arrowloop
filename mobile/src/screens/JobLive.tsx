@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { api, failed, type Job, type Run } from "../api";
 import { describeCadence, readCadence } from "../../../web/src/lib/cadence";
 import { failureLine } from "../../../web/src/lib/failure";
+import { unreachedLine } from "../../../web/src/lib/outOfReach";
 import { mayRun } from "../fileAccess";
 import { findingText, useT } from "../i18n";
 import type { JobsStack, Nav } from "../nav";
@@ -132,7 +133,7 @@ export function JobLive({
   return (
     <>
       <Section title={t("job.runCard")} hint={t("jobs.runNowHint")}>
-        {!job.running && last && failed(last) ? <FailedBecause run={last} /> : null}
+        {!job.running && last && failed(last) ? <FailedBecause run={last} job={job} /> : null}
         <View style={styles.actions}>
           <Button
             // Cancel rather than pause, since "pause" is the word for holding
@@ -196,13 +197,18 @@ export function JobLive({
   );
 }
 
-/** Why the last run failed, first on the screen, so it is read before Run now is pressed again. */
-function FailedBecause({ run }: { run: Run }) {
+/**
+ * Why the last run failed, first on the screen, so it is read before Run now
+ * is pressed again. A target that did not answer is named.
+ */
+function FailedBecause({ run, job }: { run: Run; job: Job }) {
   const { t, lang, spell } = useT();
   const { p, corners } = useTheme();
   return (
     <View style={[styles.failure, { backgroundColor: softOn(p.failInk, 0.15), ...corners.control }]}>
-      <Text style={[styles.failureText, { color: p.failInk }]}>{failureLine(run.Err, run.Failure, t, lang, spell)}</Text>
+      <Text style={[styles.failureText, { color: p.failInk }]}>
+        {unreachedLine(run, job.left, job.right, t) ?? failureLine(run.Err, run.Failure, t, lang, spell)}
+      </Text>
     </View>
   );
 }

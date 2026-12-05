@@ -279,7 +279,11 @@ func Check(ctx context.Context, name string) error {
 	// so an address the device cannot route to would leave the check hanging.
 	ctx, stop := context.WithTimeout(ctx, CheckWait)
 	defer stop()
+	_, err := inTime(ctx, func() (struct{}, error) { return struct{}{}, check(ctx, name) })
+	return err
+}
 
+func check(ctx context.Context, name string) error {
 	if err := pinSaved(ctx, name); err != nil {
 		return err
 	}
@@ -338,6 +342,27 @@ func checkedFolder(backend string, get func(string) string) string {
 // unreachable: long enough for a slow cloud on a bad connection to list.
 const CheckWait = 30 * time.Second
 
+// inTime runs work and gives up once ctx is done, since rclone keeps dialling
+// an SFTP server that never answers long past the context's deadline.
+func inTime[T any](ctx context.Context, work func() (T, error)) (T, error) {
+	type result struct {
+		value T
+		err   error
+	}
+	done := make(chan result, 1)
+	go func() {
+		value, err := work()
+		done <- result{value, err}
+	}()
+	select {
+	case r := <-done:
+		return r.value, r.err
+	case <-ctx.Done():
+		var zero T
+		return zero, checkErr(ctx, ctx.Err())
+	}
+}
+
 // checkErr says when the deadline stopped the check, since rclone's
 // wording for a cancelled request reads like an internal fault.
 func checkErr(ctx context.Context, err error) error {
@@ -374,7 +399,10 @@ func About(ctx context.Context, name string) (Usage, error) {
 	// minutes on Android.
 	ctx, done := context.WithTimeout(ctx, CheckWait)
 	defer done()
+	return inTime(ctx, func() (Usage, error) { return about(ctx, name) })
+}
 
+func about(ctx context.Context, name string) (Usage, error) {
 	f, err := rclonefs.NewFs(ctx, name+":")
 	if err != nil {
 		return Usage{}, err

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { api } from "./api";
 import { engine } from "./engine";
@@ -7,8 +7,9 @@ import { useT } from "./i18n";
 import { Glyph } from "./glyphs";
 import { appearance, setAppearance, useAppearance } from "./settings";
 import { DIALOG } from "./layout";
-import { space, text, TOUCH } from "./theme";
+import { softOn, space, text, TOUCH } from "./theme";
 import { Body, Button, Caption, Empty, Press, Toggle, useKeyboardOverlap, useTheme } from "./ui";
+import { silentTarget, withPatience } from "../../web/src/lib/outOfReach";
 import { labelledSide, targetLabel } from "../../web/src/lib/targetLabels";
 
 /**
@@ -35,12 +36,14 @@ export function FolderPicker({
   onClose: () => void;
 }) {
   const { t } = useT();
-  const { p, corners } = useTheme();
+  const { p, corners, accent } = useTheme();
   const [at, setAt] = useState("");
   const [parent, setParent] = useState("");
   const [entries, setEntries] = useState<{ name: string; path: string }[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // The target that did not answer and the folder that was asked for on it.
+  const [silent, setSilent] = useState<{ id: string; path: string } | null>(null);
   // The folder being listed, named before it answers so the one just left
   // cannot pass for it. null while nothing is being opened.
   const [opening, setOpening] = useState<string | null>(null);
@@ -49,25 +52,31 @@ export function FolderPicker({
   const keyboard = useKeyboardOverlap();
   const { hiddenFolders } = useAppearance();
 
-  /** Opens a folder and reports whether it could be read. */
-  const go = useCallback(async (path: string) => {
+  /**
+   * Opens a folder and reports whether it could be read. A target that does
+   * not answer is named, and stays named while the picker falls back.
+   */
+  const go = useCallback(async (path: string, keepSilent = false) => {
     setBusy(true);
     setOpening(path);
     setError("");
+    if (!keepSilent) setSilent(null);
     try {
       // The top lists the cards, and the app tells the engine which are in
       // only when it looks.
       if (!path) await engine.storageGranted();
       // Read from the store rather than the render, so a listing asked for
       // right after the switch flips already follows it.
-      const answer = await api.browse(path || undefined, appearance().hiddenFolders);
+      const answer = await withPatience(api.browse(path || undefined, appearance().hiddenFolders));
       setAt(answer.path ?? path);
       setParent(answer.parent ?? "");
       setEntries(answer.entries ?? []);
       return true;
     } catch (e) {
       // The listing stays, so an unreadable folder does not jump back to the top.
-      setError((e as Error).message);
+      const id = silentTarget(path, e);
+      if (id === undefined) setError((e as Error).message);
+      else setSilent({ id, path });
       return false;
     } finally {
       setBusy(false);
@@ -108,7 +117,7 @@ export function FolderPicker({
     if (!visible) return;
     setNaming(null);
     void go(start || within).then((read) => {
-      if (!read && start && start !== within) void go(within);
+      if (!read && start && start !== within) void go(within, true);
     });
   }, [visible, start, within, go]);
 
@@ -142,11 +151,32 @@ export function FolderPicker({
           <Body>{t("pick.title")}</Body>
           <Caption>{labelledSide(opening ?? at) || t("pick.roots")}</Caption>
 
+          {silent && !busy ? (
+            <View
+              accessibilityRole="alert"
+              style={[styles.silent, { backgroundColor: softOn(p.failInk, 0.15), ...corners.control }]}
+            >
+              <Text style={[styles.silentText, { color: p.text }]}>
+                {t("pick.noAnswer", { target: targetLabel(silent.id) })}
+              </Text>
+              <Button
+                label={t("pick.retry")}
+                labelKey="pick.retry"
+                wide={false}
+                glyph="IconRetry"
+                onPress={() => void go(silent.path)}
+              />
+            </View>
+          ) : null}
+
           <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
             {/* A target can take a while to answer, and the folder just left
                 or an empty list would meanwhile pass for the answer. */}
             {busy ? (
-              <Caption>{t("pick.loading")}</Caption>
+              <View style={styles.busy}>
+                <ActivityIndicator color={accent} size="small" />
+                <Caption>{t("pick.loading")}</Caption>
+              </View>
             ) : (
               <>
                 {at && at !== within ? row(t("pick.up"), () => void climb(), "IconBack") : null}
@@ -237,6 +267,9 @@ const styles = StyleSheet.create({
   },
   card: { width: "100%", maxWidth: DIALOG, padding: space.md, gap: space.sm, maxHeight: "80%" },
   list: { flexGrow: 0 },
+  busy: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: TOUCH, paddingHorizontal: space.md },
+  silent: { gap: space.sm, padding: space.md, alignItems: "flex-start" },
+  silentText: { fontSize: text.body },
   row: {
     flexDirection: "row",
     alignItems: "center",
