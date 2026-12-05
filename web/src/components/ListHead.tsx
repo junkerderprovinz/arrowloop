@@ -419,14 +419,18 @@ export function FilterPanel({
   label,
   anchor,
   onClose,
+  narrow = false,
   children,
 }: {
   label: string
   anchor: RefObject<HTMLElement | null>
   onClose: () => void
+  /** For a single list of short choices, which a wide panel would only stretch. */
+  narrow?: boolean
   children: ReactNode
 }) {
   const panel = useRef<HTMLDivElement>(null)
+  const widest = narrow ? '16rem' : '26rem'
   const [at, setAt] = useState<{ left: number; top: number; maxHeight: number; room: number } | null>(null)
   const hue = usePortalHue(true, anchor)
   const close = useRef(onClose)
@@ -489,14 +493,14 @@ export function FilterPanel({
         ref={panel}
         role="dialog"
         aria-label={label}
-        className={`fixed z-50 flex w-max min-w-[16rem] max-w-[min(90vw,26rem)] flex-col gap-4 overflow-y-auto rounded-card bg-stone-surface p-4 shadow-2xl glim-fade${
+        className={`fixed z-50 flex w-max min-w-[16rem] max-w-[90vw] flex-col gap-4 overflow-y-auto rounded-card bg-stone-surface p-4 shadow-2xl glim-fade${
           hue.className ? ` ${hue.className}` : ''
         }`}
         style={
           {
             left: at?.left ?? -9999,
             top: at?.top ?? -9999,
-            maxWidth: at ? `min(26rem, ${at.room}px)` : undefined,
+            maxWidth: `min(${widest}, ${at ? `${at.room}px` : '90vw'})`,
             maxHeight: at?.maxHeight,
             ...(hue.style ?? {}),
           } as CSSProperties

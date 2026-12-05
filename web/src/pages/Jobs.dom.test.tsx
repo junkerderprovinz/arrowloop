@@ -598,6 +598,26 @@ describe('filtering and sorting the list', () => {
     expect(within(screen.getByRole('dialog', { name: 'Sort' })).queryByText('Order')).toBeNull()
   })
 
+  it('keeps the Sort panel as narrow as its orders', async () => {
+    page()
+    await loaded()
+    fireEvent.click(screen.getByRole('button', { name: 'Sort' }))
+    expect(screen.getByRole('dialog', { name: 'Sort' }).style.maxWidth).toContain('16rem')
+  })
+
+  it('rings only the chosen colour', async () => {
+    config.mockImplementation(() =>
+      Promise.resolve({ jobs: [{ ...pair()[0], color: 'teal' }, { ...pair()[1], color: 'red' }] }),
+    )
+    page()
+    await loaded()
+    fireEvent.click(screen.getByRole('button', { name: 'Filter' }))
+    const colors = within(screen.getByRole('radiogroup', { name: 'Colour' }))
+    fireEvent.click(colors.getByRole('radio', { name: 'Teal' }))
+    expect(colors.getByRole('radio', { name: 'Red' }).style.borderColor).toBe('transparent')
+    expect(colors.getByRole('radio', { name: 'Teal' }).style.borderColor).not.toBe('transparent')
+  })
+
   it('says why a held job stays put in a sorted list, and opens nothing', async () => {
     localStorage.setItem('arrowloop.jobList', JSON.stringify({ sort: 'lastRun', filter: { text: '', color: '' } }))
     page()

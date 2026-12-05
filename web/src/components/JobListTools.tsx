@@ -48,7 +48,7 @@ function ColorFilter({ colors, value, onChange }: { colors: string[]; value: str
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-meta text-stone-textMuted">{t('edit.color')}</span>
-      <div ref={row} role="radiogroup" aria-label={t('edit.color')} className="flex gap-2 overflow-x-auto">
+      <div ref={row} role="radiogroup" aria-label={t('edit.color')} className="flex gap-2">
         {colors.map((color, at) => {
           const chosen = color === value
           const name = colorName(color, t)
@@ -63,8 +63,8 @@ function ColorFilter({ colors, value, onChange }: { colors: string[]; value: str
               tabIndex={color === tab ? 0 : -1}
               onClick={() => onChange(chosen ? '' : color)}
               onKeyDown={(e) => step(e, at)}
-              className={`${HUE_DISC} shrink-0`}
-              style={{ border: '2px solid', borderColor: chosen ? 'var(--stone-text)' : 'var(--stone-border)' }}
+              className={HUE_DISC}
+              style={{ border: '2px solid', borderColor: chosen ? 'var(--stone-text)' : 'transparent' }}
             >
               <span aria-hidden className="block h-6 w-6 rounded-pill" style={{ background: ownColor(color) ?? `var(--rb-${hueOf(color)})` }} />
             </button>
@@ -143,7 +143,7 @@ export function JobListTools({ look, colors, onChange }: { look: ListLook; color
         </FilterPanel>
       )}
       {open === 'sort' && (
-        <FilterPanel label={t('list.sort')} anchor={sortButton} onClose={() => setOpen(null)}>
+        <FilterPanel label={t('list.sort')} anchor={sortButton} narrow onClose={() => setOpen(null)}>
           <FilterChoice<JobSort>
             label={t('jobs.sortTitle')}
             titled={false}
