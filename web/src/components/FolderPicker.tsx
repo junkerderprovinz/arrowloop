@@ -1,25 +1,32 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { isTileMark, pickMarkClass, pickTileStyle, type TileMark } from '@glimstone/core'
 
+import { pickMark } from './brandMarks'
 import { IconAction } from './IconAction'
 import { Text } from './Field'
 import { Rule } from './Shell'
 import { ToggleRow } from './ToggleRow'
+import { BusyRing } from '../lib/glimstone/BusyRing'
 import { Button } from '../lib/glimstone/Button'
 import { Card } from '../lib/glimstone/Card'
-import { IconAdd, IconBack, IconCheck, IconClose, IconFolder, IconFolderAdd, IconTabStorage } from './glyphs'
+import { BrandMark, ReadmeButton } from '../lib/glimstone/ReadmeButton'
+import { IconAdd, IconBack, IconCheck, IconClose, IconFolder, IconFolderAdd, IconRetry, IconTabStorage } from './glyphs'
 import { errorText } from '../lib/errorText'
 import { useHost } from '../lib/host'
 import { useT, type Translate } from '../lib/i18n'
 import { useModal } from '../lib/modal'
+import { nameAndKind, providerName } from '../lib/optionHint'
+import { silentTarget, withPatience } from '../lib/outOfReach'
 import { useRemembered } from '../lib/remember'
-import { labelledSide } from '../lib/targetLabels'
+import { labelledSide, targetLabel } from '../lib/targetLabels'
 
 /**
- * A place the picker offers above the folders. A registered drive is taken as
+ * A place the picker offers as a tile above the folders, with the logo of
+ * where it lies and what kind of place it is. A registered drive is taken as
  * it is; a target opens, so a folder on it can be chosen or made.
  */
-export type Known = { value: string; label: string; browse?: boolean }
+export type Known = { value: string; label: string; sub?: string; mark?: TileMark | ReactNode; browse?: boolean }
 
 const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean'
 
@@ -29,13 +36,20 @@ const isBoolean = (value: unknown): value is boolean => typeof value === 'boolea
  */
 export function placeOffers(
   drives: { path: string; label: string; attached: boolean }[],
-  targets: { name: string; label?: string }[],
+  targets: { name: string; label?: string; type?: string; provider?: string; mark?: string }[],
   t: Translate,
 ): Known[] {
   return [
-    ...drives.map((d) => ({ value: `${d.path}/`, label: `${t('edit.pickDrive')}: ${d.label}`, browse: d.attached })),
-    // Offered by label and opened by id, which is what the side keeps.
-    ...targets.map((r) => ({ value: `${r.name}:`, label: `${t('edit.pickRemote')}: ${r.label || r.name}`, browse: true })),
+    ...drives.map((d) => ({ value: `${d.path}/`, label: d.label, sub: t('edit.pickDrive'), mark: <IconTabStorage />, browse: d.attached })),
+    // Offered by label and opened by id, which is what the side keeps. A
+    // paired device's tile names it as the source of the shared folder.
+    ...targets.map((r) => ({
+      value: `${r.name}:`,
+      label: r.label || r.name,
+      sub: r.provider ? nameAndKind(providerName({ id: r.provider, name: r.type ?? r.provider }, t)).name : undefined,
+      mark: r.type === 'local' ? <IconFolder /> : (pickMark(r.mark) ?? <IconTabStorage />),
+      browse: true,
+    })),
   ]
 }
 
@@ -69,6 +83,8 @@ export function FolderPicker({
   const [entries, setEntries] = useState<{ name: string; path: string }[]>([])
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // The target that did not answer and the folder that was asked for on it.
+  const [silent, setSilent] = useState<{ id: string; path: string } | null>(null)
   // The folder being listed, named before it answers so the one just left
   // cannot pass for it. null while nothing is being opened.
   const [opening, setOpening] = useState<string | null>(null)
@@ -83,6 +99,7 @@ export function FolderPicker({
   useEffect(() => {
     if (!open) return
     setError(null)
+    setSilent(null)
     setEntries([])
     void go(start ?? '')
     // Listing go would re-run the effect on every keystroke in the field behind.
@@ -95,24 +112,28 @@ export function FolderPicker({
   /**
    * Lists one folder. With fallback set, an unusable starting path (often a
    * placeholder or a path from another machine) opens the top of the tree
-   * instead of a dead end; a folder navigated to keeps its error.
+   * instead of a dead end; a folder navigated to keeps its error. A target
+   * that does not answer is named either way, above the places.
    */
-  async function go(path: string, fallback = true, withHidden = hidden) {
+  async function go(path: string, fallback = true, withHidden = hidden, keepSilent = false) {
     setBusy(true)
     setOpening(path)
+    if (!keepSilent) setSilent(null)
     try {
-      const answer = await host.browse(path || undefined, withHidden)
+      const answer = await withPatience(host.browse(path || undefined, withHidden))
       setAt(answer.path)
       setShown(answer.shown ?? '')
       setParent(answer.parent)
       setEntries(answer.entries)
       setError(null)
     } catch (e) {
+      const id = silentTarget(path, e)
+      if (id !== undefined) setSilent({ id, path })
       if (fallback && path) {
         setBusy(false)
-        return go('', false)
+        return go('', false, withHidden, id !== undefined)
       }
-      setError(errorText(t, e))
+      if (id === undefined) setError(errorText(t, e))
     } finally {
       setBusy(false)
       setOpening(null)
@@ -160,29 +181,46 @@ export function FolderPicker({
 
           {error && <p className="mb-3 text-subline text-statusFail">{error}</p>}
 
+          {silent && !busy && (
+            <div role="alert" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-statusFailBg px-3 py-2.5">
+              <p className="min-w-0 flex-[1_1_16rem] text-body leading-relaxed text-stone-text">
+                {t('pick.noAnswer', { target: targetLabel(silent.id) })}
+              </p>
+              <Button label={t('pick.retry')} labelKey="pick.retry" glyph={<IconRetry />} onClick={() => void go(silent.path, false)} />
+            </div>
+          )}
+
+          {/* Drives and targets cannot be reached by walking the tree, so they
+              stand as tiles above the folders and open like any folder. */}
+          {known.length > 0 && (
+            <>
+              <ul aria-label={t('pick.roots')} className="glim-provider-pick mb-3 max-h-60 overflow-y-auto p-1">
+                {known.map((k) => (
+                  <li key={k.value} style={pickTileStyle(k.mark)}>
+                    <ReadmeButton
+                      brand="house"
+                      parts={[
+                        {
+                          name: k.label,
+                          sub: k.sub,
+                          onClick: () => {
+                            if (!k.browse) return onPick(k.value)
+                            setEntries([])
+                            void go(k.value, false)
+                          },
+                        },
+                      ]}
+                      mark={isTileMark(k.mark) ? <BrandMark svg={k.mark.svg} /> : k.mark}
+                      markClass={pickMarkClass(k.mark)}
+                    />
+                  </li>
+                ))}
+              </ul>
+              <div className="mb-1"><Rule /></div>
+            </>
+          )}
+
           <ul className="flex max-h-72 flex-col overflow-y-auto">
-            {/* Drives and targets cannot be reached by walking the tree, so they
-                come first and open like any folder. */}
-            {known.map((k) => (
-              <li key={k.value}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!k.browse) return onPick(k.value)
-                    setEntries([])
-                    void go(k.value, false)
-                  }}
-                  className="flex w-full items-center gap-2 px-2 py-1.5 text-start text-meta transition hover:bg-hover"
-                  style={{ borderRadius: 'var(--radius-control)' }}
-                >
-                  <span className="shrink-0 text-stone-textMuted" aria-hidden>
-                    <IconTabStorage />
-                  </span>
-                  <span className="truncate">{k.label}</span>
-                </button>
-              </li>
-            ))}
-            {known.length > 0 && <li className="my-1"><Rule /></li>}
             {at && (
               <li>
                 <button
@@ -199,9 +237,12 @@ export function FolderPicker({
             {/* A target can take a while to answer, and the folder just left
                 or an empty list would meanwhile pass for the answer. */}
             {busy ? (
-              <li className="px-2 py-3 text-subline text-stone-textMuted">{t('pick.loading')}</li>
+              <li className="flex items-center gap-2 px-2 py-3 text-subline text-stone-textMuted">
+                <BusyRing size="small" delay={0} />
+                {t('pick.loading')}
+              </li>
             ) : entries.length === 0 ? (
-              <li className="px-2 py-3 text-subline text-stone-textMuted">{t('pick.empty')}</li>
+              at && <li className="px-2 py-3 text-subline text-stone-textMuted">{t('pick.empty')}</li>
             ) : (
               entries.map((e) => (
                 <li key={e.path}>

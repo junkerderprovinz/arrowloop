@@ -71,6 +71,7 @@ const RULES: Rule[] = [
   [/^pairing\.remove$/i, 'IconKeyRevoke'],
   [/^pairing\.enter$/i, 'IconPencil'],
   [/^pairing\.checkAgain$/i, 'IconRetry'],
+  [/^pick\.retry$/i, 'IconRetry'],
   [/^appKey\.show$/i, 'IconKey'],
   // The fortress's new phrase, and the devices GlimStone draws in its app
   // cards, a desktop app on a PC as the app's window.

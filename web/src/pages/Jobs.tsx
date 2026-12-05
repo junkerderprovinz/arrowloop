@@ -24,6 +24,7 @@ import { dayTime } from '../lib/dayTime'
 import { useReorder } from '../lib/dragLift'
 import { sideName } from '../lib/entryLabel'
 import { failureLine, sayFailure } from '../lib/failure'
+import { unreachedLine } from '../lib/outOfReach'
 import { useT } from '../lib/i18n'
 import { jobStatus } from '../lib/jobList'
 import { byJobOrder, stepJob } from '../lib/jobOrder'
@@ -345,7 +346,7 @@ function JobCard({ job, hueIndex, held, note, conflict, event, onAnswered, more,
                 )}
                 {job.minAgeDays ? <span>{t('jobs.fact.minAge', { days: job.minAgeDays })}</span> : null}
               </span>
-              {status === 'failed' && <FailedBecause run={job.recent[0]} />}
+              {status === 'failed' && <FailedBecause run={job.recent[0]} job={job} />}
             </span>
           </span>
           <span className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-4 gap-y-2">
@@ -389,7 +390,7 @@ function JobRow({ job, hueIndex, held, note, conflict, event, onAnswered, more, 
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
         <span className="flex min-w-0 flex-col sm:flex-1">
           <span className="min-w-0 truncate text-body font-medium">{job.name}</span>
-          {status === 'failed' && <FailedBecause run={job.recent[0]} />}
+          {status === 'failed' && <FailedBecause run={job.recent[0]} job={job} />}
         </span>
         <span data-testid="job-status" className="flex shrink-0 sm:justify-end">
           <JobStatusLine job={job} status={status} heldFinding={held?.id} noteFinding={note?.id} event={event} />
@@ -535,10 +536,11 @@ function RemoteButtons({ instance, job, onChanged }: { instance: OtherInstance; 
  * Why the job's last run failed, cut to one line, with the whole sentence and
  * the engine's words after it on hover.
  */
-function FailedBecause({ run }: { run: Run }) {
+function FailedBecause({ run, job }: { run: Run; job: Job }) {
   const { t, lang } = useT()
-  const why = failureLine(run.Err, run.Failure, t, lang)
-  const { said, engine } = sayFailure(run.Err, run.Failure, t, lang)
+  const unreached = unreachedLine(run, job.left, job.right, t)
+  const why = unreached ?? failureLine(run.Err, run.Failure, t, lang)
+  const { said, engine } = unreached ? { said: unreached, engine: undefined } : sayFailure(run.Err, run.Failure, t, lang)
   return (
     <span data-testid="job-failure" data-tip={engine ? `${said} ${engine}` : said} className="min-w-0 truncate text-subline text-statusFail">
       {why}

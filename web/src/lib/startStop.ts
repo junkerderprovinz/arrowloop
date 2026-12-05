@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { api, type Job } from './api'
 import { useT, type TranslationKey } from './i18n'
 import { useLive } from './live'
+import { unreachedLine } from './outOfReach'
 import { useToast } from './toast'
 
 /**
@@ -42,7 +43,8 @@ export function useStartStop(job: Job, onStarted?: () => void) {
   return {
     label: t(labelKey),
     labelKey,
-    hint: job.running ? undefined : t('jobs.runNowHint'),
+    // A job whose last run found its target silent says so where Run now is pressed.
+    hint: job.running ? undefined : (unreachedLine(job.recent[0], job.left, job.right, t) ?? t('jobs.runNowHint')),
     disabled: stopping,
     press,
   }

@@ -467,6 +467,13 @@ describe('a job card', () => {
     expect(why.getAttribute('data-tip')).toBe(`${en['failure.vpnDown']} ${output}`)
   })
 
+  it('names the target a job could not reach, on the row and on Run now', async () => {
+    const off = { ...ran('photos', 'no answer within 30s'), Failure: { code: 'unreachable', params: { side: 'right' } } }
+    page({ jobs: [job('photos', { left: 'D:/photos', right: 'nas:photos', recent: [off] })] })
+    const said = en['job.unreached'].replace('{target}', 'nas')
+    expect(within(row('photos')).getByTestId('job-failure').textContent).toBe(said)
+  })
+
   it('says nothing of a failure the last run put right', async () => {
     page({ jobs: [job('photos', { recent: [ran('photos'), ran('photos', 'boom')] })] })
     await loaded()

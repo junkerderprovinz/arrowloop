@@ -4,8 +4,10 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { FolderListing } from '../lib/api'
 import { HostContext, type Host } from '../lib/host'
+import { en, type Translate } from '../lib/i18n.data'
+import { NoAnswer } from '../lib/outOfReach'
 import { learnTargets } from '../lib/targetLabels'
-import { FolderPicker } from './FolderPicker'
+import { FolderPicker, placeOffers, type Known } from './FolderPicker'
 
 afterEach(cleanup)
 
@@ -28,12 +30,29 @@ function slowHost() {
   return { host, answer }
 }
 
-function open(host: Host) {
+function open(host: Host, start = 'nas:photos', known: Known[] = []) {
   render(
     <HostContext.Provider value={host}>
-      <FolderPicker open start="nas:photos" onPick={() => {}} onClose={() => {}} />
+      <FolderPicker open start={start} known={known} onPick={() => {}} onClose={() => {}} />
     </HostContext.Provider>,
   )
+}
+
+const t: Translate = (key, vars) =>
+  Object.entries(vars ?? {}).reduce<string>((s, [k, v]) => s.replace(`{${k}}`, String(v)), en[key])
+
+/** A host where every target is switched off and this machine lists one folder. */
+function offHost(refusal: unknown = new NoAnswer()) {
+  const asked: string[] = []
+  const host: Host = {
+    browse: (path = '') => {
+      asked.push(path)
+      if (path.includes(':')) return Promise.reject(refusal)
+      return Promise.resolve({ path, parent: '', entries: [{ name: 'home', path: '/home' }] } as FolderListing)
+    },
+    excludeSets: () => Promise.resolve([]),
+  }
+  return { host, asked }
 }
 
 describe('the folder picker', () => {
@@ -125,6 +144,79 @@ describe('the folder picker', () => {
     expect(hidden().getAttribute('aria-checked')).toBe('true')
     expect(asked).toEqual([{ path: 'nas:photos', hidden: true }])
     localStorage.clear()
+  })
+})
+
+describe('the places in the folder picker', () => {
+  afterEach(() => learnTargets([]))
+
+  const known = placeOffers(
+    [{ path: 'volume:usb', label: 'USB stick', attached: true }],
+    [
+      { name: 'nas', label: 'Home NAS', type: 'sftp', mark: 'IconServer' },
+      { name: 'drive', label: 'Google Drive', type: 'drive', mark: 'IconGoogleDrive' },
+      { name: 'laptop', label: 'Laptop photos', type: 'arrowloop-peer', provider: 'peer', mark: 'IconLaptop' },
+    ],
+    t,
+  )
+
+  it('stand as tiles with their logos at the top', async () => {
+    const { host } = offHost()
+    open(host, '', known)
+    const tiles = await screen.findByRole('list', { name: 'Drives and roots' })
+    const names = [...tiles.querySelectorAll('li')].map((li) => li.textContent)
+    expect(names).toEqual([
+      expect.stringContaining('USB stick'),
+      expect.stringContaining('Home NAS'),
+      expect.stringContaining('Google Drive'),
+      expect.stringContaining('Laptop photos'),
+    ])
+    expect(tiles.querySelectorAll('svg').length).toBeGreaterThanOrEqual(4)
+  })
+
+  it('name a paired device as the source of its shared folder', () => {
+    expect(known.find((k) => k.value === 'laptop:')?.sub).toBe('Paired device')
+  })
+
+  it('stay on offer inside a folder, so another place is one press away', async () => {
+    const { host } = offHost()
+    open(host, '/home', known)
+    await screen.findByText('home')
+    expect(screen.getByRole('list', { name: 'Drives and roots' })).toBeTruthy()
+  })
+})
+
+describe('the folder picker on a target that does not answer', () => {
+  afterEach(() => learnTargets([]))
+
+  it('names the target and keeps the other places on offer', async () => {
+    learnTargets([{ name: 'nas', label: 'Home NAS' }])
+    const { host, asked } = offHost()
+    open(host, 'nas:photos', placeOffers([], [{ name: 'nas', label: 'Home NAS', type: 'sftp' }], t))
+    expect(await screen.findByText(/Home NAS didn't answer/)).toBeTruthy()
+    expect(screen.queryByText('Listing the folders…')).toBeNull()
+    expect(screen.getByRole('list', { name: 'Drives and roots' })).toBeTruthy()
+    // The silence is said rather than hidden behind a jump to the top.
+    expect(asked).toEqual(['nas:photos', ''])
+  })
+
+  it('says so when the engine reports the target out of reach', async () => {
+    const { host } = offHost({ message: 'cannot read nas:', failure: { code: 'unreachable' } })
+    open(host, 'nas:')
+    expect(await screen.findByText(/nas didn't answer/)).toBeTruthy()
+  })
+
+  it('asks the target again on Try again', async () => {
+    const { host, asked } = offHost()
+    open(host, 'nas:photos')
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+    await waitFor(() => expect(asked.filter((p) => p === 'nas:photos')).toHaveLength(2))
+  })
+
+  it('turns a ring while the target is being asked', () => {
+    const { host } = slowHost()
+    open(host)
+    expect(document.querySelector('[data-glim="BusyRing"]')).toBeTruthy()
   })
 })
 
