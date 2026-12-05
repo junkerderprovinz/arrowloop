@@ -78,6 +78,18 @@ describe('a field bubble', () => {
     expect(optionHint({ name: 'cookies', help: 'Session cookies.' }, t, { backend: 'iclouddrive' })).toContain('opt.icloudCookiesHint')
   })
 
+  it('tells an SFTP password from a key file, since a phone has no SSH agent to fall back on', () => {
+    expect(optionHint({ name: 'pass', help: 'SSH password, leave blank to use ssh-agent.' }, t, { backend: 'sftp', auth: 'login' })).toBe(
+      'opt.sftpPassHint help.rcloneName{"name":"pass"}',
+    )
+  })
+
+  it("leaves rclone's English out once the product's sentence speaks for the field", () => {
+    expect(optionHint({ name: 'pass', help: 'SMB password.' }, t, { backend: 'smb', auth: 'login' })).toBe(
+      'help.authLogin help.rcloneName{"name":"pass"}',
+    )
+  })
+
   it('names the region a server such as Garage expects', () => {
     expect(optionHint({ name: 'region' }, t, { backend: 's3', defaults: { region: 'garage' } })).toContain(
       'help.serverDefault{"value":"garage"}',

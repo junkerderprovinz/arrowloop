@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -868,9 +869,8 @@ func load(path string) (*Config, error) {
 		// mirror or move job would act on its own source. Two folders on this
 		// machine are compared by what the disk says, so a symlink or a second
 		// spelling is caught as well, and two targets by the server and account
-		// their settings name. A side nested in the other is left alone, since
-		// excluding the inner folder makes it a working job, and a target that
-		// cannot be looked up here is let through, since the run reports it.
+		// their settings name. A target that cannot be looked up here is let
+		// through, since the run reports it.
 		if !draft && sameSide(j.Left, j.Right) {
 			j.refused = fmt.Errorf(
 				"job %q has both sides pointing at %s, so it would be a snake eating its own tail: every file would be its own copy, and in mirror or move mode the job would act on the very place it read from",
@@ -887,8 +887,20 @@ func load(path string) (*Config, error) {
 			return nil, fmt.Errorf("job %q needs a state database path; without one it can never tell a new file from a deleted one", j.Name)
 		}
 		j.State = cfg.resolve(j.State)
-		if _, err := j.Options(); err != nil {
+		opts, err := j.Options()
+		if err != nil {
 			return nil, fmt.Errorf("job %q: %w", j.Name, err)
+		}
+		// The outer side's scan would list the inner side and copy it into
+		// itself, one folder deeper on every run, unless the filter keeps it out.
+		if inner, rel, ok := nested(j.Left, j.Right); ok && !keptOut(opts.Exclude, rel) {
+			side, other := j.Right, j.Left
+			if inner == "left" {
+				side, other = j.Left, j.Right
+			}
+			j.refused = fmt.Errorf(
+				"job %q has its %s side %s inside the other side %s, so every run would copy its own copies into itself again; pick a folder outside the other side, or keep %s out of the job with an exclusion",
+				j.Name, inner, side, other, rel)
 		}
 		if j.Schedule != "" {
 			if _, err := ParseSchedule(j.Schedule); err != nil {
@@ -1000,6 +1012,34 @@ func sameSide(left, right string) bool {
 	}
 	same, _ := a.match(b)
 	return same
+}
+
+// nested reports which side lies inside the other, "left" or "right", and
+// where in the other it lies. Sides that cannot be placed are taken to be apart.
+func nested(left, right string) (inner, rel string, ok bool) {
+	a, errA := locate(left)
+	b, errB := locate(right)
+	if errA != nil || errB != nil {
+		return "", "", false
+	}
+	if rel, ok := a.holds(b); ok {
+		return "right", rel, true
+	}
+	if rel, ok := b.holds(a); ok {
+		return "left", rel, true
+	}
+	return "", "", false
+}
+
+// keptOut reports whether a scan never lists the folder rel, because the
+// filter hides it or a folder above it, which the scan does not open.
+func keptOut(f *filter.Set, rel string) bool {
+	for dir := rel; dir != "."; dir = path.Dir(dir) {
+		if f.ExcludesTree(dir) {
+			return true
+		}
+	}
+	return false
 }
 
 // resolve makes a relative path in the file relative to the file itself, not

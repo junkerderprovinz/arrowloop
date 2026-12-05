@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/url"
 	"path"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -270,6 +271,29 @@ func (a place) match(b place) (same, known bool) {
 		return false, false
 	}
 	return a.path == b.path, true
+}
+
+// holds reports whether b lies inside a, and where, as a slash-separated path
+// from a. Two places whose match is not known are taken to be apart.
+func (a place) holds(b place) (string, bool) {
+	if a.local != "" || b.local != "" {
+		if a.local == "" || b.local == "" {
+			return "", false
+		}
+		rel, err := filepath.Rel(a.local, b.local)
+		if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			return "", false
+		}
+		return filepath.ToSlash(rel), true
+	}
+	if a.target != b.target || a.unnamed || b.unnamed || a.account != b.account || a.fromHome != b.fromHome {
+		return "", false
+	}
+	if a.path == "" {
+		return b.path, b.path != ""
+	}
+	rel, ok := strings.CutPrefix(b.path, a.path+"/")
+	return rel, ok
 }
 
 // atShareList reports whether a side is the top of an SMB server, which is the

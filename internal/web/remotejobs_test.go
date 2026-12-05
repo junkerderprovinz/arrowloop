@@ -243,7 +243,7 @@ func TestASideFromTheGroupStaysUnderTheOwnersFolders(t *testing.T) {
 		t.Errorf("a refused side changed the owner's file:\n%s", after)
 	}
 
-	got.Job["left"] = filepath.ToSlash(filepath.Join(right, "nested"))
+	got.Job["left"] = filepath.ToSlash(filepath.Join(around, "elsewhere"))
 	if status, body := saveOn(t, a, bID, "photos", got.Job); status != http.StatusOK {
 		t.Errorf("a folder under a side the owner uses = %d %s, want 200", status, body)
 	}

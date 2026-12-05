@@ -11,6 +11,7 @@ import { softOn, space, text, TOUCH } from "./theme";
 import { Body, Button, Caption, Empty, Press, Toggle, useKeyboardOverlap, useTheme } from "./ui";
 import { pickTrouble, silentTarget, withPatience } from "../../web/src/lib/outOfReach";
 import { targetLabel } from "../../web/src/lib/targetLabels";
+import { storageRoot } from "../../web/src/lib/entryLabel";
 import { fallbackFor, pickView, type Silent } from "./pickView";
 
 /**
@@ -192,7 +193,15 @@ export function FolderPicker({
                       row(targetLabel(name), () => void go(`${name}:`), "IconTabStorage"),
                     )
                   : null}
-                {entries.map((entry) => row(entry.name, () => void go(entry.path), "IconFolder"))}
+                {/* The engine names the phone's own storage in English, while a
+                    card keeps the name Android gives it. */}
+                {entries.map((entry) =>
+                  row(
+                    storageRoot(entry.path) === "place.internalStorage" ? t("place.internalStorage") : entry.name,
+                    () => void go(entry.path),
+                    "IconFolder",
+                  ),
+                )}
                 {!entries.length && !error ? <Empty nested glyph="IconFolder" title={t("pick.empty")} /> : null}
                 {error ? <Caption>{error}</Caption> : null}
               </>

@@ -11,6 +11,7 @@ import { useHost } from '../lib/host'
 import { uniqueName } from '../lib/jobCopy.data'
 import { folderName } from '../lib/jobName'
 import { useT } from '../lib/i18n'
+import { sideClash } from '../lib/sideClash'
 import { useToast } from '../lib/toast'
 import { JobForm, JobSides, useJobConfig } from '../pages/Editor'
 
@@ -58,6 +59,9 @@ export function JobEditor({
   // Counts refused saves, so each one remounts the button and shakes it again.
   const [refused, setRefused] = useState(0)
   const [named, setNamed] = useState(!added)
+  // A new job says a clash of its sides once its Save was refused, since its
+  // sides are still being typed. A saved job says so at once.
+  const [tried, setTried] = useState(!added)
   const job = config.jobs?.[at]
 
   function patch(next: Partial<RawJob>) {
@@ -83,6 +87,9 @@ export function JobEditor({
   }
 
   if (!job) return null
+  // The engine refuses these too, but in English.
+  const clash = sideClash(job)
+  const problem = clash && tried ? { side: clash.spot, text: t(clash.key, clash.vars) } : undefined
   return (
     <Dialog
       title={
@@ -95,7 +102,7 @@ export function JobEditor({
       onClose={cancel}
       closeOnBackdrop={false}
       width="widest"
-      hero={<JobSides job={job} known={config.known} remotes={config.remotes} patch={patch} />}
+      hero={<JobSides job={job} known={config.known} remotes={config.remotes} patch={patch} problem={problem} />}
       footer={
         <>
           <Button label={t('confirm.cancel')} labelKey="confirm.cancel" glyph={<IconClose />} onClick={cancel} />
@@ -109,6 +116,11 @@ export function JobEditor({
             disabled={config.busy}
             className={refused > 0 ? 'glim-shake' : ''}
             onClick={() => {
+              if (clash) {
+                setTried(true)
+                setRefused((n) => n + 1)
+                return
+              }
               const name = job.name ?? ''
               void config.save().then((ok) => {
                 if (!ok) {

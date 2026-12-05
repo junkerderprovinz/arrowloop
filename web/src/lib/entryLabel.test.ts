@@ -93,12 +93,21 @@ describe('what happened to a file', () => {
     expect(entryLabel(t, entry('trash', 'left'), music, drives)).toBe('In Handy/Musik gelöscht')
   })
 
+  it("calls the phone's storage roots by name rather than by their last folder", () => {
+    expect(entryLabel(t, entry('copy', 'left'), job('/storage/emulated/0', '/storage/emulated/0/ALZiel'), drives)).toBe(
+      'Nach Gerätespeicher kopiert',
+    )
+    expect(entryLabel(t, entry('copy', 'right'), job('/storage/emulated/0/DCIM', '/storage/1A2B-3C4D/'), drives)).toBe(
+      'Nach SD-Karte kopiert',
+    )
+  })
+
   it('tells two folders on one target apart by the folder there', () => {
-    expect(placesOf(job('cloud:a/Musik', 'cloud:b/Musik'), drives)).toEqual([
+    expect(placesOf(job('cloud:a/Musik', 'cloud:b/Musik'), drives, t)).toEqual([
       { kind: 'target', name: 'cloud/a/Musik' },
       { kind: 'target', name: 'cloud/b/Musik' },
     ])
-    expect(placesOf(job('cloud:', 'cloud:Musik'), drives)).toEqual([
+    expect(placesOf(job('cloud:', 'cloud:Musik'), drives, t)).toEqual([
       { kind: 'target', name: 'cloud' },
       { kind: 'target', name: 'cloud/Musik' },
     ])

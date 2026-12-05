@@ -465,7 +465,8 @@ class EngineModule(private val context: ReactApplicationContext) :
                 else -> File(path)
             }
             if (!file.exists()) {
-                promise.reject("import", "there is no file at ${file.absolutePath}")
+                val where = Arguments.createMap().apply { putString("file", file.absolutePath) }
+                promise.reject("backup-missing", "there is no file at ${file.absolutePath}", where)
                 return
             }
             promise.resolve(file.readText(Charsets.UTF_8))

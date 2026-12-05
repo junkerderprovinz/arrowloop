@@ -21,9 +21,8 @@ func TestBothSidesInOnePlaceIsRefused(t *testing.T) {
 		{"whitespace somebody did not see", "/fotos", "  /fotos  ", true},
 		{"the same remote and bucket", "Garage:eimer", "Garage:eimer", true},
 		{"the root of one filesystem", "/", "/", true},
-		// The nested case is not caught; see the comment at the guard.
 		{"two different folders", "/fotos", "/sicherung", false},
-		{"one inside the other, which this does not claim to catch", "/fotos", "/fotos/2026", false},
+		{"one inside the other, which has a refusal of its own", "/fotos", "/fotos/2026", false},
 		{"same name on two backends", "Garage:eimer", "Wasabi:eimer", false},
 		{"a case difference, which the backends disagree about", "/Fotos", "/fotos", false},
 	} {

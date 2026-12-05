@@ -77,6 +77,7 @@ const BY_BACKEND: Record<string, TranslationKey> = {
   'iclouddrive.trust_token': 'opt.icloudTrustHint',
   'iclouddrive.cookies': 'opt.icloudCookiesHint',
   'ftp.concurrency': 'opt.ftpConcurrencyHint',
+  'sftp.pass': 'opt.sftpPassHint',
 }
 
 /**
@@ -168,7 +169,7 @@ export function optionHint(
   t: Translate,
   provider?: HintProvider | null,
 ): string | undefined {
-  let own = general(o, provider, t)
+  let own = general(o, provider, t) ?? o.help
   const about: string[] = []
 
   // The general sentence says which kind of address; this shows what one looks like.
@@ -189,11 +190,13 @@ export function optionHint(
       logintoken: 'help.authLoginToken',
     }
     // The product's sentence replaces the general one, or the bubble says the
-    // same thing twice. Except for an app password on WebDAV, where the general
-    // text is more specific: it names where Nextcloud and OpenCloud make the
-    // token, which the shared sentence also serving iCloud and Koofr cannot.
+    // same thing twice. Except where the general text is more specific: an app
+    // password on WebDAV names where Nextcloud and OpenCloud make the token,
+    // which the shared sentence also serving iCloud and Koofr cannot, and a
+    // sentence for one backend's field knows that backend.
     const cloudToken = provider.auth === 'apppassword' && provider.backend === 'webdav'
-    const said = cloudToken ? undefined : sentence[provider.auth]
+    const ownBackend = `${provider.backend}.${o.name}` in BY_BACKEND
+    const said = cloudToken || ownBackend ? undefined : sentence[provider.auth]
     if (said) {
       about.push(t(said))
       own = undefined
@@ -204,7 +207,7 @@ export function optionHint(
   // The field shows rclone's name only while it is empty, and rclone's
   // documentation and a hand-written rclone.conf use that name.
   const named = hasOptionLabel(o.name) ? t('help.rcloneName', { name: o.name }) : undefined
-  const parts = [own ?? o.help, ...about, named, fallback(o, assumed, t)].filter(Boolean)
+  const parts = [own, ...about, named, fallback(o, assumed, t)].filter(Boolean)
   return parts.length > 0 ? parts.join(' ') : undefined
 }
 

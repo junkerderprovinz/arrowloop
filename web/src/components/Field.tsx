@@ -93,6 +93,7 @@ export function Text({
   readOnly,
   hidePlaceholderOnFocus,
   maxLength,
+  problem,
 }: {
   value: string
   onChange: (next: string) => void
@@ -102,6 +103,8 @@ export function Text({
   maxLength?: number
   /** The accessible name for a box that stands outside a Field. */
   label?: string
+  /** The id of the line that says why the value cannot be taken. */
+  problem?: string
   /** A one-time code: a number pad on a phone, and the browser may fill in a
    *  code it received. */
   code?: boolean
@@ -116,6 +119,8 @@ export function Text({
       value={value}
       placeholder={hidePlaceholderOnFocus && focused ? undefined : placeholder}
       aria-label={label}
+      aria-invalid={problem ? true : undefined}
+      aria-describedby={problem}
       readOnly={readOnly}
       maxLength={maxLength}
       inputMode={code ? 'numeric' : undefined}
