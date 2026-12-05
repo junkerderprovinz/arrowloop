@@ -123,3 +123,32 @@ func TestAWakeUpRunsTheChainBeforeThePhoneSleeps(t *testing.T) {
 		t.Errorf("the wake-up counted %d runs, want 2", due.Ran)
 	}
 }
+
+// A phone runs no watcher while the app is closed, so Android's word that its
+// media changed has to run the watching jobs whatever their schedule says.
+func TestAChangeRunsTheWatchingJobsBeforeTheirTurn(t *testing.T) {
+	cfg, hist, left, right := fixture(t, func(dir, left, right string) string {
+		return fmt.Sprintf(`{"jobs":[
+			{"name":"camera","left":"%s","right":"%s","state":"%s","direction":"leftToRight","schedule":"0 * * * *","watch":true,"quietPeriod":"0s"},
+			{"name":"nightly","left":"%s","right":"%s","state":"%s","direction":"leftToRight","schedule":"0 3 * * *","quietPeriod":"0s"}]}`,
+			jsonPath(left), jsonPath(right), jsonPath(filepath.Join(dir, "camera.db")),
+			jsonPath(left), jsonPath(right), jsonPath(filepath.Join(dir, "nightly.db")))
+	})
+	r := daemon.New(cfg, hist, nil)
+	r.RunDue(context.Background())
+	if err := os.WriteFile(filepath.Join(left, "IMG_2.jpg"), []byte("new photo"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	if due := r.RunDue(context.Background()); due.Ran != 0 {
+		t.Fatalf("a wake-up by the clock ran %+v, want nothing before the next turn", due.Jobs)
+	}
+	due := r.RunChanged(context.Background())
+
+	if len(due.Jobs) != 1 || due.Jobs[0].Job != "camera" || due.Jobs[0].Err != nil {
+		t.Fatalf("a change ran %+v, want camera alone", due.Jobs)
+	}
+	if _, err := os.Stat(filepath.Join(right, "IMG_2.jpg")); err != nil {
+		t.Errorf("the new photo did not arrive: %v", err)
+	}
+}

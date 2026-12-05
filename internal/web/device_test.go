@@ -117,3 +117,25 @@ func TestAReportedWifiReachesTheRunner(t *testing.T) {
 		t.Fatalf("the runner hears of the wifi %q, want Home", got)
 	}
 }
+
+func TestAWakeUpForAChangeRunsTheWatchingJobs(t *testing.T) {
+	h := engineFor(t, `{"jobs":[{"name":"camera","left":"%[1]s/left","right":"%[1]s/right","state":"%[1]s/camera.db","direction":"leftToRight","schedule":"0 * * * *","watch":true,"quietPeriod":"0s"}]}`)
+	ran := func(body string) int {
+		t.Helper()
+		resp := h.post(t, "/api/run-due", body)
+		defer resp.Body.Close()
+		var due struct{ Ran int }
+		if err := json.NewDecoder(resp.Body).Decode(&due); err != nil {
+			t.Fatalf("decode: %v", err)
+		}
+		return due.Ran
+	}
+	ran(`{}`)
+
+	if got := ran(`{}`); got != 0 {
+		t.Fatalf("a wake-up by the clock ran %d jobs before their turn, want none", got)
+	}
+	if got := ran(`{"changed":true}`); got != 1 {
+		t.Errorf("a wake-up for a change ran %d jobs, want the watching one", got)
+	}
+}

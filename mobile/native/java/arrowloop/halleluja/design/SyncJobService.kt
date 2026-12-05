@@ -27,9 +27,10 @@ class SyncJobService : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
         val job = params.extras.getString(Waker.START_JOB)
+        val changed = params.jobId == Waker.WATCH
         Log.i(TAG, if (job == null) "woken by Android, handing over to the engine" else "starting job $job for an automation app")
         try {
-            if (job == null) EngineService.runDue(this) else EngineService.startJob(this, job)
+            if (job == null) EngineService.runDue(this, changed) else EngineService.startJob(this, job)
             // No retry: the periodic job comes round again, and the content
             // trigger is scheduled anew.
             rearm(params)
@@ -41,7 +42,7 @@ class SyncJobService : JobService() {
             // as Android gives it.
             Log.i(TAG, "running inside the job, since Android refused the service: ${e.message}")
         }
-        val run = Inside(params, job)
+        val run = Inside(params, job, changed)
         if (!bindService(Intent(this, EngineService::class.java), run, BIND_AUTO_CREATE)) {
             unbindService(run)
             rearm(params)
@@ -70,7 +71,11 @@ class SyncJobService : JobService() {
      * A run inside a job, which holds EngineService bound until it is over: a
      * wake-up's, or the start of job when an automation app asked for one.
      */
-    private inner class Inside(private val params: JobParameters, private val job: String?) : ServiceConnection {
+    private inner class Inside(
+        private val params: JobParameters,
+        private val job: String?,
+        private val changed: Boolean,
+    ) : ServiceConnection {
 
         private var binder: EngineService.Run? = null
 
@@ -78,7 +83,7 @@ class SyncJobService : JobService() {
             val run = service as EngineService.Run
             binder = run
             // The run ends on its own thread.
-            if (job == null) run.start { main.post { done() } } else run.startJob(job) { main.post { done() } }
+            if (job == null) run.start(changed) { main.post { done() } } else run.startJob(job) { main.post { done() } }
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {}

@@ -40,9 +40,21 @@ func (s *Server) writeDevice(w http.ResponseWriter, r *http.Request) {
 // runDue runs every job whose schedule has come round since it last succeeded.
 // Unlike the other run routes it blocks until they are done, because the caller
 // is Android holding a wake lock until the copying has finished. The summary
-// lets the phone's notification tell success from failure.
+// lets the phone's notification tell success from failure. A wake-up because
+// the phone's media changed runs the watching jobs as well.
 func (s *Server) runDue(w http.ResponseWriter, r *http.Request) {
-	due := dueAnswer{Due: s.Runner.RunDue(r.Context())}
+	var body struct {
+		Changed bool `json:"changed"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
+		return
+	}
+	run := s.Runner.RunDue
+	if body.Changed {
+		run = s.Runner.RunChanged
+	}
+	due := dueAnswer{Due: run(r.Context())}
 	if due.Reason != "" {
 		due.Failure = failure.Of(due.Reason)
 		for _, j := range s.Runner.Config().Jobs {
