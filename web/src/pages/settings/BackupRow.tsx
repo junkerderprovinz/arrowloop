@@ -1,19 +1,24 @@
 import { useRef, useState } from 'react'
 
 import { Button } from '../../lib/glimstone/Button'
+import { PasswordField } from '../../lib/glimstone/PasswordField'
 import { ConfirmWindow } from '../../components/ConfirmWindow'
+import { FieldRow } from '../../components/Field'
 import { IconExport, IconImport } from '../../components/glyphs'
 import { replay } from '../../lib/animate'
-import { api } from '../../lib/api'
+import { api, ApiError } from '../../lib/api'
+import { backupLocked } from '../../lib/backupKey'
 import { download, pickFile, type PickedFile } from '../../lib/download'
 import { errorText } from '../../lib/errorText'
 import { useT } from '../../lib/i18n'
 import { importSections, type ImportPlan, type ImportSection } from '../../lib/importPlan'
+import { wantsSignIn, withPassword } from '../../lib/signIn'
 import { SettingsRow } from './rows'
 
 /**
  * Exports the whole setup, every job and setting, to a file and imports it
- * back, as the last line of the backups card. The same Import takes a
+ * back, as the last line of the backups card. The file carries the install's
+ * key, locked with a password if one is given. The same Import takes a
  * FolderSync backup or export or a luckyBackup profile and adds their jobs
  * beside the ones already here.
  */
@@ -23,8 +28,14 @@ export function BackupRow() {
   const [error, setError] = useState<string | null>(null)
   /** What a file from another program left out when it brought nothing to add. */
   const [leftOut, setLeftOut] = useState<ImportSection[]>([])
-  /** Our own backup, waiting for confirmation. */
-  const [picked, setPicked] = useState<PickedFile | null>(null)
+  /** Our own backup, waiting for confirmation and, when its key is locked, the password. */
+  const [picked, setPicked] = useState<{ file: PickedFile; locked: boolean } | null>(null)
+  /** The export window, which asks for an optional password. */
+  const [exporting, setExporting] = useState(false)
+  const [password, setPassword] = useState('')
+  const [again, setAgain] = useState('')
+  /** Why the password in the open window cannot stand. */
+  const [refusal, setRefusal] = useState<string | null>(null)
   /** Another program's file and what it adds, waiting for confirmation. */
   const [preview, setPreview] = useState<{ file: PickedFile; plan: ImportPlan } | null>(null)
   const exportButton = useRef<HTMLButtonElement>(null)
@@ -40,15 +51,49 @@ export function BackupRow() {
   // Everything the page holds was read from the configuration that changed.
   const landed = () => window.location.reload()
 
-  function replace(file: PickedFile) {
+  function ask(next: { file: PickedFile; locked: boolean } | null, why: string | null = null) {
+    setPassword('')
+    setAgain('')
+    setRefusal(why)
+    setPicked(next)
+  }
+
+  function replace(file: PickedFile, key: string) {
     setRestoring(true)
     setError(null)
     api
-      .replaceConfig(file.text)
+      .restoreConfig(file.text, key)
       .then(landed)
-      .catch((e: Error) => fail(errorText(t, e)))
+      .catch((e: Error) => {
+        // Nothing was replaced, so the window comes back for another try.
+        if (e instanceof ApiError && e.code === 'backup-password') ask({ file, locked: true }, t('backup.wrongPassword'))
+        else if (e instanceof ApiError && e.code === 'backup-locked') ask({ file, locked: true })
+        else fail(errorText(t, e))
+      })
       .finally(() => setRestoring(false))
   }
+
+  function exportFile() {
+    if (password !== again) {
+      setRefusal(t('backup.passwordMismatch'))
+      return
+    }
+    const key = password
+    setExporting(false)
+    ask(null)
+    withPassword(() => api.backup(key))
+      .then((doc) => {
+        const day = new Date().toISOString().slice(0, 10)
+        download(`arrowloop-${day}.json`, doc, 'application/json')
+        replay(exportButton.current, 'glim-confirm')
+      })
+      // The password question was closed, or the page went to the sign-in.
+      .catch((e: Error) => {
+        if (!wantsSignIn(e)) fail(errorText(t, e))
+      })
+  }
+
+  const eye = { show: t('secret.show'), hide: t('secret.hide') }
 
   function add(file: PickedFile) {
     setRestoring(true)
@@ -68,7 +113,7 @@ export function BackupRow() {
     api
       .checkImport(file)
       .then((plan) => {
-        if (plan.source === 'ArrowLoop') setPicked(file)
+        if (plan.source === 'ArrowLoop') ask({ file, locked: backupLocked(file.text) })
         else if (plan.jobs.length === 0 && plan.targets.length === 0) fail(t('import.nothing'), importSections(plan, t))
         else setPreview({ file, plan })
       })
@@ -82,22 +127,18 @@ export function BackupRow() {
           and neither of these is what Settings exists for. */}
       <SettingsRow label={t('backup.title')} hint={t('backup.hint') + ' ' + t('backup.importOthers')}>
         <div data-new="import-others" data-testid="backup-buttons" className="flex flex-wrap items-center justify-end gap-3">
-          <Button
-            label={t('backup.export')}
-            labelKey="backup.export"
-            glyph={<IconExport />}
-            ref={exportButton}
-            onClick={() => {
-              void api
-                .rawConfig()
-                .then((doc) => {
-                  const day = new Date().toISOString().slice(0, 10)
-                  download(`arrowloop-${day}.json`, doc, 'application/json')
-                  replay(exportButton.current, 'glim-confirm')
-                })
-                .catch((e: Error) => fail(errorText(t, e)))
-            }}
-          />
+          <span data-new="backup-password">
+            <Button
+              label={t('backup.export')}
+              labelKey="backup.export"
+              glyph={<IconExport />}
+              ref={exportButton}
+              onClick={() => {
+                ask(null)
+                setExporting(true)
+              }}
+            />
+          </span>
           <Button
             label={t('backup.import')}
             labelKey="backup.import"
@@ -119,19 +160,67 @@ export function BackupRow() {
         </div>
       )}
 
+      {exporting && (
+        <ConfirmWindow
+          title={t('backup.export')}
+          message={t('backup.passwordHint')}
+          confirmLabel={t('backup.export')}
+          confirmLabelKey="backup.export"
+          confirmGlyph={<IconExport />}
+          cancelLabel={t('confirm.cancel')}
+          extra={
+            <div className="flex flex-col gap-3">
+              <FieldRow label={t('backup.password')}>
+                <PasswordField value={password} autoComplete="new-password" text={eye} onChange={(e) => setPassword(e.target.value)} />
+              </FieldRow>
+              <FieldRow label={t('backup.passwordRepeat')}>
+                <PasswordField
+                  value={again}
+                  autoComplete="new-password"
+                  text={eye}
+                  error={refusal ?? undefined}
+                  onChange={(e) => {
+                    setAgain(e.target.value)
+                    setRefusal(null)
+                  }}
+                />
+              </FieldRow>
+            </div>
+          }
+          onCancel={() => setExporting(false)}
+          onConfirm={exportFile}
+        />
+      )}
+
       {picked && (
         <ConfirmWindow
           title={t('backup.import')}
-          message={t('backup.confirm', { file: picked.name })}
+          message={t('backup.confirm', { file: picked.file.name })}
           confirmLabel={t('backup.import')}
           confirmLabelKey="backup.import"
           confirmGlyph={<IconImport />}
           cancelLabel={t('confirm.cancel')}
-          onCancel={() => setPicked(null)}
+          extra={
+            picked.locked ? (
+              <FieldRow label={t('backup.password')} hint={t('backup.locked')}>
+                <PasswordField
+                  value={password}
+                  text={eye}
+                  error={refusal ?? undefined}
+                  onChange={(e) => {
+                    setPassword(e.target.value)
+                    setRefusal(null)
+                  }}
+                />
+              </FieldRow>
+            ) : undefined
+          }
+          onCancel={() => ask(null)}
           onConfirm={() => {
-            const file = picked
-            setPicked(null)
-            replace(file)
+            const { file } = picked
+            const key = password
+            ask(null)
+            replace(file, key)
           }}
         />
       )}

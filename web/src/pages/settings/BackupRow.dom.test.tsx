@@ -1,28 +1,32 @@
 // @vitest-environment jsdom
 // One Import button takes our own backup and the files of FolderSync and
 // luckyBackup. The cases worth guarding: the other programs' files show what
-// they add before anything is saved, and our own backup still asks before it
-// replaces everything.
+// they add before anything is saved, our own backup still asks before it
+// replaces everything, and the password that locks the key in it is asked
+// for on the way out and on the way back.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const checkImport = vi.fn()
 const applyImport = vi.fn()
-const replaceConfig = vi.fn()
+const restoreConfig = vi.fn()
+const backup = vi.fn()
 vi.mock('../../lib/api', async (original) => ({
   ...(await original<typeof import('../../lib/api')>()),
   api: {
     checkImport: (file: unknown) => checkImport(file),
     applyImport: (file: unknown) => applyImport(file),
-    replaceConfig: (doc: string) => replaceConfig(doc),
-    rawConfig: vi.fn(),
+    restoreConfig: (doc: string, password: string) => restoreConfig(doc, password),
+    backup: (password: string) => backup(password),
   },
 }))
 
 const picked = vi.fn()
+const downloaded = vi.fn()
 vi.mock('../../lib/download', async (original) => ({
   ...(await original<typeof import('../../lib/download')>()),
   pickFile: (accept: string) => picked(accept),
+  download: (name: string, body: string) => downloaded(name, body),
 }))
 
 import { ApiError } from '../../lib/api'
@@ -40,7 +44,7 @@ const plan: ImportPlan = {
 }
 
 beforeEach(() => {
-  for (const f of [checkImport, applyImport, replaceConfig, picked]) f.mockReset()
+  for (const f of [checkImport, applyImport, restoreConfig, backup, picked, downloaded]) f.mockReset()
 })
 afterEach(cleanup)
 
@@ -94,7 +98,7 @@ describe('the one Import button', () => {
       fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${en['import.add']}$`) }))
     })
     await waitFor(() => expect(applyImport).toHaveBeenCalledWith(profile))
-    expect(replaceConfig).not.toHaveBeenCalled()
+    expect(restoreConfig).not.toHaveBeenCalled()
   })
 
   it('adds nothing when the preview is cancelled', async () => {
@@ -110,17 +114,19 @@ describe('the one Import button', () => {
   })
 
   it('still asks before an ArrowLoop backup replaces everything', async () => {
-    const backup = { name: 'arrowloop-2026-11-07.json', text: '{"jobs":[]}' }
-    picked.mockResolvedValue(backup)
+    const own = { name: 'arrowloop-2026-11-07.json', text: '{"jobs":[]}' }
+    picked.mockResolvedValue(own)
     checkImport.mockResolvedValue({ source: 'ArrowLoop', jobs: [], targets: [], fillIn: [], skipped: [] })
     await importFile()
 
     const dialog = await screen.findByRole('dialog')
     // The window sets the question apart from what follows it.
-    const [question, detail] = en['backup.confirm'].replace('{file}', backup.name).split('? ')
+    const [question, detail] = en['backup.confirm'].replace('{file}', own.name).split('? ')
     expect(within(dialog).getByText(`${question}?`)).toBeTruthy()
     expect(within(dialog).getByText(detail!)).toBeTruthy()
     expect(applyImport).not.toHaveBeenCalled()
+    // Its key is in the clear, or it has none, so there is no password to ask.
+    expect(within(dialog).queryByLabelText(en['backup.password'])).toBeNull()
   })
 
   it('says which files it takes when it cannot read one', async () => {
@@ -154,5 +160,86 @@ describe('the one Import button', () => {
     expect(await screen.findByText(en['import.nothing'])).toBeTruthy()
     expect(screen.getByText('Music: RemoteModule')).toBeTruthy()
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})
+
+const ownLocked = { name: 'arrowloop-2026-12-05.json', text: '{"appKey": {"age": "YWdl"}, "jobs": []}' }
+
+async function confirmImport() {
+  const dialog = await screen.findByRole('dialog')
+  await act(async () => {
+    fireEvent.click(within(dialog).getByRole('button', { name: new RegExp(`^${en['backup.import']}$`) }))
+  })
+}
+
+describe('a backup locked with a password', () => {
+  beforeEach(() => {
+    picked.mockResolvedValue(ownLocked)
+    checkImport.mockResolvedValue({ source: 'ArrowLoop', jobs: [], targets: [], fillIn: [], skipped: [] })
+  })
+
+  it('is put back with the password typed into the confirmation', async () => {
+    restoreConfig.mockReturnValue(new Promise(() => {}))
+    await importFile()
+    const field = await screen.findByLabelText(en['backup.password'])
+    fireEvent.change(field, { target: { value: 'open sesame' } })
+    await confirmImport()
+    expect(restoreConfig).toHaveBeenCalledWith(ownLocked.text, 'open sesame')
+  })
+
+  it('asks again after a wrong password, saying so', async () => {
+    restoreConfig.mockRejectedValue(new ApiError('wrong', 400, 'backup-password'))
+    await importFile()
+    fireEvent.change(await screen.findByLabelText(en['backup.password']), { target: { value: 'guess' } })
+    await confirmImport()
+    const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByText(en['backup.wrongPassword'])).toBeTruthy()
+    expect(dialog.querySelector('input')?.value).toBe('')
+  })
+})
+
+describe('the export', () => {
+  async function openExport() {
+    render(<BackupRow />)
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(en['backup.export']) }))
+    })
+    return screen.findByRole('dialog')
+  }
+
+  async function confirmExport(dialog: HTMLElement) {
+    await act(async () => {
+      fireEvent.click(within(dialog).getByRole('button', { name: new RegExp(`^${en['backup.export']}$`) }))
+    })
+  }
+
+  it('downloads the backup without a password when both fields stay empty', async () => {
+    backup.mockResolvedValue('{"appKey":{"plain":"3f"},"jobs":[]}')
+    const dialog = await openExport()
+    expect(dialog.textContent).toContain(en['backup.passwordHint'])
+    await confirmExport(dialog)
+    await waitFor(() => expect(downloaded).toHaveBeenCalled())
+    expect(backup).toHaveBeenCalledWith('')
+    expect(downloaded.mock.calls[0][0]).toMatch(/^arrowloop-\d{4}-\d{2}-\d{2}\.json$/)
+    expect(downloaded.mock.calls[0][1]).toBe('{"appKey":{"plain":"3f"},"jobs":[]}')
+  })
+
+  it('locks the key with the password once it is typed the same twice', async () => {
+    backup.mockResolvedValue('{}')
+    const dialog = await openExport()
+    fireEvent.change(within(dialog).getByLabelText(en['backup.password']), { target: { value: 'open sesame' } })
+    fireEvent.change(within(dialog).getByLabelText(en['backup.passwordRepeat']), { target: { value: 'open sesame' } })
+    await confirmExport(dialog)
+    await waitFor(() => expect(backup).toHaveBeenCalledWith('open sesame'))
+  })
+
+  it('keeps the window open while the two passwords differ', async () => {
+    const dialog = await openExport()
+    fireEvent.change(within(dialog).getByLabelText(en['backup.password']), { target: { value: 'open sesame' } })
+    fireEvent.change(within(dialog).getByLabelText(en['backup.passwordRepeat']), { target: { value: 'open sesam' } })
+    await confirmExport(dialog)
+    expect(await screen.findByText(en['backup.passwordMismatch'])).toBeTruthy()
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(backup).not.toHaveBeenCalled()
   })
 })

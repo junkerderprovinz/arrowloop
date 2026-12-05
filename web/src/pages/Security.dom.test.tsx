@@ -6,12 +6,10 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 let fromEnv = false
-const KEY = '3f'.repeat(32)
 vi.mock('../lib/api', async (actual) => ({
   ...(await actual<typeof import('../lib/api')>()),
   api: {
     capabilities: () => Promise.resolve({ window: false, security: true, passwordFromEnv: fromEnv, version: 'test' }),
-    showKey: () => Promise.resolve({ key: KEY }),
   },
 }))
 
@@ -89,17 +87,9 @@ describe('the Security tile', () => {
     expect(screen.getByText('Everything')).toBeTruthy()
   })
 
-  it('shows the key for a backup only once asked, with where it goes on a move', async () => {
+  it('leaves the key to the settings backup, which carries it', async () => {
     show()
-    const backup = await waitFor(() => {
-      const found = document.querySelector<HTMLElement>('[data-key-card]')
-      expect(found).not.toBeNull()
-      return found!
-    })
-    expect(backup.textContent).toContain('ARROWLOOP_APP_KEY')
-    expect(backup.textContent).not.toContain(KEY)
-    fireEvent.click(within(backup).getByRole('button', { name: 'Show key' }))
-    expect(await screen.findByText(KEY)).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy()
+    await waitFor(() => expect(card('tokens')).not.toBeNull())
+    expect(document.body.textContent).not.toContain('ARROWLOOP_APP_KEY')
   })
 })
