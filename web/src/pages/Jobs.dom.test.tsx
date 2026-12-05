@@ -283,13 +283,13 @@ describe('job groups', () => {
     expect(card.querySelector('.glim-panel-action')).toBeNull()
   })
 
-  it('opens the card of a group with a line of the fold, how its jobs stand, Run group and More', async () => {
+  it('opens the card of a group with a line of the fold, how its jobs stand, More and Run group', async () => {
     grouped()
     await screen.findByText('Backup')
     const names = headOf('backup')
       .getAllByRole('button')
       .map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())
-    expect(names).toEqual(['Fold Backup', 'Run group', 'More'])
+    expect(names).toEqual(['Fold Backup', 'More', 'Run group'])
     expect(headOf('backup').getByTestId('group-state').textContent).toBe('1 of 1 fine')
   })
 
@@ -566,8 +566,13 @@ describe('filtering and sorting the list', () => {
     page()
     await screen.findByText('Backup')
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }))
-    fireEvent.click(within(screen.getByRole('dialog', { name: 'Filter' })).getByRole('tab', { name: 'Teal' }))
+    const colors = within(screen.getByRole('radiogroup', { name: 'Colour' }))
+    fireEvent.click(colors.getByRole('radio', { name: 'Teal' }))
     expect([...document.querySelectorAll('[data-job]')].map((n) => n.getAttribute('data-job'))).toEqual(['group:backup', 'photos'])
+    // The chosen colour pressed again shows every colour.
+    fireEvent.click(colors.getByRole('radio', { name: 'Teal' }))
+    expect(colors.getAllByRole('radio').filter((r) => r.getAttribute('aria-checked') === 'true')).toEqual([])
+    expect(screen.queryByText('Filtered')).toBeNull()
   })
 
   it('says why a held job stays put in a sorted list, and opens nothing', async () => {

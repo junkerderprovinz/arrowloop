@@ -1,7 +1,8 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 import { FilterChoice, FilterPanel } from './ListHead'
 import { Text } from './Field'
+import { HUE_DISC } from './HueChoice'
 import { IconFilter, IconSort } from './glyphs'
 import { PageAction } from './PageActions'
 import { Badge } from '../lib/glimstone/Badge'
@@ -24,14 +25,61 @@ function colorName(color: string): TranslationKey {
   return COLOR_NAME[color] ?? (`color.${color}` as TranslationKey)
 }
 
-function Swatch({ color, at }: { color: string; at: number }) {
-  const fill =
-    color === 'own'
-      ? 'conic-gradient(var(--rb-0), var(--rb-2), var(--rb-4), var(--rb-6), var(--rb-0))'
-      : color === 'none'
-        ? 'linear-gradient(135deg, transparent 42%, var(--stone-textSub) 42%, var(--stone-textSub) 58%, transparent 58%)'
-        : `var(--rb-${at})`
-  return <span aria-hidden className="block h-3 w-3 rounded-pill border border-stone-textMuted" style={{ background: fill }} />
+function fill(color: string, at: number): string {
+  if (color === 'own') return 'conic-gradient(var(--rb-0), var(--rb-2), var(--rb-4), var(--rb-6), var(--rb-0))'
+  if (color === 'none') return 'linear-gradient(135deg, transparent 46%, var(--stone-textSub) 46%, var(--stone-textSub) 54%, transparent 54%)'
+  return `var(--rb-${at})`
+}
+
+/**
+ * The colour a filter keeps, as the row of discs the job window picks a colour
+ * from, behaving as one radio group. The chosen disc pressed again lets every
+ * colour through.
+ */
+function ColorFilter({ value, onChange }: { value: string; onChange: (next: string) => void }) {
+  const { t } = useT()
+  const row = useRef<HTMLDivElement>(null)
+  const choices = ['none', ...JOB_COLORS, 'own']
+  const tab = choices.includes(value) ? value : choices[0]
+
+  function step(e: KeyboardEvent<HTMLButtonElement>, at: number) {
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl'
+    const by = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: 1, ArrowUp: -1 }[e.key]
+    if (!by) return
+    e.preventDefault()
+    const next = (at + by + choices.length) % choices.length
+    onChange(choices[next])
+    row.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus()
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-meta text-stone-textMuted">{t('edit.color')}</span>
+      <div ref={row} role="radiogroup" aria-label={t('edit.color')} className="flex flex-wrap gap-2">
+        {choices.map((color, at) => {
+          const chosen = color === value
+          const name = t(colorName(color))
+          return (
+            <button
+              key={color}
+              type="button"
+              role="radio"
+              aria-checked={chosen}
+              aria-label={name}
+              data-tip={name}
+              tabIndex={color === tab ? 0 : -1}
+              onClick={() => onChange(chosen ? '' : color)}
+              onKeyDown={(e) => step(e, at)}
+              className={HUE_DISC}
+              style={{ border: '2px solid', borderColor: chosen ? 'var(--stone-text)' : 'var(--stone-border)' }}
+            >
+              <span aria-hidden className="block h-6 w-6 rounded-pill" style={{ background: fill(color, at - 1) }} />
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
 }
 
 /**
@@ -67,12 +115,6 @@ export function JobListTools({ look, onChange }: { look: ListLook; onChange: (ne
   const sortButton = useRef<HTMLButtonElement>(null)
   const setFilter = (next: Partial<JobFilter>) => onChange({ ...look, filter: { ...look.filter, ...next } })
 
-  const colors = [
-    { value: '', label: t('color.any') },
-    { value: 'none', label: t('color.none'), icon: <Swatch color="none" at={0} /> },
-    ...JOB_COLORS.map((color, at) => ({ value: color, label: t(colorName(color)), icon: <Swatch color={color} at={at} /> })),
-    { value: 'own', label: t('color.own'), icon: <Swatch color="own" at={0} /> },
-  ]
 
   return (
     <span data-new="job-list-tools" className="flex items-center gap-2.5">
@@ -105,7 +147,7 @@ export function JobListTools({ look, onChange }: { look: ListLook; onChange: (ne
             <span className="text-meta text-stone-textMuted">{t('jobs.filterText')}</span>
             <Text value={look.filter.text} onChange={(text) => setFilter({ text })} placeholder={t('jobs.filterTextPlaceholder')} />
           </label>
-          <FilterChoice label={t('edit.color')} options={colors} value={look.filter.color} onChange={(color) => setFilter({ color })} />
+          <ColorFilter value={look.filter.color} onChange={(color) => setFilter({ color })} />
         </FilterPanel>
       )}
       {open === 'sort' && (

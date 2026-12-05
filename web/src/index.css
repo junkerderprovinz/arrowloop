@@ -1437,6 +1437,16 @@ body {
   box-shadow: inset 0 0 0 999px var(--item-hue-wash);
 }
 
+/* Local addition, bound for GlimStone: the choices in a filter panel are list
+   entries, which since GlimStone 5 have no tile of their own, so only the
+   chosen one is filled. */
+.al-choice-list .glim-sel--chip .glim-sel-seg:not(.glim-active) {
+  background-color: transparent;
+}
+.al-choice-list .glim-sel--chip .glim-sel-seg {
+  justify-content: flex-start;
+}
+
 /* A job's card in its group's card lies on the group's surface, so it takes
    the nested step a SubCard takes. */
 [data-testid="group-card"] .glim-panel .glim-panel {

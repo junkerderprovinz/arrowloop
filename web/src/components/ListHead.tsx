@@ -525,7 +525,7 @@ export function FilterChoice<T extends string>({
   onChange: (next: T) => void
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="al-choice-list flex flex-col gap-1.5">
       <span className="text-meta text-stone-textMuted">{label}</span>
       <Selector<T> label={label} options={options} value={value} onChange={onChange} scale="small" variant="chip" hug stack dense={options.length > DENSE_FROM} />
     </div>

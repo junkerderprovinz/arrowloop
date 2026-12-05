@@ -101,13 +101,6 @@ export function JobGroupCard({
             </span>
           )}
           <span className="ms-auto flex shrink-0 items-center gap-1.5">
-            <IconAction
-              title={t('groups.run')}
-              labelKey="groups.run"
-              hint={t('groups.runHint')}
-              disabled={state.total === 0 || state.state === 'running'}
-              onClick={onRun}
-            />
             <Menu
               label={t('list.more')}
               labelKey="list.more"
@@ -117,6 +110,13 @@ export function JobGroupCard({
                 { label: t('groups.delete'), labelKey: 'groups.delete', tip: t('groups.deleteHint'), onSelect: onDelete },
                 ...moves,
               ]}
+            />
+            <IconAction
+              title={t('groups.run')}
+              labelKey="groups.run"
+              hint={t('groups.runHint')}
+              disabled={state.total === 0 || state.state === 'running'}
+              onClick={onRun}
             />
           </span>
         </div>

@@ -4,7 +4,7 @@ import { openColorPickerPopover } from '../lib/colorPicker'
 import { useT, type TranslationKey } from '../lib/i18n'
 import { JOB_COLORS, hueOf, ownColor } from '../lib/jobGroups'
 
-const DISC = 'inline-flex rounded-pill p-0.5 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-text'
+export const HUE_DISC = 'inline-flex rounded-pill p-0.5 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-text'
 const RAINBOW_DISC = 'conic-gradient(var(--rb-0), var(--rb-1), var(--rb-2), var(--rb-3), var(--rb-4), var(--rb-5), var(--rb-6), var(--rb-7), var(--rb-0))'
 
 /**
@@ -60,7 +60,7 @@ export function HueChoice({ value, onChange, label }: { value?: string; onChange
               tabIndex={color === tab ? 0 : -1}
               onClick={() => onChange(color || undefined)}
               onKeyDown={(e) => step(e, at)}
-              className={DISC}
+              className={HUE_DISC}
               style={{ border: '2px solid', borderColor: chosen ? 'var(--stone-text)' : 'var(--stone-border)' }}
             >
               <span
@@ -82,7 +82,7 @@ export function HueChoice({ value, onChange, label }: { value?: string; onChange
         aria-label={mixed ? `${t('color.own')} ${mixed}` : t('color.own')}
         data-tip={mixed ? `${t('color.own')} ${mixed}` : t('color.ownHint')}
         onClick={mix}
-        className={DISC}
+        className={HUE_DISC}
         style={{ border: '2px solid', borderColor: mixed ? 'var(--stone-text)' : 'var(--stone-border)' }}
       >
         <span className="block h-6 w-6 rounded-pill" style={{ background: mixed ?? RAINBOW_DISC }} />
