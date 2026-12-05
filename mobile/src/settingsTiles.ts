@@ -30,9 +30,12 @@ const TILES: SettingsTile[] = [
  * The settings pages in the web's order. The web's Safety and Security have
  * no phone counterpart: the phone's lock sits with the phone's other
  * permissions under General, and the key's backup beside the settings' own.
+ * Integrations holds the VPNs and the fortress, which comes with pairing.
  */
 export function settingsTiles(can: { pairable: boolean; vpn: boolean }): SettingsTile[] {
-  return TILES.filter((tile) => (tile.id !== "pairing" || can.pairable) && (tile.id !== "integrations" || can.vpn));
+  return TILES.filter(
+    (tile) => (tile.id !== "pairing" || can.pairable) && (tile.id !== "integrations" || can.vpn || can.pairable),
+  );
 }
 
 /** The name of a page, which titles it on a phone. */
@@ -81,6 +84,7 @@ export function tilesReordered(groups: SettingsGroup[], order: readonly string[]
 export type SectionId =
   | "language"
   | "integrations"
+  | "fortress"
   | "thisPhone"
   | "root"
   | "appearance"
@@ -107,6 +111,7 @@ export type SectionId =
 export const SECTION_TILE: Record<SectionId, TileId> = {
   language: "look",
   integrations: "integrations",
+  fortress: "integrations",
   thisPhone: "general",
   root: "general",
   appearance: "look",

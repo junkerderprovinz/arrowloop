@@ -60,6 +60,12 @@ describe('the settings search', () => {
     expect(first?.item).toMatchObject({ tile: 'integrations', name: 'VPN' })
   })
 
+  it('finds the fortress under Integrations and the shared folders under Targets', () => {
+    const items = buildItems(t, settingsTiles(true, true, false))
+    expect(search(items, 'fortress')[0]?.item).toMatchObject({ tile: 'integrations', name: 'Fortress' })
+    expect(search(items, 'shared folders')[0]?.item).toMatchObject({ tile: 'targets', name: 'Shared folders' })
+  })
+
   it('leaves out the tiles this build does not offer', () => {
     const tiles = new Set(buildItems(t, settingsTiles(false)).map((i) => i.tile))
     expect(tiles.has('security')).toBe(false)

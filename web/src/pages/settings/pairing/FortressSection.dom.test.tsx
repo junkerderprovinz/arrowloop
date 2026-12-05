@@ -167,6 +167,13 @@ describe('the fortress on the Pairing tile', () => {
     expect(refreshed).toHaveBeenCalled()
   })
 
+  it('is a card titled Fortress that names the state inside it while ArrowLoop is in none', async () => {
+    render(<Page start={outside()} />)
+    const card = (await screen.findByRole('heading', { name: en['fortress.title'] })).closest<HTMLElement>('.glim-panel')!
+    expect(within(card).getByText('Not in a fortress yet')).toBeTruthy()
+    expect(within(card).getByRole('button', { name: 'Join a fortress' })).toBeTruthy()
+  })
+
   it('names a mistyped word and keeps the window open', async () => {
     joinRefusal = new ApiError('unknown word', 400, 'unknown_word', { word: 'recieve', position: '7', count: '12' })
     render(<Page start={outside()} />)

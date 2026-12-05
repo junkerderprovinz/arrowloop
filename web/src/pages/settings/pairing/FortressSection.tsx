@@ -17,13 +17,15 @@ import { Fortress, FortressPairing } from '@glimstone/react/Fortress'
 import { FortressStatusWindow } from '@glimstone/react/FortressStatusWindow'
 import { glyphFor } from '@glimstone/react/glyphs'
 import { Window } from '@glimstone/react/Window'
-import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 
 import { api, ApiError, type Phrase } from '../../../lib/api'
+import { hueVars } from '../../../lib/appearance'
 import { at } from '../../../lib/base'
 import { dayTime } from '../../../lib/dayTime'
 import { inDesktopWindow } from '../../../lib/desk'
 import { fortressApps, fortressPermissions, leftNames, permissionOf, SELF, statusLines, type FortressInfo, type MemberStatus } from '../../../lib/fortress'
+import { Badge } from '../../../lib/glimstone/Badge'
 import { useT } from '../../../lib/i18n'
 import type { Translate } from '../../../lib/i18n.data'
 import { refusalText, seenAgo } from '../../../lib/pairing'
@@ -67,13 +69,13 @@ async function changePhrase(t: Translate, text: FortressText): Promise<NewPhrase
 }
 
 /**
- * ArrowLoop's place in the fortress. Inside one, the Fortress card comes
- * first, the one place where the phrase shows behind a fresh sign-in and
- * changes, and where ArrowLoop leaves. Once a member says the phrase changed
- * and nobody in reach hands the new one over, it asks for the new words. The
- * other apps with their permissions follow. Outside, the twelve words join
- * one. The name the others know this
- * instance by is the one the instance card sets.
+ * ArrowLoop's place in the fortress, on the Integrations tile. Inside one, the
+ * Fortress card comes first, the one place where the phrase shows behind a
+ * fresh sign-in and changes, and where ArrowLoop leaves. Once a member says
+ * the phrase changed and nobody in reach hands the new one over, it asks for
+ * the new words. The other apps with their permissions follow. Outside, the
+ * Fortress card says so and its twelve words join one. The name the others
+ * know this instance by is the one the instance card on Pairing sets.
  */
 export function FortressSection({
   fortress,
@@ -92,11 +94,11 @@ export function FortressSection({
 }) {
   const { t, lang, locale } = useT()
   const push = useToast()
-  // GlimStone words the fortress for an Instances tab. On this tile the
-  // group's card has an Enter phrase too, so the fortress's says what it
-  // joins, and the hints do not send anybody to Instances. GlimStone's change
-  // texts tell members out of reach that they need the new phrase, but the
-  // kit lets them follow on the old one for 30 days.
+  // GlimStone words the fortress for an Instances tab. Pairing has an Enter
+  // phrase of its own, so the fortress's says what it joins, and the hints do
+  // not send anybody to Instances. GlimStone's change texts tell members out
+  // of reach that they need the new phrase, but the kit lets them follow on
+  // the old one for 30 days.
   const text = useMemo(() => {
     const own = fortressText(lang)
     return {
@@ -209,7 +211,7 @@ export function FortressSection({
   }
 
   return (
-    <div id="fortress" className="flex scroll-mt-6 flex-col gap-8">
+    <div id="fortress" data-new="fortress-card" className="flex scroll-mt-6 flex-col gap-8">
       {fortress.joined && (
         <FortressPairing
           text={{ ...text, pairing: t('fortress.title') }}
@@ -227,25 +229,27 @@ export function FortressSection({
           {fortress.phraseChanged && <NewWords text={text} onJoin={onJoin} />}
         </FortressPairing>
       )}
-      <Fortress
-        text={text}
-        lang={lang}
-        app={SELF}
-        joined={fortress.joined}
-        apps={apps}
-        permissions={fortressPermissions(fortress.permissions, fortress.members, t)}
-        onPermission={onPermission}
-        notify={push}
-        onJoin={onJoin}
-        onRemove={onRemove}
-        onChangePhrase={fortress.phrase ? onChangePhrase : undefined}
-        removed={fortress.removed.map((r) => fill(text.memberOn, { app: r.name, device: r.device }))}
-        removedHere={fortress.removedHere}
-        onOpen={onOpen}
-        pairedWith={pairedWith}
-        labelKeys={LABEL_KEYS}
-        hueStart={hueStart + 1}
-      />
+      <Frame card={!fortress.joined} title={t('fortress.title')} hueIndex={hueStart}>
+        <Fortress
+          text={text}
+          lang={lang}
+          app={SELF}
+          joined={fortress.joined}
+          apps={apps}
+          permissions={fortressPermissions(fortress.permissions, fortress.members, t)}
+          onPermission={onPermission}
+          notify={push}
+          onJoin={onJoin}
+          onRemove={onRemove}
+          onChangePhrase={fortress.phrase ? onChangePhrase : undefined}
+          removed={fortress.removed.map((r) => fill(text.memberOn, { app: r.name, device: r.device }))}
+          removedHere={fortress.removedHere}
+          onOpen={onOpen}
+          pairedWith={pairedWith}
+          labelKeys={LABEL_KEYS}
+          hueStart={hueStart + 1}
+        />
+      </Frame>
       {status && (
         <FortressStatusWindow
           app={status.app}
@@ -259,6 +263,33 @@ export function FortressSection({
           onClose={() => setStatus(null)}
         />
       )}
+    </div>
+  )
+}
+
+/**
+ * The Fortress card around GlimStone's fortress while ArrowLoop is in none,
+ * drawn as Card draws one. Inside a fortress the frame steps aside and the
+ * cards of the other apps stand on the tile. The fortress stays the same
+ * element either way, so the window that says a join went through outlasts
+ * the change.
+ */
+function Frame({ card, title, hueIndex, children }: { card: boolean; title: string; hueIndex: number; children: ReactNode }) {
+  return (
+    <div
+      data-glim={card ? 'Card' : undefined}
+      data-fortress-card={card ? '' : undefined}
+      className={card ? 'glim-panel glim-notch-card glim-hue' : 'contents'}
+      style={card ? (hueVars(hueIndex) as CSSProperties) : undefined}
+    >
+      {card && (
+        <h2 className="glim-panel-heading">
+          <Badge tone="heading" size="heading" wrap hueIndex={hueIndex}>
+            {title}
+          </Badge>
+        </h2>
+      )}
+      {children}
     </div>
   )
 }

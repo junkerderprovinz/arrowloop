@@ -15,6 +15,7 @@ const approveMember = vi.fn()
 const revealPhrase = vi.fn()
 const fortress = vi.fn()
 const removeMember = vi.fn()
+const instances = vi.fn()
 let heard: ((ev: { job: string; phase: string }) => void) | null = null
 vi.mock('../../lib/api', async (original) => ({
   ...(await original<typeof import('../../lib/api')>()),
@@ -31,8 +32,7 @@ vi.mock('../../lib/api', async (original) => ({
     removeMember: (id: string) => removeMember(id),
     renameInstance: vi.fn(),
     saveRelay: vi.fn(),
-    instances: () => Promise.resolve([]),
-    settings: () => Promise.resolve({ shares: [] }),
+    instances: () => instances(),
     watch: (onEvent: (ev: { job: string; phase: string }) => void) => {
       heard = onEvent
       return () => {
@@ -102,7 +102,8 @@ const relayConfig: RelayConfig = {
 const noFortress: FortressInfo = { joined: false, phrase: false, device: 'nas', defaultDevice: 'nas', passwordSet: true, members: [], permissions: [], removed: [], removedHere: false, phraseChanged: false }
 
 beforeEach(() => {
-  for (const fn of [connect, relay, makePhrase, joinGroup, approveMember, revealPhrase, fortress, removeMember]) fn.mockReset()
+  for (const fn of [connect, relay, makePhrase, joinGroup, approveMember, revealPhrase, fortress, removeMember, instances]) fn.mockReset()
+  instances.mockResolvedValue([])
   relay.mockResolvedValue(relayConfig)
   fortress.mockResolvedValue(noFortress)
 })
@@ -280,20 +281,25 @@ describe('the Pairing tile', () => {
     }
   })
 
-  it('offers to join a fortress below the pairing', async () => {
-    connect.mockResolvedValue(outside)
+  it('leaves the fortress, the shared folders and the other instances to their own pages', async () => {
+    connect.mockResolvedValue({ ...outside, active: true, joinedAgo: 600, memberSeen: true })
     render(<PairingPage />)
-    expect(await screen.findByText('Not in a fortress yet')).toBeTruthy()
-    expect(screen.getByRole('button', { name: /make a phrase/i })).toBeTruthy()
+    await screen.findByRole('heading', { name: new RegExp(`^${en['relay.title']}`) })
+    expect(screen.queryByText('Not in a fortress yet')).toBeNull()
+    expect(screen.queryByText(en['shares.title'])).toBeNull()
+    expect(instances).not.toHaveBeenCalled()
   })
 
-  it('leaves the phrase to the fortress once this instance is in one', async () => {
+  it('points to the fortress for the phrase once this instance is in one', async () => {
     connect.mockResolvedValue({ ...outside, active: true, joinedAgo: 600, memberSeen: true })
     fortress.mockResolvedValue({ ...noFortress, joined: true, phrase: true })
     render(<PairingPage />)
-    expect(await screen.findByText(en['fortress.title'])).toBeTruthy()
+    const card = (await screen.findByRole('heading', { name: en['pairing.phraseTitle'] })).closest<HTMLElement>('.glim-panel')!
+    expect(card.textContent).toContain(`on the ${en['fortress.title']} card under ${en['settings.integrations']}`)
+    fireEvent.click(within(card).getByRole('button', { name: en['settings.open'] }))
+    expect(window.location.pathname).toBe('/settings/integrations')
     expect(screen.queryByText(en['pairing.searchingLead'])).toBeNull()
-    expect(screen.getAllByRole('button', { name: 'Show phrase' })).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: 'Show phrase' })).toBeNull()
     expect(screen.queryByRole('button', { name: en['pairing.leave'] })).toBeNull()
   })
 

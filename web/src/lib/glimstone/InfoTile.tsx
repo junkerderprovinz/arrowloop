@@ -138,6 +138,9 @@ export interface InfoVersionCardProps {
   /** The switch under the state. Left out, the card draws none. */
   autoUpdate?: boolean;
   onAutoUpdateChange?: (on: boolean) => void;
+  /** Why the app cannot update itself, as in a container. Given, the card
+   *  shows "Update automatically" refused with this reason above the switch. */
+  autoRefused?: string;
   openUrl?: OpenUrl;
   hueIndex?: number;
 }
@@ -163,6 +166,7 @@ export function InfoVersionCard({
   unseen = 0,
   autoUpdate,
   onAutoUpdateChange,
+  autoRefused,
   openUrl = openInBrowser,
   hueIndex,
 }: InfoVersionCardProps) {
@@ -181,6 +185,7 @@ export function InfoVersionCard({
         <span className="glim-version-app">{name}</span>
         <VersionNumber row={{ name, version, repoUrl }} unreleased={text.unreleased} openUrl={openUrl} />
       </div>
+      {autoRefused && <SwitchRow label={text.auto} hint={autoRefused} checked={false} refused={autoRefused} />}
       {toggle && autoUpdate !== undefined && (
         <SwitchRow label={toggle.label} hint={withApp(toggle.hint, name)} checked={autoUpdate} onChange={(on) => onAutoUpdateChange?.(on)} />
       )}
@@ -280,14 +285,14 @@ export function InfoComponentsCard({
 }
 
 /** A switch on a row of its own, its name and (i) at the start and the switch at the end. */
-function SwitchRow({ label, hint, checked, onChange }: { label: string; hint: string; checked: boolean; onChange: (on: boolean) => void }) {
+function SwitchRow({ label, hint, checked, onChange = () => {}, refused }: { label: string; hint: string; checked: boolean; onChange?: (on: boolean) => void; refused?: string }) {
   return (
     <div className="flex items-start justify-between gap-4">
       <span data-glim-label={label} className="flex items-center gap-1.5 text-body text-stone-text">
         {label}
         <InfoBubble tip={hint} />
       </span>
-      <Toggle checked={checked} onChange={onChange} label={label} hideLabel />
+      <Toggle checked={checked} onChange={onChange} label={label} hideLabel refused={refused} />
     </div>
   );
 }

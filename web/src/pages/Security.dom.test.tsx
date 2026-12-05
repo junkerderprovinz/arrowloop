@@ -30,15 +30,17 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
 } as unknown as typeof ResizeObserver
 
+const SIGNED_IN = { role: 'admin', via: 'password', owner: true, password: true, twoFactor: false, recoveryLeft: 0, fresh: true, askPassword: true }
 const ANSWERS: Record<string, unknown> = {
   options: { open: false, owner: true, minPassword: 12, signedIn: true, passkeys: true, services: [] },
-  me: { role: 'admin', via: 'password', owner: true, password: true, twoFactor: false, recoveryLeft: 0, fresh: true, askPassword: true },
+  me: null,
   settings: { askPassword: true },
   roles: { roles: ['admin'], serviceRole: 'admin' },
 }
 
 beforeEach(() => {
   fromEnv = false
+  ANSWERS.me = SIGNED_IN
   vi.stubGlobal('fetch', async (url: string) => {
     const path = url.replace(/^.*\/api\/signin\/v1\//, '')
     return new Response(JSON.stringify(ANSWERS[path] ?? {}), { status: 200, headers: { 'Content-Type': 'application/json' } })
@@ -79,6 +81,20 @@ describe('the Security tile', () => {
     expect(within(password).queryByRole('button')).toBeNull()
     await waitFor(() => expect(card('twoFactor')).not.toBeNull())
     expect(document.querySelectorAll('[data-signin-card="password"]')).toHaveLength(1)
+  })
+
+  it('keeps a greyed button on two-factor, passkeys and sessions until there is a password', async () => {
+    ANSWERS.me = { role: 'admin', via: 'open', owner: true, password: false, twoFactor: false, recoveryLeft: 0, fresh: true }
+    show()
+    const waiting = { twoFactor: 'Set up', passkeys: 'Add a passkey', sessions: 'Sign out all others' }
+    for (const [name, label] of Object.entries(waiting)) {
+      await waitFor(() => expect(card(name)).not.toBeNull())
+      const button = within(card(name)!).getByRole('button', { name: label })
+      expect(button.hasAttribute('disabled')).toBe(true)
+      expect(card(name)!.textContent).toContain("Ready once there's a password")
+    }
+    expect(await within(card('password')!).findByRole('button', { name: 'Set a password' })).toBeTruthy()
+    expect(within(card('tokens')!).getByRole('button', { name: 'Create a token' })).toBeTruthy()
   })
 
   it("offers a new token the two scopes in ArrowLoop's own words", async () => {

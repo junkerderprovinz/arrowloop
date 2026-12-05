@@ -67,10 +67,17 @@ export const RELEASES: Release[] = [
     changes: [
       {
         id: 'shared-folders',
-        at: ['/settings/pairing'],
-        where: ['nav.settings', 'settings.pairing'],
+        at: ['/settings/targets'],
+        where: ['nav.settings', 'nav.targets'],
         text: 'new.change.sharedFolders',
-        names: { shares: 'shares.title', pairing: 'settings.pairing' },
+        names: { shares: 'shares.title', targets: 'nav.targets' },
+      },
+      {
+        id: 'fortress-card',
+        at: ['/settings/integrations'],
+        where: ['nav.settings', 'settings.integrations'],
+        text: 'new.change.fortressCard',
+        names: { fortress: 'fortress.title', pairing: 'settings.pairing', integrations: 'settings.integrations' },
       },
       {
         id: 'paired-device-target',
@@ -356,11 +363,11 @@ export const RELEASES: Release[] = [
   {
     after: '2.6.0',
     changes: [
-      { id: 'fortress-join', text: 'new.change.fortressJoin', names: { pairing: 'settings.pairing' } },
+      { id: 'fortress-join', text: 'new.change.fortressJoin', names: { integrations: 'settings.integrations' } },
       { id: 'fortress-jobs', text: 'new.change.fortressJobs' },
       { id: 'fortress-backup', text: 'new.change.fortressBackup' },
-      { id: 'fortress-phrase', text: 'new.change.fortressPhrase', names: { pairing: 'settings.pairing' } },
-      { id: 'fortress-remove', text: 'new.change.fortressRemove', names: { pairing: 'settings.pairing' } },
+      { id: 'fortress-phrase', text: 'new.change.fortressPhrase', names: { integrations: 'settings.integrations' } },
+      { id: 'fortress-remove', text: 'new.change.fortressRemove', names: { integrations: 'settings.integrations' } },
       // Open shows only on the card of another app.
       { id: 'fortress-open', text: 'new.change.fortressOpen' },
       { id: 'notify-many-channels', text: 'new.change.notifyManyChannels', names: { safetyNet: 'settings.safetyNet' } },

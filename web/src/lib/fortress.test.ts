@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { en } from './i18n'
-import { fortressApps, fortressHues, fortressPermissions, leftNames, pairedWith, permissionOf, statusLines, type FortressInfo, type FortressMember } from './fortress'
+import { fortressApps, fortressPermissions, leftNames, pairedWith, permissionOf, statusLines, type FortressMember } from './fortress'
 
 const t = (key: keyof typeof en, vars: Record<string, string | number> = {}) =>
   en[key].replace(/\{(\w+)\}/g, (all, name: string) => (name in vars ? String(vars[name]) : all))
@@ -152,23 +152,5 @@ describe('the pairing that moves into the fortress', () => {
   it('names a device once when it was paired again under a new key', () => {
     const names = pairedWith({ members: [{ id: '1', name: 'Pixel', approved: true }], away: [{ id: '2', name: 'Pixel' }] })
     expect(names).toEqual(['Pixel'])
-  })
-})
-
-describe('the colours the fortress takes', () => {
-  const info: FortressInfo = { joined: false, phrase: false, device: '', defaultDevice: '', passwordSet: false, members: [], permissions: [], removed: [], removedHere: false, phraseChanged: false }
-
-  it('takes one for the card outside a fortress', () => {
-    expect(fortressHues(info)).toBe(1)
-  })
-
-  it('takes one more for each other app once joined', () => {
-    const members = [member({ id: 'b1' }), member({ id: 'b2' }), member({ id: 'k1', app: 'knightloader' }), member({ id: 'a1', app: 'arrowloop' })]
-    expect(fortressHues({ ...info, joined: true, members })).toBe(5)
-  })
-
-  it('takes one for each member known by its device alone', () => {
-    const members = [member({ id: 'b1' }), member({ id: 'u1', app: '' }), member({ id: 'u2', app: '' })]
-    expect(fortressHues({ ...info, joined: true, members })).toBe(6)
   })
 })

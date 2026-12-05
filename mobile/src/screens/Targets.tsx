@@ -1,10 +1,11 @@
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { SettingsBack } from "../settingsNav";
 import { api, EngineError, type Remote, type Usage } from "../api";
 import { useT } from "../i18n";
 import type { Nav, MoreStack } from "../nav";
+import { SharesSection } from "../sharedFolders";
 import { account, ReachBadge, Room, useReach, type Reach, useRoom, type Room as Space } from "../space";
 import { targetRows, type TargetRow } from "../targetList";
 import { space } from "../theme";
@@ -20,6 +21,15 @@ export function Targets() {
   const { t } = useT();
   const [rows, setRows] = useState<TargetRow[] | null>(null);
   const [error, setError] = useState("");
+  // Sharing folders needs an engine that pairs.
+  const [pairable, setPairable] = useState(false);
+
+  useEffect(() => {
+    api.capabilities().then(
+      (c) => setPairable(c.pairing === true),
+      () => setPairable(false),
+    );
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -63,6 +73,7 @@ export function Targets() {
       ))}
 
       {error ? <Caption>{error}</Caption> : null}
+      {pairable ? <SharesSection hue={rows?.length ?? 0} /> : null}
       </Page>
       <Fab
         label={t("targets.addStorage")}
