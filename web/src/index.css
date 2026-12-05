@@ -1438,10 +1438,14 @@ body {
 }
 
 /* Local addition, bound for GlimStone: the choices in a filter panel are list
-   entries, which since GlimStone 5 have no tile of their own, so only the
-   chosen one is filled. */
+   entries, which since GlimStone 5 have no tile of their own: the chosen one
+   is filled, and one under the pointer takes the hover tile as a thumb strip's
+   segment does. */
 .al-choice-list .glim-sel--chip .glim-sel-seg:not(.glim-active) {
   background-color: transparent;
+}
+.al-choice-list .glim-sel--chip .glim-sel-seg:not(.glim-active):not(:disabled):hover {
+  background-color: var(--hover-raised);
 }
 .al-choice-list .glim-sel--chip .glim-sel-seg {
   justify-content: flex-start;
