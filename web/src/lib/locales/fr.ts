@@ -927,6 +927,7 @@ const fr: Translations = {
   'backup.passwordMismatch': 'Les deux mots de passe ne correspondent pas.',
   'backup.locked': 'Cette sauvegarde a un mot de passe. Saisissez-le, et la clé revient avec les réglages.',
   'backup.wrongPassword': 'Ce mot de passe n\'ouvre pas cette sauvegarde.',
+  'backup.missing': 'Il n’y a pas de sauvegarde à {file}. Exportez-en d’abord une à cet endroit, ou choisissez un fichier ailleurs.',
   'import.title': 'Importer depuis {source}',
   'import.confirm': 'Ajouter ce que contient {file} ? Vos tâches et vos cibles restent telles quelles. Les nouvelles tâches arrivent en pause : vous pouvez d\'abord vérifier leurs dossiers, puis reprendre chacune quand elle vous convient.',
   'import.add': 'Ajouter',

@@ -927,6 +927,7 @@ const no: Translations = {
   'backup.passwordMismatch': 'De to passordene er ikke like.',
   'backup.locked': 'Denne sikkerhetskopien har et passord. Skriv det inn, så kommer nøkkelen tilbake sammen med innstillingene.',
   'backup.wrongPassword': 'Det passordet åpner ikke sikkerhetskopien.',
+  'backup.missing': 'Det finnes ingen sikkerhetskopi i {file}. Eksporter en dit først, eller velg en fil fra et annet sted.',
   'import.title': 'Importer fra {source}',
   'import.confirm': 'Legge til det {file} inneholder? Dine egne jobber og mål blir som de er. De nye jobbene kommer satt på pause, så du kan se over mappene deres først og fortsette hver enkelt når den ser riktig ut.',
   'import.add': 'Legg til',

@@ -927,6 +927,7 @@ const ca: Translations = {
   'backup.passwordMismatch': 'Les dues contrasenyes no coincideixen.',
   'backup.locked': 'Aquesta còpia té contrasenya. Escriviu-la i la clau tornarà amb la configuració.',
   'backup.wrongPassword': 'Aquesta contrasenya no obre la còpia.',
+  'backup.missing': 'No hi ha cap còpia de seguretat a {file}. Exporta-n\'hi una primer o tria un fitxer d\'un altre lloc.',
   'import.title': 'Importa de {source}',
   'import.confirm': 'Vols afegir el que conté {file}? Les teves tasques i destinacions queden com estan. Les tasques noves arriben en pausa, perquè puguis revisar-ne les carpetes primer i reprendre-les una a una quan et semblin bé.',
   'import.add': 'Afegeix',

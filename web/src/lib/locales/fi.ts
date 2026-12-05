@@ -927,6 +927,7 @@ const fi: Translations = {
   'backup.passwordMismatch': 'Salasanat eivät täsmää.',
   'backup.locked': 'Tässä varmuuskopiossa on salasana. Anna se, niin avain palaa asetusten mukana.',
   'backup.wrongPassword': 'Tämä salasana ei avaa varmuuskopiota.',
+  'backup.missing': 'Kohteessa {file} ei ole varmuuskopiota. Vie sinne ensin yksi tai valitse tiedosto muualta.',
   'import.title': 'Tuo: {source}',
   'import.confirm': 'Lisätäänkö tiedoston {file} sisältö? Omat työsi ja kohteesi pysyvät ennallaan. Uudet työt saapuvat keskeytettyinä, joten voit ensin katsoa niiden kansiot ja jatkaa kutakin, kun se näyttää oikealta.',
   'import.add': 'Lisää',

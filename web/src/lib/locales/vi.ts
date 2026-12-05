@@ -927,6 +927,7 @@ const vi: Translations = {
   'backup.passwordMismatch': 'Hai mật khẩu không khớp.',
   'backup.locked': 'Bản sao lưu này có mật khẩu. Nhập vào thì khóa sẽ quay lại cùng thiết lập.',
   'backup.wrongPassword': 'Mật khẩu này không mở được bản sao lưu.',
+  'backup.missing': 'Không có bản sao lưu nào tại {file}. Hãy xuất một bản vào đó trước, hoặc chọn tệp từ nơi khác.',
   'import.title': 'Nhập từ {source}',
   'import.confirm': 'Thêm những gì có trong {file}? Công việc và đích của bạn vẫn giữ nguyên. Công việc mới đến ở trạng thái tạm dừng, để bạn xem lại thư mục của chúng trước và cho từng việc tiếp tục khi thấy ổn.',
   'import.add': 'Thêm',

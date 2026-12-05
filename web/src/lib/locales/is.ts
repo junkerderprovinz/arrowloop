@@ -927,6 +927,7 @@ const is: Translations = {
   'backup.passwordMismatch': 'Lykilorðin stemma ekki.',
   'backup.locked': 'Þetta afrit er með lykilorð. Sláðu það inn og lykillinn kemur aftur með stillingunum.',
   'backup.wrongPassword': 'Þetta lykilorð opnar ekki afritið.',
+  'backup.missing': 'Það er ekkert afrit í {file}. Fluttu fyrst eitt út þangað eða veldu skrá annars staðar frá.',
   'import.title': 'Flytja inn úr {source}',
   'import.confirm': 'Bæta við því sem {file} geymir? Þín eigin verk og áfangastaðir haldast óbreytt. Nýju verkin koma í hléi, svo þú getur fyrst farið yfir möppurnar þeirra og haldið hverju áfram þegar það lítur rétt út.',
   'import.add': 'Bæta við',

@@ -927,6 +927,7 @@ const pl: Translations = {
   'backup.passwordMismatch': 'Hasła nie są takie same.',
   'backup.locked': 'Ta kopia ma hasło. Wpisz je, a klucz wróci razem z ustawieniami.',
   'backup.wrongPassword': 'To hasło nie otwiera tej kopii.',
+  'backup.missing': 'W {file} nie ma kopii zapasowej. Najpierw wyeksportuj tam jedną albo wybierz plik z innego miejsca.',
   'import.title': 'Import z {source}',
   'import.confirm': 'Dodać zawartość {file}? Twoje zadania i cele zostają bez zmian. Nowe zadania przychodzą wstrzymane, więc najpierw możesz przejrzeć ich foldery i wznowić każde, gdy wygląda dobrze.',
   'import.add': 'Dodaj',

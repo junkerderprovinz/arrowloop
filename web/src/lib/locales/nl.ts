@@ -927,6 +927,7 @@ const nl: Translations = {
   'backup.passwordMismatch': 'De twee wachtwoorden zijn niet gelijk.',
   'backup.locked': 'Deze back-up heeft een wachtwoord. Vul het in, dan komt de sleutel met de instellingen terug.',
   'backup.wrongPassword': 'Met dit wachtwoord gaat de back-up niet open.',
+  'backup.missing': 'Er staat geen back-up op {file}. Exporteer er eerst een naartoe, of kies een bestand van ergens anders.',
   'import.title': 'Importeren uit {source}',
   'import.confirm': 'Toevoegen wat er in {file} staat? Je eigen taken en doelen blijven zoals ze zijn. De nieuwe taken komen gepauzeerd binnen, zodat je eerst hun mappen kunt nakijken en elke taak hervat zodra die klopt.',
   'import.add': 'Toevoegen',

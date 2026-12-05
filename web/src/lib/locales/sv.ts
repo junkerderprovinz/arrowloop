@@ -927,6 +927,7 @@ const sv: Translations = {
   'backup.passwordMismatch': 'Lösenorden stämmer inte överens.',
   'backup.locked': 'Den här säkerhetskopian har ett lösenord. Skriv in det, så kommer nyckeln tillbaka med inställningarna.',
   'backup.wrongPassword': 'Det lösenordet öppnar inte säkerhetskopian.',
+  'backup.missing': 'Det finns ingen säkerhetskopia i {file}. Exportera en dit först, eller välj en fil från ett annat ställe.',
   'import.title': 'Importera från {source}',
   'import.confirm': 'Lägga till det som finns i {file}? Dina egna jobb och mål blir kvar som de är. De nya jobben kommer pausade, så att du först kan se över deras mappar och återuppta vart och ett när det ser rätt ut.',
   'import.add': 'Lägg till',

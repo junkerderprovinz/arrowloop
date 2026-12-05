@@ -927,6 +927,7 @@ const cs: Translations = {
   'backup.passwordMismatch': 'Hesla se neshodují.',
   'backup.locked': 'Tato záloha má heslo. Zadejte ho a klíč se vrátí spolu s nastavením.',
   'backup.wrongPassword': 'Toto heslo zálohu neotevře.',
+  'backup.missing': 'V {file} není žádná záloha. Nejdřív tam nějakou vyexportuj, nebo vyber soubor odjinud.',
   'import.title': 'Import z {source}',
   'import.confirm': 'Přidat, co obsahuje {file}? Tvoje úlohy a cíle zůstanou, jak jsou. Nové úlohy dorazí pozastavené, takže si nejdřív můžeš projít jejich složky a každou spustit, až bude vypadat správně.',
   'import.add': 'Přidat',

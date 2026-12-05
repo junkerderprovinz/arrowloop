@@ -927,6 +927,7 @@ const pt: Translations = {
   'backup.passwordMismatch': 'As duas palavras-passe não coincidem.',
   'backup.locked': 'Esta cópia tem palavra-passe. Introduza-a e a chave volta juntamente com as definições.',
   'backup.wrongPassword': 'Essa palavra-passe não abre esta cópia.',
+  'backup.missing': 'Não há nenhuma cópia de segurança em {file}. Exporta primeiro uma para lá ou escolhe um ficheiro de outro sítio.',
   'import.title': 'Importar de {source}',
   'import.confirm': 'Adicionar o que {file} contém? As tuas tarefas e destinos ficam como estão. As tarefas novas chegam em pausa, para poderes rever primeiro as pastas delas e retomar cada uma quando estiver certa.',
   'import.add': 'Adicionar',

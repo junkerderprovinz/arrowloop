@@ -927,6 +927,7 @@ const hr: Translations = {
   'backup.passwordMismatch': 'Lozinke se ne podudaraju.',
   'backup.locked': 'Ova sigurnosna kopija ima lozinku. Unesite je i ključ se vraća zajedno s postavkama.',
   'backup.wrongPassword': 'Ta lozinka ne otvara ovu kopiju.',
+  'backup.missing': 'Na {file} nema sigurnosne kopije. Najprije izvezi jednu onamo ili odaberi datoteku s drugog mjesta.',
   'import.title': 'Uvoz iz {source}',
   'import.confirm': 'Dodati ono što sadrži {file}? Tvoji zadaci i odredišta ostaju kakvi jesu. Novi zadaci stižu pauzirani, pa najprije možeš pregledati njihove mape i nastaviti svaki kad izgleda kako treba.',
   'import.add': 'Dodaj',

@@ -927,6 +927,7 @@ const tr: Translations = {
   'backup.passwordMismatch': 'İki parola aynı değil.',
   'backup.locked': 'Bu yedeğin parolası var. Gir, anahtar ayarlarla birlikte geri gelsin.',
   'backup.wrongPassword': 'Bu parola yedeği açmıyor.',
+  'backup.missing': '{file} konumunda yedek yok. Önce oraya bir yedek dışa aktar ya da başka bir yerden dosya seç.',
   'import.title': '{source} kaynağından içe aktar',
   'import.confirm': '{file} içindekiler eklensin mi? Kendi işlerin ve hedeflerin olduğu gibi kalır. Yeni işler duraklatılmış olarak gelir, böylece önce klasörlerine bakabilir ve her birini doğru göründüğünde sürdürebilirsin.',
   'import.add': 'Ekle',

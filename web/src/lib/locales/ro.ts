@@ -927,6 +927,7 @@ const ro: Translations = {
   'backup.passwordMismatch': 'Cele două parole nu se potrivesc.',
   'backup.locked': 'Această copie are o parolă. Introdu-o, iar cheia revine odată cu setările.',
   'backup.wrongPassword': 'Parola aceasta nu deschide copia.',
+  'backup.missing': 'Nu există nicio copie de rezervă la {file}. Exportă mai întâi una acolo sau alege un fișier din altă parte.',
   'import.title': 'Importă din {source}',
   'import.confirm': 'Adaugi ce conține {file}? Sarcinile și destinațiile tale rămân cum sunt. Sarcinile noi sosesc puse pe pauză, ca să le poți verifica întâi folderele și să o reiei pe fiecare când arată bine.',
   'import.add': 'Adaugă',

@@ -927,6 +927,7 @@ const zh: Translations = {
   'backup.passwordMismatch': '两次输入的密码不一致。',
   'backup.locked': '此备份设有密码。输入后，密钥会随设置一起恢复。',
   'backup.wrongPassword': '这个密码打不开此备份。',
+  'backup.missing': '{file} 处没有备份。请先导出一份到那里，或从别处选择文件。',
   'import.title': '从 {source} 导入',
   'import.confirm': '要添加 {file} 里的内容吗？你原有的任务和目标保持不变。新任务到达时处于暂停状态，你可以先检查它们的文件夹，确认无误后再逐个继续。',
   'import.add': '添加',

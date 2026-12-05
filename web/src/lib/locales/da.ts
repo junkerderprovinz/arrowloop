@@ -927,6 +927,7 @@ const da: Translations = {
   'backup.passwordMismatch': 'De to adgangskoder er ikke ens.',
   'backup.locked': 'Denne sikkerhedskopi har en adgangskode. Skriv den, så kommer nøglen tilbage sammen med indstillingerne.',
   'backup.wrongPassword': 'Den adgangskode åbner ikke sikkerhedskopien.',
+  'backup.missing': 'Der er ingen sikkerhedskopi i {file}. Eksportér en dertil først, eller vælg en fil et andet sted fra.',
   'import.title': 'Importér fra {source}',
   'import.confirm': 'Tilføj det, {file} indeholder? Dine egne job og mål forbliver, som de er. De nye job ankommer sat på pause, så du kan se deres mapper igennem først og genoptage hvert enkelt, når det ser rigtigt ud.',
   'import.add': 'Tilføj',

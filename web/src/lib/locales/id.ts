@@ -927,6 +927,7 @@ const id: Translations = {
   'backup.passwordMismatch': 'Kedua kata sandi tidak sama.',
   'backup.locked': 'Cadangan ini memakai kata sandi. Masukkan, maka kunci ikut kembali bersama pengaturan.',
   'backup.wrongPassword': 'Kata sandi itu tidak membuka cadangan ini.',
+  'backup.missing': 'Tidak ada cadangan di {file}. Ekspor satu ke sana dulu, atau pilih file dari tempat lain.',
   'import.title': 'Impor dari {source}',
   'import.confirm': 'Tambahkan isi {file}? Tugas dan tujuan Anda sendiri tetap seperti semula. Tugas baru datang dalam keadaan dijeda, jadi Anda bisa memeriksa foldernya dulu lalu melanjutkan masing-masing saat sudah terlihat benar.',
   'import.add': 'Tambahkan',

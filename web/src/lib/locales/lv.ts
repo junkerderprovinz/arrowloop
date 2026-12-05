@@ -927,6 +927,7 @@ const lv: Translations = {
   'backup.passwordMismatch': 'Paroles nesakrīt.',
   'backup.locked': 'Šim dublējumam ir parole. Ievadi to, un atslēga atgriezīsies kopā ar iestatījumiem.',
   'backup.wrongPassword': 'Šī parole neatver dublējumu.',
+  'backup.missing': 'Vietā {file} nav rezerves kopijas. Vispirms eksportē to tur vai izvēlies failu no citas vietas.',
   'import.title': 'Importēt no {source}',
   'import.confirm': 'Pievienot to, kas ir failā {file}? Tavi uzdevumi un galamērķi paliek, kā ir. Jaunie uzdevumi ierodas apturēti, lai tu vispirms varētu apskatīt to mapes un atsākt katru, kad tas izskatās pareizi.',
   'import.add': 'Pievienot',

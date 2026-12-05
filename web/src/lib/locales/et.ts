@@ -927,6 +927,7 @@ const et: Translations = {
   'backup.passwordMismatch': 'Paroolid ei ühti.',
   'backup.locked': 'Sellel varukoopial on parool. Sisesta see ja võti tuleb koos seadetega tagasi.',
   'backup.wrongPassword': 'See parool ei ava varukoopiat.',
+  'backup.missing': 'Asukohas {file} varukoopiat pole. Ekspordi sinna kõigepealt üks või vali fail mujalt.',
   'import.title': 'Impordi: {source}',
   'import.confirm': 'Kas lisada see, mis on failis {file}? Sinu enda tööd ja sihtkohad jäävad samaks. Uued tööd saabuvad peatatuna, nii saad enne nende kaustad üle vaadata ja iga töö jätkata, kui see tundub õige.',
   'import.add': 'Lisa',

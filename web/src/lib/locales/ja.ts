@@ -927,6 +927,7 @@ const ja: Translations = {
   'backup.passwordMismatch': '2 つのパスワードが一致しません。',
   'backup.locked': 'このバックアップにはパスワードがあります。入力すると、キーも設定と一緒に戻ります。',
   'backup.wrongPassword': 'このパスワードではバックアップを開けません。',
+  'backup.missing': '{file} にバックアップがありません。先にそこへ書き出すか、別の場所のファイルを選んでください。',
   'import.title': '{source} からインポート',
   'import.confirm': '{file} の内容を追加しますか。今あるジョブと接続先はそのまま残ります。新しいジョブは一時停止の状態で届くので、まずフォルダーを確かめて、問題なければひとつずつ再開してください。',
   'import.add': '追加',

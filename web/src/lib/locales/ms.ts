@@ -927,6 +927,7 @@ const ms: Translations = {
   'backup.passwordMismatch': 'Kedua-dua kata laluan tidak sepadan.',
   'backup.locked': 'Sandaran ini berkata laluan. Masukkannya, dan kunci kembali bersama tetapan.',
   'backup.wrongPassword': 'Kata laluan itu tidak membuka sandaran ini.',
+  'backup.missing': 'Tiada sandaran di {file}. Eksport satu ke situ dahulu, atau pilih fail dari tempat lain.',
   'import.title': 'Import daripada {source}',
   'import.confirm': 'Tambah kandungan {file}? Tugas dan destinasi anda sendiri kekal seperti sedia ada. Tugas baharu tiba dalam keadaan dijeda, jadi anda boleh semak foldernya dahulu dan sambung setiap satu apabila nampak betul.',
   'import.add': 'Tambah',

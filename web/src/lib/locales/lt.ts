@@ -927,6 +927,7 @@ const lt: Translations = {
   'backup.passwordMismatch': 'Slaptažodžiai nesutampa.',
   'backup.locked': 'Ši atsarginė kopija turi slaptažodį. Įvesk jį, ir raktas grįš kartu su nustatymais.',
   'backup.wrongPassword': 'Šis slaptažodis neatidaro atsarginės kopijos.',
+  'backup.missing': 'Vietoje {file} atsarginės kopijos nėra. Pirmiau eksportuok ją ten arba pasirink failą iš kitur.',
   'import.title': 'Importuoti iš {source}',
   'import.confirm': 'Pridėti tai, kas yra faile {file}? Tavo užduotys ir paskirtys lieka tokios, kokios yra. Naujos užduotys atkeliauja pristabdytos, todėl pirmiau gali peržiūrėti jų aplankus ir kiekvieną tęsti, kai atrodo gerai.',
   'import.add': 'Pridėti',

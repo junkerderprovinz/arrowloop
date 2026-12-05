@@ -927,6 +927,7 @@ const ko: Translations = {
   'backup.passwordMismatch': '두 비밀번호가 일치하지 않습니다.',
   'backup.locked': '이 백업에는 비밀번호가 있습니다. 입력하면 키가 설정과 함께 돌아옵니다.',
   'backup.wrongPassword': '이 비밀번호로는 백업을 열 수 없습니다.',
+  'backup.missing': '{file}에 백업이 없습니다. 먼저 그곳으로 내보내거나 다른 곳의 파일을 골라 주세요.',
   'import.title': '{source}에서 가져오기',
   'import.confirm': '{file}에 담긴 내용을 추가할까요? 지금 있는 작업과 대상은 그대로입니다. 새 작업은 일시 정지된 채로 들어오니, 먼저 폴더를 살펴보고 괜찮아 보이면 하나씩 다시 시작하세요.',
   'import.add': '추가',

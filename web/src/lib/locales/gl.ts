@@ -927,6 +927,7 @@ const gl: Translations = {
   'backup.passwordMismatch': 'Os dous contrasinais non coinciden.',
   'backup.locked': 'Esta copia ten contrasinal. Escríbeo e a chave volve xunto coa configuración.',
   'backup.wrongPassword': 'Ese contrasinal non abre esta copia.',
+  'backup.missing': 'Non hai ningunha copia de seguranza en {file}. Exporta unha alí primeiro ou escolle un ficheiro doutro sitio.',
   'import.title': 'Importar de {source}',
   'import.confirm': 'Engadir o que contén {file}? As túas tarefas e destinos quedan como están. As tarefas novas chegan en pausa, así podes revisar primeiro os seus cartafoles e retomar cada unha cando che pareza ben.',
   'import.add': 'Engadir',

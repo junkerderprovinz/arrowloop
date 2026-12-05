@@ -927,6 +927,7 @@ const sl: Translations = {
   'backup.passwordMismatch': 'Gesli se ne ujemata.',
   'backup.locked': 'Ta varnostna kopija ima geslo. Vnesite ga in ključ se vrne skupaj z nastavitvami.',
   'backup.wrongPassword': 'To geslo ne odpre varnostne kopije.',
+  'backup.missing': 'Na {file} ni varnostne kopije. Najprej izvozi eno tja ali izberi datoteko od drugod.',
   'import.title': 'Uvoz iz {source}',
   'import.confirm': 'Dodam, kar vsebuje {file}? Tvoja opravila in cilji ostanejo, kot so. Nova opravila pridejo zaustavljena, zato lahko najprej pregledaš njihove mape in vsako nadaljuješ, ko je videti prav.',
   'import.add': 'Dodaj',

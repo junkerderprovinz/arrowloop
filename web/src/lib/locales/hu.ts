@@ -927,6 +927,7 @@ const hu: Translations = {
   'backup.passwordMismatch': 'A két jelszó nem egyezik.',
   'backup.locked': 'Ennek a mentésnek jelszava van. Adja meg, és a kulcs a beállításokkal együtt visszakerül.',
   'backup.wrongPassword': 'Ez a jelszó nem nyitja meg a mentést.',
+  'backup.missing': 'Itt nincs biztonsági mentés: {file}. Előbb exportálj oda egyet, vagy válassz fájlt máshonnan.',
   'import.title': 'Importálás innen: {source}',
   'import.confirm': 'Hozzáadod, amit a(z) {file} tartalmaz? A saját feladataid és céljaid maradnak, ahogy vannak. Az új feladatok szüneteltetve érkeznek, így előbb átnézheted a mappáikat, és mindegyiket folytathatod, ha rendben van.',
   'import.add': 'Hozzáadás',

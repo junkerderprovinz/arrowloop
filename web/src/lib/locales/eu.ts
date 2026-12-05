@@ -927,6 +927,7 @@ const eu: Translations = {
   'backup.passwordMismatch': 'Bi pasahitzak ez datoz bat.',
   'backup.locked': 'Babeskopia honek pasahitza du. Idatzi, eta gakoa ezarpenekin batera itzuliko da.',
   'backup.wrongPassword': 'Pasahitz horrek ez du babeskopia irekitzen.',
+  'backup.missing': 'Ez dago babeskopiarik hemen: {file}. Esportatu bat hara lehenik, edo aukeratu beste nonbaiteko fitxategi bat.',
   'import.title': 'Inportatu hemendik: {source}',
   'import.confirm': '{file} fitxategiak duena gehitu? Zure lanak eta helburuak dauden bezala geratzen dira. Lan berriak pausan iristen dira, lehenik haien karpetak begiratu eta bakoitza ondo dagoenean berrekin ahal izateko.',
   'import.add': 'Gehitu',
