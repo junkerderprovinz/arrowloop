@@ -34,11 +34,13 @@ import {
   placedFrom,
   type JobGroup,
 } from "../../../web/src/lib/jobGroups";
+import { filtering, listShown, NO_FILTER, type Facts } from "../../../web/src/lib/jobListView";
 import { byJobOrder, stepJob } from "../../../web/src/lib/jobOrder";
 import { mayRun, mayRunAll } from "../fileAccess";
 import { barFit, jobsBar, type BarButton } from "../jobsBar";
 import { useT, type T } from "../i18n";
 import { GroupHead, GroupWindow, newGroupId, useFolded, type HeadMoving } from "../jobGroups";
+import { JobListTools, SORT_NAME, useListLook } from "../jobListTools";
 import { listOffered, MARK_WORD, markTone, shownJobView, type MarkTone } from "../jobView";
 import { ListHead, type Head } from "../listHead";
 import { animateNext, useMotion } from "../motion";
@@ -70,6 +72,7 @@ import {
   ListTop,
   MovingList,
   Press,
+  Tip,
   useHue,
   useSideRoom,
   useTheme,
@@ -111,11 +114,13 @@ export async function duplicateJob(name: string, t: T): Promise<string | undefin
  * More, or one row per job in the compact view. Once another instance
  * answers, the list by instance can be chosen too: every job under column
  * heads, a section per instance. A long press lifts a job and the finger
- * carries it to its new place, or into a group let go on its heading.
+ * carries it to its new place, or into a group let go on its heading. Filter
+ * and Sort above the cards narrow and order them, and while either is on a
+ * long press says why the job stays put.
  */
 export function Jobs() {
   const nav = useNavigation<Nav<JobsStack>>();
-  const { t } = useT();
+  const { t, lang } = useT();
   const { p, accent, hueAt, chosen } = useTheme();
   const { intensity: motion } = useMotion();
   const waiting = useWaiting();
@@ -251,6 +256,24 @@ export function Jobs() {
     () => arrange(shown.map((j) => ({ name: j.name, group: filed?.[j.name] ?? settings.get(j.name)?.group })), groups),
     [shown, filed, settings, groups],
   );
+  const [look, setLook] = useListLook();
+  const narrowed = filtering(look.filter);
+  const facts = useMemo(
+    () =>
+      new Map<string, Facts>(
+        shown.map((j) => [
+          j.name,
+          {
+            lastRun: j.recent[0]?.Finished ?? j.lastSuccess,
+            nextRun: j.disabled ? undefined : j.nextRun,
+            created: settings.get(j.name)?.created,
+            color: settings.get(j.name)?.color,
+          },
+        ]),
+      ),
+    [shown, settings],
+  );
+  const showing = useMemo(() => listShown(arranged, facts, look.filter, look.sort, lang), [arranged, facts, look, lang]);
   const [folded, toggleFold] = useFolded();
   // A group's heading carries its jobs, so they leave the list while it is held.
   const [carried, setCarried] = useState<string | null>(null);
@@ -258,7 +281,24 @@ export function Jobs() {
   // The list by instance has no groups and moves the jobs alone.
   const view = shownJobView(pickedJobView, layout, listOffered(others.instances));
   const listed = view === "list";
-  const ids = listed ? names : dragIds(arranged, hidden);
+  const ids = listed ? names : dragIds(showing, hidden);
+  // A move in a sorted or filtered list would have no place to keep, so it is
+  // refused with what to change instead.
+  const locked = !listed && (narrowed || look.sort !== "manual");
+  const [why, setWhy] = useState("");
+  const lockedWhy = () => {
+    const said: string[] = [];
+    if (look.sort !== "manual") {
+      said.push(t("jobs.sortedNoDrag", { order: t(SORT_NAME[look.sort]), manual: t("jobs.sort.manual"), sort: t("list.sort") }));
+    }
+    if (narrowed) said.push(t("jobs.filteredNoDrag", { showAll: t("list.showAll") }));
+    return said.join(" ");
+  };
+  const sayLocked = () => {
+    const said = lockedWhy();
+    setWhy(said);
+    AccessibilityInfo.announceForAccessibility(said);
+  };
 
   const reorder = async (next: string[]) => {
     setOrder(next);
@@ -318,6 +358,7 @@ export function Jobs() {
   // TalkBack cannot carry a card, so it moves one place at a time, past a
   // group's heading into that group or out of it.
   const step = (name: string, e: AccessibilityActionEvent) => {
+    if (locked) return sayLocked();
     const next = stepJob(ids, name, e.nativeEvent.actionName === "moveUp" ? -1 : 1);
     if (next.join("\n") === ids.join("\n")) return;
     place(next);
@@ -326,6 +367,7 @@ export function Jobs() {
   };
 
   const shiftGroup = (id: string, by: -1 | 1) => {
+    if (locked) return sayLocked();
     const next = moveGroup(groups, id, by);
     if (next.every((g, i) => g.id === groups[i]?.id)) return;
     void write(next, placedByGroups(arranged, next));
@@ -334,7 +376,7 @@ export function Jobs() {
   };
 
   const headMoving = (id: string): HeadMoving => ({
-    onLongPress: (e) => drag.lift(`group:${id}`, e),
+    onLongPress: (e) => (locked ? sayLocked() : drag.lift(`group:${id}`, e)),
     onRelease: drag.release,
     accessibilityHint: t("jobs.holdToMove"),
     accessibilityActions: [
@@ -385,7 +427,7 @@ export function Jobs() {
   };
 
   const moving = (name: string): Moving => ({
-    onLongPress: (e) => drag.lift(name, e),
+    onLongPress: (e) => (locked ? sayLocked() : drag.lift(name, e)),
     onRelease: drag.release,
     accessibilityHint: t("jobs.holdToMove"),
     accessibilityActions: [
@@ -519,6 +561,7 @@ export function Jobs() {
       const group = arranged.groups.find((g) => g.jobs.includes(id))?.group;
       return job ? [{ key: id, kind: "local", job, index, group }] : [];
     }
+    // The heading tells how all its jobs stand, the hidden ones too.
     const head = arranged.groups.find((g) => g.group.id === heading);
     return head ? [{ key: id, kind: "head", group: head.group, jobs: head.jobs, index }] : [];
   });
@@ -553,11 +596,11 @@ export function Jobs() {
             { label: t("groups.edit"), glyph: "IconPencil", onPress: () => setEditing(item.group) },
             { label: t("groups.delete"), glyph: "IconTrash", onPress: () => deleteGroup(item.group) },
             "-",
-            { label: t("jobs.moveUp"), glyph: "IconMoveUp", disabled: place === 0, onPress: () => shiftGroup(item.group.id, -1) },
+            { label: t("jobs.moveUp"), glyph: "IconMoveUp", disabled: locked || place === 0, onPress: () => shiftGroup(item.group.id, -1) },
             {
               label: t("jobs.moveDown"),
               glyph: "IconMoveDown",
-              disabled: place === groups.length - 1,
+              disabled: locked || place === groups.length - 1,
               onPress: () => shiftGroup(item.group.id, 1),
             },
           ]}
@@ -631,12 +674,24 @@ export function Jobs() {
                 tintColor={accent}
               />
             }
-            ListHeaderComponent={listed ? head : null}
+            ListHeaderComponent={listed ? head : jobs.length > 0 ? <JobListTools look={look} onChange={setLook} /> : null}
             ListEmptyComponent={
               listed ? (
                 <ListPiece>
                   <Empty nested glyph="IconSync" title={t("jobs.none")} />
                 </ListPiece>
+              ) : jobs.length > 0 && narrowed ? (
+                <Card>
+                  <Empty nested glyph="IconSync" title={t("list.noneShown")} />
+                  <View style={styles.clear}>
+                    <Button
+                      label={t("list.showAll")}
+                      labelKey="list.showAll"
+                      wide={false}
+                      onPress={() => setLook({ ...look, filter: NO_FILTER })}
+                    />
+                  </View>
+                </Card>
               ) : (
                 <Empty glyph="IconSync" title={t("jobs.none")} />
               )
@@ -657,6 +712,7 @@ export function Jobs() {
         </MoveScope>
       </View>
       <JobsBar buttons={bar} onPress={(id) => press[id]()} />
+      <Tip open={why !== ""} text={why} onClose={() => setWhy("")} />
       {editing ? (
         <GroupWindow
           group={editing}
@@ -1253,6 +1309,7 @@ const styles = StyleSheet.create({
   // A group's jobs stand in from its heading.
   nested: { marginStart: space.lg },
   addGroup: { flexDirection: "row", justifyContent: "flex-end", marginTop: space.sm },
+  clear: { alignItems: "center", paddingBottom: space.md },
   menuSlot: { marginStart: "auto" },
   // A compact row keeps the list's own gap rather than a card's room.
   compactList: { gap: space.sm },

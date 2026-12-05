@@ -171,6 +171,8 @@ export interface JobConfig {
   group?: string;
   /** One of JOB_COLORS or a mixed #rrggbb, for the job's card. */
   color?: string;
+  /** When the engine first saved the job, which the list can sort by. */
+  created?: string;
   disabled?: boolean;
   keepVersions?: number;
   reportOnly?: boolean;
