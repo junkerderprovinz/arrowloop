@@ -2,6 +2,7 @@ package security
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -9,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"filippo.io/age"
 )
 
 const sampleConfig = `{
@@ -206,5 +209,26 @@ func TestNoKeyIsStagedWhileTheKeyComesFromTheEnvironment(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, RestoredKeyFileName)); !os.IsNotExist(err) {
 		t.Errorf("the key was written to disk beside a key from the environment: %v", err)
+	}
+}
+
+// Opening the key costs what the file asks for, so a file may not ask for
+// more than an export ever writes.
+func TestABackupAskingForCostlierScryptIsRefused(t *testing.T) {
+	to, err := age.NewScryptRecipient("pw")
+	if err != nil {
+		t.Fatal(err)
+	}
+	to.SetWorkFactor(backupWork + 1)
+	var box bytes.Buffer
+	w, err := age.Encrypt(&box, to)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.Write(keyA)
+	w.Close()
+	doc := `{"appKey": {"age": "` + base64.StdEncoding.EncodeToString(box.Bytes()) + `"}, "jobs": []}`
+	if _, key, err := TakeBackupKey([]byte(doc), "pw"); err == nil {
+		t.Errorf("the key opened: %x", key)
 	}
 }

@@ -128,6 +128,9 @@ func openBackupKey(encoded, password string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	// The file names its own cost, and age's ceiling lets one hold the
+	// engine for seconds and gigabytes.
+	id.SetMaxWorkFactor(backupWork)
 	r, err := age.Decrypt(bytes.NewReader(box), id)
 	if err != nil {
 		var wrong *age.NoIdentityMatchError
