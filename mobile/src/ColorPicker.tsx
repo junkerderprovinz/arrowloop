@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { Modal, PanResponder, Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { hexToHsv, hsvToHex, normalizeHex } from "../../web/src/lib/colorMath";
+import { hexText } from "./hexField";
 import { useT } from "./i18n";
 import { contrastOn, space, text } from "./theme";
 import { Glyph } from "./glyphs";
@@ -39,6 +40,9 @@ export function ColorPicker({
   // rather than a stale closure.
   const live = useRef(hsv);
   live.current = hsv;
+  // The hex field's own text while somebody types in it, so a code can be
+  // half typed. null shows the colour.
+  const [typing, setTyping] = useState<string | null>(null);
 
   // Re-seeded from `initial` on every open: the Modal stays mounted, so the
   // state would otherwise keep the last colour. Keyed on `visible` because
@@ -46,6 +50,7 @@ export function ColorPicker({
   const wasOpen = useRef(false);
   if (visible && !wasOpen.current) {
     wasOpen.current = true;
+    if (typing !== null) setTyping(null);
     if (start.h !== hsv.h || start.s !== hsv.s || start.v !== hsv.v) {
       live.current = start;
       setHsv(start);
@@ -77,6 +82,7 @@ export function ColorPicker({
     const w = b.w || 1;
     const next = { h: live.current.h, s: CLAMP((pageX - b.x) / w), v: CLAMP(1 - (pageY - b.y) / w) };
     live.current = next;
+    setTyping(null);
     setHsv(next);
     onPick(hsvToHex(next.h, next.s, next.v));
   }
@@ -159,6 +165,7 @@ export function ColorPicker({
                   onPress={() => {
                     const next = { ...live.current, h };
                     live.current = next;
+                    setTyping(null);
                     setHsv(next);
                     onPick(hsvToHex(next.h, next.s, next.v));
                   }}
@@ -176,12 +183,13 @@ export function ColorPicker({
                 styles.hex,
                 { backgroundColor: p.field, color: p.text, ...corners.control },
               ]}
-              value={current.toUpperCase()}
+              value={hexText(typing, current)}
               autoCapitalize="characters"
               autoCorrect={false}
               maxLength={7}
               accessibilityLabel="Hex"
               onChangeText={(typed) => {
+                setTyping(typed);
                 const n = normalizeHex(typed);
                 if (!n) return;
                 const parsed = hexToHsv(n);
@@ -190,6 +198,7 @@ export function ColorPicker({
                 setHsv(parsed);
                 onPick(n);
               }}
+              onBlur={() => setTyping(null)}
             />
           </View>
 
