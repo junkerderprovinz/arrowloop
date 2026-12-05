@@ -171,7 +171,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
                     // the picked coin is filled as every selection is.
                     style={({ pressed }) => [
                       styles.tile,
-                      tile > 0 ? { width: tile, height: tile, flexGrow: 0 } : null,
+                      tile > 0 ? { flexBasis: tile, height: tile, flexGrow: 0 } : null,
                       {
                         ...corners.control,
                         backgroundColor: pressed && lit ? lit.color : p.surface2,
@@ -257,8 +257,9 @@ const styles = StyleSheet.create({
   copyRow: { flexDirection: "row", alignSelf: "stretch" },
 
   // Four across at any width, each as tall as it is wide once the grid has
-  // been measured. Yoga takes aspectRatio from the 20% basis before flexGrow
-  // widens the tile, so the side comes from the measured row instead.
+  // been measured. In a row Yoga sizes a tile from its basis, ignoring width
+  // and taking aspectRatio before flexGrow, so the measured side replaces the
+  // basis.
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   tile: {
     flexBasis: "20%",
