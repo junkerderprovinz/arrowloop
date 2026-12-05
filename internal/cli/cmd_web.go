@@ -90,6 +90,9 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 		return err
 	}
 	defer hist.Close()
+	if first, err := hist.FirstRuns(ctx); err == nil {
+		cfg = cfg.Backdate(first, logf)
+	}
 	// Closed ahead of the history, so the lines still waiting are written.
 	system := systemlog.New(hist)
 	defer system.Close()

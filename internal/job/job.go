@@ -102,8 +102,13 @@ type Config struct {
 	listStamp string
 
 	// unsettled is set when a job in the file had no id of its own, or one
-	// an earlier job had, so Load writes the ids it gave them back.
+	// an earlier job had, or no creation time, so Load writes what it gave
+	// them back.
 	unsettled bool
+
+	// guessed holds the ids of the jobs load dated by the file, which
+	// Backdate may move to an earlier first run.
+	guessed map[string]bool
 
 	// inherited is set when the file still has a defaults block, which load
 	// has written into the jobs and Load writes back without it.
@@ -612,6 +617,10 @@ type Job struct {
 	// Color is one of Colors or a mixed #rrggbb, for the job's row in the list.
 	Color string `json:"color,omitempty"`
 
+	// Created is when the job was first saved, in RFC 3339, for the list's
+	// sort by creation. The engine sets it; see created.go.
+	Created string `json:"created,omitempty"`
+
 	refused error
 }
 
@@ -716,6 +725,7 @@ func Load(path string) (*Config, error) {
 	if err != nil {
 		return cfg, nil
 	}
+	saved.guessed = cfg.guessed
 	return saved, nil
 }
 
@@ -768,6 +778,9 @@ func load(path string) (*Config, error) {
 	// and after the last one is deleted.
 	seen := map[string]bool{}
 	cfg.unsettled = cfg.giveIDs()
+	if info, err := os.Stat(path); err == nil && cfg.giveCreated(info.ModTime()) {
+		cfg.unsettled = true
+	}
 	gaveGroups, err := cfg.checkGroups()
 	if err != nil {
 		return nil, err
@@ -1306,6 +1319,7 @@ func (c *Config) save(edit func(map[string]any)) (*Config, error) {
 	}
 	edit(doc)
 	c.settleIDs(doc)
+	c.settleCreated(doc, time.Now())
 	settleGroupIDs(doc)
 	c.followRenames(doc)
 	keepCommands(c, doc)

@@ -71,6 +71,7 @@
     {
       "id": "0d1a7dbba78f",
       "name": "photos",
+      "created": "2026-01-12T09:00:00Z",
       "left": "D:/Photos",
       "right": "sftp:backup/photos",
       "state": "state/photos.db",
@@ -92,6 +93,7 @@
     {
       "id": "92f968e31f9b",
       "name": "documents",
+      "created": "2026-01-12T09:05:00Z",
       "left": "D:/Documents",
       "right": "s3:my-bucket/documents",
       "state": "state/documents.db",
@@ -103,6 +105,7 @@
     {
       "id": "1c17182e260a",
       "name": "scratch",
+      "created": "2026-02-03T18:20:00Z",
       "left": "D:/Scratch",
       "right": "E:/ScratchMirror",
       "state": "state/scratch.db",
@@ -111,6 +114,7 @@
     {
       "id": "40eebdf960a3",
       "name": "server-share",
+      "created": "2026-02-03T18:30:00Z",
       "left": "D:/Share",
       "right": "//nas/share",
       "state": "state/server-share.db",
