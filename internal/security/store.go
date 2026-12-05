@@ -35,6 +35,19 @@ func LoadKeyFrom(configPath string, store KeyStore, logf func(format string, arg
 	}
 	defer unlock()
 
+	err = takeRestored(filepath.Dir(path), func(key []byte) error {
+		if err := storeKey(store, key); err != nil {
+			return writeKey(path, key)
+		}
+		if err := os.Remove(path); !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
 	stored, err := store.Get()
 	switch {
 	case err == nil:

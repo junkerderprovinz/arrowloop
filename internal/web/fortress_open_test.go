@@ -157,7 +157,7 @@ func TestASignedInUserOpensAnotherInstanceBehindItsOwnSignIn(t *testing.T) {
 		{http.MethodPost, "api/fortress/open/" + bID},
 		{http.MethodDelete, "api/fortress/members/" + bID},
 		{http.MethodGet, "api/fortress/v1/status"},
-		{http.MethodPost, "api/key/show"},
+		{http.MethodPost, "api/key/backup"},
 		{http.MethodGet, "fortress/open/0123456789abcdef0123456789abcdef/"},
 	} {
 		status, body := opened(t, a, door.method, inside+door.path, `{}`)
