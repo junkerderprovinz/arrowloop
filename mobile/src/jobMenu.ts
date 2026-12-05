@@ -28,8 +28,8 @@ export interface JobMenuActions {
 }
 
 /**
- * A job's More menu, on its card or on its own screen, in the groups the
- * container's menus use. The card adds Open, which tapping it does too, so
+ * A job's More menu, on its card or on its own screen, in the order the
+ * container's menus use, without lines between the groups. The card adds Open, which tapping it does too, so
  * it can be found. The job's screen is where it is edited, so it leaves out
  * Open and Edit. The trash has a row per side, since the phone's trash shows
  * one side at a time. Without `act` the job is not saved yet, and every row
@@ -62,8 +62,7 @@ export function jobMenu(
     ],
     remove: () => [row(t("action.delete"), "IconTrash", act?.remove)],
   };
-  return jobActionGroups(place === "screen").flatMap((group, i) => [
-    ...(i > 0 ? (["-"] as const) : []),
-    ...group.flatMap((action) => rows[action]()),
-  ]);
+  return jobActionGroups(place === "screen")
+    .flat()
+    .flatMap((action) => rows[action]());
 }

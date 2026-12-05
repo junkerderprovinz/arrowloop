@@ -595,7 +595,6 @@ export function Jobs() {
           menu={[
             { label: t("groups.edit"), glyph: "IconPencil", onPress: () => setEditing(item.group) },
             { label: t("groups.delete"), glyph: "IconTrash", onPress: () => deleteGroup(item.group) },
-            "-",
             { label: t("jobs.moveUp"), glyph: "IconMoveUp", disabled: locked || place === 0, onPress: () => shiftGroup(item.group.id, -1) },
             {
               label: t("jobs.moveDown"),

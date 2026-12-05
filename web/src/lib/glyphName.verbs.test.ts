@@ -96,3 +96,10 @@ describe("the buttons of GlimStone's sign-in", () => {
     expect(glyphNameFor(key)).toBe(glyph)
   })
 })
+
+describe('moving an entry', () => {
+  it('wears the arrow of the way it moves', () => {
+    expect(glyphNameFor('jobs.moveUp')).toBe('IconMoveUp')
+    expect(glyphNameFor('jobs.moveDown')).toBe('IconMoveDown')
+  })
+})

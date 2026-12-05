@@ -2,6 +2,8 @@ import { useRef, useState, type ReactNode } from 'react'
 
 import { FilterChoice, FilterPanel } from './ListHead'
 import { Text } from './Field'
+import { IconFilter, IconSort } from './glyphs'
+import { PageAction } from './PageActions'
 import { Badge } from '../lib/glimstone/Badge'
 import { Button } from '../lib/glimstone/Button'
 import { useT, type TranslationKey } from '../lib/i18n'
@@ -33,16 +35,36 @@ function Swatch({ color, at }: { color: string; at: number }) {
 }
 
 /**
- * Filter and Sort over the jobs page's cards and rows, each opening a panel
- * under its button. While a filter narrows the list, a line says how and a
- * button beside them shows everything again, as a list's Narrowed does.
+ * The line over the jobs page's cards while a filter narrows them: how, and a
+ * button that shows everything again, as a list's Narrowed does.
+ */
+export function JobListNarrowed({ look, onChange }: { look: ListLook; onChange: (next: ListLook) => void }) {
+  const { t } = useT()
+  if (!filtering(look.filter)) return null
+  const what = [
+    ...(look.filter.text.trim() ? [`${t('jobs.filterText')} "${look.filter.text.trim()}"`] : []),
+    ...(look.filter.color ? [t(colorName(look.filter.color))] : []),
+  ]
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span className="flex min-w-0 flex-[1_1_14rem] items-center gap-3 text-subline">
+        <Badge tone="active">{t('list.filtered')}</Badge>
+        <span className="min-w-0 text-stone-textSub [overflow-wrap:anywhere]">{what.join(' · ')}</span>
+      </span>
+      <Button label={t('list.showAll')} labelKey="list.showAll" tone="subtle" onClick={() => onChange({ ...look, filter: NO_FILTER })} />
+    </div>
+  )
+}
+
+/**
+ * Filter and Sort for the jobs page's corner, beside More, each opening a
+ * panel by its button.
  */
 export function JobListTools({ look, onChange }: { look: ListLook; onChange: (next: ListLook) => void }) {
   const { t } = useT()
   const [open, setOpen] = useState<'filter' | 'sort' | null>(null)
   const filterButton = useRef<HTMLButtonElement>(null)
   const sortButton = useRef<HTMLButtonElement>(null)
-  const narrowing = filtering(look.filter)
   const setFilter = (next: Partial<JobFilter>) => onChange({ ...look, filter: { ...look.filter, ...next } })
 
   const colors = [
@@ -51,46 +73,31 @@ export function JobListTools({ look, onChange }: { look: ListLook; onChange: (ne
     ...JOB_COLORS.map((color, at) => ({ value: color, label: t(colorName(color)), icon: <Swatch color={color} at={at} /> })),
     { value: 'own', label: t('color.own'), icon: <Swatch color="own" at={0} /> },
   ]
-  const what = [
-    ...(look.filter.text.trim() ? [`${t('jobs.filterText')} "${look.filter.text.trim()}"`] : []),
-    ...(look.filter.color ? [t(colorName(look.filter.color))] : []),
-  ]
 
   return (
-    <div data-new="job-list-tools" className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      {narrowing && (
-        <span className="flex min-w-0 flex-[1_1_14rem] items-center gap-3 text-subline">
-          <Badge tone="active">{t('list.filtered')}</Badge>
-          <span className="min-w-0 text-stone-textSub [overflow-wrap:anywhere]">{what.join(' · ')}</span>
-        </span>
-      )}
-      <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
-        {narrowing && <Button label={t('list.showAll')} labelKey="list.showAll" tone="subtle" onClick={() => onChange({ ...look, filter: NO_FILTER })} />}
-        <Marked on={narrowing}>
-          <Button
-            ref={filterButton}
-            label={t('list.filter')}
-            labelKey="list.filter"
-            tone="subtle"
-            title={t('jobs.filterHint')}
-            aria-haspopup="dialog"
-            aria-expanded={open === 'filter'}
-            onClick={() => setOpen((was) => (was === 'filter' ? null : 'filter'))}
-          />
-        </Marked>
-        <Marked on={look.sort !== 'manual'}>
-          <Button
-            ref={sortButton}
-            label={t('list.sort')}
-            labelKey="list.sort"
-            tone="subtle"
-            title={t('jobs.sortHint')}
-            aria-haspopup="dialog"
-            aria-expanded={open === 'sort'}
-            onClick={() => setOpen((was) => (was === 'sort' ? null : 'sort'))}
-          />
-        </Marked>
-      </div>
+    <span data-new="job-list-tools" className="flex items-center gap-2.5">
+      <Marked on={filtering(look.filter)}>
+        <PageAction
+          ref={filterButton}
+          label={t('list.filter')}
+          labelKey="list.filter"
+          glyph={<IconFilter />}
+          title={t('jobs.filterHint')}
+          panel={open === 'filter'}
+          onClick={() => setOpen((was) => (was === 'filter' ? null : 'filter'))}
+        />
+      </Marked>
+      <Marked on={look.sort !== 'manual'}>
+        <PageAction
+          ref={sortButton}
+          label={t('list.sort')}
+          labelKey="list.sort"
+          glyph={<IconSort />}
+          title={t('jobs.sortHint')}
+          panel={open === 'sort'}
+          onClick={() => setOpen((was) => (was === 'sort' ? null : 'sort'))}
+        />
+      </Marked>
 
       {open === 'filter' && (
         <FilterPanel label={t('list.filter')} anchor={filterButton} onClose={() => setOpen(null)}>
@@ -114,7 +121,7 @@ export function JobListTools({ look, onChange }: { look: ListLook; onChange: (ne
           />
         </FilterPanel>
       )}
-    </div>
+    </span>
   )
 }
 

@@ -264,7 +264,14 @@ describe('job groups', () => {
     expect(items()).toEqual(['music', 'group:backup', 'photos'])
     expect(outerOf('music')).toBeNull()
     expect(outerOf('photos')).toBe('group:backup')
-    expect(row('photos').querySelector('.glim-notch-card h2')?.textContent).toBe('photos')
+  })
+
+  it('names a job in a group above its sides rather than in a notch of its own', async () => {
+    grouped()
+    await screen.findByText('Backup')
+    expect(row('music').querySelector('.glim-notch-card h2')?.textContent).toBe('music')
+    expect(row('photos').querySelector('.glim-notch-card h2')).toBeNull()
+    expect(within(row('photos')).getByText('photos')).toBeTruthy()
   })
 
   it('draws a group as a card with its name in the notch and nothing on its edge', async () => {
@@ -502,6 +509,18 @@ describe('filtering and sorting the list', () => {
       target: { value: text },
     })
   }
+
+  it('keeps Filter and Sort in the corner at the bottom, beside More', async () => {
+    page()
+    await loaded()
+    const corner = within(screen.getByTestId('page-actions'))
+    expect(corner.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual([
+      'Filter',
+      'Sort',
+      'More',
+      'Add a job',
+    ])
+  })
 
   it('orders the jobs by name and keeps the order in this browser', async () => {
     page()

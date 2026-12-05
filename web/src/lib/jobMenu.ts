@@ -13,20 +13,19 @@ const LABEL: Record<JobAction, TranslationKey> = {
 }
 
 /**
- * A job's More menu with a line between its groups. An action given no
- * handler stays in its place, disabled, such as Edit while the configuration
- * file is still being read.
+ * A job's More menu, its groups one after the other without a line between
+ * them. An action given no handler stays in its place, disabled, such as Edit
+ * while the configuration file is still being read.
  */
 export function jobMenu(
   t: (key: TranslationKey) => string,
   handlers: Partial<Record<JobAction, () => void>>,
   ownPage = false,
 ): MenuEntry[] {
-  return jobActionGroups(ownPage).flatMap((group, i) => [
-    ...(i > 0 ? (['-'] as const) : []),
-    ...group.map((action) => {
+  return jobActionGroups(ownPage)
+    .flat()
+    .map((action) => {
       const run = handlers[action]
       return { label: t(LABEL[action]), labelKey: LABEL[action], onSelect: run ?? (() => undefined), disabled: !run }
-    }),
-  ])
+    })
 }

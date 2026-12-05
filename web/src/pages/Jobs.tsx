@@ -16,7 +16,7 @@ import { remoteMore, useOtherInstances, useRemoteRun } from '../components/Other
 import { Card } from '../lib/glimstone/Card'
 import { Badge } from '../lib/glimstone/Badge'
 import { Button } from '../lib/glimstone/Button'
-import { JobListTools, SORT_NAME } from '../components/JobListTools'
+import { JobListNarrowed, JobListTools, SORT_NAME } from '../components/JobListTools'
 import { useJobConfig } from './Editor'
 import { useEngineSettings } from './settings/engineSettings'
 import type { Finding } from '../lib/anomalies'
@@ -228,7 +228,6 @@ export function Jobs({
   function moves(at: { first: boolean; last: boolean }, act: (by: -1 | 1) => void): MenuEntry[] {
     const tip = locked ? lockedWhy() : undefined
     return [
-      '-',
       { label: t('jobs.moveUp'), labelKey: 'jobs.moveUp', disabled: locked || at.first, tip, onSelect: () => act(-1) },
       { label: t('jobs.moveDown'), labelKey: 'jobs.moveDown', disabled: locked || at.last, tip, onSelect: () => act(1) },
     ]
@@ -314,6 +313,7 @@ export function Jobs({
       onGrab: (e) => ownPress(e) && drag.press(e, name),
       onStep: (e) => step(e, name),
       endsDrag: drag.endsDrag,
+      inGroup: !!group,
     }
     return view === 'compact' ? <JobRow key={name} {...props} /> : <JobCard key={name} {...props} />
   }
@@ -340,7 +340,7 @@ export function Jobs({
         </>
       ) : (
         <>
-          <JobListTools look={look} onChange={setLook} />
+          <JobListNarrowed look={look} onChange={setLook} />
           {hidesAll && (
             <Card title={t('nav.jobs')} hueIndex={0}>
               <EmptyState
@@ -423,6 +423,7 @@ export function Jobs({
       )}
 
       <PageActions>
+        {!nothing && !listed && <JobListTools look={look} onChange={setLook} />}
         <Menu
           label={t('list.more')}
           labelKey="list.more"
@@ -434,7 +435,6 @@ export function Jobs({
               disabled: !config.jobs,
               onSelect: () => setEditing({ id: newGroupId(), name: '' }),
             },
-            '-',
             {
               label: t('jobs.runAll'),
               labelKey: 'jobs.runAll',
@@ -503,6 +503,8 @@ type JobItemProps = {
   onStep: (e: KeyboardEvent<HTMLElement>) => void
   /** Whether a click is the release of a drag rather than one on the job. */
   endsDrag: (e: { detail: number }) => boolean
+  /** Whether the job stands in a group's card, whose notch already names the group. */
+  inGroup?: boolean
 }
 
 /** Run now or Cancel, and More beside it, which every job's card and row keep in view. */
@@ -528,10 +530,11 @@ function JobButtons({ job, more, onAnswered, narrow = false }: { job: Job; more:
 
 /**
  * One job as a card that opens its page wherever it is clicked: its name in
- * the notch, the tile of its direction, what it joins and when it runs, its
- * status, and Run now with More beside it.
+ * the notch, or above its sides inside a group's card, the tile of its
+ * direction, what it joins and when it runs, its status, and Run now with More
+ * beside it.
  */
-function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag }: JobItemProps) {
+function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag, inGroup }: JobItemProps) {
   const { t, locale } = useT()
   const open = useOpenJob()
   const { drives } = usePlaces()
@@ -550,7 +553,7 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
       className={`relative cursor-pointer select-none rounded-card [-webkit-touch-callout:none] ${own ? 'glim-hue-own' : ''} ${look}`}
     >
       <CardName name={job.name} />
-      <Card title={job.name} hueIndex={own ? undefined : hueIndex}>
+      <Card title={inGroup ? undefined : job.name} hueIndex={own ? undefined : hueIndex}>
         {/* What the job joins on the left, and on the right its status
             before its buttons. Where the window is too narrow for both, the
             right block moves under the left one. */}
@@ -560,6 +563,7 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
               <DirectionGlyph direction={job.direction} flowing={job.running} />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-subline text-stone-textSub">
+              {inGroup && <span className="min-w-0 truncate text-body font-medium text-stone-text">{job.name}</span>}
               {/* Left and right keep their places in every language, so the
                   arrow between them points the way its name says. */}
               <span className="flex min-w-0 flex-wrap items-center gap-x-2 [direction:ltr]">

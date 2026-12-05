@@ -123,6 +123,8 @@ const RULES: Rule[] = [
   // Above the generic rules, which gave `phone.engineStop` the settings gear.
   [/cancelRun|stopAll|stopping|engineStop|abort/i, 'IconStop'],
   [/pause|hold/i, 'IconPause'],
+  [/moveUp$/i, 'IconMoveUp'],
+  [/moveDown$/i, 'IconMoveDown'],
 
   // Destructive and corrective. Emptying a trash clears a list, and restoring
   // the settings from the welcome page or an automatic backup reads a backup in.
