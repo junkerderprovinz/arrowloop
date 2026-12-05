@@ -51,9 +51,17 @@ func TestTheEditorReadsAndWritesTheGroups(t *testing.T) {
 	}
 }
 
-func TestAGroupInAColourOfItsOwnIsRefused(t *testing.T) {
+func TestAGroupInAColourOfItsOwnIsKept(t *testing.T) {
 	h := newHarness(t)
-	resp, _ := h.put(t, "/api/groups", `{"groups":[{"id":"b","name":"Backup","color":"#123456"}],"jobs":[]}`)
+	resp, body := h.put(t, "/api/groups", `{"groups":[{"id":"b","name":"Backup","color":"#123456"}],"jobs":[]}`)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("write: %s %s", resp.Status, body)
+	}
+}
+
+func TestAGroupInAColourNobodyKnowsIsRefused(t *testing.T) {
+	h := newHarness(t)
+	resp, _ := h.put(t, "/api/groups", `{"groups":[{"id":"b","name":"Backup","color":"beige"}],"jobs":[]}`)
 	if resp.StatusCode != http.StatusBadRequest {
 		t.Fatalf("write: %s, want 400", resp.Status)
 	}

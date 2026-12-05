@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"regexp"
 	"slices"
 )
 
@@ -17,8 +18,10 @@ type Group struct {
 
 // Colors are the names a job or a group may take as its colour. They are the
 // interface's own row colours, so a chosen one works in light and dark and in
-// every colour mode.
+// every colour mode. A colour mixed outside them is written as #rrggbb.
 var Colors = []string{"red", "orange", "sunflower", "green", "teal", "blue", "purple", "magenta"}
+
+var mixedColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 
 // Placed is where a list puts one job: the job's id or name, and the id of
 // its group, empty for none.
@@ -30,7 +33,8 @@ type Placed struct {
 // SaveGroups writes the groups and puts the jobs in the order and the groups
 // placed gives, all in one write, since a job dragged into a group changes
 // both. A job missing from placed keeps its group and goes after the others,
-// as SaveOrder keeps one.
+// as SaveOrder keeps one. With nothing placed, as when a job's window adds a
+// group, the jobs keep their order and the file does not take it as chosen.
 func (c *Config) SaveGroups(groups []Group, placed []Placed) (*Config, error) {
 	refs := make([]string, len(placed))
 	into := map[string]string{}
@@ -61,7 +65,9 @@ func (c *Config) SaveGroups(groups []Group, placed []Placed) (*Config, error) {
 				m["group"] = g
 			}
 		}
-		c.order(doc, refs)
+		if len(refs) > 0 {
+			c.order(doc, refs)
+		}
 	})
 }
 
@@ -96,7 +102,8 @@ func (c *Config) InGroup(id string) []Job {
 }
 
 // checkGroups gives a group without an id one derived from its name, and
-// refuses a group without a name and a colour outside the palette. It reports
+// refuses a group without a name and a colour that is neither a palette name
+// nor #rrggbb. It reports
 // whether it gave an id, so the file gets written back with it.
 func (c *Config) checkGroups() (gave bool, err error) {
 	taken, named := map[string]bool{}, map[string]bool{}
@@ -156,8 +163,8 @@ func settleGroupIDs(doc map[string]any) {
 }
 
 func checkColor(what, name, color string) error {
-	if color == "" || slices.Contains(Colors, color) {
+	if color == "" || slices.Contains(Colors, color) || mixedColor.MatchString(color) {
 		return nil
 	}
-	return fmt.Errorf("%s %q says color %q; it has to be one of %v", what, name, color, Colors)
+	return fmt.Errorf("%s %q says color %q; it has to be one of %v or #rrggbb", what, name, color, Colors)
 }

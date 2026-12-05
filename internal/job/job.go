@@ -609,7 +609,7 @@ type Job struct {
 	// Group is the id of the group the job is listed in.
 	Group string `json:"group,omitempty"`
 
-	// Color is one of Colors, for the job's row in the list.
+	// Color is one of Colors or a mixed #rrggbb, for the job's row in the list.
 	Color string `json:"color,omitempty"`
 
 	refused error

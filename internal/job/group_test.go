@@ -51,14 +51,24 @@ func TestAJobInAGroupThatIsGoneStandsAlone(t *testing.T) {
 	}
 }
 
-func TestAColourOutsideThePaletteIsRefused(t *testing.T) {
-	_, err := load(t, strings.Replace(groupedJobs, `"color":"magenta"`, `"color":"#ff0000"`, 1))
+func TestAColourMixedOutsideThePaletteIsKept(t *testing.T) {
+	cfg, err := load(t, strings.Replace(groupedJobs, `"color":"teal"`, `"color":"#C0398A"`, 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Groups[0].Color != "#C0398A" {
+		t.Errorf("the group's colour is %q", cfg.Groups[0].Color)
+	}
+}
+
+func TestAColourThatIsNeitherANameNorAHexIsRefused(t *testing.T) {
+	_, err := load(t, strings.Replace(groupedJobs, `"color":"magenta"`, `"color":"#ff00"`, 1))
 	if err == nil || !strings.Contains(err.Error(), "Notes") {
-		t.Fatalf("a job with a colour of its own loaded: %v", err)
+		t.Fatalf("a job with a short hex colour loaded: %v", err)
 	}
 	_, err = load(t, strings.Replace(groupedJobs, `"color":"teal"`, `"color":"beige"`, 1))
 	if err == nil || !strings.Contains(err.Error(), "Backup") {
-		t.Fatalf("a group with a colour of its own loaded: %v", err)
+		t.Fatalf("a group with an unknown colour name loaded: %v", err)
 	}
 }
 
@@ -115,5 +125,25 @@ func TestDeletingAGroupLeavesItsJobs(t *testing.T) {
 	}
 	if ssd, _ := next.Find("ssd"); ssd.Group != "" {
 		t.Errorf("SSD to HDD still names group %q", ssd.Group)
+	}
+}
+
+func TestAddingAGroupLeavesTheJobsAndTheirOrderAlone(t *testing.T) {
+	cfg, err := load(t, strings.Replace(groupedJobs, `"keepJobOrder": true,`, ``, 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	next, err := cfg.SaveGroups(append(cfg.Groups, job.Group{ID: "music", Name: "Music"}), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(next.Groups) != 3 {
+		t.Fatalf("got %d groups", len(next.Groups))
+	}
+	if strings.Contains(string(next.Raw()), "keepJobOrder") {
+		t.Error("adding a group made the job order the person's own")
+	}
+	if ssd, _ := next.Find("ssd"); ssd.Group != "backup" {
+		t.Errorf("SSD to HDD is in %q", ssd.Group)
 	}
 }
