@@ -1,6 +1,7 @@
 // A target that does not answer, for the folder picker and the jobs on the web
 // interface and the phone app alike.
 
+import { errorText } from './errorText.ts'
 import type { Failure } from './failure'
 import type { Translate } from './i18n.data'
 import { targetLabel } from './targetLabels.ts'
@@ -72,4 +73,16 @@ export function silentTarget(path: string, e: unknown): string | undefined {
   if (id === undefined) return undefined
   const failure = (e as { failure?: Failure } | null)?.failure
   return e instanceof NoAnswer || failure?.code === 'unreachable' ? id : undefined
+}
+
+/**
+ * What the picker says when listing path failed with e for a reason other than
+ * silence: what a target lacks where the engine named it, and the engine's own
+ * words otherwise.
+ */
+export function pickTrouble(path: string, e: unknown, t: Translate): string {
+  const id = targetId(path)
+  const failure = (e as { failure?: Failure } | null)?.failure
+  if (id !== undefined && failure?.code === 'noCredentials') return t('pick.noCredentials', { target: targetLabel(id) })
+  return errorText(t, e)
 }

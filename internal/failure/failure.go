@@ -44,6 +44,7 @@ const (
 	VolumeMissing        = "volumeMissing"
 	Unreachable          = "unreachable"
 	SignInFailed         = "signInFailed"
+	NoCredentials        = "noCredentials"
 	SignInAgain          = "signInAgain"
 	TwoFactorRefused     = "twoFactorRefused"
 	PermissionDenied     = "permissionDenied"
@@ -122,6 +123,9 @@ var rules = []rule{
 	// two-factor code, and a code the provider refused.
 	{SignInAgain, []string{"please run: rclone config reconnect"}},
 	{TwoFactorRefused, []string{"wrong 2-factor auth code"}},
+	// rclone asks an SSH agent only when an SFTP target has neither a
+	// password nor a key, and there is no agent beside a service or a phone.
+	{NoCredentials, []string{"couldn't connect to ssh-agent"}},
 	{SignInFailed, []string{
 		"unable to authenticate", "authentication failed", "auth failed", "invalid credentials",
 		"ssh-agent", "permission denied (publickey", "logon failure", "401 unauthorized",

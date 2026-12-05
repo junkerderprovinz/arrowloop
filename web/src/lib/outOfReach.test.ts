@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { en, type Translate } from './i18n.data'
-import { NoAnswer, silentTarget, targetId, unreachedLine, unreachedTarget, withPatience } from './outOfReach'
+import { NoAnswer, pickTrouble, silentTarget, targetId, unreachedLine, unreachedTarget, withPatience } from './outOfReach'
 import { learnTargets } from './targetLabels'
 
 const t: Translate = (key, vars) =>
@@ -83,5 +83,26 @@ describe('the sentence for a job whose target did not answer', () => {
 
   it('is none when no target can be named', () => {
     expect(unreachedLine({ Err: 'boom' }, '/photos', 'nas:photos', t)).toBeUndefined()
+  })
+})
+
+describe('what the picker says when a folder cannot be listed', () => {
+  const sshAgent = {
+    message: "cannot read deadnas: couldn't connect to ssh-agent: SSH agent requested but SSH_AUTH_SOCK not-specified",
+    failure: { code: 'noCredentials' },
+  }
+
+  it('asks for a password or a key on a target that has neither, by its name', () => {
+    learnTargets([{ name: 'eb7ff8a8837b', label: 'deadnas' }])
+    const said = pickTrouble('eb7ff8a8837b:Photos', sshAgent, t)
+    expect(said).toBe(t('pick.noCredentials', { target: 'deadnas' }))
+    expect(said).not.toMatch(/eb7ff8a8837b|ssh-agent/)
+    learnTargets([])
+  })
+
+  it("keeps the engine's words for a failure it has no sentence for", () => {
+    expect(pickTrouble('/srv/photos', new Error('cannot read /srv/photos: input/output error'), t)).toBe(
+      'cannot read /srv/photos: input/output error',
+    )
   })
 })

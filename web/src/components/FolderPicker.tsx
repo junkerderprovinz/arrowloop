@@ -17,7 +17,7 @@ import { useHost } from '../lib/host'
 import { useT, type Translate } from '../lib/i18n'
 import { useModal } from '../lib/modal'
 import { nameAndKind, providerName } from '../lib/optionHint'
-import { silentTarget, withPatience } from '../lib/outOfReach'
+import { pickTrouble, silentTarget, withPatience } from '../lib/outOfReach'
 import { useRemembered } from '../lib/remember'
 import { labelledSide, targetLabel } from '../lib/targetLabels'
 
@@ -133,7 +133,7 @@ export function FolderPicker({
         setBusy(false)
         return go('', false, withHidden, id !== undefined)
       }
-      if (id === undefined) setError(errorText(t, e))
+      if (id === undefined) setError(pickTrouble(path, e, t))
     } finally {
       setBusy(false)
       setOpening(null)

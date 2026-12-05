@@ -82,14 +82,14 @@ func (s *Server) folderListing(ctx context.Context, at string, hidden bool) (bro
 	if name, dir, ok := remotes.Split(at); ok {
 		ctx, err := s.targetVPN(ctx, name, true)
 		if err != nil {
-			return browseAnswer{}, fmt.Errorf("cannot read %s: %w", at, err)
+			return browseAnswer{}, fmt.Errorf("cannot read %s: %w", shownOn(name, at), err)
 		}
 		if dir == "" {
 			dir = remotes.Root(name)
 		}
 		folders, err := remotes.Folders(ctx, name, dir)
 		if err != nil {
-			return browseAnswer{}, fmt.Errorf("cannot read %s: %w", at, err)
+			return browseAnswer{}, fmt.Errorf("cannot read %s: %w", shownOn(name, at), err)
 		}
 		out := make([]browseEntry, 0, len(folders))
 		for _, f := range folders {
@@ -98,11 +98,8 @@ func (s *Server) folderListing(ctx context.Context, at string, hidden bool) (bro
 		here := remotes.Join(name, dir)
 		answer := browseAnswer{Path: here, Parent: remotes.Parent(name, dir), Entries: out}
 		// The path keeps the id, which the side stores; a person reads the label.
-		if label := remotes.LabelOf(name); label != name {
-			answer.Shown = label
-			if folder := strings.TrimPrefix(here, name+":"); folder != "" {
-				answer.Shown += ": " + folder
-			}
+		if remotes.LabelOf(name) != name {
+			answer.Shown = shownOn(name, here)
 		}
 		return answer, nil
 	}
@@ -120,6 +117,16 @@ func (s *Server) folderListing(ctx context.Context, at string, hidden bool) (bro
 		out = append(out, browseEntry{Name: name, Path: filepath.Join(at, name)})
 	}
 	return browseAnswer{Path: at, Parent: parentOf(at), Entries: out}, nil
+}
+
+// shownOn is how a path on the target name reads for a person: by the
+// target's label, and the folder on it where there is one.
+func shownOn(name, at string) string {
+	shown := remotes.LabelOf(name)
+	if folder := strings.TrimPrefix(at, name+":"); folder != "" {
+		shown += ": " + folder
+	}
+	return shown
 }
 
 // volumeListing lists a folder on a marked drive and answers in drive paths,

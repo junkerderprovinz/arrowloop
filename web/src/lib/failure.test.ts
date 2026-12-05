@@ -55,6 +55,11 @@ describe('a failed run in words', () => {
     expect(sayFailure(raw, { code: 'twoFactorRefused' }, tIn(en), 'en').said).toMatch(/two-factor code was not accepted/)
   })
 
+  it('asks for a password or a key on a target saved with neither', () => {
+    const raw = "the right side could not be opened: couldn't connect to ssh-agent: SSH agent requested but SSH_AUTH_SOCK not-specified"
+    expect(failureLine(raw, { code: 'noCredentials', params: { side: 'right' } }, tIn(en), 'en')).toBe(en['failure.noCredentials'])
+  })
+
   it('keeps what a command printed under its sentence', () => {
     const failure = { code: 'beforeFailed', params: { output: 'exit status 2' } }
     expect(failureLine('the command before the run failed, so the run did not start: exit status 2', failure, tIn(en), 'en')).toBe(

@@ -86,7 +86,7 @@ func TestTheEnginesOwnSentencesCarryTheirFigures(t *testing.T) {
 func TestBackendErrorsAreNamedWithTheirSide(t *testing.T) {
 	cases := map[string]failure.Failure{
 		`right side ":sftp,host=127.0.0.1,port=1,user=demo:/x": couldn't connect to ssh-agent: SSH agent requested, but could not detect Pageant`: {
-			Code: failure.SignInFailed, Params: map[string]string{"side": "right"},
+			Code: failure.NoCredentials, Params: map[string]string{"side": "right"},
 		},
 		`left side "nas:photos": dial tcp 192.168.1.20:22: connect: connection refused`: {
 			Code: failure.Unreachable, Params: map[string]string{"side": "left"},
@@ -110,7 +110,10 @@ func TestBackendErrorsAreNamedWithTheirSide(t *testing.T) {
 			Code: failure.QuotaExceeded,
 		},
 		`the right side could not be opened: couldn't connect to ssh-agent: SSH agent requested, but could not detect Pageant`: {
-			Code: failure.SignInFailed, Params: map[string]string{"side": "right"},
+			Code: failure.NoCredentials, Params: map[string]string{"side": "right"},
+		},
+		"cannot read nas:: couldn't connect to ssh-agent: SSH agent requested but SSH_AUTH_SOCK not-specified": {
+			Code: failure.NoCredentials,
 		},
 		"the drive the left side lives on is not attached: USB disk (label Photos)": {
 			Code: failure.VolumeMissing, Params: map[string]string{"side": "left"},

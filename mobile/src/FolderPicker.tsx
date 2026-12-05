@@ -9,7 +9,7 @@ import { appearance, setAppearance, useAppearance } from "./settings";
 import { DIALOG } from "./layout";
 import { softOn, space, text, TOUCH } from "./theme";
 import { Body, Button, Caption, Empty, Press, Toggle, useKeyboardOverlap, useTheme } from "./ui";
-import { silentTarget, withPatience } from "../../web/src/lib/outOfReach";
+import { pickTrouble, silentTarget, withPatience } from "../../web/src/lib/outOfReach";
 import { labelledSide, targetLabel } from "../../web/src/lib/targetLabels";
 
 /**
@@ -75,14 +75,14 @@ export function FolderPicker({
     } catch (e) {
       // The listing stays, so an unreadable folder does not jump back to the top.
       const id = silentTarget(path, e);
-      if (id === undefined) setError((e as Error).message);
+      if (id === undefined) setError(pickTrouble(path, e, t));
       else setSilent({ id, path });
       return false;
     } finally {
       setBusy(false);
       setOpening(null);
     }
-  }, []);
+  }, [t]);
 
   /**
    * Opens the folder above, or the top where that cannot be read: above the

@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	_ "github.com/rclone/rclone/backend/alias"
+	_ "github.com/rclone/rclone/backend/sftp"
 	_ "github.com/rclone/rclone/backend/webdav"
 
 	"github.com/junkerderprovinz/arrowloop/internal/appdata"
@@ -169,6 +170,44 @@ func TestATargetThatDoesNotAnswerIsNamedAsOutOfReach(t *testing.T) {
 	}
 	if body.Failure == nil || body.Failure.Code != "unreachable" {
 		t.Errorf("failure = %+v for %q, want unreachable", body.Failure, body.Error)
+	}
+}
+
+// An SFTP target saved without a password or a key makes rclone ask an SSH
+// agent, and the picker should say what is missing in words a person reads.
+func TestATargetWithoutPasswordOrKeyIsNamedByItsLabel(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		if _, err := os.Stat(`\\.\pipe\openssh-ssh-agent`); err == nil {
+			t.Skip("an SSH agent runs here, so rclone goes on to dial")
+		}
+	}
+	t.Setenv("SSH_AUTH_SOCK", "")
+	h := newHarness(t)
+	withRcloneConfig(t)
+	id, err := remotes.Add("deadnas", "sftp", map[string]string{"host": "127.0.0.1", "port": "1", "user": "demo"})
+	if err != nil {
+		t.Fatalf("save the target: %v", err)
+	}
+
+	resp, err := h.srv.Client().Get(h.srv.URL + "/api/browse?path=" + url.QueryEscape(id+":"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var body struct {
+		Error   string `json:"error"`
+		Failure *struct {
+			Code string `json:"code"`
+		} `json:"failure"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
+		t.Fatal(err)
+	}
+	if body.Failure == nil || body.Failure.Code != "noCredentials" {
+		t.Errorf("failure = %+v for %q, want noCredentials", body.Failure, body.Error)
+	}
+	if strings.Contains(body.Error, id) || !strings.Contains(body.Error, "deadnas") {
+		t.Errorf("the error reads %q, want the label rather than the id %s", body.Error, id)
 	}
 }
 

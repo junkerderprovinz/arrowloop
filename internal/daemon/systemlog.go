@@ -31,6 +31,7 @@ func (r *Runner) trouble(source, format string, args ...any) {
 var unreached = map[string]bool{
 	failure.Unreachable:          true,
 	failure.SignInFailed:         true,
+	failure.NoCredentials:        true,
 	failure.SignInAgain:          true,
 	failure.TwoFactorRefused:     true,
 	failure.HostKeyChanged:       true,

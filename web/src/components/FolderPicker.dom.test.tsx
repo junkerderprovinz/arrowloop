@@ -220,6 +220,22 @@ describe('the folder picker on a target that does not answer', () => {
   })
 })
 
+describe('the folder picker on a target without a password or a key', () => {
+  afterEach(() => learnTargets([]))
+
+  it("says what the target needs instead of the engine's words", async () => {
+    learnTargets([{ name: 'eb7ff8a8837b', label: 'deadnas' }])
+    const { host } = offHost({
+      message: "cannot read deadnas: couldn't connect to ssh-agent: SSH agent requested but SSH_AUTH_SOCK not-specified",
+      failure: { code: 'noCredentials' },
+    })
+    open(host, '', placeOffers([], [{ name: 'eb7ff8a8837b', label: 'deadnas', type: 'sftp' }], t))
+    fireEvent.click(await screen.findByRole('button', { name: /deadnas/ }))
+    expect(await screen.findByText(t('pick.noCredentials', { target: 'deadnas' }))).toBeTruthy()
+    expect(screen.queryByText(/ssh-agent/)).toBeNull()
+  })
+})
+
 describe('the folder picker on a renamed target', () => {
   afterEach(() => learnTargets([]))
 
