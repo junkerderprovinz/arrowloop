@@ -137,7 +137,6 @@ describe('the jobs page', () => {
     await loaded()
     expect(screen.queryByTestId('status-head')).toBeNull()
     expect(screen.queryByText('Waiting')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Filter' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Search' })).toBeNull()
   })
 
@@ -353,6 +352,97 @@ describe('job groups', () => {
     )
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'New group' })).toBeNull())
     expect(screen.getByRole('combobox', { name: 'Group' }).textContent).toContain('Photos')
+  })
+})
+
+describe('filtering and sorting the list', () => {
+  const sortBy = (name: string) => {
+    fireEvent.click(screen.getByRole('button', { name: 'Sort' }))
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Sort' })).getByRole('tab', { name }))
+  }
+  const filterBy = (text: string) => {
+    fireEvent.click(screen.getByRole('button', { name: 'Filter' }))
+    fireEvent.change(within(screen.getByRole('dialog', { name: 'Filter' })).getByRole('textbox', { name: 'Name contains' }), {
+      target: { value: text },
+    })
+  }
+
+  it('orders the jobs by name and keeps the order in this browser', async () => {
+    page()
+    await loaded()
+    sortBy('Name A to Z')
+    expect(shownOrder()).toEqual(['music', 'photos'])
+    expect(JSON.parse(localStorage.getItem('arrowloop.jobList') ?? '{}')).toMatchObject({ sort: 'name' })
+  })
+
+  it('puts the job that ran last first', async () => {
+    page({ jobs: [job('photos'), job('music', { recent: [{ ...ran('music'), Finished: '2027-03-02T03:00:00Z' }] })] })
+    await loaded()
+    sortBy('Last run')
+    expect(shownOrder()).toEqual(['music', 'photos'])
+  })
+
+  it('shows only the jobs whose name holds the text', async () => {
+    page()
+    await loaded()
+    filterBy('PHO')
+    expect(shownOrder()).toEqual(['photos'])
+    expect(screen.getByText('Filtered')).toBeTruthy()
+  })
+
+  it('says when the filter hides every job and shows them all again from there', async () => {
+    page()
+    await loaded()
+    filterBy('zzz')
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryAllByTestId('job-row')).toHaveLength(0)
+    expect(screen.getByText(en['list.noneShown'])).toBeTruthy()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Show everything' })[0]!)
+    expect(shownOrder()).toEqual(['photos', 'music'])
+  })
+
+  it('shows a group in the colour asked for, with its jobs', async () => {
+    config.mockImplementation(() =>
+      Promise.resolve({
+        jobs: [{ ...pair()[0], group: 'backup' }, pair()[1]],
+        groups: [{ id: 'backup', name: 'Backup', color: 'teal' }],
+      }),
+    )
+    page()
+    await screen.findByText('Backup')
+    fireEvent.click(screen.getByRole('button', { name: 'Filter' }))
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Filter' })).getByRole('tab', { name: 'Teal' }))
+    expect([...document.querySelectorAll('[data-job]')].map((n) => n.getAttribute('data-job'))).toEqual(['group:backup', 'photos'])
+  })
+
+  it('says why a held job stays put in a sorted list, and opens nothing', async () => {
+    localStorage.setItem('arrowloop.jobList', JSON.stringify({ sort: 'lastRun', filter: { text: '', color: '' } }))
+    page()
+    await loaded()
+    vi.useFakeTimers()
+    try {
+      fireEvent.pointerDown(row('music'), { button: 0, pointerId: 1, pointerType: 'mouse', clientX: 10, clientY: 10 })
+      act(() => vi.advanceTimersByTime(300))
+      expect(row('music').className).not.toContain('glim-drag-lift')
+      fireEvent.pointerUp(document, { pointerId: 1, pointerType: 'mouse' })
+      fireEvent.click(row('music'), { detail: 1 })
+    } finally {
+      vi.useRealTimers()
+    }
+    expect(opened).not.toHaveBeenCalled()
+    expect(screen.getByText(/^Sorted: Last run\. Choose Manual order under Sort/)).toBeTruthy()
+  })
+
+  it('turns the moves off while a filter is on, and says how to get them back', async () => {
+    page()
+    await loaded()
+    filterBy('s')
+    fireEvent.keyDown(document, { key: 'Escape' })
+    fireEvent.keyDown(screen.getByRole('button', { name: 'music' }), { key: 'ArrowUp', altKey: true })
+    expect(orderJobs).not.toHaveBeenCalled()
+    expect(screen.getByText(/^A filter hides some jobs/)).toBeTruthy()
+    const menu = await more('photos')
+    expect((menu.getByRole('menuitem', { name: 'Move down' }) as HTMLButtonElement).disabled).toBe(true)
   })
 })
 

@@ -388,6 +388,8 @@ export type RawJob = {
   group?: string
   /** One of JOB_COLORS, for the job's row. */
   color?: string
+  /** When the engine first saved the job, which the list can sort by. */
+  created?: string
   [key: string]: unknown
 }
 

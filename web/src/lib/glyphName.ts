@@ -156,6 +156,7 @@ const RULES: Rule[] = [
   [/export|^history\.download$/i, 'IconExport'],
   [/download/i, 'IconDownload'],
   [/^history\.filter$|^list\.filter$/i, 'IconFilter'],
+  [/^list\.sort$/i, 'IconSort'],
   [/^list\.search$/i, 'IconSearch'],
   [/import/i, 'IconImport'],
   [/upload/i, 'IconUpload'],

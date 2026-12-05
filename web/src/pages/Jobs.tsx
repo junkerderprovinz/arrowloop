@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { EmptyState } from '@glimstone/react/EmptyState'
 import { ListTable, type ListColumn } from '@glimstone/react/ListTable'
 
 import { Empty, Stack } from '../components/Shell'
@@ -14,6 +15,8 @@ import { JobStatusLine } from '../components/JobStatusLine'
 import { remoteMore, useOtherInstances, useRemoteRun } from '../components/OtherInstances'
 import { Card } from '../lib/glimstone/Card'
 import { Badge } from '../lib/glimstone/Badge'
+import { Button } from '../lib/glimstone/Button'
+import { JobListTools, SORT_NAME } from '../components/JobListTools'
 import { useJobConfig } from './Editor'
 import { useEngineSettings } from './settings/engineSettings'
 import type { Finding } from '../lib/anomalies'
@@ -29,6 +32,7 @@ import { jobStatus } from '../lib/jobList'
 import { byJobOrder, stepJob } from '../lib/jobOrder'
 import { arrange, dragIds, groupState, groupsInOrder, headingOf, intoGroup, moveGroup, placedByGroups, placedFrom, type JobGroup } from '../lib/jobGroups'
 import { chosenColor } from '../lib/jobColor'
+import { filtering, listShown, NO_FILTER, passes, PLAIN_LOOK, readLook, type Facts, type ListLook } from '../lib/jobListView'
 import { JobGroupHead, JobGroupWindow, newGroupId, ownPress } from '../components/JobGroupHead'
 import { ConfirmWindow } from '../components/ConfirmWindow'
 import { IconTrash } from '../components/glyphs'
@@ -50,7 +54,9 @@ import { useToast } from '../lib/toast'
  * The cards and rows stand in the engine's order. Holding the mouse button
  * or a finger on a job or a group's heading lifts it to be dragged, and Alt
  * with an arrow key or its menu moves it a place. The first move makes that
- * order the person's own.
+ * order the person's own. Filter and Sort above them narrow and order the
+ * list for this browser, and while either is on a held job says why it stays
+ * put rather than lifting, since a move could not keep its place.
  */
 export function Jobs({
   jobs,
@@ -67,7 +73,7 @@ export function Jobs({
   conflicts?: Pick<OpenConflict, 'job'>[]
   onSaved: () => void
 }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const push = useToast()
   const config = useJobConfig(onSaved)
   useConfigErrors(config)
@@ -109,11 +115,41 @@ export function Jobs({
     () => arrange(shown.map((j) => ({ name: j.name, group: filed?.[j.name] ?? settings.get(j.name)?.group })), groups),
     [shown, filed, settings, groups],
   )
+  const [look, setLook] = useListLook()
+  const narrowed = filtering(look.filter)
+  const locked = narrowed || look.sort !== 'manual'
+  const facts = useMemo(
+    () =>
+      new Map<string, Facts>(
+        shown.map((j) => [
+          j.name,
+          {
+            lastRun: j.recent[0]?.Finished ?? j.lastSuccess,
+            nextRun: j.disabled ? undefined : j.nextRun,
+            created: settings.get(j.name)?.created,
+            color: settings.get(j.name)?.color,
+          },
+        ]),
+      ),
+    [shown, settings],
+  )
+  const showing = useMemo(() => listShown(arranged, facts, look.filter, look.sort, lang), [arranged, facts, look, lang])
   const [folded, setFolded] = useFolded()
   // A group's heading carries its jobs, so they leave the list while it is held.
   const [carried, setCarried] = useState<string | null>(null)
   const hidden = carried ? new Set([...folded, carried]) : folded
-  const ids = dragIds(arranged, hidden)
+  const ids = dragIds(showing, hidden)
+
+  // A move in a sorted or filtered list would have no place to keep, so it is
+  // refused with what to change instead.
+  function lockedWhy(): string {
+    const why: string[] = []
+    if (look.sort !== 'manual') {
+      why.push(t('jobs.sortedNoDrag', { order: t(SORT_NAME[look.sort]), manual: t('jobs.sort.manual'), sort: t('list.sort') }))
+    }
+    if (narrowed) why.push(t('jobs.filteredNoDrag', { showAll: t('list.showAll') }))
+    return why.join(' ')
+  }
 
   function place(next: string[]) {
     // A heading that moved changes only the groups' order: every job keeps its
@@ -155,6 +191,7 @@ export function Jobs({
         const group = headingOf(over)
         if (group !== undefined && folded.has(group)) setFolded(group)
       },
+      locked: locked ? () => push(lockedWhy(), 'warn') : undefined,
     },
   )
   useEffect(() => setCarried((drag.held && headingOf(drag.held)) ?? null), [drag.held])
@@ -178,6 +215,10 @@ export function Jobs({
   function step(e: KeyboardEvent<HTMLElement>, id: string) {
     if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
     e.preventDefault()
+    if (locked) {
+      push(lockedWhy(), 'warn')
+      return
+    }
     const by = e.key === 'ArrowUp' ? -1 : 1
     const group = headingOf(id)
     if (group !== undefined) shiftGroup(group, by)
@@ -194,10 +235,11 @@ export function Jobs({
   // The two moves at the end of a job's or a group's menu, for those who use
   // neither a mouse nor the keys.
   function moves(at: { first: boolean; last: boolean }, act: (by: -1 | 1) => void): MenuEntry[] {
+    const tip = locked ? lockedWhy() : undefined
     return [
       '-',
-      { label: t('jobs.moveUp'), labelKey: 'jobs.moveUp', disabled: at.first, onSelect: () => act(-1) },
-      { label: t('jobs.moveDown'), labelKey: 'jobs.moveDown', disabled: at.last, onSelect: () => act(1) },
+      { label: t('jobs.moveUp'), labelKey: 'jobs.moveUp', disabled: locked || at.first, tip, onSelect: () => act(-1) },
+      { label: t('jobs.moveDown'), labelKey: 'jobs.moveDown', disabled: locked || at.last, tip, onSelect: () => act(1) },
     ]
   }
 
@@ -247,7 +289,9 @@ export function Jobs({
     api.runGroup(group.id).then(onSaved, (e: Error) => push(e.message, 'fail'))
   }
 
-  const draftCards = drafts.map(({ job, at }, i) => (
+  const draftsShown = narrowed ? drafts.filter(({ job }) => passes(job.name ?? '', job.color, look.filter, lang)) : drafts
+  const hidesAll = narrowed && showing.loose.length === 0 && showing.groups.length === 0 && draftsShown.length === 0
+  const draftCards = draftsShown.map(({ job, at }, i) => (
     <DraftCard key={`draft-${at}`} name={job.name || t('edit.unnamed')} hueIndex={shown.length + i} onOpen={() => menu.edit(at, false)} />
   ))
 
@@ -273,6 +317,19 @@ export function Jobs({
         </>
       ) : (
         <>
+          <JobListTools look={look} onChange={setLook} />
+          {hidesAll && (
+            <Card title={t('nav.jobs')} hueIndex={0}>
+              <EmptyState
+                nested
+                glyph={<IconSync />}
+                title={t('list.noneShown')}
+                action={
+                  <Button label={t('list.showAll')} labelKey="list.showAll" tone="subtle" onClick={() => setLook({ ...look, filter: NO_FILTER })} />
+                }
+              />
+            </Card>
+          )}
           {/* The list is the cards' offsetParent, which a drag measures in. Cards
               and rows alike are as wide as the list, so they tremble as rows. */}
           <ul ref={list} className={`glim-drag-rows relative flex flex-col ${view === 'compact' ? 'gap-2' : 'gap-8'}`}>
@@ -752,6 +809,27 @@ function DraftCard({ name, hueIndex, onOpen }: { name: string; hueIndex: number;
       </Card>
     </li>
   )
+}
+
+/** The order and the filter somebody set for the list, kept in this browser as the folded groups are. */
+function useListLook(): [ListLook, (next: ListLook) => void] {
+  const KEY = 'arrowloop.jobList'
+  const [look, setLook] = useState<ListLook>(() => {
+    try {
+      return readLook(localStorage.getItem(KEY))
+    } catch {
+      return PLAIN_LOOK
+    }
+  })
+  function change(next: ListLook) {
+    setLook(next)
+    try {
+      localStorage.setItem(KEY, JSON.stringify(next))
+    } catch {
+      // A browser that keeps nothing still sorts and filters for this visit.
+    }
+  }
+  return [look, change]
 }
 
 /**

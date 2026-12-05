@@ -100,6 +100,11 @@ export interface ReorderOptions {
   takes?: (held: string, over: string) => boolean
   /** Told once the held item has rested on one that takes it, so a folded group can open. */
   onRest?: (over: string) => void
+  /**
+   * Set while the order cannot change, as in a sorted list. A press that would
+   * lift calls it instead, so the list can say why, and its click is swallowed.
+   */
+  locked?: () => void
 }
 
 /**
@@ -172,6 +177,13 @@ export function useReorder(
   }
 
   function lift(id: string, downY: number) {
+    const locked = optionsRef.current.locked
+    if (locked) {
+      cancelPress()
+      swallow.current = true
+      locked()
+      return
+    }
     const node = nodeOf(id)
     if (!node) return
     const scale = liftScale(node)

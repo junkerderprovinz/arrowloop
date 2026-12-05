@@ -415,7 +415,7 @@ function ResizeHandle({
 }
 
 /** What a head's ▾ opens, under the ▾, until a press outside it or Escape. */
-function FilterPanel({
+export function FilterPanel({
   label,
   anchor,
   onClose,
