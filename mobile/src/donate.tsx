@@ -149,7 +149,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
               accessibilityLabel={t("about.cryptoTitle")}
               onLayout={(e) => setTile(Math.floor((e.nativeEvent.layout.width - 3 * space.sm) / 4))}
             >
-              {CRYPTO_COINS.map((c, i) => {
+              {tile > 0 && CRYPTO_COINS.map((c, i) => {
                 const on = c.id === coin.id;
                 const chosen = selection(i);
                 const lit = coinTile(c.id);
@@ -171,7 +171,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
                     // the picked coin is filled as every selection is.
                     style={({ pressed }) => [
                       styles.tile,
-                      tile > 0 ? { flexBasis: tile, height: tile, flexGrow: 0 } : null,
+                      { width: tile, height: tile },
                       {
                         ...corners.control,
                         backgroundColor: pressed && lit ? lit.color : p.surface2,
@@ -256,14 +256,12 @@ const styles = StyleSheet.create({
   note: { fontSize: DENSE, textAlign: "center" },
   copyRow: { flexDirection: "row", alignSelf: "stretch" },
 
-  // Four across at any width, each as tall as it is wide once the grid has
-  // been measured. In a row Yoga sizes a tile from its basis, ignoring width
-  // and taking aspectRatio before flexGrow, so the measured side replaces the
-  // basis.
+  // Four across at any width, each as tall as it is wide. The tiles wait for
+  // the grid's width and take their side from it: a percentage basis set on
+  // the first render stays in force on Android even after a fixed width or
+  // basis replaces it.
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   tile: {
-    flexBasis: "20%",
-    flexGrow: 1,
     minHeight: TOUCH + 8,
     alignItems: "center",
     justifyContent: "center",
