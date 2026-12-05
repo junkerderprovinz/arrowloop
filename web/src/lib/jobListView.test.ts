@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { arrange } from './jobGroups'
-import { colorMatches, listShown, NO_FILTER, PLAIN_LOOK, readLook, sortedNames, type Facts } from './jobListView'
+import { colorMatches, colorsInUse, listShown, NO_FILTER, PLAIN_LOOK, readLook, sortedNames, type Facts } from './jobListView'
 
 const facts = new Map<string, Facts>([
   ['notes', { lastRun: '2026-12-01T10:00:00Z', created: '2026-01-05T00:00:00Z', color: 'red' }],
@@ -40,6 +40,12 @@ describe('a colour the filter asks for', () => {
     expect(colorMatches('#123456', 'own')).toBe(true)
     expect(colorMatches('red', 'own')).toBe(false)
     expect(colorMatches('teal', '')).toBe(true)
+  })
+})
+
+describe('the colours a filter offers', () => {
+  it('are the ones jobs and groups wear, the palette in its order and mixed ones after it', () => {
+    expect(colorsInUse(['teal', undefined, '#AABBCC', 'red', 'teal', '', '#112233'])).toEqual(['red', 'teal', '#112233', '#aabbcc'])
   })
 })
 

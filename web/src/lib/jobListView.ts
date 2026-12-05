@@ -2,7 +2,7 @@
 // name and by colour, and an order other than the manual one. Shared with the
 // phone, which imports it as it is.
 
-import { ownColor, type Arranged, type JobGroup } from './jobGroups'
+import { JOB_COLORS, ownColor, type Arranged, type JobGroup } from './jobGroups'
 
 /** The orders the list can stand in, the manual one first. */
 export const JOB_SORTS = ['manual', 'lastRun', 'nextRun', 'created', 'name'] as const
@@ -11,8 +11,8 @@ export type JobSort = (typeof JOB_SORTS)[number]
 
 /**
  * What the list shows: jobs and groups whose name holds `text`, and of the
- * colour `color`, which is empty for any, `none`, a palette name or `own`
- * for any mixed one.
+ * colour `color`, which is empty for any, `none`, a palette name, a mixed
+ * #rrggbb, or `own` for any mixed one.
  */
 export interface JobFilter {
   text: string
@@ -59,7 +59,13 @@ export function colorMatches(color: string | undefined, want: string): boolean {
   if (want === '') return true
   if (want === 'none') return !color
   if (want === 'own') return ownColor(color) !== undefined
-  return color === want
+  return (ownColor(color) ?? color) === want
+}
+
+/** The colours jobs and groups wear, the palette ones in its order and mixed ones after them. */
+export function colorsInUse(colors: readonly (string | undefined)[]): string[] {
+  const worn = new Set(colors.map((c) => ownColor(c) ?? c))
+  return [...JOB_COLORS.filter((c) => worn.has(c)), ...[...worn].flatMap((c) => ownColor(c) ?? []).sort()]
 }
 
 /** Whether a job or a group of this name and colour passes the filter. */

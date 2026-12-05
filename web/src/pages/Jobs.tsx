@@ -32,7 +32,7 @@ import { jobStatus } from '../lib/jobList'
 import { byJobOrder, stepJob } from '../lib/jobOrder'
 import { arrange, dragIds, groupState, groupsInOrder, headingOf, moveGroup, placedByGroups, placedFrom, type JobGroup } from '../lib/jobGroups'
 import { chosenColor } from '../lib/jobColor'
-import { filtering, listShown, NO_FILTER, passes, PLAIN_LOOK, readLook, type Facts, type ListLook } from '../lib/jobListView'
+import { colorsInUse, filtering, listShown, NO_FILTER, passes, PLAIN_LOOK, readLook, type Facts, type ListLook } from '../lib/jobListView'
 import { JobGroupCard, JobGroupWindow, newGroupId, ownPress } from '../components/JobGroupCard'
 import { ConfirmWindow } from '../components/ConfirmWindow'
 import { IconTrash } from '../components/glyphs'
@@ -133,6 +133,7 @@ export function Jobs({
       ),
     [shown, settings],
   )
+  const worn = useMemo(() => colorsInUse([...(config.jobs ?? []).map((j) => j.color), ...groups.map((g) => g.color)]), [config.jobs, groups])
   const showing = useMemo(() => listShown(arranged, facts, look.filter, look.sort, lang), [arranged, facts, look, lang])
   const [folded, setFolded] = useFolded()
   // A group's card carries its jobs, so they leave the list while it is held.
@@ -423,7 +424,7 @@ export function Jobs({
       )}
 
       <PageActions>
-        {!nothing && !listed && <JobListTools look={look} onChange={setLook} />}
+        {!nothing && !listed && <JobListTools look={look} colors={worn} onChange={setLook} />}
         <Menu
           label={t('list.more')}
           labelKey="list.more"

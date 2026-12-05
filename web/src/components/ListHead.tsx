@@ -518,15 +518,17 @@ export function FilterChoice<T extends string>({
   options,
   value,
   onChange,
+  titled = true,
 }: {
   label: string
   options: Option<T>[]
   value: T
   onChange: (next: T) => void
+  titled?: boolean
 }) {
   return (
     <div className="al-choice-list flex flex-col gap-1.5">
-      <span className="text-meta text-stone-textMuted">{label}</span>
+      {titled && <span className="text-meta text-stone-textMuted">{label}</span>}
       <Selector<T> label={label} options={options} value={value} onChange={onChange} scale="small" variant="chip" hug stack dense={options.length > DENSE_FROM} />
     </div>
   )

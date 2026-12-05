@@ -34,7 +34,7 @@ import {
   placedFrom,
   type JobGroup,
 } from "../../../web/src/lib/jobGroups";
-import { filtering, listShown, NO_FILTER, type Facts } from "../../../web/src/lib/jobListView";
+import { colorsInUse, filtering, listShown, NO_FILTER, type Facts } from "../../../web/src/lib/jobListView";
 import { byJobOrder, stepJob } from "../../../web/src/lib/jobOrder";
 import { mayRun, mayRunAll } from "../fileAccess";
 import { barFit, jobsBar, type BarButton } from "../jobsBar";
@@ -251,6 +251,7 @@ export function Jobs() {
   const [regrouped, setRegrouped] = useState<JobGroup[] | null>(null);
   const [filed, setFiled] = useState<Record<string, string> | null>(null);
   const groups = useMemo(() => regrouped ?? config?.groups ?? [], [regrouped, config]);
+  const worn = useMemo(() => colorsInUse([...(config?.jobs ?? []).map((j) => j.color), ...groups.map((g) => g.color)]), [config, groups]);
   const settings = useMemo(() => new Map((config?.jobs ?? []).map((j) => [j.name, j])), [config]);
   const arranged = useMemo(
     () => arrange(shown.map((j) => ({ name: j.name, group: filed?.[j.name] ?? settings.get(j.name)?.group })), groups),
@@ -673,7 +674,7 @@ export function Jobs() {
                 tintColor={accent}
               />
             }
-            ListHeaderComponent={listed ? head : jobs.length > 0 ? <JobListTools look={look} onChange={setLook} /> : null}
+            ListHeaderComponent={listed ? head : jobs.length > 0 ? <JobListTools look={look} colors={worn} onChange={setLook} /> : null}
             ListEmptyComponent={
               listed ? (
                 <ListPiece>

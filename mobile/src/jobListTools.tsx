@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { JOB_COLORS } from "../../web/src/lib/jobGroups";
+import { ownColor } from "../../web/src/lib/jobGroups";
 import { filtering, JOB_SORTS, NO_FILTER, PLAIN_LOOK, readLook, type JobSort, type ListLook } from "../../web/src/lib/jobListView";
 import { Dropdown } from "./choiceRow";
 import { Field } from "./fields";
@@ -23,11 +23,11 @@ export const SORT_NAME: Record<JobSort, TranslationKey> = {
   name: "jobs.sort.name",
 };
 
-function colorName(color: string): TranslationKey {
-  if (color === "") return "color.any";
-  if (color === "none") return "color.none";
-  if (color === "own") return "color.own";
-  return `color.${color}` as TranslationKey;
+const COLOR_NAME: Record<string, TranslationKey> = { "": "color.any", none: "color.none", own: "color.own" };
+
+function colorName(color: string, t: (key: TranslationKey) => string): string {
+  if (ownColor(color)) return `${t("color.own")} ${color}`;
+  return t(COLOR_NAME[color] ?? (`color.${color}` as TranslationKey));
 }
 
 /** The order and the filter somebody set for the list, kept on this phone as the folded groups are. */
@@ -49,15 +49,15 @@ export function useListLook(): [ListLook, (next: ListLook) => void] {
  * The two buttons above the cards, each opening its sheet, and while a filter
  * narrows the list the line that says how and shows everything again.
  */
-export function JobListTools({ look, onChange }: { look: ListLook; onChange: (next: ListLook) => void }) {
+export function JobListTools({ look, colors: worn, onChange }: { look: ListLook; colors: string[]; onChange: (next: ListLook) => void }) {
   const { t } = useT();
   const { p } = useTheme();
   const [open, setOpen] = useState<"filter" | "sort" | null>(null);
   const narrowed = filtering(look.filter);
-  const colors = ["", "none", ...JOB_COLORS, "own"].map((value) => ({ value, label: t(colorName(value)) }));
+  const colors = ["", ...worn].map((value) => ({ value, label: colorName(value, t) }));
   const what = [
     ...(look.filter.text.trim() ? [`${t("jobs.filterText")} "${look.filter.text.trim()}"`] : []),
-    ...(look.filter.color ? [t(colorName(look.filter.color))] : []),
+    ...(look.filter.color ? [colorName(look.filter.color, t)] : []),
   ];
 
   return (

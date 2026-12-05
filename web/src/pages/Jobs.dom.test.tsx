@@ -575,6 +575,29 @@ describe('filtering and sorting the list', () => {
     expect(screen.queryByText('Filtered')).toBeNull()
   })
 
+  it('offers only the colours the jobs and groups wear, a mixed one among them', async () => {
+    config.mockImplementation(() =>
+      Promise.resolve({
+        jobs: [{ ...pair()[0], group: 'backup' }, { ...pair()[1], color: '#AABBCC' }],
+        groups: [{ id: 'backup', name: 'Backup', color: 'teal' }],
+      }),
+    )
+    page()
+    await screen.findByText('Backup')
+    fireEvent.click(screen.getByRole('button', { name: 'Filter' }))
+    const colors = within(screen.getByRole('radiogroup', { name: 'Colour' }))
+    expect(colors.getAllByRole('radio').map((r) => r.getAttribute('aria-label'))).toEqual(['Teal', 'Own colour #aabbcc'])
+    fireEvent.click(colors.getByRole('radio', { name: 'Own colour #aabbcc' }))
+    expect(shownOrder()).toEqual(['music'])
+  })
+
+  it('lists the orders without a heading over them', async () => {
+    page()
+    await loaded()
+    fireEvent.click(screen.getByRole('button', { name: 'Sort' }))
+    expect(within(screen.getByRole('dialog', { name: 'Sort' })).queryByText('Order')).toBeNull()
+  })
+
   it('says why a held job stays put in a sorted list, and opens nothing', async () => {
     localStorage.setItem('arrowloop.jobList', JSON.stringify({ sort: 'lastRun', filter: { text: '', color: '' } }))
     page()
