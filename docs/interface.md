@@ -531,6 +531,8 @@ row on **Look** brings back the original one.
 - **General**: the settings backup, with Export and Import side by side and
   in its (i) what they cover and that Import also takes a FolderSync backup
   or export or a luckyBackup profile ([Configuration](configuration.md#moving-over-from-foldersync-or-luckybackup)).
+  Export asks for an optional password that locks the install's key in the
+  file ([Configuration](configuration.md#backup-and-restore)).
   Then the workload (bandwidth limit, jobs at once and the run log file), and
   **History**: how many days a run is kept, **Keep forever**, and **Delete**,
   which removes the older runs at once while the last run of every job stays.

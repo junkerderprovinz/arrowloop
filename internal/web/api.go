@@ -258,12 +258,14 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/settings", s.readSettings)
 	mux.HandleFunc("PUT /api/settings", s.writeSettings)
 	mux.HandleFunc("POST /api/notify/test", s.testNotify)
-	mux.HandleFunc("POST /api/key/show", s.showKey)
+	mux.HandleFunc("POST /api/key/backup", s.downloadBackup)
+	mux.HandleFunc("POST /api/key/restore", s.restoreKey)
 	if s.VPN != nil {
 		s.vpnRoutes(mux)
 	}
 	mux.HandleFunc("GET /api/config/raw", s.readRawConfig)
 	mux.HandleFunc("PUT /api/config/raw", s.replaceConfig)
+	mux.HandleFunc("POST /api/config/restore", s.restoreBackup)
 	mux.HandleFunc("GET /api/config/backups", s.listBackups)
 	mux.HandleFunc("GET /api/config/backups/{name}", s.readBackup)
 	mux.HandleFunc("POST /api/import/check", s.checkImport)
@@ -1000,7 +1002,8 @@ func (s *Server) readRawConfig(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(s.Runner.Config().Raw())
 }
 
-// replaceConfig puts a whole saved configuration back.
+// replaceConfig puts a whole saved configuration back. A backup locked with
+// a password goes through restoreBackup, which takes the password too.
 func (s *Server) replaceConfig(w http.ResponseWriter, r *http.Request) {
 	// Four megabytes is far more than any real configuration.
 	doc, err := io.ReadAll(io.LimitReader(r.Body, 4<<20))
@@ -1008,16 +1011,7 @@ func (s *Server) replaceConfig(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
 		return
 	}
-	s.saving.Lock()
-	defer s.saving.Unlock()
-	s.backUpFirst()
-	next, err := s.Runner.Config().Replace(doc)
-	if err != nil {
-		writeError(w, http.StatusBadRequest, err)
-		return
-	}
-	s.Runner.Reload(next)
-	writeJSON(w, http.StatusOK, map[string]any{"jobs": len(next.Jobs)})
+	s.restore(w, doc, "")
 }
 
 // backUpFirst keeps the setup an import is about to change. A failed backup

@@ -1,34 +1,47 @@
 package web_test
 
 import (
+	"bytes"
 	"encoding/hex"
 	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/junkerderprovinz/parleyport/kit/signin"
 
+	"github.com/junkerderprovinz/arrowloop/internal/security"
 	"github.com/junkerderprovinz/arrowloop/internal/web"
 )
 
 const keyPassword = "a long enough passphrase"
 
-// keyServer stands a server on the test's key up, with keyPassword set in the
-// interface unless password is empty.
-func keyServer(t *testing.T, password string, key []byte) *httptest.Server {
-	t.Helper()
-	t.Setenv(web.PasswordHashEnv, "")
-	h := newHarness(t)
-	auth := web.OpenSignIn(t, h.dir, testKey, password)
-	return newServer(t, &web.Server{History: h.history, Runner: h.runner, SignIn: auth, Key: key})
+// backedUpKey is the key of the install a backup comes from.
+var backedUpKey = bytes.Repeat([]byte{0x5a}, 32)
+
+type keyHarness struct {
+	*harness
+	srv *httptest.Server
 }
 
-func sendKey(t *testing.T, c *http.Client, srv *httptest.Server, path, body string, header ...string) (int, string) {
+// keyServer stands a server on the test's key up, with keyPassword set in the
+// interface unless password is empty.
+func keyServer(t *testing.T, password string, key []byte) keyHarness {
 	t.Helper()
-	req, err := http.NewRequest(http.MethodPost, srv.URL+path, strings.NewReader(body))
+	t.Setenv(web.PasswordHashEnv, "")
+	t.Setenv(security.KeyEnv, "")
+	h := newHarness(t)
+	auth := web.OpenSignIn(t, h.dir, testKey, password)
+	return keyHarness{h, newServer(t, &web.Server{History: h.history, Runner: h.runner, SignIn: auth, Key: key})}
+}
+
+func sendKey(t *testing.T, c *http.Client, srv *httptest.Server, method, path, body string, header ...string) (int, string) {
+	t.Helper()
+	req, err := http.NewRequest(method, srv.URL+path, strings.NewReader(body))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,68 +58,185 @@ func sendKey(t *testing.T, c *http.Client, srv *httptest.Server, path, body stri
 	return resp.StatusCode, string(out)
 }
 
-func shownKey(t *testing.T, body string) string {
+func asJSON(t *testing.T, v any) string {
 	t.Helper()
-	var v struct{ Key string }
-	if err := json.Unmarshal([]byte(body), &v); err != nil {
-		t.Fatalf("the answer %s is not the key: %v", body, err)
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
 	}
-	return v.Key
+	return string(b)
 }
 
-func TestTheKeyIsShownWhileNobodyCanSignIn(t *testing.T) {
-	srv := keyServer(t, "", testKey)
-	status, body := sendKey(t, sameSite(), srv, "/api/key/show", "{}")
-	if status != http.StatusOK || shownKey(t, body) != hex.EncodeToString(testKey) {
-		t.Fatalf("the key = %d %s, want %x", status, body, testKey)
+// backupOf is the harness's configuration as an install with key downloads it.
+func (h keyHarness) backupOf(t *testing.T, key []byte, password string) []byte {
+	t.Helper()
+	doc, err := os.ReadFile(h.configPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	backup, err := security.AddBackupKey(doc, key, password)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return backup
+}
+
+func (h keyHarness) staged(t *testing.T) []byte {
+	t.Helper()
+	body, err := os.ReadFile(filepath.Join(h.dir, security.RestoredKeyFileName))
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, err := hex.DecodeString(strings.TrimSpace(string(body)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return key
+}
+
+func TestADownloadedBackupCarriesTheKey(t *testing.T) {
+	h := keyServer(t, "", testKey)
+	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", `{"password":""}`)
+	if status != http.StatusOK {
+		t.Fatalf("the backup = %d %s", status, body)
+	}
+	_, key, err := security.TakeBackupKey([]byte(body), "")
+	if err != nil || !bytes.Equal(key, testKey) {
+		t.Errorf("the backup carries %x, %v:\n%s", key, err, body)
 	}
 }
 
-func TestTheKeyIsShownOnlyToAFreshSignIn(t *testing.T) {
-	srv := keyServer(t, keyPassword, testKey)
+func TestADownloadedBackupWithAPasswordHidesTheKey(t *testing.T) {
+	h := keyServer(t, "", testKey)
+	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", `{"password":"open sesame"}`)
+	if status != http.StatusOK || strings.Contains(body, hex.EncodeToString(testKey)) {
+		t.Fatalf("the backup = %d %s", status, body)
+	}
+	_, key, err := security.TakeBackupKey([]byte(body), "open sesame")
+	if err != nil || !bytes.Equal(key, testKey) {
+		t.Errorf("the password opens %x, %v", key, err)
+	}
+}
+
+func TestTheBackupIsDownloadedOnlyByAFreshSignIn(t *testing.T) {
+	h := keyServer(t, keyPassword, testKey)
 	c := sameSite()
-	if status, body := sendKey(t, c, srv, "/api/key/show", "{}"); status != http.StatusUnauthorized {
-		t.Fatalf("the key before signing in = %d %s", status, body)
+	if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/backup", "{}"); status != http.StatusUnauthorized {
+		t.Fatalf("the backup before signing in = %d %s", status, body)
 	}
-	if status, body := sendKey(t, c, srv, signin.APIPrefix+"login", `{"password":"`+keyPassword+`"}`); status != http.StatusOK {
+	if status, body := sendKey(t, c, h.srv, http.MethodPost, signin.APIPrefix+"login", `{"password":"`+keyPassword+`"}`); status != http.StatusOK {
 		t.Fatalf("sign in = %d %s", status, body)
 	}
-	status, body := sendKey(t, c, srv, "/api/key/show", "{}")
-	if status != http.StatusOK || shownKey(t, body) != hex.EncodeToString(testKey) {
-		t.Fatalf("the key after signing in = %d %s, want %x", status, body, testKey)
+	if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/backup", "{}"); status != http.StatusOK || !strings.Contains(body, hex.EncodeToString(testKey)) {
+		t.Fatalf("the backup after signing in = %d %s", status, body)
 	}
 }
 
 // A token is never a sign-in from moments ago, however much it may open.
-func TestAnAPITokenNeverGetsTheKey(t *testing.T) {
-	srv := keyServer(t, keyPassword, testKey)
+func TestAnAPITokenNeverDownloadsTheKey(t *testing.T) {
+	h := keyServer(t, keyPassword, testKey)
 	c := sameSite()
-	sendKey(t, c, srv, signin.APIPrefix+"login", `{"password":"`+keyPassword+`"}`)
-	status, body := sendKey(t, c, srv, signin.APIPrefix+"me/tokens", `{"name":"everything","scopes":["all"]}`)
+	sendKey(t, c, h.srv, http.MethodPost, signin.APIPrefix+"login", `{"password":"`+keyPassword+`"}`)
+	status, body := sendKey(t, c, h.srv, http.MethodPost, signin.APIPrefix+"me/tokens", `{"name":"everything","scopes":["all"]}`)
 	if status != http.StatusOK {
 		t.Fatalf("making a token = %d %s", status, body)
 	}
 	var token struct{ Value string }
 	_ = json.Unmarshal([]byte(body), &token)
 
-	status, body = sendKey(t, &http.Client{}, srv, "/api/key/show", "{}", "Authorization", "Bearer "+token.Value)
+	status, body = sendKey(t, &http.Client{}, h.srv, http.MethodPost, "/api/key/backup", "{}", "Authorization", "Bearer "+token.Value)
 	if status != http.StatusForbidden || !strings.Contains(body, "signInAgain") || strings.Contains(body, hex.EncodeToString(testKey)) {
-		t.Errorf("the key with a token for everything = %d %s", status, body)
+		t.Errorf("the backup with a token for everything = %d %s", status, body)
 	}
 }
 
-func TestTheTokenForOtherProgramsNeverGetsTheKey(t *testing.T) {
+func TestTheTokenForOtherProgramsNeverDownloadsTheKey(t *testing.T) {
 	t.Setenv(web.APITokenEnv, "a-long-random-token-for-a-file-manager")
-	srv := keyServer(t, "", testKey)
-	status, body := sendKey(t, &http.Client{}, srv, "/api/key/show", "{}", "X-ArrowLoop-Token", "a-long-random-token-for-a-file-manager")
+	h := keyServer(t, "", testKey)
+	status, body := sendKey(t, &http.Client{}, h.srv, http.MethodPost, "/api/key/backup", "{}", "X-ArrowLoop-Token", "a-long-random-token-for-a-file-manager")
 	if status != http.StatusUnauthorized || strings.Contains(body, hex.EncodeToString(testKey)) {
-		t.Errorf("the key with the API token = %d %s", status, body)
+		t.Errorf("the backup with the API token = %d %s", status, body)
 	}
 }
 
-func TestAServerWithoutAnInstallKeyHasNoKeyToShow(t *testing.T) {
-	srv := keyServer(t, "", nil)
-	if status, body := sendKey(t, sameSite(), srv, "/api/key/show", "{}"); status != http.StatusNotFound {
-		t.Errorf("the key of a server without one = %d %s", status, body)
+func TestARestoreAsksForTheBackupsPassword(t *testing.T) {
+	h := keyServer(t, "", testKey)
+	backup := string(h.backupOf(t, backedUpKey, "open sesame"))
+	before, _ := os.ReadFile(h.configPath)
+
+	for password, code := range map[string]string{"": "backup-locked", "wrong": "backup-password"} {
+		status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/config/restore", asJSON(t, map[string]string{"doc": backup, "password": password}))
+		if status != http.StatusBadRequest || !strings.Contains(body, `"code":"`+code+`"`) {
+			t.Errorf("restoring with %q = %d %s", password, status, body)
+		}
+	}
+	if after, _ := os.ReadFile(h.configPath); !bytes.Equal(before, after) {
+		t.Errorf("a refused restore changed the configuration:\n%s", after)
+	}
+	if h.staged(t) != nil {
+		t.Error("a refused restore kept a key")
+	}
+
+	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/config/restore", asJSON(t, map[string]string{"doc": backup, "password": "open sesame"}))
+	if status != http.StatusOK {
+		t.Fatalf("restoring with the password = %d %s", status, body)
+	}
+	if !bytes.Equal(h.staged(t), backedUpKey) {
+		t.Errorf("the next start would take %x", h.staged(t))
+	}
+	if after, _ := os.ReadFile(h.configPath); bytes.Contains(after, []byte("appKey")) {
+		t.Errorf("the key went into the configuration:\n%s", after)
+	}
+}
+
+func TestARestoreOfABackupWithoutPasswordKeepsItsKey(t *testing.T) {
+	h := keyServer(t, "", testKey)
+	req, _ := http.NewRequest(http.MethodPut, h.srv.URL+"/api/config/raw", bytes.NewReader(h.backupOf(t, backedUpKey, "")))
+	resp, err := h.srv.Client().Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("the restore = %s", resp.Status)
+	}
+	if !bytes.Equal(h.staged(t), backedUpKey) {
+		t.Errorf("the next start would take %x", h.staged(t))
+	}
+}
+
+func TestARestoreOfThisInstallsOwnBackupStagesNothing(t *testing.T) {
+	h := keyServer(t, "", testKey)
+	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/config/restore", asJSON(t, map[string]string{"doc": string(h.backupOf(t, testKey, ""))}))
+	if status != http.StatusOK || h.staged(t) != nil {
+		t.Errorf("the restore = %d %s, staged %x", status, body, h.staged(t))
+	}
+}
+
+func TestABackupWithoutAKeyRestoresAsBefore(t *testing.T) {
+	h := keyServer(t, "", testKey)
+	doc, _ := os.ReadFile(h.configPath)
+	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/config/restore", asJSON(t, map[string]string{"doc": string(doc)}))
+	if status != http.StatusOK || h.staged(t) != nil {
+		t.Errorf("the restore = %d %s, staged %x", status, body, h.staged(t))
+	}
+}
+
+func TestThePhonesBackupHandsItsKeyBack(t *testing.T) {
+	h := keyServer(t, "", testKey)
+	var backup struct{ AppKey json.RawMessage }
+	if err := json.Unmarshal(h.backupOf(t, backedUpKey, "open sesame"), &backup); err != nil {
+		t.Fatal(err)
+	}
+	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/restore", asJSON(t, map[string]any{"appKey": backup.AppKey, "password": "wrong"}))
+	if status != http.StatusBadRequest || !strings.Contains(body, "backup-password") || h.staged(t) != nil {
+		t.Errorf("a wrong password = %d %s", status, body)
+	}
+	status, body = sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/restore", asJSON(t, map[string]any{"appKey": backup.AppKey, "password": "open sesame"}))
+	if status != http.StatusOK || !bytes.Equal(h.staged(t), backedUpKey) {
+		t.Errorf("the key = %d %s, staged %x", status, body, h.staged(t))
 	}
 }

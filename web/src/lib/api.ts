@@ -1000,23 +1000,29 @@ export const api = {
 
   settings: () => request<Settings>('/api/settings'),
 
-  /** The configuration file as text, so a backup keeps keys this build does not know. */
-  rawConfig: async (): Promise<string> => {
-    const res = await fetch(at('/api/config/raw'))
-    if (!res.ok) throw await failure(res)
+  /**
+   * The configuration file as text, so a backup keeps keys this build does
+   * not know, with the install's key in it, locked with the password unless
+   * that is empty.
+   */
+  backup: async (password: string): Promise<string> => {
+    const res = await fetch(at('/api/key/backup'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password }),
+    })
+    if (!res.ok) throw await refusal(res)
     return res.text()
   },
 
   /** Where the automatic backups go, which are there and how the last one went. */
   autoBackups: () => request<AutoBackups>('/api/config/backups'),
 
-  /** Put a saved configuration back. Validated by the same rules a hand-written file is. */
-  replaceConfig: (doc: string) =>
-    request<{ jobs: number }>('/api/config/raw', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: doc,
-    }),
+  /**
+   * Put a backup back, with the password its key is locked with. Validated by
+   * the same rules a hand-written file is.
+   */
+  restoreConfig: (doc: string, password: string) => post<{ jobs: number }>('/api/config/restore', { doc, password }),
 
   /** What a file from FolderSync or luckyBackup would add, or which kind of file it is. Saves nothing. */
   checkImport: (file: ImportFile) => post<ImportPlan>('/api/import/check', importBody(file)),
@@ -1156,9 +1162,6 @@ export const api = {
   /** What this build can do. Every build answers, so asking never fails. */
   capabilities: () =>
     request<{ window: boolean; security?: boolean; passwordFromEnv?: boolean; pairing?: boolean; vpn?: boolean; version: string }>('/api/capabilities'),
-
-  /** This install's key as 64 hex characters, behind a fresh sign-in as the phrase is. */
-  showKey: () => post<{ key: string }>('/api/key/show'),
 
   /**
    * The versions this build is made of, for the Info tile. `newRelease` is the

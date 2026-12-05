@@ -88,11 +88,11 @@ export const RELEASES: Release[] = [
         names: { peer: 'provider.peer' },
       },
       {
-        id: 'key-backup',
-        at: ['/settings/security'],
-        where: ['nav.settings', 'settings.security'],
-        text: 'new.change.keyBackup',
-        names: { key: 'appKey.title' },
+        id: 'backup-password',
+        at: ['/settings/general'],
+        where: ['nav.settings', 'settings.general'],
+        text: 'new.change.backupPassword',
+        names: { export: 'backup.export' },
       },
       {
         id: 'job-chain',

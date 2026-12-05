@@ -7,7 +7,6 @@ import { useT } from '../../lib/i18n'
 import { AutoBackupCard } from './AutoBackupCard'
 import { Reading, useEngineSettings } from './engineSettings'
 import { HistoryCard } from './HistoryCard'
-import { KeyBackupCard } from './KeyBackupCard'
 import { SettingsRow } from './rows'
 import { SystemLogCard } from './SystemLogCard'
 
@@ -64,11 +63,9 @@ export function GeneralPage({
       )}
 
       <AutoBackupCard hueIndex={windowSettings ? 1 : 0} />
-      {/* The window has no Security tile, since nobody else signs in there. */}
-      {windowSettings && <KeyBackupCard hueIndex={2} />}
-      <WorkloadCard hueIndex={windowSettings ? 3 : 1} />
-      <HistoryCard hueIndex={windowSettings ? 4 : 2} />
-      <SystemLogCard hueIndex={windowSettings ? 5 : 3} />
+      <WorkloadCard hueIndex={windowSettings ? 2 : 1} />
+      <HistoryCard hueIndex={windowSettings ? 3 : 2} />
+      <SystemLogCard hueIndex={windowSettings ? 4 : 3} />
     </Stack>
   )
 }

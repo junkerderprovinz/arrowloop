@@ -25,6 +25,10 @@ const KeyEnv = "ARROWLOOP_APP_KEY"
 // which is why setting KeyEnv outside it is the stronger choice.
 const KeyFileName = "app.key"
 
+// RestoredKeyFileName holds the key of a restored backup until a start takes
+// it over.
+const RestoredKeyFileName = "app.key.restored"
+
 // passwordHashEnv is web.PasswordHashEnv, which this package cannot import.
 const passwordHashEnv = "ARROWLOOP_PASSWORD_HASH"
 
@@ -45,6 +49,17 @@ func LoadKey(configPath string) ([]byte, error) {
 
 	dir := filepath.Dir(configPath)
 	path := filepath.Join(dir, KeyFileName)
+	if _, err := os.Stat(filepath.Join(dir, RestoredKeyFileName)); err == nil {
+		unlock, err := lockKey(path)
+		if err != nil {
+			return nil, err
+		}
+		err = takeRestored(dir, func(key []byte) error { return writeKey(path, key) })
+		unlock()
+		if err != nil {
+			return nil, err
+		}
+	}
 	key, err := readKey(path)
 	if !needsKey(err) {
 		return key, err
@@ -66,6 +81,42 @@ func LoadKey(configPath string) ([]byte, error) {
 		}
 	}
 	return drawKeyFile(path)
+}
+
+// StageKey keeps the key a restored backup brought beside the configuration
+// in dir, for the next start to take over. While the key comes from KeyEnv
+// it is left out, since that key stays off the disk for a reason.
+func StageKey(dir string, key []byte) error {
+	if os.Getenv(KeyEnv) != "" {
+		return nil
+	}
+	unlock, err := lockKey(filepath.Join(dir, KeyFileName))
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	return writeKey(filepath.Join(dir, RestoredKeyFileName), key)
+}
+
+// takeRestored hands the staged key to put as long as nothing here was made
+// with the key in use, which would no longer open. Otherwise the staged key
+// stays for whoever knows which key those files need. The caller holds the
+// key's lock.
+func takeRestored(dir string, put func(key []byte) error) error {
+	staged := filepath.Join(dir, RestoredKeyFileName)
+	key, err := readKey(staged)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return nil
+	case err != nil:
+		return err
+	case keyInUse(dir) != "":
+		return nil
+	}
+	if err := put(key); err != nil {
+		return err
+	}
+	return os.Remove(staged)
 }
 
 func envKey() (key []byte, set bool, err error) {

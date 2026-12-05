@@ -4,6 +4,7 @@
 // with (internal/web/guard.go).
 
 import Constants from "expo-constants";
+import type { BackupKey } from "./backupFile";
 import { engine } from "./engine";
 import type { Built } from "./toolRows";
 import type { FindingListing, JobLearning } from "../../web/src/lib/anomalies";
@@ -693,8 +694,15 @@ export const api = {
     call<void>("/api/settings", { method: "PUT", body: JSON.stringify(patch) }),
   writeConfig: (config: Config) =>
     call<void>("/api/config", { method: "PUT", body: JSON.stringify(config) }),
-  /** Puts a whole saved configuration back, such as an automatic backup. */
-  replaceConfig: (doc: string) => call<{ jobs: number }>("/api/config/raw", { method: "PUT", body: doc }),
+  /** Puts a whole saved configuration back, with the password its key is locked with. */
+  restoreConfig: (doc: string, password: string) =>
+    call<{ jobs: number }>("/api/config/restore", { method: "POST", body: JSON.stringify({ doc, password }) }),
+  /** The install's key for a backup, locked with the password unless that is empty. */
+  backupKey: (password: string) =>
+    call<{ appKey?: BackupKey }>("/api/key/backup", { method: "POST", body: JSON.stringify({ password }) }),
+  /** Hands the key of this app's own backup back to the engine, which takes it over at its next start. */
+  restoreKey: (appKey: BackupKey, password: string) =>
+    call<void>("/api/key/restore", { method: "POST", body: JSON.stringify({ appKey, password }) }),
   /** Where the automatic backups go, which are there and how the last one went. */
   autoBackups: () => call<AutoBackups>("/api/config/backups"),
   /** What a FolderSync backup or export or a luckyBackup profile would add, or which kind of file it is. Saves nothing. */
@@ -771,8 +779,6 @@ export const api = {
     call<ConnectInfo>("/api/connect/join", { method: "POST", body: JSON.stringify({ phrase }) }),
   /** The phone's engine has no password, so the words come back without one. */
   revealPhrase: () => call<Phrase>("/api/connect/reveal", { method: "POST", body: "{}" }),
-  /** This install's key as 64 hex characters, for a backup. */
-  showKey: () => call<{ key: string }>("/api/key/show", { method: "POST", body: "{}" }),
   leaveGroup: () => call<void>("/api/connect", { method: "DELETE" }),
   /** What the others call this phone; empty for the engine's host name. */
   renameInstance: (instance: string) =>

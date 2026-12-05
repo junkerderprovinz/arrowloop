@@ -44,9 +44,8 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
         { key: 'autoBackup.latest' },
         { key: 'backup.title', hint: 'backup.hint' },
       ],
-      body: ['backup.export', 'backup.import', 'backup.importOthers'],
+      body: ['backup.export', 'backup.import', 'backup.importOthers', 'backup.password', 'backup.passwordHint'],
     },
-    { title: 'appKey.title', hint: 'appKey.hint', rows: [{ key: 'appKey.show' }], body: ['appKey.move'] },
     {
       title: 'settings.workload',
       rows: [
@@ -174,7 +173,6 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
     { title: 'twoFactor.title', hint: 'twoFactor.hint', rows: [] },
     { title: 'passkey.title', hint: 'passkey.hint', rows: [] },
     { title: 'readToken.title', rows: [{ key: 'readToken.add' }] },
-    { title: 'appKey.title', hint: 'appKey.hint', rows: [{ key: 'appKey.show' }], body: ['appKey.move'] },
   ],
   pairing: [
     { title: 'pairing.howTitle', rows: [], body: ['pairing.step1Body', 'pairing.step3Body'] },

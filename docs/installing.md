@@ -90,7 +90,9 @@ so the key alone is enough to open them again. Files an older version sealed
 are sealed this way at the next start. A copy of all of `/config` carries
 `app.key` too, so setting the variable keeps the key out of it. Keep the key:
 under another one `signin.json` does not open, and the container refuses to
-start until the old key is back or the file is deleted.
+start until the old key is back or the file is deleted. Every settings backup
+you export carries it as well, locked with a password if you give one; see
+[Backup and restore](configuration.md#backup-and-restore).
 
 #### A forgotten password
 
