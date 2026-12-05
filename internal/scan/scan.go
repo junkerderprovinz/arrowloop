@@ -301,6 +301,9 @@ func (p pruned) List(ctx context.Context, dir string) (fs.DirEntries, error) {
 		hidden = statErr == nil && info.IsDir()
 		gone = !hidden
 	}
+	if p.local != "" && errors.Is(err, iofs.ErrPermission) {
+		hidden = androidKeeps(filepath.Join(p.local, filepath.FromSlash(dir)))
+	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	switch {
@@ -314,6 +317,14 @@ func (p pruned) List(ctx context.Context, dir string) (fs.DirEntries, error) {
 		return nil, err
 	}
 	return nil, nil
+}
+
+// androidKeeps reports whether a folder is Android/data or Android/obb, which
+// a phone's own storage refuses outright where a memory card lists them and
+// hides each app's folder inside.
+func androidKeeps(path string) bool {
+	path = filepath.ToSlash(path)
+	return strings.HasSuffix(path, "/Android/data") || strings.HasSuffix(path, "/Android/obb")
 }
 
 // listCounted lists one folder and returns the error the backend counted

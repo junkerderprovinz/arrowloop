@@ -20,12 +20,18 @@ type keptFromApps struct {
 	rclonefs.Fs
 	root string
 	dir  string
+	// errno is what opening the folder answers, ENOENT where unset.
+	errno syscall.Errno
 }
 
 func (k keptFromApps) List(ctx context.Context, dir string) (rclonefs.DirEntries, error) {
 	if dir == k.dir {
+		errno := k.errno
+		if errno == 0 {
+			errno = syscall.ENOENT
+		}
 		full := filepath.Join(k.root, filepath.FromSlash(dir))
-		return nil, fmt.Errorf("failed to open directory %q: %w", dir, &os.PathError{Op: "open", Path: full, Err: syscall.ENOENT})
+		return nil, fmt.Errorf("failed to open directory %q: %w", dir, &os.PathError{Op: "open", Path: full, Err: errno})
 	}
 	return k.Fs.List(ctx, dir)
 }
@@ -49,6 +55,28 @@ func TestACardRootIsCopiedWithoutTheFoldersAndroidHides(t *testing.T) {
 			t.Fatalf("run %d: passed over %v, want the maps app's folder as hidden", run+1, p.PassedOver)
 		}
 		// No later run gets in either, so it is not work left for later.
+		if len(res.Skipped) != 0 {
+			t.Fatalf("run %d: left %v for later", run+1, res.Skipped)
+		}
+	}
+}
+
+// A phone's own storage refuses Android/data outright rather than hiding each
+// app's folder inside it, and a job copying the whole storage runs on.
+func TestAPhoneStorageRootIsCopiedWithoutTheFolderAndroidRefuses(t *testing.T) {
+	j := oneWay(t, plan.LeftToRight)
+	write(t, j.left, "Pictures/beach.jpg", "beach")
+	write(t, j.left, "Android/data/com.example.maps/tiles.db", "tiles")
+	j.ends.Left = keptFromApps{Fs: j.ends.Left, root: j.left, dir: "Android/data", errno: syscall.EACCES}
+
+	for run := range 2 {
+		p, res := j.run(t)
+		if got := tree(t, j.right); len(got) != 1 || got["Pictures/beach.jpg"] == "" {
+			t.Fatalf("run %d: right side holds %v, want the picture", run+1, keys(got))
+		}
+		if len(p.PassedOver) != 1 || p.PassedOver[0].Path != "Android/data" || p.PassedOver[0].Reason.Code != "hidden" {
+			t.Fatalf("run %d: passed over %v, want Android/data as hidden", run+1, p.PassedOver)
+		}
 		if len(res.Skipped) != 0 {
 			t.Fatalf("run %d: left %v for later", run+1, res.Skipped)
 		}
