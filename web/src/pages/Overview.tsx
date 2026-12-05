@@ -120,7 +120,7 @@ export function Overview({
         </Card>
       ) : (
         // Side by side where there is room, the jobs taking the larger part.
-        <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-6">
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-6">
           <Card title={t('nav.jobs')} hint={t('overview.jobsHint')} hueIndex={1}>
             <ul className="-mx-2 flex flex-col">
               {jobs.map((job) => (
