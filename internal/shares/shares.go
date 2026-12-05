@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -288,6 +289,9 @@ func (s *Server) listDir(w http.ResponseWriter, r *http.Request) {
 		answer(w, err)
 		return
 	}
+	// A directory reads in the file system's own order, which differs between
+	// ext4, APFS and NTFS.
+	slices.SortFunc(found, func(a, b fs.DirEntry) int { return strings.Compare(a.Name(), b.Name()) })
 	out := []Entry{}
 	for _, d := range found {
 		info, err := d.Info()
