@@ -11,6 +11,7 @@ import type { RefusedCertificate } from "../../web/src/lib/certificate";
 import type { Failure } from "../../web/src/lib/failure";
 import type { FortressInfo, FortressLeft, FortressPermission } from "../../web/src/lib/fortress";
 import type { ImportPlan } from "../../web/src/lib/importPlan";
+import type { JobGroup } from "../../web/src/lib/jobGroups";
 import type { VpnField, VpnState } from "../../web/src/lib/vpn";
 import { learnTargets } from "../../web/src/lib/targetLabels";
 
@@ -166,6 +167,10 @@ export interface JobConfig {
   runAtStart?: RunAtStart;
   /** The id of the job that starts once a run of this one ends well. */
   then?: string;
+  /** The id of the group the job is listed in. */
+  group?: string;
+  /** One of JOB_COLORS or a mixed #rrggbb, for the job's card. */
+  color?: string;
   disabled?: boolean;
   keepVersions?: number;
   reportOnly?: boolean;
@@ -201,6 +206,7 @@ export interface JobConfig {
 
 export interface Config {
   jobs: JobConfig[];
+  groups?: JobGroup[];
   [key: string]: unknown;
 }
 
@@ -702,6 +708,14 @@ export const api = {
   /** Puts the jobs in this order and keeps it, for a job somebody moved. */
   orderJobs: (names: string[]) =>
     call<{ jobs: number }>("/api/jobs/order", { method: "PUT", body: JSON.stringify({ jobs: names }) }),
+  /**
+   * Writes the groups and where the list puts each job, in one go, since a
+   * drop changes both. Without jobs it changes the groups alone.
+   */
+  saveGroups: (groups: JobGroup[], jobs: { job: string; group: string }[]) =>
+    call<{ groups: JobGroup[] }>("/api/groups", { method: "PUT", body: JSON.stringify({ groups, jobs }) }),
+  /** Runs a group's jobs one after another, stopping at the first that does not end well. */
+  runGroup: (id: string) => call<{ group: string }>(`/api/groups/${name(id)}/run`, { method: "POST" }),
 
   storage: () =>
     call<Storage>("/api/remotes").then((got) => {

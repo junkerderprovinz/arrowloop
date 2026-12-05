@@ -11,7 +11,7 @@ import {
   type AccessibilityActionEvent,
   type GestureResponderEvent,
 } from "react-native";
-import { api, type Job, type OtherInstance, type Remote, type Run } from "../api";
+import { api, type Config, type Job, type OtherInstance, type Remote, type Run } from "../api";
 import { CardMenu, type CardAction, type CardEntry } from "../CardMenu";
 import { jobMenu } from "../jobMenu";
 import { clock } from "../clock";
@@ -22,10 +22,23 @@ import { describeCadence, readCadence } from "../../../web/src/lib/cadence";
 import { failureLine } from "../../../web/src/lib/failure";
 import { jobCopy } from "../../../web/src/lib/jobCopy.data";
 import { jobStatus, type JobStatus } from "../../../web/src/lib/jobList";
+import {
+  arrange,
+  dragIds,
+  groupState,
+  groupsInOrder,
+  headingOf,
+  intoGroup,
+  moveGroup,
+  placedByGroups,
+  placedFrom,
+  type JobGroup,
+} from "../../../web/src/lib/jobGroups";
 import { byJobOrder, stepJob } from "../../../web/src/lib/jobOrder";
 import { mayRun, mayRunAll } from "../fileAccess";
 import { barFit, jobsBar, type BarButton } from "../jobsBar";
 import { useT, type T } from "../i18n";
+import { GroupHead, GroupWindow, newGroupId, useFolded, type HeadMoving } from "../jobGroups";
 import { listOffered, MARK_WORD, markTone, shownJobView, type MarkTone } from "../jobView";
 import { ListHead, type Head } from "../listHead";
 import { animateNext, useMotion } from "../motion";
@@ -70,10 +83,14 @@ const ROW_BUTTONS = 68;
 const WIDE_SCHEDULE = 200;
 const WIDE_LAST = 160;
 
-/** A line of the list by instance: a job of this phone, one of another instance, or the title of an instance's section. */
+/**
+ * A line of the list: a job of this phone, a group's heading, or in the list
+ * by instance one of another instance's jobs or the title of its section.
+ */
 type Line =
   | { key: string; kind: "section"; title: string }
-  | { key: string; kind: "local"; job: Job; index: number }
+  | { key: string; kind: "local"; job: Job; index: number; group?: JobGroup }
+  | { key: string; kind: "head"; group: JobGroup; jobs: string[]; index: number }
   | { key: string; kind: "remote"; job: Job; instance: OtherInstance; index: number };
 
 /**
@@ -94,16 +111,18 @@ export async function duplicateJob(name: string, t: T): Promise<string | undefin
  * More, or one row per job in the compact view. Once another instance
  * answers, the list by instance can be chosen too: every job under column
  * heads, a section per instance. A long press lifts a job and the finger
- * carries it to its new place.
+ * carries it to its new place, or into a group let go on its heading.
  */
 export function Jobs() {
   const nav = useNavigation<Nav<JobsStack>>();
   const { t } = useT();
-  const { p, accent } = useTheme();
+  const { p, accent, hueAt, chosen } = useTheme();
   const { intensity: motion } = useMotion();
   const waiting = useWaiting();
   const progress = useRunProgress();
   const [jobs, setJobs] = useState<Job[] | null>(null);
+  /** The configuration, for the groups and each job's group and colour. */
+  const [config, setConfig] = useState<Config | null>(null);
   /** The targets behind the sides, for the cards' logos. */
   const [remotes, setRemotes] = useState<Remote[]>([]);
   useEffect(() => {
@@ -127,7 +146,9 @@ export function Jobs() {
 
   const load = useCallback(async () => {
     try {
-      setJobs(await api.jobs());
+      const [list, file] = await Promise.all([api.jobs(), api.config()]);
+      setJobs(list);
+      setConfig(file);
       setError("");
     } catch (e) {
       setError((e as Error).message);
@@ -220,7 +241,26 @@ export function Jobs() {
   }, [jobs, order]);
   const names = shown.map((j) => j.name);
 
-  const place = async (next: string[]) => {
+  // A job's group and the groups' order as the file has them, or as a drop
+  // left them until the file that comes back has them too.
+  const [regrouped, setRegrouped] = useState<JobGroup[] | null>(null);
+  const [filed, setFiled] = useState<Record<string, string> | null>(null);
+  const groups = useMemo(() => regrouped ?? config?.groups ?? [], [regrouped, config]);
+  const settings = useMemo(() => new Map((config?.jobs ?? []).map((j) => [j.name, j])), [config]);
+  const arranged = useMemo(
+    () => arrange(shown.map((j) => ({ name: j.name, group: filed?.[j.name] ?? settings.get(j.name)?.group })), groups),
+    [shown, filed, settings, groups],
+  );
+  const [folded, toggleFold] = useFolded();
+  // A group's heading carries its jobs, so they leave the list while it is held.
+  const [carried, setCarried] = useState<string | null>(null);
+  const hidden = carried ? new Set([...folded, carried]) : folded;
+  // The list by instance has no groups and moves the jobs alone.
+  const view = shownJobView(pickedJobView, layout, listOffered(others.instances));
+  const listed = view === "list";
+  const ids = listed ? names : dragIds(arranged, hidden);
+
+  const reorder = async (next: string[]) => {
     setOrder(next);
     try {
       await api.orderJobs(next);
@@ -230,15 +270,120 @@ export function Jobs() {
     }
     setOrder(null);
   };
-  const drag = useHoldToMove(names, (next) => void place(next));
 
-  // TalkBack cannot carry a card, so it moves one place at a time.
-  const step = (name: string, e: AccessibilityActionEvent) => {
-    const next = stepJob(names, name, e.nativeEvent.actionName === "moveUp" ? -1 : 1);
-    if (next.join("\n") === names.join("\n")) return;
-    void place(next);
-    AccessibilityInfo.announceForAccessibility(t("jobs.moved", { job: name, place: next.indexOf(name) + 1 }));
+  const write = async (nextGroups: JobGroup[], placed: { job: string; group: string }[]) => {
+    setOrder(placed.map((at) => at.job));
+    setFiled(Object.fromEntries(placed.map((at) => [at.job, at.group])));
+    setRegrouped(nextGroups);
+    try {
+      // Without groups a move is only a new order, which writes nothing else.
+      if (groups.length > 0) await api.saveGroups(nextGroups, placed);
+      else await api.orderJobs(placed.map((at) => at.job));
+      await load();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setOrder(null);
+    setFiled(null);
+    setRegrouped(null);
   };
+
+  // A heading that moved changes only the groups' order: every job keeps its
+  // group, wherever the heading was let go among the jobs without one.
+  const place = (next: string[]) => {
+    if (listed) return void reorder(next);
+    const nextGroups = groupsInOrder(next, groups);
+    const regroup = nextGroups.some((g, i) => g.id !== groups[i]?.id);
+    void write(nextGroups, regroup ? placedByGroups(arranged, nextGroups) : placedFrom(next, arranged, hidden));
+  };
+
+  const drag = useHoldToMove(
+    ids,
+    (next, drop) => {
+      const group = drop && headingOf(drop.into);
+      place(drop && group !== undefined ? intoGroup(next, drop.held, group) : next);
+    },
+    {
+      // A job goes into a group through its heading, and a folded one opens
+      // for it after a moment, so it can be let go among the group's jobs.
+      takes: listed ? undefined : (held, over) => headingOf(held) === undefined && headingOf(over) !== undefined,
+      onRest: (over) => {
+        const group = headingOf(over);
+        if (group !== undefined && folded.has(group)) toggleFold(group);
+      },
+    },
+  );
+  useEffect(() => setCarried((drag.held && headingOf(drag.held)) ?? null), [drag.held]);
+
+  // TalkBack cannot carry a card, so it moves one place at a time, past a
+  // group's heading into that group or out of it.
+  const step = (name: string, e: AccessibilityActionEvent) => {
+    const next = stepJob(ids, name, e.nativeEvent.actionName === "moveUp" ? -1 : 1);
+    if (next.join("\n") === ids.join("\n")) return;
+    place(next);
+    const at = next.filter((id) => headingOf(id) === undefined).indexOf(name) + 1;
+    AccessibilityInfo.announceForAccessibility(t("jobs.moved", { job: name, place: at }));
+  };
+
+  const shiftGroup = (id: string, by: -1 | 1) => {
+    const next = moveGroup(groups, id, by);
+    if (next.every((g, i) => g.id === groups[i]?.id)) return;
+    void write(next, placedByGroups(arranged, next));
+    const name = groups.find((g) => g.id === id)?.name ?? "";
+    AccessibilityInfo.announceForAccessibility(t("groups.moved", { group: name, place: next.findIndex((g) => g.id === id) + 1 }));
+  };
+
+  const headMoving = (id: string): HeadMoving => ({
+    onLongPress: (e) => drag.lift(`group:${id}`, e),
+    onRelease: drag.release,
+    accessibilityHint: t("jobs.holdToMove"),
+    accessibilityActions: [
+      { name: "moveUp", label: t("jobs.moveUp") },
+      { name: "moveDown", label: t("jobs.moveDown") },
+    ],
+    onAccessibilityAction: (e) => shiftGroup(id, e.nativeEvent.actionName === "moveUp" ? -1 : 1),
+  });
+
+  // The group in the window, new or to change.
+  const [editing, setEditing] = useState<JobGroup | null>(null);
+  const everyPlace = () => placedFrom(dragIds(arranged, new Set()), arranged, new Set());
+
+  const saveGroup = async (group: JobGroup) => {
+    const next = groups.some((g) => g.id === group.id) ? groups.map((g) => (g.id === group.id ? group : g)) : [...groups, group];
+    try {
+      await api.saveGroups(next, everyPlace());
+      setEditing(null);
+      await load();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
+  const deleteGroup = (group: JobGroup) => {
+    Alert.alert(t("groups.delete"), t("groups.deleteAsk", { group: group.name }), [
+      { text: t("confirm.cancel"), style: "cancel" },
+      {
+        text: t("groups.delete"),
+        onPress: async () => {
+          try {
+            const placed = everyPlace().map((at) => (at.group === group.id ? { ...at, group: "" } : at));
+            await api.saveGroups(
+              groups.filter((g) => g.id !== group.id),
+              placed,
+            );
+            await load();
+          } catch (e) {
+            setError((e as Error).message);
+          }
+        },
+      },
+    ]);
+  };
+
+  const runGroup = (group: JobGroup) => {
+    api.runGroup(group.id).then(load, (e: Error) => setError(e.message));
+  };
+
   const moving = (name: string): Moving => ({
     onLongPress: (e) => drag.lift(name, e),
     onRelease: drag.release,
@@ -304,10 +449,7 @@ export function Jobs() {
     add: () => nav.navigate("JobEdit", {}),
   };
 
-  const view = shownJobView(pickedJobView, layout, listOffered(others.instances));
-  const listed = view === "list";
-
-  const renderJob = ({ item, index }: { item: Job; index: number }) => {
+  const renderJob = ({ item, index, group }: { item: Job; index: number; group?: JobGroup }) => {
     const waits = {
       held: findings.some((f) => f.held && f.job === item.name),
       noted: findings.some((f) => !f.held && f.job === item.name),
@@ -317,6 +459,7 @@ export function Jobs() {
     const common = {
       job: item,
       index,
+      own: chosen(settings.get(item.name)?.color) ?? chosen(group?.color),
       busy: busy === item.name,
       progress: progress[item.name],
       onOpen: () => nav.navigate("JobDetail", { name: item.name }),
@@ -325,7 +468,7 @@ export function Jobs() {
       ...waits,
     };
     return (
-      <Animated.View style={drag.style(item.name)}>
+      <Animated.View style={[drag.style(item.name), group ? styles.nested : null]}>
         {view === "list" ? (
           <ListPiece>
             <ListedRow {...common} menu={menuFor(item)} />
@@ -368,8 +511,67 @@ export function Jobs() {
     ]),
   ];
 
+  // The cards and the compact rows stand under their groups' headings.
+  const grouped: Line[] = ids.flatMap((id, index): Line[] => {
+    const heading = headingOf(id);
+    if (heading === undefined) {
+      const job = shown.find((j) => j.name === id);
+      const group = arranged.groups.find((g) => g.jobs.includes(id))?.group;
+      return job ? [{ key: id, kind: "local", job, index, group }] : [];
+    }
+    const head = arranged.groups.find((g) => g.group.id === heading);
+    return head ? [{ key: id, kind: "head", group: head.group, jobs: head.jobs, index }] : [];
+  });
+
+  const renderHead = (item: Extract<Line, { kind: "head" }>) => {
+    const inside = shown.filter((j) => item.jobs.includes(j.name));
+    const state = groupState(
+      inside.map((j) =>
+        jobStatus(j, {
+          held: findings.some((f) => f.held && f.job === j.name),
+          conflict: conflicted.includes(j.name),
+          notes: false,
+        }),
+      ),
+    );
+    const said =
+      state.state === "empty"
+        ? t("groups.empty")
+        : t(`groups.${state.state}`, { fine: state.fine, total: state.total });
+    const place = groups.findIndex((g) => g.id === item.group.id);
+    return (
+      <Animated.View style={drag.style(item.key)}>
+        <GroupHead
+          group={item.group}
+          hue={chosen(item.group.color) ?? hueAt(item.index) ?? accent}
+          folded={folded.has(item.group.id)}
+          said={said}
+          failed={state.state === "failed"}
+          runnable={state.total > 0 && state.state !== "running"}
+          targeted={drag.target === item.key}
+          menu={[
+            { label: t("groups.edit"), glyph: "IconPencil", onPress: () => setEditing(item.group) },
+            { label: t("groups.delete"), glyph: "IconTrash", onPress: () => deleteGroup(item.group) },
+            "-",
+            { label: t("jobs.moveUp"), glyph: "IconMoveUp", disabled: place === 0, onPress: () => shiftGroup(item.group.id, -1) },
+            {
+              label: t("jobs.moveDown"),
+              glyph: "IconMoveDown",
+              disabled: place === groups.length - 1,
+              onPress: () => shiftGroup(item.group.id, 1),
+            },
+          ]}
+          moving={headMoving(item.group.id)}
+          onFold={() => toggleFold(item.group.id)}
+          onRun={() => runGroup(item.group)}
+        />
+      </Animated.View>
+    );
+  };
+
   const renderLine = ({ item }: { item: Line }) => {
-    if (item.kind === "local") return renderJob({ item: item.job, index: item.index });
+    if (item.kind === "local") return renderJob({ item: item.job, index: item.index, group: item.group });
+    if (item.kind === "head") return renderHead(item);
     if (item.kind === "section") {
       return (
         <ListPiece>
@@ -412,10 +614,10 @@ export function Jobs() {
       {/* Takes the finger over from a card once it is lifted. */}
       <View style={styles.fill} {...drag.catcher}>
         <MoveScope cells={drag.cells}>
-          <MovingList<Job | Line>
+          <MovingList<Line>
             style={{ backgroundColor: p.background }}
-            data={listed ? lines : shown}
-            keyExtractor={(item) => ("kind" in item ? item.key : item.name)}
+            data={listed ? lines : grouped}
+            keyExtractor={(item) => item.key}
             CellRendererComponent={MovingCell}
             scrollEnabled={drag.held === null}
             contentContainerStyle={[styles.list, view === "compact" && styles.compactList, listed && styles.listedList]}
@@ -442,14 +644,27 @@ export function Jobs() {
             ListFooterComponent={
               <>
                 {listed ? <ListEnd /> : null}
+                {!listed && jobs.length > 0 ? (
+                  <View style={styles.addGroup}>
+                    <Button label={t("groups.add")} glyph="IconAdd" wide={false} onPress={() => setEditing({ id: newGroupId(), name: "" })} />
+                  </View>
+                ) : null}
                 {error ? <Caption>{error}</Caption> : null}
               </>
             }
-            renderItem={({ item, index }) => ("kind" in item ? renderLine({ item }) : renderJob({ item, index }))}
+            renderItem={renderLine}
           />
         </MoveScope>
       </View>
       <JobsBar buttons={bar} onPress={(id) => press[id]()} />
+      {editing ? (
+        <GroupWindow
+          group={editing}
+          taken={groups.filter((g) => g.id !== editing.id).map((g) => g.name)}
+          onSave={(group) => void saveGroup(group)}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
     </Floating>
   );
 }
@@ -525,6 +740,7 @@ function JobsBar({ buttons, onPress }: { buttons: BarButton[]; onPress: (id: Bar
 function JobCard({
   job,
   index,
+  own,
   progress,
   finding,
   onFinding,
@@ -543,6 +759,8 @@ function JobCard({
 }: {
   job: Job;
   index: number;
+  /** The colour the job or its group chose, which wins over its place in the rainbow. */
+  own?: string;
   /** How far the run has got, while the job runs. */
   progress?: Progress;
   /** The loudest thing the engine found about this job, if anything. */
@@ -567,7 +785,8 @@ function JobCard({
   moving: Moving;
 }) {
   const { t } = useT();
-  const hue = useHue(index);
+  const rowHue = useHue(index);
+  const hue = own ?? rowHue;
   const { p } = useTheme();
   const { wide } = useFrame();
 
@@ -670,6 +889,7 @@ type Moving = {
 function JobRow({
   job,
   index,
+  own,
   progress,
   held,
   noted,
@@ -684,6 +904,7 @@ function JobRow({
 }: {
   job: Job;
   index: number;
+  own?: string;
   progress?: Progress;
   held: boolean;
   noted: boolean;
@@ -699,7 +920,8 @@ function JobRow({
   const { t, lang } = useT();
   const { p } = useTheme();
   const { wide } = useFrame();
-  const hue = useHue(index);
+  const rowHue = useHue(index);
+  const hue = own ?? rowHue;
   const last = job.recent[0];
   const status = jobStatus(job, { held, conflict, notes: noted });
   // The status of a job that ran fine is already the time of that run.
@@ -1028,6 +1250,9 @@ export function arrow(direction: string): string {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  // A group's jobs stand in from its heading.
+  nested: { marginStart: space.lg },
+  addGroup: { flexDirection: "row", justifyContent: "flex-end", marginTop: space.sm },
   menuSlot: { marginStart: "auto" },
   // A compact row keeps the list's own gap rather than a card's room.
   compactList: { gap: space.sm },
