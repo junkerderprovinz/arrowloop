@@ -1252,7 +1252,7 @@ const eu: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Modua',
   'mode.sync': 'Kopiatu besterik ez',
-  'mode.syncHint': 'Iturburuak duen guztia beste aldera pasatzen da. Beste aldeak bakarrik duen fitxategi bat dagoen-dagoenean geratzen da, eta inoiz ez da ezer kentzen zure ordez.',
+  'mode.syncHint': 'Iturburuak duen guztia beste aldera pasatzen da. Iturburuan ezabatzen duzun fitxategi bat beste aldean geratzen da, baita beste aldeak bakarrik duen fitxategi bat ere: inoiz ez da ezer kentzen zure ordez.',
   'mode.mirror': 'Ispilatu',
   'mode.mirrorHint': 'Beste aldea iturburuaren kopia zehatza bihurtzen da, beraz iturburuak ez duen fitxategi bat han ezabatzen da. Lehenik alde horren zakarrontzira doa, eta ezagutzen duen guztiaren erdia baino gehiago kenduko lukeen exekuzio bat gelditu eta esaten du.',
   'mode.move': 'Lekuz aldatu',

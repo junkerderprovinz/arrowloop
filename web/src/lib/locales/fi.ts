@@ -1252,7 +1252,7 @@ const fi: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Tila',
   'mode.sync': 'Vain kopiointi',
-  'mode.syncHint': 'Kaikki, mitä lähteellä on, siirtyy toiselle puolelle. Tiedosto, joka on vain toisella puolella, jää täsmälleen paikalleen, eikä mitään poisteta koskaan puolestasi.',
+  'mode.syncHint': 'Kaikki, mitä lähteellä on, siirtyy toiselle puolelle. Tiedosto, jonka poistat lähteestä, jää toiselle puolelle, samoin tiedosto, joka on vain toisella puolella: mitään ei poisteta koskaan puolestasi.',
   'mode.mirror': 'Peilaus',
   'mode.mirrorHint': 'Toisesta puolesta tulee lähteen tarkka kopio, joten tiedosto, jota lähteellä ei ole, poistetaan sieltä. Se menee ensin sen puolen roskakoriin, ja ajo, joka poistaisi yli puolet kaikesta tuntemastaan, pysähtyy ja sanoo sen.',
   'mode.move': 'Siirto',

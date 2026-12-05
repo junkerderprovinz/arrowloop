@@ -1252,7 +1252,7 @@ const ro: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Mod',
   'mode.sync': 'Doar copiere',
-  'mode.syncHint': 'Tot ce are sursa trece dincolo. Un fișier pe care îl are doar cealaltă parte rămâne exact unde este, și nu se șterge niciodată nimic în locul tău.',
+  'mode.syncHint': 'Tot ce are sursa trece dincolo. Un fișier pe care îl ștergi la sursă rămâne de cealaltă parte, la fel ca un fișier pe care îl are doar cealaltă parte: nu se șterge niciodată nimic în locul tău.',
   'mode.mirror': 'Oglindire',
   'mode.mirrorHint': 'Cealaltă parte devine o copie exactă a sursei, așa că un fișier pe care sursa nu îl are se șterge acolo. Trece mai întâi prin coșul acelei părți, iar o rulare care ar înlătura mai mult de jumătate din tot ce cunoaște se oprește și o spune.',
   'mode.move': 'Mutare',

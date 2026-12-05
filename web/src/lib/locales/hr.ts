@@ -1252,7 +1252,7 @@ const hr: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Način',
   'mode.sync': 'Samo kopiranje',
-  'mode.syncHint': 'Sve što izvor ima prelazi prijeko. Datoteka koju ima samo druga strana ostaje točno gdje jest, i nikad se ništa ne briše umjesto tebe.',
+  'mode.syncHint': 'Sve što izvor ima prelazi prijeko. Datoteka koju obrišeš na izvoru ostaje na drugoj strani, kao i datoteka koju ima samo druga strana: nikad se ništa ne briše umjesto tebe.',
   'mode.mirror': 'Zrcaljenje',
   'mode.mirrorHint': 'Druga strana postaje točna kopija izvora, pa se datoteka koju izvor nema ondje briše. Prvo ide u smeće te strane, a izvođenje koje bi uklonilo više od polovice svega što poznaje staje i to kaže.',
   'mode.move': 'Premještanje',

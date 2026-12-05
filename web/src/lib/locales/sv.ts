@@ -1252,7 +1252,7 @@ const sv: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Läge',
   'mode.sync': 'Bara kopiera',
-  'mode.syncHint': 'Allt som källan har går över. En fil som bara den andra sidan har ligger kvar precis där den ligger, och ingenting tas någonsin bort åt dig.',
+  'mode.syncHint': 'Allt som källan har går över. En fil som du raderar i källan ligger kvar på den andra sidan, och det gör även en fil som bara den andra sidan har: ingenting tas någonsin bort åt dig.',
   'mode.mirror': 'Spegla',
   'mode.mirrorHint': 'Den andra sidan blir en exakt kopia av källan, så en fil som källan inte har raderas där. Den går först till den sidans papperskorg, och en körning som skulle ta bort mer än hälften av allt den känner till stannar och säger det.',
   'mode.move': 'Flytta',

@@ -1252,7 +1252,7 @@ const zh: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': '模式',
   'mode.sync': '只复制',
-  'mode.syncHint': '来源有的都会过去。只有另一边才有的文件原地不动，也绝不会替你删掉任何东西。',
+  'mode.syncHint': '来源有的都会过去。你在来源删掉的文件会留在另一边，只有另一边才有的文件也一样：绝不会替你删掉任何东西。',
   'mode.mirror': '镜像',
   'mode.mirrorHint': '另一边会变成来源的精确副本，所以来源没有的文件会在那边被删掉。它会先进那一边的回收站，而一次会删掉已知内容一半以上的运行会停下来并说明。',
   'mode.move': '移动',

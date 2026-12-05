@@ -1252,7 +1252,7 @@ const gl: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Modo',
   'mode.sync': 'Só copiar',
-  'mode.syncHint': 'Todo o que ten a orixe pasa ao outro lado. Un ficheiro que só ten o outro lado queda exactamente onde está, e nunca se elimina nada por ti.',
+  'mode.syncHint': 'Todo o que ten a orixe pasa ao outro lado. Un ficheiro que borras na orixe queda no outro lado, e tamén un ficheiro que só ten o outro lado: nunca se elimina nada por ti.',
   'mode.mirror': 'Espellar',
   'mode.mirrorHint': 'O outro lado convértese nunha copia exacta da orixe, así que un ficheiro que a orixe non ten bórrase alí. Pasa primeiro polo lixo dese lado, e unha execución que quitaría máis da metade de todo o que coñece detense e dío.',
   'mode.move': 'Mover',

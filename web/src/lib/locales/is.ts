@@ -1252,7 +1252,7 @@ const is: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Hamur',
   'mode.sync': 'Aðeins afrita',
-  'mode.syncHint': 'Allt sem uppruninn hefur fer yfir. Skrá sem aðeins hin hliðin hefur liggur nákvæmlega þar sem hún er, og aldrei er neitt fjarlægt fyrir þig.',
+  'mode.syncHint': 'Allt sem uppruninn hefur fer yfir. Skrá sem þú eyðir í upprunanum verður áfram á hinni hliðinni, og sama gildir um skrá sem aðeins hin hliðin hefur: aldrei er neitt fjarlægt fyrir þig.',
   'mode.mirror': 'Spegla',
   'mode.mirrorHint': 'Hin hliðin verður nákvæmt afrit af upprunanum, svo skrá sem uppruninn hefur ekki er eytt þar. Hún fer fyrst í rusl þeirrar hliðar, og keyrsla sem fjarlægði meira en helming alls sem hún þekkir stöðvast og segir frá.',
   'mode.move': 'Færa',

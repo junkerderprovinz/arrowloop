@@ -1252,7 +1252,7 @@ const lt: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Režimas',
   'mode.sync': 'Tik kopijuoti',
-  'mode.syncHint': 'Viskas, ką turi šaltinis, pereina į kitą pusę. Failas, kurį turi tik kita pusė, lieka tiksliai ten, kur yra, ir niekas už tave niekada netrinama.',
+  'mode.syncHint': 'Viskas, ką turi šaltinis, pereina į kitą pusę. Failas, kurį ištrini šaltinyje, lieka kitoje pusėje, kaip ir failas, kurį turi tik kita pusė: niekas už tave niekada netrinama.',
   'mode.mirror': 'Veidrodis',
   'mode.mirrorHint': 'Kita pusė tampa tikslia šaltinio kopija, todėl failas, kurio šaltinis neturi, ten ištrinamas. Pirma jis patenka į tos pusės šiukšlinę, o vykdymas, kuris pašalintų daugiau nei pusę visko, ką žino, sustoja ir tai pasako.',
   'mode.move': 'Perkelti',

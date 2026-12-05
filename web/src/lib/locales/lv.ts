@@ -1252,7 +1252,7 @@ const lv: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Režīms',
   'mode.sync': 'Tikai kopēt',
-  'mode.syncHint': 'Viss, kas ir avotam, pāriet uz otru pusi. Fails, kas ir tikai otrai pusei, paliek tieši tur, kur ir, un nekad nekas netiek dzēsts tavā vietā.',
+  'mode.syncHint': 'Viss, kas ir avotam, pāriet uz otru pusi. Fails, ko tu izdzēs avotā, paliek otrā pusē, tāpat kā fails, kas ir tikai otrai pusei: nekad nekas netiek dzēsts tavā vietā.',
   'mode.mirror': 'Spogulis',
   'mode.mirrorHint': 'Otra puse kļūst par precīzu avota kopiju, tāpēc fails, kura avotam nav, tur tiek izdzēsts. Vispirms tas nonāk tās puses miskastē, un izpilde, kas noņemtu vairāk nekā pusi no visa zināmā, apstājas un to pasaka.',
   'mode.move': 'Pārvietot',

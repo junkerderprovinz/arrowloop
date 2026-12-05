@@ -1252,7 +1252,7 @@ const sl: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Način',
   'mode.sync': 'Samo kopiranje',
-  'mode.syncHint': 'Vse, kar ima vir, gre na drugo stran. Datoteka, ki jo ima samo druga stran, ostane točno tam, kjer je, in nikoli se nič ne izbriše namesto tebe.',
+  'mode.syncHint': 'Vse, kar ima vir, gre na drugo stran. Datoteka, ki jo izbrišeš na viru, ostane na drugi strani, prav tako kot datoteka, ki jo ima samo druga stran: nikoli se nič ne izbriše namesto tebe.',
   'mode.mirror': 'Zrcaljenje',
   'mode.mirrorHint': 'Druga stran postane natančna kopija vira, zato se datoteka, ki je vir nima, tam izbriše. Najprej gre v koš te strani, zagon, ki bi odstranil več kot polovico vsega, kar pozna, pa se ustavi in to pove.',
   'mode.move': 'Premikanje',

@@ -1252,7 +1252,7 @@ const sk: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Režim',
   'mode.sync': 'Len kopírovať',
-  'mode.syncHint': 'Všetko, čo má zdroj, ide na druhú stranu. Súbor, ktorý má len druhá strana, zostane presne tam, kde je, a nikdy sa za teba nič nemaže.',
+  'mode.syncHint': 'Všetko, čo má zdroj, ide na druhú stranu. Súbor, ktorý zmažeš v zdroji, zostane na druhej strane, rovnako ako súbor, ktorý má len druhá strana: nikdy sa za teba nič nemaže.',
   'mode.mirror': 'Zrkadliť',
   'mode.mirrorHint': 'Druhá strana sa stane presnou kópiou zdroja, takže súbor, ktorý zdroj nemá, sa tam zmaže. Najprv ide do koša tej strany, a beh, ktorý by odstránil viac ako polovicu všetkého, čo pozná, sa zastaví a povie to.',
   'mode.move': 'Presunúť',

@@ -1252,7 +1252,7 @@ const nl: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Modus',
   'mode.sync': 'Alleen kopiëren',
-  'mode.syncHint': 'Alles wat de bron heeft gaat over. Een bestand dat alleen de andere kant heeft blijft precies liggen waar het ligt, en er wordt nooit iets voor je verwijderd.',
+  'mode.syncHint': 'Alles wat de bron heeft gaat over. Een bestand dat je op de bron wist blijft aan de andere kant staan, net als een bestand dat alleen de andere kant heeft: er wordt nooit iets voor je verwijderd.',
   'mode.mirror': 'Spiegelen',
   'mode.mirrorHint': 'De andere kant wordt een exacte kopie van de bron, dus een bestand dat de bron niet heeft wordt daar verwijderd. Het gaat eerst naar de prullenbak van die kant, en een run die meer dan de helft van alles wat hij kent zou verwijderen stopt en zegt het.',
   'mode.move': 'Verplaatsen',

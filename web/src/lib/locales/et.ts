@@ -1252,7 +1252,7 @@ const et: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Režiim',
   'mode.sync': 'Ainult kopeerida',
-  'mode.syncHint': 'Kõik, mis allikal on, läheb teisele poole. Fail, mis on ainult teisel poolel, jääb täpselt sinna, kus ta on, ja midagi ei kustutata kunagi sinu eest.',
+  'mode.syncHint': 'Kõik, mis allikal on, läheb teisele poole. Fail, mille sa allikas kustutad, jääb teisele poolele alles, nagu ka fail, mis on ainult teisel poolel: midagi ei eemaldata kunagi sinu eest.',
   'mode.mirror': 'Peegeldus',
   'mode.mirrorHint': 'Teine pool muutub allika täpseks koopiaks, nii et fail, mida allikal ei ole, kustutatakse seal. Kõigepealt läheb see selle poole prügikasti, ja käik, mis eemaldaks üle poole kõigest, mida ta teab, peatub ja ütleb seda.',
   'mode.move': 'Teisaldada',
