@@ -7,13 +7,16 @@
 // sits above the picker, since it is what the window is opened for.
 //
 // The component holds no state and touches no `document`; the app owns the
-// selection, Escape, the portal and the toast. `renderQr` and `renderMark` are
-// props because a QR code needs a library and a coin's mark is someone else's
-// brand; without them the window shows the address, a copy button and tickers.
+// selection, Escape, the portal and the toast. The window draws the address as
+// a QR code and a coin's mark from the core's set by itself; `renderQr` and
+// `renderMark` let an app draw its own instead.
 import type { CSSProperties, ReactNode, Ref } from "react";
+import { qrCode, type TileMark } from "@glimstone/core";
+import { CRYPTO_MARKS } from "@glimstone/core/cryptoMarks";
 import { hueVars } from "../appearance.ts";
 import { Badge } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
+import { BrandMark } from "./ReadmeButton.tsx";
 import { useLabelMode } from "./useLabelMode.ts";
 
 /** One address, and the chain it lives on. */
@@ -64,15 +67,35 @@ export interface CryptoDonateDialogProps {
     copyLabel: string;
     closeLabel: string;
   };
-  /** The address as a scannable square. */
+  /** Draws the address in place of the window's own QR code. */
   renderQr?: (value: string) => ReactNode;
-  /** A coin's own mark. */
+  /** Draws a coin's mark in place of the core's. */
   renderMark?: (coin: CryptoCoin) => ReactNode;
   /** Copy the address and say so in a toast, in the app's own words. */
   onCopy: (coin: CryptoCoin, network: CryptoNetwork) => void;
   onClose: () => void;
   /** The window's own card, for the app's Escape handling and focus trap. */
   ref?: Ref<HTMLDivElement>;
+}
+
+const MARKS: Record<string, TileMark | undefined> = CRYPTO_MARKS;
+
+// A camera reads dark modules on a light ground, so these two colours stay put in every theme.
+function AddressQr({ value }: { value: string }) {
+  const code = qrCode(value);
+  const side = code.size + 8;
+  return (
+    <svg className="glim-give-qr" aria-hidden="true" viewBox={`-4 -4 ${side} ${side}`} shapeRendering="crispEdges">
+      <rect x={-4} y={-4} width={side} height={side} fill="#ffffff" />
+      <path d={code.path} fill="#161616" />
+    </svg>
+  );
+}
+
+function CoinMark({ coin, renderMark }: { coin: CryptoCoin; renderMark?: (coin: CryptoCoin) => ReactNode }) {
+  if (renderMark) return renderMark(coin);
+  const mark = MARKS[coin.id];
+  return mark ? <BrandMark svg={mark.svg} /> : null;
 }
 
 export function CryptoDonateDialog({
@@ -124,7 +147,7 @@ export function CryptoDonateDialog({
           <p className="glim-give-intro">{text.intro}</p>
 
           <div className="glim-give-well">
-            {renderQr?.(network.address)}
+            {renderQr ? renderQr(network.address) : <AddressQr value={network.address} />}
             {/* Never shortened, since an address is checked by eye before
                 sending. `dir="ltr"` keeps it left-to-right in a right-to-left
                 interface. */}
@@ -175,7 +198,7 @@ export function CryptoDonateDialog({
                   type="button"
                   role="option"
                   aria-selected={picked}
-                  aria-label={`${c.name} (${c.symbol})`}
+                  aria-label={`${c.symbol}, ${c.name}`}
                   title={c.name}
                   onClick={() => onPick(c, c.networks[0]!)}
                   style={
@@ -185,10 +208,10 @@ export function CryptoDonateDialog({
                     } as CSSProperties
                   }
                   className={`glim-give-coin ${showTicker ? "glim-hue glim-hue-icon" : "glim-hue"} ${
-                    picked ? "glim-active" : lit ? "glim-brand-tile" : "glim-give-coin--plain"
+                    picked ? "glim-active" : lit ? "glim-brand-tile" : ""
                   }`}
                 >
-                  {showMark && renderMark?.(c)}
+                  {showMark && <CoinMark coin={c} renderMark={renderMark} />}
                   {showTicker && <span className="glim-give-ticker">{c.symbol}</span>}
                 </button>
               );

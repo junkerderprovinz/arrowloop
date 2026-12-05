@@ -4590,6 +4590,11 @@
     border-radius: var(--radius-nested);
     background-color: var(--stone-surface2);
   }
+  .glim-give-qr {
+    width: 8rem;
+    height: 8rem;
+    border-radius: var(--radius-control);
+  }
   .glim-give-address {
     width: 100%;
     margin: 0;
@@ -4606,10 +4611,14 @@
     justify-content: center;
     gap: var(--space-4);
   }
+  /* The networks and the coins are drawn as buttons: the neutral button's
+     fill and edge at rest, the accent with its sheen and halo once chosen, so
+     on a card of the same lightness they still read as something to press. */
   .glim-give-network {
     padding: var(--space-2) var(--space-6);
     border-radius: var(--radius-pill);
     background-color: var(--stone-surface3);
+    box-shadow: var(--elevation-control);
     font-size: var(--text-meta);
     font-weight: 500;
     line-height: 1rem;
@@ -4618,6 +4627,8 @@
   }
   .glim-give-network.glim-active {
     background-color: var(--accent);
+    background-image: var(--light-sheen);
+    box-shadow: var(--elevation-accent), var(--light-halo);
     color: var(--accent-contrast);
   }
   /* Warn-coloured so a donor looking for a memo or destination tag finds it
@@ -4634,23 +4645,34 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-4);
   }
+  /* Square, with the mark at half its height, so a grid of logos reads at a glance. */
   .glim-give-coin {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
     gap: var(--space-2);
     padding: var(--space-6) var(--space-4);
     border-radius: var(--radius-control);
-    background-color: var(--stone-surface2);
+    background-color: var(--stone-surface3);
+    box-shadow: var(--elevation-control);
     color: var(--stone-text-sub);
-  }
-  .glim-give-coin.glim-active,
-  .glim-give-coin--plain {
     transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease);
   }
   .glim-give-coin.glim-active {
     background-color: var(--accent);
+    background-image: var(--light-sheen);
+    box-shadow: var(--elevation-accent), var(--light-halo);
     color: var(--accent-contrast);
+    /* The brand's colour would fight the accent, so the chosen mark takes its ink. */
+    --mark-ink: var(--accent-contrast);
+    --mark-cut: var(--accent);
+  }
+  .glim-give-coin > .glim-brand-svg > svg {
+    width: auto;
+    max-width: 100%;
+    height: 50%;
   }
   .glim-give-ticker {
     font-size: var(--text-meta);
@@ -4659,11 +4681,11 @@
   }
   @media (hover: hover) {
     .glim-give-network:not(.glim-active):hover {
-      background-color: var(--hover);
+      background-color: var(--hover-raised);
       color: var(--stone-text);
     }
-    .glim-give-coin--plain:hover {
-      background-color: var(--hover);
+    .glim-give-coin:not(.glim-active, .glim-brand-tile):hover {
+      background-color: var(--hover-raised);
       color: var(--stone-text);
     }
   }

@@ -149,7 +149,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
                     key={c.id}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: on }}
-                    accessibilityLabel={`${c.name} (${c.symbol})`}
+                    accessibilityLabel={`${c.symbol}, ${c.name}`}
                     onPress={() => {
                       animateNext(motion);
                       setCoin(c);
@@ -246,11 +246,13 @@ const styles = StyleSheet.create({
   copyRow: { flexDirection: "row", alignSelf: "stretch" },
 
   // Four across at any width: five 20% bases plus the gaps overflow, and
-  // flexGrow spreads the four over the row.
+  // flexGrow spreads the four over the row. Square, so a grid of marks reads
+  // at a glance.
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   tile: {
     flexBasis: "20%",
     flexGrow: 1,
+    aspectRatio: 1,
     minHeight: TOUCH + 8,
     alignItems: "center",
     justifyContent: "center",
