@@ -1230,6 +1230,8 @@ const sv: Translations = {
   'phone.runEmpty': 'Den här körningen rörde ingen fil.',
   'phone.previewExplain': 'Ingenting rör sig förrän du trycker på knappen. Det här är vad en körning skulle göra, uträknat från båda sidorna precis som de ser ut nu.',
   'phone.thisPhone': 'Den här telefonen',
+  'place.internalStorage': 'Intern lagring',
+  'place.sdCard': 'SD-kort',
   'phone.appearance': 'Utseende',
   'phone.design': 'Tema',
   'phone.system': 'System',

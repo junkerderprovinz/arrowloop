@@ -1230,6 +1230,8 @@ const lt: Translations = {
   'phone.runEmpty': 'Šis vykdymas nepalietė nė vieno failo.',
   'phone.previewExplain': 'Kol nepaspausi mygtuko, niekas nepajudės. Štai ką padarytų vykdymas, apskaičiuota iš abiejų pusių būtent tokių, kokios jos yra dabar.',
   'phone.thisPhone': 'Šis telefonas',
+  'place.internalStorage': 'Vidinė atmintis',
+  'place.sdCard': 'SD kortelė',
   'phone.appearance': 'Išvaizda',
   'phone.design': 'Dizainas',
   'phone.system': 'Sistema',

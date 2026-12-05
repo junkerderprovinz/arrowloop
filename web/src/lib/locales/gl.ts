@@ -1230,6 +1230,8 @@ const gl: Translations = {
   'phone.runEmpty': 'Esta execución non tocou ningún ficheiro.',
   'phone.previewExplain': 'Ata que non premas o botón non se move nada. Isto é o que faría unha execución, calculado a partir dos dous lados tal e como están agora.',
   'phone.thisPhone': 'Este teléfono',
+  'place.internalStorage': 'Almacenamento interno',
+  'place.sdCard': 'Tarxeta SD',
   'phone.appearance': 'Aparencia',
   'phone.design': 'Deseño',
   'phone.system': 'Sistema',

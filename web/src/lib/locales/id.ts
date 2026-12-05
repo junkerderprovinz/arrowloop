@@ -1230,6 +1230,8 @@ const id: Translations = {
   'phone.runEmpty': 'Jalan ini tidak menyentuh berkas apa pun.',
   'phone.previewExplain': 'Tidak ada yang bergerak sampai kamu menekan tombol. Inilah yang akan dilakukan satu jalan, dihitung dari kedua sisi persis seperti sekarang.',
   'phone.thisPhone': 'Ponsel ini',
+  'place.internalStorage': 'Penyimpanan internal',
+  'place.sdCard': 'Kartu SD',
   'phone.appearance': 'Tampilan',
   'phone.design': 'Tema',
   'phone.system': 'Sistem',

@@ -1230,6 +1230,8 @@ const cs: Translations = {
   'phone.runEmpty': 'Tento běh se nedotkl žádného souboru.',
   'phone.previewExplain': 'Dokud nestiskneš tlačítko, nic se nepohne. Tohle je to, co by běh udělal, spočítané z obou stran přesně tak, jak teď vypadají.',
   'phone.thisPhone': 'Tento telefon',
+  'place.internalStorage': 'Interní úložiště',
+  'place.sdCard': 'SD karta',
   'phone.appearance': 'Vzhled',
   'phone.design': 'Motiv',
   'phone.system': 'Systém',

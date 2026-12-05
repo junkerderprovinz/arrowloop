@@ -34,13 +34,28 @@ export function placeOf(path: string, drives: Drive[]): Place {
 }
 
 /**
+ * The name of a phone's storage root, whose last folder, "0" or a card's id
+ * such as "1A2B-3C4D", says nothing to a person. Null for any other side.
+ */
+export function storageRoot(path: string): TranslationKey | null {
+  const trimmed = path.replace(/\/+$/, '')
+  if (/^\/storage\/emulated\/\d+$/.test(trimmed)) return 'place.internalStorage'
+  if (/^\/storage\/[0-9A-F]{4}-[0-9A-F]{4}$/i.test(trimmed)) return 'place.sdCard'
+  return null
+}
+
+/**
  * Both sides of a job as places that can be told apart. Two folders called
  * Musik go by as many of their parent folders as it takes, "Handy/Musik" and
  * "Ablage/Musik", and two sides on one target or drive add the folder there.
  */
-export function placesOf(job: Job, drives: Drive[]): [Place, Place] {
-  const left = placeOf(job.left, drives)
-  const right = placeOf(job.right, drives)
+export function placesOf(job: Job, drives: Drive[], t: T): [Place, Place] {
+  const named = (path: string): Place => {
+    const root = storageRoot(path)
+    return root ? { kind: 'device', name: t(root) } : placeOf(path, drives)
+  }
+  const left = named(job.left)
+  const right = named(job.right)
   if (left.name !== right.name) return [left, right]
   const a = folders(job.left)
   const b = folders(job.right)
@@ -153,14 +168,14 @@ export function entryLabel(t: T, e: Entry, job: Job | undefined, drives: Drive[]
   if (e.Kind === 'conflict') {
     if (note === 'keep left' || note === 'keep right') {
       if (!job) return plain
-      const kept = placesOf(job, drives)[note === 'keep left' ? 0 : 1]
+      const kept = placesOf(job, drives, t)[note === 'keep left' ? 0 : 1]
       return t('entry.conflictKept', { place: kept.name })
     }
     return t('entry.conflictBoth')
   }
   const unread = e.Kind === 'skip' ? UNREAD.get(note) : undefined
   if (!job || (e.Side !== 'left' && e.Side !== 'right')) return unread ? t(unread.plain) : plain
-  const [left, right] = placesOf(job, drives)
+  const [left, right] = placesOf(job, drives, t)
   const [to, from] = e.Side === 'left' ? [left, right] : [right, left]
   // "Locally" only means something when the other side is somewhere else.
   const here = (local: TranslationKey, there: TranslationKey) =>
@@ -207,7 +222,7 @@ export function entryLabel(t: T, e: Entry, job: Job | undefined, drives: Drive[]
  */
 export function transferLabel(t: T, side: string | undefined, job: Job | undefined, drives: Drive[]): string {
   if (!job || (side !== 'left' && side !== 'right')) return t('entry.copying')
-  const [left, right] = placesOf(job, drives)
+  const [left, right] = placesOf(job, drives, t)
   const [to, from] = side === 'left' ? [left, right] : [right, left]
   if (to.kind === 'target' && from.kind !== 'target') return t('entry.uploading', { place: to.name })
   if (from.kind === 'target' && to.kind !== 'target') return t('entry.downloading', { place: from.name })

@@ -1230,6 +1230,8 @@ const ms: Translations = {
   'phone.runEmpty': 'Larian ini tidak menyentuh sebarang fail.',
   'phone.previewExplain': 'Tiada apa-apa bergerak sehingga kamu menekan butang. Inilah yang akan dilakukan satu larian, dikira daripada kedua-dua belah tepat seperti sekarang.',
   'phone.thisPhone': 'Telefon ini',
+  'place.internalStorage': 'Storan dalaman',
+  'place.sdCard': 'Kad SD',
   'phone.appearance': 'Rupa',
   'phone.design': 'Reka bentuk',
   'phone.system': 'Sistem',

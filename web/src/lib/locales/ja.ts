@@ -1230,6 +1230,8 @@ const ja: Translations = {
   'phone.runEmpty': 'この実行はどのファイルにも触れていません。',
   'phone.previewExplain': 'ボタンを押すまで何も動きません。これは実行したらどうなるかで、両側の今の状態から計算したものです。',
   'phone.thisPhone': 'この端末',
+  'place.internalStorage': '内部ストレージ',
+  'place.sdCard': 'SD カード',
   'phone.appearance': '外観',
   'phone.design': 'デザイン',
   'phone.system': 'システム',

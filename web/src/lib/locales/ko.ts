@@ -1230,6 +1230,8 @@ const ko: Translations = {
   'phone.runEmpty': '이 실행은 어떤 파일도 건드리지 않았습니다.',
   'phone.previewExplain': '버튼을 누르기 전에는 아무것도 움직이지 않습니다. 이것은 실행하면 어떻게 되는지를, 지금 이 상태의 양쪽에서 계산한 것입니다.',
   'phone.thisPhone': '이 휴대폰',
+  'place.internalStorage': '내부 저장소',
+  'place.sdCard': 'SD 카드',
   'phone.appearance': '외관',
   'phone.design': '테마',
   'phone.system': '시스템',

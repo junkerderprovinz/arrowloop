@@ -1230,6 +1230,8 @@ const he: Translations = {
   'phone.runEmpty': 'ההרצה הזו לא נגעה באף קובץ.',
   'phone.previewExplain': 'שום דבר לא זז עד שתלחץ על הכפתור. זה מה שהרצה הייתה עושה, מחושב משני הצדדים בדיוק כפי שהם עכשיו.',
   'phone.thisPhone': 'הטלפון הזה',
+  'place.internalStorage': 'אחסון פנימי',
+  'place.sdCard': 'כרטיס SD',
   'phone.appearance': 'מראה',
   'phone.design': 'עיצוב',
   'phone.system': 'מערכת',

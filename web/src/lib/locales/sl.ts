@@ -1230,6 +1230,8 @@ const sl: Translations = {
   'phone.runEmpty': 'Ta zagon se ni dotaknil nobene datoteke.',
   'phone.previewExplain': 'Dokler ne pritisneš gumba, se nič ne premakne. To je tisto, kar bi zagon naredil, izračunano iz obeh strani natanko takih, kot sta zdaj.',
   'phone.thisPhone': 'Ta telefon',
+  'place.internalStorage': 'Notranji pomnilnik',
+  'place.sdCard': 'Kartica SD',
   'phone.appearance': 'Videz',
   'phone.design': 'Tema',
   'phone.system': 'Sistem',

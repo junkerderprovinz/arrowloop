@@ -1230,6 +1230,8 @@ const th: Translations = {
   'phone.runEmpty': 'รอบทำงานนี้ไม่ได้แตะไฟล์ใดเลย',
   'phone.previewExplain': 'ไม่มีอะไรขยับจนกว่าคุณจะกดปุ่ม นี่คือสิ่งที่รอบทำงานจะทำ คำนวณจากทั้งสองฝั่งตามที่เป็นอยู่ตอนนี้',
   'phone.thisPhone': 'เครื่องนี้',
+  'place.internalStorage': 'พื้นที่เก็บข้อมูลภายใน',
+  'place.sdCard': 'การ์ด SD',
   'phone.appearance': 'รูปลักษณ์',
   'phone.design': 'ธีม',
   'phone.system': 'ตามระบบ',

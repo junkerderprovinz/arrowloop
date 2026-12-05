@@ -1230,6 +1230,8 @@ const fi: Translations = {
   'phone.runEmpty': 'Tämä ajo ei koskenut yhteenkään tiedostoon.',
   'phone.previewExplain': 'Mikään ei liiku ennen kuin painat nappia. Tämä on se, mitä ajo tekisi, laskettuna molemmista puolista juuri sellaisina kuin ne nyt ovat.',
   'phone.thisPhone': 'Tämä puhelin',
+  'place.internalStorage': 'Sisäinen tallennustila',
+  'place.sdCard': 'SD-kortti',
   'phone.appearance': 'Ulkoasu',
   'phone.design': 'Teema',
   'phone.system': 'Järjestelmä',

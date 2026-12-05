@@ -1230,6 +1230,8 @@ const eu: Translations = {
   'phone.runEmpty': 'Exekuzio honek ez du fitxategirik ukitu.',
   'phone.previewExplain': 'Botoia sakatu arte ez da ezer mugitzen. Hau da exekuzio batek egingo lukeena, bi aldeetatik kalkulatuta, orain dauden bezalaxe.',
   'phone.thisPhone': 'Telefono hau',
+  'place.internalStorage': 'Barneko memoria',
+  'place.sdCard': 'SD txartela',
   'phone.appearance': 'Itxura',
   'phone.design': 'Diseinua',
   'phone.system': 'Sistema',

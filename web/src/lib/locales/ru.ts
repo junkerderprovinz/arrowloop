@@ -1230,6 +1230,8 @@ const ru: Translations = {
   'phone.runEmpty': 'Этот запуск не тронул ни одного файла.',
   'phone.previewExplain': 'Пока не нажмёшь кнопку, ничего не двинется. Это то, что сделал бы запуск, посчитанное по обеим сторонам ровно в том виде, в каком они сейчас.',
   'phone.thisPhone': 'Этот телефон',
+  'place.internalStorage': 'Внутренняя память',
+  'place.sdCard': 'SD-карта',
   'phone.appearance': 'Оформление',
   'phone.design': 'Тема',
   'phone.system': 'Системная',

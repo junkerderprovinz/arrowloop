@@ -1230,6 +1230,8 @@ const no: Translations = {
   'phone.runEmpty': 'Denne kjøringen rørte ingen filer.',
   'phone.previewExplain': 'Ingenting beveger seg før du trykker på knappen. Dette er hva en kjøring ville gjort, regnet ut fra begge sider akkurat slik de er nå.',
   'phone.thisPhone': 'Denne telefonen',
+  'place.internalStorage': 'Intern lagring',
+  'place.sdCard': 'SD-kort',
   'phone.appearance': 'Utseende',
   'phone.design': 'Design',
   'phone.system': 'System',

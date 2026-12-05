@@ -1230,6 +1230,8 @@ const fa: Translations = {
   'phone.runEmpty': 'این اجرا به هیچ فایلی دست نزد.',
   'phone.previewExplain': 'تا وقتی دکمه را نزنی چیزی تکان نمی‌خورد. این همان کاری است که یک اجرا می‌کرد، حساب‌شده از هر دو سو، دقیقاً همان‌طور که اکنون هستند.',
   'phone.thisPhone': 'این گوشی',
+  'place.internalStorage': 'حافظهٔ داخلی',
+  'place.sdCard': 'کارت SD',
   'phone.appearance': 'ظاهر',
   'phone.design': 'طرح',
   'phone.system': 'سیستم',

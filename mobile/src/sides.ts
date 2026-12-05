@@ -1,3 +1,4 @@
+import { storageRoot } from "../../web/src/lib/entryLabel.ts";
 import { remoteOf } from "../../web/src/lib/side.data.ts";
 import { targetLabel } from "../../web/src/lib/targetLabels.ts";
 import type { T } from "./i18n";
@@ -30,10 +31,14 @@ export function sidePair(left: string | undefined, right: string | undefined, t:
   if (a !== b) return [a, b];
   const x = folders(left);
   const y = folders(right);
+  const root = (side: string | undefined) => {
+    const key = storageRoot(side ?? "");
+    return key ? t(key) : undefined;
+  };
   for (let n = 1; n <= Math.max(x.length, y.length); n++) {
     const one = x.slice(-n).join("/");
     const two = y.slice(-n).join("/");
-    if (one !== two) return [one || a, two || b];
+    if (one !== two) return [root(left) ?? (one || a), root(right) ?? (two || b)];
   }
   return [a, b];
 }

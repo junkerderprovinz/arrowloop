@@ -1230,6 +1230,8 @@ const hu: Translations = {
   'phone.runEmpty': 'Ez a futás egyetlen fájlhoz sem nyúlt.',
   'phone.previewExplain': 'Amíg meg nem nyomod a gombot, semmi sem mozdul. Ez az, amit egy futás tenne, mindkét oldalból kiszámolva pontosan úgy, ahogy most állnak.',
   'phone.thisPhone': 'Ez a telefon',
+  'place.internalStorage': 'Belső tárhely',
+  'place.sdCard': 'SD-kártya',
   'phone.appearance': 'Megjelenés',
   'phone.design': 'Téma',
   'phone.system': 'Rendszer',

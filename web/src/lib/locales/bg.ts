@@ -1230,6 +1230,8 @@ const bg: Translations = {
   'phone.runEmpty': 'Това изпълнение не е докоснало нито един файл.',
   'phone.previewExplain': 'Докато не натиснеш бутона, нищо не помръдва. Това е, което би направило едно изпълнение, изчислено от двете страни точно такива, каквито са сега.',
   'phone.thisPhone': 'Този телефон',
+  'place.internalStorage': 'Вътрешно хранилище',
+  'place.sdCard': 'SD карта',
   'phone.appearance': 'Външен вид',
   'phone.design': 'Тема',
   'phone.system': 'Системна',

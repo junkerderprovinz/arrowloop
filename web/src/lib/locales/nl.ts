@@ -1230,6 +1230,8 @@ const nl: Translations = {
   'phone.runEmpty': 'Deze run heeft geen bestand aangeraakt.',
   'phone.previewExplain': 'Tot je op de knop drukt beweegt er niets. Dit is wat een run zou doen, uitgerekend vanuit beide kanten precies zoals ze nu zijn.',
   'phone.thisPhone': 'Deze telefoon',
+  'place.internalStorage': 'Interne opslag',
+  'place.sdCard': 'SD-kaart',
   'phone.appearance': 'Uiterlijk',
   'phone.design': 'Thema',
   'phone.system': 'Systeem',

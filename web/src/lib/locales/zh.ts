@@ -1230,6 +1230,8 @@ const zh: Translations = {
   'phone.runEmpty': '这次运行没有碰过任何文件。',
   'phone.previewExplain': '按下按钮之前什么都不会动。这是一次运行会做的事，按两边此刻的样子算出来的。',
   'phone.thisPhone': '这台手机',
+  'place.internalStorage': '内部存储',
+  'place.sdCard': 'SD 卡',
   'phone.appearance': '外观',
   'phone.design': '主题',
   'phone.system': '跟随系统',

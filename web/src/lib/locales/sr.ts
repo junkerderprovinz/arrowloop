@@ -1230,6 +1230,8 @@ const sr: Translations = {
   'phone.runEmpty': 'Ово извршавање није дотакло ниједну датотеку.',
   'phone.previewExplain': 'Док не притиснеш дугме, ништа се не помера. Ово је оно што би извршавање урадило, израчунато из обе стране тачно онакве какве су сада.',
   'phone.thisPhone': 'Овај телефон',
+  'place.internalStorage': 'Интерна меморија',
+  'place.sdCard': 'SD картица',
   'phone.appearance': 'Изглед',
   'phone.design': 'Тема',
   'phone.system': 'Системска',

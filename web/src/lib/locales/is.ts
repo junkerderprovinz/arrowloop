@@ -1230,6 +1230,8 @@ const is: Translations = {
   'phone.runEmpty': 'Þessi keyrsla snerti enga skrá.',
   'phone.previewExplain': 'Ekkert hreyfist fyrr en þú ýtir á hnappinn. Þetta er það sem keyrsla myndi gera, reiknað út frá báðum hliðum nákvæmlega eins og þær eru núna.',
   'phone.thisPhone': 'Þessi sími',
+  'place.internalStorage': 'Innri geymsla',
+  'place.sdCard': 'SD-kort',
   'phone.appearance': 'Útlit',
   'phone.design': 'Þema',
   'phone.system': 'Kerfi',

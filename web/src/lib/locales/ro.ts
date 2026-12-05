@@ -1230,6 +1230,8 @@ const ro: Translations = {
   'phone.runEmpty': 'Această rulare nu a atins niciun fișier.',
   'phone.previewExplain': 'Până nu apeși butonul nu se mișcă nimic. Asta este ce ar face o rulare, calculat din ambele părți exact așa cum sunt acum.',
   'phone.thisPhone': 'Acest telefon',
+  'place.internalStorage': 'Memorie internă',
+  'place.sdCard': 'Card SD',
   'phone.appearance': 'Aspect',
   'phone.design': 'Temă',
   'phone.system': 'Sistem',

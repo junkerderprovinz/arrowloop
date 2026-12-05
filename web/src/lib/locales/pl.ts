@@ -1230,6 +1230,8 @@ const pl: Translations = {
   'phone.runEmpty': 'Ten przebieg nie dotknął żadnego pliku.',
   'phone.previewExplain': 'Dopóki nie naciśniesz przycisku, nic się nie rusza. To jest to, co zrobiłby przebieg, wyliczone z obu stron dokładnie takich, jakie są teraz.',
   'phone.thisPhone': 'Ten telefon',
+  'place.internalStorage': 'Pamięć wewnętrzna',
+  'place.sdCard': 'Karta SD',
   'phone.appearance': 'Wygląd',
   'phone.design': 'Motyw',
   'phone.system': 'System',

@@ -1230,6 +1230,8 @@ const hi: Translations = {
   'phone.runEmpty': 'इस चक्र ने कोई फ़ाइल नहीं छुई।',
   'phone.previewExplain': 'जब तक तुम बटन नहीं दबाते, कुछ नहीं हिलता। यह वही है जो एक चक्र करता, दोनों तरफ़ से ठीक उसी हाल में गिना गया जैसे वे अभी हैं।',
   'phone.thisPhone': 'यह फ़ोन',
+  'place.internalStorage': 'आंतरिक स्टोरेज',
+  'place.sdCard': 'SD कार्ड',
   'phone.appearance': 'रूप-रंग',
   'phone.design': 'थीम',
   'phone.system': 'सिस्टम',

@@ -1230,6 +1230,8 @@ const et: Translations = {
   'phone.runEmpty': 'See käik ei puudutanud ühtegi faili.',
   'phone.previewExplain': 'Kuni sa nuppu ei vajuta, ei liigu miski. See on see, mida käik teeks, arvutatud mõlemast poolest täpselt sellisena, nagu nad praegu on.',
   'phone.thisPhone': 'See telefon',
+  'place.internalStorage': 'Sisemine salvestusruum',
+  'place.sdCard': 'SD-kaart',
   'phone.appearance': 'Välimus',
   'phone.design': 'Kujundus',
   'phone.system': 'Süsteem',

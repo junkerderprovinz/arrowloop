@@ -1230,6 +1230,8 @@ const lv: Translations = {
   'phone.runEmpty': 'Šī izpilde neaizskāra nevienu failu.',
   'phone.previewExplain': 'Kamēr nenospiedīsi pogu, nekas nekustēsies. Lūk, ko izpilde darītu, aprēķināts no abām pusēm tieši tādām, kādas tās ir tagad.',
   'phone.thisPhone': 'Šis tālrunis',
+  'place.internalStorage': 'Iekšējā krātuve',
+  'place.sdCard': 'SD karte',
   'phone.appearance': 'Izskats',
   'phone.design': 'Dizains',
   'phone.system': 'Sistēma',

@@ -1230,6 +1230,8 @@ const vi: Translations = {
   'phone.runEmpty': 'Lượt chạy này không đụng đến tệp nào.',
   'phone.previewExplain': 'Không có gì nhúc nhích cho đến khi bạn bấm nút. Đây là những gì một lượt chạy sẽ làm, tính ra từ cả hai bên đúng như chúng đang có bây giờ.',
   'phone.thisPhone': 'Máy này',
+  'place.internalStorage': 'Bộ nhớ trong',
+  'place.sdCard': 'Thẻ SD',
   'phone.appearance': 'Giao diện',
   'phone.design': 'Chủ đề',
   'phone.system': 'Hệ thống',

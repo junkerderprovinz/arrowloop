@@ -1230,6 +1230,8 @@ const ca: Translations = {
   'phone.runEmpty': 'Aquesta execució no ha tocat cap fitxer.',
   'phone.previewExplain': 'Fins que no premis el botó no es mou res. Això és el que faria una execució, calculat a partir dels dos costats tal com són ara.',
   'phone.thisPhone': 'Aquest telèfon',
+  'place.internalStorage': 'Emmagatzematge intern',
+  'place.sdCard': 'Targeta SD',
   'phone.appearance': 'Aparença',
   'phone.design': 'Disseny',
   'phone.system': 'Sistema',

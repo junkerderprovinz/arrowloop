@@ -1230,6 +1230,8 @@ const hr: Translations = {
   'phone.runEmpty': 'Ovo izvođenje nije dotaknulo nijednu datoteku.',
   'phone.previewExplain': 'Dok ne pritisneš gumb, ništa se ne miče. Ovo je ono što bi izvođenje učinilo, izračunato iz obiju strana točno onakvih kakve su sada.',
   'phone.thisPhone': 'Ovaj telefon',
+  'place.internalStorage': 'Interna pohrana',
+  'place.sdCard': 'SD kartica',
   'phone.appearance': 'Izgled',
   'phone.design': 'Tema',
   'phone.system': 'Sustav',

@@ -1230,6 +1230,8 @@ const es: Translations = {
   'phone.runEmpty': 'Esta ejecución no tocó ningún archivo.',
   'phone.previewExplain': 'Hasta que pulses el botón no se mueve nada. Esto es lo que haría una ejecución, calculado a partir de los dos lados tal y como están ahora.',
   'phone.thisPhone': 'Este teléfono',
+  'place.internalStorage': 'Almacenamiento interno',
+  'place.sdCard': 'Tarjeta SD',
   'phone.appearance': 'Apariencia',
   'phone.design': 'Diseño',
   'phone.system': 'Sistema',

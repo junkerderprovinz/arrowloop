@@ -1230,6 +1230,8 @@ const ar: Translations = {
   'phone.runEmpty': 'هذا التشغيل لم يمس أي ملف.',
   'phone.previewExplain': 'لا شيء يتحرك حتى تضغط الزر. هذا ما سيفعله تشغيل، محسوبًا من الجانبين تمامًا كما هما الآن.',
   'phone.thisPhone': 'هذا الهاتف',
+  'place.internalStorage': 'وحدة التخزين الداخلية',
+  'place.sdCard': 'بطاقة SD',
   'phone.appearance': 'المظهر',
   'phone.design': 'التصميم',
   'phone.system': 'النظام',

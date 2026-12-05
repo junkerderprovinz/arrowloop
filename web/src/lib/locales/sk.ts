@@ -1230,6 +1230,8 @@ const sk: Translations = {
   'phone.runEmpty': 'Tento beh sa nedotkol žiadneho súboru.',
   'phone.previewExplain': 'Kým nestlačíš tlačidlo, nič sa nepohne. Toto je to, čo by beh urobil, vypočítané z oboch strán presne tak, ako teraz vyzerajú.',
   'phone.thisPhone': 'Tento telefón',
+  'place.internalStorage': 'Interné úložisko',
+  'place.sdCard': 'SD karta',
   'phone.appearance': 'Vzhľad',
   'phone.design': 'Dizajn',
   'phone.system': 'Systém',

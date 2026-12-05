@@ -1230,6 +1230,8 @@ const el: Translations = {
   'phone.runEmpty': 'Αυτή η εκτέλεση δεν άγγιξε κανένα αρχείο.',
   'phone.previewExplain': 'Τίποτα δεν κινείται μέχρι να πατήσεις το κουμπί. Αυτό είναι ό,τι θα έκανε μια εκτέλεση, υπολογισμένο και από τις δύο πλευρές ακριβώς όπως είναι τώρα.',
   'phone.thisPhone': 'Αυτό το τηλέφωνο',
+  'place.internalStorage': 'Εσωτερικός χώρος αποθήκευσης',
+  'place.sdCard': 'Κάρτα SD',
   'phone.appearance': 'Εμφάνιση',
   'phone.design': 'Θέμα',
   'phone.system': 'Σύστημα',

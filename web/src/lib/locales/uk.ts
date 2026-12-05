@@ -1230,6 +1230,8 @@ const uk: Translations = {
   'phone.runEmpty': 'Цей запуск не торкнувся жодного файлу.',
   'phone.previewExplain': 'Доки не натиснеш кнопку, нічого не зрушить. Це те, що зробив би запуск, обчислене з обох боків саме такими, якими вони є зараз.',
   'phone.thisPhone': 'Цей телефон',
+  'place.internalStorage': 'Внутрішня пам’ять',
+  'place.sdCard': 'SD-карта',
   'phone.appearance': 'Вигляд',
   'phone.design': 'Тема',
   'phone.system': 'Системна',

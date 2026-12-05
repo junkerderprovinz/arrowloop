@@ -1230,6 +1230,8 @@ const tr: Translations = {
   'phone.runEmpty': 'Bu çalışma hiçbir dosyaya dokunmadı.',
   'phone.previewExplain': 'Düğmeye basana kadar hiçbir şey kıpırdamaz. Bu, bir çalışmanın yapacağı şeydir, iki taraftan da tam şu andaki hallerine göre hesaplanmıştır.',
   'phone.thisPhone': 'Bu telefon',
+  'place.internalStorage': 'Dahili depolama',
+  'place.sdCard': 'SD kart',
   'phone.appearance': 'Görünüm',
   'phone.design': 'Tema',
   'phone.system': 'Sistem',

@@ -1230,6 +1230,8 @@ const da: Translations = {
   'phone.runEmpty': 'Denne kørsel rørte ingen filer.',
   'phone.previewExplain': 'Der sker ingenting, før du trykker på knappen. Det her er, hvad en kørsel ville gøre, regnet ud fra begge sider præcis som de ser ud nu.',
   'phone.thisPhone': 'Denne telefon',
+  'place.internalStorage': 'Intern lagerplads',
+  'place.sdCard': 'SD-kort',
   'phone.appearance': 'Udseende',
   'phone.design': 'Tema',
   'phone.system': 'System',
