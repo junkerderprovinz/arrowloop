@@ -611,6 +611,7 @@ const da: Translations = {
   'groups.fold': 'Fold {group} sammen',
   'groups.unfold': 'Fold {group} ud',
   'groups.empty': 'Ingen jobs endnu. Træk et ind under denne overskrift.',
+  'groups.emptyCard': 'Ingen jobs endnu. Træk et herind.',
   'groups.running': 'Kører, {fine} af {total} er i orden',
   'groups.failed': 'Ikke alt er i orden: {fine} af {total}',
   'groups.fine': '{fine} af {total} er i orden',

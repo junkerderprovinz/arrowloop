@@ -611,6 +611,7 @@ const hr: Translations = {
   'groups.fold': 'Sažmi {group}',
   'groups.unfold': 'Proširi {group}',
   'groups.empty': 'Još nema zadataka. Povuci jedan ispod ovog naslova.',
+  'groups.emptyCard': 'Još nema zadataka. Povuci jedan ovamo.',
   'groups.running': 'Izvodi se, {fine} od {total} u redu',
   'groups.failed': 'Nije sve u redu: {fine} od {total}',
   'groups.fine': '{fine} od {total} u redu',

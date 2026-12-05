@@ -611,6 +611,7 @@ const hu: Translations = {
   'groups.fold': '{group} összecsukása',
   'groups.unfold': '{group} kinyitása',
   'groups.empty': 'Még nincs feladat. Húzz egyet e cím alá.',
+  'groups.emptyCard': 'Még nincs feladat. Húzz ide egyet.',
   'groups.running': 'Fut, {fine} / {total} rendben',
   'groups.failed': 'Nem minden rendben: {fine} / {total}',
   'groups.fine': '{fine} / {total} rendben',

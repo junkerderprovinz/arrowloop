@@ -1437,29 +1437,66 @@ body {
   box-shadow: inset 0 0 0 999px var(--item-hue-wash);
 }
 
-/* Local addition, bound for GlimStone with the list group: an item that takes
-   the carried one when it is let go there, such as a group's heading, says so
-   with a ring in its own hue while the carried one is over it. */
-.glim-drag-target {
-  outline: 2px solid var(--item-hue-ring, var(--focus-ring));
-  outline-offset: 2px;
-}
-
-/* The carried item covers the heading it is over, so it fades to let the ring show. */
-.glim-drag-lift.glim-drag-onto {
-  opacity: 0.45;
-}
-
 /* A row carried in the jobs list floats over the others, which would show
-   through a row that has no ground of its own. */
-.al-job-list > :is(.glim-drag-lift, .glim-drag-settle) {
+   through a row that has no ground of its own, and so would a group's card
+   without cards. */
+.al-job-list :is(li, .al-group):is(.glim-drag-lift, .glim-drag-settle) {
   background-color: var(--stone-surface);
 }
+.al-group {
+  border-radius: var(--radius-card);
+}
 
-/* Bound for GlimStone with the list group: a group's heading names the rows
-   under it, so its name stands a weight above theirs. */
-.al-group-head .glim-list-row-title {
-  font-weight: 600;
+/* The card a row is carried out of stays above the cards it passes, or the
+   row would slide under the next one. */
+.al-job-list > [data-held="true"] {
+  position: relative;
+  z-index: var(--drag-lift-z);
+}
+
+/* A folded group shows only the head of its card: the notch and the edge. */
+.al-group--folded > .glim-panel {
+  padding-block-end: 0;
+}
+
+/* The status, Run group and More share the card's edge. */
+.al-group .glim-panel-action {
+  gap: var(--space-2);
+  padding-inline-start: var(--space-2);
+}
+
+/* The fold beside a group's name in the notch, in the notch's own ink, a
+   finger wide while it takes no more room than the badge's padding. */
+.al-group-fold {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-block: -0.25rem;
+  margin-inline: 0.125rem -0.5rem;
+  border-radius: var(--radius-pill);
+  color: inherit;
+  transition: background-color var(--motion-control-dur) var(--motion-ease);
+}
+.al-group-fold > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  transition: rotate var(--motion-control-dur) var(--motion-ease);
+}
+.al-group-fold > svg[data-folded] {
+  rotate: -90deg;
+}
+[dir="rtl"] .al-group-fold > svg[data-folded] {
+  rotate: 90deg;
+}
+.al-group-fold:focus-visible {
+  outline: var(--focus-ring-width) solid currentColor;
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  .al-group-fold:hover {
+    background-color: color-mix(in srgb, currentColor 18%, transparent);
+  }
 }
 
 /* Local addition, bound for GlimStone: the open list of a select stands with

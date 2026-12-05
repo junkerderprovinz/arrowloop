@@ -611,6 +611,7 @@ const lv: Translations = {
   'groups.fold': 'Sakļaut {group}',
   'groups.unfold': 'Atvērt {group}',
   'groups.empty': 'Uzdevumu vēl nav. Velciet vienu zem šī virsraksta.',
+  'groups.emptyCard': 'Uzdevumu vēl nav. Velciet vienu šeit.',
   'groups.running': 'Darbojas, kārtībā {fine} no {total}',
   'groups.failed': 'Ne viss kārtībā: {fine} no {total}',
   'groups.fine': 'Kārtībā {fine} no {total}',

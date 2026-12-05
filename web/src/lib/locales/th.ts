@@ -611,6 +611,7 @@ const th: Translations = {
   'groups.fold': 'ย่อ {group}',
   'groups.unfold': 'ขยาย {group}',
   'groups.empty': 'ยังไม่มีงาน ลากงานมาวางใต้หัวข้อนี้',
+  'groups.emptyCard': 'ยังไม่มีงาน ลากงานมาวางที่นี่',
   'groups.running': 'กำลังรัน ปกติ {fine} จาก {total}',
   'groups.failed': 'ไม่ปกติทั้งหมด: {fine} จาก {total}',
   'groups.fine': 'ปกติ {fine} จาก {total}',

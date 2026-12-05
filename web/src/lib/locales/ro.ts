@@ -611,6 +611,7 @@ const ro: Translations = {
   'groups.fold': 'Restrânge {group}',
   'groups.unfold': 'Extinde {group}',
   'groups.empty': 'Încă nu sunt sarcini. Trage una sub acest titlu.',
+  'groups.emptyCard': 'Încă nu sunt sarcini. Trage una aici.',
   'groups.running': 'Rulează, {fine} din {total} în regulă',
   'groups.failed': 'Nu totul e în regulă: {fine} din {total}',
   'groups.fine': '{fine} din {total} în regulă',

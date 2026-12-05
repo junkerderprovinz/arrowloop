@@ -611,6 +611,7 @@ const eu: Translations = {
   'groups.fold': 'Tolestu {group}',
   'groups.unfold': 'Zabaldu {group}',
   'groups.empty': 'Oraindik ez dago lanik. Arrastatu bat izenburu honen azpian.',
+  'groups.emptyCard': 'Oraindik ez dago lanik. Arrastatu bat hona.',
   'groups.running': 'Martxan, {total}tik {fine} ondo',
   'groups.failed': 'Ez dago dena ondo: {total}tik {fine}',
   'groups.fine': '{total}tik {fine} ondo',

@@ -611,6 +611,7 @@ const tr: Translations = {
   'groups.fold': '{group} grubunu daralt',
   'groups.unfold': '{group} grubunu aç',
   'groups.empty': 'Henüz iş yok. Birini bu başlığın altına sürükle.',
+  'groups.emptyCard': 'Henüz iş yok. Birini buraya sürükle.',
   'groups.running': 'Çalışıyor, {total} işten {fine} tanesi sorunsuz',
   'groups.failed': 'Hepsi sorunsuz değil: {total} işten {fine} tanesi',
   'groups.fine': '{total} işten {fine} tanesi sorunsuz',

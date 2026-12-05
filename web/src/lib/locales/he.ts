@@ -611,6 +611,7 @@ const he: Translations = {
   'groups.fold': 'כיווץ {group}',
   'groups.unfold': 'הרחבת {group}',
   'groups.empty': 'עדיין אין משימות. גררו אחת אל מתחת לכותרת הזו.',
+  'groups.emptyCard': 'עדיין אין משימות. גררו אחת לכאן.',
   'groups.running': 'רצה כעת, {fine} מתוך {total} תקינות',
   'groups.failed': 'לא הכול תקין: {fine} מתוך {total}',
   'groups.fine': '{fine} מתוך {total} תקינות',

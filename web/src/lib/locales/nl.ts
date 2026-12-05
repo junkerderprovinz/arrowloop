@@ -611,6 +611,7 @@ const nl: Translations = {
   'groups.fold': '{group} inklappen',
   'groups.unfold': '{group} openen',
   'groups.empty': 'Nog geen taken. Sleep er een onder deze kop.',
+  'groups.emptyCard': 'Nog geen taken. Sleep er hier een heen.',
   'groups.running': 'Bezig, {fine} van {total} goed',
   'groups.failed': 'Niet alles goed: {fine} van {total}',
   'groups.fine': '{fine} van {total} goed',

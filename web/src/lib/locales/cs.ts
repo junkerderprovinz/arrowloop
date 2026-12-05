@@ -611,6 +611,7 @@ const cs: Translations = {
   'groups.fold': 'Sbalit {group}',
   'groups.unfold': 'Rozbalit {group}',
   'groups.empty': 'Zatím žádné úlohy. Přetáhněte jednu pod tento nadpis.',
+  'groups.emptyCard': 'Zatím žádné úlohy. Přetáhněte sem jednu.',
   'groups.running': 'Běží, {fine} z {total} v pořádku',
   'groups.failed': 'Ne vše je v pořádku: {fine} z {total}',
   'groups.fine': '{fine} z {total} v pořádku',

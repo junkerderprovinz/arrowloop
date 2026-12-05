@@ -611,6 +611,7 @@ const es: Translations = {
   'groups.fold': 'Contraer {group}',
   'groups.unfold': 'Desplegar {group}',
   'groups.empty': 'Todavía no hay tareas. Arrastra una debajo de este título.',
+  'groups.emptyCard': 'Todavía no hay tareas. Arrastra una aquí.',
   'groups.running': 'En ejecución, {fine} de {total} bien',
   'groups.failed': 'No todo va bien: {fine} de {total}',
   'groups.fine': '{fine} de {total} bien',

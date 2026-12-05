@@ -611,6 +611,7 @@ const lt: Translations = {
   'groups.fold': 'Suskleisti {group}',
   'groups.unfold': 'Išskleisti {group}',
   'groups.empty': 'Užduočių dar nėra. Nuvilkite vieną po šia antrašte.',
+  'groups.emptyCard': 'Užduočių dar nėra. Nuvilkite vieną čia.',
   'groups.running': 'Vykdoma, tvarkoje {fine} iš {total}',
   'groups.failed': 'Ne viskas tvarkoje: {fine} iš {total}',
   'groups.fine': 'Tvarkoje {fine} iš {total}',

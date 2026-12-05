@@ -611,6 +611,7 @@ const el: Translations = {
   'groups.fold': 'Σύμπτυξη {group}',
   'groups.unfold': 'Ανάπτυξη {group}',
   'groups.empty': 'Δεν υπάρχουν ακόμη εργασίες. Σύρετε μία κάτω από αυτόν τον τίτλο.',
+  'groups.emptyCard': 'Δεν υπάρχουν ακόμη εργασίες. Σύρετε μία εδώ.',
   'groups.running': 'Εκτελείται, {fine} από {total} εντάξει',
   'groups.failed': 'Δεν είναι όλα εντάξει: {fine} από {total}',
   'groups.fine': '{fine} από {total} εντάξει',

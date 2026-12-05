@@ -611,6 +611,7 @@ const ca: Translations = {
   'groups.fold': 'Plega {group}',
   'groups.unfold': 'Desplega {group}',
   'groups.empty': 'Encara no hi ha tasques. Arrossega’n una sota aquest títol.',
+  'groups.emptyCard': 'Encara no hi ha tasques. Arrossega’n una aquí.',
   'groups.running': 'En execució, {fine} de {total} bé',
   'groups.failed': 'No tot va bé: {fine} de {total}',
   'groups.fine': '{fine} de {total} bé',

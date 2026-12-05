@@ -611,6 +611,7 @@ const bg: Translations = {
   'groups.fold': 'Свий {group}',
   'groups.unfold': 'Разгъни {group}',
   'groups.empty': 'Още няма задачи. Плъзнете една под това заглавие.',
+  'groups.emptyCard': 'Още няма задачи. Плъзнете една тук.',
   'groups.running': 'Върви, {fine} от {total} са наред',
   'groups.failed': 'Не всичко е наред: {fine} от {total}',
   'groups.fine': '{fine} от {total} са наред',

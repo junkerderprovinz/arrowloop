@@ -611,6 +611,7 @@ const ru: Translations = {
   'groups.fold': 'Свернуть {group}',
   'groups.unfold': 'Развернуть {group}',
   'groups.empty': 'Заданий пока нет. Перетащите одно под этот заголовок.',
+  'groups.emptyCard': 'Заданий пока нет. Перетащите сюда одно.',
   'groups.running': 'Выполняется, {fine} из {total} в порядке',
   'groups.failed': 'Не всё в порядке: {fine} из {total}',
   'groups.fine': '{fine} из {total} в порядке',

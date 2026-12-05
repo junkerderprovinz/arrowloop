@@ -611,6 +611,7 @@ const et: Translations = {
   'groups.fold': 'Voldi {group} kokku',
   'groups.unfold': 'Ava {group}',
   'groups.empty': 'Töid veel pole. Lohista üks selle pealkirja alla.',
+  'groups.emptyCard': 'Töid veel pole. Lohista üks siia.',
   'groups.running': 'Käib, {fine} {total}-st korras',
   'groups.failed': 'Kõik pole korras: {fine} {total}-st',
   'groups.fine': '{fine} {total}-st korras',

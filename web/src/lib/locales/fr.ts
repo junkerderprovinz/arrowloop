@@ -611,6 +611,7 @@ const fr: Translations = {
   'groups.fold': 'Replier {group}',
   'groups.unfold': 'Déplier {group}',
   'groups.empty': 'Pas encore de tâche. Faites-en glisser une sous ce titre.',
+  'groups.emptyCard': 'Pas encore de tâche. Faites-en glisser une ici.',
   'groups.running': 'En cours, {fine} sur {total} réussies',
   'groups.failed': 'Pas tout réussi : {fine} sur {total}',
   'groups.fine': '{fine} sur {total} réussies',

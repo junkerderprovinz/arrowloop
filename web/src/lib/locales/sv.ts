@@ -611,6 +611,7 @@ const sv: Translations = {
   'groups.fold': 'Fäll ihop {group}',
   'groups.unfold': 'Fäll ut {group}',
   'groups.empty': 'Inga jobb än. Dra ett under den här rubriken.',
+  'groups.emptyCard': 'Inga jobb än. Dra hit ett.',
   'groups.running': 'Körs, {fine} av {total} är i ordning',
   'groups.failed': 'Inte allt är i ordning: {fine} av {total}',
   'groups.fine': '{fine} av {total} är i ordning',

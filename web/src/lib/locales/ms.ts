@@ -611,6 +611,7 @@ const ms: Translations = {
   'groups.fold': 'Kuncupkan {group}',
   'groups.unfold': 'Buka {group}',
   'groups.empty': 'Belum ada tugas. Seret satu ke bawah tajuk ini.',
+  'groups.emptyCard': 'Belum ada tugas. Seret satu ke sini.',
   'groups.running': 'Sedang berjalan, {fine} daripada {total} baik',
   'groups.failed': 'Tidak semuanya baik: {fine} daripada {total}',
   'groups.fine': '{fine} daripada {total} baik',

@@ -611,6 +611,7 @@ const ja: Translations = {
   'groups.fold': '{group} を折りたたむ',
   'groups.unfold': '{group} を開く',
   'groups.empty': 'ジョブはまだありません。この見出しの下にジョブをドラッグしてください。',
+  'groups.emptyCard': 'ジョブはまだありません。ここにジョブをドラッグしてください。',
   'groups.running': '実行中、{total} 件中 {fine} 件が正常',
   'groups.failed': 'すべてが正常ではありません。{total} 件中 {fine} 件が正常',
   'groups.fine': '{total} 件中 {fine} 件が正常',

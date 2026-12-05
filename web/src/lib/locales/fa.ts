@@ -611,6 +611,7 @@ const fa: Translations = {
   'groups.fold': 'بستن {group}',
   'groups.unfold': 'باز کردن {group}',
   'groups.empty': 'هنوز کاری نیست. یکی را زیر این عنوان بکشید.',
+  'groups.emptyCard': 'هنوز کاری نیست. یکی را به اینجا بکشید.',
   'groups.running': 'در حال اجرا، {fine} از {total} سالم',
   'groups.failed': 'همه سالم نیستند: {fine} از {total}',
   'groups.fine': '{fine} از {total} سالم',

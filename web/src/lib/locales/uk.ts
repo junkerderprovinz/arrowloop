@@ -611,6 +611,7 @@ const uk: Translations = {
   'groups.fold': 'Згорнути {group}',
   'groups.unfold': 'Розгорнути {group}',
   'groups.empty': 'Завдань поки немає. Перетягніть одне під цей заголовок.',
+  'groups.emptyCard': 'Завдань поки немає. Перетягніть сюди одне.',
   'groups.running': 'Виконується, {fine} із {total} у порядку',
   'groups.failed': 'Не все гаразд: {fine} із {total}',
   'groups.fine': '{fine} із {total} у порядку',

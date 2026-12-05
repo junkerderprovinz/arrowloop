@@ -611,6 +611,7 @@ const fi: Translations = {
   'groups.fold': 'Tiivistä {group}',
   'groups.unfold': 'Avaa {group}',
   'groups.empty': 'Ei vielä töitä. Vedä yksi tämän otsikon alle.',
+  'groups.emptyCard': 'Ei vielä töitä. Vedä yksi tähän.',
   'groups.running': 'Käynnissä, {fine} / {total} kunnossa',
   'groups.failed': 'Kaikki eivät ole kunnossa: {fine} / {total}',
   'groups.fine': '{fine} / {total} kunnossa',

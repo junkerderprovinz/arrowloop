@@ -611,6 +611,7 @@ const pl: Translations = {
   'groups.fold': 'Zwiń {group}',
   'groups.unfold': 'Rozwiń {group}',
   'groups.empty': 'Nie ma jeszcze zadań. Przeciągnij jedno pod ten nagłówek.',
+  'groups.emptyCard': 'Nie ma jeszcze zadań. Przeciągnij tu jedno.',
   'groups.running': 'Trwa, {fine} z {total} w porządku',
   'groups.failed': 'Nie wszystko w porządku: {fine} z {total}',
   'groups.fine': '{fine} z {total} w porządku',

@@ -611,6 +611,7 @@ const ko: Translations = {
   'groups.fold': '{group} 접기',
   'groups.unfold': '{group} 펼치기',
   'groups.empty': '아직 작업이 없습니다. 이 제목 아래로 작업을 끌어다 놓으세요.',
+  'groups.emptyCard': '아직 작업이 없습니다. 여기로 작업을 끌어다 놓으세요.',
   'groups.running': '실행 중, {total}개 중 {fine}개 정상',
   'groups.failed': '모두 정상은 아닙니다: {total}개 중 {fine}개',
   'groups.fine': '{total}개 중 {fine}개 정상',

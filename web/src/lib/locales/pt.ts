@@ -611,6 +611,7 @@ const pt: Translations = {
   'groups.fold': 'Recolher {group}',
   'groups.unfold': 'Expandir {group}',
   'groups.empty': 'Ainda não há tarefas. Arraste uma para baixo deste título.',
+  'groups.emptyCard': 'Ainda não há tarefas. Arraste uma para aqui.',
   'groups.running': 'Em execução, {fine} de {total} bem',
   'groups.failed': 'Nem tudo está bem: {fine} de {total}',
   'groups.fine': '{fine} de {total} bem',

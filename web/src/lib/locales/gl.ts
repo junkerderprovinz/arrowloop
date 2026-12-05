@@ -611,6 +611,7 @@ const gl: Translations = {
   'groups.fold': 'Contraer {group}',
   'groups.unfold': 'Despregar {group}',
   'groups.empty': 'Aínda non hai tarefas. Arrastra unha debaixo deste título.',
+  'groups.emptyCard': 'Aínda non hai tarefas. Arrastra unha aquí.',
   'groups.running': 'En execución, {fine} de {total} ben',
   'groups.failed': 'Non todo vai ben: {fine} de {total}',
   'groups.fine': '{fine} de {total} ben',

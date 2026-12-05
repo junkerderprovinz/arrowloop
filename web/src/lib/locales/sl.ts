@@ -611,6 +611,7 @@ const sl: Translations = {
   'groups.fold': 'Skrči {group}',
   'groups.unfold': 'Razširi {group}',
   'groups.empty': 'Opravil še ni. Povleci eno pod ta naslov.',
+  'groups.emptyCard': 'Opravil še ni. Povleci eno sem.',
   'groups.running': 'Teče, {fine} od {total} v redu',
   'groups.failed': 'Ni vse v redu: {fine} od {total}',
   'groups.fine': '{fine} od {total} v redu',

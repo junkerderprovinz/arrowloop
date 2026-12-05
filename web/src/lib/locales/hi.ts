@@ -611,6 +611,7 @@ const hi: Translations = {
   'groups.fold': '{group} समेटें',
   'groups.unfold': '{group} खोलें',
   'groups.empty': 'अभी कोई काम नहीं है। एक काम को इस शीर्षक के नीचे खींचें।',
+  'groups.emptyCard': 'अभी कोई काम नहीं है। एक काम यहाँ खींचें।',
   'groups.running': 'चल रहा है, {total} में से {fine} ठीक',
   'groups.failed': 'सब ठीक नहीं है: {total} में से {fine}',
   'groups.fine': '{total} में से {fine} ठीक',

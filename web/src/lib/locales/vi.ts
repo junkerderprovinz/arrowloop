@@ -611,6 +611,7 @@ const vi: Translations = {
   'groups.fold': 'Thu gọn {group}',
   'groups.unfold': 'Mở {group}',
   'groups.empty': 'Chưa có công việc nào. Hãy kéo một công việc xuống dưới tiêu đề này.',
+  'groups.emptyCard': 'Chưa có công việc nào. Hãy kéo một công việc vào đây.',
   'groups.running': 'Đang chạy, {fine} trên {total} ổn',
   'groups.failed': 'Không phải tất cả đều ổn: {fine} trên {total}',
   'groups.fine': '{fine} trên {total} ổn',

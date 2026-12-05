@@ -26,7 +26,7 @@ import { tunnelName, vpnChoiceNote, type VpnState } from '../lib/vpn'
 import { useT } from '../lib/i18n'
 import type { JobGroup } from '../lib/jobGroups'
 import { HueChoice } from '../components/HueChoice'
-import { JobGroupWindow, newGroupId } from '../components/JobGroupHead'
+import { JobGroupWindow, newGroupId } from '../components/JobGroupCard'
 
 /**
  * What a new job starts out ignoring: files the operating system or a tool

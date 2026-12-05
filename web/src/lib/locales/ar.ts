@@ -611,6 +611,7 @@ const ar: Translations = {
   'groups.fold': 'طي {group}',
   'groups.unfold': 'فتح {group}',
   'groups.empty': 'لا توجد مهام بعد. اسحب مهمة إلى أسفل هذا العنوان.',
+  'groups.emptyCard': 'لا توجد مهام بعد. اسحب مهمة إلى هنا.',
   'groups.running': 'قيد التشغيل، {fine} من {total} سليمة',
   'groups.failed': 'ليست كلها سليمة: {fine} من {total}',
   'groups.fine': '{fine} من {total} سليمة',

@@ -611,6 +611,7 @@ const id: Translations = {
   'groups.fold': 'Ciutkan {group}',
   'groups.unfold': 'Buka {group}',
   'groups.empty': 'Belum ada tugas. Seret satu ke bawah judul ini.',
+  'groups.emptyCard': 'Belum ada tugas. Seret satu ke sini.',
   'groups.running': 'Berjalan, {fine} dari {total} baik',
   'groups.failed': 'Tidak semuanya baik: {fine} dari {total}',
   'groups.fine': '{fine} dari {total} baik',

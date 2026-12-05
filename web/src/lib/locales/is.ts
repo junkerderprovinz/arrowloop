@@ -611,6 +611,7 @@ const is: Translations = {
   'groups.fold': 'Fella saman {group}',
   'groups.unfold': 'Opna {group}',
   'groups.empty': 'Engin verk enn. Dragðu eitt undir þessa fyrirsögn.',
+  'groups.emptyCard': 'Engin verk enn. Dragðu eitt hingað.',
   'groups.running': 'Í gangi, {fine} af {total} í lagi',
   'groups.failed': 'Ekki allt í lagi: {fine} af {total}',
   'groups.fine': '{fine} af {total} í lagi',

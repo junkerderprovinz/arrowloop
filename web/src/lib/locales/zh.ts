@@ -611,6 +611,7 @@ const zh: Translations = {
   'groups.fold': '折叠 {group}',
   'groups.unfold': '展开 {group}',
   'groups.empty': '还没有任务。把一个任务拖到这个标题下面。',
+  'groups.emptyCard': '还没有任务。把一个任务拖到这里。',
   'groups.running': '运行中，{total} 个中 {fine} 个正常',
   'groups.failed': '并非全部正常：{total} 个中 {fine} 个',
   'groups.fine': '{total} 个中 {fine} 个正常',

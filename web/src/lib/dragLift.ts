@@ -26,10 +26,8 @@ const THRESHOLD_PX = 5
 const HOLD_MS = 300
 const HOLD_SLOP_PX = 8
 
-/** How long the held item rests on one that takes it before that one is told, as a folded group opens. */
+/** How long the held item rests in one that holds others before that one is told, as a folded group opens. */
 const REST_MS = 500
-const TARGET = 'glim-drag-target'
-const ONTO = 'glim-drag-onto'
 
 function liftScale(node: HTMLElement): number {
   return parseFloat(getComputedStyle(node).getPropertyValue('--drag-lift-scale')) || 1
@@ -45,8 +43,15 @@ function shiftOf(node: HTMLElement): number {
   return t === 'none' ? 0 : parseFloat(t.split(' ')[1] ?? '0') || 0
 }
 
-function boxOf(node: HTMLElement): DropRect {
-  return { left: node.offsetLeft, top: node.offsetTop, width: node.offsetWidth, height: node.offsetHeight }
+/**
+ * Where a node's top sits in the column, which an item inside a card is
+ * measured against too. Offsets ignore `translate`, so a slide in flight does
+ * not count.
+ */
+function topIn(node: HTMLElement, column: HTMLElement | null): number {
+  let top = 0
+  for (let at: HTMLElement | null = node; at && at !== column; at = at.offsetParent as HTMLElement | null) top += at.offsetTop
+  return top
 }
 
 function sameOrder(a: readonly string[], b: readonly string[]): boolean {
@@ -58,9 +63,6 @@ interface Lifted {
   id: string
   downY: number
   top: number
-  height: number
-  /** What the scale adds above and below, which the range its top may take is inset by, so a column that scrolls grows no scrollbar. */
-  grow: number
   scale: number
 }
 
@@ -79,7 +81,7 @@ export interface Reorder {
   /** The item in the hand, or null. */
   held: string | null
   press: (e: ReactPointerEvent<HTMLElement>, id: string) => void
-  /** The drag class for an item: lifted, landing, making room, taking the held one or none. */
+  /** The drag class for an item: lifted, landing, making room or none. */
   look: (id: string) => string
   /**
    * For the item's click handler: whether this click is the release of a drag
@@ -93,13 +95,14 @@ export interface ReorderOptions {
   /** A mouse arms by holding still as a finger does, so a short click on an item stays a click. */
   holdMouse?: boolean
   /**
-   * Whether the held item goes into the one it is dropped on rather than
-   * passing it, as a job goes into a group through its heading. The list holds
-   * still while the held item is over such a one.
+   * Whether an item holds the ones after it in the order, up to the next such
+   * item, as a group's card holds its jobs. Its element contains theirs, and
+   * an item carried into it joins it at the place it is let go. Such items
+   * move only past each other, the others with them.
    */
-  takes?: (held: string, over: string) => boolean
-  /** Told once the held item has rested on one that takes it, so a folded group can open. */
-  onRest?: (over: string) => void
+  holds?: (id: string) => boolean
+  /** Told once a carried item has rested in one that holds others, so a folded group can open. */
+  onRest?: (holder: string) => void
   /**
    * Set while the order cannot change, as in a sorted list. A press that would
    * lift calls it instead, so the list can say why, and its click is swallowed.
@@ -108,16 +111,15 @@ export interface ReorderOptions {
 }
 
 /**
- * The drag gesture for a column of ids. `container` is the items' offsetParent,
- * and `attr` the attribute carrying each item's id. `onReorder` gets the full
- * new order after a drop that changed it, and with it the held item and the
- * one it was let go on, where that one takes it.
+ * The drag gesture for a column of ids. `container` is a positioned element
+ * around the items, and `attr` the attribute carrying each item's id.
+ * `onReorder` gets the full new order after a drop that changed it.
  */
 export function useReorder(
   ids: readonly string[],
   container: RefObject<HTMLElement | null>,
   attr: string,
-  onReorder: (ids: string[], drop?: { held: string; into: string }) => void,
+  onReorder: (ids: string[]) => void,
   options: ReorderOptions = {},
 ): Reorder {
   // liveOrder is the order laid out while an item is held or landing, and
@@ -126,8 +128,7 @@ export function useReorder(
   const [held, setHeld] = useState<string | null>(null)
   const [settling, setSettling] = useState<string | null>(null)
   const [liveOrder, setLiveOrder] = useState<string[] | null>(null)
-  const [target, setTarget] = useState<string | null>(null)
-  const targetRef = useRef<string | null>(null)
+  const zone = useRef<string | null>(null)
   const restTimer = useRef<number | null>(null)
   const holdTimer = useRef<number | null>(null)
   const pressed = useRef<Press | null>(null)
@@ -150,6 +151,17 @@ export function useReorder(
 
   const nodes = (): HTMLElement[] => Array.from(container.current?.querySelectorAll<HTMLElement>(`[${attr}]`) ?? [])
   const nodeOf = (id: string) => nodes().find((node) => node.getAttribute(attr) === id)
+  const top = (node: HTMLElement) => topIn(node, container.current)
+  const box = (node: HTMLElement): DropRect => ({ left: 0, top: top(node), width: node.offsetWidth, height: node.offsetHeight })
+  const holds = (id: string) => !!optionsRef.current.holds?.(id)
+  /** The item a node stands inside, as a job stands in its group's card. */
+  const outerOf = (node: HTMLElement) => node.parentElement?.closest<HTMLElement>(`[${attr}]`) ?? null
+  /** How far the items around a node are painted from their place, which moves the node with them. */
+  function carriedBy(node: HTMLElement): number {
+    let by = 0
+    for (let at = outerOf(node); at; at = outerOf(at)) by += shiftOf(at)
+    return by
+  }
 
   function cancelPress() {
     if (holdTimer.current !== null) {
@@ -186,15 +198,7 @@ export function useReorder(
     }
     const node = nodeOf(id)
     if (!node) return
-    const scale = liftScale(node)
-    lifted.current = {
-      id,
-      downY,
-      top: node.offsetTop,
-      height: node.offsetHeight,
-      grow: ((scale - 1) / 2) * node.offsetHeight,
-      scale,
-    }
+    lifted.current = { id, downY, top: top(node), scale: liftScale(node) }
     // A held mouse button would go on selecting the text it was pressed on.
     window.getSelection()?.removeAllRanges()
     setSettling(null)
@@ -207,35 +211,26 @@ export function useReorder(
    * item is kept inside the column: aimed from there, the lift's inset would
    * leave the first and last slots out of reach.
    */
-  function heldAt(h: Lifted, drawn: boolean): number {
+  function heldAt(h: Lifted, node: HTMLElement, drawn: boolean): number {
     const y = h.top + pointerY.current - h.downY
     if (!drawn) return y
-    // Measured each time, since the column can grow mid-drag.
+    // Measured each time, since the column and the held item itself, a card
+    // that leaves its rows behind, can change size mid-drag. The scale's growth
+    // insets the range, so a column that scrolls grows no scrollbar.
+    const height = node.offsetHeight
+    const grow = ((h.scale - 1) / 2) * height
     const all = nodes()
-    const min = Math.min(...all.map((n) => n.offsetTop)) + h.grow
-    const max = Math.max(...all.map((n) => n.offsetTop + n.offsetHeight)) - h.height - h.grow
+    const min = Math.min(...all.map(top)) + grow
+    const max = Math.max(...all.map((n) => top(n) + n.offsetHeight)) - height - grow
     return Math.min(Math.max(y, min), max)
   }
 
-  /** The item under the pointer that takes the held one, if any. */
-  function takerAt(h: Lifted, y: number): string | null {
-    const takes = optionsRef.current.takes
-    if (!takes) return null
-    for (const node of nodes()) {
-      const id = node.getAttribute(attr)
-      if (!id || id === h.id) continue
-      const r = node.getBoundingClientRect()
-      if (y >= r.top && y < r.bottom && takes(h.id, id)) return id
-    }
-    return null
-  }
-
-  function aimAt(over: string | null) {
-    if (over === targetRef.current) return
-    targetRef.current = over
-    setTarget(over)
+  /** Starts the rest timer whenever the carried item enters another holder. */
+  function enter(holder: string | null) {
+    if (holder === zone.current) return
+    zone.current = holder
     if (restTimer.current !== null) window.clearTimeout(restTimer.current)
-    restTimer.current = over === null ? null : window.setTimeout(() => optionsRef.current.onRest?.(over), REST_MS)
+    restTimer.current = holder === null ? null : window.setTimeout(() => optionsRef.current.onRest?.(holder), REST_MS)
   }
 
   function placeHeld(h: Lifted) {
@@ -244,43 +239,63 @@ export function useReorder(
     // Before any layout is read, so the scale changes in the same style pass
     // as the lift class that transitions it.
     node.style.scale = String(h.scale)
-    node.style.translate = `0px ${heldAt(h, true) - node.offsetTop}px`
+    node.style.translate = `0px ${heldAt(h, node, true) - top(node) - carriedBy(node)}px`
   }
 
   /**
-   * The order the held item's position asks for. Measured boxes, so a tile
-   * taller than its neighbours is aimed at correctly.
+   * The order the held item's position asks for, from measured boxes, so an
+   * item taller than its neighbours is aimed at correctly. An item that holds
+   * others moves among its kind. Any other goes into the holder whose top its
+   * middle has passed, or before the first holder, at the place it reaches
+   * among the items there.
    */
-  function aim(h: Lifted): string[] {
-    const rest: string[] = []
-    const others: DropRect[] = []
-    let slot: DropRect = { left: 0, top: h.top, width: 0, height: h.height }
-    for (const node of nodes()) {
-      const id = node.getAttribute(attr)
-      if (!id) continue
-      if (id === h.id) {
-        slot = boxOf(node)
-        continue
-      }
-      rest.push(id)
-      others.push(boxOf(node))
+  function aim(h: Lifted, node: HTMLElement): string[] {
+    const order = liveRef.current ?? [...idsRef.current]
+    const slot = box(node)
+    const at = { ...slot, top: heldAt(h, node, false) }
+    const boxes = (run: readonly string[]) =>
+      run.flatMap((id) => {
+        const n = nodeOf(id)
+        return n ? [box(n)] : []
+      })
+    // The order cut where each holder starts: the items before the first, then each holder with its own.
+    const runs: string[][] = [[]]
+    for (const id of order) {
+      if (holds(id)) runs.push([id])
+      else if (id !== h.id) runs[runs.length - 1]!.push(id)
     }
-    rest.splice(dropIndex({ ...slot, top: heldAt(h, false) }, slot, others), 0, h.id)
-    return rest
+    const [loose, ...holders] = runs as [string[], ...string[][]]
+    if (holds(h.id)) {
+      const [held] = holders.splice(holders.findIndex((run) => run[0] === h.id), 1)
+      holders.splice(dropIndex(at, slot, boxes(holders.map((run) => run[0]!))), 0, held!)
+      return [loose, ...holders].flat()
+    }
+    const middle = at.top + slot.height / 2
+    let into = -1
+    holders.forEach((run, i) => {
+      const n = nodeOf(run[0]!)
+      if (n && top(n) <= middle) into = i
+    })
+    const run = into < 0 ? loose : holders[into]!
+    const first = into < 0 ? 0 : 1
+    run.splice(first + dropIndex(at, slot, boxes(run.slice(first))), 0, h.id)
+    enter(into < 0 ? null : run[0]!)
+    return [loose, ...holders].flat()
   }
 
+  /** Where each item is painted, the slides of the items it stands in included. */
   function painted(): Map<string, number> {
     const out = new Map<string, number>()
     for (const node of nodes()) {
       const id = node.getAttribute(attr)
-      if (id) out.set(id, node.offsetTop + shiftOf(node))
+      if (id) out.set(id, top(node) + shiftOf(node) + carriedBy(node))
     }
     return out
   }
 
   function release(h: Lifted) {
     lifted.current = null
-    aimAt(null)
+    enter(null)
     swallow.current = true
     const node = nodeOf(h.id)
     if (node) node.style.scale = ''
@@ -297,13 +312,19 @@ export function useReorder(
     const from = slideFrom.current
     if (!from) return
     slideFrom.current = null
+    // An item inside another moves with it, so it slides only by what the
+    // two differ. A card comes before its rows in the document.
     const moved: HTMLElement[] = []
+    const shifted = new Map<HTMLElement, number>()
     for (const node of nodes()) {
       const id = node.getAttribute(attr)
+      const outer = outerOf(node)
+      const around = outer ? (shifted.get(outer) ?? 0) : 0
       const was = id ? from.get(id) : undefined
-      if (was === undefined || id === h?.id) continue
-      const dy = was - node.offsetTop
-      if (dy === 0) continue
+      const total = was === undefined || id === h?.id ? around : was - top(node)
+      shifted.set(node, total)
+      const dy = total - around
+      if (dy === 0 || id === h?.id) continue
       node.style.transition = 'none'
       node.style.translate = `0px ${dy}px`
       moved.push(node)
@@ -384,10 +405,9 @@ export function useReorder(
         return
       }
       placeHeld(h)
-      const over = takerAt(h, e.clientY)
-      aimAt(over)
-      if (over) return
-      const next = aim(h)
+      const node = nodeOf(h.id)
+      if (!node) return
+      const next = aim(h, node)
       const shown = liveRef.current
       if (shown && !sameOrder(next, shown)) {
         slideFrom.current = painted()
@@ -402,15 +422,13 @@ export function useReorder(
       if (!h) return
       // A drop where it started is not a change and writes nothing.
       const order = liveRef.current ?? [...idsRef.current]
-      const into = targetRef.current
-      if (into) onReorderRef.current(order, { held: h.id, into })
-      else if (!sameOrder(order, idsRef.current)) onReorderRef.current(order)
+      if (!sameOrder(order, idsRef.current)) onReorderRef.current(order)
       release(h)
     }
 
     function putBack(h: Lifted) {
       cancelPress()
-      aimAt(null)
+      enter(null)
       const order = liveRef.current
       if (order && !sameOrder(order, idsRef.current)) {
         // The others go home while the item is still lifted, so it lands from
@@ -455,8 +473,7 @@ export function useReorder(
   liveRef.current = liveOrder ? order : null
 
   function look(id: string): string {
-    if (id === held) return target === null ? LIFT : `${LIFT} ${ONTO}`
-    if (id === target) return `${SHIFT} ${TARGET}`
+    if (id === held) return LIFT
     if (id === settling) return SETTLE
     return held !== null || settling !== null ? SHIFT : ''
   }

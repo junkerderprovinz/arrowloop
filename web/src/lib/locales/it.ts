@@ -611,6 +611,7 @@ const it: Translations = {
   'groups.fold': 'Comprimi {group}',
   'groups.unfold': 'Espandi {group}',
   'groups.empty': 'Ancora nessun lavoro. Trascinane uno sotto questo titolo.',
+  'groups.emptyCard': 'Ancora nessun lavoro. Trascinane uno qui.',
   'groups.running': 'In esecuzione, {fine} su {total} a posto',
   'groups.failed': 'Non tutto a posto: {fine} su {total}',
   'groups.fine': '{fine} su {total} a posto',
