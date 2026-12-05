@@ -11,10 +11,10 @@ import android.util.Log
 
 /**
  * Registers the Android jobs that wake the app, so no foreground service and
- * no permanent notification are needed. The jobs only say "now is a good
- * time"; the engine decides from its own cron expressions which jobs are due.
- * The timer fires every fifteen minutes, and the content trigger fires when
- * the media store changes, such as when the camera takes a photo.
+ * no permanent notification are needed. The timer fires every fifteen
+ * minutes and the engine decides from its own cron expressions which jobs are
+ * due. The content trigger fires when the media store changes, such as when
+ * the camera takes a photo, and runs the jobs that watch a folder as well.
  */
 object Waker {
 

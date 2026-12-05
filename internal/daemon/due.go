@@ -166,12 +166,26 @@ func (r *Runner) returned() []string {
 
 // RunDue runs the due jobs one at a time and reports what happened. It blocks,
 // because the wake-up calling it has to know when the phone may sleep again.
-func (r *Runner) RunDue(ctx context.Context) Due {
+func (r *Runner) RunDue(ctx context.Context) Due { return r.runDue(ctx, false) }
+
+// RunChanged is RunDue for a phone whose media just changed. The engine was
+// not up to watch, so the jobs that watch a local folder run as well, as
+// their watcher would have started them.
+func (r *Runner) RunChanged(ctx context.Context) Due { return r.runDue(ctx, true) }
+
+func (r *Runner) runDue(ctx context.Context, changed bool) Due {
 	// A phone's engine has no clock ticking between wake-ups, so the look at
 	// the schedules happens here.
 	r.overdue(ctx, time.Now())
 	r.backUpIfDue(time.Now())
 	due := r.Due(ctx, time.Now())
+	if changed {
+		for _, key := range r.watching() {
+			if !slices.Contains(due, key) {
+				due = append(due, key)
+			}
+		}
+	}
 	if len(due) == 0 {
 		r.log("nothing is due")
 		return Due{Found: r.drainTold()}
@@ -238,6 +252,24 @@ func (r *Runner) RunDue(ctx context.Context) Due {
 	}
 	out.Found = r.drainTold()
 	return out
+}
+
+// watching is the jobs that watch a local folder which is there.
+func (r *Runner) watching() []string {
+	cfg := r.config()
+	var keys []string
+	for _, j := range cfg.Jobs {
+		if !cfg.RunsOnItsOwn(j) || !j.Watch {
+			continue
+		}
+		for _, s := range localSides(j) {
+			if s.root != "" {
+				keys = append(keys, j.Key())
+				break
+			}
+		}
+	}
+	return keys
 }
 
 // goneTooLong reports whether a job whose server is out of reach has missed
