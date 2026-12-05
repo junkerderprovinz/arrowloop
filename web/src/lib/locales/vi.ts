@@ -1928,6 +1928,8 @@ const vi: Translations = {
   'info.glimstoneHint': 'Ngôn ngữ thiết kế',
   'info.rcloneHint': 'rclone là một chương trình mã nguồn mở sao chép và đồng bộ tệp giữa ổ đĩa cục bộ và hơn 70 dịch vụ lưu trữ, từ ổ đĩa đám mây đến S3 và SFTP. ArrowLoop chạy mọi công việc thông qua nó.',
   'info.ageHint': 'Niêm phong các lệnh gọi và thông tin đăng nhập đã lưu cho đúng thiết bị nhận, bằng khóa hậu lượng tử.',
+  'info.parleyportHint': 'Ghép nối các phiên bản ArrowLoop của bạn và chuyển tệp giữa chúng.',
+  'info.yggdrasilHint': 'Mỗi phiên bản tham gia mạng này như một nút, nên các thiết bị đã ghép nối kết nối trực tiếp với nhau.',
   'info.check': 'Kiểm tra cập nhật',
   'info.refusedDevBuild': 'Bản dựng này không có số phiên bản nên không có gì để so sánh.',
   'info.refusedOffline': 'Không kết nối được tới GitHub.',

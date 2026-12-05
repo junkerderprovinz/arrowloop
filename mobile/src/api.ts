@@ -5,6 +5,7 @@
 
 import Constants from "expo-constants";
 import { engine } from "./engine";
+import type { Built } from "./toolRows";
 import type { FindingListing, JobLearning } from "../../web/src/lib/anomalies";
 import type { RunAtStart } from "../../web/src/lib/atStart";
 import type { RefusedCertificate } from "../../web/src/lib/certificate";
@@ -741,7 +742,7 @@ export const api = {
   aboutRemote: (remote: string) => call<Usage>(`/api/remotes/${name(remote)}/about`),
 
   /** The versions the engine is made of, for the Components card. */
-  buildVersions: () => call<{ arrowloop: string; rclone: string; age?: string }>("/api/versions"),
+  buildVersions: () => call<{ arrowloop: string } & Built>("/api/versions"),
 
   /** The engine build's version, whether it has a window, whether it can pair and whether it has the built-in VPN. */
   capabilities: () =>

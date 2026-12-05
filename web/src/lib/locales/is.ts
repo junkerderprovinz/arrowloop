@@ -1928,6 +1928,8 @@ const is: Translations = {
   'info.glimstoneHint': 'Hönnunarmálið',
   'info.rcloneHint': 'rclone er opið forrit sem afritar og samstillir skrár milli staðbundinna diska og yfir 70 geymsluþjónusta, frá skýjadrifum til S3 og SFTP. ArrowLoop keyrir hvert verk í gegnum það.',
   'info.ageHint': 'Innsiglar köll og vistaðar innskráningar fyrir tækið sem þær eru ætlaðar, með skammtaþolnum lyklum.',
+  'info.parleyportHint': 'Parar ArrowLoop-tilvikin þín og flytur skrár á milli þeirra.',
+  'info.yggdrasilHint': 'Hvert tilvik tengist þessu neti sem hnútur, svo pöruð tæki ná beint hvert til annars.',
   'info.check': 'Leita að uppfærslum',
   'info.refusedDevBuild': 'Þessi smíð ber ekkert útgáfunúmer, svo það er engu að bera hana saman við.',
   'info.refusedOffline': 'Ekki náðist samband við GitHub.',

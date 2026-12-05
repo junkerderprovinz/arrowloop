@@ -1928,6 +1928,8 @@ const it: Translations = {
   'info.glimstoneHint': 'Il linguaggio di design',
   'info.rcloneHint': 'rclone è un programma open source che copia e sincronizza file tra dischi locali e oltre 70 servizi di archiviazione, dai drive cloud fino a S3 e SFTP. ArrowLoop esegue ogni lavoro attraverso di esso.',
   'info.ageHint': 'Sigilla le chiamate e gli accessi salvati per il dispositivo a cui sono destinati, con chiavi post-quantistiche.',
+  'info.parleyportHint': 'Associa le tue istanze di ArrowLoop e sposta i file tra loro.',
+  'info.yggdrasilHint': 'Ogni istanza entra in questa rete come nodo, così i dispositivi associati si raggiungono direttamente.',
   'info.check': 'Cerca aggiornamenti',
   'info.refusedDevBuild': 'Questa build non ha un numero di versione, quindi non c\'è nulla con cui confrontarla.',
   'info.refusedOffline': 'GitHub non è raggiungibile.',

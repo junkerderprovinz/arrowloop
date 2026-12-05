@@ -1928,6 +1928,8 @@ const lt: Translations = {
   'info.glimstoneHint': 'Dizaino kalba',
   'info.rcloneHint': 'rclone yra atvirojo kodo programa, kuri kopijuoja ir sinchronizuoja failus tarp vietinių diskų ir daugiau nei 70 saugyklos paslaugų, nuo debesies diskų iki S3 ir SFTP. ArrowLoop kiekvieną užduotį vykdo per ją.',
   'info.ageHint': 'Užantspauduoja užklausas ir išsaugotus prisijungimus tam įrenginiui, kuriam jie skirti, postkvantiniais raktais.',
+  'info.parleyportHint': 'Susieja tavo ArrowLoop egzempliorius ir perkelia failus tarp jų.',
+  'info.yggdrasilHint': 'Kiekvienas egzempliorius prisijungia prie šio tinklo kaip mazgas, todėl susieti įrenginiai pasiekia vienas kitą tiesiogiai.',
   'info.check': 'Tikrinti naujinimus',
   'info.refusedDevBuild': 'Šis kūrinys neturi leidimo numerio, todėl nėra su kuo lyginti.',
   'info.refusedOffline': 'Nepavyko pasiekti GitHub.',

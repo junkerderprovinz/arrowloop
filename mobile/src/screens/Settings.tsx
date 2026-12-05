@@ -53,7 +53,7 @@ import {
   type ThemeChoice,
 } from "../settings";
 import { GLIMSTONE_VERSION } from "../glimstone/version";
-import { toolRows } from "../toolRows";
+import { toolRows, type Built } from "../toolRows";
 import { COFFEE, DISCORD, PAYPAL, REPO } from "../../../web/src/lib/donate";
 import { componentText } from "@glimstone/core/componentTexts";
 import { ComponentsSection, VersionSection } from "../infoCards";
@@ -172,7 +172,7 @@ export function Settings() {
   const [crypto, setCrypto] = useState(false);
   const [dockerCopied, setDockerCopied] = useState(false);
   const [reportCopied, setReportCopied] = useState(false);
-  const [built, setBuilt] = useState<{ rclone: string; age?: string } | null>(null);
+  const [built, setBuilt] = useState<Built | null>(null);
   const [updates, setUpdates] = useState(updatesFrom(""));
   const words = useMemo(() => componentText(lang), [lang]);
   const [removing, setRemoving] = useState(false);
@@ -1216,7 +1216,12 @@ export function Settings() {
       <OnTile section="components">
         <ComponentsSection
           words={words}
-          rows={toolRows(built, { rclone: t("info.rcloneHint"), age: t("info.ageHint") })}
+          rows={toolRows(built, {
+            rclone: t("info.rcloneHint"),
+            age: t("info.ageHint"),
+            parleyport: t("info.parleyportHint"),
+            yggdrasil: t("info.yggdrasilHint"),
+          })}
           hue={1}
         />
       </OnTile>

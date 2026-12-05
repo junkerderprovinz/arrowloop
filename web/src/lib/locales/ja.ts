@@ -1928,6 +1928,8 @@ const ja: Translations = {
   'info.glimstoneHint': 'デザイン言語',
   'info.rcloneHint': 'rclone は、ローカルディスクと 70 以上のストレージサービスの間でファイルをコピー・同期するオープンソースのプログラムです。クラウドドライブから S3 や SFTP まで対応しています。ArrowLoop はすべてのジョブを rclone で実行します。',
   'info.ageHint': '呼び出しと保存されたログイン情報を、宛先のデバイス専用に耐量子鍵で封印します。',
+  'info.parleyportHint': 'ArrowLoop のインスタンスをペアリングし、その間でファイルをやり取りします。',
+  'info.yggdrasilHint': '各インスタンスがノードとしてこのネットワークに参加するので、ペアリングしたデバイス同士が直接つながります。',
   'info.check': '更新を確認',
   'info.refusedDevBuild': 'このビルドにはリリース番号がないため、比べる相手がありません。',
   'info.refusedOffline': 'GitHubに接続できませんでした。',
