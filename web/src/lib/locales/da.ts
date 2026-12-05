@@ -852,6 +852,7 @@ const da: Translations = {
   'update.autoHint': 'Én gang om dagen leder ArrowLoop efter en ny version, henter den i baggrunden og kontrollerer den mod de kontrolsummer, der er udgivet med versionen. Den nye version tager over, næste gang du starter ArrowLoop, så en igangværende synkronisering bliver ikke afbrudt. En installeret kopi og en bærbar kopi opdateres begge, hvor de ligger.',
   'update.autoContainerHint': 'En gang om dagen spørger ArrowLoop GitHub, om der er kommet en ny version, og nævner den her. En container kan ikke erstatte sig selv indefra, så opdater den på samme måde, som du udrullede den (docker pull, Unraid Community Applications, Watchtower).',
   'update.autoRefused': 'En container kan ikke erstatte sig selv indefra. Opdater den på samme måde, som du satte den op.',
+  'update.autoRefusedServer': 'Denne installation kan ikke erstatte sig selv. Opdater den på samme måde, som du satte den op.',
   'update.ready': 'ArrowLoop {version} er hentet og kører, næste gang du starter appen.',
   'confirm.deleteRemote': 'Slet dette lagermål',
   'confirm.deleteRemoteStakes': 'Indstillingerne for {name} fjernes fra rclones opsætning, inklusive enhver adgangskode og nøgle, der ligger der. Der kopieres ikke noget nogen steder først, og der er ingen vej tilbage: at sætte det op igen betyder at taste oplysningerne ind på ny.',

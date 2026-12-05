@@ -1496,3 +1496,9 @@ body {
    rather than the top layer, and a field that comes with the window puts its
    list into the page before the window itself, where the same layer hid it. */
 .glim-select-positioner { z-index: var(--z-menu); }
+
+/* Empty cards stand lower than GlimStone draws them. It belongs in the design
+   language, and this rule goes once it is there. */
+.glim-empty:not(.glim-card) {
+  min-height: 3.5rem;
+}

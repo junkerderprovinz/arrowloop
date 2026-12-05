@@ -852,6 +852,7 @@ const ja: Translations = {
   'update.autoHint': 'ArrowLoop は 1 日に 1 回新しいバージョンを探し、バックグラウンドでダウンロードして、リリースと一緒に公開されたチェックサムで確認します。新しいバージョンは次に ArrowLoop を起動したときから動くので、実行中の同期が途中で止まることはありません。インストールしたコピーもポータブル版のコピーも、置いてある場所でそのまま更新されます。',
   'update.autoContainerHint': 'ArrowLoop は 1 日に 1 回、新しいバージョンが出ていないか GitHub に問い合わせ、ここに表示します。コンテナは内側から自分自身を置き換えられないため、デプロイしたときと同じ方法で更新してください（docker pull、Unraid Community Applications、Watchtower）。',
   'update.autoRefused': 'コンテナは内側から自分自身を置き換えられません。設定したときと同じ方法で更新してください。',
+  'update.autoRefusedServer': 'このインストールは自分自身を置き換えられません。設定したときと同じ方法で更新してください。',
   'update.ready': 'ArrowLoop {version} をダウンロードしました。次にアプリを起動したときから動きます。',
   'confirm.deleteRemote': 'この保存先を削除',
   'confirm.deleteRemoteStakes': '{name} の設定は rclone の構成から消えます。そこに置かれたパスワードや鍵も一緒です。事前にどこへも複製せず、元には戻せません。もう一度使うには資格情報を打ち直すことになります。',

@@ -18,7 +18,6 @@ import { useT, type TranslationKey } from '../../lib/i18n'
 import { shownVersion } from '../../lib/infoTile'
 import { useToast } from '../../lib/toast'
 import { openNewsWindow, useWhatsNew } from '../../lib/whatsNewStore'
-import { useEngineSettings } from './engineSettings'
 
 const REFUSED: Record<string, TranslationKey> = {
   'dev-build': 'info.refusedDevBuild',
@@ -87,7 +86,6 @@ export function InfoPage({
   const [checked, setChecked] = useState<UpdateState>({ kind: 'unchecked' })
   const [desk, setDesk] = useState<DeskUpdate | null>(null)
   const news = useWhatsNew()
-  const engine = useEngineSettings()
 
   const { route, store } = routeOf(versions?.deployment, windowSettings)
   const selfUpdating = route === 'install'
@@ -153,16 +151,12 @@ export function InfoPage({
   const coming = state.kind === 'available' || state.kind === 'ready' ? state.version : null
   const whatsNew = () => (coming ? openExternal(`${REPO}/releases/tag/v${coming}`) : openNewsWindow())
 
-  const autoUpdate =
-    route === 'install' && windowSettings
-      ? windowSettings.autoUpdate
-      : route === 'guide' && engine.loaded
-        ? engine.draft.updateCheck === true
-        : undefined
+  const autoUpdate = route === 'install' && windowSettings ? windowSettings.autoUpdate : undefined
   const setAutoUpdate = (on: boolean) => {
-    if (route === 'install' && windowSettings) onWindow({ ...windowSettings, autoUpdate: on })
-    else engine.patch({ updateCheck: on })
+    if (windowSettings) onWindow({ ...windowSettings, autoUpdate: on })
   }
+  const autoRefused =
+    versions?.deployment === 'container' ? t('update.autoRefused') : versions?.deployment === 'server' ? t('update.autoRefusedServer') : undefined
 
   // What the engine leaves out gets no row: an older engine names fewer
   // programs, and only a desktop build has an installer.
@@ -204,7 +198,7 @@ export function InfoPage({
         unseen={news?.unseen.length ?? 0}
         autoUpdate={autoUpdate}
         onAutoUpdateChange={setAutoUpdate}
-        autoRefused={versions?.deployment === 'container' ? t('update.autoRefused') : undefined}
+        autoRefused={autoRefused}
       />
 
       <InfoComponentsCard hueIndex={1} openUrl={openExternal} text={words.componentsCard} name="ArrowLoop" rows={rows} />

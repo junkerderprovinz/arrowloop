@@ -852,6 +852,7 @@ const ca: Translations = {
   'update.autoHint': 'Un cop al dia ArrowLoop cerca una versió nova, la baixa en segon pla i la comprova amb les sumes de verificació publicades amb la versió. La versió nova entra en funcionament la propera vegada que inicieu ArrowLoop, de manera que una sincronització en curs no s\'interromp. Una còpia instal·lada i una de portable s\'actualitzen totes dues allà on són.',
   'update.autoContainerHint': 'Un cop al dia, ArrowLoop pregunta a GitHub si hi ha una versió nova i te l’indica aquí. Un contenidor no es pot reemplaçar a si mateix des de dins, així que actualitza’l tal com el vas desplegar (docker pull, Unraid Community Applications, Watchtower).',
   'update.autoRefused': 'Un contenidor no es pot reemplaçar a si mateix des de dins. Actualitza’l tal com el vas configurar.',
+  'update.autoRefusedServer': 'Aquesta instal·lació no es pot reemplaçar a si mateixa. Actualitza-la tal com la vas configurar.',
   'update.ready': 'ArrowLoop {version} s\'ha baixat i s\'executarà la propera vegada que inicieu l\'aplicació.',
   'confirm.deleteRemote': 'Esborrar aquesta destinació d\'emmagatzematge',
   'confirm.deleteRemoteStakes': 'Els paràmetres de {name} es treuen de la configuració del rclone, inclosa qualsevol contrasenya o clau que hi hagi. Abans no es copia res enlloc i no hi ha marxa enrere: tornar-lo a configurar vol dir reescriure les credencials.',

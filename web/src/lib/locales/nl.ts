@@ -852,6 +852,7 @@ const nl: Translations = {
   'update.autoHint': 'Eén keer per dag zoekt ArrowLoop naar een nieuwe versie, downloadt die op de achtergrond en controleert hem met de checksums die bij de release zijn gepubliceerd. De nieuwe versie neemt het over zodra je ArrowLoop weer start, dus een lopende synchronisatie wordt niet onderbroken. Een geïnstalleerde en een draagbare kopie worden allebei bijgewerkt waar ze staan.',
   'update.autoContainerHint': 'Eén keer per dag vraagt ArrowLoop aan GitHub of er een nieuwe versie is en noemt die hier. Een container kan zichzelf niet van binnenuit vervangen, dus werk hem bij zoals je hem hebt uitgerold (docker pull, Unraid Community Applications, Watchtower).',
   'update.autoRefused': 'Een container kan zichzelf niet van binnenuit vervangen. Werk hem bij zoals je hem hebt ingericht.',
+  'update.autoRefusedServer': 'Deze installatie kan zichzelf niet vervangen. Werk haar bij zoals je haar hebt ingericht.',
   'update.ready': 'ArrowLoop {version} is gedownload en draait zodra je de app weer start.',
   'confirm.deleteRemote': 'Dit opslagdoel verwijderen',
   'confirm.deleteRemoteStakes': 'De instellingen van {name} worden uit de rclone-configuratie gehaald, inclusief elk wachtwoord en elke sleutel die daar ligt. Er wordt vooraf niets ergens heen gekopieerd en er is geen weg terug: opnieuw instellen betekent de gegevens opnieuw intypen.',

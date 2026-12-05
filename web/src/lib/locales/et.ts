@@ -852,6 +852,7 @@ const et: Translations = {
   'update.autoHint': 'Kord päevas otsib ArrowLoop uut versiooni, laadib selle taustal alla ja kontrollib seda väljalaskega avaldatud kontrollsummade järgi. Uus versioon hakkab tööle järgmisel korral, kui ArrowLoopi käivitad, nii et käimasolev sünkroonimine ei katke. Paigaldatud koopia ja kaasaskantav koopia uuenevad mõlemad seal, kus nad asuvad.',
   'update.autoContainerHint': 'Kord päevas küsib ArrowLoop GitHubilt, kas uus versioon on ilmunud, ja näitab seda siin. Konteiner ei saa end seestpoolt asendada, seega uuenda seda samal viisil, nagu selle juurutasid (docker pull, Unraid Community Applications, Watchtower).',
   'update.autoRefused': 'Konteiner ei saa end seestpoolt asendada. Uuenda seda samal viisil, nagu selle seadistasid.',
+  'update.autoRefusedServer': 'See paigaldus ei saa ennast ise asendada. Uuenda seda nii, nagu sa selle seadistasid.',
   'update.ready': 'ArrowLoop {version} on alla laaditud ja töötab järgmisel käivitamisel.',
   'confirm.deleteRemote': 'Kustuta see salvestuse sihtkoht',
   'confirm.deleteRemoteStakes': 'Sihtkoha {name} seaded eemaldatakse rclone\'i seadistusest koos iga seal oleva parooli ja võtmega. Enne seda ei kopeerita midagi kuhugi ja tagasiteed ei ole: uuesti seadistamine tähendab tunnuste uuesti sisestamist.',

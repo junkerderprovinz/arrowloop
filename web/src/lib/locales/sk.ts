@@ -852,6 +852,7 @@ const sk: Translations = {
   'update.autoHint': 'Raz denne ArrowLoop hľadá novú verziu, stiahne ju na pozadí a overí ju podľa kontrolných súčtov zverejnených s vydaním. Nová verzia sa ujme pri ďalšom spustení ArrowLoop, takže prebiehajúca synchronizácia sa nepreruší. Nainštalovaná aj prenosná kópia sa aktualizujú tam, kde sú.',
   'update.autoContainerHint': 'Raz denne sa ArrowLoop opýta GitHubu, či vyšla nová verzia, a uvedie ju tu. Kontajner sa nemôže sám nahradiť zvnútra, preto ho aktualizuj tak, ako si ho nasadil (docker pull, Unraid Community Applications, Watchtower).',
   'update.autoRefused': 'Kontajner sa nemôže sám nahradiť zvnútra. Aktualizuj ho tak, ako si ho nastavil.',
+  'update.autoRefusedServer': 'Táto inštalácia sa nemôže sama nahradiť. Aktualizuj ju tak, ako si ju nastavil.',
   'update.ready': 'ArrowLoop {version} je stiahnutý a pobeží pri ďalšom spustení aplikácie.',
   'confirm.deleteRemote': 'Zmazať toto úložisko',
   'confirm.deleteRemoteStakes': 'Nastavenia {name} zmiznú z konfigurácie rclone, vrátane každého hesla a kľúča, ktorý tam leží. Predtým sa nič nikam nekopíruje a cesta späť nie je: nastaviť to znova znamená znova napísať prihlasovacie údaje.',

@@ -852,6 +852,7 @@ const is: Translations = {
   'update.autoHint': 'Einu sinni á dag leitar ArrowLoop að nýrri útgáfu, sækir hana í bakgrunni og ber hana saman við gátsummurnar sem birtar eru með útgáfunni. Nýja útgáfan tekur við næst þegar þú ræsir ArrowLoop, svo samstilling sem er í gangi rofnar ekki. Uppsett eintak og færanlegt eintak uppfærast bæði þar sem þau eru.',
   'update.autoContainerHint': 'Einu sinni á dag spyr ArrowLoop GitHub hvort ný útgáfa sé komin út og nefnir hana hér. Gámur getur ekki skipt sjálfum sér út innan frá, svo uppfærðu hann á sama hátt og þú settir hann upp (docker pull, Unraid Community Applications, Watchtower).',
   'update.autoRefused': 'Gámur getur ekki skipt sjálfum sér út innan frá. Uppfærðu hann á sama hátt og þú settir hann upp.',
+  'update.autoRefusedServer': 'Þessi uppsetning getur ekki skipt sjálfri sér út. Uppfærðu hana á sama hátt og þú settir hana upp.',
   'update.ready': 'ArrowLoop {version} hefur verið sótt og keyrir næst þegar þú ræsir forritið.',
   'confirm.deleteRemote': 'Eyða þessum geymsluáfangastað',
   'confirm.deleteRemoteStakes': 'Stillingar fyrir {name} eru fjarlægðar úr uppsetningu rclone, þar með talið hvert lykilorð og lykill sem þar liggur. Ekkert er afritað neitt fyrst og engin leið er til baka: að setja það upp aftur þýðir að slá aðgangsupplýsingarnar inn á ný.',

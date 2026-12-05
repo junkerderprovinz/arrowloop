@@ -852,6 +852,7 @@ const gl: Translations = {
   'update.autoHint': 'Unha vez ao día ArrowLoop busca unha versión nova, descárgaa en segundo plano e compróbaa coas sumas de verificación publicadas coa versión. A versión nova entra en uso a próxima vez que inicies ArrowLoop, así que unha sincronización en curso non se interrompe. Unha copia instalada e unha portátil actualízanse as dúas onde están.',
   'update.autoContainerHint': 'Unha vez ao día, ArrowLoop pregúntalle a GitHub se hai unha versión nova e indícaa aquí. Un contedor non se pode substituír a si mesmo desde dentro, así que actualízao do mesmo xeito que o despregaches (docker pull, Unraid Community Applications, Watchtower).',
   'update.autoRefused': 'Un contedor non se pode substituír a si mesmo desde dentro. Actualízao do mesmo xeito que o configuraches.',
+  'update.autoRefusedServer': 'Esta instalación non se pode substituír a si mesma. Actualízaa do mesmo xeito que a configuraches.',
   'update.ready': 'ArrowLoop {version} está descargado e usarase a próxima vez que inicies a aplicación.',
   'confirm.deleteRemote': 'Borrar este destino de almacenamento',
   'confirm.deleteRemoteStakes': 'Os axustes de {name} retíranse da configuración do rclone, incluído calquera contrasinal ou chave que estea aí. Antes non se copia nada a ningures e non hai volta atrás: configuralo de novo significa tecleares as credenciais outra vez.',

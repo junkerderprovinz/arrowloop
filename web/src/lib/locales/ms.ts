@@ -852,6 +852,7 @@ const ms: Translations = {
   'update.autoHint': 'Sekali sehari ArrowLoop mencari versi baharu, memuat turunnya di latar belakang dan menyemaknya dengan checksum yang diterbitkan bersama keluarannya. Versi baharu mula digunakan apabila anda memulakan ArrowLoop seterusnya, jadi penyegerakan yang sedang berjalan tidak terputus. Salinan yang dipasang dan salinan mudah alih sama-sama dikemas kini di tempatnya.',
   'update.autoContainerHint': 'Sekali sehari ArrowLoop bertanya kepada GitHub sama ada versi baharu sudah keluar dan menyebutnya di sini. Bekas tidak boleh menggantikan dirinya dari dalam, jadi kemas kini ia mengikut cara anda menggunakannya (docker pull, Unraid Community Applications, Watchtower).',
   'update.autoRefused': 'Bekas tidak boleh menggantikan dirinya dari dalam. Kemas kini ia mengikut cara anda menyediakannya.',
+  'update.autoRefusedServer': 'Pemasangan ini tidak boleh menggantikan dirinya sendiri. Kemas kini dengan cara anda menyediakannya.',
   'update.ready': 'ArrowLoop {version} sudah dimuat turun dan berjalan apabila anda memulakan aplikasi seterusnya.',
   'confirm.deleteRemote': 'Padam destinasi simpanan ini',
   'confirm.deleteRemoteStakes': 'Tetapan {name} dikeluarkan daripada konfigurasi rclone, termasuk setiap kata laluan dan kunci yang tersimpan di situ. Sebelum itu tiada apa disalin ke mana-mana dan tiada jalan balik: menyediakannya semula bermakna menaip semula butiran log masuk.',

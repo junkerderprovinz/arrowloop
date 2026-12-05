@@ -852,6 +852,7 @@ const fi: Translations = {
   'update.autoHint': 'Kerran päivässä ArrowLoop etsii uuden version, lataa sen taustalla ja tarkistaa sen julkaisun mukana julkaistuja tarkistussummia vasten. Uusi versio otetaan käyttöön, kun seuraavan kerran käynnistät ArrowLoopin, joten käynnissä oleva synkronointi ei keskeydy. Asennettu kopio ja siirrettävä kopio päivittyvät kumpikin paikallaan.',
   'update.autoContainerHint': 'Kerran päivässä ArrowLoop kysyy GitHubista, onko uusi versio julkaistu, ja kertoo sen tässä. Kontti ei voi korvata itseään sisältäpäin, joten päivitä se samalla tavalla kuin otit sen käyttöön (docker pull, Unraid Community Applications, Watchtower).',
   'update.autoRefused': 'Kontti ei voi korvata itseään sisältäpäin. Päivitä se samalla tavalla kuin otit sen käyttöön.',
+  'update.autoRefusedServer': 'Tämä asennus ei voi korvata itseään. Päivitä se samalla tavalla kuin otit sen käyttöön.',
   'update.ready': 'ArrowLoop {version} on ladattu ja on käytössä, kun seuraavan kerran käynnistät sovelluksen.',
   'confirm.deleteRemote': 'Poista tämä tallennuskohde',
   'confirm.deleteRemoteStakes': 'Kohteen {name} asetukset poistetaan rclonen määrityksistä, mukaan lukien siellä oleva salasana tai avain. Mitään ei kopioida ensin minnekään eikä paluuta ole: uudelleen määrittäminen tarkoittaa tunnusten kirjoittamista uudestaan.',

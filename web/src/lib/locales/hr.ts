@@ -852,6 +852,7 @@ const hr: Translations = {
   'update.autoHint': 'Jednom dnevno ArrowLoop traži novu verziju, preuzima je u pozadini i provjerava je kontrolnim zbrojevima objavljenima uz izdanje. Nova verzija preuzima pri sljedećem pokretanju ArrowLoopa, pa se sinkronizacija u tijeku ne prekida. Instalirana i prijenosna kopija ažuriraju se obje tamo gdje se nalaze.',
   'update.autoContainerHint': 'Jednom dnevno ArrowLoop pita GitHub je li izašla nova verzija i navodi je ovdje. Kontejner ne može sam sebe zamijeniti iznutra, pa ga ažuriraj na način na koji si ga postavio (docker pull, Unraid Community Applications, Watchtower).',
   'update.autoRefused': 'Kontejner ne može sam sebe zamijeniti iznutra. Ažuriraj ga na način na koji si ga postavio.',
+  'update.autoRefusedServer': 'Ova instalacija ne može sama sebe zamijeniti. Ažuriraj je onako kako si je postavio.',
   'update.ready': 'ArrowLoop {version} je preuzet i radit će pri sljedećem pokretanju aplikacije.',
   'confirm.deleteRemote': 'Izbrisati ovu pohranu',
   'confirm.deleteRemoteStakes': 'Postavke za {name} uklanjaju se iz rcloneove konfiguracije, zajedno sa svakom lozinkom i ključem koji ondje leže. Prije toga ništa se nikamo ne kopira i povratka nema: ponovno postaviti znači ponovno utipkati podatke.',

@@ -139,7 +139,7 @@ export interface InfoVersionCardProps {
   autoUpdate?: boolean;
   onAutoUpdateChange?: (on: boolean) => void;
   /** Why the app cannot update itself, as in a container. Given, the card
-   *  shows "Update automatically" refused with this reason above the switch. */
+   *  shows "Update automatically" refused with this reason as its one switch. */
   autoRefused?: string;
   openUrl?: OpenUrl;
   hueIndex?: number;
@@ -172,7 +172,7 @@ export function InfoVersionCard({
 }: InfoVersionCardProps) {
   const face = updateLine(state, text);
   const action = updateAction(route, state, text);
-  const toggle = autoSwitch(route, text);
+  const toggle = autoRefused ? null : autoSwitch(route, text);
   const check = checkButton(route, state);
   const press = () => {
     if (action?.kind === "restart") onRestart?.();

@@ -852,6 +852,7 @@ const ko: Translations = {
   'update.autoHint': 'ArrowLoop는 하루에 한 번 새 버전을 찾아 백그라운드에서 내려받고, 릴리스와 함께 게시된 체크섬으로 확인합니다. 새 버전은 다음에 ArrowLoop를 시작할 때부터 실행되므로 진행 중인 동기화가 끊기지 않습니다. 설치된 사본과 포터블 사본 모두 있는 자리에서 업데이트됩니다.',
   'update.autoContainerHint': 'ArrowLoop은 하루에 한 번 GitHub에 새 버전이 나왔는지 확인하고 여기에 알려 줍니다. 컨테이너는 내부에서 스스로를 교체할 수 없으므로 배포한 방식 그대로 업데이트하세요 (docker pull, Unraid Community Applications, Watchtower).',
   'update.autoRefused': '컨테이너는 내부에서 스스로를 교체할 수 없습니다. 설정한 방식 그대로 업데이트하세요.',
+  'update.autoRefusedServer': '이 설치본은 스스로를 교체할 수 없습니다. 설정했던 방식대로 업데이트하세요.',
   'update.ready': 'ArrowLoop {version}을(를) 내려받았습니다. 다음에 앱을 시작할 때부터 실행됩니다.',
   'confirm.deleteRemote': '이 저장 대상 삭제',
   'confirm.deleteRemoteStakes': '{name}의 설정이 rclone 구성에서 사라집니다. 거기에 담긴 암호와 키도 함께입니다. 미리 어디에도 복사하지 않으며 되돌릴 수 없습니다. 다시 쓰려면 자격 증명을 다시 입력해야 합니다.',

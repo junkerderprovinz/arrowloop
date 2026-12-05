@@ -232,13 +232,11 @@ describe('the Info tile', () => {
     expect(await screen.findByText('Update to 1.9.0 available')).toBeTruthy()
   })
 
-  it('lets a container switch on the daily check for a new version', async () => {
+  it('gives a container one switch, updating automatically, and none to check for updates', async () => {
     versions.mockResolvedValueOnce({ arrowloop: 'v1.8.0', rclone: 'v1.75.2', go: 'go1.27.1', deployment: 'container' })
     render(<InfoPage version="v1.8.0" {...server} />)
-    const toggle = await screen.findByRole('switch', { name: 'Check for updates automatically' })
-    expect(toggle.getAttribute('aria-checked')).toBe('false')
-    fireEvent.click(toggle)
-    await waitFor(() => expect(saveSettings).toHaveBeenCalledWith({ updateCheck: true }), { timeout: 3000 })
+    await screen.findByRole('switch', { name: 'Update automatically' })
+    expect(screen.getAllByRole('switch')).toHaveLength(1)
   })
 
   it('greys out updating automatically in a container and says why', async () => {
@@ -253,11 +251,14 @@ describe('the Info tile', () => {
     expect(saveSettings).not.toHaveBeenCalled()
   })
 
-  it('leaves the refused switch out on a server, which may update itself some other way', async () => {
+  it('greys out updating automatically on a server as well and says why', async () => {
     versions.mockResolvedValueOnce({ arrowloop: 'v1.8.0', rclone: 'v1.75.2', go: 'go1.27.1', deployment: 'server' })
     render(<InfoPage version="v1.8.0" {...server} />)
-    await screen.findByRole('switch', { name: 'Check for updates automatically' })
-    expect(screen.queryByRole('switch', { name: 'Update automatically' })).toBeNull()
+    const toggle = await screen.findByRole('switch', { name: 'Update automatically' })
+    expect(toggle.getAttribute('aria-disabled')).toBe('true')
+    const reason = document.getElementById(toggle.getAttribute('aria-describedby')!)
+    expect(reason?.textContent).toBe("This installation can't replace itself. Update it the way you set it up.")
+    expect(screen.getAllByRole('switch')).toHaveLength(1)
   })
 
   it('lets the desktop app update now, follows the download and restarts into it', async () => {

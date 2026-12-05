@@ -852,6 +852,7 @@ const ro: Translations = {
   'update.autoHint': 'O dată pe zi, ArrowLoop caută o versiune nouă, o descarcă în fundal și o verifică cu sumele de control publicate odată cu versiunea. Versiunea nouă intră în funcțiune data viitoare când pornești ArrowLoop, așa că o sincronizare în curs nu este întreruptă. O copie instalată și una portabilă se actualizează amândouă acolo unde se află.',
   'update.autoContainerHint': 'O dată pe zi, ArrowLoop întreabă GitHub dacă a apărut o versiune nouă și o numește aici. Un container nu se poate înlocui singur din interior, așa că actualizează-l la fel cum l-ai implementat (docker pull, Unraid Community Applications, Watchtower).',
   'update.autoRefused': 'Un container nu se poate înlocui singur din interior. Actualizează-l la fel cum l-ai configurat.',
+  'update.autoRefusedServer': 'Această instalare nu se poate înlocui singură. Actualizeaz-o așa cum ai configurat-o.',
   'update.ready': 'ArrowLoop {version} este descărcat și rulează data viitoare când pornești aplicația.',
   'confirm.deleteRemote': 'Ștergerea acestei destinații de stocare',
   'confirm.deleteRemoteStakes': 'Setările pentru {name} sunt scoase din configurația rclone, împreună cu orice parolă și cheie care stau acolo. Înainte nu se copiază nimic nicăieri și nu există cale de întoarcere: a o configura din nou înseamnă a retasta datele.',

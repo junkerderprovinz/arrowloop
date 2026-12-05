@@ -1133,6 +1133,7 @@ export const en = {
   'update.autoHint': 'Once a day ArrowLoop looks for a new version, downloads it in the background and checks it against the checksums published with the release. The new version takes over the next time you start ArrowLoop, so a running sync is not interrupted. An installed copy and a portable copy both update in place.',
   'update.autoContainerHint': 'Once a day ArrowLoop asks GitHub whether a new version is out and names it here. A container cannot replace itself from inside, so update it the way you deployed it (docker pull, Unraid Community Applications, Watchtower).',
   'update.autoRefused': 'A container can\'t replace itself from inside. Update it the way you set it up.',
+  'update.autoRefusedServer': 'This installation can\'t replace itself. Update it the way you set it up.',
   'update.ready': 'ArrowLoop {version} is downloaded and runs the next time you start the app.',
 
   'progress.of': '{done} of {total}',
@@ -3838,6 +3839,7 @@ export const de: Translations = {
   'update.autoHint': 'Einmal am Tag sucht ArrowLoop nach einer neuen Version, lädt sie im Hintergrund herunter und prüft sie mit den Prüfsummen, die zum Release gehören. Die neue Version läuft ab dem nächsten Start von ArrowLoop, ein laufender Sync wird also nicht unterbrochen. Eine installierte und eine portable Kopie aktualisieren sich jeweils dort, wo sie liegen.',
   'update.autoContainerHint': 'Einmal am Tag fragt ArrowLoop bei GitHub nach einer neuen Version und nennt sie hier. Ein Container kann sich nicht von innen selbst ersetzen. Aktualisiere ihn also so, wie du ihn bereitgestellt hast (docker pull, Unraid Community Applications, Watchtower).',
   'update.autoRefused': 'Ein Container kann sich nicht von innen selbst ersetzen. Aktualisiere ihn so, wie du ihn eingerichtet hast.',
+  'update.autoRefusedServer': 'Diese Installation kann sich nicht selbst ersetzen. Aktualisiere sie so, wie du sie eingerichtet hast.',
   'update.ready': 'ArrowLoop {version} ist heruntergeladen und läuft ab dem nächsten Start.',
 
   'progress.of': '{done} von {total}',

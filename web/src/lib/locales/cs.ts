@@ -852,6 +852,7 @@ const cs: Translations = {
   'update.autoHint': 'Jednou denně ArrowLoop hledá novou verzi, stáhne ji na pozadí a ověří ji podle kontrolních součtů zveřejněných s vydáním. Nová verze se ujme při příštím spuštění ArrowLoop, takže běžící synchronizace se nepřeruší. Nainstalovaná i přenosná kopie se aktualizují tam, kde jsou.',
   'update.autoContainerHint': 'Jednou denně se ArrowLoop zeptá GitHubu, jestli vyšla nová verze, a uvede ji tady. Kontejner se nemůže nahradit sám zevnitř, takže ho aktualizuj stejně, jako jsi ho nasadil (docker pull, Unraid Community Applications, Watchtower).',
   'update.autoRefused': 'Kontejner se nemůže nahradit sám zevnitř. Aktualizuj ho tak, jak jsi ho nastavil.',
+  'update.autoRefusedServer': 'Tato instalace se nemůže nahradit sama. Aktualizuj ji tak, jak jsi ji nastavil.',
   'update.ready': 'ArrowLoop {version} je stažen a poběží při příštím spuštění aplikace.',
   'confirm.deleteRemote': 'Smazat toto úložiště',
   'confirm.deleteRemoteStakes': 'Nastavení {name} zmizí z konfigurace rclone, včetně každého hesla a klíče, který tam leží. Předtím se nic nikam nekopíruje a cesta zpět není: nastavit to znovu znamená znovu napsat přihlašovací údaje.',
