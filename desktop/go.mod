@@ -16,6 +16,9 @@ godebug winsymlink=0
 // two different versions of the thing that decides what happens to a file.
 replace github.com/junkerderprovinz/arrowloop => ../
 
+// The engine builds rclone from this fork, which a replace there cannot pass on.
+replace github.com/rclone/rclone => github.com/junkerderprovinz/rclone v1.76.1-0.20261204230239-c9943b39e00e
+
 require (
 	github.com/godbus/dbus/v5 v5.2.4
 	github.com/junkerderprovinz/arrowloop v1.9.0
