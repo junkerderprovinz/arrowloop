@@ -2301,7 +2301,7 @@ const ar: Translations = {
   'entry.fileVanished': 'اختفى الملف قبل نسخه',
   'entry.fileVanishedLocal': 'اختفى الملف محليًا قبل نسخه',
   'entry.fileVanishedIn': 'اختفى الملف في {place} قبل نسخه',
-  'jobs.view.cards': 'بطاقات',
+  'jobs.view.cards': 'مفصّل',
   'jobs.view.compact': 'مضغوط',
   'jobs.view.list': 'حسب النسخة',
   'jobs.moved': 'نُقلت {job} إلى الموضع {place}',

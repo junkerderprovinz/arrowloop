@@ -2301,7 +2301,7 @@ const ru: Translations = {
   'entry.fileVanished': 'Файл исчез до копирования',
   'entry.fileVanishedLocal': 'Файл исчез локально до копирования',
   'entry.fileVanishedIn': 'Файл исчез в {place} до копирования',
-  'jobs.view.cards': 'Карточки',
+  'jobs.view.cards': 'Подробно',
   'jobs.view.compact': 'Компактно',
   'jobs.view.list': 'По экземплярам',
   'jobs.moved': '{job} перемещено на место {place}',

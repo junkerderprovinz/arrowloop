@@ -2301,7 +2301,7 @@ const lv: Translations = {
   'entry.fileVanished': 'Fails pazuda pirms kopēšanas',
   'entry.fileVanishedLocal': 'Fails lokāli pazuda pirms kopēšanas',
   'entry.fileVanishedIn': 'Fails pazuda pirms kopēšanas: {place}',
-  'jobs.view.cards': 'Kartītes',
+  'jobs.view.cards': 'Detalizēti',
   'jobs.view.compact': 'Kompakti',
   'jobs.view.list': 'Pēc instances',
   'jobs.moved': '{job} pārvietots uz vietu {place}',

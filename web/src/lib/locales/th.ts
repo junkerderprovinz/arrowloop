@@ -2301,7 +2301,7 @@ const th: Translations = {
   'entry.fileVanished': 'ไฟล์หายไปก่อนจะคัดลอก',
   'entry.fileVanishedLocal': 'ไฟล์ในเครื่องหายไปก่อนจะคัดลอก',
   'entry.fileVanishedIn': 'ไฟล์ใน {place} หายไปก่อนจะคัดลอก',
-  'jobs.view.cards': 'การ์ด',
+  'jobs.view.cards': 'ละเอียด',
   'jobs.view.compact': 'กะทัดรัด',
   'jobs.view.list': 'ตามอินสแตนซ์',
   'jobs.moved': 'ย้าย {job} ไปที่ตำแหน่ง {place}',

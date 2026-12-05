@@ -2301,7 +2301,7 @@ const uk: Translations = {
   'entry.fileVanished': 'Файл зник до копіювання',
   'entry.fileVanishedLocal': 'Файл зник локально до копіювання',
   'entry.fileVanishedIn': 'Файл зник у {place} до копіювання',
-  'jobs.view.cards': 'Картки',
+  'jobs.view.cards': 'Докладно',
   'jobs.view.compact': 'Компактно',
   'jobs.view.list': 'За екземплярами',
   'jobs.moved': '{job} переміщено на місце {place}',

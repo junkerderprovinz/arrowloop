@@ -2301,7 +2301,7 @@ const zh: Translations = {
   'entry.fileVanished': '文件在复制前消失',
   'entry.fileVanishedLocal': '本地文件在复制前消失',
   'entry.fileVanishedIn': '{place} 中的文件在复制前消失',
-  'jobs.view.cards': '卡片',
+  'jobs.view.cards': '详细',
   'jobs.view.compact': '紧凑',
   'jobs.view.list': '按实例',
   'jobs.moved': '已将 {job} 移到第 {place} 位',

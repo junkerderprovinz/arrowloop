@@ -2301,7 +2301,7 @@ const bg: Translations = {
   'entry.fileVanished': 'Файлът изчезна преди копирането',
   'entry.fileVanishedLocal': 'Файлът изчезна локално преди копирането',
   'entry.fileVanishedIn': 'Файлът изчезна в {place} преди копирането',
-  'jobs.view.cards': 'Карти',
+  'jobs.view.cards': 'Подробно',
   'jobs.view.compact': 'Компактно',
   'jobs.view.list': 'По инстанция',
   'jobs.moved': '{job} е преместена на място {place}',

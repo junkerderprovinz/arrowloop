@@ -2301,7 +2301,7 @@ const nl: Translations = {
   'entry.fileVanished': 'Bestand verdween voor het kopiëren',
   'entry.fileVanishedLocal': 'Bestand verdween lokaal voor het kopiëren',
   'entry.fileVanishedIn': 'Bestand verdween in {place} voor het kopiëren',
-  'jobs.view.cards': 'Kaarten',
+  'jobs.view.cards': 'Uitgebreid',
   'jobs.view.compact': 'Compact',
   'jobs.view.list': 'Per instantie',
   'jobs.moved': '{job} verplaatst naar plek {place}',

@@ -2301,7 +2301,7 @@ const tr: Translations = {
   'entry.fileVanished': 'Dosya kopyalanmadan önce kayboldu',
   'entry.fileVanishedLocal': 'Dosya kopyalanmadan önce yerelde kayboldu',
   'entry.fileVanishedIn': 'Dosya {place} içinde kopyalanmadan önce kayboldu',
-  'jobs.view.cards': 'Kartlar',
+  'jobs.view.cards': 'Ayrıntılı',
   'jobs.view.compact': 'Kompakt',
   'jobs.view.list': 'Örneğe göre',
   'jobs.moved': '{job} şu sıraya taşındı: {place}',

@@ -2301,7 +2301,7 @@ const id: Translations = {
   'entry.fileVanished': 'Berkas hilang sebelum disalin',
   'entry.fileVanishedLocal': 'Berkas hilang secara lokal sebelum disalin',
   'entry.fileVanishedIn': 'Berkas hilang di {place} sebelum disalin',
-  'jobs.view.cards': 'Kartu',
+  'jobs.view.cards': 'Rinci',
   'jobs.view.compact': 'Ringkas',
   'jobs.view.list': 'Per instance',
   'jobs.moved': '{job} dipindah ke posisi {place}',

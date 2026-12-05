@@ -2301,7 +2301,7 @@ const el: Translations = {
   'entry.fileVanished': 'Το αρχείο εξαφανίστηκε πριν αντιγραφεί',
   'entry.fileVanishedLocal': 'Το αρχείο εξαφανίστηκε τοπικά πριν αντιγραφεί',
   'entry.fileVanishedIn': 'Το αρχείο εξαφανίστηκε στο {place} πριν αντιγραφεί',
-  'jobs.view.cards': 'Κάρτες',
+  'jobs.view.cards': 'Αναλυτική',
   'jobs.view.compact': 'Συμπαγής',
   'jobs.view.list': 'Ανά εγκατάσταση',
   'jobs.moved': 'Η εργασία {job} μετακινήθηκε στη θέση {place}',

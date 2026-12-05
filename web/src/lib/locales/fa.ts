@@ -2301,7 +2301,7 @@ const fa: Translations = {
   'entry.fileVanished': 'پرونده پیش از کپی ناپدید شد',
   'entry.fileVanishedLocal': 'پرونده پیش از کپی به‌صورت محلی ناپدید شد',
   'entry.fileVanishedIn': 'پرونده در {place} پیش از کپی ناپدید شد',
-  'jobs.view.cards': 'کارت‌ها',
+  'jobs.view.cards': 'مفصل',
   'jobs.view.compact': 'فشرده',
   'jobs.view.list': 'بر اساس نمونه',
   'jobs.moved': '{job} به جایگاه {place} رفت',

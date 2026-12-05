@@ -2301,7 +2301,7 @@ const fi: Translations = {
   'entry.fileVanished': 'Tiedosto katosi ennen kopiointia',
   'entry.fileVanishedLocal': 'Tiedosto katosi paikallisesti ennen kopiointia',
   'entry.fileVanishedIn': 'Tiedosto katosi ennen kopiointia: {place}',
-  'jobs.view.cards': 'Kortit',
+  'jobs.view.cards': 'Yksityiskohtainen',
   'jobs.view.compact': 'Tiivis',
   'jobs.view.list': 'Instanssin mukaan',
   'jobs.moved': '{job} siirretty paikalle {place}',

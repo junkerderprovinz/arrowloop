@@ -2301,7 +2301,7 @@ const pl: Translations = {
   'entry.fileVanished': 'Plik zniknął przed skopiowaniem',
   'entry.fileVanishedLocal': 'Plik zniknął lokalnie przed skopiowaniem',
   'entry.fileVanishedIn': 'Plik zniknął w {place} przed skopiowaniem',
-  'jobs.view.cards': 'Karty',
+  'jobs.view.cards': 'Szczegółowo',
   'jobs.view.compact': 'Zwięźle',
   'jobs.view.list': 'Według instancji',
   'jobs.moved': '{job} przeniesiono na miejsce {place}',

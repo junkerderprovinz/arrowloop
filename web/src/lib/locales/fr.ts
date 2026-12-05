@@ -2301,7 +2301,7 @@ const fr: Translations = {
   'entry.fileVanished': 'Fichier disparu avant la copie',
   'entry.fileVanishedLocal': 'Fichier disparu en local avant la copie',
   'entry.fileVanishedIn': 'Fichier disparu dans {place} avant la copie',
-  'jobs.view.cards': 'Cartes',
+  'jobs.view.cards': 'Détaillé',
   'jobs.view.compact': 'Compact',
   'jobs.view.list': 'Par instance',
   'jobs.moved': '{job} déplacée à la position {place}',

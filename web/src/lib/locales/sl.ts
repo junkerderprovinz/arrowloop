@@ -2301,7 +2301,7 @@ const sl: Translations = {
   'entry.fileVanished': 'Datoteka je izginila pred kopiranjem',
   'entry.fileVanishedLocal': 'Datoteka je lokalno izginila pred kopiranjem',
   'entry.fileVanishedIn': 'Datoteka je v {place} izginila pred kopiranjem',
-  'jobs.view.cards': 'Kartice',
+  'jobs.view.cards': 'Podrobno',
   'jobs.view.compact': 'Strnjeno',
   'jobs.view.list': 'Po instancah',
   'jobs.moved': '{job} premaknjeno na mesto {place}',

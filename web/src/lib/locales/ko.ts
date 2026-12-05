@@ -2301,7 +2301,7 @@ const ko: Translations = {
   'entry.fileVanished': '복사하기 전에 파일이 사라짐',
   'entry.fileVanishedLocal': '복사하기 전에 로컬에서 파일이 사라짐',
   'entry.fileVanishedIn': '복사하기 전에 {place}에서 파일이 사라짐',
-  'jobs.view.cards': '카드',
+  'jobs.view.cards': '자세히',
   'jobs.view.compact': '간결',
   'jobs.view.list': '인스턴스별',
   'jobs.moved': '{job}을(를) {place}번째 자리로 옮겼습니다',

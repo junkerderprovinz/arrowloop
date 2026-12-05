@@ -2301,7 +2301,7 @@ const et: Translations = {
   'entry.fileVanished': 'Fail kadus enne kopeerimist',
   'entry.fileVanishedLocal': 'Fail kadus kohalikult enne kopeerimist',
   'entry.fileVanishedIn': 'Fail kadus enne kopeerimist: {place}',
-  'jobs.view.cards': 'Kaardid',
+  'jobs.view.cards': 'Üksikasjalik',
   'jobs.view.compact': 'Kompaktne',
   'jobs.view.list': 'Eksemplari järgi',
   'jobs.moved': 'Töö {job} viidi kohale {place}',

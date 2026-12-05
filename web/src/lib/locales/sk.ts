@@ -2301,7 +2301,7 @@ const sk: Translations = {
   'entry.fileVanished': 'Súbor zmizol pred skopírovaním',
   'entry.fileVanishedLocal': 'Súbor zmizol lokálne pred skopírovaním',
   'entry.fileVanishedIn': 'Súbor v {place} zmizol pred skopírovaním',
-  'jobs.view.cards': 'Karty',
+  'jobs.view.cards': 'Podrobne',
   'jobs.view.compact': 'Kompaktne',
   'jobs.view.list': 'Podľa inštancie',
   'jobs.moved': '{job} presunutá na miesto {place}',

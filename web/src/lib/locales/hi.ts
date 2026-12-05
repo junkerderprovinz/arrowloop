@@ -2301,7 +2301,7 @@ const hi: Translations = {
   'entry.fileVanished': 'कॉपी होने से पहले फ़ाइल गायब हो गई',
   'entry.fileVanishedLocal': 'कॉपी होने से पहले फ़ाइल स्थानीय रूप से गायब हो गई',
   'entry.fileVanishedIn': 'कॉपी होने से पहले फ़ाइल {place} में गायब हो गई',
-  'jobs.view.cards': 'कार्ड',
+  'jobs.view.cards': 'विस्तृत',
   'jobs.view.compact': 'संक्षिप्त',
   'jobs.view.list': 'इंस्टेंस के अनुसार',
   'jobs.moved': '{job} को स्थान {place} पर ले जाया गया',

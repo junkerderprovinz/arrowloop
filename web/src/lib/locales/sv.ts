@@ -2301,7 +2301,7 @@ const sv: Translations = {
   'entry.fileVanished': 'Filen försvann innan den kopierades',
   'entry.fileVanishedLocal': 'Filen försvann lokalt innan den kopierades',
   'entry.fileVanishedIn': 'Filen försvann i {place} innan den kopierades',
-  'jobs.view.cards': 'Kort',
+  'jobs.view.cards': 'Detaljerad',
   'jobs.view.compact': 'Kompakt',
   'jobs.view.list': 'Per instans',
   'jobs.moved': '{job} flyttat till plats {place}',

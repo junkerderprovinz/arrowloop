@@ -2301,7 +2301,7 @@ const ms: Translations = {
   'entry.fileVanished': 'Fail hilang sebelum disalin',
   'entry.fileVanishedLocal': 'Fail hilang secara setempat sebelum disalin',
   'entry.fileVanishedIn': 'Fail hilang dalam {place} sebelum disalin',
-  'jobs.view.cards': 'Kad',
+  'jobs.view.cards': 'Terperinci',
   'jobs.view.compact': 'Padat',
   'jobs.view.list': 'Mengikut instans',
   'jobs.moved': '{job} dialihkan ke kedudukan {place}',

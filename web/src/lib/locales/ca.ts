@@ -2301,7 +2301,7 @@ const ca: Translations = {
   'entry.fileVanished': 'El fitxer ha desaparegut abans de copiar-lo',
   'entry.fileVanishedLocal': 'El fitxer ha desaparegut localment abans de copiar-lo',
   'entry.fileVanishedIn': 'El fitxer ha desaparegut a {place} abans de copiar-lo',
-  'jobs.view.cards': 'Targetes',
+  'jobs.view.cards': 'Detallada',
   'jobs.view.compact': 'Compacta',
   'jobs.view.list': 'Per instància',
   'jobs.moved': '{job} s\'ha mogut a la posició {place}',

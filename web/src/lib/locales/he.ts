@@ -2301,7 +2301,7 @@ const he: Translations = {
   'entry.fileVanished': 'הקובץ נעלם לפני שהועתק',
   'entry.fileVanishedLocal': 'הקובץ נעלם מקומית לפני שהועתק',
   'entry.fileVanishedIn': 'הקובץ נעלם ב-{place} לפני שהועתק',
-  'jobs.view.cards': 'כרטיסים',
+  'jobs.view.cards': 'מפורט',
   'jobs.view.compact': 'מצומצם',
   'jobs.view.list': 'לפי מופע',
   'jobs.moved': '{job} הועברה למקום {place}',

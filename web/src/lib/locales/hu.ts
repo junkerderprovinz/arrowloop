@@ -2301,7 +2301,7 @@ const hu: Translations = {
   'entry.fileVanished': 'A fájl a másolás előtt eltűnt',
   'entry.fileVanishedLocal': 'A fájl helyben eltűnt a másolás előtt',
   'entry.fileVanishedIn': 'A fájl a másolás előtt eltűnt itt: {place}',
-  'jobs.view.cards': 'Kártyák',
+  'jobs.view.cards': 'Részletes',
   'jobs.view.compact': 'Tömör',
   'jobs.view.list': 'Példányonként',
   'jobs.moved': '{job} áthelyezve, új helye: {place}',

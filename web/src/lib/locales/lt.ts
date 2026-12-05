@@ -2301,7 +2301,7 @@ const lt: Translations = {
   'entry.fileVanished': 'Failas dingo prieš nukopijuojant',
   'entry.fileVanishedLocal': 'Failas dingo vietoje prieš nukopijuojant',
   'entry.fileVanishedIn': 'Failas dingo prieš nukopijuojant: {place}',
-  'jobs.view.cards': 'Kortelės',
+  'jobs.view.cards': 'Išsamiai',
   'jobs.view.compact': 'Glaustai',
   'jobs.view.list': 'Pagal egzempliorių',
   'jobs.moved': '{job} perkelta į vietą {place}',

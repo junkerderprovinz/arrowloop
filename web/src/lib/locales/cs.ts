@@ -2301,7 +2301,7 @@ const cs: Translations = {
   'entry.fileVanished': 'Soubor zmizel před zkopírováním',
   'entry.fileVanishedLocal': 'Soubor zmizel místně před zkopírováním',
   'entry.fileVanishedIn': 'Soubor v {place} zmizel před zkopírováním',
-  'jobs.view.cards': 'Karty',
+  'jobs.view.cards': 'Podrobně',
   'jobs.view.compact': 'Kompaktně',
   'jobs.view.list': 'Podle instance',
   'jobs.moved': '{job} přesunuta na místo {place}',

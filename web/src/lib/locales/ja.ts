@@ -2301,7 +2301,7 @@ const ja: Translations = {
   'entry.fileVanished': 'コピーする前にファイルが消えました',
   'entry.fileVanishedLocal': 'コピーする前にローカルでファイルが消えました',
   'entry.fileVanishedIn': 'コピーする前に {place} でファイルが消えました',
-  'jobs.view.cards': 'カード',
+  'jobs.view.cards': '詳細',
   'jobs.view.compact': 'コンパクト',
   'jobs.view.list': 'インスタンス別',
   'jobs.moved': '{job} を位置 {place} に移動しました',

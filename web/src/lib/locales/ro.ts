@@ -2301,7 +2301,7 @@ const ro: Translations = {
   'entry.fileVanished': 'Fișierul a dispărut înainte de copiere',
   'entry.fileVanishedLocal': 'Fișierul a dispărut local înainte de copiere',
   'entry.fileVanishedIn': 'Fișierul a dispărut în {place} înainte de copiere',
-  'jobs.view.cards': 'Carduri',
+  'jobs.view.cards': 'Detaliat',
   'jobs.view.compact': 'Compact',
   'jobs.view.list': 'După instanță',
   'jobs.moved': '{job} mutată pe poziția {place}',

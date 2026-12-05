@@ -2301,7 +2301,7 @@ const gl: Translations = {
   'entry.fileVanished': 'O ficheiro desapareceu antes de copialo',
   'entry.fileVanishedLocal': 'O ficheiro desapareceu en local antes de copialo',
   'entry.fileVanishedIn': 'O ficheiro desapareceu en {place} antes de copialo',
-  'jobs.view.cards': 'Tarxetas',
+  'jobs.view.cards': 'Detallada',
   'jobs.view.compact': 'Compacta',
   'jobs.view.list': 'Por instancia',
   'jobs.moved': '{job} movida á posición {place}',

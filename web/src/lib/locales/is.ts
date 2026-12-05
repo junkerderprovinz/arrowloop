@@ -2301,7 +2301,7 @@ const is: Translations = {
   'entry.fileVanished': 'Skráin hvarf áður en hún var afrituð',
   'entry.fileVanishedLocal': 'Skráin hvarf hér áður en hún var afrituð',
   'entry.fileVanishedIn': 'Skráin hvarf í {place} áður en hún var afrituð',
-  'jobs.view.cards': 'Spjöld',
+  'jobs.view.cards': 'Ítarlegt',
   'jobs.view.compact': 'Þétt',
   'jobs.view.list': 'Eftir tilviki',
   'jobs.moved': '{job} fært í sæti {place}',

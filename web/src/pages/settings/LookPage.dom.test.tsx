@@ -199,7 +199,7 @@ describe('the job list choice', () => {
 
   it('shows cards with cards until something else is chosen', () => {
     render(<LookPage {...props()} />)
-    expect(screen.getByRole('tab', { name: 'Cards' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('tab', { name: 'Detailed' }).getAttribute('aria-selected')).toBe('true')
   })
 
   it('shows the compact rows without cards until something else is chosen', () => {
@@ -213,7 +213,7 @@ describe('the job list choice', () => {
     localStorage.setItem('arrowloop.jobView', '"cards"')
     document.documentElement.setAttribute('data-layout', 'flat')
     render(<LookPage {...props({ layout: 'flat' })} />)
-    expect(screen.getByRole('tab', { name: 'Cards' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('tab', { name: 'Detailed' }).getAttribute('aria-selected')).toBe('true')
   })
 
   it('follows the layout from a view the earlier versions kept without anybody choosing it', () => {
@@ -235,7 +235,7 @@ describe('the job list choice', () => {
     expect(screen.getByRole('tab', { name: 'Compact' }).getAttribute('aria-selected')).toBe('true')
     expect(localStorage.getItem('arrowloop.jobView')).toBe('"compact"')
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Cards' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Detailed' }))
     expect(localStorage.getItem('arrowloop.jobView')).toBe('"cards"')
   })
 
@@ -253,7 +253,7 @@ describe('the job list choice', () => {
     render(<LookPage {...props()} />)
     await waitFor(() => expect(away).toHaveBeenCalled())
     expect(screen.queryByRole('tab', { name: 'By instance' })).toBeNull()
-    expect(screen.getByRole('tab', { name: 'Cards' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('tab', { name: 'Detailed' }).getAttribute('aria-selected')).toBe('true')
   })
 
   it('starts from a choice this browser made before', () => {

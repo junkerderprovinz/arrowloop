@@ -2301,7 +2301,7 @@ const eu: Translations = {
   'entry.fileVanished': 'Fitxategia kopiatu aurretik desagertu da',
   'entry.fileVanishedLocal': 'Fitxategia lokalean desagertu da kopiatu aurretik',
   'entry.fileVanishedIn': 'Fitxategia {place}(e)n desagertu da kopiatu aurretik',
-  'jobs.view.cards': 'Txartelak',
+  'jobs.view.cards': 'Xehea',
   'jobs.view.compact': 'Trinkoa',
   'jobs.view.list': 'Instantziaren arabera',
   'jobs.moved': '{job} lekuz aldatu da, toki honetara: {place}',

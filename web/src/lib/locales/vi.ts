@@ -2301,7 +2301,7 @@ const vi: Translations = {
   'entry.fileVanished': 'Tệp biến mất trước khi được sao chép',
   'entry.fileVanishedLocal': 'Tệp biến mất trên máy trước khi được sao chép',
   'entry.fileVanishedIn': 'Tệp trong {place} biến mất trước khi được sao chép',
-  'jobs.view.cards': 'Thẻ',
+  'jobs.view.cards': 'Chi tiết',
   'jobs.view.compact': 'Gọn',
   'jobs.view.list': 'Theo phiên bản',
   'jobs.moved': 'Đã chuyển {job} đến vị trí {place}',
