@@ -9,7 +9,7 @@ import { api, ApiError, type DeskUpdate, type Deployment, type WindowSettings } 
 import { MANUAL_SVG } from '../../lib/appMarks'
 import { onUpdateReady } from '../../lib/desk'
 import { download } from '../../lib/download'
-import { AGE_REPO, DISCORD, MANUAL, POMMELPORTER_REPO, RCLONE_REPO, REPO } from '../../lib/donate'
+import { AGE_REPO, DISCORD, MANUAL, PARLEYPORT_REPO, POMMELPORTER_REPO, RCLONE_REPO, REPO, YGGDRASIL_REPO } from '../../lib/donate'
 import { openExternal } from '../../lib/external'
 import { InfoComponentsCard, InfoVersionCard } from '../../lib/glimstone/InfoTile'
 import { Card } from '../../lib/glimstone/Card'
@@ -164,14 +164,18 @@ export function InfoPage({
     else engine.patch({ updateCheck: on })
   }
 
+  // What the engine leaves out gets no row: an older engine names fewer
+  // programs, and only a desktop build has an installer.
   const rows: ComponentRow[] = versions
-    ? [
-        { name: 'rclone', kind: 'tool', hint: t('info.rcloneHint'), version: versions.rclone, repoUrl: RCLONE_REPO },
-        ...(versions.age ? [{ name: 'age', kind: 'tool' as const, hint: t('info.ageHint'), version: versions.age, repoUrl: AGE_REPO }] : []),
-        ...(versions.installer
-          ? [{ name: 'PommelPorter', kind: 'installer' as const, hint: words.componentsCard.installer, version: versions.installer, repoUrl: POMMELPORTER_REPO }]
-          : []),
-      ]
+    ? (
+        [
+          { name: 'age', kind: 'tool', hint: t('info.ageHint'), version: versions.age ?? '', repoUrl: AGE_REPO },
+          { name: 'ParleyPort', kind: 'tool', hint: t('info.parleyportHint'), version: versions.parleyport ?? '', repoUrl: PARLEYPORT_REPO },
+          { name: 'rclone', kind: 'tool', hint: t('info.rcloneHint'), version: versions.rclone, repoUrl: RCLONE_REPO },
+          { name: 'Yggdrasil', kind: 'tool', hint: t('info.yggdrasilHint'), version: versions.yggdrasil ?? '', repoUrl: YGGDRASIL_REPO },
+          { name: 'PommelPorter', kind: 'installer', hint: words.componentsCard.installer, version: versions.installer ?? '', repoUrl: POMMELPORTER_REPO },
+        ] satisfies ComponentRow[]
+      ).filter((row) => row.version)
     : []
 
   const bugReport = () => {

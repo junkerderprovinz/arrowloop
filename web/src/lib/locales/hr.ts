@@ -1934,6 +1934,8 @@ const hr: Translations = {
   'info.glimstoneHint': 'Dizajnerski jezik',
   'info.rcloneHint': 'rclone je program otvorenog koda koji kopira i sinkronizira datoteke između lokalnih diskova i više od 70 usluga za pohranu, od diskova u oblaku do S3 i SFTP. ArrowLoop svaki zadatak izvodi preko njega.',
   'info.ageHint': 'Pečati pozive i spremljene prijave za uređaj kojem su namijenjeni, postkvantnim ključevima.',
+  'info.parleyportHint': 'Uparuje tvoje ArrowLoop instance i prenosi datoteke među njima.',
+  'info.yggdrasilHint': 'Svaka instanca pridružuje se ovoj mreži kao čvor, pa upareni uređaji dopiru jedan do drugog izravno.',
   'info.check': 'Provjeri ažuriranja',
   'info.refusedDevBuild': 'Ova inačica nema broj izdanja, pa nema s čime usporediti.',
   'info.refusedOffline': 'GitHub nije dostupan.',

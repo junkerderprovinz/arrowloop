@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"regexp"
 	"runtime"
 	"runtime/debug"
 	"strconv"
@@ -37,10 +38,12 @@ const (
 )
 
 type versions struct {
-	ArrowLoop string `json:"arrowloop"`
-	Rclone    string `json:"rclone"`
-	Age       string `json:"age"`
-	Go        string `json:"go"`
+	ArrowLoop  string `json:"arrowloop"`
+	Rclone     string `json:"rclone"`
+	Age        string `json:"age"`
+	ParleyPort string `json:"parleyport"`
+	Yggdrasil  string `json:"yggdrasil"`
+	Go         string `json:"go"`
 	// Deployment is what kind of instance answers, as in Server.Deployment.
 	Deployment string `json:"deployment,omitempty"`
 	// NewRelease is the newer release the last check found, if any.
@@ -52,9 +55,31 @@ type versions struct {
 }
 
 func currentVersions() versions {
-	// VersionTag rather than Version, which carries a "-DEV" suffix whenever
-	// rclone is built as a library.
-	return versions{ArrowLoop: boot.Version, Rclone: fs.VersionTag, Age: moduleVersion("filippo.io/age"), Go: runtime.Version()}
+	return versions{
+		ArrowLoop: boot.Version,
+		// VersionTag rather than Version, which carries a "-DEV" suffix
+		// whenever rclone is built as a library.
+		Rclone:     fs.VersionTag,
+		Age:        moduleVersion("filippo.io/age"),
+		ParleyPort: moduleVersion("github.com/junkerderprovinz/parleyport"),
+		Yggdrasil:  releaseBase(moduleVersion("github.com/junkerderprovinz/yggdrasil-go")),
+		Go:         runtime.Version(),
+	}
+}
+
+// pseudoVersion is Go's name for a commit after release vX.Y.Z, written as
+// vX.Y.(Z+1)-0.<time>-<hash>.
+var pseudoVersion = regexp.MustCompile(`^v(\d+)\.(\d+)\.(\d+)-0\.\d{14}-[0-9a-f]{12}$`)
+
+// releaseBase is the release a pseudo-version builds on, and any other
+// version as it is.
+func releaseBase(v string) string {
+	m := pseudoVersion.FindStringSubmatch(v)
+	if m == nil {
+		return v
+	}
+	patch, _ := strconv.Atoi(m[3])
+	return fmt.Sprintf("v%s.%s.%d", m[1], m[2], patch-1)
 }
 
 // moduleVersion is the version of a library as go.mod pinned it for this build.

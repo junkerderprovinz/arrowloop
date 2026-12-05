@@ -1170,6 +1170,8 @@ export const api = {
       arrowloop: string
       rclone: string
       age?: string
+      parleyport?: string
+      yggdrasil?: string
       go: string
       deployment?: Deployment
       newRelease?: string

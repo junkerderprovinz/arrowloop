@@ -1934,6 +1934,8 @@ const hu: Translations = {
   'info.glimstoneHint': 'A tervezési nyelv',
   'info.rcloneHint': 'Az rclone nyílt forráskódú program, amely fájlokat másol és szinkronizál helyi lemezek és több mint 70 tárhelyszolgáltatás között, a felhőmeghajtóktól az S3-ig és az SFTP-ig. Az ArrowLoop minden feladatot ezen keresztül futtat.',
   'info.ageHint': 'Lepecsételi a hívásokat és a mentett belépési adatokat annak az eszköznek, amelynek szólnak, kvantumbiztos kulcsokkal.',
+  'info.parleyportHint': 'Párosítja az ArrowLoop-példányaidat, és fájlokat visz át közöttük.',
+  'info.yggdrasilHint': 'Minden példány csomópontként csatlakozik ehhez a hálózathoz, így a párosított eszközök közvetlenül elérik egymást.',
   'info.check': 'Frissítések keresése',
   'info.refusedDevBuild': 'Ez a build nem visel kiadási számot, így nincs mivel összehasonlítani.',
   'info.refusedOffline': 'A GitHub nem érhető el.',

@@ -1934,6 +1934,8 @@ const nl: Translations = {
   'info.glimstoneHint': 'De ontwerptaal',
   'info.rcloneHint': 'rclone is een opensourceprogramma dat bestanden kopieert en synchroniseert tussen lokale schijven en meer dan 70 opslagdiensten, van clouddrives tot S3 en SFTP. ArrowLoop voert elke taak ermee uit.',
   'info.ageHint': 'Verzegelt aanroepen en opgeslagen aanmeldgegevens voor het apparaat waarvoor ze bedoeld zijn, met post-kwantumsleutels.',
+  'info.parleyportHint': 'Koppelt je ArrowLoop-instanties en brengt bestanden van de een naar de ander.',
+  'info.yggdrasilHint': 'Elke instantie doet als knooppunt mee aan dit netwerk, zodat gekoppelde apparaten elkaar rechtstreeks bereiken.',
   'info.check': 'Op updates controleren',
   'info.refusedDevBuild': 'Deze build heeft geen versienummer, dus er valt niets mee te vergelijken.',
   'info.refusedOffline': 'GitHub was niet bereikbaar.',

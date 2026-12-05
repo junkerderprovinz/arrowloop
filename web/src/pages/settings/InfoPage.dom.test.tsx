@@ -13,6 +13,8 @@ const versions = vi.fn(() =>
     arrowloop: string
     rclone: string
     age?: string
+    parleyport?: string
+    yggdrasil?: string
     go: string
     deployment?: string
     newRelease?: string
@@ -22,6 +24,8 @@ const versions = vi.fn(() =>
     arrowloop: 'v1.8.0',
     rclone: 'v1.75.2',
     age: 'v1.4.0',
+    parleyport: 'v1.4.1',
+    yggdrasil: 'v0.5.15',
     go: 'go1.27.1',
   }),
 )
@@ -141,9 +145,30 @@ describe('the Info tile', () => {
     const card = document.querySelector('[data-glim="InfoComponentsCard"]') as HTMLElement
     const age = await within(card).findByRole('link', { name: '1.4.0' })
     expect(age.getAttribute('href')).toBe('https://github.com/FiloSottile/age/releases/latest')
+    expect(within(card).getByLabelText(/Seals calls and stored logins/)).toBeTruthy()
+  })
+
+  it('lists ParleyPort and Yggdrasil among the programs by name, what they do behind the (i)', async () => {
+    render(<InfoPage version="v1.8.0" {...server} />)
+    const card = document.querySelector('[data-glim="InfoComponentsCard"]') as HTMLElement
+    const parleyport = await within(card).findByRole('link', { name: '1.4.1' })
+    expect(parleyport.getAttribute('href')).toBe('https://github.com/junkerderprovinz/parleyport/releases/latest')
+    expect(within(card).getByRole('link', { name: '0.5.15' }).getAttribute('href')).toBe(
+      'https://github.com/yggdrasil-network/yggdrasil-go/releases/latest',
+    )
+    const names = [...card.querySelectorAll('.glim-version-part')].map((n) => n.textContent)
+    expect(names).toEqual(['age', 'ParleyPort', 'rclone', 'Yggdrasil', 'GlimStone'])
+    expect(within(card).getByLabelText(/Pairs your ArrowLoop instances/)).toBeTruthy()
+    expect(within(card).getByLabelText(/joins this network as a node/)).toBeTruthy()
+  })
+
+  it('leaves out ParleyPort and Yggdrasil on an engine that names neither', async () => {
+    versions.mockResolvedValueOnce({ arrowloop: 'v1.8.0', rclone: 'v1.75.2', age: 'v1.4.0', go: 'go1.27.1' })
+    render(<InfoPage version="v1.8.0" {...server} />)
+    const card = document.querySelector('[data-glim="InfoComponentsCard"]') as HTMLElement
+    await within(card).findByRole('link', { name: '1.75.2' })
     const names = [...card.querySelectorAll('.glim-version-part')].map((n) => n.textContent)
     expect(names).toEqual(['age', 'rclone', 'GlimStone'])
-    expect(within(card).getByLabelText(/Seals calls and stored logins/)).toBeTruthy()
   })
 
   it('names the installer of a desktop build last', async () => {

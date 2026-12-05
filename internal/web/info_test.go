@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -45,6 +46,22 @@ func TestTheVersionsNameTheAgeTheBuildCarries(t *testing.T) {
 	h.get(t, "/api/versions", &got)
 	if !strings.HasPrefix(got.Age, "v1.") {
 		t.Errorf("age = %q, want the version from go.mod", got.Age)
+	}
+}
+
+func TestTheVersionsNameTheParleyPortAndYggdrasilTheBuildCarries(t *testing.T) {
+	h := newHarness(t)
+	var got struct {
+		ParleyPort string `json:"parleyport"`
+		Yggdrasil  string `json:"yggdrasil"`
+	}
+	h.get(t, "/api/versions", &got)
+	if !strings.HasPrefix(got.ParleyPort, "v1.") {
+		t.Errorf("parleyport = %q, want the version from go.mod", got.ParleyPort)
+	}
+	// go.mod pins the fork at a commit, and the card names the release it builds on.
+	if !regexp.MustCompile(`^v0\.\d+\.\d+$`).MatchString(got.Yggdrasil) {
+		t.Errorf("yggdrasil = %q, want a plain release", got.Yggdrasil)
 	}
 }
 
