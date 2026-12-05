@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"github.com/junkerderprovinz/arrowloop/internal/appdata"
+	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
 	"github.com/junkerderprovinz/arrowloop/internal/volume"
@@ -60,7 +61,7 @@ func (s *Server) browse(w http.ResponseWriter, r *http.Request) {
 	}
 	answer, err := s.folderListing(r.Context(), at, wantsHidden(r))
 	if err != nil {
-		writeError(w, http.StatusBadRequest, err)
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error(), "failure": failure.OfError(err)})
 		return
 	}
 	writeJSON(w, http.StatusOK, answer)

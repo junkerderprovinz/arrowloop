@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	_ "github.com/rclone/rclone/backend/alias"
+	_ "github.com/rclone/rclone/backend/webdav"
 
 	"github.com/junkerderprovinz/arrowloop/internal/appdata"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
@@ -136,6 +137,38 @@ func TestAnUnknownTargetIsNotListed(t *testing.T) {
 	resp.Body.Close()
 	if resp.StatusCode == http.StatusOK {
 		t.Error("a path naming no configured target was answered as if it were one")
+	}
+}
+
+// The picker says in its own words that a target did not answer, which it
+// can only tell from the kind of failure, not from rclone's English.
+func TestATargetThatDoesNotAnswerIsNamedAsOutOfReach(t *testing.T) {
+	h := newHarness(t)
+	withRcloneConfig(t)
+	// Port 1 is closed, so the connection is refused at once.
+	if err := remotes.Save("off", "webdav", map[string]string{"url": "http://127.0.0.1:1/"}); err != nil {
+		t.Fatalf("save the target: %v", err)
+	}
+
+	resp, err := h.srv.Client().Get(h.srv.URL + "/api/browse?path=" + url.QueryEscape("off:"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var body struct {
+		Error   string `json:"error"`
+		Failure *struct {
+			Code string `json:"code"`
+		} `json:"failure"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode == http.StatusOK {
+		t.Fatal("a target nobody answers was listed")
+	}
+	if body.Failure == nil || body.Failure.Code != "unreachable" {
+		t.Errorf("failure = %+v for %q, want unreachable", body.Failure, body.Error)
 	}
 }
 

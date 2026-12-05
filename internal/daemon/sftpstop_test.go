@@ -363,3 +363,55 @@ func TestAStopDoesNotWaitForTheHostsChecksum(t *testing.T) {
 		})
 	}
 }
+
+// rclone keeps dialling an SFTP server that never answers for minutes, past
+// any cancel, and the job's button would say Stopping all that time.
+func TestAStopEndsARunWhoseServerNeverAnswers(t *testing.T) {
+	root := t.TempDir()
+	hist, err := history.Open(context.Background(), filepath.Join(root, "history.db"))
+	if err != nil {
+		t.Fatalf("history: %v", err)
+	}
+	t.Cleanup(func() { hist.Close() })
+	obscured, err := obscure.Obscure("secret")
+	if err != nil {
+		t.Fatalf("obscure: %v", err)
+	}
+	cfg := &job.Config{
+		Jobs: []job.Job{{
+			Name: "film", Left: t.TempDir(),
+			// TEST-NET-1 (RFC 5737), where nothing answers.
+			Right: fmt.Sprintf(":sftp,host=192.0.2.1,user=tester,pass=%s:", obscured),
+			State: filepath.Join(root, "state.db"), QuietPeriod: "0s",
+		}},
+		ParallelJobs: 1,
+	}
+	r := New(cfg, hist, t.Logf)
+	done := make(chan error, 1)
+	go func() {
+		_, err := r.Run(context.Background(), "film")
+		done <- err
+	}()
+
+	deadline := time.Now().Add(10 * time.Second)
+	for !r.Running()["film"] {
+		if time.Now().After(deadline) {
+			t.Fatal("the run never started")
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	// Long enough to be dialling the server.
+	time.Sleep(time.Second)
+	asked := time.Now()
+	if !r.Cancel("film") {
+		t.Fatal("the run was not stoppable")
+	}
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Error("a stopped run reported success")
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatalf("the run was still going %v after the stop", time.Since(asked))
+	}
+}

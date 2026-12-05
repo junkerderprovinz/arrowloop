@@ -51,3 +51,34 @@ func TestARealFailureKeepsItsOwnWords(t *testing.T) {
 		t.Fatalf("a non-deadline failure was reported as a timeout: %v", err)
 	}
 }
+
+// rclone keeps dialling an SFTP server that never answers long past the
+// context's deadline, so the folder picker would wait for minutes.
+func TestAnUnreachableSftpServerIsListedNoLongerThanTheWait(t *testing.T) {
+	ownConfig(t)
+	const name = "arrowloop-test-unreachable-sftp"
+	if err := Save(name, "sftp", map[string]string{
+		"host": "192.0.2.1",
+		"user": "nobody",
+		"pass": "nothing",
+	}); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+	t.Cleanup(func() { _ = Delete(name) })
+
+	const patience = CheckWait + 20*time.Second
+	done := make(chan error, 1)
+	go func() {
+		_, err := Folders(context.Background(), name, "")
+		done <- err
+	}()
+
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Fatal("an address nobody answers listed its folders")
+		}
+	case <-time.After(patience):
+		t.Fatalf("still listing after %s: the deadline is not being applied", patience)
+	}
+}
