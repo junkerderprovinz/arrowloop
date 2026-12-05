@@ -16,19 +16,19 @@ require (
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/godbus/dbus/v5 v5.2.4
 	github.com/gofrs/flock v0.13.2
-	github.com/junkerderprovinz/parleyport v1.4.1
+	github.com/junkerderprovinz/parleyport v1.4.7
 	github.com/nicholas-fedor/shoutrrr v0.25.1
 	github.com/pkg/sftp v1.13.13
 	github.com/rclone/gofakes3 v0.0.12
 	github.com/rclone/rclone v1.76.0
 	github.com/robfig/cron/v3 v3.0.1
-	golang.org/x/crypto v0.59.0
+	golang.org/x/crypto v0.60.0
 	golang.org/x/net v0.63.0
 	golang.org/x/sys v0.50.0
 	golang.org/x/term v0.48.0
 	golang.org/x/text v0.44.0
 	golang.zx2c4.com/wireguard v0.0.0-20261024220952-b3bc704ef0ee
-	gvisor.dev/gvisor v0.0.0-20250812171554-968e93457fe6
+	gvisor.dev/gvisor v0.0.0-20261008000517-3b87f090dbda
 	modernc.org/libc v1.83.0
 	modernc.org/sqlite v1.64.0
 )
@@ -103,7 +103,7 @@ require (
 	github.com/cloudsoda/go-smb2 v0.0.0-20260918041005-0c5d69b69701 // indirect
 	github.com/cloudsoda/sddl v0.0.0-20250224235906-926454e91efc // indirect
 	github.com/colinmarc/hdfs/v2 v2.4.0 // indirect
-	github.com/coreos/go-oidc/v3 v3.21.0 // indirect
+	github.com/coreos/go-oidc/v3 v3.22.0 // indirect
 	github.com/coreos/go-semver v0.3.1 // indirect
 	github.com/coreos/go-systemd/v22 v22.6.0 // indirect
 	github.com/creasty/defaults v1.8.0 // indirect
@@ -166,9 +166,9 @@ require (
 	github.com/jlaffaye/ftp v0.2.4 // indirect
 	github.com/jtolds/gls v4.20.0+incompatible // indirect
 	github.com/jtolio/noiseconn v0.0.0-20231127013910-f6d9ecbf1de7 // indirect
-	github.com/junkerderprovinz/ironwood v0.0.0-20261204000050-1ccf75e01285 // indirect
+	github.com/junkerderprovinz/ironwood v0.0.0-20261205154333-0f3b27212df6 // indirect
 	github.com/junkerderprovinz/yggdrasil-go v0.5.16-0.20261204003708-324425816798 // indirect
-	github.com/junkerderprovinz/yggstack v0.0.0-20261204032824-fc43ede7090d // indirect
+	github.com/junkerderprovinz/yggstack v0.0.0-20261205015839-ecb745d562d1 // indirect
 	github.com/jzelinskie/whirlpool v0.0.0-20201016144138-0675e54bb004 // indirect
 	github.com/klauspost/compress v1.20.3 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.0 // indirect
