@@ -147,7 +147,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
               style={styles.grid}
               accessibilityRole="radiogroup"
               accessibilityLabel={t("about.cryptoTitle")}
-              onLayout={(e) => setTile((e.nativeEvent.layout.width - 3 * space.sm) / 4)}
+              onLayout={(e) => setTile(Math.floor((e.nativeEvent.layout.width - 3 * space.sm) / 4))}
             >
               {CRYPTO_COINS.map((c, i) => {
                 const on = c.id === coin.id;
@@ -171,6 +171,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
                     // the picked coin is filled as every selection is.
                     style={({ pressed }) => [
                       styles.tile,
+                      tile > 0 ? { width: tile, height: tile, flexGrow: 0 } : null,
                       {
                         ...corners.control,
                         backgroundColor: pressed && lit ? lit.color : p.surface2,
@@ -255,14 +256,13 @@ const styles = StyleSheet.create({
   note: { fontSize: DENSE, textAlign: "center" },
   copyRow: { flexDirection: "row", alignSelf: "stretch" },
 
-  // Four across at any width: five 20% bases plus the gaps overflow, and
-  // flexGrow spreads the four over the row. Square, so a grid of marks reads
-  // at a glance.
+  // Four across at any width, each as tall as it is wide once the grid has
+  // been measured. Yoga takes aspectRatio from the 20% basis before flexGrow
+  // widens the tile, so the side comes from the measured row instead.
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   tile: {
     flexBasis: "20%",
     flexGrow: 1,
-    aspectRatio: 1,
     minHeight: TOUCH + 8,
     alignItems: "center",
     justifyContent: "center",
