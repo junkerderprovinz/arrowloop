@@ -112,6 +112,9 @@ it("gives every coin a mark, a ticker and a unique id", () => {
     expect(c.name.length, c.id).toBeGreaterThan(1);
     // A bare ticker beside drawn marks reads as a missing image.
     expect(c.id in CRYPTO_MARKS, `${c.id} has no mark in @glimstone/core/cryptoMarks`).toBe(true);
+    // Under the pointer the tile lights up in GlimStone's colour for the coin.
+    expect(c.tile.color, c.id).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(c.tile.ink, c.id).toMatch(/^#[0-9a-f]{6}$/i);
   }
   expect(new Set(CRYPTO_COINS.map((c) => c.id)).size).toBe(CRYPTO_COINS.length);
   // Unique within a coin as well, since the chain row keys on them.
