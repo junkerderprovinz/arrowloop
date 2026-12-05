@@ -29,6 +29,16 @@ describe('a failed run in words', () => {
     )
   })
 
+  it('names the folder that does not exist where the engine found it', () => {
+    const raw =
+      'the left side could not be listed: list local: failed to open directory "Fotos": open /storage/1234-ABCD/Fotos: no such file or directory'
+    const failure = { code: 'notFound', params: { side: 'left', path: '/storage/1234-ABCD/Fotos' } }
+    expect(sayFailure(raw, failure, tIn(en), 'en').said).toBe('The folder /storage/1234-ABCD/Fotos does not exist.')
+    expect(sayFailure(raw, { code: 'notFound', params: { side: 'left' } }, tIn(en), 'en').said).toBe(
+      en['failure.notFound.left'],
+    )
+  })
+
   it('tells what to do about an FTP server out of logins', () => {
     const failure = { code: 'tooManyLogins' }
     expect(sayFailure('421 "Maximum login limit has been reached."', failure, tIn(en), 'en').said).toContain('lower concurrency')

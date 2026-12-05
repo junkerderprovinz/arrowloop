@@ -17,8 +17,11 @@ export type Twice = { files: { path: string; code: string; vars?: Record<string,
 
 type Side = 'left' | 'right'
 
-/** The sentence for each kind: one per side where the engine says which, and one for neither. */
-const SAID: Record<string, Partial<Record<Side | 'either', TranslationKey>>> = {
+/**
+ * The sentence for each kind: one per side where the engine says which, one
+ * for neither, and one naming the path where the engine found it.
+ */
+const SAID: Record<string, Partial<Record<Side | 'either' | 'path', TranslationKey>>> = {
   notEnoughSpace: { left: 'failure.notEnoughSpace.left', right: 'failure.notEnoughSpace.right' },
   volumeMissing: { left: 'failure.volumeMissing.left', right: 'failure.volumeMissing.right' },
   unreachable: { either: 'failure.unreachable', left: 'failure.unreachable.left', right: 'failure.unreachable.right' },
@@ -31,7 +34,12 @@ const SAID: Record<string, Partial<Record<Side | 'either', TranslationKey>>> = {
     right: 'failure.permissionDenied.right',
   },
   noFileAccess: { either: 'failure.noFileAccess' },
-  notFound: { either: 'failure.notFound', left: 'failure.notFound.left', right: 'failure.notFound.right' },
+  notFound: {
+    either: 'failure.notFound',
+    left: 'failure.notFound.left',
+    right: 'failure.notFound.right',
+    path: 'failure.notFound.path',
+  },
   quotaExceeded: { either: 'failure.quotaExceeded', left: 'failure.quotaExceeded.left', right: 'failure.quotaExceeded.right' },
   rateLimited: { either: 'failure.rateLimited', left: 'failure.rateLimited.left', right: 'failure.rateLimited.right' },
   hostKeyChanged: {
@@ -77,10 +85,13 @@ export function sayFailure(
 ): { said: string; engine?: string; files?: string[] } {
   const sentences = failure ? SAID[failure.code] : undefined
   const side = failure?.params?.side
-  const key = sentences && (side === 'left' || side === 'right' ? (sentences[side] ?? sentences.either) : sentences.either)
+  const p = failure?.params ?? {}
+  const key =
+    sentences &&
+    ((p.path && sentences.path) ||
+      (side === 'left' || side === 'right' ? (sentences[side] ?? sentences.either) : sentences.either))
   if (!failure || !key) return { said: t('failure.engineSaid'), engine: raw }
-  const p = failure.params ?? {}
-  const said = t(key, { free: bytes(Number(p.free), lang), needed: bytes(Number(p.needed), lang) })
+  const said = t(key, { free: bytes(Number(p.free), lang), needed: bytes(Number(p.needed), lang), path: p.path ?? '' })
   if (failure.twice) return { said, files: leftFiles(failure.twice, t, spell) }
   return { said, engine: p.output || undefined }
 }

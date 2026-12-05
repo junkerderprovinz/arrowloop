@@ -232,10 +232,11 @@ func Prepare(ctx context.Context, ends apply.Ends, db *state.DB, opt Options) (*
 	return p, compare, nil
 }
 
-// passOverSealed takes the folders one side will not open out of both
-// listings, so nothing is copied into them and nothing on the other side reads
-// as new. If the record holds files in one, the folder could be read before,
-// and passing over it would read those files as deleted.
+// passOverSealed takes the folders one side will not open, sealed by the
+// backend or hidden by the system, out of both listings, so nothing is copied
+// into them and nothing on the other side reads as new. If the record holds
+// files in one, the folder could be read before, and passing over it would
+// read those files as deleted.
 func passOverSealed(left, right *scan.Listing, visible map[string]state.Entry, fold bool) ([]plan.Skip, error) {
 	var skips []plan.Skip
 	for _, side := range []plan.Side{plan.Left, plan.Right} {
@@ -243,7 +244,11 @@ func passOverSealed(left, right *scan.Listing, visible map[string]state.Entry, f
 		if side == plan.Right {
 			listing = right
 		}
-		for _, dir := range listing.Sealed {
+		for i, dir := range slices.Concat(listing.Sealed, listing.Hidden) {
+			code := "sealed"
+			if i >= len(listing.Sealed) {
+				code = "hidden"
+			}
 			key := pathid.Key(dir, fold)
 			inside := func(p string) bool { return strings.HasPrefix(pathid.Key(p, fold), key+"/") }
 			for _, entry := range visible {
@@ -263,7 +268,7 @@ func passOverSealed(left, right *scan.Listing, visible map[string]state.Entry, f
 					}
 				}
 			}
-			skips = append(skips, plan.Skip{Path: dir, Reason: plan.Because("sealed", "side", side.String())})
+			skips = append(skips, plan.Skip{Path: dir, Reason: plan.Because(code, "side", side.String())})
 		}
 	}
 	return skips, nil

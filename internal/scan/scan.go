@@ -8,7 +8,9 @@ import (
 	"errors"
 	"fmt"
 	iofs "io/fs"
+	"os"
 	"path"
+	"path/filepath"
 	"sort"
 	"strings"
 	"sync"
@@ -71,6 +73,10 @@ type Listing struct {
 	// such as OneDrive's Personal Vault. What they hold is unknown, not
 	// absent.
 	Sealed []string
+	// Hidden lists the folders the system shows and then keeps from this
+	// process, such as other apps' folders under Android/data and
+	// Android/obb on Android 11 and later, even with all-files access.
+	Hidden []string
 	// Unreadable lists the folders below the root that could not be read.
 	// What they hold is unknown, not absent, so a run leaves each one alone
 	// on both sides.
@@ -154,7 +160,7 @@ func List(ctx context.Context, f fs.Fs, opt Options) (*Listing, error) {
 	defer dropStats(group)
 	ctx = accounting.WithStatsGroup(ctx, group)
 	stats := accounting.Stats(ctx)
-	side := pruned{Fs: f, exclude: opt.Exclude, mu: &sync.Mutex{}, sealed: &out.Sealed, unreadable: &out.Unreadable, unsupported: &out.Unsupported}
+	side := pruned{Fs: f, exclude: opt.Exclude, mu: &sync.Mutex{}, sealed: &out.Sealed, hidden: &out.Hidden, unreadable: &out.Unreadable, unsupported: &out.Unsupported}
 	side.local, _ = localRoot(f)
 	err := walk.ListR(ctx, side, "", true, -1, listType, func(entries fs.DirEntries) error {
 		defer func() { Report(ctx, Reading{Stage: StageList, Done: found}) }()
@@ -234,6 +240,7 @@ func List(ctx context.Context, f fs.Fs, opt Options) (*Listing, error) {
 	}
 	sort.Slice(out.Collisions, func(i, j int) bool { return out.Collisions[i].Key < out.Collisions[j].Key })
 	sort.Strings(out.Sealed)
+	sort.Strings(out.Hidden)
 	sort.Slice(out.Unreadable, func(i, j int) bool { return out.Unreadable[i].Path < out.Unreadable[j].Path })
 	sort.Slice(out.Unsupported, func(i, j int) bool { return out.Unsupported[i].Path < out.Unsupported[j].Path })
 	return out, nil
@@ -253,14 +260,15 @@ func dropStats(group string) {
 // pruned lists a folder the job never looks into as empty, without opening it.
 // The local backend opens every folder the walk reaches, and a drive root holds
 // several, such as System Volume Information, that the process may not open;
-// each would fail the scan. A sealed or unreadable folder is listed as empty
-// too, and noted. On a local side every folder listed is also searched for the
-// entries the backend leaves out (see noteUnsupported).
+// each would fail the scan. A sealed, hidden or unreadable folder is listed as
+// empty too, and noted. On a local side every folder listed is also searched
+// for the entries the backend leaves out (see noteUnsupported).
 type pruned struct {
 	fs.Fs
 	exclude     *filter.Set
 	mu          *sync.Mutex
 	sealed      *[]string
+	hidden      *[]string
 	unreadable  *[]Unreadable
 	unsupported *[]Unsupported
 	local       string
@@ -283,11 +291,23 @@ func (p pruned) List(ctx context.Context, dir string) (fs.DirEntries, error) {
 		return entries, nil
 	}
 	gone := errors.Is(err, fs.ErrorDirNotFound)
+	// The local backend answers fs.ErrorDirNotFound for a folder it cannot
+	// find. One it found that then fails to open as missing is hidden by the
+	// system, the way Android hides other apps' folders, unless it went away
+	// in between.
+	hidden := false
+	if !gone && p.local != "" && errors.Is(err, iofs.ErrNotExist) {
+		info, statErr := os.Stat(filepath.Join(p.local, filepath.FromSlash(dir)))
+		hidden = statErr == nil && info.IsDir()
+		gone = !hidden
+	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	switch {
 	case isSealed(err):
 		*p.sealed = append(*p.sealed, dir)
+	case hidden:
+		*p.hidden = append(*p.hidden, dir)
 	case gone || errors.Is(err, iofs.ErrPermission):
 		*p.unreadable = append(*p.unreadable, Unreadable{Path: dir, Gone: gone, Err: err})
 	default:

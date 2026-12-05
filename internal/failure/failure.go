@@ -83,6 +83,10 @@ var (
 	binned = regexp.MustCompile(`(?:^|: )the trash cannot be kept on the (left|right) side: `)
 )
 
+// missing finds the path in the system's error for one that is not there, as
+// Go words it on Linux, Android and Windows.
+var missing = regexp.MustCompile(`(?:^|: )(?:open|stat|lstat|opendir|readdirent|mkdir|CreateFile|GetFileAttributesEx|FindFirstFile) (.+?): (?i:no such file or directory|the system cannot find the (?:path|file) specified)`)
+
 // unreached is the engine's sentence for a server out of reach, which Reason
 // puts in front of a system's words that do not say so in English.
 const unreached = "the server could not be reached"
@@ -215,9 +219,17 @@ func of(text string, err error) *Failure {
 			return &Failure{Code: r.code, Params: params}
 		}
 		for _, mark := range r.marks {
-			if strings.Contains(lower, mark) {
-				return &Failure{Code: r.code, Params: params}
+			if !strings.Contains(lower, mark) {
+				continue
 			}
+			// "A folder does not exist" alone leaves the reader guessing which.
+			if m := missing.FindStringSubmatch(text); r.code == NotFound && m != nil {
+				if params == nil {
+					params = map[string]string{}
+				}
+				params["path"] = strings.TrimPrefix(m[1], `\\?\`)
+			}
+			return &Failure{Code: r.code, Params: params}
 		}
 	}
 	return nil

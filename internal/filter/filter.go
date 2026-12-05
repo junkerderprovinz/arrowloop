@@ -9,6 +9,7 @@ package filter
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"golang.org/x/text/unicode/norm"
@@ -209,7 +210,26 @@ func (s *Set) ExcludesTree(dir string) bool {
 			return true
 		}
 	}
-	return false
+	return s.Narrows() && !slices.ContainsFunc(s.only, func(p string) bool { return mayReach(p, dir) })
+}
+
+// mayReach reports whether an include pattern could match a path below dir.
+// Only a pattern tied to the top by a slash rules a folder out, by a leading
+// name without wildcards that dir does not share.
+func mayReach(pattern, dir string) bool {
+	if !strings.Contains(pattern, "/") {
+		return true
+	}
+	names := strings.Split(strings.TrimPrefix(pattern, "/"), "/")
+	for i, name := range strings.Split(dir, "/") {
+		if i == len(names) || strings.ContainsAny(names[i], "*?") {
+			return true
+		}
+		if name != names[i] {
+			return false
+		}
+	}
+	return true
 }
 
 // folderPattern reads a trailing slash the way .gitignore does: the pattern

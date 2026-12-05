@@ -253,12 +253,33 @@ func TestOnlyReportsWhetherItNarrows(t *testing.T) {
 	}
 }
 
-// A listing has to open every folder, since a kept file may lie anywhere.
-func TestOnlyPrunesNoFolder(t *testing.T) {
+// A name pattern may match a file in any folder, so a listing opens them all.
+func TestANamePatternPrunesNoFolder(t *testing.T) {
 	s, _ := New(nil)
 	s, _ = s.Only([]string{"*.jpg"})
 	if s.ExcludesTree("Documents") {
 		t.Error("a folder was pruned for not matching an include pattern")
+	}
+}
+
+// Include patterns tied to the top by a slash name the only folders a kept file
+// can lie in, so a phone's Android folder, which Android partly keeps from
+// every app, is never opened for a job that takes Pictures and DCIM/Camera.
+func TestOnlyPrunesAFolderNoAnchoredPatternReaches(t *testing.T) {
+	s, _ := New(nil)
+	s, _ = s.Only([]string{"/Pictures/**", "DCIM/Camera/*.jpg", "/Music"})
+	for _, dir := range []string{"Android", "Android/data/com.example.maps", "DCIM/Screenshots", "Movies"} {
+		if !s.ExcludesTree(dir) {
+			t.Errorf("%s is opened, though no include pattern reaches into it", dir)
+		}
+	}
+	for _, dir := range []string{"Pictures", "Pictures/2026/beach", "DCIM", "DCIM/Camera", "Music/albums"} {
+		if s.ExcludesTree(dir) {
+			t.Errorf("%s is pruned, though an include pattern reaches into it", dir)
+		}
+	}
+	if s, _ = s.Only([]string{"/Pictures/**", "*.jpg"}); s.ExcludesTree("Android") {
+		t.Error("a folder was pruned while a name pattern may match a file in it")
 	}
 }
 

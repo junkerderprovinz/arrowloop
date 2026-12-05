@@ -525,7 +525,8 @@ class EngineService : Service() {
             "permissionDenied" -> getString(R.string.failure_permission) + "\n" +
                 getString(R.string.failure_engine_said, engineWords(due.reason, due.failedJob))
             "noFileAccess" -> getString(R.string.failure_no_file_access)
-            "notFound" -> getString(R.string.failure_not_found)
+            "notFound" -> due.params["path"]?.let { getString(R.string.failure_not_found_path, it) }
+                ?: getString(R.string.failure_not_found)
             "quotaExceeded" -> getString(R.string.failure_quota)
             "rateLimited" -> getString(R.string.failure_rate_limited)
             "stopped" -> getString(R.string.failure_stopped)

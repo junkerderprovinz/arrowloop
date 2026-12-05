@@ -92,7 +92,16 @@ func TestBackendErrorsAreNamedWithTheirSide(t *testing.T) {
 			Code: failure.Unreachable, Params: map[string]string{"side": "left"},
 		},
 		`left side "D:\\Fotos": list D:\Fotos: open D:\Fotos: The system cannot find the path specified.`: {
-			Code: failure.NotFound, Params: map[string]string{"side": "left"},
+			Code: failure.NotFound, Params: map[string]string{"side": "left", "path": `D:\Fotos`},
+		},
+		`the left side could not be listed: list local: failed to open directory "Android/data/com.example.maps": open /storage/1234-ABCD/Android/data/com.example.maps: no such file or directory`: {
+			Code: failure.NotFound, Params: map[string]string{"side": "left", "path": "/storage/1234-ABCD/Android/data/com.example.maps"},
+		},
+		`the left side could not be listed: list local: failed to open directory "Fotos": open \\?\D:\Fotos: The system cannot find the file specified.`: {
+			Code: failure.NotFound, Params: map[string]string{"side": "left", "path": `D:\Fotos`},
+		},
+		`the right side could not be listed: list local: directory not found`: {
+			Code: failure.NotFound, Params: map[string]string{"side": "right"},
 		},
 		`right side "/mnt/backup": mkdir /mnt/backup/x: permission denied`: {
 			Code: failure.PermissionDenied, Params: map[string]string{"side": "right"},

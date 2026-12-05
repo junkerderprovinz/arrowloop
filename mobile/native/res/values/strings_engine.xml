@@ -94,6 +94,8 @@
     <string name="failure_permission">Access was denied: the account may not read or write there.</string>
     <string name="failure_no_file_access">ArrowLoop is not allowed to read the folders on this phone. Turn on File access in Settings.</string>
     <string name="failure_not_found">A folder the job needs does not exist.</string>
+    <!-- One placeholder: the folder's path. -->
+    <string name="failure_not_found_path">The folder %1$s does not exist.</string>
     <string name="failure_quota">The storage is full: its quota is used up.</string>
     <string name="failure_rate_limited">The service asked for a pause after too many requests. The next run tries again.</string>
     <string name="failure_stopped">The run was stopped before it finished.</string>
