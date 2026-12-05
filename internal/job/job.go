@@ -725,7 +725,6 @@ func Load(path string) (*Config, error) {
 	if err != nil {
 		return cfg, nil
 	}
-	saved.guessed = cfg.guessed
 	return saved, nil
 }
 
@@ -1354,7 +1353,12 @@ func (c *Config) save(edit func(map[string]any)) (*Config, error) {
 	if err := os.Rename(tmp, c.path); err != nil {
 		return nil, fmt.Errorf("replace %s: %w", c.path, err)
 	}
-	return Load(c.path)
+	saved, err := Load(c.path)
+	if err != nil {
+		return nil, err
+	}
+	saved.guessed = c.guessed
+	return saved, nil
 }
 
 // JobsAsMaps returns the jobs as they stand in the file, for editing.

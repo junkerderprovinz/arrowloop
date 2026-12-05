@@ -83,3 +83,20 @@ func TestANewJobIsDatedWhenItIsSaved(t *testing.T) {
 		t.Errorf("the new job was created %q, want now", copied.Created)
 	}
 }
+
+func TestAnOldJobStillDatesFromItsFirstRunAfterASave(t *testing.T) {
+	cfg, _ := loadAt(t, datedJobs, time.Date(2026, 5, 4, 12, 0, 0, 0, time.UTC))
+	next, err := cfg.SaveJobs([]map[string]any{
+		{"id": "photos", "name": "Photos", "left": "/a", "right": "/b", "state": "photos.db"},
+		{"id": "music", "name": "Music", "left": "/c", "right": "/d", "state": "music.db"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := time.Date(2026, 1, 2, 8, 30, 0, 0, time.UTC)
+	next = next.Backdate(map[string]time.Time{"music": first}, t.Logf)
+	music, _ := next.Find("music")
+	if music.Created != "2026-01-02T08:30:00Z" {
+		t.Errorf("Music was created %q", music.Created)
+	}
+}
