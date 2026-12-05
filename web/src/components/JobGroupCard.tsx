@@ -4,21 +4,20 @@ import { EmptyState } from '@glimstone/react/EmptyState'
 import { Dialog } from './Dialog'
 import { FieldRow, Text } from './Field'
 import { HueChoice } from './HueChoice'
+import { IconAction } from './IconAction'
 import { Menu, type MenuEntry } from './Menu'
 import { SettingRow } from './SettingRow'
 import { IconClose, IconExpand, IconSave, IconSync } from './glyphs'
-import { Badge, type BadgeTone } from '../lib/glimstone/Badge'
 import { Button } from '../lib/glimstone/Button'
 import { Card } from '../lib/glimstone/Card'
 import { useT } from '../lib/i18n'
 import { hueOf, type JobGroup, type groupState } from '../lib/jobGroups'
 
 /**
- * A group as a card of the jobs page: its name in the notch with the fold
- * beside it, and on the top edge how its jobs stand, Run group and a menu to
- * change, move or delete it. The card is one of the list's items, so it can be
- * held and dragged past the other groups' cards, and a job carried into it
- * joins the group.
+ * A group as a card of the jobs page, with its name in the notch, a head line
+ * to fold it, see how its jobs stand, run or change it, and its jobs' cards
+ * below. The card is one of the list's items, so it can be held and dragged
+ * past the other groups, and a job carried into it joins the group.
  */
 export function JobGroupCard({
   group,
@@ -56,61 +55,56 @@ export function JobGroupCard({
   onRun: () => void
   onEdit: () => void
   onDelete: () => void
-  /** The rows of the jobs that stand in it. */
+  /** The cards of the jobs that stand in it. */
   children: ReactNode[]
 }) {
   const { t } = useT()
   const fold = t(folded ? 'groups.unfold' : 'groups.fold', { group: group.name })
-  const status: [BadgeTone, string] | undefined =
+  const said =
     state.state === 'empty'
       ? undefined
       : state.state === 'running'
-        ? ['active', t('groups.running', { fine: state.fine, total: state.total })]
+        ? t('groups.running', { fine: state.fine, total: state.total })
         : state.state === 'failed'
-          ? ['fail', t('groups.failed', { fine: state.fine, total: state.total })]
-          : [state.fine === state.total ? 'ok' : 'neutral', t('groups.fine', { fine: state.fine, total: state.total })]
-  // A press or a key on one of its rows belongs to that row.
+          ? t('groups.failed', { fine: state.fine, total: state.total })
+          : t('groups.fine', { fine: state.fine, total: state.total })
+  // A press or a key on one of its jobs belongs to that job.
   const mine = (e: { target: EventTarget; currentTarget: EventTarget }) => (e.target as HTMLElement).closest('[data-job]') === e.currentTarget
   const rows = children.length > 0
-  const notch = (
-    <>
-      {group.name}
-      <button
-        type="button"
-        aria-expanded={!folded}
-        aria-label={fold}
-        aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-        data-tip={fold}
-        onClick={onFold}
-        className="al-group-fold"
-      >
-        <IconExpand data-folded={folded || undefined} />
-      </button>
-    </>
-  )
 
   return (
-    <div
+    <li
       data-job={`group:${group.id}`}
       data-testid="group-card"
       data-held={holding ? 'true' : undefined}
       onPointerDown={(e) => mine(e) && ownPress(e) && onGrab(e)}
       onKeyDown={(e) => mine(e) && onStep(e)}
       style={own}
-      className={`al-group relative select-none [-webkit-touch-callout:none] ${own ? 'glim-hue-own' : ''} ${folded && !rows ? 'al-group--folded' : ''} ${look}`}
+      className={`relative cursor-grab select-none rounded-card [-webkit-touch-callout:none] ${own ? 'glim-hue-own' : ''} ${look}`}
     >
-      <Card
-        title={group.name}
-        drawn={notch}
-        hueIndex={own ? undefined : hueIndex}
-        action={
-          <>
-            {status && <Badge tone={status[0]}>{status[1]}</Badge>}
-            <Button
-              tone="subtle"
-              label={t('groups.run')}
+      <Card title={group.name} hueIndex={own ? undefined : hueIndex}>
+        <div data-testid="group-head" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <button
+            type="button"
+            aria-expanded={!folded}
+            aria-label={fold}
+            aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+            data-tip={fold}
+            onClick={onFold}
+            className="glim-row-glyph flex h-10 w-10 shrink-0 items-center justify-center rounded-control [&_svg]:h-5 [&_svg]:w-5"
+          >
+            <IconExpand className={`transition-transform duration-200 ${folded ? '-rotate-90 rtl:rotate-90' : ''}`} />
+          </button>
+          {said && (
+            <span data-testid="group-state" className={`text-subline ${state.state === 'failed' ? 'text-statusFail' : 'text-stone-textSub'}`}>
+              {said}
+            </span>
+          )}
+          <span className="ms-auto flex shrink-0 items-center gap-1.5">
+            <IconAction
+              title={t('groups.run')}
               labelKey="groups.run"
-              compactBelow={640}
+              hint={t('groups.runHint')}
               disabled={state.total === 0 || state.state === 'running'}
               onClick={onRun}
             />
@@ -120,16 +114,19 @@ export function JobGroupCard({
               glyphOnly
               items={[
                 { label: t('groups.edit'), labelKey: 'groups.edit', onSelect: onEdit },
-                { label: t('groups.delete'), labelKey: 'groups.delete', onSelect: onDelete },
+                { label: t('groups.delete'), labelKey: 'groups.delete', tip: t('groups.deleteHint'), onSelect: onDelete },
                 ...moves,
               ]}
             />
-          </>
-        }
-      >
-        {rows ? <ul className="-mx-2 flex flex-col gap-0.5">{children}</ul> : !folded && <EmptyState nested glyph={<IconSync />} title={t('groups.emptyCard')} />}
+          </span>
+        </div>
+        {rows ? (
+          <ul className="mt-6 flex flex-col gap-6">{children}</ul>
+        ) : (
+          !folded && <EmptyState nested glyph={<IconSync />} title={t('groups.emptyCard')} />
+        )}
       </Card>
-    </div>
+    </li>
   )
 }
 
