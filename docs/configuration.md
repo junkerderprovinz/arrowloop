@@ -66,7 +66,7 @@ manager happened to start the process in.
 | `runAtStart` | `false` | `true` runs the job once as soon as the program starts, before waiting for the schedule. `"due"` runs it then only if it is due, as `run-due` decides. Fires once per start and never on a configuration reload. See [Running at start](#running-at-start). |
 | `then` | none | The id or name of the job that starts once a run of this one ends well. See [One job after another](#one-job-after-another). |
 | `group` | none | The id of the group the job is listed in. See [Groups](#groups). |
-| `color` | none | One of the eight row colours, for the job on the jobs page. See [Groups](#groups). |
+| `color` | none | One of the eight row colours or a mixed `#rrggbb`, for the job on the jobs page. See [Groups](#groups). |
 | `disabled` | `false` | Keeps the job in the file without running it on its own. It can still be started by hand. |
 | `exclude` | none | Globs of paths to leave alone entirely; see [Exclude patterns](#exclude-patterns). |
 | `excludeSets` | none | Names of [shared lists](#shared-lists) whose patterns the job keeps out. They are added to `exclude`. |
@@ -504,11 +504,16 @@ sleep. In the job window the setting is **Then start**, under Advanced.
 
 A group gathers jobs under one heading on the jobs page. The jobs without a
 group come first, then each group with its jobs in the order you gave them.
-Drag a job below a heading to put it in that group, or above the first one to
-take it out. **New group** is in the More menu beside **Add a job**, and the
-menu on a heading changes the group's name and colour or deletes it. Deleting
-a group leaves its jobs, which then stand without one. A heading folds its
-group away, and each browser remembers what it folded.
+Hold the mouse button or a finger on a job until it lifts, then drag it below
+a heading or onto it to put it in that group, or above the first one to take
+it out. A folded group opens when a job rests on its heading for a moment.
+Headings move the same way and take their jobs along. **Move up** and **Move
+down** in the menus, and Alt with an arrow key, do the same from the keyboard.
+**New group** is in the More menu beside **Add a job** and in the group field
+of the job window, and the menu on a heading changes the group's name and
+colour or deletes it. Deleting a group leaves its jobs, which then stand
+without one. A heading folds its group away, and each browser remembers what
+it folded.
 
 **Run group** on the heading runs the group's jobs one after another and stops
 at the first run that does not end well. A paused job is passed over. The
@@ -517,7 +522,9 @@ its colour.
 
 `color` takes one of `red`, `orange`, `sunflower`, `green`, `teal`, `blue`,
 `purple` and `magenta`, the same colours the list gives its rows, so a chosen
-one works in light and dark and in every colour mode. A job can have one of
+one works in light and dark and in every colour mode. A colour mixed in the
+picker beside them is written as `#rrggbb` and stays the same in every mode.
+A job can have one of
 its own under **In the list** in the job window, and a job without one takes
 its group's. A group has no schedule of its own: give the first job one and
 start the others with [Then start](#one-job-after-another).

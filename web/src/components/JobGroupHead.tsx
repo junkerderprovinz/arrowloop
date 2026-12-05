@@ -1,42 +1,50 @@
-import { useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { Dialog } from './Dialog'
 import { FieldRow, Text } from './Field'
 import { HueChoice } from './HueChoice'
 import { IconAction } from './IconAction'
-import { Menu } from './Menu'
+import { Menu, type MenuEntry } from './Menu'
 import { SettingRow } from './SettingRow'
 import { IconClose, IconExpand, IconSave } from './glyphs'
 import { Button } from '../lib/glimstone/Button'
-import { hueVars } from '../lib/appearance'
 import { useT } from '../lib/i18n'
 import { hueOf, type JobGroup, type groupState } from '../lib/jobGroups'
 
 /**
  * A group's heading in the job list: the fold, its name, how its jobs stand,
- * Run group and a menu to change or delete it. The heading is one of the
- * list's items, so a job dragged below it joins the group.
+ * Run group and a menu to change, move or delete it. The heading is one of
+ * the list's items, so a job dragged below it or let go on it joins the group,
+ * and the heading held and dragged takes the group's jobs along.
  */
 export function JobGroupHead({
   group,
-  hueIndex,
+  hue,
   own,
   folded,
   state,
   look,
+  moves,
+  onGrab,
+  onStep,
   onFold,
   onRun,
   onEdit,
   onDelete,
 }: {
   group: JobGroup
-  hueIndex: number
+  /** The hue variables of its colour or of its place in the list. */
+  hue: CSSProperties
   /** The group has a colour of its own, which shows with the rainbow off too. */
   own: boolean
   folded: boolean
   state: ReturnType<typeof groupState>
   /** The drag class, since the heading moves aside for a job carried past it. */
   look: string
+  /** Move up and Move down, for its menu. */
+  moves: MenuEntry[]
+  onGrab: (e: PointerEvent<HTMLElement>) => void
+  onStep: (e: KeyboardEvent<HTMLElement>) => void
   onFold: () => void
   onRun: () => void
   onEdit: () => void
@@ -56,8 +64,10 @@ export function JobGroupHead({
     <li
       data-job={`group:${group.id}`}
       data-testid="group-head"
-      style={hueVars(hueIndex) as CSSProperties}
-      className={`glim-hue glim-tint ${own ? 'glim-hue-own' : ''} glim-card relative mt-4 flex items-center gap-3 py-2 ps-2 pe-3 first:mt-0 ${look}`}
+      style={hue}
+      onPointerDown={(e) => ownPress(e) && onGrab(e)}
+      onKeyDown={onStep}
+      className={`glim-hue glim-tint ${own ? 'glim-hue-own' : ''} glim-card relative mt-4 flex cursor-grab flex-wrap items-center gap-x-3 gap-y-1 py-2 ps-2 pe-3 first:mt-0 ${look}`}
     >
       <button
         type="button"
@@ -69,7 +79,7 @@ export function JobGroupHead({
       >
         <IconExpand className={`transition-transform duration-200 ${folded ? '-rotate-90 rtl:rotate-90' : ''}`} />
       </button>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="flex min-w-40 flex-1 flex-col gap-0.5">
         <span className="min-w-0 truncate text-title font-semibold">{group.name}</span>
         <span
           data-testid="group-state"
@@ -78,7 +88,7 @@ export function JobGroupHead({
           {said}
         </span>
       </span>
-      <span className="flex shrink-0 items-center gap-1.5">
+      <span className="ms-auto flex shrink-0 items-center gap-1.5">
         <IconAction title={t('groups.run')} labelKey="groups.run" hint={t('groups.runHint')} disabled={state.total === 0 || state.state === 'running'} onClick={onRun} />
         <Menu
           label={t('list.more')}
@@ -87,6 +97,7 @@ export function JobGroupHead({
           items={[
             { label: t('groups.edit'), labelKey: 'groups.edit', onSelect: onEdit },
             { label: t('groups.delete'), labelKey: 'groups.delete', tip: t('groups.deleteHint'), onSelect: onDelete },
+            ...moves,
           ]}
         />
       </span>
@@ -118,6 +129,7 @@ export function JobGroupWindow({
     <Dialog
       title={group.name ? t('groups.edit') : t('groups.add')}
       hueIndex={hueOf(color)}
+      width="wide"
       onClose={onClose}
       footer={
         <>
@@ -143,4 +155,16 @@ export function JobGroupWindow({
       </div>
     </Dialog>
   )
+}
+
+/** Whether a press on an item is the item's own rather than one of a control inside it, which a drag must leave alone. */
+export function ownPress(e: PointerEvent<HTMLElement>): boolean {
+  return !(e.target as HTMLElement).closest('button, a, input, select, textarea, [role="menuitem"]')
+}
+
+/** A fresh id for a group made here. */
+export function newGroupId(): string {
+  const bytes = new Uint8Array(8)
+  crypto.getRandomValues(bytes)
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
 }

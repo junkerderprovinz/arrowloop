@@ -26,6 +26,7 @@ import { tunnelName, vpnChoiceNote, type VpnState } from '../lib/vpn'
 import { useT } from '../lib/i18n'
 import type { JobGroup } from '../lib/jobGroups'
 import { HueChoice } from '../components/HueChoice'
+import { JobGroupWindow, newGroupId } from '../components/JobGroupHead'
 
 /**
  * What a new job starts out ignoring: files the operating system or a tool
@@ -285,6 +286,25 @@ export function useJobConfig(onSaved: () => void) {
   )
 
   /**
+   * Adds a group, made in a job's window, and leaves the jobs alone: the job
+   * joins it with the window's own save, and the other jobs keep their edits.
+   */
+  const addGroup = useCallback(
+    async (group: JobGroup) => {
+      setError(null)
+      try {
+        const saved = await api.saveGroups([...groups, group], [])
+        setGroups(saved.groups ?? [])
+        return true
+      } catch (e) {
+        setError((e as Error).message)
+        return false
+      }
+    },
+    [groups],
+  )
+
+  /**
    * Copies a job as a draft in the form, not yet written, and returns its
    * index. The copy's name, own state database and held state come from
    * jobCopy, shared with the phone.
@@ -311,7 +331,7 @@ export function useJobConfig(onSaved: () => void) {
     [jobs, t],
   )
 
-  return { jobs, groups, known, remotes, newJob, error, saved, busy, patch, replace, save, add, remove, setDisabled, amend, duplicate, reorder, regroup }
+  return { jobs, groups, known, remotes, newJob, error, saved, busy, patch, replace, save, add, remove, setDisabled, amend, duplicate, reorder, regroup, addGroup }
 }
 
 /** The state file's box, wide enough to read a path beside its name. */
@@ -361,6 +381,7 @@ export function JobForm({
   job,
   others = [],
   groups = [],
+  onAddGroup,
   remotes,
   added,
   patch,
@@ -370,6 +391,8 @@ export function JobForm({
   others?: RawJob[]
   /** The groups the job can be listed in. */
   groups?: JobGroup[]
+  /** Writes a group made here, which the job then joins. Without it no group can be made here. */
+  onAddGroup?: (group: JobGroup) => Promise<boolean>
   remotes: Remote[]
   /** A job made for this window, which opens with "Advanced" closed. */
   added: boolean
@@ -388,6 +411,7 @@ export function JobForm({
     ? Object.entries({ ...lists.sets, ...lists.files }).flatMap(([name, patterns]) => (patterns.length === 0 ? [name] : []))
     : []
   const direction: Direction = job.direction ?? 'both'
+  const [making, setMaking] = useState<JobGroup | null>(null)
   const schedule = useSchedule({
     value: job.schedule ?? '',
     watch: !!job.watch,
@@ -465,9 +489,13 @@ export function JobForm({
                   <span className="grid w-72 max-w-full">
                     <Choice
                       value={job.group ?? ''}
-                      onChange={(v) => patch({ group: v || undefined })}
+                      onChange={(v) => (v === NEW_GROUP ? setMaking({ id: newGroupId(), name: '' }) : patch({ group: v || undefined }))}
                       label={t('edit.group')}
-                      options={[{ value: '', label: t('edit.groupNone') }, ...groups.map((g) => ({ value: g.id, label: g.name }))]}
+                      options={[
+                        { value: '', label: t('edit.groupNone') },
+                        ...groups.map((g) => ({ value: g.id, label: g.name })),
+                        ...(onAddGroup ? [{ value: NEW_GROUP, label: t('groups.add') }] : []),
+                      ]}
                     />
                   </span>
                 </SettingRow>
@@ -614,9 +642,26 @@ export function JobForm({
           </div>
         </Collapsible>
       </div>
+      {making && onAddGroup && (
+        <JobGroupWindow
+          group={making}
+          taken={groups.map((g) => g.name)}
+          onSave={(group) =>
+            void onAddGroup(group).then((ok) => {
+              if (!ok) return
+              patch({ group: group.id })
+              setMaking(null)
+            })
+          }
+          onClose={() => setMaking(null)}
+        />
+      )}
     </div>
   )
 }
+
+/** The group field's entry that makes a new group, which no id the engine gives can be. */
+const NEW_GROUP = '+'
 
 /**
  * The groups of "Advanced", arriving one after another each time it opens, on

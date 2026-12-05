@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { arrange, dragIds, groupState, hueOf, placedFrom } from './jobGroups'
+import { arrange, dragIds, groupState, groupsInOrder, hueOf, intoGroup, moveGroup, ownColor, placedByGroups, placedFrom } from './jobGroups'
 
 const groups = [
   { id: 'backup', name: 'Backup', color: 'teal' },
@@ -56,6 +56,44 @@ describe('job groups', () => {
     expect(hueOf('magenta')).toBe(7)
     expect(hueOf('beige')).toBeUndefined()
     expect(hueOf(undefined)).toBeUndefined()
+  })
+
+  it('files a job dropped on a heading as the first of that group', () => {
+    const ids = ['Notes', 'Music', 'group:backup', 'SSD to HDD', 'HDD to cloud', 'group:photos']
+    expect(intoGroup(ids, 'Music', 'photos')).toEqual(['Notes', 'group:backup', 'SSD to HDD', 'HDD to cloud', 'group:photos', 'Music'])
+    expect(intoGroup(ids, 'Notes', 'backup')).toEqual(['Music', 'group:backup', 'Notes', 'SSD to HDD', 'HDD to cloud', 'group:photos'])
+  })
+
+  it('leaves a job where it is when dropped on the heading of its own group', () => {
+    const ids = ['Notes', 'group:backup', 'SSD to HDD', 'HDD to cloud']
+    expect(intoGroup(ids, 'HDD to cloud', 'backup')).toEqual(ids)
+  })
+
+  it('puts the groups in the order their headings were dropped in', () => {
+    expect(groupsInOrder(['Notes', 'group:photos', 'Music', 'group:backup'], groups).map((g) => g.id)).toEqual(['photos', 'backup'])
+  })
+
+  it('moves a group past its neighbour and no further', () => {
+    expect(moveGroup(groups, 'photos', -1).map((g) => g.id)).toEqual(['photos', 'backup'])
+    expect(moveGroup(groups, 'photos', 1).map((g) => g.id)).toEqual(['backup', 'photos'])
+    expect(moveGroup(groups, 'backup', -1).map((g) => g.id)).toEqual(['backup', 'photos'])
+  })
+
+  it('places every job by its group in the order of the groups, the loose ones first', () => {
+    const arranged = arrange(jobs, groups)
+    expect(placedByGroups(arranged, moveGroup(groups, 'photos', -1))).toEqual([
+      { job: 'Notes', group: '' },
+      { job: 'Music', group: '' },
+      { job: 'SSD to HDD', group: 'backup' },
+      { job: 'HDD to cloud', group: 'backup' },
+    ])
+  })
+
+  it('tells a colour of its own from one of the palette', () => {
+    expect(ownColor('#1A2b3c')).toBe('#1a2b3c')
+    expect(ownColor('teal')).toBeUndefined()
+    expect(ownColor('#12345')).toBeUndefined()
+    expect(ownColor(undefined)).toBeUndefined()
   })
 
   it('says a group is running while one of its jobs is, and failed while one has', () => {

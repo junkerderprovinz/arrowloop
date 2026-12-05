@@ -10,6 +10,7 @@ import { flushSync } from 'react-dom'
 
 import { dropIndex, type DropRect } from './glimstone/dropIndex'
 import { useDragArmed } from './glimstone/useDragArmed'
+import { withArrivals } from './jobOrder'
 
 const LIFT = 'glim-drag-lift'
 const SHIFT = 'glim-drag-shift'
@@ -24,6 +25,11 @@ const THRESHOLD_PX = 5
  */
 const HOLD_MS = 300
 const HOLD_SLOP_PX = 8
+
+/** How long the held item rests on one that takes it before that one is told, as a folded group opens. */
+const REST_MS = 500
+const TARGET = 'glim-drag-target'
+const ONTO = 'glim-drag-onto'
 
 function liftScale(node: HTMLElement): number {
   return parseFloat(getComputedStyle(node).getPropertyValue('--drag-lift-scale')) || 1
@@ -53,9 +59,8 @@ interface Lifted {
   downY: number
   top: number
   height: number
-  /** The range its top may take, inset by what the scale adds, so a column that scrolls grows no scrollbar. */
-  min: number
-  max: number
+  /** What the scale adds above and below, which the range its top may take is inset by, so a column that scrolls grows no scrollbar. */
+  grow: number
   scale: number
 }
 
@@ -74,7 +79,7 @@ export interface Reorder {
   /** The item in the hand, or null. */
   held: string | null
   press: (e: ReactPointerEvent<HTMLElement>, id: string) => void
-  /** The drag class for an item: lifted, landing, making room or none. */
+  /** The drag class for an item: lifted, landing, making room, taking the held one or none. */
   look: (id: string) => string
   /**
    * For the item's click handler: whether this click is the release of a drag
@@ -84,16 +89,31 @@ export interface Reorder {
   endsDrag: (e: { detail: number }) => boolean
 }
 
+export interface ReorderOptions {
+  /** A mouse arms by holding still as a finger does, so a short click on an item stays a click. */
+  holdMouse?: boolean
+  /**
+   * Whether the held item goes into the one it is dropped on rather than
+   * passing it, as a job goes into a group through its heading. The list holds
+   * still while the held item is over such a one.
+   */
+  takes?: (held: string, over: string) => boolean
+  /** Told once the held item has rested on one that takes it, so a folded group can open. */
+  onRest?: (over: string) => void
+}
+
 /**
  * The drag gesture for a column of ids. `container` is the items' offsetParent,
  * and `attr` the attribute carrying each item's id. `onReorder` gets the full
- * new order after a drop that changed it.
+ * new order after a drop that changed it, and with it the held item and the
+ * one it was let go on, where that one takes it.
  */
 export function useReorder(
   ids: readonly string[],
   container: RefObject<HTMLElement | null>,
   attr: string,
-  onReorder: (ids: string[]) => void,
+  onReorder: (ids: string[], drop?: { held: string; into: string }) => void,
+  options: ReorderOptions = {},
 ): Reorder {
   // liveOrder is the order laid out while an item is held or landing, and
   // null otherwise. Positions go straight to each item's `translate` rather
@@ -101,6 +121,9 @@ export function useReorder(
   const [held, setHeld] = useState<string | null>(null)
   const [settling, setSettling] = useState<string | null>(null)
   const [liveOrder, setLiveOrder] = useState<string[] | null>(null)
+  const [target, setTarget] = useState<string | null>(null)
+  const targetRef = useRef<string | null>(null)
+  const restTimer = useRef<number | null>(null)
   const holdTimer = useRef<number | null>(null)
   const pressed = useRef<Press | null>(null)
   const pointerY = useRef(0)
@@ -111,11 +134,12 @@ export function useReorder(
 
   // Mirrors for the document listeners, which bind once.
   const liveRef = useRef<string[] | null>(null)
-  liveRef.current = liveOrder
   const idsRef = useRef(ids)
   idsRef.current = ids
   const onReorderRef = useRef(onReorder)
   onReorderRef.current = onReorder
+  const optionsRef = useRef(options)
+  optionsRef.current = options
 
   useDragArmed(container, held !== null)
 
@@ -134,7 +158,7 @@ export function useReorder(
     // A second finger during a drag does not start another.
     if (e.button !== 0 || lifted.current) return
     cancelPress()
-    const hold = e.pointerType === 'touch'
+    const hold = e.pointerType === 'touch' || !!optionsRef.current.holdMouse
     pressed.current = { id, x: e.clientX, y: e.clientY, pointerId: e.pointerId, hold }
     pointerY.current = e.clientY
     swallow.current = false
@@ -150,20 +174,17 @@ export function useReorder(
   function lift(id: string, downY: number) {
     const node = nodeOf(id)
     if (!node) return
-    const all = nodes()
     const scale = liftScale(node)
-    const grow = ((scale - 1) / 2) * node.offsetHeight
-    const top = Math.min(...all.map((n) => n.offsetTop))
-    const bottom = Math.max(...all.map((n) => n.offsetTop + n.offsetHeight))
     lifted.current = {
       id,
       downY,
       top: node.offsetTop,
       height: node.offsetHeight,
-      min: top + grow,
-      max: bottom - node.offsetHeight - grow,
+      grow: ((scale - 1) / 2) * node.offsetHeight,
       scale,
     }
+    // A held mouse button would go on selecting the text it was pressed on.
+    window.getSelection()?.removeAllRanges()
     setSettling(null)
     setHeld(id)
     setLiveOrder([...idsRef.current])
@@ -176,7 +197,33 @@ export function useReorder(
    */
   function heldAt(h: Lifted, drawn: boolean): number {
     const y = h.top + pointerY.current - h.downY
-    return drawn ? Math.min(Math.max(y, h.min), h.max) : y
+    if (!drawn) return y
+    // Measured each time, since the column can grow mid-drag.
+    const all = nodes()
+    const min = Math.min(...all.map((n) => n.offsetTop)) + h.grow
+    const max = Math.max(...all.map((n) => n.offsetTop + n.offsetHeight)) - h.height - h.grow
+    return Math.min(Math.max(y, min), max)
+  }
+
+  /** The item under the pointer that takes the held one, if any. */
+  function takerAt(h: Lifted, y: number): string | null {
+    const takes = optionsRef.current.takes
+    if (!takes) return null
+    for (const node of nodes()) {
+      const id = node.getAttribute(attr)
+      if (!id || id === h.id) continue
+      const r = node.getBoundingClientRect()
+      if (y >= r.top && y < r.bottom && takes(h.id, id)) return id
+    }
+    return null
+  }
+
+  function aimAt(over: string | null) {
+    if (over === targetRef.current) return
+    targetRef.current = over
+    setTarget(over)
+    if (restTimer.current !== null) window.clearTimeout(restTimer.current)
+    restTimer.current = over === null ? null : window.setTimeout(() => optionsRef.current.onRest?.(over), REST_MS)
   }
 
   function placeHeld(h: Lifted) {
@@ -221,6 +268,7 @@ export function useReorder(
 
   function release(h: Lifted) {
     lifted.current = null
+    aimAt(null)
     swallow.current = true
     const node = nodeOf(h.id)
     if (node) node.style.scale = ''
@@ -284,22 +332,24 @@ export function useReorder(
     if (container.current !== el) setEl(container.current)
   })
 
-  // Once armed the gesture is the drag's: a long press opens no context menu
-  // and a moving finger does not scroll. Bound natively, since React's
-  // touchmove listener is passive and cannot cancel.
+  // Once armed the gesture is the drag's: a long press opens no context menu,
+  // a moving finger does not scroll and a held mouse selects no text. Bound
+  // natively, since React's touchmove listener is passive and cannot cancel.
   useEffect(() => {
     if (!el) return
     function onMenu(e: Event) {
       if (lifted.current || pressed.current?.hold) e.preventDefault()
     }
-    function onTouchMove(e: TouchEvent) {
+    function whileLifted(e: Event) {
       if (lifted.current) e.preventDefault()
     }
     el.addEventListener('contextmenu', onMenu)
-    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    el.addEventListener('touchmove', whileLifted, { passive: false })
+    el.addEventListener('selectstart', whileLifted)
     return () => {
       el.removeEventListener('contextmenu', onMenu)
-      el.removeEventListener('touchmove', onTouchMove)
+      el.removeEventListener('touchmove', whileLifted)
+      el.removeEventListener('selectstart', whileLifted)
     }
   }, [el])
 
@@ -322,6 +372,9 @@ export function useReorder(
         return
       }
       placeHeld(h)
+      const over = takerAt(h, e.clientY)
+      aimAt(over)
+      if (over) return
       const next = aim(h)
       const shown = liveRef.current
       if (shown && !sameOrder(next, shown)) {
@@ -336,13 +389,16 @@ export function useReorder(
       const h = lifted.current
       if (!h) return
       // A drop where it started is not a change and writes nothing.
-      const order = liveRef.current
-      if (order && !sameOrder(order, idsRef.current)) onReorderRef.current(order)
+      const order = liveRef.current ?? [...idsRef.current]
+      const into = targetRef.current
+      if (into) onReorderRef.current(order, { held: h.id, into })
+      else if (!sameOrder(order, idsRef.current)) onReorderRef.current(order)
       release(h)
     }
 
     function putBack(h: Lifted) {
       cancelPress()
+      aimAt(null)
       const order = liveRef.current
       if (order && !sameOrder(order, idsRef.current)) {
         // The others go home while the item is still lifted, so it lands from
@@ -371,6 +427,7 @@ export function useReorder(
     document.addEventListener('keydown', onEscape)
     return () => {
       cancelPress()
+      if (restTimer.current !== null) window.clearTimeout(restTimer.current)
       document.removeEventListener('pointermove', onMove)
       document.removeEventListener('pointerup', onUp)
       document.removeEventListener('pointercancel', onCancel)
@@ -380,14 +437,14 @@ export function useReorder(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attr])
 
-  // Items that arrive mid-drag are drawn after the live order rather than left
-  // out until it ends.
-  const order = liveOrder
-    ? [...liveOrder.filter((id) => ids.includes(id)), ...ids.filter((id) => !liveOrder.includes(id))]
-    : [...ids]
+  // Items that arrive mid-drag are drawn where they belong rather than left
+  // out until it ends, and a drop writes them too.
+  const order = liveOrder ? withArrivals(liveOrder, ids) : [...ids]
+  liveRef.current = liveOrder ? order : null
 
   function look(id: string): string {
-    if (id === held) return LIFT
+    if (id === held) return target === null ? LIFT : `${LIFT} ${ONTO}`
+    if (id === target) return `${SHIFT} ${TARGET}`
     if (id === settling) return SETTLE
     return held !== null || settling !== null ? SHIFT : ''
   }

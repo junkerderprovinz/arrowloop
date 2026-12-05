@@ -1436,3 +1436,22 @@ body {
 .glim-tint.glim-hue-own {
   box-shadow: inset 0 0 0 999px var(--item-hue-wash);
 }
+
+/* Local addition, bound for GlimStone with the list group: an item that takes
+   the carried one when it is let go there, such as a group's heading, says so
+   with a ring in its own hue while the carried one is over it. */
+.glim-drag-target {
+  outline: 2px solid var(--item-hue-ring, var(--focus-ring));
+  outline-offset: 2px;
+}
+
+/* The carried item covers the heading it is over, so it fades to let the ring show. */
+.glim-drag-lift.glim-drag-onto {
+  opacity: 0.45;
+}
+
+/* Local addition, bound for GlimStone: the open list of a select stands with
+   the menus above the windows. A window of this app is a layer of the page
+   rather than the top layer, and a field that comes with the window puts its
+   list into the page before the window itself, where the same layer hid it. */
+.glim-select-positioner { z-index: var(--z-menu); }

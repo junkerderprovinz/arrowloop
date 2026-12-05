@@ -59,8 +59,8 @@ export function useModal(
     else if (focus === 'first') tabStops(box)[0]?.focus()
 
     const onKey = (e: KeyboardEvent) => {
-      // An open dropdown or menu inside the window takes these keys for itself.
-      if (document.querySelector('[role="listbox"], [role="menu"]')) return
+      // An open dropdown, menu or colour picker inside the window takes these keys for itself.
+      if (document.querySelector('[role="listbox"], [role="menu"], .glim-picker-popover')) return
       if (e.key === 'Escape') {
         // A popover drawn as a dialog inside the window closes first.
         if (!inFront(box, '[role="dialog"]')) return

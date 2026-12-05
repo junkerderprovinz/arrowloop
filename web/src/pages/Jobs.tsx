@@ -6,7 +6,7 @@ import { IconAction } from '../components/IconAction'
 import { Menu, type MenuEntry } from '../components/Menu'
 import { useNarrow } from '../lib/narrow'
 import { DirectionGlyph, DirectionMark } from '../components/Direction'
-import { IconAdd, IconGrip, IconSync } from '../components/glyphs'
+import { IconAdd, IconSync } from '../components/glyphs'
 import { useConfigErrors } from '../components/JobEditor'
 import { useJobMenu } from '../components/JobMenu'
 import { PageAction, PageActions } from '../components/PageActions'
@@ -27,8 +27,9 @@ import { failureLine, sayFailure } from '../lib/failure'
 import { useT } from '../lib/i18n'
 import { jobStatus } from '../lib/jobList'
 import { byJobOrder, stepJob } from '../lib/jobOrder'
-import { arrange, dragIds, groupState, headingOf, hueOf, placedFrom, type JobGroup } from '../lib/jobGroups'
-import { JobGroupHead, JobGroupWindow } from '../components/JobGroupHead'
+import { arrange, dragIds, groupState, groupsInOrder, headingOf, intoGroup, moveGroup, placedByGroups, placedFrom, type JobGroup } from '../lib/jobGroups'
+import { chosenColor } from '../lib/jobColor'
+import { JobGroupHead, JobGroupWindow, newGroupId, ownPress } from '../components/JobGroupHead'
 import { ConfirmWindow } from '../components/ConfirmWindow'
 import { IconTrash } from '../components/glyphs'
 import { useJobView } from '../lib/jobView'
@@ -46,9 +47,10 @@ import { useToast } from '../lib/toast'
  * jobs can also stand as one list under column heads, a section per instance.
  * Making a job is what the page is for, so it is the corner's action.
  *
- * The cards and rows stand in the engine's order. A handle on each moves a
- * job, by mouse, by a long press on a touch screen, or by Alt and an arrow
- * key, and the first move makes that order the person's own.
+ * The cards and rows stand in the engine's order. Holding the mouse button
+ * or a finger on a job or a group's heading lifts it to be dragged, and Alt
+ * with an arrow key or its menu moves it a place. The first move makes that
+ * order the person's own.
  */
 export function Jobs({
   jobs,
@@ -92,12 +94,15 @@ export function Jobs({
   const list = useRef<HTMLUListElement>(null)
   const [moved, setMoved] = useState('')
 
-  // A job's group as the file has it, or as a drop left it until the file
-  // that comes back has it too.
-  const groups = config.groups
+  // A job's group and the groups' order as the file has them, or as a drop
+  // left them until the file that comes back has them too.
+  const [regrouped, setRegrouped] = useState<JobGroup[] | null>(null)
+  const groups = regrouped ?? config.groups
   const [filed, setFiled] = useState<Record<string, string> | null>(null)
   useEffect(() => {
-    if (!writing.current) setFiled(null)
+    if (writing.current) return
+    setFiled(null)
+    setRegrouped(null)
   }, [config.jobs])
   const settings = useMemo(() => new Map((config.jobs ?? []).map((j) => [j.name ?? '', j])), [config.jobs])
   const arranged = useMemo(
@@ -105,39 +110,95 @@ export function Jobs({
     [shown, filed, settings, groups],
   )
   const [folded, setFolded] = useFolded()
-  const ids = dragIds(arranged, folded)
+  // A group's heading carries its jobs, so they leave the list while it is held.
+  const [carried, setCarried] = useState<string | null>(null)
+  const hidden = carried ? new Set([...folded, carried]) : folded
+  const ids = dragIds(arranged, hidden)
 
-  async function place(next: string[]) {
-    const placed = placedFrom(next, arranged, folded)
+  function place(next: string[]) {
+    // A heading that moved changes only the groups' order: every job keeps its
+    // group, wherever the heading was let go among the jobs without one.
+    const nextGroups = groupsInOrder(next, groups)
+    const regroup = nextGroups.some((g, i) => g.id !== groups[i]?.id)
+    void write(nextGroups, regroup ? placedByGroups(arranged, nextGroups) : placedFrom(next, arranged, hidden))
+  }
+
+  async function write(nextGroups: JobGroup[], placed: { job: string; group: string }[]) {
     setOrder(placed.map((p) => p.job))
     setFiled(Object.fromEntries(placed.map((p) => [p.job, p.group])))
+    setRegrouped(nextGroups)
     writing.current = true
     // Without groups a move is only a new order, which writes nothing else.
-    const ok = groups.length > 0 ? await config.regroup(groups, placed) : await config.reorder(placed.map((p) => p.job))
+    const ok = groups.length > 0 ? await config.regroup(nextGroups, placed) : await config.reorder(placed.map((p) => p.job))
     writing.current = false
     if (!ok) {
       setOrder(null)
       setFiled(null)
+      setRegrouped(null)
     }
   }
 
-  const drag = useReorder(ids, list, 'data-job', (next) => void place(next))
+  const drag = useReorder(
+    ids,
+    list,
+    'data-job',
+    (next, drop) => {
+      const group = drop && headingOf(drop.into)
+      place(drop && group !== undefined ? intoGroup(next, drop.held, group) : next)
+    },
+    {
+      holdMouse: true,
+      // A job goes into a group through its heading, and a folded one opens
+      // for it after a moment, so it can be let go among the group's jobs.
+      takes: (held, over) => headingOf(held) === undefined && headingOf(over) !== undefined,
+      onRest: (over) => {
+        const group = headingOf(over)
+        if (group !== undefined && folded.has(group)) setFolded(group)
+      },
+    },
+  )
+  useEffect(() => setCarried((drag.held && headingOf(drag.held)) ?? null), [drag.held])
 
-  // Alt and an arrow key, on the handle or on the card's name. Past a
-  // group's heading the job joins that group or leaves it. The focus goes
-  // back to the same control once the list is drawn in its new order.
-  function step(e: KeyboardEvent<HTMLElement>, name: string) {
-    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
-    e.preventDefault()
-    const next = stepJob(ids, name, e.key === 'ArrowUp' ? -1 : 1)
+  // Moves a job a place, past a group's heading into that group or out of it,
+  // and says where it went. The focus goes back to the same control once the
+  // list is drawn in its new order.
+  function stepTo(name: string, by: -1 | 1, which?: string | null) {
+    const next = stepJob(ids, name, by)
     if (next.join('\n') === ids.join('\n')) return
-    const which = (e.target as HTMLElement).closest('[data-focus]')?.getAttribute('data-focus')
-    void place(next)
+    place(next)
     setMoved(t('jobs.moved', { job: name, place: next.filter((id) => headingOf(id) === undefined).indexOf(name) + 1 }))
+    if (!which) return
     requestAnimationFrame(() => {
       const row = [...(list.current?.querySelectorAll<HTMLElement>('[data-job]') ?? [])].find((r) => r.dataset.job === name)
       row?.querySelector<HTMLElement>(`[data-focus="${which}"]`)?.focus()
     })
+  }
+
+  // Alt and an arrow key on the card's name or a group's heading.
+  function step(e: KeyboardEvent<HTMLElement>, id: string) {
+    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
+    e.preventDefault()
+    const by = e.key === 'ArrowUp' ? -1 : 1
+    const group = headingOf(id)
+    if (group !== undefined) shiftGroup(group, by)
+    else stepTo(id, by, (e.target as HTMLElement).closest('[data-focus]')?.getAttribute('data-focus'))
+  }
+
+  function shiftGroup(id: string, by: -1 | 1) {
+    const next = moveGroup(groups, id, by)
+    if (next.every((g, i) => g.id === groups[i]?.id)) return
+    void write(next, placedByGroups(arranged, next))
+    setMoved(t('groups.moved', { group: groups.find((g) => g.id === id)?.name ?? '', place: next.findIndex((g) => g.id === id) + 1 }))
+  }
+
+  // The two moves at the end of a job's or a group's menu, for those who use
+  // neither a mouse nor the keys.
+  function moves(at: { first: boolean; last: boolean }, act: (by: -1 | 1) => void): MenuEntry[] {
+    return [
+      '-',
+      { label: t('jobs.moveUp'), labelKey: 'jobs.moveUp', disabled: at.first, onSelect: () => act(-1) },
+      { label: t('jobs.moveDown'), labelKey: 'jobs.moveDown', disabled: at.last, onSelect: () => act(1) },
+    ]
   }
 
   // Entries in the configuration the engine does not run, such as a job saved
@@ -220,12 +281,14 @@ export function Jobs({
               const head = heading === undefined ? undefined : arranged.groups.find((g) => g.group.id === heading)
               if (head) {
                 const inside = shown.filter((j) => head.jobs.includes(j.name))
+                const own = chosenColor(head.group.color)
+                const place = groups.findIndex((g) => g.id === head.group.id)
                 return (
                   <JobGroupHead
                     key={id}
                     group={head.group}
-                    hueIndex={hueOf(head.group.color) ?? i}
-                    own={hueOf(head.group.color) !== undefined}
+                    hue={own ?? (hueVars(i) as CSSProperties)}
+                    own={!!own}
                     folded={folded.has(head.group.id)}
                     state={groupState(
                       inside.map((j) =>
@@ -237,6 +300,9 @@ export function Jobs({
                       ),
                     )}
                     look={drag.look(id)}
+                    moves={moves({ first: place === 0, last: place === groups.length - 1 }, (by) => shiftGroup(head.group.id, by))}
+                    onGrab={(e) => drag.press(e, id)}
+                    onStep={(e) => step(e, id)}
                     onFold={() => setFolded(head.group.id)}
                     onRun={() => runGroup(head.group)}
                     onEdit={() => setEditing(head.group)}
@@ -247,20 +313,20 @@ export function Jobs({
               const j = shown.find((job) => job.name === id)
               if (!j) return null
               const inGroup = arranged.groups.find((g) => g.jobs.includes(j.name))?.group
-              const chosen = hueOf(settings.get(j.name)?.color) ?? hueOf(inGroup?.color)
+              const at = ids.indexOf(j.name)
               const props: JobItemProps = {
                 job: j,
-                hueIndex: chosen ?? i,
-                own: chosen !== undefined,
+                hueIndex: i,
+                own: chosenColor(settings.get(j.name)?.color) ?? chosenColor(inGroup?.color),
                 nested: !!inGroup,
                 held: findings.find((f) => f.held && f.job === j.name),
                 note: findings.find((f) => !f.held && f.job === j.name),
                 conflict: conflicted.has(j.name),
                 event: progress[j.name],
                 onAnswered: onSaved,
-                more: menu.more(j),
+                more: [...menu.more(j), ...moves({ first: at === 0, last: at === ids.length - 1 }, (by) => stepTo(j.name, by))],
                 look: drag.look(j.name),
-                onGrab: (e) => drag.press(e, j.name),
+                onGrab: (e) => ownPress(e) && drag.press(e, j.name),
                 onStep: (e) => step(e, j.name),
                 endsDrag: drag.endsDrag,
               }
@@ -356,8 +422,8 @@ function keepInCard(e: MouseEvent) {
 type JobItemProps = {
   job: Job
   hueIndex: number
-  /** The hue is a colour somebody chose, which shows with the rainbow off too. */
-  own?: boolean
+  /** The hue variables of a colour somebody chose for the job or its group, which shows with the rainbow off too. */
+  own?: CSSProperties
   /** Whether the job stands in a group, which indents it under the heading. */
   nested?: boolean
   /** The finding that holds the job, if a brake does. */
@@ -373,9 +439,9 @@ type JobItemProps = {
   more: MenuEntry[]
   /** The drag class: lifted, landing, making room or none. */
   look: string
-  /** A press on the handle, which may become a drag. */
+  /** A press on the job, which becomes a drag once held. */
   onGrab: (e: PointerEvent<HTMLElement>) => void
-  /** A key on the handle or the name, which may move the job. */
+  /** A key on the job's name, which may move the job. */
   onStep: (e: KeyboardEvent<HTMLElement>) => void
   /** Whether a click is the release of a drag rather than one on the job. */
   endsDrag: (e: { detail: number }) => boolean
@@ -404,8 +470,8 @@ function JobButtons({ job, more, onAnswered, narrow = false }: { job: Job; more:
 
 /**
  * One job as a card that opens its page wherever it is clicked: its name in
- * the notch, the handle that moves it, the tile of its direction, what it
- * joins and when it runs, its status, and Run now with More beside it.
+ * the notch, the tile of its direction, what it joins and when it runs, its
+ * status, and Run now with More beside it.
  */
 function JobCard({ job, hueIndex, own, nested, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag }: JobItemProps) {
   const { t, locale } = useT()
@@ -419,19 +485,19 @@ function JobCard({ job, hueIndex, own, nested, held, note, conflict, event, onAn
       data-testid="job-row"
       data-job={job.name}
       data-new-way="/jobs/:name"
+      onPointerDown={onGrab}
       onClick={(e) => endsDrag(e) || open(job.name)}
       onKeyDown={onStep}
-      style={own ? (hueVars(hueIndex) as CSSProperties) : undefined}
-      className={`relative cursor-pointer rounded-card ${own ? 'glim-hue-own' : ''} ${nested ? 'ms-6 sm:ms-10' : ''} ${look}`}
+      style={own}
+      className={`relative cursor-pointer select-none rounded-card [-webkit-touch-callout:none] ${own ? 'glim-hue-own' : ''} ${nested ? 'ms-6 sm:ms-10' : ''} ${look}`}
     >
       <CardName name={job.name} />
-      <Card title={job.name} hueIndex={hueIndex}>
+      <Card title={job.name} hueIndex={own ? undefined : hueIndex}>
         {/* What the job joins on the left, and on the right its status
             before its buttons. Where the window is too narrow for both, the
             right block moves under the left one. */}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <span className="flex min-w-0 flex-1 basis-72 items-center gap-4">
-            <Grip name={job.name} onGrab={onGrab} />
             <span className="glim-row-glyph flex h-10 w-10 shrink-0 items-center justify-center rounded-control [&_svg]:h-5 [&_svg]:w-5">
               <DirectionGlyph direction={job.direction} flowing={job.running} />
             </span>
@@ -486,13 +552,13 @@ function JobRow({ job, hueIndex, own, nested, held, note, conflict, event, onAns
       data-testid="job-row"
       data-job={job.name}
       data-new-way="/jobs/:name"
+      onPointerDown={onGrab}
       onClick={(e) => endsDrag(e) || open(job.name)}
       onKeyDown={onStep}
-      style={hueVars(hueIndex) as CSSProperties}
-      className={`glim-card glim-hue ${own ? 'glim-hue-own' : ''} relative flex cursor-pointer items-center gap-3 py-2 ps-2 pe-3 transition-colors hover:bg-hover ${nested ? 'ms-6 sm:ms-10' : ''} ${look}`}
+      style={own ?? (hueVars(hueIndex) as CSSProperties)}
+      className={`glim-card glim-hue ${own ? 'glim-hue-own' : ''} relative flex cursor-pointer select-none items-center gap-3 py-2 ps-3 pe-3 transition-colors [-webkit-touch-callout:none] hover:bg-hover ${nested ? 'ms-6 sm:ms-10' : ''} ${look}`}
     >
       <CardName name={job.name} />
-      <Grip name={job.name} onGrab={onGrab} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
         <span className="flex min-w-0 flex-col sm:flex-1">
           <span className="min-w-0 truncate text-body font-medium">{job.name}</span>
@@ -654,36 +720,20 @@ function FailedBecause({ run }: { run: Run }) {
 }
 
 /**
- * The handle that moves a job: a drag with the mouse, a long press and a drag
- * on a touch screen, or Alt and an arrow key while it has the focus.
- */
-function Grip({ name, onGrab }: { name: string; onGrab: (e: PointerEvent<HTMLElement>) => void }) {
-  const { t } = useT()
-  return (
-    <button
-      type="button"
-      data-focus="grip"
-      data-new="job-order"
-      aria-label={t('jobs.move', { job: name })}
-      data-tip={t('jobs.moveHint')}
-      // A native drag would cancel the pointer and end the move.
-      draggable={false}
-      onPointerDown={onGrab}
-      onClick={keepInCard}
-      className="glim-btn-bare flex h-10 w-6 shrink-0 cursor-grab select-none items-center justify-center rounded-control text-stone-textMuted transition-colors [-webkit-touch-callout:none] hover:text-stone-text [&_svg]:h-4 [&_svg]:w-4"
-    >
-      <IconGrip />
-    </button>
-  )
-}
-
-/**
  * The card's name as a button for the keyboard and screen readers, spread over
  * the card so its focus ring goes round it. A pointer passes through to the
  * card underneath, and a press of Enter reaches the card's click as well.
  */
 function CardName({ name }: { name: string }) {
-  return <button type="button" data-focus="card" aria-label={name} className="pointer-events-none absolute inset-0 z-10 rounded-card" />
+  return (
+    <button
+      type="button"
+      data-focus="card"
+      aria-label={name}
+      aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+      className="pointer-events-none absolute inset-0 z-10 rounded-card"
+    />
+  )
 }
 
 /** A job the configuration holds but the engine does not run yet, which opens in the editor. */
@@ -728,11 +778,4 @@ function useFolded(): [ReadonlySet<string>, (id: string) => void] {
     }
   }
   return [folded, toggle]
-}
-
-/** A fresh id for a group made here. */
-function newGroupId(): string {
-  const bytes = new Uint8Array(8)
-  crypto.getRandomValues(bytes)
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
 }

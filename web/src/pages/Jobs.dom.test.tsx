@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Finding } from '../lib/anomalies'
@@ -160,26 +160,29 @@ describe('the jobs page', () => {
 const shownOrder = () => screen.getAllByTestId('job-row').map((r) => r.getAttribute('data-job'))
 
 describe('moving a job', () => {
-  it('takes Alt and an arrow key on its handle, says where it went and writes the whole order', async () => {
+  it('takes Alt and an arrow key on its name, says where it went and writes the whole order', async () => {
     page()
-    const handle = await screen.findByRole('button', { name: 'Move music' })
-    fireEvent.keyDown(handle, { key: 'ArrowUp', altKey: true })
+    await loaded()
+    fireEvent.keyDown(screen.getByRole('button', { name: 'music' }), { key: 'ArrowUp', altKey: true })
     expect(shownOrder()).toEqual(['music', 'photos'])
     expect(screen.getByText('Moved music to place 1')).toBeTruthy()
     await waitFor(() => expect(orderJobs).toHaveBeenCalledWith(['music', 'photos']))
     await waitFor(() => expect(saved).toHaveBeenCalled())
   })
 
-  it('takes the same keys on the card itself', async () => {
+  it('moves from its menu too, where the move past the end is off', async () => {
     page()
-    await loaded()
-    fireEvent.keyDown(screen.getByRole('button', { name: 'photos' }), { key: 'ArrowDown', altKey: true })
+    const menu = await more('photos')
+    expect((menu.getByRole('menuitem', { name: 'Move up' }) as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(menu.getByRole('menuitem', { name: 'Move down' }))
     expect(shownOrder()).toEqual(['music', 'photos'])
+    await waitFor(() => expect(orderJobs).toHaveBeenCalledWith(['music', 'photos']))
   })
 
   it('writes nothing for a move past either end', async () => {
     page()
-    fireEvent.keyDown(await screen.findByRole('button', { name: 'Move photos' }), { key: 'ArrowUp', altKey: true })
+    await loaded()
+    fireEvent.keyDown(screen.getByRole('button', { name: 'photos' }), { key: 'ArrowUp', altKey: true })
     expect(orderJobs).not.toHaveBeenCalled()
     expect(shownOrder()).toEqual(['photos', 'music'])
   })
@@ -187,14 +190,35 @@ describe('moving a job', () => {
   it('puts the jobs back when the engine refuses the order', async () => {
     orderJobs.mockImplementationOnce(() => Promise.reject(new Error('the file is read-only')))
     page()
-    fireEvent.keyDown(await screen.findByRole('button', { name: 'Move music' }), { key: 'ArrowUp', altKey: true })
+    await loaded()
+    fireEvent.keyDown(screen.getByRole('button', { name: 'music' }), { key: 'ArrowUp', altKey: true })
     await waitFor(() => expect(shownOrder()).toEqual(['photos', 'music']))
   })
 
-  it('does not open the job from its handle', async () => {
+  it('has no handle, and lifts a job held down with the mouse without opening it', async () => {
     page()
-    fireEvent.click(await screen.findByRole('button', { name: 'Move music' }))
-    expect(opened).not.toHaveBeenCalled()
+    await loaded()
+    expect(screen.queryByRole('button', { name: /^Move / })).toBeNull()
+    vi.useFakeTimers()
+    try {
+      fireEvent.pointerDown(row('music'), { button: 0, pointerId: 1, pointerType: 'mouse', clientX: 10, clientY: 10 })
+      act(() => vi.advanceTimersByTime(300))
+      expect(row('music').className).toContain('glim-drag-lift')
+      fireEvent.pointerUp(document, { pointerId: 1, pointerType: 'mouse' })
+      fireEvent.click(row('music'), { detail: 1 })
+      expect(opened).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('opens a job on a short click', async () => {
+    page()
+    await loaded()
+    fireEvent.pointerDown(row('music'), { button: 0, pointerId: 1, pointerType: 'mouse' })
+    fireEvent.pointerUp(document, { pointerId: 1, pointerType: 'mouse' })
+    fireEvent.click(row('music'), { detail: 1 })
+    expect(opened).toHaveBeenCalledWith('music')
   })
 })
 
@@ -226,12 +250,70 @@ describe('job groups', () => {
   it('moves a job into a group with Alt and an arrow key past its heading', async () => {
     grouped()
     await screen.findByText('Backup')
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Move music' }), { key: 'ArrowDown', altKey: true })
+    fireEvent.keyDown(screen.getByRole('button', { name: 'music' }), { key: 'ArrowDown', altKey: true })
     await waitFor(() =>
       expect(saveGroups).toHaveBeenCalledWith(
         [{ id: 'backup', name: 'Backup', color: 'teal' }],
         [
           { job: 'music', group: 'backup' },
+          { job: 'photos', group: 'backup' },
+        ],
+      ),
+    )
+  })
+
+  it('opens a folded group a job rests on, and files the job let go on its heading', async () => {
+    grouped()
+    fireEvent.click(await screen.findByRole('button', { name: 'Fold Backup' }))
+    const head = screen.getByTestId('group-head')
+    head.getBoundingClientRect = () => ({ top: 100, bottom: 150, left: 0, right: 500, width: 500, height: 50 }) as DOMRect
+    vi.useFakeTimers()
+    try {
+      fireEvent.pointerDown(row('music'), { button: 0, pointerId: 1, pointerType: 'mouse', clientX: 10, clientY: 10 })
+      act(() => vi.advanceTimersByTime(300))
+      fireEvent.pointerMove(document, { pointerId: 1, clientX: 10, clientY: 120 })
+      expect(head.className).toContain('glim-drag-target')
+      act(() => vi.advanceTimersByTime(500))
+      expect(items()).toEqual(['music', 'group:backup', 'photos'])
+      fireEvent.pointerUp(document, { pointerId: 1 })
+    } finally {
+      vi.useRealTimers()
+    }
+    await waitFor(() =>
+      expect(saveGroups).toHaveBeenCalledWith(
+        [{ id: 'backup', name: 'Backup', color: 'teal' }],
+        [
+          { job: 'music', group: 'backup' },
+          { job: 'photos', group: 'backup' },
+        ],
+      ),
+    )
+  })
+
+  it('moves a group with its menu', async () => {
+    config.mockImplementation(() =>
+      Promise.resolve({
+        jobs: [{ ...pair()[0], group: 'backup' }, { ...pair()[1], group: 'tunes' }],
+        groups: [
+          { id: 'backup', name: 'Backup' },
+          { id: 'tunes', name: 'Tunes' },
+        ],
+      }),
+    )
+    page()
+    await screen.findByText('Tunes')
+    const tunes = screen.getAllByTestId('group-head')[1]!
+    fireEvent.click(within(tunes).getByRole('button', { name: 'More' }))
+    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Move up' }))
+    expect(items()).toEqual(['group:tunes', 'music', 'group:backup', 'photos'])
+    await waitFor(() =>
+      expect(saveGroups).toHaveBeenCalledWith(
+        [
+          { id: 'tunes', name: 'Tunes' },
+          { id: 'backup', name: 'Backup' },
+        ],
+        [
+          { job: 'music', group: 'tunes' },
           { job: 'photos', group: 'backup' },
         ],
       ),
@@ -247,6 +329,30 @@ describe('job groups', () => {
   it('says how the jobs of a group stand', async () => {
     grouped()
     expect((await screen.findByTestId('group-state')).textContent).toBe('1 of 1 fine')
+  })
+
+  it('offers the groups in the job window', async () => {
+    grouped()
+    await screen.findByText('Backup')
+    fireEvent.click((await more('music')).getByRole('menuitem', { name: 'Edit' }))
+    fireEvent.click(await screen.findByRole('combobox', { name: 'Group' }))
+    expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual(['No group', 'Backup', 'New group'])
+  })
+
+  it('makes a new group from the job window and puts the job in it', async () => {
+    grouped()
+    await screen.findByText('Backup')
+    fireEvent.click((await more('music')).getByRole('menuitem', { name: 'Edit' }))
+    fireEvent.click(await screen.findByRole('combobox', { name: 'Group' }))
+    fireEvent.click(await screen.findByRole('option', { name: 'New group' }))
+    const window = await screen.findByRole('dialog', { name: 'New group' })
+    fireEvent.change(within(window).getByRole('textbox', { name: 'Name' }), { target: { value: 'Photos' } })
+    fireEvent.click(within(window).getByRole('button', { name: 'Save' }))
+    await waitFor(() =>
+      expect(saveGroups).toHaveBeenCalledWith([{ id: 'backup', name: 'Backup', color: 'teal' }, expect.objectContaining({ name: 'Photos' })], []),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'New group' })).toBeNull())
+    expect(screen.getByRole('combobox', { name: 'Group' }).textContent).toContain('Photos')
   })
 })
 
@@ -281,7 +387,7 @@ describe('the compact view', () => {
 
   it('moves a job with the keyboard as the cards do', async () => {
     await compact()
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Move music' }), { key: 'ArrowUp', altKey: true })
+    fireEvent.keyDown(screen.getByRole('button', { name: 'music' }), { key: 'ArrowUp', altKey: true })
     expect(shownOrder()).toEqual(['music', 'photos'])
   })
 
@@ -378,11 +484,11 @@ describe('a job card', () => {
     expect(await screen.findByRole('dialog')).toBeTruthy()
   })
 
-  it('offers in More Pause and what the job page offers, without opening the job', async () => {
+  it('offers in More Pause, what the job page offers and the two moves, without opening the job', async () => {
     page()
     const items = (await more('photos')).getAllByRole('menuitem')
     expect(items.map((i) => i.textContent?.trim())).toEqual([
-      'Pause', 'Edit', 'Duplicate', 'Preview', 'Check this job', 'Find duplicates', "Open this job's trash", 'Remove',
+      'Pause', 'Edit', 'Duplicate', 'Preview', 'Check this job', 'Find duplicates', "Open this job's trash", 'Remove', 'Move up', 'Move down',
     ])
     expect(opened).not.toHaveBeenCalled()
   })

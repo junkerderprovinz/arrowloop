@@ -86,10 +86,9 @@ afterEach(cleanup)
 
 describe("a job's two More menus", () => {
   it('list the same actions in the same groups, Pause first and no line above Remove', async () => {
-    const list = await listMenu()
-    expect(list).toEqual([
-      'Pause', 'Edit', 'Duplicate', '-', 'Preview', 'Check this job', 'Find duplicates', "Open this job's trash", 'Remove',
-    ])
-    expect(await pageMenu()).toEqual(list)
+    const page = ['Pause', 'Edit', 'Duplicate', '-', 'Preview', 'Check this job', 'Find duplicates', "Open this job's trash", 'Remove']
+    // Only the list has a place to move the job to.
+    expect(await listMenu()).toEqual([...page, '-', 'Move up', 'Move down'])
+    expect(await pageMenu()).toEqual(page)
   })
 })

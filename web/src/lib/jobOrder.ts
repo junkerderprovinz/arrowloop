@@ -28,3 +28,17 @@ export function stepJob(order: readonly string[], name: string, by: -1 | 1): str
   next.splice(to, 0, ...next.splice(from, 1))
   return next
 }
+
+/**
+ * The items after a change to the list mid-drag, such as a group opened under
+ * the held item: the live order, less what went, with each newcomer after the
+ * item it follows in `ids`.
+ */
+export function withArrivals(live: readonly string[], ids: readonly string[]): string[] {
+  const out = live.filter((id) => ids.includes(id))
+  ids.forEach((id, at) => {
+    if (out.includes(id)) return
+    out.splice(at === 0 ? 0 : out.indexOf(ids[at - 1]!) + 1, 0, id)
+  })
+  return out
+}
