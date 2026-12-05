@@ -35,6 +35,7 @@ import { useOtherInstances } from '../../components/OtherInstances'
 import { Selector } from '../../components/Selector'
 import { Stack } from '../../components/Shell'
 import { AccentSwatches, PaletteSwatches } from '../../components/Swatches'
+import { accentName } from '../../lib/accentName'
 import { ToggleRow } from '../../components/ToggleRow'
 import { wipeColours } from '../../lib/animate'
 import { ACCENTS, leafTap, LIGHT_LEVELS, RAINBOW, stoneTap, subscribeSystemAccent, systemAccent, type Layout, type Light, type RainbowState, type Shape } from '../../lib/appearance'
@@ -457,7 +458,7 @@ export function LookPage({
           <div data-new="system-accent" className="ms-auto flex flex-wrap items-center gap-2">
             {/* Inert while the rainbow hands out the colours. */}
             <AccentSwatches
-              presets={ACCENTS}
+              presets={ACCENTS.map((a) => ({ ...a, name: accentName(t, a) }))}
               slots={slots}
               value={accent}
               system={system ? { hex: system, name: t('look.systemAccent'), tip: t('look.systemAccentTip') } : undefined}

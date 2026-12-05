@@ -61,6 +61,7 @@ import { updatesFrom } from "../store";
 import { MANUAL, PRIVACY } from "../../../web/src/lib/handbook";
 import { reopenNotices } from "../notice";
 import { nearestPreset } from "../../../web/src/lib/colorMath";
+import { accentName } from "../../../web/src/lib/accentName";
 import { stopEvery } from "../../../web/src/lib/stopEvery";
 import { flagEmoji } from "../../../web/src/lib/flagEmoji";
 import { oledRefusal } from "../../../web/src/lib/theme";
@@ -880,7 +881,7 @@ export function Settings() {
                       key={a.hex}
                       hex={hex}
                       // An edited slot is labelled with its hex, not the preset's name.
-                      label={mine && hex.toLowerCase() !== a.hex.toLowerCase() ? hex.toUpperCase() : a.name}
+                      label={mine && hex.toLowerCase() !== a.hex.toLowerCase() ? hex.toUpperCase() : accentName(t, a)}
                       selected={mine}
                       onPress={() => {
                         setAccentSlot(i);
