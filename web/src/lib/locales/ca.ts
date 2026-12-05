@@ -576,6 +576,7 @@ const ca: Translations = {
   'edit.quiet.h': 'Hores',
   'edit.sameSides': 'Les dues bandes apunten al mateix lloc, així la tasca seria una serp que es mossega la cua. Tria una carpeta diferent per a una de les dues.',
   'edit.rootReadOnly': 'La destinació Root només es pot llegir, així que ha de ser l\'origen d\'una tasca d\'un sol sentit que no mogui fitxers.',
+  'edit.nestedSides': 'Aquesta carpeta és dins de l’altra banda, així cada execució tornaria a copiar-hi les còpies de la mateixa tasca. Tria una carpeta fora de l’altra banda o exclou {folder}.',
   'edit.stateHint': 'Aquí la tasca recorda en què van coincidir les dues bandes l\'última vegada. Un fitxer per tasca. Perdre\'l no destrueix res, però fa recular molt la tasca.',
   'edit.excludeHint': 'Un patró per línia. Els noms de fitxers escrits a mitges s\'exclouen sempre, hi hagi el que hi hagi aquí.',
   'edit.excludeSets': 'Llistes compartides',

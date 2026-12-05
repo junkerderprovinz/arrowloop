@@ -576,6 +576,7 @@ const et: Translations = {
   'edit.quiet.h': 'Tundi',
   'edit.sameSides': 'Mõlemad pooled osutavad samasse kohta, nii oleks töö madu, kes närib oma saba. Vali ühele neist teine kaust.',
   'edit.rootReadOnly': 'Sihtkohta Root saab ainult lugeda, seega peab see olema ühesuunalise töö allikas, mis faile ei teisalda.',
+  'edit.nestedSides': 'See kaust asub teise poole sees, nii kopeeriks iga käivitus töö enda koopiad uuesti sinna. Vali kaust väljaspool teist poolt või jäta {folder} välja.',
   'edit.stateHint': 'Siin mäletab töö, milles pooled viimati kokku leppisid. Üks fail töö kohta. Selle kaotamine ei hävita midagi, kuid viskab töö kaugele tagasi.',
   'edit.excludeHint': 'Üks muster rea kohta. Poolelioleva kirjutamisega failide nimed jäetakse alati välja, mis siin ka ei seisaks.',
   'edit.excludeSets': 'Jagatud loendid',

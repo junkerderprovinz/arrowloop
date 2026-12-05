@@ -576,6 +576,7 @@ const sk: Translations = {
   'edit.quiet.h': 'Hodiny',
   'edit.sameSides': 'Obe strany ukazujú na to isté miesto, úloha by bola had požierajúci vlastný chvost. Vyber pre jednu z nich iný priečinok.',
   'edit.rootReadOnly': 'Cieľ Root sa dá len čítať, takže musí byť zdrojom jednosmernej úlohy, ktorá nepresúva súbory.',
+  'edit.nestedSides': 'Tento priečinok leží vnútri druhej strany, takže každý beh by doň znova kopíroval vlastné kópie úlohy. Vyber priečinok mimo druhej strany alebo vylúč {folder}.',
   'edit.stateHint': 'Tu si úloha pamätá, na čom sa obe strany naposledy zhodli. Jeden súbor na úlohu. Jeho strata nič nezničí, ale vráti úlohu ďaleko dozadu.',
   'edit.excludeHint': 'Jeden vzor na riadok. Názvy rozpísaných súborov sa vylučujú vždy, nech je tu čokoľvek.',
   'edit.excludeSets': 'Zdieľané zoznamy',

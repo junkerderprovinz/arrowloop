@@ -576,6 +576,7 @@ const eu: Translations = {
   'edit.quiet.h': 'Ordu',
   'edit.sameSides': 'Bi aldeek leku berera egiten dute, beraz lana bere buztana jaten duen sugea litzateke. Aukeratu beste karpeta bat bietako batentzat.',
   'edit.rootReadOnly': 'Root helburua irakurri besterik ezin da egin, beraz fitxategiak mugitzen ez dituen norabide bakarreko lan baten iturria izan behar du.',
+  'edit.nestedSides': 'Karpeta hau beste aldearen barruan dago, beraz exekuzio bakoitzak lanaren beraren kopiak berriro kopiatuko lituzke bertara. Aukeratu beste aldetik kanpoko karpeta bat, edo baztertu {folder}.',
   'edit.stateHint': 'Hemen gogoratzen du lanak bi aldeak zertan ados jarri ziren azkenekoz. Fitxategi bat lan bakoitzeko. Galtzeak ez du ezer suntsitzen, baina lana atzera botatzen du.',
   'edit.excludeHint': 'Eredu bat lerroko. Erdizka idatzitako fitxategien izenak beti baztertzen dira, hemen dagoena dagoela.',
   'edit.excludeSets': 'Zerrenda partekatuak',

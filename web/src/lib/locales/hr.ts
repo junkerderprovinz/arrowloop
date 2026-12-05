@@ -576,6 +576,7 @@ const hr: Translations = {
   'edit.quiet.h': 'Sati',
   'edit.sameSides': 'Obje strane pokazuju na isto mjesto, pa bi zadatak bio zmija koja jede vlastiti rep. Odaberi drugu mapu za jednu od njih.',
   'edit.rootReadOnly': 'Odredište Root može se samo čitati, pa mora biti izvor jednosmjernog zadatka koji ne premješta datoteke.',
+  'edit.nestedSides': 'Ova mapa nalazi se unutar druge strane, pa bi svako pokretanje u nju ponovno kopiralo vlastite kopije zadatka. Odaberi mapu izvan druge strane ili isključi {folder}.',
   'edit.stateHint': 'Ovdje zadatak pamti o čemu su se strane zadnji put složile. Jedna datoteka po zadatku. Njezin gubitak ništa ne uništava, ali zadatak vraća daleko unatrag.',
   'edit.excludeHint': 'Jedan uzorak po retku. Nazivi napola zapisanih datoteka uvijek se isključuju, što god ovdje pisalo.',
   'edit.excludeSets': 'Zajedničke liste',

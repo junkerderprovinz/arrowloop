@@ -576,6 +576,7 @@ const tr: Translations = {
   'edit.quiet.h': 'Saat',
   'edit.sameSides': 'İki taraf da aynı yeri gösteriyor, böylece iş kendi kuyruğunu yiyen bir yılana dönüşür. Biri için başka bir klasör seç.',
   'edit.rootReadOnly': 'Root hedefi yalnızca okunabilir, bu yüzden dosya taşımayan tek yönlü bir işin kaynağı olmalıdır.',
+  'edit.nestedSides': 'Bu klasör diğer tarafın içinde, bu yüzden her çalıştırma işin kendi kopyalarını yeniden içine kopyalar. Diğer tarafın dışında bir klasör seç ya da {folder} klasörünü hariç tut.',
   'edit.stateHint': 'Bu iş, iki tarafın en son neyde anlaştığını burada hatırlar. İş başına bir dosya. Kaybolması hiçbir şeyi yok etmez ama işi çok geriye atar.',
   'edit.excludeHint': 'Her satıra bir desen. Yarım yazılmış dosyaların adları burada ne yazarsa yazsın her zaman dışarıda bırakılır.',
   'edit.excludeSets': 'Ortak listeler',

@@ -576,6 +576,7 @@ const gl: Translations = {
   'edit.quiet.h': 'Horas',
   'edit.sameSides': 'Ambos lados apuntan ao mesmo sitio, polo que a tarefa sería unha serpe que se morde a cola. Escolle outro cartafol para un dos dous.',
   'edit.rootReadOnly': 'O destino Root só se pode ler, así que ten que ser a orixe dunha tarefa dun só sentido que non mova ficheiros.',
+  'edit.nestedSides': 'Este cartafol está dentro do outro lado, polo que cada execución volvería copiar nel as propias copias da tarefa. Escolle un cartafol fóra do outro lado ou exclúe {folder}.',
   'edit.stateHint': 'Aquí a tarefa lembra en que coincidiron os dous lados a última vez. Un ficheiro por tarefa. Perdelo non destrúe nada, pero fai recuar moito a tarefa.',
   'edit.excludeHint': 'Un patrón por liña. Os nomes de ficheiros escritos a medias exclúense sempre, poña o que poña aquí.',
   'edit.excludeSets': 'Listas compartidas',

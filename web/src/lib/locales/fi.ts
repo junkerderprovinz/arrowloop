@@ -576,6 +576,7 @@ const fi: Translations = {
   'edit.quiet.h': 'Tuntia',
   'edit.sameSides': 'Molemmat puolet osoittavat samaan paikkaan, joten työstä tulisi omaa häntäänsä syövä käärme. Valitse toiselle toinen kansio.',
   'edit.rootReadOnly': 'Kohdetta Root voi vain lukea, joten sen on oltava yhdensuuntaisen työn lähde, joka ei siirrä tiedostoja.',
+  'edit.nestedSides': 'Tämä kansio on toisen puolen sisällä, joten jokainen ajo kopioisi työn omat kopiot uudelleen sen sisään. Valitse kansio toisen puolen ulkopuolelta tai jätä {folder} pois.',
   'edit.stateHint': 'Täällä työ muistaa, mistä molemmat puolet viimeksi olivat yhtä mieltä. Yksi tiedosto työtä kohti. Sen menettäminen ei tuhoa mitään, mutta heittää työn kauas taaksepäin.',
   'edit.excludeHint': 'Yksi kuvio riviä kohti. Keskeneräisten tiedostojen nimet jätetään aina pois, oli täällä mitä tahansa.',
   'edit.excludeSets': 'Jaetut listat',

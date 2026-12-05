@@ -576,6 +576,7 @@ const fr: Translations = {
   'edit.quiet.h': 'Heures',
   'edit.sameSides': 'Les deux côtés désignent le même endroit, la tâche serait un serpent qui se mord la queue. Choisissez un autre dossier pour l’un des deux.',
   'edit.rootReadOnly': 'La cible Root se lit seulement, elle doit donc être la source d\'une tâche à sens unique qui ne déplace pas de fichiers.',
+  'edit.nestedSides': 'Ce dossier se trouve dans l’autre côté, chaque exécution recopierait donc dedans les propres copies de la tâche. Choisissez un dossier hors de l’autre côté, ou excluez {folder}.',
   'edit.stateHint': 'L\'endroit où cette tâche se souvient de ce sur quoi les deux côtés se sont mis d\'accord. Un fichier par tâche. Le perdre ne détruit rien mais fait repartir la tâche de loin.',
   'edit.excludeHint': 'Un motif par ligne. Les noms de fichiers en cours d\'écriture sont toujours exclus, quoi qu\'il y ait ici.',
   'edit.excludeSets': 'Listes partagées',

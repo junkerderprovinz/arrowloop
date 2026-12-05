@@ -576,6 +576,7 @@ const ro: Translations = {
   'edit.quiet.h': 'Ore',
   'edit.sameSides': 'Ambele părți indică același loc, așa că sarcina ar fi un șarpe care își mănâncă propria coadă. Alege alt dosar pentru una dintre ele.',
   'edit.rootReadOnly': 'Destinația Root poate fi doar citită, așa că trebuie să fie sursa unei sarcini într-un singur sens care nu mută fișiere.',
+  'edit.nestedSides': 'Acest dosar se află în cealaltă parte, așa că fiecare rulare ar copia din nou în el chiar copiile sarcinii. Alege un dosar din afara celeilalte părți sau exclude {folder}.',
   'edit.stateHint': 'Aici își amintește sarcina asupra a ce s-au înțeles ultima dată cele două părți. Un fișier pentru fiecare sarcină. Pierderea lui nu distruge nimic, dar aruncă sarcina mult înapoi.',
   'edit.excludeHint': 'Un tipar pe linie. Numele fișierelor scrise pe jumătate sunt excluse întotdeauna, orice ar scrie aici.',
   'edit.excludeSets': 'Liste comune',

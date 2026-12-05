@@ -576,6 +576,7 @@ const zh: Translations = {
   'edit.quiet.h': '小时',
   'edit.sameSides': '两边指向同一个位置，这份任务会成为一条咬自己尾巴的蛇。请给其中一边选另一个文件夹。',
   'edit.rootReadOnly': '目标 Root 只能读取，所以它必须是一个不移动文件的单向任务的来源。',
+  'edit.nestedSides': '这个文件夹位于另一边之内，每次运行都会把任务自己的副本再复制进去。请选择另一边之外的文件夹，或排除 {folder}。',
   'edit.stateHint': '任务在这里记住两侧上次达成的一致。每个任务一个文件。丢失它不会破坏什么，但会让任务倒退很远。',
   'edit.excludeHint': '每行一个模式。写到一半的文件名始终会被排除，无论这里写了什么。',
   'edit.excludeSets': '共享列表',

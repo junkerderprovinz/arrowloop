@@ -576,6 +576,7 @@ const hu: Translations = {
   'edit.quiet.h': 'Óra',
   'edit.sameSides': 'Mindkét oldal ugyanoda mutat, így a feladat a saját farkába harapó kígyó lenne. Válassz másik mappát az egyiknek.',
   'edit.rootReadOnly': 'A Root cél csak olvasható, ezért egy olyan egyirányú feladat forrásának kell lennie, amely nem helyez át fájlokat.',
+  'edit.nestedSides': 'Ez a mappa a másik oldalon belül van, így minden futás újra belemásolná a feladat saját másolatait. Válassz a másik oldalon kívüli mappát, vagy zárd ki ezt: {folder}.',
   'edit.stateHint': 'Itt jegyzi meg a feladat, miben egyezett meg utoljára a két oldal. Feladatonként egy fájl. Az elvesztése semmit nem rombol le, de messzire visszaveti a feladatot.',
   'edit.excludeHint': 'Soronként egy minta. A félig megírt fájlok nevei mindig ki vannak zárva, bármi álljon is itt.',
   'edit.excludeSets': 'Közös listák',

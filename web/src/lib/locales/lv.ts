@@ -576,6 +576,7 @@ const lv: Translations = {
   'edit.quiet.h': 'Stundas',
   'edit.sameSides': 'Abas puses norāda uz vienu vietu, tādējādi uzdevums būtu čūska, kas ēd savu asti. Izvēlies vienai no tām citu mapi.',
   'edit.rootReadOnly': 'Galamērķi Root var tikai lasīt, tāpēc tam jābūt avotam vienvirziena uzdevumā, kas nepārvieto failus.',
+  'edit.nestedSides': 'Šī mape atrodas otras puses iekšpusē, tāpēc katra palaišana tajā atkal kopētu paša uzdevuma kopijas. Izvēlies mapi ārpus otras puses vai izslēdz {folder}.',
   'edit.stateHint': 'Šeit uzdevums atceras, par ko abas puses pēdējoreiz vienojās. Viens fails uz uzdevumu. Tā zaudēšana neko neiznīcina, bet atmet uzdevumu tālu atpakaļ.',
   'edit.excludeHint': 'Viens paraugs rindā. Pusē uzrakstītu failu nosaukumi tiek izslēgti vienmēr, lai kas šeit būtu rakstīts.',
   'edit.excludeSets': 'Kopīgie saraksti',

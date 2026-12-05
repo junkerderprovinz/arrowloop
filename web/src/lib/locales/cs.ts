@@ -576,6 +576,7 @@ const cs: Translations = {
   'edit.quiet.h': 'Hodiny',
   'edit.sameSides': 'Obě strany míří na stejné místo, úloha by byla had požírající vlastní ocas. Vyber pro jednu z nich jinou složku.',
   'edit.rootReadOnly': 'Cíl Root lze jen číst, takže musí být zdrojem jednosměrné úlohy, která nepřesouvá soubory.',
+  'edit.nestedSides': 'Tato složka leží uvnitř druhé strany, takže každý běh by do ní znovu kopíroval vlastní kopie úlohy. Vyber složku mimo druhou stranu, nebo vyluč {folder}.',
   'edit.stateHint': 'Zde si úloha pamatuje, na čem se obě strany naposledy shodly. Jeden soubor na úlohu. Jeho ztráta nic nezničí, ale vrátí úlohu daleko zpět.',
   'edit.excludeHint': 'Jeden vzor na řádek. Názvy rozepsaných souborů jsou vyloučeny vždy, ať je tu cokoli.',
   'edit.excludeSets': 'Sdílené seznamy',

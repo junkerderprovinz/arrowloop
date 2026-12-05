@@ -576,6 +576,7 @@ const es: Translations = {
   'edit.quiet.h': 'Horas',
   'edit.sameSides': 'Ambos lados apuntan al mismo sitio, así que la tarea sería una serpiente que se muerde la cola. Elige otra carpeta para uno de los dos.',
   'edit.rootReadOnly': 'El destino Root solo se puede leer, así que tiene que ser el origen de una tarea de un sentido que no mueva archivos.',
+  'edit.nestedSides': 'Esta carpeta está dentro del otro lado, así que cada ejecución volvería a copiar en ella las propias copias de la tarea. Elige una carpeta fuera del otro lado o excluye {folder}.',
   'edit.stateHint': 'Donde esta tarea recuerda en qué quedaron de acuerdo ambos lados. Un archivo por tarea. Perderlo no destruye nada, pero deja a la tarea muy atrás.',
   'edit.excludeHint': 'Un patrón por línea. Los nombres de archivos a medio escribir se excluyen siempre, sea cual sea el contenido de aquí.',
   'edit.excludeSets': 'Listas compartidas',

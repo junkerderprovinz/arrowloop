@@ -796,6 +796,7 @@ export const en = {
   'edit.quiet.h': 'Hours',
   'edit.sameSides': 'Both sides point at the same place, so this job would be a snake eating its own tail. Pick a different folder for one of them.',
   'edit.rootReadOnly': 'The Root target can only be read, so it has to be the source of a one-way job that does not move files.',
+  'edit.nestedSides': 'This folder sits inside the other side, so each run would copy the job\'s own copies back into it. Pick a folder outside the other side, or exclude {folder}.',
   'edit.stateHint':
     'Where this job remembers what the two sides last agreed on. One file per job, and losing it is not destructive but it is disruptive.',
   'edit.excludeHint':
@@ -3450,6 +3451,7 @@ export const de: Translations = {
   'edit.quiet.h': 'Stunden',
   'edit.sameSides': 'Beide Seiten zeigen auf denselben Ort, damit wäre der Auftrag eine Schlange, die sich in den Schwanz beißt. Wähle für eine der beiden einen anderen Ordner.',
   'edit.rootReadOnly': 'Das Ziel Root lässt sich nur lesen. Es muss deshalb die Quelle eines einseitigen Auftrags sein, der keine Dateien verschiebt.',
+  'edit.nestedSides': 'Dieser Ordner liegt in der anderen Seite, also würde jeder Lauf die eigenen Kopien noch einmal hineinkopieren. Wähl einen Ordner außerhalb der anderen Seite oder schließ {folder} aus.',
   'edit.stateHint':
     'Hier merkt sich der Auftrag, worauf sich beide Seiten zuletzt geeinigt haben. Eine Datei je Auftrag. Sie zu verlieren zerstört nichts, wirft den Auftrag aber zurück.',
   'edit.excludeHint':

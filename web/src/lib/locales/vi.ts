@@ -576,6 +576,7 @@ const vi: Translations = {
   'edit.quiet.h': 'Giờ',
   'edit.sameSides': 'Cả hai bên đều trỏ tới cùng một nơi, nên công việc sẽ thành con rắn tự cắn đuôi. Hãy chọn thư mục khác cho một bên.',
   'edit.rootReadOnly': 'Đích Root chỉ đọc được, nên nó phải là nguồn của một công việc một chiều không di chuyển tệp.',
+  'edit.nestedSides': 'Thư mục này nằm bên trong bên kia, nên mỗi lần chạy sẽ lại sao chép chính các bản sao của công việc vào đó. Hãy chọn một thư mục bên ngoài bên kia, hoặc loại trừ {folder}.',
   'edit.stateHint': 'Nơi công việc ghi nhớ hai bên đã thống nhất điều gì lần cuối. Mỗi công việc một tệp. Mất nó không phá hỏng gì nhưng đẩy công việc lùi rất xa.',
   'edit.excludeHint': 'Mỗi dòng một mẫu. Tên các tệp đang viết dở luôn bị loại trừ, bất kể ở đây có gì.',
   'edit.excludeSets': 'Danh sách dùng chung',

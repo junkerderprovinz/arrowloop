@@ -576,6 +576,7 @@ const id: Translations = {
   'edit.quiet.h': 'Jam',
   'edit.sameSides': 'Kedua sisi menunjuk ke tempat yang sama, jadi tugas ini akan jadi ular yang memakan ekornya sendiri. Pilih folder lain untuk salah satunya.',
   'edit.rootReadOnly': 'Tujuan Root hanya bisa dibaca, jadi harus menjadi sumber tugas satu arah yang tidak memindahkan berkas.',
+  'edit.nestedSides': 'Folder ini ada di dalam sisi lainnya, jadi setiap kali tugas berjalan, salinan tugas itu sendiri akan disalin lagi ke dalamnya. Pilih folder di luar sisi lainnya, atau kecualikan {folder}.',
   'edit.stateHint': 'Di sini tugas mengingat apa yang terakhir disepakati kedua sisi. Satu berkas untuk tiap tugas. Kehilangannya tidak merusak apa pun, tetapi melempar tugas jauh ke belakang.',
   'edit.excludeHint': 'Satu pola per baris. Nama berkas yang masih setengah ditulis selalu dikecualikan, apa pun yang tertulis di sini.',
   'edit.excludeSets': 'Daftar bersama',

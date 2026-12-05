@@ -576,6 +576,7 @@ const ms: Translations = {
   'edit.quiet.h': 'Jam',
   'edit.sameSides': 'Kedua-dua belah menunjuk ke tempat yang sama, jadi tugas ini jadi ular yang memakan ekornya sendiri. Pilih folder lain untuk salah satunya.',
   'edit.rootReadOnly': 'Destinasi Root hanya boleh dibaca, jadi ia mesti menjadi sumber tugas sehala yang tidak memindahkan fail.',
+  'edit.nestedSides': 'Folder ini berada di dalam belah yang satu lagi, jadi setiap larian akan menyalin semula salinan tugas itu sendiri ke dalamnya. Pilih folder di luar belah yang satu lagi, atau kecualikan {folder}.',
   'edit.stateHint': 'Di sini tugas mengingati apa yang terakhir dipersetujui oleh kedua-dua belah. Satu fail bagi setiap tugas. Kehilangannya tidak memusnahkan apa-apa, tetapi melempar tugas jauh ke belakang.',
   'edit.excludeHint': 'Satu corak setiap baris. Nama fail yang masih separuh ditulis sentiasa dikecualikan, apa pun yang tertulis di sini.',
   'edit.excludeSets': 'Senarai dikongsi',

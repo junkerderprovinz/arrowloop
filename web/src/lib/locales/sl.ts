@@ -576,6 +576,7 @@ const sl: Translations = {
   'edit.quiet.h': 'Ure',
   'edit.sameSides': 'Obe strani kažeta na isto mesto, zato bi bilo opravilo kača, ki je svoj rep. Za eno od njiju izberi drugo mapo.',
   'edit.rootReadOnly': 'Cilj Root je mogoče samo brati, zato mora biti vir enosmernega opravila, ki ne premika datotek.',
+  'edit.nestedSides': 'Ta mapa leži znotraj druge strani, zato bi vsak zagon vanjo znova kopiral lastne kopije opravila. Izberi mapo zunaj druge strani ali izključi {folder}.',
   'edit.stateHint': 'Tu si opravilo zapomni, o čem sta se strani nazadnje uskladili. Ena datoteka na opravilo. Njena izguba ničesar ne uniči, a opravilo vrne daleč nazaj.',
   'edit.excludeHint': 'En vzorec na vrstico. Imena na pol zapisanih datotek so vedno izključena, karkoli piše tukaj.',
   'edit.excludeSets': 'Deljeni seznami',

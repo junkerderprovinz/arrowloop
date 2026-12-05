@@ -576,6 +576,7 @@ const lt: Translations = {
   'edit.quiet.h': 'Valandos',
   'edit.sameSides': 'Abi pusės rodo į tą pačią vietą, tad užduotis būtų gyvatė, ėdanti savo uodegą. Vienai iš jų pasirink kitą aplanką.',
   'edit.rootReadOnly': 'Paskirtį Root galima tik skaityti, todėl ji turi būti vienakryptės užduoties, kuri neperkelia failų, šaltinis.',
+  'edit.nestedSides': 'Šis aplankas yra kitos pusės viduje, tad kiekvienas paleidimas vėl kopijuotų į jį pačios užduoties kopijas. Pasirink aplanką už kitos pusės ribų arba neįtrauk {folder}.',
   'edit.stateHint': 'Čia užduotis prisimena, dėl ko abi pusės paskutinį kartą sutarė. Po vieną failą kiekvienai užduočiai. Jo praradimas nieko nesugriauna, bet grąžina užduotį toli atgal.',
   'edit.excludeHint': 'Po vieną šabloną eilutėje. Pusiau įrašytų failų vardai visada neįtraukiami, kad ir kas čia būtų parašyta.',
   'edit.excludeSets': 'Bendri sąrašai',

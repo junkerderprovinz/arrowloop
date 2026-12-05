@@ -576,6 +576,7 @@ const da: Translations = {
   'edit.quiet.h': 'Timer',
   'edit.sameSides': 'Begge sider peger på samme sted, så jobbet ville være en slange, der spiser sin egen hale. Vælg en anden mappe til den ene.',
   'edit.rootReadOnly': 'Målet Root kan kun læses, så det skal være kilden i et ensrettet job, der ikke flytter filer.',
+  'edit.nestedSides': 'Denne mappe ligger inde i den anden side, så hver kørsel ville kopiere jobbets egne kopier ind i den igen. Vælg en mappe uden for den anden side, eller udelad {folder}.',
   'edit.stateHint': 'Her husker jobbet, hvad de to sider sidst var enige om. Én fil pr. job. At miste den ødelægger intet, men sætter jobbet langt tilbage.',
   'edit.excludeHint': 'Ét mønster pr. linje. Navne på halvskrevne filer udelades altid, uanset hvad der står her.',
   'edit.excludeSets': 'Delte lister',

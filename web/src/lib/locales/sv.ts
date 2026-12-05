@@ -576,6 +576,7 @@ const sv: Translations = {
   'edit.quiet.h': 'Timmar',
   'edit.sameSides': 'Båda sidor pekar på samma ställe, så jobbet skulle bli en orm som äter sin egen svans. Välj en annan mapp för den ena.',
   'edit.rootReadOnly': 'Målet Root kan bara läsas, så det måste vara källan i ett enkelriktat jobb som inte flyttar filer.',
+  'edit.nestedSides': 'Den här mappen ligger inuti den andra sidan, så varje körning skulle kopiera jobbets egna kopior in i den igen. Välj en mapp utanför den andra sidan, eller undanta {folder}.',
   'edit.stateHint': 'Här minns jobbet vad de två sidorna senast var överens om. En fil per jobb. Att förlora den förstör ingenting men kastar tillbaka jobbet långt.',
   'edit.excludeHint': 'Ett mönster per rad. Namn på halvskrivna filer undantas alltid, oavsett vad som står här.',
   'edit.excludeSets': 'Delade listor',

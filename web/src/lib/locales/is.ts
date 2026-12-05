@@ -576,6 +576,7 @@ const is: Translations = {
   'edit.quiet.h': 'Klukkustundir',
   'edit.sameSides': 'Báðar hliðar benda á sama stað, svo verkið yrði slanga sem étur eigin hala. Veldu aðra möppu fyrir aðra hvora.',
   'edit.rootReadOnly': 'Áfangastaðinn Root er aðeins hægt að lesa, svo hann verður að vera uppruni einstefnuverks sem flytur ekki skrár.',
+  'edit.nestedSides': 'Þessi mappa er inni í hinni hliðinni, svo hver keyrsla myndi afrita eigin afrit verksins aftur inn í hana. Veldu möppu utan hinnar hliðarinnar eða undanskildu {folder}.',
   'edit.stateHint': 'Hér man verkið hvað hliðarnar tvær komu sér saman um síðast. Ein skrá á hvert verk. Að týna henni eyðileggur ekkert en kastar verkinu langt aftur.',
   'edit.excludeHint': 'Eitt mynstur í hverja línu. Nöfn hálfskrifaðra skráa eru alltaf undanskilin, hvað sem hér stendur.',
   'edit.excludeSets': 'Sameiginlegir listar',

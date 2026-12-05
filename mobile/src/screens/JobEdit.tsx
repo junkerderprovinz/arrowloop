@@ -20,6 +20,7 @@ import { isAccount } from "../space";
 import { animateNext, useMotion } from "../motion";
 import { ADVANCED_SPOTS, durationWritten, spotOf, type Spot } from "../jobSpot";
 import { nameFromSides, startingJob } from "../jobName";
+import { nestedSide } from "../nestedSides";
 import { rootWritten } from "../rootTarget";
 import { vpnChoiceShown, vpnOptions } from "../vpn";
 import { nextJobOptions } from "../nextJob";
@@ -1101,6 +1102,8 @@ function problemOf(job: JobConfig, remotes: Remote[], t: T): { spot: Spot; text:
   // The engine refuses these too, since a configuration can also arrive by
   // backup.
   if (bothSidesOnePlace(job.left, job.right)) return { spot: "right", text: t("edit.sameSides") };
+  const nested = nestedSide(job);
+  if (nested) return { spot: nested.spot, text: t("edit.nestedSides", { folder: nested.folder }) };
   const readOnly = rootWritten(job, remotes);
   if (readOnly) return { spot: readOnly, text: t("edit.rootReadOnly") };
   return null;

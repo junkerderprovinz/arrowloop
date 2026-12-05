@@ -576,6 +576,7 @@ const it: Translations = {
   'edit.quiet.h': 'Ore',
   'edit.sameSides': 'Entrambi i lati puntano allo stesso posto, quindi il lavoro sarebbe un serpente che si morde la coda. Scegli un’altra cartella per uno dei due.',
   'edit.rootReadOnly': 'La destinazione Root si può solo leggere, quindi deve essere la sorgente di un lavoro a senso unico che non sposta file.',
+  'edit.nestedSides': 'Questa cartella si trova dentro l’altro lato, quindi ogni esecuzione ricopierebbe al suo interno le copie del lavoro stesso. Scegli una cartella fuori dall’altro lato oppure escludi {folder}.',
   'edit.stateHint': 'Dove questo lavoro ricorda su cosa si sono trovati d\'accordo i due lati. Un file per lavoro. Perderlo non distrugge nulla, ma riporta il lavoro molto indietro.',
   'edit.excludeHint': 'Un modello per riga. I nomi dei file scritti a metà sono sempre esclusi, qualunque cosa ci sia qui.',
   'edit.excludeSets': 'Elenchi condivisi',

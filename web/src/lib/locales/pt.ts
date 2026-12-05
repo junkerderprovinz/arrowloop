@@ -576,6 +576,7 @@ const pt: Translations = {
   'edit.quiet.h': 'Horas',
   'edit.sameSides': 'Ambos os lados apontam para o mesmo sítio, por isso a tarefa seria uma serpente a morder a própria cauda. Escolhe outra pasta para um deles.',
   'edit.rootReadOnly': 'O destino Root só pode ser lido, por isso tem de ser a origem de uma tarefa de sentido único que não mova ficheiros.',
+  'edit.nestedSides': 'Esta pasta está dentro do outro lado, por isso cada execução voltaria a copiar para ela as próprias cópias da tarefa. Escolhe uma pasta fora do outro lado ou exclui {folder}.',
   'edit.stateHint': 'Onde esta tarefa se lembra daquilo em que os dois lados ficaram de acordo. Um ficheiro por tarefa. Perdê-lo não destrói nada, mas atira a tarefa muito para trás.',
   'edit.excludeHint': 'Um padrão por linha. Os nomes de ficheiros escritos a meio são sempre excluídos, seja o que for que esteja aqui.',
   'edit.excludeSets': 'Listas partilhadas',

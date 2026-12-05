@@ -576,6 +576,7 @@ const pl: Translations = {
   'edit.quiet.h': 'Godziny',
   'edit.sameSides': 'Obie strony wskazują to samo miejsce, więc zadanie byłoby wężem zjadającym własny ogon. Wybierz inny folder dla jednej z nich.',
   'edit.rootReadOnly': 'Cel Root można tylko czytać, więc musi być źródłem zadania jednokierunkowego, które nie przenosi plików.',
+  'edit.nestedSides': 'Ten folder leży wewnątrz drugiej strony, więc każde uruchomienie kopiowałoby do niego ponownie własne kopie zadania. Wybierz folder poza drugą stroną albo wyklucz {folder}.',
   'edit.stateHint': 'Miejsce, w którym to zadanie pamięta, na czym stanęły obie strony. Jeden plik na zadanie. Jego utrata niczego nie niszczy, ale cofa zadanie daleko wstecz.',
   'edit.excludeHint': 'Jeden wzorzec na wiersz. Nazwy plików zapisywanych w połowie są wykluczane zawsze, niezależnie od tego, co tu stoi.',
   'edit.excludeSets': 'Wspólne listy',

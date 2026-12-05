@@ -576,6 +576,7 @@ const nl: Translations = {
   'edit.quiet.h': 'Uren',
   'edit.sameSides': 'Beide kanten wijzen naar dezelfde plek, dan wordt de taak een slang die in zijn eigen staart bijt. Kies voor een van beide een andere map.',
   'edit.rootReadOnly': 'Het doel Root kan alleen gelezen worden, dus het moet de bron zijn van een eenrichtingstaak die geen bestanden verplaatst.',
+  'edit.nestedSides': 'Deze map ligt binnen de andere kant, dus elke run zou de eigen kopieën van de taak er opnieuw in kopiëren. Kies een map buiten de andere kant, of sluit {folder} uit.',
   'edit.stateHint': 'Waar deze taak onthoudt waarover beide kanten het eens waren. Eén bestand per taak. Het kwijtraken vernielt niets, maar zet de taak ver terug.',
   'edit.excludeHint': 'Eén patroon per regel. Namen van half geschreven bestanden worden altijd uitgesloten, wat hier ook staat.',
   'edit.excludeSets': 'Gedeelde lijsten',
