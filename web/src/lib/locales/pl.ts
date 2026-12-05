@@ -967,6 +967,7 @@ const pl: Translations = {
   'former.sets': 'Wspólne listy wykluczeń',
   'backup.hint': 'Jeden plik zawiera wszystkie zadania i wszystkie ustawienia. Trzymaj go gdzie indziej, a nowa maszyna to jedno przywrócenie zamiast wieczoru przepisywania.',
   'backup.export': 'Eksportuj ustawienia',
+  'backup.exportAsk': 'Zapisać wszystkie zadania i ustawienia w jednym pliku?',
   'backup.import': 'Importuj ustawienia',
   'backup.confirm': 'Zastąpić wszystkie zadania i wszystkie ustawienia plikiem {file}? Obecna konfiguracja zniknie i wróci tylko wtedy, gdy masz jej kopię.',
   'backup.importOthers': 'Ten sam przycisk przyjmuje też kopię zapasową lub eksport z FolderSync albo profil z luckyBackup i dodaje ich zadania do twoich.',

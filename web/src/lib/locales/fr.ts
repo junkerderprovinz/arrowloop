@@ -967,6 +967,7 @@ const fr: Translations = {
   'former.sets': 'Listes d\'exclusion partagées',
   'backup.hint': 'Un seul fichier contient toutes les tâches et tous les réglages. Gardez-le ailleurs et une nouvelle machine ne demande qu\'une restauration au lieu d\'une soirée de saisie.',
   'backup.export': 'Exporter les réglages',
+  'backup.exportAsk': 'Écrire toutes les tâches et tous les réglages dans un seul fichier ?',
   'backup.import': 'Importer les réglages',
   'backup.confirm': 'Remplacer toutes les tâches et tous les réglages par {file} ? La configuration actuelle disparaît, et elle ne revient que si vous en avez une copie.',
   'backup.importOthers': 'Le même bouton accepte aussi une sauvegarde ou un export de FolderSync, ou un profil de luckyBackup, et ajoute leurs tâches aux vôtres.',

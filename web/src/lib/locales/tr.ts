@@ -967,6 +967,7 @@ const tr: Translations = {
   'former.sets': 'Ortak hariç tutma listeleri',
   'backup.hint': 'Tek bir dosya bütün işleri ve bütün ayarları tutar. Onu başka bir yerde sakla, böylece yeni bir makine bir geri yükleme uzaklıkta olur, bir akşamlık yeniden yazma değil.',
   'backup.export': 'Ayarları dışa aktar',
+  'backup.exportAsk': 'Tüm işler ve ayarlar tek bir dosyaya yazılsın mı?',
   'backup.import': 'Ayarları içe aktar',
   'backup.confirm': 'Bütün işler ve bütün ayarlar {file} ile değiştirilsin mi? Mevcut kurulum gider ve yalnızca bir kopyan varsa geri gelir.',
   'backup.importOthers': 'Aynı düğme bir FolderSync yedeğini ya da dışa aktarımını veya bir luckyBackup profilini de alır ve onların işlerini seninkilere ekler.',

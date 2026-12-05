@@ -967,6 +967,7 @@ const pt: Translations = {
   'former.sets': 'Listas de exclusão partilhadas',
   'backup.hint': 'Um só ficheiro contém todas as tarefas e todas as definições. Guarda-o noutro sítio e uma máquina nova fica a um restauro de distância em vez de uma noite a escrever tudo de novo.',
   'backup.export': 'Exportar as definições',
+  'backup.exportAsk': 'Gravar todas as tarefas e definições num único ficheiro?',
   'backup.import': 'Importar as definições',
   'backup.confirm': 'Substituir todas as tarefas e todas as definições por {file}? A configuração atual desaparece, e só volta se tiveres uma cópia dela.',
   'backup.importOthers': 'O mesmo botão também aceita uma cópia de segurança ou uma exportação do FolderSync, ou um perfil do luckyBackup, e junta as tarefas deles às tuas.',

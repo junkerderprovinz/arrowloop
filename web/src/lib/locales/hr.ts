@@ -967,6 +967,7 @@ const hr: Translations = {
   'former.sets': 'Zajedničke liste iznimaka',
   'backup.hint': 'Jedna datoteka sadrži sve zadatke i sve postavke. Čuvaj je drugdje i novo računalo je jedno vraćanje daleko umjesto večer prepisivanja.',
   'backup.export': 'Izvezi postavke',
+  'backup.exportAsk': 'Zapisati sve zadatke i postavke u jednu datoteku?',
   'backup.import': 'Uvezi postavke',
   'backup.confirm': 'Zamijeniti sve zadatke i sve postavke datotekom {file}? Trenutačno postavljanje nestaje i vraća se samo ako imaš njegovu kopiju.',
   'backup.importOthers': 'Isti gumb prima i sigurnosnu kopiju ili izvoz iz FolderSynca ili profil iz luckyBackupa te dodaje njihove zadatke tvojima.',

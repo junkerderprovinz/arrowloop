@@ -213,6 +213,12 @@ describe('the export', () => {
     })
   }
 
+  it('asks its question first and leaves the password hint as plain text under it', async () => {
+    const dialog = await openExport()
+    expect(dialog.querySelector('.glim-modal-question')?.textContent).toBe(en['backup.exportAsk'])
+    expect(dialog.querySelector('.glim-modal-text')?.textContent).toBe(en['backup.passwordHint'])
+  })
+
   it('downloads the backup without a password when both fields stay empty', async () => {
     backup.mockResolvedValue('{"appKey":{"plain":"3f"},"jobs":[]}')
     const dialog = await openExport()

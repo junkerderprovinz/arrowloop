@@ -967,6 +967,7 @@ const ja: Translations = {
   'former.sets': '共通の除外リスト',
   'backup.hint': '1つのファイルにすべてのジョブとすべての設定が入っています。別の場所に置いておけば、新しい機械は復元1回で済み、一晩の打ち直しになりません。',
   'backup.export': '設定をエクスポート',
+  'backup.exportAsk': 'すべてのジョブと設定を1つのファイルに書き出しますか？',
   'backup.import': '設定をインポート',
   'backup.confirm': 'すべてのジョブとすべての設定を {file} で置き換えますか。今の設定はなくなり、控えがなければ戻りません。',
   'backup.importOthers': '同じボタンで FolderSync のバックアップやエクスポート、luckyBackup のプロファイルも読み込め、そのジョブをあなたのジョブに追加します。',

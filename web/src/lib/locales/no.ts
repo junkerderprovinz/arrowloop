@@ -967,6 +967,7 @@ const no: Translations = {
   'former.sets': 'Delte unntakslister',
   'backup.hint': 'Én fil rommer alle jobber og alle innstillinger. Oppbevar den et annet sted, så er en ny maskin én gjenoppretting unna i stedet for en kveld med tasting.',
   'backup.export': 'Eksporter innstillinger',
+  'backup.exportAsk': 'Skrive alle jobber og innstillinger til én fil?',
   'backup.import': 'Importer innstillinger',
   'backup.confirm': 'Erstatte alle jobber og alle innstillinger med {file}? Det nåværende oppsettet forsvinner og kommer bare tilbake hvis du har en kopi av det.',
   'backup.importOthers': 'Den samme knappen tar også imot en sikkerhetskopi eller eksport fra FolderSync eller en profil fra luckyBackup og legger jobbene deres til dine.',

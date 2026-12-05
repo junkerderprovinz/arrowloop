@@ -967,6 +967,7 @@ const gl: Translations = {
   'former.sets': 'Listas de exclusión compartidas',
   'backup.hint': 'Un só ficheiro contén todas as tarefas e todos os axustes. Gárdao noutro sitio e unha máquina nova queda a unha restauración de distancia en vez dunha tarde de teclear.',
   'backup.export': 'Exportar a configuración',
+  'backup.exportAsk': 'Gardar todas as tarefas e a configuración nun só ficheiro?',
   'backup.import': 'Importar a configuración',
   'backup.confirm': 'Substituír todas as tarefas e todos os axustes por {file}? A configuración actual desaparece e só volve se tes unha copia dela.',
   'backup.importOthers': 'O mesmo botón tamén acepta unha copia de seguranza ou unha exportación de FolderSync, ou un perfil de luckyBackup, e engade as súas tarefas ás túas.',

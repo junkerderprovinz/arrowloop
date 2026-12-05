@@ -967,6 +967,7 @@ const hu: Translations = {
   'former.sets': 'Közös kizárási listák',
   'backup.hint': 'Egyetlen fájl tartalmazza az összes feladatot és az összes beállítást. Tartsd máshol, és egy új gép egy visszaállításnyira lesz, nem pedig egy estényi gépelésre.',
   'backup.export': 'Beállítások exportálása',
+  'backup.exportAsk': 'Az összes feladat és beállítás mentése egyetlen fájlba?',
   'backup.import': 'Beállítások importálása',
   'backup.confirm': 'Lecseréled az összes feladatot és az összes beállítást erre: {file}? A jelenlegi beállítás eltűnik, és csak akkor jön vissza, ha van róla másolatod.',
   'backup.importOthers': 'Ugyanez a gomb a FolderSync biztonsági mentését vagy exportját, illetve a luckyBackup profilját is fogadja, és a feladataikat a tieid mellé teszi.',

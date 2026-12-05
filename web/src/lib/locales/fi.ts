@@ -967,6 +967,7 @@ const fi: Translations = {
   'former.sets': 'Jaetut poikkeuslistat',
   'backup.hint': 'Yksi tiedosto sisältää kaikki työt ja kaikki asetukset. Säilytä se muualla, niin uusi kone on yhden palautuksen päässä eikä illan näppäilyn.',
   'backup.export': 'Vie asetukset',
+  'backup.exportAsk': 'Kirjoitetaanko kaikki tehtävät ja asetukset yhteen tiedostoon?',
   'backup.import': 'Tuo asetukset',
   'backup.confirm': 'Korvataanko kaikki työt ja kaikki asetukset tiedostolla {file}? Nykyiset asetukset katoavat, ja ne palaavat vain jos sinulla on niistä kopio.',
   'backup.importOthers': 'Sama painike ottaa myös FolderSyncin varmuuskopion tai viennin tai luckyBackupin profiilin ja lisää niiden työt omiesi joukkoon.',

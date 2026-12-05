@@ -163,17 +163,17 @@ export function BackupRow() {
       {exporting && (
         <ConfirmWindow
           title={t('backup.export')}
-          message={t('backup.passwordHint')}
+          message={[t('backup.exportAsk'), t('backup.passwordHint')].join(' ')}
           confirmLabel={t('backup.export')}
           confirmLabelKey="backup.export"
           confirmGlyph={<IconExport />}
           cancelLabel={t('confirm.cancel')}
           extra={
             <div className="flex flex-col gap-3">
-              <FieldRow label={t('backup.password')}>
+              <FieldRow label={t('backup.password')} width="w-full">
                 <PasswordField value={password} autoComplete="new-password" text={eye} onChange={(e) => setPassword(e.target.value)} />
               </FieldRow>
-              <FieldRow label={t('backup.passwordRepeat')}>
+              <FieldRow label={t('backup.passwordRepeat')} width="w-full">
                 <PasswordField
                   value={again}
                   autoComplete="new-password"
@@ -202,7 +202,7 @@ export function BackupRow() {
           cancelLabel={t('confirm.cancel')}
           extra={
             picked.locked ? (
-              <FieldRow label={t('backup.password')} hint={t('backup.locked')}>
+              <FieldRow label={t('backup.password')} hint={t('backup.locked')} width="w-full">
                 <PasswordField
                   value={password}
                   text={eye}

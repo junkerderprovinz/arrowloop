@@ -967,6 +967,7 @@ const it: Translations = {
   'former.sets': 'Elenchi di esclusione condivisi',
   'backup.hint': 'Un solo file contiene tutti i lavori e tutte le impostazioni. Tienilo altrove e una macchina nuova dista un ripristino invece di una serata a ridigitare.',
   'backup.export': 'Esporta le impostazioni',
+  'backup.exportAsk': 'Scrivere tutti i lavori e le impostazioni in un unico file?',
   'backup.import': 'Importa le impostazioni',
   'backup.confirm': 'Sostituire tutti i lavori e tutte le impostazioni con {file}? La configurazione attuale sparisce, e torna solo se ne hai una copia.',
   'backup.importOthers': 'Lo stesso pulsante accetta anche un backup o un\'esportazione di FolderSync, o un profilo di luckyBackup, e aggiunge i loro lavori ai tuoi.',

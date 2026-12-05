@@ -967,6 +967,7 @@ const eu: Translations = {
   'former.sets': 'Salbuespen zerrenda partekatuak',
   'backup.hint': 'Fitxategi bakar batek lan guztiak eta ezarpen guztiak gordetzen ditu. Gorde beste nonbait eta makina berri bat leheneratze bakar batera egongo da, ez arratsalde oso bat berridazten.',
   'backup.export': 'Esportatu ezarpenak',
+  'backup.exportAsk': 'Lan eta ezarpen guztiak fitxategi bakar batean idatzi?',
   'backup.import': 'Inportatu ezarpenak',
   'backup.confirm': 'Lan guztiak eta ezarpen guztiak {file} fitxategiarekin ordeztu? Oraingo konfigurazioa desagertu egiten da, eta kopia bat baduzu bakarrik itzultzen da.',
   'backup.importOthers': 'Botoi berak FolderSync-en babeskopia edo esportazio bat edo luckyBackup-en profil bat ere onartzen ditu, eta haien lanak zureei gehitzen dizkie.',

@@ -967,6 +967,7 @@ const sk: Translations = {
   'former.sets': 'Zdieľané zoznamy výnimiek',
   'backup.hint': 'Jeden súbor obsahuje všetky úlohy a všetky nastavenia. Ulož ho inde a nový stroj je jedno obnovenie ďaleko namiesto večera prepisovania.',
   'backup.export': 'Exportovať nastavenia',
+  'backup.exportAsk': 'Zapísať všetky úlohy a nastavenia do jedného súboru?',
   'backup.import': 'Importovať nastavenia',
   'backup.confirm': 'Nahradiť všetky úlohy a všetky nastavenia súborom {file}? Súčasné nastavenie zmizne a vráti sa len vtedy, ak máš jeho kópiu.',
   'backup.importOthers': 'To isté tlačidlo prijme aj zálohu či export z FolderSync alebo profil z luckyBackup a pridá ich úlohy k tvojim.',

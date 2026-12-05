@@ -967,6 +967,7 @@ const cs: Translations = {
   'former.sets': 'Sdílené seznamy výjimek',
   'backup.hint': 'Jeden soubor obsahuje všechny úlohy a všechna nastavení. Ulož ho jinam a nový stroj je jedno obnovení daleko místo večera přepisování.',
   'backup.export': 'Exportovat nastavení',
+  'backup.exportAsk': 'Zapsat všechny úlohy a nastavení do jednoho souboru?',
   'backup.import': 'Importovat nastavení',
   'backup.confirm': 'Nahradit všechny úlohy a všechna nastavení souborem {file}? Současné nastavení zmizí a vrátí se jen tehdy, máš-li jeho kopii.',
   'backup.importOthers': 'Stejné tlačítko přijme i zálohu či export z FolderSync nebo profil z luckyBackup a přidá jejich úlohy k tvým.',

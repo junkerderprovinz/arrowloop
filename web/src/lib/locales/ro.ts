@@ -967,6 +967,7 @@ const ro: Translations = {
   'former.sets': 'Liste de excluderi comune',
   'backup.hint': 'Un singur fișier conține toate sarcinile și toate setările. Ține-l în altă parte și o mașină nouă e la o restaurare distanță, nu la o seară de tastat.',
   'backup.export': 'Exportă setările',
+  'backup.exportAsk': 'Scrii toate sarcinile și setările într-un singur fișier?',
   'backup.import': 'Importă setările',
   'backup.confirm': 'Înlocuiești toate sarcinile și toate setările cu {file}? Configurarea actuală dispare și revine doar dacă ai o copie a ei.',
   'backup.importOthers': 'Același buton primește și o copie de rezervă sau un export din FolderSync ori un profil din luckyBackup și le adaugă sarcinile la ale tale.',

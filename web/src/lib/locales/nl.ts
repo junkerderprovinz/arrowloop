@@ -967,6 +967,7 @@ const nl: Translations = {
   'former.sets': 'Gedeelde uitsluitingslijsten',
   'backup.hint': 'Eén bestand bevat alle taken en alle instellingen. Bewaar het ergens anders en een nieuwe machine is één herstel ver in plaats van een avond overtypen.',
   'backup.export': 'Instellingen exporteren',
+  'backup.exportAsk': 'Alle taken en instellingen naar één bestand schrijven?',
   'backup.import': 'Instellingen importeren',
   'backup.confirm': 'Alle taken en alle instellingen vervangen door {file}? De huidige inrichting verdwijnt, en komt alleen terug als je er een kopie van hebt.',
   'backup.importOthers': 'Dezelfde knop neemt ook een back-up of export van FolderSync of een profiel van luckyBackup aan en voegt hun taken bij de jouwe.',

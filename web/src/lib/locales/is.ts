@@ -967,6 +967,7 @@ const is: Translations = {
   'former.sets': 'Sameiginlegir undanþágulistar',
   'backup.hint': 'Ein skrá geymir öll verk og allar stillingar. Geymdu hana annars staðar og þá er ný vél í einni endurheimt í burtu í stað kvöldstundar við innslátt.',
   'backup.export': 'Flytja út stillingar',
+  'backup.exportAsk': 'Skrifa öll verk og stillingar í eina skrá?',
   'backup.import': 'Flytja inn stillingar',
   'backup.confirm': 'Skipta öllum verkum og öllum stillingum út fyrir {file}? Núverandi uppsetning hverfur og kemur aðeins aftur ef þú átt afrit af henni.',
   'backup.importOthers': 'Sami hnappur tekur líka við afriti eða útflutningi úr FolderSync eða sniði úr luckyBackup og bætir verkum þeirra við þín.',

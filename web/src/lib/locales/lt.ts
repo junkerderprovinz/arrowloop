@@ -967,6 +967,7 @@ const lt: Translations = {
   'former.sets': 'Bendri išimčių sąrašai',
   'backup.hint': 'Vienas failas talpina visas užduotis ir visus nustatymus. Laikyk jį kitur, ir naujas kompiuteris bus per vieną atkūrimą, o ne per vakarą perrašinėjimo.',
   'backup.export': 'Eksportuoti nustatymus',
+  'backup.exportAsk': 'Įrašyti visas užduotis ir nustatymus į vieną failą?',
   'backup.import': 'Importuoti nustatymus',
   'backup.confirm': 'Pakeisti visas užduotis ir visus nustatymus failu {file}? Dabartinė sąranka dings ir sugrįš tik tada, jei turi jos kopiją.',
   'backup.importOthers': 'Tas pats mygtukas priima ir FolderSync atsarginę kopiją ar eksportą arba luckyBackup profilį ir prideda jų užduotis prie tavųjų.',

@@ -967,6 +967,7 @@ const ca: Translations = {
   'former.sets': 'Llistes d\'exclusió compartides',
   'backup.hint': 'Un sol fitxer conté totes les tasques i tots els paràmetres. Guarda\'l en un altre lloc i una màquina nova serà a una restauració de distància en comptes d\'una tarda de teclejar.',
   'backup.export': 'Exporta les preferències',
+  'backup.exportAsk': 'Vols desar totes les tasques i la configuració en un sol fitxer?',
   'backup.import': 'Importa les preferències',
   'backup.confirm': 'Vols substituir totes les tasques i tots els paràmetres per {file}? La configuració actual desapareix i només torna si en tens una còpia.',
   'backup.importOthers': 'El mateix botó també accepta una còpia de seguretat o una exportació de FolderSync, o un perfil de luckyBackup, i n\'afegeix les tasques a les teves.',

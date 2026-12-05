@@ -967,6 +967,7 @@ const sl: Translations = {
   'former.sets': 'Deljeni seznami izjem',
   'backup.hint': 'Ena datoteka vsebuje vsa opravila in vse nastavitve. Shrani jo drugje in nov računalnik je oddaljen eno obnovitev namesto večer tipkanja.',
   'backup.export': 'Izvozi nastavitve',
+  'backup.exportAsk': 'Zapišem vsa opravila in nastavitve v eno datoteko?',
   'backup.import': 'Uvozi nastavitve',
   'backup.confirm': 'Zamenjam vsa opravila in vse nastavitve z {file}? Trenutna nastavitev izgine in se vrne le, če imaš njeno kopijo.',
   'backup.importOthers': 'Isti gumb sprejme tudi varnostno kopijo oziroma izvoz iz FolderSync ali profil iz luckyBackup in njihova opravila doda k tvojim.',

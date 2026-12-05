@@ -967,6 +967,7 @@ const es: Translations = {
   'former.sets': 'Listas de exclusión compartidas',
   'backup.hint': 'Un solo archivo contiene todas las tareas y todos los ajustes. Guárdalo en otro sitio y una máquina nueva queda a una restauración de distancia en vez de a una tarde de teclear.',
   'backup.export': 'Exportar la configuración',
+  'backup.exportAsk': '¿Guardar todas las tareas y la configuración en un solo archivo?',
   'backup.import': 'Importar la configuración',
   'backup.confirm': '¿Sustituir todas las tareas y todos los ajustes por {file}? La configuración actual desaparece, y solo vuelve si tienes una copia.',
   'backup.importOthers': 'El mismo botón también acepta una copia de seguridad o una exportación de FolderSync, o un perfil de luckyBackup, y añade sus tareas a las tuyas.',

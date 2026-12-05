@@ -967,6 +967,7 @@ const vi: Translations = {
   'former.sets': 'Danh sách loại trừ dùng chung',
   'backup.hint': 'Một tệp duy nhất chứa mọi công việc và mọi cài đặt. Cất nó ở nơi khác thì một máy mới chỉ cách một lần khôi phục, thay vì cả buổi tối gõ lại.',
   'backup.export': 'Xuất thiết lập',
+  'backup.exportAsk': 'Ghi tất cả tác vụ và cài đặt vào một tệp?',
   'backup.import': 'Nhập thiết lập',
   'backup.confirm': 'Thay toàn bộ công việc và cài đặt bằng {file}? Cấu hình hiện tại sẽ mất, và chỉ quay lại nếu bạn có một bản sao của nó.',
   'backup.importOthers': 'Cùng nút này cũng nhận bản sao lưu hoặc tệp xuất từ FolderSync, hoặc hồ sơ từ luckyBackup, rồi thêm công việc của chúng vào công việc của bạn.',

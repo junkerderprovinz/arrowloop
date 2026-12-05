@@ -967,6 +967,7 @@ const et: Translations = {
   'former.sets': 'Jagatud erandiloendid',
   'backup.hint': 'Üks fail hoiab kõiki töid ja kõiki seadeid. Hoia seda mujal ja uus masin on ühe taastamise kaugusel, mitte õhtu jagu ümbertrükkimist.',
   'backup.export': 'Ekspordi seaded',
+  'backup.exportAsk': 'Kas kirjutada kõik tööd ja seaded ühte faili?',
   'backup.import': 'Impordi seaded',
   'backup.confirm': 'Kas asendada kõik tööd ja kõik seaded failiga {file}? Praegune seadistus kaob ja tuleb tagasi ainult siis, kui sul on sellest koopia.',
   'backup.importOthers': 'Sama nupp võtab vastu ka FolderSynci varukoopia või ekspordi või luckyBackupi profiili ja lisab nende tööd sinu omadele.',

@@ -967,6 +967,7 @@ const ms: Translations = {
   'former.sets': 'Senarai pengecualian dikongsi',
   'backup.hint': 'Satu fail memuatkan semua tugas dan semua tetapan. Simpan di tempat lain, maka mesin baharu hanya sejauh satu pemulihan, bukan satu petang menaip semula.',
   'backup.export': 'Eksport tetapan',
+  'backup.exportAsk': 'Tulis semua tugas dan tetapan ke dalam satu fail?',
   'backup.import': 'Import tetapan',
   'backup.confirm': 'Gantikan semua tugas dan semua tetapan dengan {file}? Persediaan semasa akan hilang, dan hanya kembali jika anda ada salinannya.',
   'backup.importOthers': 'Butang yang sama juga menerima sandaran atau eksport FolderSync, atau profil luckyBackup, dan menambah tugasnya kepada tugas anda.',

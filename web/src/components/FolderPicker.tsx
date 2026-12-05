@@ -175,7 +175,7 @@ export function FolderPicker({
           that row does not wrap. */}
       <div className="w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
         <Card title={title}>
-          <p className="mb-3 truncate font-mono text-subline text-stone-text" title={place}>
+          <p className={`mb-3 truncate text-subline text-stone-text${place ? ' font-mono' : ''}`} title={place}>
             {place || t('pick.roots')}
           </p>
 

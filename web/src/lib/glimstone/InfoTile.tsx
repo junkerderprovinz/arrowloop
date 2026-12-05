@@ -287,7 +287,7 @@ export function InfoComponentsCard({
 /** A switch on a row of its own, its name and (i) at the start and the switch at the end. */
 function SwitchRow({ label, hint, checked, onChange = () => {}, refused }: { label: string; hint: string; checked: boolean; onChange?: (on: boolean) => void; refused?: string }) {
   return (
-    <div className="flex items-start justify-between gap-4">
+    <div className="flex flex-wrap items-start justify-between gap-4">
       <span data-glim-label={label} className="flex items-center gap-1.5 text-body text-stone-text">
         {label}
         <InfoBubble tip={hint} />

@@ -967,6 +967,7 @@ const id: Translations = {
   'former.sets': 'Daftar pengecualian bersama',
   'backup.hint': 'Satu berkas memuat semua tugas dan semua pengaturan. Simpan di tempat lain, dan mesin baru hanya berjarak satu pemulihan, bukan semalam mengetik ulang.',
   'backup.export': 'Ekspor pengaturan',
+  'backup.exportAsk': 'Tulis semua tugas dan pengaturan ke satu berkas?',
   'backup.import': 'Impor pengaturan',
   'backup.confirm': 'Ganti semua tugas dan semua pengaturan dengan {file}? Penyiapan saat ini akan hilang, dan hanya kembali kalau kamu punya salinannya.',
   'backup.importOthers': 'Tombol yang sama juga menerima cadangan atau ekspor FolderSync, atau profil luckyBackup, lalu menambahkan tugas-tugasnya ke tugas Anda.',

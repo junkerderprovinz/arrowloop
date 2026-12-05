@@ -967,6 +967,7 @@ const lv: Translations = {
   'former.sets': 'Kopīgi izņēmumu saraksti',
   'backup.hint': 'Viens fails satur visus uzdevumus un visus iestatījumus. Glabā to citur, un jauns dators būs vienas atjaunošanas attālumā, nevis vakara pārrakstīšanas.',
   'backup.export': 'Eksportēt iestatījumus',
+  'backup.exportAsk': 'Ierakstīt visus darbus un iestatījumus vienā failā?',
   'backup.import': 'Importēt iestatījumus',
   'backup.confirm': 'Aizstāt visus uzdevumus un visus iestatījumus ar {file}? Pašreizējais iestatījums pazudīs un atgriezīsies tikai tad, ja tev ir tā kopija.',
   'backup.importOthers': 'Tā pati poga pieņem arī FolderSync rezerves kopiju vai eksportu, kā arī luckyBackup profilu un pievieno to uzdevumus taviem.',
