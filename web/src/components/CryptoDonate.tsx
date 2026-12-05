@@ -1,9 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { copyText } from '@glimstone/core'
+import { copyText, type TileMark } from '@glimstone/core'
+import { CRYPTO_MARKS } from '@glimstone/core/cryptoMarks'
 
 import { CryptoDonateDialog } from '../lib/glimstone/CryptoDonateDialog'
 import { CRYPTO_COINS, type CryptoCoin, type CryptoNetwork } from '../lib/donate'
 import { useT } from '../lib/i18n'
+
+const MARKS: Record<string, TileMark | undefined> = CRYPTO_MARKS
+
+/** The colours GlimStone's coin list lights a coin's tile up in, so the lit tile matches its mark. */
+function coinTile(id: string): { color: string; ink: string } | undefined {
+  const mark = MARKS[id]
+  return mark?.tile && mark.ink ? { color: mark.tile, ink: mark.ink } : undefined
+}
 
 /**
  * The crypto window's state: the picked coin and chain, Escape, focus and the
@@ -38,6 +47,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
     <CryptoDonateDialog
       coins={CRYPTO_COINS.map((c) => ({
         ...c,
+        tile: coinTile(c.id),
         networks: c.networks.map((n) => ({ ...n, note: n.noteKey ? t(n.noteKey) : undefined })),
       }))}
       coin={coin}

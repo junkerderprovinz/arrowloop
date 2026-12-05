@@ -21,8 +21,7 @@
     // resolves against the phone's tree rather than the browser's second copy
     // of React. The two now agree.
     "paths": {
-      "qrcode-generator": ["./node_modules/qrcode-generator"],
-      "@glimstone/core/cryptoMarks": ["./node_modules/@glimstone/core/dist/cryptoMarks"]
+      "qrcode-generator": ["./node_modules/qrcode-generator"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],

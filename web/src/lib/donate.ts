@@ -6,8 +6,6 @@
 // Tron or Solana would send the money nowhere. donate.test.ts checks each
 // address as far as its format allows.
 
-import { CRYPTO_MARKS, type CryptoMarkId } from "@glimstone/core/cryptoMarks";
-
 /**
  * PayPal's donation page, which the phone opens in the browser, since PayPal's
  * wallet login needs a popup an embedded page does not open reliably. It also
@@ -69,15 +67,6 @@ export interface CryptoCoin {
   name: string;
   /** Never empty, and every entry carries an address. */
   networks: CryptoNetwork[];
-  /** The coin's own colour and the ink that holds on it, which its tile lights
-   *  up in under the pointer. */
-  tile: { color: string; ink: string };
-}
-
-/** The colours GlimStone's coin list gives the coin's tile, so the lit tile matches its mark. */
-function tile(id: CryptoMarkId): { color: string; ink: string } {
-  const mark = CRYPTO_MARKS[id];
-  return { color: mark.tile!, ink: mark.ink! };
 }
 
 const BTC = "bc1q078lt57t4n5zq5md3knz3ythum0w78zmjw5eda";
@@ -98,14 +87,12 @@ export const CRYPTO_COINS: CryptoCoin[] = [
     id: "btc",
     symbol: "BTC",
     name: "Bitcoin",
-    tile: tile("btc"),
     networks: [{ id: "bitcoin", name: "Bitcoin", address: BTC }],
   },
   {
     id: "eth",
     symbol: "ETH",
     name: "Ethereum",
-    tile: tile("eth"),
     // Native ETH only. ETH on BNB Smart Chain is a bridged token.
     networks: [ETHEREUM, BASE, OPTIMISM],
   },
@@ -113,42 +100,36 @@ export const CRYPTO_COINS: CryptoCoin[] = [
     id: "usdt",
     symbol: "USDT",
     name: "Tether",
-    tile: tile("usdt"),
     networks: [ETHEREUM, BSC, SOLANA],
   },
   {
     id: "usdc",
     symbol: "USDC",
     name: "USD Coin",
-    tile: tile("usdc"),
     networks: [ETHEREUM, BASE, SOLANA],
   },
   {
     id: "bnb",
     symbol: "BNB",
     name: "BNB",
-    tile: tile("bnb"),
     networks: [BSC],
   },
   {
     id: "sol",
     symbol: "SOL",
     name: "Solana",
-    tile: tile("sol"),
     networks: [SOLANA],
   },
   {
     id: "sui",
     symbol: "SUI",
     name: "Sui",
-    tile: tile("sui"),
     networks: [{ id: "sui", name: "Sui", address: SUI }],
   },
   {
     id: "xrp",
     symbol: "XRP",
     name: "XRP",
-    tile: tile("xrp"),
     networks: [
       {
         id: "xrpl",

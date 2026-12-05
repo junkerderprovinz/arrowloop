@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 // The crypto window draws the chosen network's address as a QR code and every
-// coin with its mark, both from GlimStone.
+// coin with its mark and lit colours, all from GlimStone.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
+import { CRYPTO_MARKS } from '@glimstone/core/cryptoMarks'
 
 import { CryptoDonate } from './CryptoDonate'
 import { CRYPTO_COINS } from '../lib/donate'
@@ -32,6 +33,16 @@ describe('the crypto window', () => {
     for (const c of CRYPTO_COINS) {
       const tile = screen.getByRole('option', { name: `${c.symbol}, ${c.name}` })
       expect(tile.querySelector('[data-glim="BrandMark"] svg'), c.id).not.toBeNull()
+    }
+  })
+
+  it("lights every coin but the chosen one in GlimStone's colours for it", () => {
+    render(<CryptoDonate onClose={() => {}} />)
+    for (const c of CRYPTO_COINS.slice(1)) {
+      const tile = screen.getByRole('option', { name: `${c.symbol}, ${c.name}` })
+      const mark = CRYPTO_MARKS[c.id as keyof typeof CRYPTO_MARKS]
+      expect(tile.style.getPropertyValue('--tile'), c.id).toBe(mark.tile)
+      expect(tile.style.getPropertyValue('--tile-ink'), c.id).toBe(mark.ink)
     }
   })
 })

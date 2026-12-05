@@ -4,7 +4,7 @@ import Svg, { Path, Rect, SvgXml } from "react-native-svg";
 
 import { CRYPTO_COINS, type CryptoCoin, type CryptoNetwork } from "../../web/src/lib/donate";
 import { buildQR } from "../../web/src/lib/qr";
-import { coinMarkXml } from "./coinMarks";
+import { coinMarkXml, coinTile } from "./coinMarks";
 import { useT } from "./i18n";
 import { engine } from "./engine";
 import { animateNext, useMotion } from "./motion";
@@ -152,6 +152,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
               {CRYPTO_COINS.map((c, i) => {
                 const on = c.id === coin.id;
                 const chosen = selection(i);
+                const lit = coinTile(c.id);
                 return (
                   <Pressable
                     key={c.id}
@@ -172,13 +173,13 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
                       styles.tile,
                       {
                         ...corners.control,
-                        backgroundColor: pressed ? c.tile.color : p.surface2,
+                        backgroundColor: pressed && lit ? lit.color : p.surface2,
                         ...(on ? chosen.fill : null),
                       },
                     ]}
                   >
                     {({ pressed }) => {
-                      const ink = on ? chosen.ink : pressed ? c.tile.ink : undefined;
+                      const ink = on ? chosen.ink : pressed ? lit?.ink : undefined;
                       const xml = coinMarkXml(c.id, scheme, ink);
                       return (
                         <>
