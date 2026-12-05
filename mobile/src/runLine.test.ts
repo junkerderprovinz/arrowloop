@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { de, en } from "../../web/src/lib/i18n.data.ts";
 import type { Run } from "./api";
-import { runFigures } from "./runLine.ts";
+import { counters, runFigures } from "./runLine.ts";
 import { translator } from "./translate.ts";
 
 const run = (over: Partial<Run>): Run => ({
@@ -28,4 +28,16 @@ test("a run that sent nothing says nothing about bytes", () => {
 test("a run's line names what it left for later, between what it removed and its conflicts, as the web's columns do", () => {
   const line = runFigures(run({ Copied: 2, Trashed: 1, Skipped: 4, Conflicts: 1 }), translator(en), "en");
   assert.deepEqual(line, ["copied: 2", "trashed: 1", "left for later: 4", "conflicts: 1"]);
+});
+
+test("a run stopped before it compared anything claims nothing is identical", () => {
+  assert.equal(counters(run({ Stopped: true }), translator(en), "en"), "");
+});
+
+test("a stopped run still counts the files it found identical", () => {
+  assert.equal(counters(run({ Stopped: true, Unchanged: 12 }), translator(en), "en"), "Already identical on both sides: 12");
+});
+
+test("a finished run with nothing to do says how many files were already identical", () => {
+  assert.equal(counters(run({ Unchanged: 0 }), translator(en), "en"), "Already identical on both sides: 0");
 });

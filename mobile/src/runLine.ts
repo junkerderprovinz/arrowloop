@@ -19,3 +19,25 @@ export function runFigures(run: Run, t: T, lang: string): string[] {
   if (run.Bytes) parts.push(t("history.transferred", { size: bytes(run.Bytes, lang) }));
   return parts;
 }
+
+/**
+ * Reports whether an idle run gets the alternative wording: every fiftieth
+ * run by id, so the same run always reads the same.
+ */
+export function isPerfectlyIdle(runId: number, unchanged: number): boolean {
+  return unchanged > 0 && runId > 0 && runId % 50 === 0;
+}
+
+/**
+ * What a run that did not fail did, on one line, or nothing for a run stopped
+ * before it found anything, whose zero would claim a comparison it never made.
+ */
+export function counters(run: Run, t: T, lang: string): string {
+  const parts = runFigures(run, t, lang);
+  if (parts.length === 0) {
+    if (run.Stopped && run.Unchanged === 0) return "";
+    if (isPerfectlyIdle(run.ID, run.Unchanged)) return t("history.perfectlyIdle");
+    return t("preview.identical", { count: run.Unchanged });
+  }
+  return parts.join(", ");
+}

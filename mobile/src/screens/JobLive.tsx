@@ -11,7 +11,7 @@ import type { JobsStack, Nav } from "../nav";
 import { softOn, space, text } from "../theme";
 import { useEngineEvents } from "../useEngine";
 import { Badge, Body, Button, Caption, Empty, Section, useTheme } from "../ui";
-import { counters } from "./History";
+import { counters } from "../runLine";
 import { clock } from "../clock";
 import { arrow, duplicateJob } from "./Jobs";
 import { CardMenu, type CardAction, type CardEntry } from "../CardMenu";
@@ -171,25 +171,28 @@ export function JobLive({
 
       <Section title={t("jobs.history")}>
         {runs.length === 0 ? <Empty nested glyph="IconHistory" title={t("jobs.historyEmpty")} /> : null}
-        {runs.map((run) => (
-          // Each run a group on the card, since a card holds no card.
-          <View key={run.ID} style={styles.run}>
-            <View style={styles.head}>
-              <Caption>{clock(run.Started, lang)}</Caption>
-              {/* A run with nothing to do completed too. The line below says
-                  what it found. */}
-              {failed(run) ? (
-                <Badge label={t("history.failed")} tone="fail" />
-              ) : run.Stopped ? (
-                <Badge label={t("status.stopped")} />
-              ) : (
-                <Badge label={t("history.ok")} tone="ok" />
-              )}
+        {runs.map((run) => {
+          const line = failed(run) ? failureLine(run.Err, run.Failure, t, lang) : counters(run, t, lang);
+          return (
+            // Each run a group on the card, since a card holds no card.
+            <View key={run.ID} style={styles.run}>
+              <View style={styles.head}>
+                <Caption>{clock(run.Started, lang)}</Caption>
+                {/* A run with nothing to do completed too. The line below says
+                    what it found. */}
+                {failed(run) ? (
+                  <Badge label={t("history.failed")} tone="fail" />
+                ) : run.Stopped ? (
+                  <Badge label={t("status.stopped")} />
+                ) : (
+                  <Badge label={t("history.ok")} tone="ok" />
+                )}
+              </View>
+              {line ? <Body>{line}</Body> : null}
+              {run.Stopped ? <Caption>{t("history.stopped")}</Caption> : null}
             </View>
-            <Body>{failed(run) ? failureLine(run.Err, run.Failure, t, lang) : counters(run, t, lang)}</Body>
-            {run.Stopped ? <Caption>{t("history.stopped")}</Caption> : null}
-          </View>
-        ))}
+          );
+        })}
       </Section>
 
       {error ? <Caption>{error}</Caption> : null}

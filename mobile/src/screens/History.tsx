@@ -11,10 +11,9 @@ import { failureLine } from "../../../web/src/lib/failure";
 import { jobNamesInOrder } from "../../../web/src/lib/jobOrder";
 import { runLength } from "../../../web/src/lib/runLength";
 import { api, failed, touched, type Entry, type Job, type Run, type Touch } from "../api";
-import { isPerfectlyIdle } from "../eggs";
 import { fileWay, lineJob } from "../fileWay";
 import { Glyph } from "../glyphs";
-import { useT, type T } from "../i18n";
+import { useT } from "../i18n";
 import { JobChips } from "../jobChips";
 import { ListHead, ListSearch, Narrowed, type SortDir } from "../listHead";
 import { space, text } from "../theme";
@@ -40,7 +39,7 @@ import { capitalized } from "../../../web/src/lib/capitalized";
 import { clock } from "../clock";
 import { useFrame } from "../frame";
 import { FILE_COLUMNS, filesFit, RUN_COLUMNS, runsFit } from "../historyColumns";
-import { runFigures } from "../runLine";
+import { counters } from "../runLine";
 import { bytes } from "../usage";
 
 /**
@@ -729,6 +728,7 @@ function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; jobs: Job[
   }
   const run = opened?.run;
   const length = run ? runLength(run, t) : null;
+  const line = !run ? "" : failed(run) ? failureLine(run.Err, run.Failure, t, lang) : counters(run, t, lang);
 
   return (
     <Sheet open={opened !== null} title={opened?.job ?? ""} onClose={onClose} centred>
@@ -736,7 +736,7 @@ function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; jobs: Job[
         <>
           <Caption>{clock(run.Started, lang)}</Caption>
           {length ? <Pair label={t("overview.duration")} value={length} /> : null}
-          <Body>{failed(run) ? failureLine(run.Err, run.Failure, t, lang) : counters(run, t, lang)}</Body>
+          {line ? <Body>{line}</Body> : null}
           {run.Stopped ? <Caption>{t("history.stopped")}</Caption> : null}
         </>
       ) : null}
@@ -844,15 +844,6 @@ function tone(item: Touch): "ok" | "warn" | "fail" | "neutral" {
   return "neutral";
 }
 
-
-export function counters(run: Run, t: T, lang: string): string {
-  const parts = runFigures(run, t, lang);
-  if (parts.length === 0) {
-    if (isPerfectlyIdle(run.ID, run.Unchanged)) return t("history.perfectlyIdle");
-    return t("preview.identical", { count: run.Unchanged });
-  }
-  return parts.join(", ");
-}
 
 const styles = StyleSheet.create({
   // No gap: the rows are pieces of one card.

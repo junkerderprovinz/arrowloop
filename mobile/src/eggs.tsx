@@ -187,14 +187,6 @@ export function useDiscoUnlock(): { offered: boolean; turned: (on: boolean) => v
   };
 }
 
-/**
- * Reports whether an idle run gets the alternative wording: every fiftieth
- * run by id, so the same run always reads the same.
- */
-export function isPerfectlyIdle(runId: number, unchanged: number): boolean {
-  return unchanged > 0 && runId > 0 && runId % 50 === 0;
-}
-
 const styles = StyleSheet.create({
   // Laid over the card, so its text does not move.
   stage: {
