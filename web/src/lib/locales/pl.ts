@@ -1252,7 +1252,7 @@ const pl: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Tryb',
   'mode.sync': 'Tylko kopiowanie',
-  'mode.syncHint': 'Wszystko, co ma źródło, przechodzi na drugą stronę. Plik, który ma tylko druga strona, zostaje dokładnie tam, gdzie jest, i nigdy nic nie jest za ciebie usuwane.',
+  'mode.syncHint': 'Wszystko, co ma źródło, przechodzi na drugą stronę. Plik, który skasujesz w źródle, zostaje po drugiej stronie, tak samo jak plik, który ma tylko druga strona: nigdy nic nie jest za ciebie usuwane.',
   'mode.mirror': 'Odbicie lustrzane',
   'mode.mirrorHint': 'Druga strona staje się dokładną kopią źródła, więc plik, którego źródło nie ma, zostaje tam usunięty. Najpierw trafia do kosza tej strony, a przebieg, który usunąłby ponad połowę wszystkiego, co zna, przerywa i mówi o tym.',
   'mode.move': 'Przenoszenie',

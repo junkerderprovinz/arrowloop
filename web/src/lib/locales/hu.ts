@@ -1252,7 +1252,7 @@ const hu: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Mód',
   'mode.sync': 'Csak másolás',
-  'mode.syncHint': 'Minden átmegy, ami a forrásnak megvan. Egy fájl, ami csak a másik oldalon van, pontosan ott marad, ahol van, és soha semmit nem törlünk helyetted.',
+  'mode.syncHint': 'Minden átmegy, ami a forrásnak megvan. Egy fájl, amit a forrásban törölsz, a másik oldalon marad, és ugyanígy egy fájl is, ami csak a másik oldalon van: soha semmit nem törlünk helyetted.',
   'mode.mirror': 'Tükrözés',
   'mode.mirrorHint': 'A másik oldal a forrás pontos másolata lesz, tehát egy fájl, ami a forrásnak nincs meg, ott törlődik. Előbb az adott oldal kukájába kerül, és az a futás, amelyik mindennek több mint a felét eltávolítaná, megáll és megmondja.',
   'mode.move': 'Áthelyezés',

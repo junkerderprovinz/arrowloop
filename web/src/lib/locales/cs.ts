@@ -1252,7 +1252,7 @@ const cs: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Režim',
   'mode.sync': 'Jen kopírovat',
-  'mode.syncHint': 'Všechno, co má zdroj, jde na druhou stranu. Soubor, který má jen druhá strana, zůstane přesně tam, kde je, a nikdy se za tebe nic nemaže.',
+  'mode.syncHint': 'Všechno, co má zdroj, jde na druhou stranu. Soubor, který smažeš ve zdroji, zůstane na druhé straně, stejně jako soubor, který má jen druhá strana: nikdy se za tebe nic nemaže.',
   'mode.mirror': 'Zrcadlit',
   'mode.mirrorHint': 'Druhá strana se stane přesnou kopií zdroje, takže soubor, který zdroj nemá, se tam smaže. Nejdřív jde do koše té strany, a běh, který by odstranil víc než polovinu všeho, co zná, se zastaví a řekne to.',
   'mode.move': 'Přesunout',

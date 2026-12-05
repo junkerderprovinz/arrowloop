@@ -1252,7 +1252,7 @@ const ms: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Mod',
   'mode.sync': 'Salin sahaja',
-  'mode.syncHint': 'Semua yang ada pada sumber berpindah ke seberang. Fail yang hanya ada pada sisi lain kekal tepat di tempatnya, dan tiada apa-apa yang pernah dibuang untukmu.',
+  'mode.syncHint': 'Semua yang ada pada sumber berpindah ke seberang. Fail yang kamu padam pada sumber kekal di sisi lain, begitu juga fail yang hanya ada pada sisi lain: tiada apa-apa yang pernah dibuang untukmu.',
   'mode.mirror': 'Cermin',
   'mode.mirrorHint': 'Sisi lain menjadi salinan tepat sumber, jadi fail yang tiada pada sumber dipadam di sana. Ia masuk dulu ke tong sampah sisi itu, dan larian yang akan membuang lebih separuh daripada semua yang diketahuinya berhenti dan memberitahu.',
   'mode.move': 'Pindahkan',

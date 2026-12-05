@@ -1324,7 +1324,7 @@ export const en = {
   // what it removes and what it leaves.
   'mode.label': 'Mode',
   'mode.sync': 'Copy only',
-  'mode.syncHint': 'Everything the source has goes across. A file only the other side has is left exactly where it is, and nothing is ever removed for you.',
+  'mode.syncHint': 'Everything the source has goes across. A file you delete on the source stays on the other side, and so does a file only the other side has: nothing is ever removed for you.',
   'mode.mirror': 'Mirror',
   'mode.mirrorHint': 'The other side becomes an exact copy of the source, so a file the source does not have is deleted there. It goes into that side\'s trash first, and a run that would remove more than half of everything it knows about stops and says so.',
   'mode.move': 'Move',
@@ -3960,7 +3960,7 @@ export const de: Translations = {
   // what it removes and what it leaves.
   'mode.label': 'Modus',
   'mode.sync': 'Nur kopieren',
-  'mode.syncHint': 'Alles, was die Quelle hat, geht hinüber. Eine Datei, die nur die andere Seite hat, bleibt genau da liegen, und es wird nie etwas für dich entfernt.',
+  'mode.syncHint': 'Alles, was die Quelle hat, geht hinüber. Eine Datei, die du an der Quelle löschst, bleibt auf der anderen Seite, genauso eine, die nur die andere Seite hat: Es wird nie etwas für dich entfernt.',
   'mode.mirror': 'Spiegeln',
   'mode.mirrorHint': 'Die andere Seite wird eine genaue Kopie der Quelle, eine Datei, die die Quelle nicht hat, wird dort also gelöscht. Sie landet zuerst im Papierkorb dieser Seite, und ein Lauf, der mehr als die Hälfte aller bekannten Dateien entfernen würde, bricht ab und sagt es.',
   'mode.move': 'Verschieben',

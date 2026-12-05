@@ -1252,7 +1252,7 @@ const vi: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Chế độ',
   'mode.sync': 'Chỉ sao chép',
-  'mode.syncHint': 'Mọi thứ nguồn có đều sang bên kia. Tệp mà chỉ bên kia có vẫn nằm đúng chỗ của nó, và không bao giờ có gì bị xóa thay cho bạn.',
+  'mode.syncHint': 'Mọi thứ nguồn có đều sang bên kia. Tệp bạn xóa ở nguồn vẫn nằm ở bên kia, tệp mà chỉ bên kia có cũng vậy: không bao giờ có gì bị xóa thay cho bạn.',
   'mode.mirror': 'Nhân bản',
   'mode.mirrorHint': 'Bên kia trở thành bản sao chính xác của nguồn, nên tệp mà nguồn không có sẽ bị xóa ở đó. Nó vào thùng rác của bên đó trước, và một lượt chạy sẽ xóa hơn một nửa tất cả những gì nó biết thì dừng lại và nói ra.',
   'mode.move': 'Di chuyển',

@@ -1252,7 +1252,7 @@ const ca: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Mode',
   'mode.sync': 'Només copiar',
-  'mode.syncHint': 'Tot el que té l\'origen passa a l\'altra banda. Un fitxer que només té l\'altra banda es queda exactament on és, i mai no s\'elimina res per tu.',
+  'mode.syncHint': 'Tot el que té l\'origen passa a l\'altra banda. Un fitxer que esborres a l\'origen es queda a l\'altra banda, i també un fitxer que només té l\'altra banda: mai no s\'elimina res per tu.',
   'mode.mirror': 'Emmirallar',
   'mode.mirrorHint': 'L\'altra banda esdevé una còpia exacta de l\'origen, de manera que un fitxer que l\'origen no té s\'hi esborra. Passa primer per la paperera d\'aquella banda, i una execució que trauria més de la meitat de tot el que coneix s\'atura i ho diu.',
   'mode.move': 'Moure',

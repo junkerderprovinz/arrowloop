@@ -1252,7 +1252,7 @@ const id: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Mode',
   'mode.sync': 'Hanya menyalin',
-  'mode.syncHint': 'Semua yang dimiliki sumber pindah ke seberang. Berkas yang hanya dimiliki sisi lain tetap persis di tempatnya, dan tidak pernah ada yang dihapus untukmu.',
+  'mode.syncHint': 'Semua yang dimiliki sumber pindah ke seberang. Berkas yang kamu hapus di sumber tetap ada di sisi lain, begitu juga berkas yang hanya dimiliki sisi lain: tidak pernah ada yang dihapus untukmu.',
   'mode.mirror': 'Cermin',
   'mode.mirrorHint': 'Sisi lain menjadi salinan persis dari sumber, jadi berkas yang tidak dimiliki sumber dihapus di sana. Ia masuk dulu ke tempat sampah sisi itu, dan jalan yang akan menghapus lebih dari separuh semua yang dikenalnya berhenti dan mengatakannya.',
   'mode.move': 'Pindahkan',

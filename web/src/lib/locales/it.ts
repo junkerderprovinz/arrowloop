@@ -1252,7 +1252,7 @@ const it: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Modalità',
   'mode.sync': 'Solo copiare',
-  'mode.syncHint': 'Tutto quello che ha la sorgente passa dall\'altra parte. Un file che ha solo l\'altro lato resta esattamente dov\'è, e non viene mai rimosso niente al posto tuo.',
+  'mode.syncHint': 'Tutto quello che ha la sorgente passa dall\'altra parte. Un file che elimini dalla sorgente resta dall\'altro lato, come pure un file che ha solo l\'altro lato: non viene mai rimosso niente al posto tuo.',
   'mode.mirror': 'Rispecchiare',
   'mode.mirrorHint': 'L\'altro lato diventa una copia esatta della sorgente, quindi un file che la sorgente non ha viene eliminato lì. Passa prima dal cestino di quel lato, e un\'esecuzione che toglierebbe più della metà di tutto quello che conosce si ferma e lo dice.',
   'mode.move': 'Spostare',

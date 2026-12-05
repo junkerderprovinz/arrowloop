@@ -1252,7 +1252,7 @@ const da: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Tilstand',
   'mode.sync': 'Kun kopiering',
-  'mode.syncHint': 'Alt, hvad kilden har, går over. En fil, som kun den anden side har, bliver liggende præcis hvor den ligger, og der bliver aldrig fjernet noget for dig.',
+  'mode.syncHint': 'Alt, hvad kilden har, går over. En fil, du sletter i kilden, bliver liggende på den anden side, og det gør en fil, som kun den anden side har, også: der bliver aldrig fjernet noget for dig.',
   'mode.mirror': 'Spejling',
   'mode.mirrorHint': 'Den anden side bliver en nøjagtig kopi af kilden, så en fil, som kilden ikke har, bliver slettet der. Den ryger først i den sides papirkurv, og en kørsel, der ville fjerne mere end halvdelen af alt, den kender, stopper og siger det.',
   'mode.move': 'Flytning',

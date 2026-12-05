@@ -1252,7 +1252,7 @@ const tr: Translations = {
   // somebody mirrors the wrong way round.
   'mode.label': 'Mod',
   'mode.sync': 'Sadece kopyala',
-  'mode.syncHint': 'Kaynakta ne varsa karşıya geçer. Yalnızca öteki tarafta olan bir dosya tam olduğu yerde kalır ve senin adına asla bir şey silinmez.',
+  'mode.syncHint': 'Kaynakta ne varsa karşıya geçer. Kaynakta sildiğin bir dosya öteki tarafta kalır, yalnızca öteki tarafta olan bir dosya da öyle: senin adına asla bir şey silinmez.',
   'mode.mirror': 'Aynala',
   'mode.mirrorHint': 'Öteki taraf kaynağın birebir kopyası olur, yani kaynakta olmayan bir dosya orada silinir. Önce o tarafın çöp kutusuna gider, ve bildiği her şeyin yarısından fazlasını kaldıracak bir çalışma durur ve bunu söyler.',
   'mode.move': 'Taşı',
