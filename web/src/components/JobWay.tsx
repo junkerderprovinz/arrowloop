@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 
 import { brandMark } from './brandMarks'
 import { DirectionSwitch } from './Direction'
@@ -10,6 +10,7 @@ import { hueVars } from '../lib/appearance'
 import { placeOf } from '../lib/entryLabel'
 import { Button } from '../lib/glimstone/Button'
 import { Card } from '../lib/glimstone/Card'
+import { FieldError } from '../lib/glimstone/FieldError'
 import { useHost } from '../lib/host'
 import { useT } from '../lib/i18n'
 import { isLocalTarget } from '../lib/localTarget'
@@ -69,6 +70,7 @@ export function JobWay({
   onDirection,
   known,
   remotes,
+  problem,
 }: {
   left: string
   right: string
@@ -78,6 +80,8 @@ export function JobWay({
   onDirection: (next: Direction) => void
   known: Known[]
   remotes: Remote[]
+  /** Why one of the sides cannot be taken, said under that side. */
+  problem?: { side: Side; text: string }
 }) {
   const { t } = useT()
   const row = useRef<HTMLDivElement>(null)
@@ -89,9 +93,23 @@ export function JobWay({
       data-stacked={stacked || undefined}
       className={stacked ? 'flex flex-col items-stretch' : 'grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] [direction:ltr]'}
     >
-      <SideCard label={t('edit.left')} path={left} onChange={onLeft} known={known} remotes={remotes} />
+      <SideCard
+        label={t('edit.left')}
+        path={left}
+        onChange={onLeft}
+        known={known}
+        remotes={remotes}
+        problem={problem?.side === 'left' ? problem.text : undefined}
+      />
       <WayLink direction={direction} onChange={onDirection} stacked={stacked} />
-      <SideCard label={t('edit.right')} path={right} onChange={onRight} known={known} remotes={remotes} />
+      <SideCard
+        label={t('edit.right')}
+        path={right}
+        onChange={onRight}
+        known={known}
+        remotes={remotes}
+        problem={problem?.side === 'right' ? problem.text : undefined}
+      />
     </div>
   )
 }
@@ -164,14 +182,17 @@ function SideCard({
   onChange,
   known,
   remotes,
+  problem,
 }: {
   label: string
   path: string
   onChange: (next: string) => void
   known: Known[]
   remotes: Remote[]
+  problem?: string
 }) {
   const { t } = useT()
+  const problemId = useId()
   const { drives } = usePlaces()
   const [picking, setPicking] = useState(false)
   const face = placeFace(path, remotes, drives)
@@ -203,7 +224,14 @@ function SideCard({
             <Button label={t('pick.open')} labelKey="pick.open" glyph={<IconFolder />} onClick={() => setPicking(true)} />
           </span>
         </div>
-        <Text value={folder} onChange={(next) => onChange(target === undefined ? next : `${target}:${next}`)} label={label} mono />
+        <Text
+          value={folder}
+          onChange={(next) => onChange(target === undefined ? next : `${target}:${next}`)}
+          label={label}
+          mono
+          problem={problem ? problemId : undefined}
+        />
+        {problem && <FieldError id={problemId}>{problem}</FieldError>}
         <FolderPicker
           open={picking}
           known={known}

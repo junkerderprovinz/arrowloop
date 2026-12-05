@@ -20,7 +20,6 @@ import { isAccount } from "../space";
 import { animateNext, useMotion } from "../motion";
 import { ADVANCED_SPOTS, durationWritten, spotOf, type Spot } from "../jobSpot";
 import { nameFromSides, startingJob } from "../jobName";
-import { nestedSide } from "../nestedSides";
 import { rootWritten } from "../rootTarget";
 import { vpnChoiceShown, vpnOptions } from "../vpn";
 import { nextJobOptions } from "../nextJob";
@@ -73,6 +72,7 @@ import {
 } from "../../../web/src/lib/minAge.data";
 import { targetLabel } from "../../../web/src/lib/targetLabels";
 import { nameAndKind, providerName } from "../../../web/src/lib/optionHint";
+import { sideClash } from "../../../web/src/lib/sideClash";
 
 // Creates and edits a job. It edits the configuration file's own fields and
 // writes the whole file back through /api/config, as the desktop editor does.
@@ -1101,9 +1101,8 @@ function problemOf(job: JobConfig, remotes: Remote[], t: T): { spot: Spot; text:
   if (!job.right.trim()) return { spot: "right", text: t("phone.needSide") };
   // The engine refuses these too, since a configuration can also arrive by
   // backup.
-  if (bothSidesOnePlace(job.left, job.right)) return { spot: "right", text: t("edit.sameSides") };
-  const nested = nestedSide(job);
-  if (nested) return { spot: nested.spot, text: t("edit.nestedSides", { folder: nested.folder }) };
+  const clash = sideClash(job);
+  if (clash) return { spot: clash.spot, text: t(clash.key, clash.vars) };
   const readOnly = rootWritten(job, remotes);
   if (readOnly) return { spot: readOnly, text: t("edit.rootReadOnly") };
   return null;
@@ -1282,23 +1281,6 @@ function DayChip({ label, on, onPress }: { label: string; on: boolean; onPress: 
       <Text style={[styles.dayText, on ? { color: chosen.ink, fontWeight: "600" } : { color: p.textSub }]}>{label}</Text>
     </Press>
   );
-}
-
-/**
- * Reports whether both sides name the same place, mirroring `sameSide` in
- * internal/job/job.go, which is what actually refuses the job. Trailing
- * separators are ignored; case is not folded, since backends differ on it.
- */
-export function bothSidesOnePlace(left: string, right: string): boolean {
-  const trim = (s: string) => {
-    let out = s.trim();
-    // A lone separator is a real path, so it keeps its character.
-    while (out.length > 1 && (out.endsWith("/") || out.endsWith("\\"))) out = out.slice(0, -1);
-    return out;
-  };
-  const a = trim(left ?? "");
-  const b = trim(right ?? "");
-  return a !== "" && a === b;
 }
 
 const styles = StyleSheet.create({

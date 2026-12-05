@@ -1,4 +1,4 @@
-import { Children, Fragment, isValidElement, useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { Children, Fragment, isValidElement, useCallback, useEffect, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { jobCopy, uniqueName } from '../lib/jobCopy.data'
 import { byJobOrder } from '../lib/jobOrder'
 
@@ -298,11 +298,13 @@ export function JobSides({
   known,
   remotes,
   patch,
+  problem,
 }: {
   job: RawJob
   known: Known[]
   remotes: Remote[]
   patch: (next: Partial<RawJob>) => void
+  problem?: ComponentProps<typeof JobWay>['problem']
 }) {
   return (
     <JobWay
@@ -318,6 +320,7 @@ export function JobSides({
       }
       known={known}
       remotes={remotes}
+      problem={problem}
     />
   )
 }

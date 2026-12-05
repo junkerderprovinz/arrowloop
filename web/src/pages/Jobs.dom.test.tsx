@@ -665,3 +665,40 @@ describe('Run now on the Jobs page', () => {
     await waitFor(() => expect(saved).toHaveBeenCalled())
   })
 })
+
+describe('a job whose sides clash', () => {
+  /** Opens the job in its window and presses Save. */
+  async function saveWith(left: string, right: string) {
+    config.mockImplementation(() => Promise.resolve({ jobs: [{ name: 'photos', left, right, state: 'state/photos.db' }] }))
+    page({ jobs: [job('photos', { left, right })] })
+    await loaded()
+    fireEvent.click(within(row('photos')).getByRole('button', { name: 'More' }))
+    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Edit' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Edit photos' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    return dialog
+  }
+
+  /** The line a side's field is described by, which is where its problem is said. */
+  function said(dialog: HTMLElement, side: string) {
+    const id = within(dialog).getByRole('textbox', { name: side }).getAttribute('aria-describedby')
+    return id ? document.getElementById(id)?.textContent : undefined
+  }
+
+  it('says at the inner side that it lies inside the other, and sends nothing', async () => {
+    const dialog = await saveWith('D:\\Photos', 'd:/photos/2026/')
+    expect(said(dialog, 'Right side')).toBe(en['edit.nestedSides'].replace('{folder}', '2026'))
+    expect(saveConfig).not.toHaveBeenCalled()
+  })
+
+  it('says at the right side that both sides are one place', async () => {
+    const dialog = await saveWith('nas:photos', 'nas:photos/')
+    expect(said(dialog, 'Right side')).toBe(en['edit.sameSides'])
+    expect(saveConfig).not.toHaveBeenCalled()
+  })
+
+  it('lets two folders that only begin alike through', async () => {
+    await saveWith('/mnt/user/photos', '/mnt/user/photos-backup')
+    await waitFor(() => expect(saveConfig).toHaveBeenCalled())
+  })
+})
