@@ -191,6 +191,8 @@ export interface JobConfig {
   transfers?: number;
   emptyDirs?: boolean;
   metadata?: boolean;
+  /** Keeps symlinks on local and SFTP sides as symlinks. */
+  links?: boolean;
   brakePercent?: number;
   changePercent?: number;
   /**

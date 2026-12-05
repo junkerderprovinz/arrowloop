@@ -100,6 +100,15 @@ export const RELEASES: Release[] = [
         id: 'apps-listen',
         text: 'new.change.appsListen',
       },
+      {
+        id: 'keep-links',
+        at: ['/jobs/:name'],
+        via: 'edit-job',
+        go: '/jobs',
+        where: ['nav.jobs', 'new.where.jobPage'],
+        text: 'new.change.keepLinks',
+        names: { option: 'edit.links' },
+      },
     ],
   },
   {

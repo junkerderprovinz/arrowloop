@@ -75,7 +75,8 @@ backends say; see [Configuring a job](configuration.md#upper-and-lower-case).
 ## What it will not carry
 
 Symbolic links, sockets, pipes, devices and Windows junctions are not synced,
-and are **named in the report**. rclone's local backend drops them from its
+and are **named in the report**. A job with `links` is the exception for
+links, described below. rclone's local backend drops them from its
 listing after one log line, so a library caller cannot tell one apart from a
 file that is not there, and they have to be found separately. Saying nothing
 would be the worst outcome, since you would be told the folder is in sync while
@@ -83,10 +84,18 @@ part of it was never looked at. Only local sides can be inspected this way,
 because only a local side has a filesystem underneath to ask.
 
 Following a link would turn one shortcut into a second full copy on the other
-side; writing rclone's `.rclonelink` text file would produce something nothing
-else can read. Neither is obviously right, so they are reported and left.
-Since no later run will do better, they never mark a run as failed, however
-often they come back.
+side, so by default links are reported and left. Since no later run will do
+better, they never mark a run as failed, however often they come back.
+
+A job with `links` keeps them. rclone lists each link in a local folder or on an
+SFTP server as a small file named after it plus `.rclonelink`, holding the path
+it points to, and the engine compares, copies, renames and trashes that like any
+file. A local folder or an SFTP server writes it back as a link. The path is
+kept as written, which makes a faithful copy of a tree: a link to an absolute
+path, or one leading out of the folder, points to the same place on the other
+side, whether or not anything is there. SFTP cannot set a link's modification
+time, so a link written there has the time it was made, and the path it holds
+is what tells whether it changed.
 
 Hard links sync as ordinary files: two names for the same data arrive as two
 independent copies. Nothing is lost, but the sharing is.

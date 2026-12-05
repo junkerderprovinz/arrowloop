@@ -200,6 +200,7 @@ const NAMES: Record<string, TranslationKey> = {
   link_password: 'opt.linkPassword',
   link_scope: 'opt.linkScope',
   link_type: 'opt.linkType',
+  links: 'opt.links',
   list_chunk: 'opt.listChunk',
   list_folder_burst: 'opt.listFolderBurst',
   list_folder_limit: 'opt.listFolderLimit',

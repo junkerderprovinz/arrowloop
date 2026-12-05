@@ -177,6 +177,12 @@ var ownOptions = map[string][]Option{
 	"smb": {{Name: shareKey, Help: "The share the test opens, for a server that does not list its shares", Essential: true, Type: "string"}},
 }
 
+// jobOptions are rclone options a job sets for itself, so the target form
+// leaves them out.
+var jobOptions = map[string]map[string]bool{
+	"sftp": {"links": true},
+}
+
 func ownOption(backend, key string) bool {
 	for _, o := range ownOptions[backend] {
 		if o.Name == key {
@@ -218,6 +224,9 @@ func Backends() []Backend {
 			NeedsToken: tokenBackends[info.Name], TrustsCertificate: slices.Contains(pinnable, info.Name),
 		}
 		for _, o := range info.Options {
+			if jobOptions[info.Name][o.Name] {
+				continue
+			}
 			b.Options = append(b.Options, Option{
 				Name:      o.Name,
 				Help:      firstLine(o.Help),

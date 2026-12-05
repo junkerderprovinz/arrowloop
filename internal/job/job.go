@@ -576,6 +576,11 @@ type Job struct {
 	EmptyDirs bool `json:"emptyDirs,omitempty"`
 	Metadata  bool `json:"metadata,omitempty"`
 
+	// Links keeps a symlink on a local or SFTP side a symlink on the other
+	// side, instead of naming it as something the job does not carry or
+	// copying what it points at. See engine.Options.Links.
+	Links bool `json:"links,omitempty"`
+
 	// BrakePercent, ChangePercent and BrakeFloor are pointers because "0"
 	// switches a brake off, and that has to be typed on purpose.
 	BrakePercent  *int `json:"brakePercent,omitempty"`
@@ -1122,6 +1127,7 @@ func (j Job) Options() (engine.Options, error) {
 		Exclude:   excl,
 		EmptyDirs: j.EmptyDirs,
 		Metadata:  j.Metadata,
+		Links:     j.Links,
 		// Nil means ask the backends.
 		ForceFoldCase: j.FoldCase,
 	}, nil
