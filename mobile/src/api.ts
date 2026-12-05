@@ -12,6 +12,7 @@ import type { Failure } from "../../web/src/lib/failure";
 import type { FortressInfo, FortressLeft, FortressPermission } from "../../web/src/lib/fortress";
 import type { ImportPlan } from "../../web/src/lib/importPlan";
 import type { JobGroup } from "../../web/src/lib/jobGroups";
+import type { Shared } from "../../web/src/lib/shares";
 import type { VpnField, VpnState } from "../../web/src/lib/vpn";
 import { learnTargets } from "../../web/src/lib/targetLabels";
 
@@ -197,6 +198,8 @@ export interface JobConfig {
   transfers?: number;
   emptyDirs?: boolean;
   metadata?: boolean;
+  /** Keeps symlinks on local and SFTP sides as symlinks. */
+  links?: boolean;
   brakePercent?: number;
   changePercent?: number;
   /**
@@ -754,7 +757,7 @@ export const api = {
   aboutRemote: (remote: string) => call<Usage>(`/api/remotes/${name(remote)}/about`),
 
   /** The versions the engine is made of, for the Components card. */
-  buildVersions: () => call<{ arrowloop: string; rclone: string }>("/api/versions"),
+  buildVersions: () => call<{ arrowloop: string; rclone: string; age?: string }>("/api/versions"),
 
   /** The engine build's version, whether it has a window, whether it can pair and whether it has the built-in VPN. */
   capabilities: () =>
@@ -783,6 +786,8 @@ export const api = {
     call<ConnectInfo>("/api/connect/join", { method: "POST", body: JSON.stringify({ phrase }) }),
   /** The phone's engine has no password, so the words come back without one. */
   revealPhrase: () => call<Phrase>("/api/connect/reveal", { method: "POST", body: "{}" }),
+  /** This install's key as 64 hex characters, for a backup. */
+  showKey: () => call<{ key: string }>("/api/key/show", { method: "POST", body: "{}" }),
   leaveGroup: () => call<void>("/api/connect", { method: "DELETE" }),
   /** What the others call this phone; empty for the engine's host name. */
   renameInstance: (instance: string) =>
@@ -813,6 +818,8 @@ export const api = {
     call<RelayConfig>("/api/relay/config", { method: "PUT", body: JSON.stringify(change) }),
   /** The other instances of the group with their jobs. */
   instances: () => call<OtherInstance[]>("/api/instances"),
+  /** The folders another instance of the group shares. */
+  instanceShares: (id: string) => call<Shared[]>(`/api/instances/${name(id)}/shares`),
   runOnInstance: (id: string, job: string) =>
     call<void>(`/api/instances/${name(id)}/jobs/${name(job)}/run`, { method: "POST" }),
   stopOnInstance: (id: string, job: string) =>

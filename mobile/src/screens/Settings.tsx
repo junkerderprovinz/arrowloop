@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import Constants from "expo-constants";
 import { api } from "../api";
+import { AppKeySection } from "../appKeySection";
 import { AutoBackupSection } from "../autoBackup";
 import { HistorySection } from "../historySection";
 import { SystemLogSection } from "../systemLogSection";
@@ -52,7 +53,8 @@ import {
   type ThemeChoice,
 } from "../settings";
 import { GLIMSTONE_VERSION } from "../glimstone/version";
-import { COFFEE, DISCORD, PAYPAL, RCLONE_REPO, REPO } from "../../../web/src/lib/donate";
+import { toolRows } from "../toolRows";
+import { COFFEE, DISCORD, PAYPAL, REPO } from "../../../web/src/lib/donate";
 import { componentText } from "@glimstone/core/componentTexts";
 import { ComponentsSection, VersionSection } from "../infoCards";
 import { updatesFrom } from "../store";
@@ -170,7 +172,7 @@ export function Settings() {
   const [crypto, setCrypto] = useState(false);
   const [dockerCopied, setDockerCopied] = useState(false);
   const [reportCopied, setReportCopied] = useState(false);
-  const [rclone, setRclone] = useState<string | null>(null);
+  const [built, setBuilt] = useState<{ rclone: string; age?: string } | null>(null);
   const [updates, setUpdates] = useState(updatesFrom(""));
   const words = useMemo(() => componentText(lang), [lang]);
   const [removing, setRemoving] = useState(false);
@@ -351,7 +353,7 @@ export function Settings() {
       () => setVersion(null),
     );
     api.buildVersions().then(
-      (v) => setRclone(v.rclone),
+      (v) => setBuilt(v),
       () => {},
     );
     engine.installer().then(
@@ -1062,6 +1064,10 @@ export function Settings() {
         <AutoBackupSection hue={11} />
       </OnTile>
 
+      <OnTile section="appKey">
+        <AppKeySection hue={14} />
+      </OnTile>
+
       <OnTile section="history">
         <HistorySection hue={12} />
       </OnTile>
@@ -1210,7 +1216,7 @@ export function Settings() {
       <OnTile section="components">
         <ComponentsSection
           words={words}
-          rows={rclone ? [{ name: "rclone", kind: "tool", hint: t("info.rcloneHint"), version: rclone, repoUrl: RCLONE_REPO }] : []}
+          rows={toolRows(built, { rclone: t("info.rcloneHint"), age: t("info.ageHint") })}
           hue={1}
         />
       </OnTile>

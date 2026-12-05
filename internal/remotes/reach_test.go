@@ -7,6 +7,8 @@ import (
 	// In the program main fills the registry; without this the test would see
 	// only the few backends this package imports.
 	_ "github.com/rclone/rclone/backend/all"
+
+	_ "github.com/junkerderprovinz/arrowloop/internal/peerfs"
 )
 
 // A provider whose backend is not compiled in is filtered out of Providers()

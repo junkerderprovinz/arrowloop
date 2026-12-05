@@ -39,12 +39,8 @@ var errUnfinished = errors.New("the key file was never finished")
 // LoadKey returns the key from KeyEnv, or from the file beside the given
 // configuration file, drawing and writing one on first use.
 func LoadKey(configPath string) ([]byte, error) {
-	if raw := strings.TrimSpace(os.Getenv(KeyEnv)); raw != "" {
-		key, err := parseKey(raw)
-		if err != nil {
-			return nil, fmt.Errorf("%s: %w", KeyEnv, err)
-		}
-		return key, nil
+	if key, set, err := envKey(); set {
+		return key, err
 	}
 
 	dir := filepath.Dir(configPath)
@@ -53,14 +49,11 @@ func LoadKey(configPath string) ([]byte, error) {
 	if !needsKey(err) {
 		return key, err
 	}
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return nil, fmt.Errorf("prepare %s: %w", dir, err)
+	unlock, err := lockKey(path)
+	if err != nil {
+		return nil, err
 	}
-	lock := flock.New(path + ".lock")
-	if err := lock.Lock(); err != nil {
-		return nil, fmt.Errorf("lock %s: %w", lock.Path(), err)
-	}
-	defer lock.Unlock()
+	defer unlock()
 
 	// Another start may have written the key while this one waited.
 	key, err = readKey(path)
@@ -72,9 +65,46 @@ func LoadKey(configPath string) ([]byte, error) {
 			return nil, fmt.Errorf("%s holds no complete key, but %s was made with the one it should hold: put the key back or set %s to it", path, used, KeyEnv)
 		}
 	}
-	key = make([]byte, 32)
+	return drawKeyFile(path)
+}
+
+func envKey() (key []byte, set bool, err error) {
+	raw := strings.TrimSpace(os.Getenv(KeyEnv))
+	if raw == "" {
+		return nil, false, nil
+	}
+	key, err = parseKey(raw)
+	if err != nil {
+		return nil, true, fmt.Errorf("%s: %w", KeyEnv, err)
+	}
+	return key, true, nil
+}
+
+// lockKey keeps every other start away from the key until unlock is called.
+func lockKey(path string) (unlock func(), err error) {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return nil, fmt.Errorf("prepare %s: %w", dir, err)
+	}
+	lock := flock.New(path + ".lock")
+	if err := lock.Lock(); err != nil {
+		return nil, fmt.Errorf("lock %s: %w", lock.Path(), err)
+	}
+	return func() { _ = lock.Unlock() }, nil
+}
+
+func drawKey() ([]byte, error) {
+	key := make([]byte, 32)
 	if _, err := rand.Read(key); err != nil {
 		return nil, fmt.Errorf("draw a key: %w", err)
+	}
+	return key, nil
+}
+
+func drawKeyFile(path string) ([]byte, error) {
+	key, err := drawKey()
+	if err != nil {
+		return nil, err
 	}
 	if err := writeKey(path, key); err != nil {
 		return nil, fmt.Errorf("write %s: %w", path, err)

@@ -84,10 +84,13 @@ again for it, apart from the sign-in a restart always cost before.
 
 The key comes from `ARROWLOOP_APP_KEY`, 64 hexadecimal characters such as
 `openssl rand -hex 32` prints, or without it from `/config/app.key`, drawn on
-the first start. A copy of all of `/config` carries that file too, so setting
-the variable keeps the key out of it. Keep the key: under another one
-`signin.json` does not open, and the container refuses to start until the old
-key is back or the file is deleted.
+the first start. The sign-in, the pairing and the VPN logins are sealed with
+[age](https://age-encryption.org) to a post-quantum hybrid key made from it,
+so the key alone is enough to open them again. Files an older version sealed
+are sealed this way at the next start. A copy of all of `/config` carries
+`app.key` too, so setting the variable keeps the key out of it. Keep the key:
+under another one `signin.json` does not open, and the container refuses to
+start until the old key is back or the file is deleted.
 
 #### A forgotten password
 
@@ -251,6 +254,19 @@ app open at all, let cron, Task Scheduler or a systemd timer start
 `ArrowLoop run-due` now and then, which runs whatever is due and exits; see
 [from the desktop app](cli.md#from-the-desktop-app).
 
+The install's key, which seals the pairing, the VPN logins and the password,
+lives in the system's key store rather than beside the configuration: in
+Credential Manager on Windows, the Keychain on macOS and the Secret Service
+(GNOME Keyring, KWallet) on Linux. A copy of the configuration folder therefore
+opens none of them. An `app.key` from an earlier version moves into
+the key store at the next start, and the file goes once the key reads back
+unchanged. Where no key store answers, such as on a Linux desktop without one,
+the key stays in `app.key` and the log says so. `ARROWLOOP_APP_KEY` wins over
+both. Moved to another computer or user account, the folder finds no key: if
+it holds a pairing, a VPN login or a password, ArrowLoop refuses to start and
+names the file, and deleting it lets ArrowLoop start so you can set that up
+again.
+
 ### As a Flatpak
 
 Add the Flatpak repository once, and new versions come through
@@ -262,11 +278,16 @@ flatpak install junkerderprovinz io.github.junkerderprovinz.arrowloop
 ```
 
 [Its page](https://junkerderprovinz.github.io/flatpak/) has an Install button
-that does both in your software centre.
+that does both in your software centre. Each release carries the same thing as
+`arrowloop.flatpakref`, and one command does both in a terminal:
+
+```sh
+flatpak install --user --from https://junkerderprovinz.github.io/flatpak/io.github.junkerderprovinz.arrowloop.flatpakref
+```
 
 Each release also carries `arrowloop-linux-amd64.flatpak` and
-`arrowloop-linux-arm64.flatpak`, for a machine that should not add the
-repository. Open the file with your software centre, or install it in a
+`arrowloop-linux-arm64.flatpak`, for a machine that cannot reach the repository
+while installing. Open the file with your software centre, or install it in a
 terminal:
 
 ```sh
@@ -276,8 +297,8 @@ flatpak install --user arrowloop-linux-amd64.flatpak
 The Flatpak brings its own WebKitGTK and pulls the GNOME runtime from Flathub,
 so nothing else needs installing. It never replaces itself, and the Info tile
 says so where the other copies show **Update automatically**. A copy from the
-file updates when you install the next release's file the same way. Its
-settings and jobs live in
+file knows the repository too and updates from it the same way. Its settings
+and jobs live in
 `~/.var/app/io.github.junkerderprovinz.arrowloop/config/ArrowLoop`.
 
 The sandbox lets ArrowLoop reach your home folder, `/media`, `/run/media` and
@@ -498,14 +519,19 @@ The APK is signed with the project's own key, so a later release installs over
 an earlier one. An APK from an ordinary CI run carries the public debug key
 instead, and has to be uninstalled before a release can be installed over it.
 
+The app seals the install's key with a key the Android Keystore never hands
+out, so a copy of the app's files opens neither the pairing nor the VPN logins.
+
 What the app keeps on the phone and what it sends where is in the
 [privacy policy](https://github.com/junkerderprovinz/arrowloop/blob/main/PRIVACY.md).
 
 ### From the phone to a computer
 
-The phone syncs with a computer the way it syncs with any server: the
-computer is a target. [Pairing](interface.md#pairing) lets the two see and
-start each other's jobs, but it moves no files.
+When ArrowLoop runs on the computer too, the shortest way is to
+[pair](interface.md#pairing) the two and share a folder, as
+[Between paired devices](#between-paired-devices) describes. Without
+ArrowLoop there, the phone syncs with the computer the way it syncs with any
+server: the computer is a target.
 
 1. Let the computer take connections. On Linux, install and start the SSH
    server, `openssh-server` on most distributions. On a Mac, switch on
@@ -522,6 +548,45 @@ Away from home, the phone reaches the computer once both are in one private
 network, as [Syncing between two places over the internet](#syncing-between-two-places-over-the-internet)
 describes.
 
+## Between paired devices
+
+Two paired ArrowLoops sync with each other's folders without SSH, a network
+share or a cloud in between. One device shares a folder, and the other uses it
+as a target. A server, the desktop app and the phone app all work both ways.
+
+1. On the device that holds the folder, open the **Pairing** tile in the
+   settings, or **Pairing** on the phone, and click **Share a folder** on the
+   **Shared folders** card. Give it the name the other devices see, pick the
+   folder and choose **Read only** or **Read and write**. Read only lets the
+   others copy from the folder, and read and write lets them change and delete
+   what is in it as well.
+2. On the other device, open **Targets**, **Connect storage and clouds**, pick
+   **Paired device**, then the device and one of the folders it shares.
+3. Create a job with a folder on this device on one side and that target on
+   the other.
+
+The device that shares decides what the others may do. It checks every
+request against its own list, a read-only folder refuses every change, and a
+path that leads out of the folder, by `..` or by a link, is refused.
+**Stop sharing** ends it at once, and the targets that used the folder stop
+working, while the folder itself keeps everything in it.
+
+The files go directly when the two devices reach each other: on one network,
+or in one private network such as Tailscale, NetBird, WireGuard or Yggdrasil,
+as [Syncing between two places over the internet](#syncing-between-two-places-over-the-internet)
+describes. Otherwise they go through the relay of the pairing. Either way they
+are sealed with the keys of the two devices, so a relay can see how much
+passes and when, but cannot read the files. The project relay carries up to
+5 MB/s and 2 GB a day for each group. A relay of your own, or an ArrowLoop
+instance that serves the relay, sets no limit.
+
+Once it is in a group, the desktop app and the phone app listen on port 8423
+for the group's calls and nothing else, on a free port when another program
+holds that one. Windows may ask once whether ArrowLoop may take connections.
+Allowing it on private networks keeps the files on the direct way, and without
+it they take the relay. A job whose other device is switched off or out of
+reach fails and says so, and the next run that gets through catches up.
+
 ## As a single binary
 
 ```bash
@@ -534,11 +599,11 @@ and every storage backend it supports.
 ## Syncing between two places over the internet
 
 ArrowLoop connects to the other side itself, over SFTP, SMB, WebDAV or a
-cloud's own interface. No file goes through a relay, since the relay that
-pairs your instances carries only their messages, and there is no account to
-sign in to, so a laptop away from home reaches the server at home only if that
-server can be reached.
-Opening its SSH port to the internet is the way not to do that.
+cloud's own interface, and there is no account to sign in to, so a laptop away
+from home reaches the server at home only if that server can be reached.
+Opening its SSH port to the internet is the way not to do that. Between
+[paired devices](#between-paired-devices) the relay carries the files when
+nothing else does, but the direct way is faster and has no daily limit.
 
 Put both machines in one network that reaches across the internet instead:
 
@@ -549,23 +614,29 @@ Put both machines in one network that reaches across the internet instead:
   Syncthing and Resilio make, taken once for every program rather than per
   program. [Headscale](https://github.com/juanfont/headscale) runs the
   coordination on your own server.
-  [NetBird](https://netbird.io) works the same way, is open source throughout
-  and can run its coordination on your own server as well.
+- **NetBird** works like Tailscale, on WireGuard with a coordination server
+  that introduces the machines, and that server is open source and runs on
+  your own machine as well.
 - **WireGuard** on its own needs nobody else's server, but one UDP port
   forwarded on the router at home.
-- **Yggdrasil** needs neither an account nor a forwarded port. Each machine
-  connects out to a public peer of its mesh and gets a fixed IPv6 address
-  made from its own key. Every machine on the mesh can reach that address, so
-  let the computer's firewall accept SSH on it only from the phone's
-  Yggdrasil address. On Android the
+- **[Yggdrasil](https://yggdrasil-network.github.io/)** needs neither an
+  account, a coordination server nor a forwarded port. Each machine connects
+  out to peers you choose or public ones and gets a fixed IPv6 address made
+  from its own key, in `200::/7`. Paired devices tell each other their
+  Yggdrasil address over the relay on their own, so between them nothing has
+  to be entered. Every machine on Yggdrasil can reach the open ports of every
+  other, so let the firewall take only what you use on its interface, such as
+  8423 for ArrowLoop, and SSH only from the phone's Yggdrasil address. On
+  Android the
   [Yggdrasil app](https://f-droid.org/packages/eu.neilalexander.yggdrasil/)
   runs as the phone's VPN, so it cannot run beside another VPN app.
 
 Then add the server in ArrowLoop as usual, under Targets, Add a server or
-share, with its name or address inside that network as the host: with
-Tailscale, the machine name it shows (`server` or
-`server.your-tailnet.ts.net`); with WireGuard, the address the tunnel gives it;
-with Yggdrasil, the address `yggdrasilctl getSelf` shows on the computer.
+share, with its name or address inside that network as the host. With
+Tailscale or NetBird that is the machine name it shows (`server` or
+`server.your-tailnet.ts.net`), with WireGuard the address the tunnel gives it,
+and with Yggdrasil the address `yggdrasilctl getSelf` shows on the computer,
+such as `200:1234::1`.
 A job between the laptop and that target then runs the same at home and away.
 While the laptop has no connection, its scheduled runs fail and say so, and
 the next one that gets through catches up.

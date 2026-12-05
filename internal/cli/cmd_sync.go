@@ -36,6 +36,7 @@ func cmdSync(ctx context.Context, args []string) error {
 		bwLimit    = fset.String("bwlimit", "", "bandwidth limit in rclone syntax, for example 1M or a timetable")
 		emptyDirs  = fset.Bool("empty-dirs", false, "also carry folders that hold no files")
 		metadata   = fset.Bool("metadata", false, "carry permissions, ownership and extended attributes where both sides can")
+		links      = fset.Bool("links", false, "keep symlinks as symlinks on local and SFTP sides")
 		verbose    = fset.Bool("v", false, "let rclone report what it is doing underneath")
 	)
 	fset.Var(&excludes, "exclude", "glob of paths to leave alone entirely, repeatable")
@@ -64,6 +65,26 @@ func cmdSync(ctx context.Context, args []string) error {
 
 	quieten(ctx, *verbose)
 
+	opt := engine.Options{
+		Compare: plan.Options{
+			ModWindow:     *modWindow,
+			QuietPeriod:   *quiet,
+			BrakePercent:  *brakePct,
+			ChangePercent: *changePct,
+			BrakeFloor:    *brakeMin,
+			Transfers:     *transfers,
+		},
+		Exclude:   exclude,
+		EmptyDirs: *emptyDirs,
+		Metadata:  *metadata,
+		Links:     *links,
+	}
+	if err := engine.StartAccounting(ctx, *bwLimit); err != nil {
+		return err
+	}
+	// The sides read the job's settings when they are opened.
+	ctx = engine.Configure(ctx, opt)
+
 	left, err := fs.NewFs(ctx, *leftPath)
 	if err != nil {
 		return fmt.Errorf("left side: %w", err)
@@ -80,24 +101,6 @@ func cmdSync(ctx context.Context, args []string) error {
 	defer db.Close()
 
 	ends := apply.Ends{Left: left, Right: right}
-	opt := engine.Options{
-		Compare: plan.Options{
-			ModWindow:     *modWindow,
-			QuietPeriod:   *quiet,
-			BrakePercent:  *brakePct,
-			ChangePercent: *changePct,
-			BrakeFloor:    *brakeMin,
-			Transfers:     *transfers,
-		},
-		Exclude:   exclude,
-		EmptyDirs: *emptyDirs,
-		Metadata:  *metadata,
-	}
-	if err := engine.StartAccounting(ctx, *bwLimit); err != nil {
-		return err
-	}
-	ctx = engine.Configure(ctx, opt)
-
 	p, compare, err := engine.Prepare(ctx, ends, db, opt)
 	if err != nil {
 		return err

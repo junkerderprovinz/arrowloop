@@ -1,6 +1,7 @@
 package security
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"crypto/sha256"
@@ -65,9 +66,15 @@ func OpenSignIn(o SignIn) (*signin.Auth, error) {
 		return nil, err
 	}
 	dir := filepath.Dir(o.ConfigPath)
-	file, err := filestore.Open(filepath.Join(dir, SignInFileName), seal)
+	outer := &fileSeal{Sealer: seal, key: o.Key}
+	file, err := filestore.Open(filepath.Join(dir, SignInFileName), outer)
 	if err != nil {
 		return nil, err
+	}
+	if outer.older {
+		if err := file.Apply(context.Background()); err != nil {
+			return nil, err
+		}
 	}
 	old, err := Open(o.ConfigPath, o.Key)
 	if err != nil {
@@ -109,6 +116,40 @@ func OpenSignIn(o SignIn) (*signin.Auth, error) {
 		Logger: slog.New(&logHandler{logf: logf, codes: o.CodeLog}),
 		Now:    o.Now,
 	})
+}
+
+// fileSeal seals signin.json as a whole with age, around the values the kit
+// seals inside it. It opens a file the kit's own sealer wrote too, and notes
+// that it did so the file can be written again with age.
+type fileSeal struct {
+	signin.Sealer
+	key   []byte
+	older bool
+}
+
+// ageHeader is how age's binary form begins.
+const ageHeader = "age-encryption.org/v1\n"
+
+// Seal puts the domain in front of plain, since age has no associated data.
+func (f *fileSeal) Seal(domain string, plain []byte) ([]byte, error) {
+	return sealAge(f.key, append([]byte(domain+"\x00"), plain...))
+}
+
+func (f *fileSeal) Open(domain string, sealed []byte) ([]byte, error) {
+	if !bytes.HasPrefix(sealed, []byte(ageHeader)) {
+		plain, err := f.Sealer.Open(domain, sealed)
+		f.older = err == nil
+		return plain, err
+	}
+	plain, err := openAge(f.key, sealed)
+	if err != nil {
+		return nil, err
+	}
+	rest, ok := bytes.CutPrefix(plain, []byte(domain+"\x00"))
+	if !ok {
+		return nil, ErrWrongKey
+	}
+	return rest, nil
 }
 
 // imported is the owner as security.json kept it. An install that set

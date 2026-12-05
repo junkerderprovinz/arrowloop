@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/rclone/rclone/fs"
+
 	"github.com/junkerderprovinz/arrowloop/internal/filter"
 )
 
@@ -29,6 +31,28 @@ func TestTheListingNamesSymlinksItCannotCarry(t *testing.T) {
 	}
 	if l.Files["projects/link.txt"] != nil || l.Files["Projects/link.txt"] != nil {
 		t.Fatal("the symlink was listed as a file")
+	}
+}
+
+func TestAKeptSymlinkIsListedAndNotNamed(t *testing.T) {
+	ctx, ci := fs.AddConfig(context.Background())
+	ci.Links = true
+	root := sideWithSubfolder(t).Root()
+	symlinkOrSkip(t, "../top.txt", filepath.Join(root, "Projects", "link.txt"))
+	side, err := fs.NewFs(ctx, root)
+	if err != nil {
+		t.Fatalf("fs: %v", err)
+	}
+
+	l, err := List(ctx, side, Options{})
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if len(l.Unsupported) != 0 {
+		t.Fatalf("unsupported %+v, want none", l.Unsupported)
+	}
+	if e := l.Files["Projects/link.txt"+fs.LinkSuffix]; e == nil || e.Size != int64(len("../top.txt")) {
+		t.Fatalf("the symlink was not listed as its translated file: %+v", l.Files)
 	}
 }
 

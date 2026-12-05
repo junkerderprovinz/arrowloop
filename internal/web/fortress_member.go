@@ -71,10 +71,12 @@ func (s *Server) openFortressLocked(st pairing.State, id member.Identity, mode g
 	cfg.Pairing = &kitfortress.Pairing{
 		Group: group.Config{
 			Previous: st.PairingPrevious,
-			LAN:      s.LAN,
+			LAN:      s.network(),
 			Store:    s.Pairing.GroupStore(),
 			Kinds:    []member.Kind{member.KindInstance},
 			Ports:    s.groupPorts(),
+			Stream:   s.sharedFolders().Stream(),
+			Upload:   s.sharedFolders().Upload(),
 			OnChange: func() {
 				s.noteMemberSeen(gen)
 				s.groupChanged()
@@ -108,7 +110,7 @@ func (s *Server) openFortressLocked(st pairing.State, id member.Identity, mode g
 // fortressLAN is the service that announces this instance to the fortress on
 // this network, started, or nil without one.
 func (s *Server) fortressLAN() *lan.Service {
-	if s.LAN == nil {
+	if s.network() == nil {
 		return nil
 	}
 	network := lan.New(lan.Config{Group: kitfortress.Multicast, Ports: s.groupPorts()})

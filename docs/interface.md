@@ -581,12 +581,11 @@ now** or **Cancel the run** works on them from there. Instances stands at the
 end of the Pairing tile, or in the sidebar once it is switched on in the
 **Sidebar** card on **Look**.
 
-Pairing carries these calls and no files. A job runs on one instance and
-syncs a folder there with a target that instance reaches, and nothing travels
-from one instance to another through the pairing or the relay. To sync the
-phone with a computer, add the computer as a target on the phone, as
-[From the phone to a computer](installing.md#from-the-phone-to-a-computer)
-describes.
+A job runs on one instance and syncs a folder there with a target that
+instance reaches. Files travel between the instances only for the folders one
+of them shares on the **Shared folders** card, which the others then use as a
+**Paired device** target, as
+[Between paired devices](installing.md#between-paired-devices) describes.
 
 A job's name on such a card opens its page, marked **On** and the name of the
 instance it belongs to. **Edit** opens the usual editor for its sides,
@@ -644,8 +643,10 @@ that. A container or a server that listens on the network announces itself on
 the multicast address `239.255.77.50`, port 8752, and where multicast does not
 reach, as from a container on a Docker bridge, it tries the other addresses of
 its own network on its port and on 8422. It goes by the address you open its
-interface at. The phone and the desktop app take no calls from the network,
-but they call the others directly once they know where they are. A call goes
+interface at. The phone and the desktop app listen on port 8423 for the group
+alone once they are in one, and announce the address of their home network.
+An instance on Yggdrasil also tells the others its Yggdrasil address over the
+relay, so they reach it there from anywhere. A call goes
 directly first and over the relay only when that fails, never both ways at
 once.
 
@@ -863,13 +864,15 @@ Over plain HTTP the session cookie crosses the wire in clear, so a machine
 reachable from outside wants TLS in front of it, with a password or without.
 
 A paired instance reaches this one directly at `/api/group/call` or through
-the relay, and only for the job list, **Run now** and **Cancel the run**, opening and saving a job, and the
-folders and target names its sides are picked from. Every other route answers
+the relay, and only for the job list, **Run now** and **Cancel the run**, opening and saving a job, the
+folders and target names its sides are picked from, and the shared folders,
+within what each of them allows. Every other route answers
 the group with 404. The direct route needs no session, like the relay socket:
 a call there carries a tag made from the twelve words and is refused before
 its body is read when the tag is wrong, and inside it is sealed and signed as
 over the relay. An instance that serves the relay
-opens `/relay/connect` for it and nothing else: it lets in only the key of its
+opens `/relay/connect` and `/relay/bridge`, where it joins two members for a
+file, for it and nothing else: it lets in only the key of its
 own group, drops everybody on it when the switch goes off or it leaves the
 group, and answers 404 there while it does not serve. It has to be approved here first,
 and it never sees the settings, the targets, the trash or the twelve words.

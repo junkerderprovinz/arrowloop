@@ -9,6 +9,7 @@ import (
 
 	"github.com/junkerderprovinz/parleyport/kit/group"
 
+	"github.com/junkerderprovinz/arrowloop/internal/direct"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 )
 
@@ -27,6 +28,14 @@ var groupAllowlist = []string{
 	"POST /api/connect/devices/{id}/approve",
 	"POST /api/connect/devices/{id}/refuse",
 	"POST " + changedPhrasePath,
+	"GET /api/peer/v1/shares",
+	"GET /api/peer/v1/list",
+	"GET /api/peer/v1/stat",
+	"POST /api/peer/v1/mkdir",
+	"POST /api/peer/v1/rmdir",
+	"POST /api/peer/v1/delete",
+	"POST /api/peer/v1/mtime",
+	"POST /api/peer/v1/move",
 }
 
 func TestTheGroupRoutesAreTheAllowlist(t *testing.T) {
@@ -93,5 +102,16 @@ func TestTheGroupReachesNothingElse(t *testing.T) {
 func TestTheDirectRouteIsWhereTheGroupCalls(t *testing.T) {
 	if group.DirectPath != "/api/group/call" {
 		t.Errorf("the group calls %s, but Handler serves /api/group/call", group.DirectPath)
+	}
+}
+
+func TestTheGroupHearsBothAddressesOfTheOwnRoute(t *testing.T) {
+	s := &Server{Deployment: "desktop", DirectURL: "http://192.168.1.2:8422", WideURL: "http://[200::2]:8422"}
+	if got := s.self(pairing.State{}); got.DirectURL != s.DirectURL || got.WideURL != s.WideURL {
+		t.Errorf("self = %+v, want the addresses the server was given", got)
+	}
+	s.route = &direct.Route{URL: "http://10.0.0.5:8423", WideURL: "http://[201::5]:8423"}
+	if got := s.self(pairing.State{}); got.DirectURL != "http://10.0.0.5:8423" || got.WideURL != "http://[201::5]:8423" {
+		t.Errorf("self = %+v, want the addresses of the route", got)
 	}
 }

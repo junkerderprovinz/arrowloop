@@ -46,6 +46,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
       ],
       body: ['backup.export', 'backup.import', 'backup.importOthers'],
     },
+    { title: 'appKey.title', hint: 'appKey.hint', rows: [{ key: 'appKey.show' }], body: ['appKey.move'] },
     {
       title: 'settings.workload',
       rows: [
@@ -169,6 +170,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
     { title: 'twoFactor.title', hint: 'twoFactor.hint', rows: [] },
     { title: 'passkey.title', hint: 'passkey.hint', rows: [] },
     { title: 'readToken.title', rows: [{ key: 'readToken.add' }] },
+    { title: 'appKey.title', hint: 'appKey.hint', rows: [{ key: 'appKey.show' }], body: ['appKey.move'] },
   ],
   pairing: [
     { title: 'pairing.howTitle', rows: [], body: ['pairing.step1Body', 'pairing.step3Body'] },
@@ -176,6 +178,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
     { title: 'nav.instances', hint: 'pairing.groupHint', rows: [{ key: 'pairing.pendingTitle', hint: 'pairing.pendingTip' }] },
     { title: 'pairing.thisInstance', rows: [{ key: 'pairing.nameLabel', hint: 'pairing.nameHint' }] },
     { title: 'relay.title', hint: 'relay.hint', rows: [{ key: 'relay.project' }, { key: 'relay.own' }, { key: 'relay.off' }, { key: 'relay.address' }] },
+    { title: 'shares.title', hint: 'shares.hint', rows: [{ key: 'shares.add' }], body: ['shares.accessHint'] },
   ],
   apps: [
     { title: 'apps.serverTitle', hint: 'apps.serverHint', rows: [] },

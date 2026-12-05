@@ -11,6 +11,7 @@ import { AccessNotice, mayRunAll, useFileAccess } from "../fileAccess";
 import { useT } from "../i18n";
 import { animateNext, useMotion } from "../motion";
 import type { Nav, OverviewStack } from "../nav";
+import { KeyLostNotice } from "../notice";
 import { OtherInstances } from "../otherInstances";
 import { RunProgress, useRunProgress, type Progress } from "../progress";
 import { useEngineSettings } from "../settings";
@@ -159,6 +160,7 @@ export function Overview() {
     <Floating>
       <Page fab spread>
         {access === false ? <AccessNotice /> : null}
+        <KeyLostNotice />
 
         <Summary jobs={jobs} />
 
@@ -478,7 +480,8 @@ const styles = StyleSheet.create({
   summaryLine: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.xs },
   summaryMark: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   summaryText: { flex: 1, minWidth: 0, gap: 2 },
-  needs: { padding: space.sm, gap: 0 },
+  // A button is as tall as its row, so without a gap two of them meet.
+  needs: { padding: space.sm, gap: space.sm },
   need: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: TOUCH, paddingStart: space.sm },
   count: { minWidth: 28, height: 24, paddingHorizontal: space.sm, alignItems: "center", justifyContent: "center" },
   countText: { fontSize: text.subline, fontWeight: "600", fontVariant: ["tabular-nums", "lining-nums"] },

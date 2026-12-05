@@ -108,7 +108,7 @@ func TestZeroBrakeIsNotTheSameAsUnset(t *testing.T) {
 func TestOptionsFillInTheDefaults(t *testing.T) {
 	cfg, err := Load(writeConfig(t, `{"jobs":[{
 	  "name":"x","left":"/a","right":"/b","state":"s.db",
-	  "quietPeriod":"30s","transfers":9,"emptyDirs":true,"metadata":true,
+	  "quietPeriod":"30s","transfers":9,"emptyDirs":true,"metadata":true,"links":true,
 	  "exclude":["*.log"]
 	}]}`))
 	if err != nil {
@@ -127,8 +127,8 @@ func TestOptionsFillInTheDefaults(t *testing.T) {
 	if opt.Compare.ModWindow == 0 {
 		t.Error("the modification window was left at zero instead of the default")
 	}
-	if !opt.EmptyDirs || !opt.Metadata {
-		t.Error("emptyDirs or metadata did not survive")
+	if !opt.EmptyDirs || !opt.Metadata || !opt.Links {
+		t.Error("emptyDirs, metadata or links did not survive")
 	}
 	if !opt.Exclude.Excluded("deep/inside/app.log") {
 		t.Error("the exclude pattern did not reach the filter")

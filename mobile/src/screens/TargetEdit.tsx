@@ -5,6 +5,7 @@ import { api, EngineError, type Backend, type Provider, type Remote, type SetupQ
 import { Field, SecretField } from "../fields";
 import { useT } from "../i18n";
 import type { Nav, MoreStack } from "../nav";
+import { PEER, PeerField } from "../sharedFolders";
 import { saveTarget } from "../targetSave";
 import { CERTIFICATE_KEY } from "../../../web/src/lib/certificate";
 import { FLAGS_KEY } from "../../../web/src/lib/rcloneFlags";
@@ -171,6 +172,12 @@ export function TargetEdit() {
           value={values.root_folder_id ?? ""}
           onChange={(next) => setValues((old) => ({ ...old, root_folder_id: next }))}
         />
+      );
+    }
+    if (backendName === PEER && option.name === "share") return null;
+    if (backendName === PEER && option.name === "member") {
+      return (
+        <PeerField key={option.name} values={values} onChange={(next) => setValues((old) => ({ ...old, ...next }))} />
       );
     }
     if (option.name === "remote") {

@@ -28,6 +28,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/deskset"
+	"github.com/junkerderprovinz/arrowloop/internal/direct"
 	"github.com/junkerderprovinz/arrowloop/internal/engine"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
@@ -37,6 +38,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
+	"github.com/junkerderprovinz/arrowloop/internal/shares"
 	"github.com/junkerderprovinz/arrowloop/internal/systemlog"
 	"github.com/junkerderprovinz/arrowloop/internal/vpnconn"
 )
@@ -131,11 +133,18 @@ type Server struct {
 	// LAN is where the instances of the group on this network find each
 	// other, started by the caller; nil leaves them to the relay. DirectURL is
 	// where the others on the network reach this instance, "" where nothing
-	// does until a browser shows the address.
+	// does until a browser shows the address, and WideURL where those beyond
+	// it do, such as over Yggdrasil.
 	LAN       *lan.Service
 	DirectURL string
+	WideURL   string
+	// OpenRoute, for an app whose interface answers only itself, opens a port
+	// of its own on the network for the group's direct calls. It runs the
+	// first time the instance is in a group, so one that never pairs listens
+	// on nothing, and the route stays open until StopPairing.
+	OpenRoute func(http.Handler) (*direct.Route, error)
 	// Ports are where the instances of the group listen, for an address the
-	// group remembers; empty means ArrowLoop's default port.
+	// group remembers; empty means direct.Ports.
 	Ports []int
 
 	// VPN brings the tunnel up for the jobs that go through it; nil where the
@@ -154,6 +163,8 @@ type Server struct {
 	liveMu  sync.Mutex
 	live    *group.Group
 	liveGen uint64
+	// route is what OpenRoute opened, guarded by liveMu.
+	route *direct.Route
 	// fort is the fortress this instance is in and fortLAN where it announces
 	// itself there, both nil outside one, and changing is set while this
 	// instance changes the fortress phrase itself. movers is the pairing on
@@ -180,6 +191,11 @@ type Server struct {
 	// while the owner has it switched on.
 	servedOnce sync.Once
 	served     *relay.Server
+
+	// sharedOnce builds shared, which serves the shared folders to the
+	// other instances.
+	sharedOnce sync.Once
+	shared     *shares.Server
 
 	// browserOnce builds browser, the interface as a browser reaches it,
 	// which the members of the fortress open. tails keeps the end of each
@@ -244,6 +260,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/settings", s.readSettings)
 	mux.HandleFunc("PUT /api/settings", s.writeSettings)
 	mux.HandleFunc("POST /api/notify/test", s.testNotify)
+	mux.HandleFunc("POST /api/key/show", s.showKey)
 	if s.VPN != nil {
 		s.vpnRoutes(mux)
 	}

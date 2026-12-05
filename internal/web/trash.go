@@ -465,6 +465,10 @@ func (s *Server) openSide(ctx context.Context, name, side string, connect bool) 
 	if err != nil {
 		return nil, http.StatusBadGateway, err
 	}
+	// A job that keeps symlinks put them in its trash as symlinks, and they
+	// are only listed and restored as such with the same setting.
+	ctx, ci := rclonefs.AddConfig(ctx)
+	ci.Links = j.Links
 	f, err := rclonefs.NewFs(ctx, job.Narrow(resolved))
 	if err != nil {
 		return nil, http.StatusBadGateway, fmt.Errorf("the %s side could not be opened: %w", side, err)

@@ -8,7 +8,7 @@ import { FolderPicker } from "../FolderPicker";
 import { JobLive } from "./JobLive";
 import { brandTile, Glyph, ProviderMark } from "../glyphs";
 import { AccessNotice, tellAfterSaving, useFileAccess } from "../fileAccess";
-import { PairingMovesNoFiles } from "../notice";
+import { PairedFilesNotice } from "../notice";
 import { useT, type T } from "../i18n";
 import { GroupWindow, HueRow, newGroupId } from "../jobGroups";
 import type { JobsStack, Nav } from "../nav";
@@ -59,6 +59,7 @@ import {
   type ScheduleMode,
   type ScheduleState,
 } from "../../../web/src/lib/schedule.data";
+import { wakesLater } from "../wakeFloor";
 import { phoneFolder } from "../../../web/src/lib/side.data";
 import { overNetwork } from "../../../web/src/lib/localTarget";
 import { vpnChoiceNote, type VpnState } from "../../../web/src/lib/vpn";
@@ -356,7 +357,7 @@ export function JobEdit() {
           onDelete={remove}
         />
       ) : null}
-      <PairingMovesNoFiles />
+      <PairedFilesNotice />
 
       {/* The way files go comes first, as in the web's window: the two sides
           one above the other, and the direction between them pointing from
@@ -496,6 +497,12 @@ export function JobEdit() {
             hint={t("edit.metadataHint")}
             value={Boolean(job.metadata)}
             onChange={(metadata) => set({ metadata }, true)}
+          />
+          <Toggle
+            label={t("edit.links")}
+            hint={t("edit.linksHint")}
+            value={Boolean(job.links)}
+            onChange={(links) => set({ links }, true)}
           />
           <Toggle
             label={t("edit.ignoreDenied")}
@@ -1197,7 +1204,7 @@ export function Schedule({
     <>
       <NumberField
         label={label}
-        hint={hint}
+        hint={wakesLater(state.everyCount, state.everyUnit) ? t("phone.everyFloor") : hint}
         value={String(state.everyCount)}
         onChange={(v) => set({ everyCount: Math.max(1, Math.round(Number(v) || 1)) })}
       />

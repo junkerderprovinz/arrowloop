@@ -469,19 +469,21 @@ export function JobForm({
                     />
                   </span>
                 </SettingRow>
-                <SettingRow label={t('edit.then')} hint={t('edit.thenHint')}>
-                  <span className="grid w-72 max-w-full">
-                    <Choice
-                      value={job.then ?? ''}
-                      onChange={(v) => patch({ then: v || undefined })}
-                      label={t('edit.then')}
-                      options={[
-                        { value: '', label: t('edit.thenNone') },
-                        ...others.filter((o) => o.name).map((o) => ({ value: o.id ?? o.name!, label: o.name! })),
-                      ]}
-                    />
-                  </span>
-                </SettingRow>
+                <div data-new="job-chain">
+                  <SettingRow label={t('edit.then')} hint={t('edit.thenHint')}>
+                    <span className="grid w-72 max-w-full">
+                      <Choice
+                        value={job.then ?? ''}
+                        onChange={(v) => patch({ then: v || undefined })}
+                        label={t('edit.then')}
+                        options={[
+                          { value: '', label: t('edit.thenNone') },
+                          ...others.filter((o) => o.name).map((o) => ({ value: o.id ?? o.name!, label: o.name! })),
+                        ]}
+                      />
+                    </span>
+                  </SettingRow>
+                </div>
               </SubCard>
 
               <SubCard title={t('edit.cardList')}>
@@ -557,6 +559,11 @@ export function JobForm({
                 <SettingRow label={t('edit.metadata')} hint={t('edit.metadataHint')}>
                   <Toggle checked={!!job.metadata} onChange={(v) => patch({ metadata: v })} label={t('edit.metadata')} hideLabel />
                 </SettingRow>
+                <div data-new="keep-links">
+                  <SettingRow label={t('edit.links')} hint={t('edit.linksHint')}>
+                    <Toggle checked={!!job.links} onChange={(v) => patch({ links: v })} label={t('edit.links')} hideLabel />
+                  </SettingRow>
+                </div>
                 <div data-new="ignore-denied">
                   <SettingRow label={t('edit.ignoreDenied')} hint={t('edit.ignoreDeniedHint')}>
                     <Toggle checked={!!job.ignoreDenied} onChange={(v) => patch({ ignoreDenied: v })} label={t('edit.ignoreDenied')} hideLabel />

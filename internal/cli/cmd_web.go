@@ -15,13 +15,13 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/junkerderprovinz/parleyport/kit/lan"
-
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
+	"github.com/junkerderprovinz/arrowloop/internal/direct"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/hold"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
+	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 	"github.com/junkerderprovinz/arrowloop/internal/systemlog"
 	"github.com/junkerderprovinz/arrowloop/internal/vpnconn"
@@ -162,13 +162,15 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	if err != nil {
 		return fmt.Errorf("listen on %s: %w", *addr, err)
 	}
-	// An instance only its own machine reaches calls the others directly once
-	// it knows their address, and announces nothing of its own.
-	if direct := directURL(listener.Addr()); direct != "" {
-		network := lan.New(lan.Config{Group: lanGroup, Ports: []int{defaultPort}})
-		network.Start()
+	// A server on the network takes the group's calls at its interface. The
+	// phone's interface answers only the app, so the others of its group get
+	// a port of their own once it is in one.
+	if url := direct.URL(listener.Addr()); url != "" {
+		network := direct.Announce()
 		defer network.Close()
-		server.LAN, server.DirectURL = network, direct
+		server.LAN, server.DirectURL, server.WideURL = network, url, direct.WideURL(listener.Addr())
+	} else if deployed == "phone" {
+		server.OpenRoute = direct.Open
 	}
 	boot.Banner()
 
@@ -191,6 +193,7 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 
 	server.StartPairing()
 	defer server.StopPairing()
+	peerfs.Use(server.Peer)
 	go server.WatchReleases(ctx)
 
 	boot.Ready(fmt.Sprintf("http://%s", listener.Addr()))

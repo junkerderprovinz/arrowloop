@@ -261,6 +261,9 @@ var providers = []Provider{
 	{ID: "hdfs", Name: "HDFS", Backend: "hdfs", Group: GroupProtocol, Mark: "IconHadoop"},
 	// A dataset somebody points at by its identifier, read-only like HTTP.
 	{ID: "doi", Name: "DOI", Backend: "doi", Group: GroupProtocol, Mark: "IconDoi"},
+	// A folder another ArrowLoop of the group shares. The name is a word,
+	// translated in the interface.
+	{ID: "peer", Name: "Paired device", Backend: "arrowloop-peer", Group: GroupProtocol, Mark: "IconLaptop"},
 
 	// Targets built on another target. Their names are words, translated in
 	// the interface.

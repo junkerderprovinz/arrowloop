@@ -5,7 +5,7 @@ import { IconClose, IconSave, IconTrash } from './glyphs'
 import { ToggleRow } from './ToggleRow'
 import { Button } from '../lib/glimstone/Button'
 import { ConfirmWindow } from './ConfirmWindow'
-import { PairingMovesNoFiles } from './PairingNotice'
+import { PairedFilesNotice } from './PairingNotice'
 import type { RawJob } from '../lib/api'
 import { useHost } from '../lib/host'
 import { uniqueName } from '../lib/jobCopy.data'
@@ -123,7 +123,7 @@ export function JobEditor({
         </>
       }
     >
-      <PairingMovesNoFiles />
+      <PairedFilesNotice />
       <JobForm
         job={job}
         others={(config.jobs ?? []).filter((_, i) => i !== at)}

@@ -16,7 +16,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 	"sync"
 )
 
@@ -131,7 +130,8 @@ type Store struct {
 // Open reads the file beside the given configuration file. A missing file is
 // an empty state. A file that cannot be read or parsed is an error rather than
 // an empty state, because an empty state is an install without a password.
-// A secret a build before sealing wrote in clear is sealed right away.
+// A secret an older build wrote in clear or sealed in an older form is sealed
+// again right away.
 func Open(configPath string, key []byte) (*Store, error) {
 	s := &Store{path: filepath.Join(filepath.Dir(configPath), FileName), key: key}
 	body, err := os.ReadFile(s.path)
@@ -148,12 +148,12 @@ func Open(configPath string, key []byte) (*Store, error) {
 	if st.Version > version {
 		return nil, fmt.Errorf("%s was written by a newer ArrowLoop; update this one, or delete the file to start without a password, a second factor or passkeys", s.path)
 	}
-	inClear := st.TOTP.Secret != "" && !strings.HasPrefix(st.TOTP.Secret, sealedPrefix)
+	outdated := Outdated(st.TOTP.Secret)
 	if st.TOTP.Secret, err = Unseal(key, st.TOTP.Secret); err != nil {
 		return nil, fmt.Errorf("the second factor in %s does not open: %w. Set %s to the key it was written with, or delete the file to start without a password, a second factor or passkeys", s.path, err, KeyEnv)
 	}
 	s.now = st
-	if inClear {
+	if outdated {
 		if err := s.write(st); err != nil {
 			return nil, err
 		}

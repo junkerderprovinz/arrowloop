@@ -37,6 +37,17 @@ func TestTheVersionsNameTheBuildAndTheRcloneItCarries(t *testing.T) {
 	}
 }
 
+func TestTheVersionsNameTheAgeTheBuildCarries(t *testing.T) {
+	h := newHarness(t)
+	var got struct {
+		Age string `json:"age"`
+	}
+	h.get(t, "/api/versions", &got)
+	if !strings.HasPrefix(got.Age, "v1.") {
+		t.Errorf("age = %q, want the version from go.mod", got.Age)
+	}
+}
+
 // The Info page offers the update switch by what the instance is, and a
 // browser on the desktop app's engine has no window settings to tell it.
 func TestTheVersionsSayWhatKindOfInstanceAnswers(t *testing.T) {

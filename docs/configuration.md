@@ -78,6 +78,7 @@ manager happened to start the process in.
 | `transfers` | `4` | How many files may be copied at once. |
 | `emptyDirs` | `false` | Carry folders that hold no files. |
 | `metadata` | `false` | Carry permissions, ownership and extended attributes where both sides can. |
+| `links` | `false` | Keep symbolic links as links in local folders and on SFTP servers, also between two SFTP servers. A link arrives pointing to the same path, kept exactly as written, so a link to an absolute path or outside the folder points there on the other side too. Other targets store it as a small `.rclonelink` file holding that path. Switched off, a link in a local folder is reported and left alone, and one on an SFTP server arrives as a copy of the file it points to. |
 | `keepVersions` | `0` | Keep the last N contents of a file that gets overwritten; see [Keeping old versions](#keeping-old-versions). |
 | `foldCase` | ask the backends | `true` treats names that differ only in case as one file, `false` as two; see [Upper and lower case](#upper-and-lower-case). |
 | `noTrash` | `false` | Delete outright instead of moving into the side's own trash. See the note below before switching it on. |
@@ -706,6 +707,7 @@ run with the side it is about. Nothing is sent.
 The VPNs and their logins are kept in `vpn.json` beside the configuration, each login sealed with
 the install's key from `ARROWLOOP_APP_KEY` or `app.key` (see
 [A password for the interface](installing.md#a-password-for-the-interface)),
+or in the desktop and Android apps from the system's key store,
 and they never come back to the interface. The file is not part of `arrowloop.json`, so a settings backup does
 not carry a VPN login.
 

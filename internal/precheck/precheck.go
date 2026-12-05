@@ -139,6 +139,8 @@ func Check(ctx context.Context, j job.Job, opt Opts) Report {
 		rep.note("badSettings", true, "error", err.Error())
 		return rep.done()
 	}
+	// The sides are opened with the job's settings, as a run opens them.
+	ctx = engine.Configure(ctx, settings)
 
 	// Both sides are resolved before either is opened, as the runner does, so
 	// a drive letter now given to another disk is not reported on.
@@ -308,7 +310,7 @@ func (r *Report) estimate(ctx context.Context, opened map[plan.Side]rclonefs.Fs,
 	}
 
 	ends := apply.Ends{Left: opened[plan.Left], Right: opened[plan.Right]}
-	p, _, err := engine.Prepare(engine.Configure(ctx, settings), ends, db, settings)
+	p, _, err := engine.Prepare(ctx, ends, db, settings)
 	if err != nil {
 		// Includes the mass-delete brake and the empty-side guard, in the
 		// engine's own words.

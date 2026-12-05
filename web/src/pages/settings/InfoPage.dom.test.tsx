@@ -12,6 +12,7 @@ const versions = vi.fn(() =>
   Promise.resolve<{
     arrowloop: string
     rclone: string
+    age?: string
     go: string
     deployment?: string
     newRelease?: string
@@ -20,6 +21,7 @@ const versions = vi.fn(() =>
   }>({
     arrowloop: 'v1.8.0',
     rclone: 'v1.75.2',
+    age: 'v1.4.0',
     go: 'go1.27.1',
   }),
 )
@@ -133,6 +135,16 @@ describe('the Info tile', () => {
     expect(within(card).queryByRole('switch')).toBeNull()
   })
 
+  it('lists age beside rclone, with what it seals behind the (i)', async () => {
+    render(<InfoPage version="v1.8.0" {...server} />)
+    const card = document.querySelector('[data-glim="InfoComponentsCard"]') as HTMLElement
+    const age = await within(card).findByRole('link', { name: '1.4.0' })
+    expect(age.getAttribute('href')).toBe('https://github.com/FiloSottile/age/releases/latest')
+    const names = [...card.querySelectorAll('.glim-version-part')].map((n) => n.textContent)
+    expect(names).toEqual(['age', 'rclone', 'GlimStone'])
+    expect(within(card).getByLabelText(/Seals calls and stored logins/)).toBeTruthy()
+  })
+
   it('names the installer of a desktop build last', async () => {
     versions.mockResolvedValueOnce({ arrowloop: 'v1.8.0', rclone: 'v1.75.2', go: 'go1.27.1', deployment: 'desktop', installer: 'v1.2.5' })
     render(<InfoPage version="v1.8.0" window={windowSettings} onWindow={() => {}} />)
@@ -227,12 +239,31 @@ describe('the Info tile', () => {
     expect(onWindow).toHaveBeenCalledWith({ ...windowSettings, autoUpdate: true })
   })
 
-  it('says a Flatpak updates through Flathub and offers neither a switch nor a check', async () => {
+  it('says a Flatpak updates through Flatpak and offers neither a switch nor a check', async () => {
     render(<InfoPage version="v1.8.0" window={{ ...windowSettings, updatesFromStore: true }} onWindow={() => {}} />)
     await screen.findByRole('link', { name: '1.75.2' })
-    expect(screen.getByText('Updates come through Flathub.')).toBeTruthy()
+    expect(screen.getByText('Updates come through Flatpak.')).toBeTruthy()
     expect(screen.queryByRole('switch')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Check for updates' })).toBeNull()
+  })
+
+  it('leads a Flatpak to the repository it updates from', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    render(<InfoPage version="v1.8.0" window={{ ...windowSettings, updatesFromStore: true }} onWindow={() => {}} />)
+    await click(/Flatpak repository/)
+    expect(open.mock.calls[0]?.[0]).toBe('https://junkerderprovinz.github.io/arrowloop/installing/#as-a-flatpak')
+  })
+
+  it('offers the Flatpak repository only to a Flatpak', async () => {
+    render(<InfoPage version="v1.8.0" window={windowSettings} onWindow={() => {}} />)
+    await screen.findByRole('link', { name: '1.75.2' })
+    expect(screen.queryByRole('button', { name: /Flatpak repository/ })).toBeNull()
+  })
+
+  it('names no store for a phone it reaches, which may have come from any of them', async () => {
+    versions.mockResolvedValueOnce({ arrowloop: 'v1.8.0', rclone: 'v1.75.2', go: 'go1.27.1', deployment: 'phone' })
+    render(<InfoPage version="v1.8.0" {...server} />)
+    expect(await screen.findByText('Updates come through the store you got the app from.')).toBeTruthy()
   })
 
   it('hands the bug report to the browser as a file', async () => {

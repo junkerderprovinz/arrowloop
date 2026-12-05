@@ -152,7 +152,8 @@ type Store struct {
 
 // Open reads the file in dir. A missing file is an instance outside any
 // group; one that cannot be read or opened is an error, since starting
-// without it would put the instance outside its group without a word.
+// without it would put the instance outside its group without a word. A file
+// an older build sealed is sealed again right away.
 func Open(dir string, key []byte) (*Store, error) {
 	s := &Store{path: filepath.Join(dir, FileName), key: key}
 	body, err := os.ReadFile(s.path)
@@ -161,8 +162,14 @@ func Open(dir string, key []byte) (*Store, error) {
 	case err != nil:
 		return nil, fmt.Errorf("read %s: %w", s.path, err)
 	default:
-		if err := s.read(body); err != nil {
+		outdated, err := s.read(body)
+		if err != nil {
 			return nil, err
+		}
+		if outdated {
+			if err := s.write(s.now, s.b); err != nil {
+				return nil, err
+			}
 		}
 	}
 	if err := s.readLegacy(dir); err != nil {
@@ -171,10 +178,12 @@ func Open(dir string, key []byte) (*Store, error) {
 	return s, nil
 }
 
-func (s *Store) read(body []byte) error {
+// read takes the state from body and reports whether any of it is sealed in
+// an older form.
+func (s *Store) read(body []byte) (outdated bool, err error) {
 	var d onDisk
 	if err := json.Unmarshal(body, &d); err != nil {
-		return fmt.Errorf("%s is damaged (%v); delete it to leave the group and pair again", s.path, err)
+		return false, fmt.Errorf("%s is damaged (%v); delete it to leave the group and pair again", s.path, err)
 	}
 	st := State{
 		RelayMode: d.RelayMode, RelayURL: d.RelayURL, RelayServe: d.RelayServe, Name: d.Name,
@@ -184,10 +193,10 @@ func (s *Store) read(body []byte) error {
 	if d.Removed != "" {
 		plain, err := security.Unseal(s.key, d.Removed)
 		if err != nil {
-			return s.unopened(err)
+			return false, s.unopened(err)
 		}
 		if err := json.Unmarshal([]byte(plain), &st.Removed); err != nil {
-			return fmt.Errorf("%s is damaged (%v); delete it to leave the group and pair again", s.path, err)
+			return false, fmt.Errorf("%s is damaged (%v); delete it to leave the group and pair again", s.path, err)
 		}
 	}
 	for _, f := range []struct {
@@ -197,9 +206,8 @@ func (s *Store) read(body []byte) error {
 		{&st.Secret, d.Secret}, {&st.Member, d.Member}, {&st.PairingPrevious, d.PairingPrevious},
 		{&st.FortressPrevious, d.FortressPrevious}, {&st.MoveFrom, d.MoveFrom},
 	} {
-		var err error
 		if *f.into, err = s.openHex(f.sealed); err != nil {
-			return err
+			return false, err
 		}
 	}
 	for _, f := range []struct {
@@ -211,12 +219,13 @@ func (s *Store) read(body []byte) error {
 		}
 		plain, err := security.Unseal(s.key, f.sealed)
 		if err != nil {
-			return s.unopened(err)
+			return false, s.unopened(err)
 		}
 		*f.into = []byte(plain)
 	}
 	s.now = st
-	return nil
+	sealed := []string{d.Secret, d.Member, d.PairingPrevious, d.FortressPrevious, d.MoveFrom, d.Removed, d.Group, d.FortressGroup, d.MoveGroup}
+	return slices.ContainsFunc(sealed, security.Outdated), nil
 }
 
 func (s *Store) openHex(sealed string) ([]byte, error) {

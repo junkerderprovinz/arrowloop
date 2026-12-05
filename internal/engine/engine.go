@@ -35,6 +35,13 @@ type Options struct {
 	// carried along with the bytes, where both sides can do it.
 	Metadata bool
 
+	// Links keeps symlinks as symlinks on local and SFTP sides. rclone lists
+	// each one as a small file named after the link plus ".rclonelink" that
+	// holds the target, so the engine compares and copies it like any file.
+	// It reaches the backends through the context, so a side has to be
+	// opened under Configure for it to apply.
+	Links bool
+
 	// ForceFoldCase overrides what the backends report about case sensitivity,
 	// for tests.
 	ForceFoldCase *bool
@@ -129,6 +136,7 @@ func Configure(ctx context.Context, opt Options) context.Context {
 		ci.Checkers = opt.Compare.Transfers
 	}
 	ci.Metadata = opt.Metadata
+	ci.Links = opt.Links
 	return ctx
 }
 

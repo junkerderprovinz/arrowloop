@@ -27,11 +27,14 @@ import (
 
 	kitfortress "github.com/junkerderprovinz/parleyport/kit/fortress"
 	"github.com/junkerderprovinz/parleyport/kit/group"
+	"github.com/junkerderprovinz/parleyport/kit/lan"
 	"github.com/junkerderprovinz/parleyport/kit/member"
 	"github.com/junkerderprovinz/parleyport/kit/phrase"
 	"github.com/junkerderprovinz/parleyport/kit/relay"
 
+	"github.com/junkerderprovinz/arrowloop/internal/direct"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
+	"github.com/junkerderprovinz/arrowloop/internal/shares"
 )
 
 // pairingRoutes registers what the Pairing tile and the overview ask.
@@ -50,12 +53,14 @@ func (s *Server) pairingRoutes(mux *http.ServeMux) {
 	// Open like a relay of its own: the relay key in the first frame is the
 	// credential, and nothing but this group's key gets in.
 	mux.HandleFunc("GET "+servedRelayPath, s.serveRelay)
+	mux.HandleFunc("GET "+servedBridgePath, s.serveBridge)
 	mux.HandleFunc("GET /api/instances", s.listInstances)
 	mux.HandleFunc("POST /api/instances/{id}/jobs/{name}/{action}", s.instanceJob)
 	mux.HandleFunc("GET /api/instances/{id}/jobs/{name}/config", s.instanceJobConfig)
 	mux.HandleFunc("PUT /api/instances/{id}/jobs/{name}/config", s.instanceJobConfig)
 	mux.HandleFunc("GET /api/instances/{id}/places", s.instancePlaces)
 	mux.HandleFunc("GET /api/instances/{id}/browse", s.instanceBrowse)
+	mux.HandleFunc("GET /api/instances/{id}/shares", s.instanceShares)
 }
 
 // StartPairing joins the group this instance is in. Call it once the server
@@ -74,6 +79,62 @@ func (s *Server) StopPairing() {
 	s.groupMu.Lock()
 	defer s.groupMu.Unlock()
 	s.closeGroupLocked()
+	s.liveMu.Lock()
+	r := s.route
+	s.route = nil
+	s.liveMu.Unlock()
+	if r != nil {
+		if err := r.Close(); err != nil {
+			s.logf("pairing: could not close the port the group called: %v", err)
+		}
+	}
+}
+
+// openRouteLocked opens the app's own port for the group, once.
+func (s *Server) openRouteLocked() {
+	if s.OpenRoute == nil || s.ownRoute() != nil {
+		return
+	}
+	r, err := s.OpenRoute(http.HandlerFunc(s.serveDirect))
+	if err != nil {
+		s.trouble("pairing: could not listen on the network, so the others of the group reach this instance over the relay alone: %v", err)
+		return
+	}
+	s.liveMu.Lock()
+	s.route = r
+	s.liveMu.Unlock()
+}
+
+func (s *Server) ownRoute() *direct.Route {
+	s.liveMu.Lock()
+	defer s.liveMu.Unlock()
+	return s.route
+}
+
+// network is where the instances of the group on this network find this
+// one, nil where they do not.
+func (s *Server) network() *lan.Service {
+	if r := s.ownRoute(); r != nil {
+		return r.LAN
+	}
+	return s.LAN
+}
+
+// directURL is where the others on the network reach this instance, "" where
+// nothing does until a browser shows the address.
+func (s *Server) directURL() string {
+	if r := s.ownRoute(); r != nil {
+		return r.URL
+	}
+	return s.DirectURL
+}
+
+// wideURL is where the others beyond this network reach this instance.
+func (s *Server) wideURL() string {
+	if r := s.ownRoute(); r != nil {
+		return r.WideURL
+	}
+	return s.WideURL
 }
 
 // relayTimeout bounds what the interface waits for another instance.
@@ -135,6 +196,7 @@ func (s *Server) openGroupLocked() {
 	if !ok {
 		return
 	}
+	s.openRouteLocked()
 	mode, relayURL := relayOf(st)
 	gen := s.generation()
 	if st.Fortress {
@@ -148,12 +210,14 @@ func (s *Server) openGroupLocked() {
 		Self:     s.self(st),
 		Relay:    mode,
 		RelayURL: relayURL,
-		LAN:      s.LAN,
+		LAN:      s.network(),
 		Store:    s.Pairing.GroupStore(),
 		// Every ArrowLoop is an instance, its phone and desktop app included,
 		// so a device of another kind holds the phrase and nothing else.
-		Kinds: []member.Kind{member.KindInstance},
-		Ports: s.groupPorts(),
+		Kinds:  []member.Kind{member.KindInstance},
+		Ports:  s.groupPorts(),
+		Stream: s.sharedFolders().Stream(),
+		Upload: s.sharedFolders().Upload(),
 		OnChange: func() {
 			s.noteMemberSeen(gen)
 			s.groupChanged()
@@ -226,7 +290,7 @@ func (s *Server) groupChanged() {
 
 // self is what the other members see of this instance.
 func (s *Server) self(st pairing.State) group.Self {
-	self := group.Self{Name: s.instanceName(st), Deployment: s.Deployment, DirectURL: s.DirectURL}
+	self := group.Self{Name: s.instanceName(st), Deployment: s.Deployment, DirectURL: s.directURL(), WideURL: s.wideURL()}
 	// The other apps of a fortress name a member by GlimStone's forms, where
 	// the phone app is "android".
 	if st.Fortress && self.Deployment == "phone" {
@@ -235,16 +299,13 @@ func (s *Server) self(st pairing.State) group.Self {
 	return self
 }
 
-// defaultPort is where an ArrowLoop listens unless told otherwise.
-const defaultPort = 8422
-
 // groupPorts are where the instances of the group take calls, for an address
 // the group learned rather than one announced.
 func (s *Server) groupPorts() []int {
 	if len(s.Ports) > 0 {
 		return s.Ports
 	}
-	return []int{defaultPort}
+	return direct.Ports
 }
 
 // noteMemberSeen records when another instance first showed up in the group,
@@ -393,7 +454,7 @@ func (s *Server) readConnect(w http.ResponseWriter, r *http.Request) {
 // noteAddress tells the group the address a signed-in browser reached this
 // instance at, which is where the others on the network reach it too. From
 // inside a container nothing else tells it. A phone and the desktop app take
-// no calls from the network at all.
+// the group's calls on a port of their own, which no browser address names.
 func (s *Server) noteAddress(r *http.Request) {
 	if g := s.joined(); g != nil && s.canServe() {
 		g.NoteAddress(r)
@@ -842,6 +903,10 @@ func relayTarget(st pairing.State) string {
 // address that has no path, so members may enter the bare address.
 const servedRelayPath = "/relay/connect"
 
+// servedBridgePath is where the served relay joins two members for a stream
+// or an upload, beside the socket, where the kit looks for it.
+const servedBridgePath = "/relay/bridge"
+
 // canServe reports whether the others can reach this instance at all. The
 // phone's engine answers only the app that started it, and the desktop app's
 // only its own window.
@@ -880,6 +945,15 @@ func (s *Server) serveRelay(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.servedRelay().ServeHTTP(w, r)
+}
+
+// serveBridge is the served relay's bridge, there exactly while its socket is.
+func (s *Server) serveBridge(w http.ResponseWriter, r *http.Request) {
+	if !s.serving(s.Pairing.Get()) {
+		writeError(w, http.StatusNotFound, fmt.Errorf("no such address: %s", r.URL.Path))
+		return
+	}
+	s.servedRelay().ServeBridge(w, r)
 }
 
 // serveDirect takes the calls other instances on this network make here.
@@ -927,6 +1001,14 @@ func groupRoutes() []groupRoute {
 		{"POST /api/connect/devices/{id}/approve", (*Server).groupApproveMember},
 		{"POST /api/connect/devices/{id}/refuse", (*Server).groupRefuseMember},
 		{"POST " + changedPhrasePath, (*Server).takeChangedPhrase},
+		{"GET " + shares.CallPath + "shares", (*Server).peerCall},
+		{"GET " + shares.CallPath + "list", (*Server).peerCall},
+		{"GET " + shares.CallPath + "stat", (*Server).peerCall},
+		{"POST " + shares.CallPath + "mkdir", (*Server).peerCall},
+		{"POST " + shares.CallPath + "rmdir", (*Server).peerCall},
+		{"POST " + shares.CallPath + "delete", (*Server).peerCall},
+		{"POST " + shares.CallPath + "mtime", (*Server).peerCall},
+		{"POST " + shares.CallPath + "move", (*Server).peerCall},
 	}
 }
 

@@ -31,11 +31,13 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/autostart"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/deskset"
+	"github.com/junkerderprovinz/arrowloop/internal/direct"
 	"github.com/junkerderprovinz/arrowloop/internal/engine"
 	"github.com/junkerderprovinz/arrowloop/internal/flatpak"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
+	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 	"github.com/junkerderprovinz/arrowloop/internal/systemlog"
 	"github.com/junkerderprovinz/arrowloop/internal/vpnconn"
@@ -155,7 +157,7 @@ func run() error {
 	}
 	cfg = cfg.StateByID(log.Printf)
 	// Checks a password that ARROWLOOP_PASSWORD_HASH sets for this window.
-	key, err := security.LoadKey(configPath)
+	key, err := security.LoadKeyFrom(configPath, systemKeyStore{folder: filepath.Dir(configPath)}, log.Printf)
 	if err != nil {
 		return err
 	}
@@ -232,10 +234,14 @@ func run() error {
 		Deployment:   "desktop",
 		Installer:    pommelPorter,
 		Updates:      updates,
+		// The window reaches the interface inside the process, so the others
+		// of the group get a port of their own once it is in one.
+		OpenRoute: direct.Open,
 	}
 	api = server.Handler()
 	server.StartPairing()
 	defer server.StopPairing()
+	peerfs.Use(server.Peer)
 
 	// An autostart entry records a path, which goes stale when the program
 	// moves. A failure only warns: opening the window matters more.

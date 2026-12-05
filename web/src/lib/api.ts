@@ -8,8 +8,11 @@ import type { RefusedCertificate } from './certificate'
 import type { Failure } from './failure'
 import type { ImportPlan } from './importPlan'
 import type { JobGroup } from './jobGroups'
+import type { Shared, SharedFolder } from './shares'
 import type { Channel, Notify } from './notify'
 import type { VpnField, VpnState } from './vpn'
+
+export type { Shared, SharedFolder }
 
 export type Direction = 'both' | 'leftToRight' | 'rightToLeft'
 
@@ -342,6 +345,8 @@ export type RawJob = {
   minAgeDays?: number
   emptyDirs?: boolean
   metadata?: boolean
+  /** Keeps symlinks on local and SFTP sides as symlinks. */
+  links?: boolean
   /** Names of shared lists whose patterns this job keeps out. */
   excludeSets?: string[]
   /** Names of shared lists whose patterns this job takes. */
@@ -487,6 +492,8 @@ export type Settings = {
   }
   /** Shared lists, by name. A job includes or excludes each by name. */
   excludeSets?: Record<string, string[]>
+  /** The folders this instance shares with the others of its group. */
+  shares?: SharedFolder[]
   /** Shared lists read from the text files in the lists folder, which only those files change. */
   listFiles?: Record<string, string[]>
   notify?: Notify
@@ -1157,6 +1164,9 @@ export const api = {
   capabilities: () =>
     request<{ window: boolean; security?: boolean; passwordFromEnv?: boolean; pairing?: boolean; vpn?: boolean; version: string }>('/api/capabilities'),
 
+  /** This install's key as 64 hex characters, behind a fresh sign-in as the phrase is. */
+  showKey: () => post<{ key: string }>('/api/key/show'),
+
   /**
    * The versions this build is made of, for the Info tile. `newRelease` is the
    * newer release the last check found and `checkedAt` when it ran;
@@ -1166,6 +1176,7 @@ export const api = {
     request<{
       arrowloop: string
       rclone: string
+      age?: string
       go: string
       deployment?: Deployment
       newRelease?: string
@@ -1368,6 +1379,9 @@ export const api = {
     }),
 
   instancePlaces: (id: string) => request<InstancePlaces>(`/api/instances/${encodeURIComponent(id)}/places`),
+
+  /** The folders another instance of the group shares. */
+  instanceShares: (id: string) => request<Shared[]>(`/api/instances/${encodeURIComponent(id)}/shares`),
 
   /** The folders inside one folder of another instance, or its roots for an empty path. */
   browseOnInstance: (id: string, path?: string, hidden?: boolean) =>

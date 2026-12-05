@@ -145,6 +145,8 @@ func Check(ctx context.Context, j job.Job, opt Opts) (Report, error) {
 	if err != nil {
 		return rep, fmt.Errorf("this job's own settings cannot be read: %w", err)
 	}
+	// The sides are opened with the job's settings, as a run opens them.
+	ctx = engine.Configure(ctx, settings)
 
 	prev, err := recordOf(ctx, j.State)
 	if err != nil {

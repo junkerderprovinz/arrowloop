@@ -8,13 +8,13 @@ import { useT } from '../lib/i18n'
 import { useNoticeClosed } from '../lib/notice'
 import { hasPartners } from '../lib/pairing'
 
-const ID = 'paired-no-files'
+const ID = 'paired-files'
 
 /**
- * Tells a paired instance in the job editor that pairing moves no files, since
+ * Points a paired instance in the job editor to the paired device target, since
  * people who just paired two devices look for the other one among the sides.
  */
-export function PairingMovesNoFiles() {
+export function PairedFilesNotice() {
   const { t } = useT()
   const [paired, setPaired] = useState(false)
   const closed = useNoticeClosed(ID)
@@ -37,17 +37,17 @@ export function PairingMovesNoFiles() {
         id={ID}
         action={
           <a
-            href={`${MANUAL}installing/#from-the-phone-to-a-computer`}
+            href={`${MANUAL}installing/#between-paired-devices`}
             target="_blank"
             rel="noopener noreferrer"
             onClick={followExternal}
             className="text-accentInk underline hover:no-underline"
           >
-            {t('job.pairedNoFilesHow')}
+            {t('job.pairedFilesHow')}
           </a>
         }
       >
-        {t('job.pairedNoFiles')}
+        {t('job.pairedFiles')}
       </Notice>
     </div>
   )
