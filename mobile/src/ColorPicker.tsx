@@ -5,7 +5,7 @@ import { hexToHsv, hsvToHex, normalizeHex } from "../../web/src/lib/colorMath";
 import { useT } from "./i18n";
 import { contrastOn, space, text } from "./theme";
 import { Glyph } from "./glyphs";
-import { Button, Press, useTheme } from "./ui";
+import { Button, Press, useKeyboardOverlap, useTheme } from "./ui";
 
 // A colour picker with a saturation/value pad, a hue rail and a hex field. The
 // maths is web/src/lib/colorMath.ts, shared with the web picker. The pad is a
@@ -32,6 +32,7 @@ export function ColorPicker({
 }) {
   const { p, corners } = useTheme();
   const { t } = useT();
+  const keyboard = useKeyboardOverlap();
   const start = hexToHsv(initial) ?? { h: 45, s: 1, v: 1 };
   const [hsv, setHsv] = useState(start);
   // The pan handlers are built once, so they read the colour through a ref
@@ -104,7 +105,12 @@ export function ColorPicker({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={[styles.ground, { backgroundColor: p.scrim }]} onPress={onClose}>
+      {/* Stands above the keyboard while a colour is typed. */}
+      <Pressable
+        ref={keyboard.ground}
+        style={[styles.ground, { backgroundColor: p.scrim, paddingBottom: space.xl + keyboard.covered }]}
+        onPress={onClose}
+      >
         {/* Swallows presses so a drag inside does not close the picker. */}
         <Pressable
           style={[styles.panel, { backgroundColor: p.surface, ...corners.card }]}

@@ -583,13 +583,15 @@ export function Sheet({
   // As wide as the bar, which stops where the page's column does.
   const room = useSideRoom(space.md);
   const { width } = useWindowDimensions();
+  // A field inside, such as a backup's password, stays above the keyboard.
+  const keyboard = useKeyboardOverlap();
   const ground = !wide
-    ? [styles.sheetGround, { paddingHorizontal: room, paddingBottom: Math.max(inset.bottom, space.sm) }]
+    ? [styles.sheetGround, { paddingHorizontal: room, paddingBottom: Math.max(inset.bottom, space.sm) + keyboard.covered }]
     : [
         centred ? styles.dialogGround : styles.panelGround,
         {
           paddingTop: inset.top + GUTTER,
-          paddingBottom: inset.bottom + GUTTER,
+          paddingBottom: inset.bottom + GUTTER + keyboard.covered,
           paddingLeft: inset.left + GUTTER,
           paddingRight: inset.right + GUTTER,
         },
@@ -597,7 +599,7 @@ export function Sheet({
   const shape = !wide ? styles.sheet : centred ? styles.dialog : [styles.panel, { width: panelWidth(width) }];
   return (
     <Modal visible={open} transparent animationType={ms.fade ? "fade" : "none"} onRequestClose={onClose}>
-      <View style={ground}>
+      <View ref={keyboard.ground} style={ground}>
         <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: p.scrim }]} onPress={onClose} />
         <View style={[shape, { backgroundColor: p.surface, ...corners.card }]}>
           <View style={styles.sheetHead}>
