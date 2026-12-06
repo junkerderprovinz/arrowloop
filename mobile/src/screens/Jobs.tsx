@@ -1,3 +1,4 @@
+import { dropRows, groupRows, groupState, moveRows } from "@glimstone/core/listGroup";
 import { useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
@@ -23,18 +24,7 @@ import { failureLine } from "../../../web/src/lib/failure";
 import { unreachedLine } from "../../../web/src/lib/outOfReach";
 import { jobCopy } from "../../../web/src/lib/jobCopy.data";
 import { jobStatus, type JobStatus } from "../../../web/src/lib/jobList";
-import {
-  arrange,
-  dragIds,
-  groupState,
-  groupsInOrder,
-  headingOf,
-  intoGroup,
-  moveGroup,
-  placedByGroups,
-  placedFrom,
-  type JobGroup,
-} from "../../../web/src/lib/jobGroups";
+import { arrange, arrangedItems, headingOf, itemState, moveGroup, rowId, type JobGroup } from "../../../web/src/lib/jobGroups";
 import { colorsInUse, filtering, listShown, NO_FILTER, type Facts } from "../../../web/src/lib/jobListView";
 import { byJobOrder, stepJob } from "../../../web/src/lib/jobOrder";
 import { mayRun, mayRunAll } from "../fileAccess";
@@ -285,7 +275,8 @@ export function Jobs() {
   // The list by instance has no groups and moves the jobs alone.
   const view = shownJobView(pickedJobView, layout, listOffered(others.instances));
   const listed = view === "list";
-  const ids = listed ? names : dragIds(showing, hidden);
+  const rows = groupRows(arrangedItems(showing), showing.groups.map((g) => g.group), hidden);
+  const ids = listed ? names : rows.map(rowId);
   // A move in a sorted or filtered list would have no place to keep, so it is
   // refused with what to change instead.
   const locked = !listed && (narrowed || look.sort !== "manual");
@@ -333,19 +324,26 @@ export function Jobs() {
   };
 
   // A heading that moved changes only the groups' order: every job keeps its
-  // group, wherever the heading was let go among the jobs without one.
-  const place = (next: string[]) => {
+  // group, wherever the heading was let go among the jobs without one. A job
+  // let go on a heading goes to the top of that group.
+  const place = (next: string[], held: string, into?: string) => {
     if (listed) return void reorder(next);
-    const nextGroups = groupsInOrder(next, groups);
-    const regroup = nextGroups.some((g, i) => g.id !== groups[i]?.id);
-    void write(nextGroups, regroup ? placedByGroups(arranged, nextGroups) : placedFrom(next, arranged, hidden));
+    const items = arrangedItems(arranged);
+    const asJobs = (places: { id: string; group: string }[]) => places.map((p) => ({ job: p.id, group: p.group }));
+    if (into !== undefined) return void write(groups, asJobs(dropRows(rows, ids.indexOf(held), ids.indexOf(into), items, groups, hidden)));
+    const moved = moveRows(rows, ids.indexOf(held), next.indexOf(held), items, groups, hidden);
+    void write(moved.groups, asJobs(moved.places));
   };
+
+  // Where every job stands with the groups in this order, each in its own group.
+  const placesIn = (order: readonly JobGroup[]) =>
+    groupRows(arrangedItems(arranged), order, new Set()).flatMap((row) => (row.kind === "item" ? [{ job: row.id, group: row.group }] : []));
 
   const drag = useHoldToMove(
     ids,
     (next, drop) => {
-      const group = drop && headingOf(drop.into);
-      place(drop && group !== undefined ? intoGroup(next, drop.held, group) : next);
+      if (drop && headingOf(drop.into) !== undefined) place(next, drop.held, drop.into);
+      else place(next, drag.held ?? "");
     },
     {
       // A job goes into a group through its heading, and a folded one opens
@@ -365,7 +363,7 @@ export function Jobs() {
     if (locked) return sayLocked();
     const next = stepJob(ids, name, e.nativeEvent.actionName === "moveUp" ? -1 : 1);
     if (next.join("\n") === ids.join("\n")) return;
-    place(next);
+    place(next, name);
     const at = next.filter((id) => headingOf(id) === undefined).indexOf(name) + 1;
     AccessibilityInfo.announceForAccessibility(t("jobs.moved", { job: name, place: at }));
   };
@@ -374,7 +372,7 @@ export function Jobs() {
     if (locked) return sayLocked();
     const next = moveGroup(groups, id, by);
     if (next.every((g, i) => g.id === groups[i]?.id)) return;
-    void write(next, placedByGroups(arranged, next));
+    void write(next, placesIn(next));
     const name = groups.find((g) => g.id === id)?.name ?? "";
     AccessibilityInfo.announceForAccessibility(t("groups.moved", { group: name, place: next.findIndex((g) => g.id === id) + 1 }));
   };
@@ -392,12 +390,11 @@ export function Jobs() {
 
   // The group in the window, new or to change.
   const [editing, setEditing] = useState<JobGroup | null>(null);
-  const everyPlace = () => placedFrom(dragIds(arranged, new Set()), arranged, new Set());
 
   const saveGroup = async (group: JobGroup) => {
     const next = groups.some((g) => g.id === group.id) ? groups.map((g) => (g.id === group.id ? group : g)) : [...groups, group];
     try {
-      await api.saveGroups(next, everyPlace());
+      await api.saveGroups(next, placesIn(groups));
       setEditing(null);
       await load();
     } catch (e) {
@@ -412,7 +409,7 @@ export function Jobs() {
         text: t("groups.delete"),
         onPress: async () => {
           try {
-            const placed = everyPlace().map((at) => (at.group === group.id ? { ...at, group: "" } : at));
+            const placed = placesIn(groups).map((at) => (at.group === group.id ? { ...at, group: "" } : at));
             await api.saveGroups(
               groups.filter((g) => g.id !== group.id),
               placed,
@@ -575,11 +572,13 @@ export function Jobs() {
     const inside = shown.filter((j) => item.jobs.includes(j.name));
     const state = groupState(
       inside.map((j) =>
-        jobStatus(j, {
-          held: findings.some((f) => f.held && f.job === j.name),
-          conflict: conflicted.includes(j.name),
-          notes: false,
-        }),
+        itemState(
+          jobStatus(j, {
+            held: findings.some((f) => f.held && f.job === j.name),
+            conflict: conflicted.includes(j.name),
+            notes: false,
+          }),
+        ),
       ),
     );
     const said =
@@ -594,6 +593,7 @@ export function Jobs() {
           hue={chosen(item.group.color) ?? hueAt(item.index) ?? accent}
           folded={folded.has(item.group.id)}
           said={said}
+          empty={state.state === "empty"}
           failed={state.state === "failed"}
           runnable={state.total > 0 && state.state !== "running"}
           targeted={drag.target === item.key}
@@ -1317,7 +1317,7 @@ const styles = StyleSheet.create({
   // A group's jobs stand in from its heading.
   nested: { marginStart: space.lg },
   addGroup: { flexDirection: "row", justifyContent: "flex-end", marginTop: space.sm },
-  clear: { alignItems: "center", paddingBottom: space.md },
+  clear: { flexDirection: "row", justifyContent: "flex-end", paddingBottom: space.md },
   menuSlot: { marginStart: "auto" },
   // A compact row keeps the list's own gap rather than a card's room.
   compactList: { gap: space.sm },

@@ -1275,6 +1275,30 @@
     --accent-glyph: var(--item-hue-glyph);
   }
 
+  /* A colour somebody chose for an item (HueChoice) shows whatever the rainbow
+     setting, since it says something the item's place in the list does not.
+     The same redefinitions as a rainbow position, for the item and every
+     position inside it, and the hover again, since it was resolved on the
+     single accent. */
+  :root :is(.glim-hue-own, .glim-hue-own .glim-hue) {
+    --accent: var(--item-hue);
+    --accent-contrast: var(--item-hue-ink);
+    --accent-soft: var(--item-hue-soft);
+    --accent-glyph: var(--item-hue-glyph);
+    --accent-hover: color-mix(in srgb, var(--item-hue) 85%, var(--stone-text));
+    --accent-raised: var(--item-hue-raised);
+    --focus-ring: var(--item-hue-ring);
+    --hover: light-dark(oklab(from var(--accent) 0.885 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.345 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+    --hover-raised: light-dark(oklab(from var(--accent) 0.86 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.41 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+  }
+  :root[data-oled] :is(.glim-hue-own, .glim-hue-own .glim-hue) {
+    --hover: light-dark(oklab(from var(--accent) 0.885 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.315 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+    --hover-raised: light-dark(oklab(from var(--accent) 0.86 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.405 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+  }
+  :root .glim-tint.glim-hue-own {
+    box-shadow: inset 0 0 0 999px var(--item-hue-wash);
+  }
+
   :focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring);
     outline-offset: 2px;
@@ -1880,6 +1904,16 @@
       box-shadow var(--drag-settle-dur) var(--drag-settle-ease);
   }
   .glim-drag-shift { transition: translate var(--drag-settle-dur) var(--drag-settle-ease); }
+  /* An item that takes the carried one when it is let go there, such as a
+     group's heading, rings in its own hue while the carried one is over it,
+     and the carried one fades to let the ring show. */
+  .glim-drag-target {
+    outline: 2px solid var(--item-hue-ring, var(--focus-ring));
+    outline-offset: 2px;
+  }
+  .glim-drag-lift.glim-drag-onto {
+    opacity: 0.45;
+  }
 
   /* The round-two animations of "The motion engine". Each reads its own dials,
      declared at every level above, and plays only inside the no-preference gate.
@@ -5692,12 +5726,48 @@
   }
   /* Inside a card the empty state is compact and of one height, the glyph
      and the title's line, so every empty card on a page stands as tall as the
-     next. A hint or an action under it grows it by what it needs. */
+     next, and one without a glyph as tall as one with. A hint or an action
+     under it grows it by what it needs. */
   .glim-empty:not(.glim-card) {
     justify-content: center;
     gap: var(--space-3);
-    min-height: 5rem;
+    min-height: 3.625rem;
     padding-block: var(--space-3);
+  }
+  /* The buttons that lead out of an empty card (.glim-empty-foot) stand in
+     its corner. From a tablet's width the empty state takes the card's whole
+     height, so its glyph and title sit in the middle, any buttons under
+     them, and every empty card stays as tall as the next. Narrower, a long
+     title would run into the buttons, so the two stack. Card and body share
+     one grid cell, which keeps the card at the empty state's height. */
+  .glim-empty-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-4);
+  }
+  @media (min-width: 40rem) {
+    :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child),
+    .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child),
+    .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child),
+    .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child),
+    .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child) {
+      display: grid;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    }
+    :is(
+        :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child),
+        .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child),
+        .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child),
+        .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child),
+        .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child)
+      )
+      > * {
+      grid-area: 1 / 1;
+    }
+    .glim-panel > .glim-panel-heading:first-child { align-self: start; }
+    :is(.glim-panel, .glim-panel > *) > .glim-empty:not(.glim-card):is(:last-child, :has(+ .glim-empty-foot:last-child)) { min-height: 7.5rem; }
+    :is(.glim-panel, .glim-panel > *) > .glim-empty:not(.glim-card) + .glim-empty-foot:last-child { align-self: end; }
   }
 
   /* The state of things at the top of an overview (StatusSummary, rule 33):
@@ -6538,6 +6608,144 @@
     color: var(--accent-contrast);
   }
 
+  /* A grouped list (.glim-list-groups) draws every item as a card of its own
+     and every group as a card that holds its items' cards: the heading
+     (ListGroupHead) is the group card's top, with the name in the notch, and
+     each item in the group (.glim-list-group-item) a piece of its body. The
+     heading and the items stay items of one list, so reorderList carries an
+     item from one group into another. Each piece draws the group card under
+     itself taller than it shows and clips that drawing alone, so the card's
+     inner edges fall away while the item's own card keeps its shadow, and
+     reaches a pixel under the piece above, so no half pixel shows a seam. */
+  .glim-list-groups {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .glim-list-groups > li {
+    position: relative;
+    margin-block-start: var(--space-11);
+  }
+  .glim-list-groups > li:first-child { margin-block-start: var(--space-6); }
+  .glim-list-groups > :is(.glim-list-group-head, .glim-list-group-item) { padding-inline: var(--space-6); }
+  .glim-list-groups > :is(.glim-list-group-head, .glim-list-group-item)::before {
+    content: "";
+    position: absolute;
+    inset: -3px 0 -1px;
+    border-radius: inherit;
+    background-color: var(--stone-surface);
+    box-shadow: var(--elevation-raised), var(--hairline);
+    clip-path: inset(2px -2rem 1px);
+  }
+  :where(.glim-list-groups > :is(.glim-list-group-head, .glim-list-group-item) > *) { position: relative; }
+  .glim-list-groups > .glim-list-group-item {
+    margin-block-start: 0;
+    padding-block: var(--space-9) var(--space-3);
+  }
+  .glim-list-groups > .glim-list-group-head {
+    padding-block: var(--space-6) var(--space-2);
+    border-start-start-radius: var(--radius-card);
+    border-start-end-radius: var(--radius-card);
+  }
+  .glim-list-groups > .glim-list-group-head::before {
+    inset-block-start: 0;
+    clip-path: inset(-2rem -2rem 1px);
+  }
+  .glim-list-groups > :is(.glim-list-group-head, .glim-list-group-item):not(:has(+ .glim-list-group-item)) {
+    padding-block-end: var(--space-6);
+    border-end-start-radius: var(--radius-card);
+    border-end-end-radius: var(--radius-card);
+  }
+  .glim-list-groups > .glim-list-group-item:not(:has(+ .glim-list-group-item))::before {
+    inset-block-end: 0;
+    clip-path: inset(2px -2rem -2rem);
+  }
+  .glim-list-groups > .glim-list-group-head:not(:has(+ .glim-list-group-item)) { padding-block-end: var(--space-4); }
+  .glim-list-groups > .glim-list-group-head:not(:has(+ .glim-list-group-item))::before {
+    inset: 0;
+    clip-path: none;
+  }
+  .glim-list-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    cursor: grab;
+  }
+  .glim-list-group-head > .glim-empty { flex-basis: 100%; }
+  /* An item's card lies on its group's card, so it takes the next step down. */
+  .glim-list-group-item > .glim-panel { background-color: var(--stone-surface2); }
+  .glim-list-group-head > .glim-list-group-name {
+    position: absolute;
+    top: 0;
+    inset-inline-start: var(--space-6);
+    z-index: var(--z-docked);
+    max-width: calc(100% - 12rem);
+    translate: 0 -50%;
+  }
+  .glim-list-group-fold {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-control);
+    color: var(--accent-glyph);
+  }
+  .glim-list-group-fold:hover { background-color: var(--hover); }
+  .glim-list-group-fold svg {
+    width: var(--glyph-m);
+    height: var(--glyph-m);
+  }
+  .glim-list-group-head[data-folded] .glim-list-group-fold svg { rotate: -90deg; }
+  :dir(rtl) .glim-list-group-head[data-folded] .glim-list-group-fold svg { rotate: 90deg; }
+  /* As tall as the fold button, so a heading without one keeps the same height. */
+  .glim-list-group-state {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 2.5rem;
+    color: var(--stone-text-sub);
+    font-size: var(--text-subline);
+  }
+  .glim-list-group-state[data-state="failed"] { color: var(--status-fail-text); }
+  .glim-list-group-end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+
+  /* The colour row (HueChoice): no colour, the palette's eight and an own
+     colour behind the last disc, each disc in the palette's own variable so
+     it follows the colour mode. */
+  .glim-hue-choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .glim-hue-disc {
+    display: inline-flex;
+    padding: 2px;
+    border: 2px solid var(--stone-border);
+    border-radius: var(--radius-pill);
+    background: none;
+    cursor: pointer;
+  }
+  .glim-hue-disc:is([aria-checked="true"], [aria-pressed="true"]) { border-color: var(--stone-text); }
+  .glim-hue-disc > span {
+    display: block;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--radius-pill);
+  }
+  .glim-hue-disc--none > span { background: linear-gradient(135deg, transparent 46%, var(--stone-text-sub) 46%, var(--stone-text-sub) 54%, transparent 54%); }
+  .glim-hue-disc--own > span { background: conic-gradient(var(--rb-0), var(--rb-1), var(--rb-2), var(--rb-3), var(--rb-4), var(--rb-5), var(--rb-6), var(--rb-7), var(--rb-0)); }
+
   /* One row of a list (ListRow). Its quiet action, its More button and any
      control of its own stay in view, on a screen with a pointer and on one
      without (rule 6). */
@@ -7260,29 +7468,12 @@
     font-size: var(--text-meta);
   }
 
-  /* Outside a fortress: an empty place in the grid, drawn with a dashed edge
-     so it does not pass for an instance. */
-  .glim-instance--out {
+  .glim-instance-found {
+    display: flex;
     align-items: center;
     justify-content: center;
     gap: var(--space-4);
-    padding: var(--space-11) var(--space-10);
-    border: 1.5px dashed var(--stone-border);
-    background-color: transparent;
-    box-shadow: none;
-    text-align: center;
-  }
-  .glim-instance--out .glim-instance-title { font-size: var(--text-body); }
-  .glim-instance-hint {
-    margin: 0;
-    color: var(--stone-text-sub);
-    font-size: var(--text-subline);
-  }
-  .glim-instance-found {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-4);
-    margin: var(--space-2) 0 0;
+    margin: 0 0 var(--space-4);
     color: var(--stone-text-sub);
     font-size: var(--text-subline);
   }
@@ -7637,7 +7828,10 @@
   @media (prefers-reduced-motion: no-preference) {
     .glim-checkbox-box,
     .glim-rowmark { transition: background-color var(--motion-control-dur) var(--motion-ease); }
-    .glim-tree-toggle > svg { transition: rotate var(--motion-control-dur) var(--motion-ease); }
+    .glim-tree-toggle > svg,
+    .glim-list-group-fold svg { transition: rotate var(--motion-control-dur) var(--motion-ease); }
+    .glim-hue-disc { transition: scale var(--motion-control-dur) var(--motion-ease); }
+    .glim-hue-disc:hover { scale: 1.1; }
   }
 }
 

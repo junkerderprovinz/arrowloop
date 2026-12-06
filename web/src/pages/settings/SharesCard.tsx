@@ -69,7 +69,7 @@ export function SharesCard({ hueIndex }: { hueIndex: number }) {
               ))
             )}
             {error && <p className="text-subline text-statusFail">{error}</p>}
-            <div className="flex flex-wrap justify-end gap-2">
+            <div className="glim-empty-foot">
               <Button label={t('shares.add')} labelKey="shares.add" glyph={<IconAdd />} onClick={add} />
             </div>
           </>

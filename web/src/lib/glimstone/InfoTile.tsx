@@ -138,8 +138,7 @@ export interface InfoVersionCardProps {
   /** The switch under the state. Left out, the card draws none. */
   autoUpdate?: boolean;
   onAutoUpdateChange?: (on: boolean) => void;
-  /** Why the app cannot update itself, as in a container. Given, the card
-   *  shows "Update automatically" refused with this reason as its one switch. */
+  /** Why the app cannot replace itself, such as in a container. When set, the switch stands refused with it. */
   autoRefused?: string;
   openUrl?: OpenUrl;
   hueIndex?: number;
@@ -172,7 +171,7 @@ export function InfoVersionCard({
 }: InfoVersionCardProps) {
   const face = updateLine(state, text);
   const action = updateAction(route, state, text);
-  const toggle = autoRefused ? null : autoSwitch(route, text);
+  const toggle = autoSwitch(route, text, autoRefused);
   const check = checkButton(route, state);
   const press = () => {
     if (action?.kind === "restart") onRestart?.();
@@ -185,9 +184,14 @@ export function InfoVersionCard({
         <span className="glim-version-app">{name}</span>
         <VersionNumber row={{ name, version, repoUrl }} unreleased={text.unreleased} openUrl={openUrl} />
       </div>
-      {autoRefused && <SwitchRow label={text.auto} hint={autoRefused} checked={false} refused={autoRefused} />}
-      {toggle && autoUpdate !== undefined && (
-        <SwitchRow label={toggle.label} hint={withApp(toggle.hint, name)} checked={autoUpdate} onChange={(on) => onAutoUpdateChange?.(on)} />
+      {toggle && (toggle.refused || autoUpdate !== undefined) && (
+        <SwitchRow
+          label={toggle.label}
+          hint={withApp(toggle.hint, name)}
+          checked={!toggle.refused && !!autoUpdate}
+          onChange={(on) => onAutoUpdateChange?.(on)}
+          refused={toggle.refused}
+        />
       )}
       {state.kind === "downloading" && (
         <div className="glim-version-progress" role="progressbar" aria-label={face.line} aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.percent}>

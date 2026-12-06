@@ -2,7 +2,6 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 import { FilterChoice, FilterPanel } from './ListHead'
 import { Text } from './Field'
-import { HUE_DISC } from './HueChoice'
 import { IconFilter, IconSort } from './glyphs'
 import { PageAction } from './PageActions'
 import { Badge } from '../lib/glimstone/Badge'
@@ -10,6 +9,8 @@ import { Button } from '../lib/glimstone/Button'
 import { useT, type TranslationKey } from '../lib/i18n'
 import { hueOf, ownColor } from '../lib/jobGroups'
 import { filtering, JOB_SORTS, NO_FILTER, type JobFilter, type JobSort, type ListLook } from '../lib/jobListView'
+
+const HUE_DISC = 'inline-flex rounded-pill p-0.5 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-text'
 
 export const SORT_NAME: Record<JobSort, TranslationKey> = {
   manual: 'jobs.sort.manual',

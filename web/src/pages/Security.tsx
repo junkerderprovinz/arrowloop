@@ -113,7 +113,7 @@ export function Security() {
               <Card key={w.card} title={text[w.card].title} hint={text[w.card].hint} hueIndex={i + 1} data-signin-card={w.card}>
                 <div className="glim-signin-tile-body">
                   <EmptyState nested glyph={glyphFor(w.glyph)} title={text.needsPassword.title} />
-                  <div className="glim-signin-tile-foot">
+                  <div className="glim-signin-tile-foot glim-empty-foot">
                     <Button label={w.button(text)} labelKey={w.labelKey} disabled title={text.needsPassword.title} />
                   </div>
                 </div>

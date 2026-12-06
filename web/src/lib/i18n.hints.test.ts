@@ -28,9 +28,10 @@ function screens(dir: string): string[] {
 /**
  * The props an explanation may arrive in. `hint` and `tip` are the bubbles,
  * `message` is a dialog's body and `title` the second line in a button's bubble.
- * `codeHint` is the one line GlimStone's sign-in card sets under its code field.
+ * `codeHint` is the one line GlimStone's sign-in card sets under its code field,
+ * and `ownHint` the bubble of HueChoice's disc for a colour of one's own.
  */
-const CARRIERS = new Set(['hint', 'tip', 'title', 'message', 'label', 'placeholder', 'codeHint'])
+const CARRIERS = new Set(['hint', 'tip', 'title', 'message', 'label', 'placeholder', 'codeHint', 'ownHint'])
 
 /**
  * Which prop, if any, this expression is the value of.

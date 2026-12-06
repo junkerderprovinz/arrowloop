@@ -17,15 +17,13 @@ import { Fortress, FortressPairing } from '@glimstone/react/Fortress'
 import { FortressStatusWindow } from '@glimstone/react/FortressStatusWindow'
 import { glyphFor } from '@glimstone/react/glyphs'
 import { Window } from '@glimstone/react/Window'
-import { useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
+import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
 import { api, ApiError, type Phrase } from '../../../lib/api'
-import { hueVars } from '../../../lib/appearance'
 import { at } from '../../../lib/base'
 import { dayTime } from '../../../lib/dayTime'
 import { inDesktopWindow } from '../../../lib/desk'
 import { fortressApps, fortressPermissions, leftNames, permissionOf, SELF, statusLines, type FortressInfo, type MemberStatus } from '../../../lib/fortress'
-import { Badge } from '../../../lib/glimstone/Badge'
 import { useT } from '../../../lib/i18n'
 import type { Translate } from '../../../lib/i18n.data'
 import { refusalText, seenAgo } from '../../../lib/pairing'
@@ -229,27 +227,25 @@ export function FortressSection({
           {fortress.phraseChanged && <NewWords text={text} onJoin={onJoin} />}
         </FortressPairing>
       )}
-      <Frame card={!fortress.joined} title={t('fortress.title')} hueIndex={hueStart}>
-        <Fortress
-          text={text}
-          lang={lang}
-          app={SELF}
-          joined={fortress.joined}
-          apps={apps}
-          permissions={fortressPermissions(fortress.permissions, fortress.members, t)}
-          onPermission={onPermission}
-          notify={push}
-          onJoin={onJoin}
-          onRemove={onRemove}
-          onChangePhrase={fortress.phrase ? onChangePhrase : undefined}
-          removed={fortress.removed.map((r) => fill(text.memberOn, { app: r.name, device: r.device }))}
-          removedHere={fortress.removedHere}
-          onOpen={onOpen}
-          pairedWith={pairedWith}
-          labelKeys={LABEL_KEYS}
-          hueStart={hueStart + 1}
-        />
-      </Frame>
+      <Fortress
+        text={text}
+        lang={lang}
+        app={SELF}
+        joined={fortress.joined}
+        apps={apps}
+        permissions={fortressPermissions(fortress.permissions, fortress.members, t)}
+        onPermission={onPermission}
+        notify={push}
+        onJoin={onJoin}
+        onRemove={onRemove}
+        onChangePhrase={fortress.phrase ? onChangePhrase : undefined}
+        removed={fortress.removed.map((r) => fill(text.memberOn, { app: r.name, device: r.device }))}
+        removedHere={fortress.removedHere}
+        onOpen={onOpen}
+        pairedWith={pairedWith}
+        labelKeys={LABEL_KEYS}
+        hueStart={hueStart + 1}
+      />
       {status && (
         <FortressStatusWindow
           app={status.app}
@@ -263,33 +259,6 @@ export function FortressSection({
           onClose={() => setStatus(null)}
         />
       )}
-    </div>
-  )
-}
-
-/**
- * The Fortress card around GlimStone's fortress while ArrowLoop is in none,
- * drawn as Card draws one. Inside a fortress the frame steps aside and the
- * cards of the other apps stand on the tile. The fortress stays the same
- * element either way, so the window that says a join went through outlasts
- * the change.
- */
-function Frame({ card, title, hueIndex, children }: { card: boolean; title: string; hueIndex: number; children: ReactNode }) {
-  return (
-    <div
-      data-glim={card ? 'Card' : undefined}
-      data-fortress-card={card ? '' : undefined}
-      className={card ? 'glim-panel glim-notch-card glim-hue' : 'contents'}
-      style={card ? (hueVars(hueIndex) as CSSProperties) : undefined}
-    >
-      {card && (
-        <h2 className="glim-panel-heading">
-          <Badge tone="heading" size="heading" wrap hueIndex={hueIndex}>
-            {title}
-          </Badge>
-        </h2>
-      )}
-      {children}
     </div>
   )
 }

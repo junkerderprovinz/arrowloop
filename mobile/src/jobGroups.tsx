@@ -9,10 +9,10 @@ import { Field } from "./fields";
 import { Glyph } from "./glyphs";
 import { useT, type TranslationKey } from "./i18n";
 import { softOn, space, text } from "./theme";
-import { AxisLabel, Button, Press, Sheet, useTheme } from "./ui";
+import { AxisLabel, Button, Empty, Press, Sheet, useTheme } from "./ui";
 
-// The job list's groups on the phone, as the web's components/JobGroupHead.tsx
-// and HueChoice.tsx draw them: a group's heading, the window that names one
+// The job list's groups on the phone, as GlimStone's ListGroupHead and
+// HueChoice draw them on the web: a group's heading, the window that names one
 // and the row its colour is chosen in.
 
 const KEY = "arrowloop.foldedGroups";
@@ -54,14 +54,16 @@ export type HeadMoving = {
 
 /**
  * A group's heading in the job list: the fold, its name, how its jobs stand,
- * Run group and More. A tap folds or opens it, a long press lifts it with its
- * jobs, and a job let go on it joins the group.
+ * More and Run group. An open group without jobs says so under that line. A
+ * tap folds or opens it, a long press lifts it with its jobs, and a job let go
+ * on it joins the group.
  */
 export function GroupHead({
   group,
   hue,
   folded,
   said,
+  empty,
   failed,
   runnable,
   targeted,
@@ -73,8 +75,10 @@ export function GroupHead({
   group: JobGroup;
   hue: string;
   folded: boolean;
-  /** How its jobs stand, in a line. */
+  /** How its jobs stand, in a line, or what an empty group asks for. */
   said: string;
+  /** It has no jobs, so the line is left out and an open one says `said` under it. */
+  empty: boolean;
   failed: boolean;
   runnable: boolean;
   /** A carried job is over it and joins the group if let go. */
@@ -102,21 +106,26 @@ export function GroupHead({
         { backgroundColor: softOn(hue, 0.18), borderColor: targeted ? hue : "transparent" },
       ]}
     >
-      <View style={[styles.fold, corners.control, { backgroundColor: softOn(hue, 0.22) }]} accessibilityLabel={fold}>
-        <View style={folded ? styles.folded : null}>
-          <Glyph name="IconExpand" color={hue} size={20} />
+      <View style={styles.headLine}>
+        <View style={[styles.fold, corners.control, { backgroundColor: softOn(hue, 0.22) }]} accessibilityLabel={fold}>
+          <View style={folded ? styles.folded : null}>
+            <Glyph name="IconExpand" color={hue} size={20} />
+          </View>
         </View>
+        <View style={styles.headText}>
+          <Text style={[styles.headName, { color: p.text }]} numberOfLines={1}>
+            {group.name}
+          </Text>
+          {empty ? null : (
+            <Text style={[styles.headSaid, { color: failed ? p.failInk : p.textSub }]} numberOfLines={2}>
+              {said}
+            </Text>
+          )}
+        </View>
+        <CardMenu items={menu} glyphOnly snug />
+        <Button label={t("groups.run")} glyph="IconPlay" glyphOnly snug wide={false} disabled={!runnable} onPress={onRun} />
       </View>
-      <View style={styles.headText}>
-        <Text style={[styles.headName, { color: p.text }]} numberOfLines={1}>
-          {group.name}
-        </Text>
-        <Text style={[styles.headSaid, { color: failed ? p.failInk : p.textSub }]} numberOfLines={2}>
-          {said}
-        </Text>
-      </View>
-      <Button label={t("groups.run")} glyph="IconPlay" glyphOnly snug wide={false} disabled={!runnable} onPress={onRun} />
-      <CardMenu items={menu} glyphOnly snug />
+      {empty && !folded ? <Empty nested title={said} /> : null}
     </Press>
   );
 }
@@ -222,14 +231,12 @@ export function GroupWindow({
 const styles = StyleSheet.create({
   // The border is always there, so the ring of a target does not move the row.
   head: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.sm,
     paddingVertical: space.sm,
     paddingStart: space.sm,
     paddingEnd: space.sm,
     borderWidth: 2,
   },
+  headLine: { flexDirection: "row", alignItems: "center", gap: space.sm },
   fold: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   // Folded, the arrow points along the reading direction.
   folded: { transform: [{ rotate: I18nManager.isRTL ? "90deg" : "-90deg" }] },

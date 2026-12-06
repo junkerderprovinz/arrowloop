@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { groupRows, groupState, moveRows, type ListGroupText } from '@glimstone/core'
 import { EmptyState } from '@glimstone/react/EmptyState'
+import { ListGroupHead } from '@glimstone/react/ListGroupHead'
 import { ListTable, type ListColumn } from '@glimstone/react/ListTable'
 
 import { Empty, Stack } from '../components/Shell'
@@ -7,7 +9,7 @@ import { IconAction } from '../components/IconAction'
 import { Menu, type MenuEntry } from '../components/Menu'
 import { useNarrow } from '../lib/narrow'
 import { DirectionGlyph, DirectionMark } from '../components/Direction'
-import { IconAdd, IconSync } from '../components/glyphs'
+import { IconAdd, IconMoveDown, IconMoveUp, IconPencil, IconPlay, IconSync, IconTrash } from '../components/glyphs'
 import { useConfigErrors } from '../components/JobEditor'
 import { useJobMenu } from '../components/JobMenu'
 import { PageAction, PageActions } from '../components/PageActions'
@@ -31,12 +33,11 @@ import { unreachedLine } from '../lib/outOfReach'
 import { useT } from '../lib/i18n'
 import { jobStatus } from '../lib/jobList'
 import { byJobOrder, stepJob } from '../lib/jobOrder'
-import { arrange, dragIds, groupState, groupsInOrder, headingOf, moveGroup, placedByGroups, placedFrom, type JobGroup } from '../lib/jobGroups'
+import { arrange, arrangedItems, headingOf, itemState, moveGroup, rowId, type Arranged, type JobGroup } from '../lib/jobGroups'
 import { chosenColor } from '../lib/jobColor'
 import { colorsInUse, filtering, listShown, NO_FILTER, passes, PLAIN_LOOK, readLook, type Facts, type ListLook } from '../lib/jobListView'
-import { JobGroupCard, JobGroupWindow, newGroupId, ownPress } from '../components/JobGroupCard'
+import { JobGroupWindow, newGroupId } from '../components/JobGroupWindow'
 import { ConfirmWindow } from '../components/ConfirmWindow'
-import { IconTrash } from '../components/glyphs'
 import { useJobView } from '../lib/jobView'
 import { useOpenJob } from '../lib/openJob'
 import { usePlaces } from '../lib/places'
@@ -52,9 +53,10 @@ import { useToast } from '../lib/toast'
  * jobs can also stand as one list under column heads, a section per instance.
  * Making a job is what the page is for, so it is the corner's action.
  *
- * The cards and rows stand in the engine's order. Holding the mouse button
- * or a finger on a job or a group's card lifts it to be dragged, and Alt
- * with an arrow key or its menu moves it a place. The first move makes that
+ * The cards and rows stand in the engine's order, the jobs of a group under
+ * its heading in the group's card. Holding the mouse button or a finger on a
+ * job or a group's heading lifts it to be dragged, and Alt with an arrow key
+ * or its menu moves it a place. The first move makes that
  * order the person's own. Filter and Sort above them narrow and order the
  * list for this browser, and while either is on a held job says why it stays
  * put rather than lifting, since a move could not keep its place.
@@ -137,10 +139,11 @@ export function Jobs({
   const worn = useMemo(() => colorsInUse([...(config.jobs ?? []).map((j) => j.color), ...groups.map((g) => g.color)]), [config.jobs, groups])
   const showing = useMemo(() => listShown(arranged, facts, look.filter, look.sort, lang), [arranged, facts, look, lang])
   const [folded, setFolded] = useFolded()
-  // A group's card carries its jobs, so they leave the list while it is held.
+  // A group's heading carries its jobs, so they leave the list while it is held.
   const [carried, setCarried] = useState<string | null>(null)
   const hidden = carried ? new Set([...folded, carried]) : folded
-  const ids = dragIds(showing, hidden)
+  const rows = groupRows(arrangedItems(showing), showing.groups.map((g) => g.group), hidden)
+  const ids = rows.map(rowId)
 
   // A move in a sorted or filtered list would have no place to keep, so it is
   // refused with what to change instead.
@@ -153,12 +156,15 @@ export function Jobs({
     return why.join(' ')
   }
 
-  function place(next: string[]) {
-    // A group that moved changes only the groups' order: every job keeps its
-    // group.
-    const nextGroups = groupsInOrder(next, groups)
-    const regroup = nextGroups.some((g, i) => g.id !== groups[i]?.id)
-    void write(nextGroups, regroup ? placedByGroups(arranged, nextGroups) : placedFrom(next, arranged, hidden))
+  // A move is only possible in the plain list, where the rows are every job's.
+  function place(next: string[], id: string) {
+    const moved = moveRows(rows, ids.indexOf(id), next.indexOf(id), arrangedItems(arranged), groups, hidden)
+    void write(moved.groups, moved.places.map((p) => ({ job: p.id, group: p.group })))
+  }
+
+  // Where every job stands with the groups in this order, each in its own group.
+  function placesIn(order: readonly JobGroup[]) {
+    return groupRows(arrangedItems(arranged), order, new Set()).flatMap((row) => (row.kind === 'item' ? [{ job: row.id, group: row.group }] : []))
   }
 
   async function write(nextGroups: JobGroup[], placed: { job: string; group: string }[]) {
@@ -176,11 +182,11 @@ export function Jobs({
     }
   }
 
-  const drag = useReorder(ids, list, 'data-job', place, {
+  const drag = useReorder(ids, list, 'data-job', (next) => place(next, drag.held ?? ''), {
     holdMouse: true,
     holds: (id) => headingOf(id) !== undefined,
-    // A folded group opens for a job that rests in its card, so the job can be
-    // let go among the group's jobs.
+    // A folded group opens for a job that rests under its heading, so the job
+    // can be let go among the group's jobs.
     onRest: (holder) => {
       const group = headingOf(holder)
       if (group !== undefined && folded.has(group)) setFolded(group)
@@ -189,13 +195,13 @@ export function Jobs({
   })
   useEffect(() => setCarried((drag.held && headingOf(drag.held)) ?? null), [drag.held])
 
-  // Moves a job a place, into the group's card next to it or out of it,
-  // and says where it went. The focus goes back to the same control once the
+  // Moves a job a place, into the group next to it or out of it, and says
+  // where it went. The focus goes back to the same control once the
   // list is drawn in its new order.
   function stepTo(name: string, by: -1 | 1, which?: string | null) {
     const next = stepJob(ids, name, by)
     if (next.join('\n') === ids.join('\n')) return
-    place(next)
+    place(next, name)
     setMoved(t('jobs.moved', { job: name, place: next.filter((id) => headingOf(id) === undefined).indexOf(name) + 1 }))
     if (!which) return
     requestAnimationFrame(() => {
@@ -204,7 +210,7 @@ export function Jobs({
     })
   }
 
-  // Alt and an arrow key on a job's name or a group's head line.
+  // Alt and an arrow key on a job's name or a group's heading.
   function step(e: KeyboardEvent<HTMLElement>, id: string) {
     if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
     e.preventDefault()
@@ -221,12 +227,12 @@ export function Jobs({
   function shiftGroup(id: string, by: -1 | 1) {
     const next = moveGroup(groups, id, by)
     if (next.every((g, i) => g.id === groups[i]?.id)) return
-    void write(next, placedByGroups(arranged, next))
+    void write(next, placesIn(next))
     setMoved(t('groups.moved', { group: groups.find((g) => g.id === id)?.name ?? '', place: next.findIndex((g) => g.id === id) + 1 }))
   }
 
-  // The two moves at the end of a job's or a group's menu, for those who use
-  // neither a mouse nor the keys.
+  // The two moves at the end of a job's menu, for those who use neither a
+  // mouse nor the keys.
   function moves(at: { first: boolean; last: boolean }, act: (by: -1 | 1) => void): MenuEntry[] {
     const tip = locked ? lockedWhy() : undefined
     return [
@@ -262,15 +268,14 @@ export function Jobs({
   // The group in the window, new or to change, and the one waiting for a yes to its deletion.
   const [editing, setEditing] = useState<JobGroup | null>(null)
   const [deleting, setDeleting] = useState<JobGroup | null>(null)
-  const everyPlace = () => placedFrom(dragIds(arranged, new Set()), arranged, new Set())
 
   function saveGroup(group: JobGroup) {
     const next = groups.some((g) => g.id === group.id) ? groups.map((g) => (g.id === group.id ? group : g)) : [...groups, group]
-    void config.regroup(next, everyPlace()).then((ok) => ok && setEditing(null))
+    void config.regroup(next, placesIn(groups)).then((ok) => ok && setEditing(null))
   }
 
   function deleteGroup(group: JobGroup) {
-    const placed = everyPlace().map((p) => (p.group === group.id ? { ...p, group: '' } : p))
+    const placed = placesIn(groups).map((p) => (p.group === group.id ? { ...p, group: '' } : p))
     void config.regroup(
       groups.filter((g) => g.id !== group.id),
       placed,
@@ -287,15 +292,69 @@ export function Jobs({
     <DraftCard key={`draft-${at}`} name={job.name || t('edit.unnamed')} hueIndex={shown.length + i} onOpen={() => menu.edit(at, false)} />
   ))
 
-  // The order as the page draws it: the jobs without a group, then each
-  // group's card with the jobs that follow it.
-  const loose: { name: string; at: number }[] = []
-  const grouped: { id: string; jobs: { name: string; at: number }[] }[] = []
+  const groupText: ListGroupText = {
+    fold: (group, isFolded) => t(isFolded ? 'groups.unfold' : 'groups.fold', { group }),
+    state: (s) =>
+      s.state === 'empty'
+        ? t('groups.emptyCard')
+        : t(s.state === 'running' ? 'groups.running' : s.state === 'failed' ? 'groups.failed' : 'groups.fine', { fine: s.fine, total: s.total }),
+  }
+
+  // A group's heading stands among the jobs as one of the list's items, and
+  // the jobs below it up to the next heading are its own.
+  const drawn: ReactNode[] = []
+  let under: Arranged['groups'][number] | undefined
   drag.order.forEach((id, at) => {
-    const group = headingOf(id)
-    if (group !== undefined) grouped.push({ id: group, jobs: [] })
-    else (grouped.at(-1)?.jobs ?? loose).push({ name: id, at })
+    const heading = headingOf(id)
+    if (heading === undefined) {
+      drawn.push(jobItem(id, at, under?.group))
+      return
+    }
+    under = arranged.groups.find((g) => g.group.id === heading)
+    if (under) drawn.push(groupHead(under, at))
   })
+
+  function groupHead({ group, jobs: inGroup }: Arranged['groups'][number], at: number) {
+    const id = `group:${group.id}`
+    const states = shown
+      .filter((j) => inGroup.includes(j.name))
+      .map((j) => itemState(jobStatus(j, { held: findings.some((f) => f.held && f.job === j.name), conflict: conflicted.has(j.name), notes: false })))
+    const state = groupState(states)
+    const rank = groups.findIndex((g) => g.id === group.id)
+    const shift = (by: -1 | 1) => (locked ? push(lockedWhy(), 'warn') : shiftGroup(group.id, by))
+    return (
+      <ListGroupHead
+        key={id}
+        data-job={id}
+        name={group.name}
+        items={states}
+        folded={folded.has(group.id)}
+        onFold={() => setFolded(group.id)}
+        hue={group.color}
+        place={at}
+        text={groupText}
+        action={{
+          label: t('groups.run'),
+          labelKey: 'groups.run',
+          glyph: <IconPlay />,
+          disabled: state.total === 0 || state.state === 'running',
+          onClick: () => runGroup(group),
+        }}
+        menu={{
+          label: t('list.more'),
+          items: [
+            { label: t('groups.edit'), glyph: <IconPencil />, onSelect: () => setEditing(group) },
+            { label: t('groups.delete'), glyph: <IconTrash />, onSelect: () => setDeleting(group) },
+            { label: t('jobs.moveUp'), glyph: <IconMoveUp />, disabled: rank === 0, onSelect: () => shift(-1) },
+            { label: t('jobs.moveDown'), glyph: <IconMoveDown />, disabled: rank === groups.length - 1, onSelect: () => shift(1) },
+          ],
+        }}
+        onPointerDown={(e) => ownPress(e) && drag.press(e, id)}
+        onKeyDown={(e) => step(e, id)}
+        className={`select-none [-webkit-touch-callout:none] ${drag.look(id)}`}
+      />
+    )
+  }
 
   function jobItem(name: string, at: number, group?: JobGroup) {
     const j = shown.find((job) => job.name === name)
@@ -345,55 +404,21 @@ export function Jobs({
           <JobListNarrowed look={look} onChange={setLook} />
           {hidesAll && (
             <Card title={t('nav.jobs')} hueIndex={0}>
-              <EmptyState
-                nested
-                glyph={<IconSync />}
-                title={t('list.noneShown')}
-                action={
-                  <Button label={t('list.showAll')} labelKey="list.showAll" tone="subtle" onClick={() => setLook({ ...look, filter: NO_FILTER })} />
-                }
-              />
+              <EmptyState nested glyph={<IconSync />} title={t('list.noneShown')} />
+              <div className="glim-empty-foot">
+                <Button label={t('list.showAll')} labelKey="list.showAll" tone="subtle" onClick={() => setLook({ ...look, filter: NO_FILTER })} />
+              </div>
             </Card>
           )}
           {/* The list is the cards' offsetParent, which a drag measures in. Cards
-              and rows alike are as wide as the list, so they tremble as rows. */}
-          <ul ref={list} className={`glim-drag-rows relative flex flex-col ${view === 'compact' ? 'gap-2' : 'gap-8'}`}>
-            {loose.map(({ name, at }) => jobItem(name, at))}
-            {grouped.map(({ id, jobs: inCard }) => {
-              const head = arranged.groups.find((g) => g.group.id === id)
-              if (!head) return null
-              const inside = shown.filter((j) => head.jobs.includes(j.name))
-              const rank = groups.findIndex((g) => g.id === id)
-              return (
-                <JobGroupCard
-                  key={id}
-                  group={head.group}
-                  hueIndex={drag.order.indexOf(`group:${id}`)}
-                  own={chosenColor(head.group.color)}
-                  folded={folded.has(id)}
-                  state={groupState(
-                    inside.map((j) =>
-                      jobStatus(j, {
-                        held: findings.some((f) => f.held && f.job === j.name),
-                        conflict: conflicted.has(j.name),
-                        notes: false,
-                      }),
-                    ),
-                  )}
-                  holding={inCard.some((job) => job.name === drag.held)}
-                  look={drag.look(`group:${id}`)}
-                  moves={moves({ first: rank === 0, last: rank === groups.length - 1 }, (by) => shiftGroup(id, by))}
-                  onGrab={(e) => drag.press(e, `group:${id}`)}
-                  onStep={(e) => step(e, `group:${id}`)}
-                  onFold={() => setFolded(id)}
-                  onRun={() => runGroup(head.group)}
-                  onEdit={() => setEditing(head.group)}
-                  onDelete={() => setDeleting(head.group)}
-                >
-                  {inCard.map(({ name, at }) => jobItem(name, at, head.group))}
-                </JobGroupCard>
-              )
-            })}
+              and rows alike are as wide as the list, so they tremble as rows.
+              Once there is a group, GlimStone's grouped list spaces the items
+              and draws each group's card under its heading and jobs. */}
+          <ul
+            ref={list}
+            className={`glim-drag-rows relative ${groups.length > 0 ? 'glim-list-groups' : `flex flex-col ${view === 'compact' ? 'gap-2' : 'gap-8'}`}`}
+          >
+            {drawn}
             {draftCards}
           </ul>
           <span className="sr-only" aria-live="polite">
@@ -480,6 +505,11 @@ function keepInCard(e: MouseEvent) {
   e.stopPropagation()
 }
 
+/** Whether a press on an item is the item's own rather than one of a control inside it, which a drag must leave alone. */
+function ownPress(e: PointerEvent<HTMLElement>): boolean {
+  return !(e.target as HTMLElement).closest('button, a, input, select, textarea, [role="menuitem"]')
+}
+
 /** What a card and a compact row both show and do. */
 type JobItemProps = {
   job: Job
@@ -552,7 +582,7 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
       onClick={(e) => endsDrag(e) || open(job.name)}
       onKeyDown={onStep}
       style={own}
-      className={`relative cursor-pointer select-none rounded-card [-webkit-touch-callout:none] ${own ? 'glim-hue-own' : ''} ${look}`}
+      className={`relative cursor-pointer select-none [-webkit-touch-callout:none] ${inGroup ? 'glim-list-group-item' : 'rounded-card'} ${own ? 'glim-hue-own' : ''} ${look}`}
     >
       <CardName name={job.name} />
       <Card title={inGroup ? undefined : job.name} hueIndex={own ? undefined : hueIndex}>
@@ -603,25 +633,16 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
  * its glyph, so the name keeps its room. A click anywhere else opens the job,
  * as on the card.
  */
-function JobRow({ job, hueIndex, own, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag }: JobItemProps) {
+function JobRow({ job, hueIndex, own, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag, inGroup }: JobItemProps) {
   const { t, locale } = useT()
   const open = useOpenJob()
   const narrow = useNarrow()
   const status = jobStatus(job, { held: !!held, conflict, notes: !!note })
   // The status of a job that ran fine is already the time of that run.
   const last = status !== 'last' && job.recent[0]
-
-  return (
-    <li
-      data-testid="job-row"
-      data-job={job.name}
-      data-new-way="/jobs/:name"
-      onPointerDown={onGrab}
-      onClick={(e) => endsDrag(e) || open(job.name)}
-      onKeyDown={onStep}
-      style={own ?? (hueVars(hueIndex) as CSSProperties)}
-      className={`glim-card glim-hue ${own ? 'glim-hue-own' : ''} relative flex cursor-pointer select-none items-center gap-3 py-2 ps-3 pe-3 transition-colors [-webkit-touch-callout:none] hover:bg-hover ${look}`}
-    >
+  const card = 'glim-card glim-hue relative flex cursor-pointer items-center gap-3 py-2 ps-3 pe-3 transition-colors hover:bg-hover'
+  const row = (
+    <>
       <CardName name={job.name} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
         <span className="flex min-w-0 flex-col sm:flex-1">
@@ -638,6 +659,22 @@ function JobRow({ job, hueIndex, own, held, note, conflict, event, onAnswered, m
         </span>
       )}
       <JobButtons job={job} more={more} onAnswered={onAnswered} narrow={narrow} />
+    </>
+  )
+
+  // In a group the item is a piece of the group's card, and the row a card on it.
+  return (
+    <li
+      data-testid="job-row"
+      data-job={job.name}
+      data-new-way="/jobs/:name"
+      onPointerDown={onGrab}
+      onClick={(e) => endsDrag(e) || open(job.name)}
+      onKeyDown={onStep}
+      style={own ?? (hueVars(hueIndex) as CSSProperties)}
+      className={`${inGroup ? 'glim-list-group-item' : card} ${own ? 'glim-hue-own' : ''} select-none [-webkit-touch-callout:none] ${look}`}
+    >
+      {inGroup ? <div className={card}>{row}</div> : row}
     </li>
   )
 }

@@ -26,7 +26,7 @@ import {
   type FortressInfo,
 } from "../../../web/src/lib/fortress";
 import { contrastOn, softOn, space, text, TOUCH } from "../theme";
-import { AxisLabel, Badge, Body, Button, Caption, Choice, InfoBubble, Page, Press, Section, SubCard, Toggle, useTheme, type Tone } from "../ui";
+import { AxisLabel, Badge, Body, Button, Caption, Choice, Empty, InfoBubble, Page, Press, Section, SubCard, Toggle, useTheme, type Tone } from "../ui";
 
 /** How long typing has to pause before a name or an address is saved. */
 const SETTLE_MS = 800;
@@ -729,25 +729,20 @@ function FortressCard({
 
   let body: ReactNode;
   let foot: ReactNode = null;
+  let about = text.about;
   if (!fortress.joined) {
     body = entering ? (
       <>
         {paired.length > 0 ? <Body>{fill(text.moves, { ...app, devices })}</Body> : null}
         <PhraseEntry label={text.phraseTitle} hint={t("fortress.phraseWhere")} join={{ label: text.join, key: "pairing.join" }} onBack={() => setEntering(false)} onJoin={join} />
       </>
-    ) : fortress.removedHere ? (
-      <>
-        <Text style={[styles.strong, { color: p.text }]}>{text.removedHereTitle}</Text>
-        <Body>{fill(text.removedHereHint, app)}</Body>
-      </>
     ) : (
-      <>
-        <Text style={[styles.strong, { color: p.text }]}>{text.outTitle}</Text>
-        <Body>{t("fortress.outBody", { app: SELF.name })}</Body>
-      </>
+      <Empty nested glyph="IconLink" title={fortress.removedHere ? text.removedHereTitle : text.outTitle} />
     );
+    // Outside a fortress the card is an empty one, with what joining brings in its (i).
     if (!entering) {
-      foot = <Button label={text.joinTitle} labelKey="pairing.join" tone="accent" onPress={() => setEntering(true)} />;
+      about = fortress.removedHere ? fill(text.removedHereHint, app) : t("fortress.outBody", { app: SELF.name });
+      foot = <Button label={text.joinTitle} labelKey="pairing.join" onPress={() => setEntering(true)} />;
     }
   } else if (asking) {
     body = (
@@ -858,7 +853,7 @@ function FortressCard({
   }
 
   return (
-    <Section title={t("fortress.title")} hint={text.about} hue={hue}>
+    <Section title={t("fortress.title")} hint={about} hue={hue}>
       {said && said.ok ? (
         <Said>
           {said.text}
