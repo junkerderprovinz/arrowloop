@@ -9,6 +9,11 @@ describe('a backup with a password', () => {
     expect(backupLocked('{"jobs": []}')).toBe(false)
   })
 
+  it('is told apart by its locked targets too', () => {
+    expect(backupLocked('{"targets": {"age": "YWdl"}, "jobs": []}')).toBe(true)
+    expect(backupLocked('{"targets": {"plain": {}}, "jobs": []}')).toBe(false)
+  })
+
   it('is never guessed from a file that is not JSON', () => {
     expect(backupLocked('***** luckyBackup *****')).toBe(false)
     expect(backupLocked('null')).toBe(false)

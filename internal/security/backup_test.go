@@ -232,3 +232,54 @@ func TestABackupAskingForCostlierScryptIsRefused(t *testing.T) {
 		t.Errorf("the key opened: %x", key)
 	}
 }
+
+func TestABackupCarriesTheTargetsLockedWithItsPassword(t *testing.T) {
+	targets := []byte(`{"nas":{"type":"sftp","pass":"OBSCURED"}}`)
+	doc, err := AddBackupTargets([]byte(`{"jobs":[]}`), targets, "hunter2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(doc, []byte("OBSCURED")) || bytes.Contains(doc, []byte("nas")) {
+		t.Errorf("a backup with a password shows its targets:\n%s", doc)
+	}
+	if _, _, err := TakeBackupTargets(doc, ""); !errors.Is(err, ErrBackupLocked) {
+		t.Errorf("without the password the targets answered %v", err)
+	}
+	if _, _, err := TakeBackupTargets(doc, "wrong"); !errors.Is(err, ErrBackupPassword) {
+		t.Errorf("with another password the targets answered %v", err)
+	}
+	config, got, err := TakeBackupTargets(doc, "hunter2")
+	if err != nil || !bytes.Equal(got, targets) {
+		t.Fatalf("the targets came back as %s, %v", got, err)
+	}
+	if strings.Contains(string(config), "targets") {
+		t.Errorf("the targets stayed in the configuration: %s", config)
+	}
+}
+
+func TestABackupWithoutAPasswordCarriesTheTargetsAsRcloneKeepsThem(t *testing.T) {
+	targets := []byte(`{"nas":{"type":"sftp","pass":"OBSCURED"}}`)
+	doc, err := AddBackupTargets([]byte(`{"jobs":[]}`), targets, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var shape struct {
+		Targets struct {
+			Plain json.RawMessage `json:"plain"`
+		} `json:"targets"`
+	}
+	if err := json.Unmarshal(doc, &shape); err != nil || !bytes.Equal(shape.Targets.Plain, targets) {
+		t.Fatalf("the backup reads %s", doc)
+	}
+	if _, got, err := TakeBackupTargets(doc, ""); err != nil || !bytes.Equal(got, targets) {
+		t.Errorf("the targets came back as %s, %v", got, err)
+	}
+}
+
+func TestABackupWithoutTargetsComesBackAsItWas(t *testing.T) {
+	doc := []byte(`{"jobs":[]}`)
+	config, targets, err := TakeBackupTargets(doc, "")
+	if err != nil || targets != nil || !bytes.Equal(config, doc) {
+		t.Errorf("got %s, %s, %v", config, targets, err)
+	}
+}

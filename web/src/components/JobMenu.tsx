@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 
 import { JobEditor, RemoveJobDialog } from './JobEditor'
 import type { MenuEntry } from './Menu'
+import { NewestRunSheet } from './RunSheet'
 import type { useJobConfig } from '../pages/Editor'
 import type { Job } from '../lib/api'
 import { useGoTo } from '../lib/goTo'
@@ -28,6 +29,7 @@ export function useJobMenu(config: JobConfig): {
   const goTo = useGoTo()
   const [editing, setEditing] = useState<{ at: number; added: boolean } | null>(null)
   const [removing, setRemoving] = useState<number | null>(null)
+  const [logOf, setLogOf] = useState<string | null>(null)
 
   function more(job: Job): MenuEntry[] {
     const at = config.jobs?.findIndex((raw) => raw.name === job.name) ?? -1
@@ -48,6 +50,7 @@ export function useJobMenu(config: JobConfig): {
       ...jobMenu(t, {
         edit: saved ? () => setEditing({ at, added: false }) : undefined,
         duplicate: saved ? () => setEditing({ at: config.duplicate(at), added: true }) : undefined,
+        log: job.running || job.recent.length > 0 ? () => setLogOf(job.name) : undefined,
         preview: card('preview'),
         check: card('check'),
         dupes: card('dupes'),
@@ -63,6 +66,7 @@ export function useJobMenu(config: JobConfig): {
         <JobEditor config={config} at={editing.at} added={editing.added} onClose={() => setEditing(null)} />
       )}
       {removing !== null && <RemoveJobDialog config={config} at={removing} onClose={() => setRemoving(null)} />}
+      {logOf !== null && <NewestRunSheet job={logOf} onClose={() => setLogOf(null)} />}
     </>
   )
 

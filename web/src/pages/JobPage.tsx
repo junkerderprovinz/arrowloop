@@ -13,7 +13,7 @@ import { JobStatusLine } from '../components/JobStatusLine'
 import { ColumnScroll, ListHead, ListSearch, type Head } from '../components/ListHead'
 import { Menu } from '../components/Menu'
 import { Pace } from '../components/Pace'
-import { RunSheet } from '../components/RunSheet'
+import { NewestRunSheet, RunSheet } from '../components/RunSheet'
 import { Empty, Rows, Stack } from '../components/Shell'
 import { TOUCH_KINDS, TouchKindChoice, type TouchKind } from '../components/TouchKinds'
 import { TouchRow, touchKey } from '../components/TouchRow'
@@ -35,6 +35,7 @@ import { useLive } from '../lib/live'
 import { useLiveTick } from '../lib/liveTick'
 import { usePlaces } from '../lib/places'
 import { stageKey } from '../lib/readingStage'
+import { sameRun } from '../lib/sameRun'
 import { JOB_CARDS, readJobCard, type JobPageCard } from '../lib/jobCards'
 import { navigate, useLocation } from '../lib/router'
 import { useStartStop } from '../lib/startStop'
@@ -70,6 +71,7 @@ export function JobPage({ name }: { name: string }) {
   useConfigErrors(config)
   const [editing, setEditing] = useState<{ at: number; added: boolean } | null>(null)
   const [removing, setRemoving] = useState(false)
+  const [logOpen, setLogOpen] = useState(false)
   // A job saved under a new name, which the engine lists a moment after the file has it.
   const [renamed, setRenamed] = useState<string | null>(null)
   const [asked, ask] = useCardAsked(live.jobs.some((j) => j.name === name))
@@ -122,6 +124,7 @@ export function JobPage({ name }: { name: string }) {
                   ...jobMenu(t, {
                     edit: at === -1 ? undefined : () => setEditing({ at, added: false }),
                     duplicate: at === -1 ? undefined : () => setEditing({ at: config.duplicate(at), added: true }),
+                    log: job.running || job.recent.length > 0 ? () => setLogOpen(true) : undefined,
                     preview: () => ask('preview'),
                     check: () => ask('check'),
                     dupes: () => ask('dupes'),
@@ -188,6 +191,8 @@ export function JobPage({ name }: { name: string }) {
           onRemoved={() => goTo({ tab: 'jobs', job: '' })}
         />
       )}
+
+      {logOpen && <NewestRunSheet job={name} onClose={() => setLogOpen(false)} />}
     </Stack>
   )
 }
@@ -393,7 +398,7 @@ function RunsCard({ job, event, speed }: { job: Job; event?: RunEvent; speed?: n
     }
   }, [job.name, limit, tick, job.recent[0]?.ID])
 
-  const shown = open ? (runs?.find((r) => r.ID === open.ID || (open.ID < 0 && r.Started === open.Started)) ?? open) : null
+  const shown = open ? (sameRun(runs ?? [], open) ?? open) : null
   const last = job.recent[0]
 
   return (

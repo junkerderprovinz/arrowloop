@@ -6,13 +6,11 @@ import { matchesQuery } from "../../../web/src/lib/fold";
 import type { HistoryStack } from "../nav";
 import { jobSides } from "../sides";
 import { useWaiting } from "../waiting";
-import { entryAction, entryLabel, entryNote, groupWord, unreadFolder } from "../../../web/src/lib/entryLabel";
-import { failureLine } from "../../../web/src/lib/failure";
+import { entryAction, entryLabel, entryNote, unreadFolder } from "../../../web/src/lib/entryLabel";
 import { jobNamesInOrder } from "../../../web/src/lib/jobOrder";
 import { runLength } from "../../../web/src/lib/runLength";
-import { api, failed, touched, type Entry, type Job, type Run, type Touch } from "../api";
+import { api, failed, touched, type Job, type Run, type Touch } from "../api";
 import { fileWay, lineJob } from "../fileWay";
-import { Glyph } from "../glyphs";
 import { useT } from "../i18n";
 import { JobChips } from "../jobChips";
 import { ListHead, ListSearch, Narrowed, type SortDir } from "../listHead";
@@ -30,7 +28,6 @@ import {
   ListTop,
   Mono,
   MovingList,
-  Pair,
   Press,
   Sheet,
   useTheme,
@@ -39,7 +36,7 @@ import { capitalized } from "../../../web/src/lib/capitalized";
 import { clock } from "../clock";
 import { useFrame } from "../frame";
 import { FILE_COLUMNS, filesFit, RUN_COLUMNS, runsFit } from "../historyColumns";
-import { counters } from "../runLine";
+import { FileWay, RunSheet, type Opened } from "../runSheet";
 import { bytes } from "../usage";
 
 /**
@@ -108,9 +105,6 @@ const RUN_SHOW_LABEL = {
   changed: "history.showChanged",
   failed: "history.showFailed",
 } as const;
-
-/** The run a sheet shows: its id and job, and the run itself where the row had it. */
-type Opened = { id: number; job: string; run?: Run };
 
 /**
  * Every file the engine has touched, newest first. The engine does the
@@ -364,7 +358,8 @@ function FileLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void })
 /**
  * The runs, filtered and ordered here rather than by the engine, since a
  * hundred runs is a small list. A row carries the job and the time, with a
- * green dot for a run that went through and a badge only for one that failed.
+ * green dot for a run that went through and a badge for one that failed or
+ * is still going.
  */
 function RunLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void }) {
   const { t, lang } = useT();
@@ -385,7 +380,7 @@ function RunLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void }) 
 
   const load = useCallback(async () => {
     try {
-      const [got, jobs] = await Promise.all([api.history(100), api.jobs()]);
+      const [got, jobs] = await Promise.all([api.history(100, true), api.jobs()]);
       setRuns(got);
       setOrder(jobs.map((j) => j.name));
       setConfigs(jobs);
@@ -504,7 +499,9 @@ function RunLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void }) 
                 <Text style={[styles.runName, { color: p.text }]}>
                   {item.Job}
                 </Text>
-                {failed(item) ? (
+                {item.Running ? (
+                  <Badge label={t("status.running")} tone="accent" />
+                ) : failed(item) ? (
                   <Badge label={t("history.failed")} tone="fail" />
                 ) : item.Stopped ? (
                   <Badge label={t("status.stopped")} />
@@ -705,81 +702,20 @@ function Top({ mode, onMode, children }: { mode: Mode; onMode: (next: Mode) => v
 }
 
 /**
- * What one run did, path by path, in a sheet over the list. The entries are
- * fetched only when it opens, since the list needs nothing but the summaries.
- */
-function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; jobs: Job[]; onClose: () => void }) {
-  const { t, lang, spell } = useT();
-  const [entries, setEntries] = useState<Entry[] | null>(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    setEntries(null);
-    setError("");
-    if (!opened) return;
-    api.runEntries(opened.id).then(setEntries, (e: Error) => setError(e.message));
-  }, [opened]);
-
-  const groups = new Map<string, Entry[]>();
-  for (const entry of entries ?? []) {
-    const list = groups.get(entry.Kind) ?? [];
-    list.push(entry);
-    groups.set(entry.Kind, list);
-  }
-  const run = opened?.run;
-  const length = run ? runLength(run, t) : null;
-  const line = !run ? "" : failed(run) ? failureLine(run.Err, run.Failure, t, lang) : counters(run, t, lang);
-
-  return (
-    <Sheet open={opened !== null} title={opened?.job ?? ""} onClose={onClose} centred>
-      {run ? (
-        <>
-          <Caption>{clock(run.Started, lang)}</Caption>
-          {length ? <Pair label={t("overview.duration")} value={length} /> : null}
-          {line ? <Body>{line}</Body> : null}
-          {run.Stopped ? <Caption>{t("history.stopped")}</Caption> : null}
-        </>
-      ) : null}
-      {error ? <Body>{error}</Body> : null}
-      {!error && entries === null ? <Caption>{t("history.working")}</Caption> : null}
-      {entries?.length === 0 ? <Empty nested glyph="IconHistory" title={t("phone.runEmpty")} /> : null}
-      {[...groups.entries()].map(([kind, list]) => (
-        <View key={kind} style={styles.group}>
-          <AxisLabel>{`${groupWord(t, kind, list)} · ${list.length}`}</AxisLabel>
-          {list.slice(0, 50).map((entry, i) => {
-            const labelled = { Kind: entry.Kind, Side: entry.Side ?? "", Note: entry.Note, Path: entry.Path, Code: entry.Code, Vars: entry.Vars };
-            const way = opened ? fileWay({ ...labelled, Job: opened.job }, jobs, t) : null;
-            const note = entryNote(t, labelled, spell);
-            return (
-              <View key={`${entry.Path}-${i}`}>
-                <Mono>{entry.Path}</Mono>
-                {way ? <FileWay way={way} /> : null}
-                {/* Among the paths left alone, a folder nobody could read is named as one. */}
-                {unreadFolder(labelled) ? <Caption>{entryLabel(t, labelled, undefined, [])}</Caption> : null}
-                {note ? <Caption>{note}</Caption> : null}
-              </View>
-            );
-          })}
-          {list.length > 50 ? <Caption>{t("trash.more", { total: list.length, shown: 50 })}</Caption> : null}
-        </View>
-      ))}
-    </Sheet>
-  );
-}
-
-/**
  * One run on one row beside the side bar, as the web's run list draws it:
- * the job, a badge for whatever went otherwise than planned, how long it took,
- * and the time with the green dot of a run that went through.
+ * the job, a badge for a run still going and for whatever went otherwise than
+ * planned, how long it took, and the time with the green dot of a run that
+ * went through.
  */
 function RunRowAcross({ run, onPress }: { run: Run; onPress: () => void }) {
   const { t, lang } = useT();
   const { p } = useTheme();
-  const fine = !failed(run) && !run.Stopped && run.Conflicts === 0;
+  const fine = !run.Running && !failed(run) && !run.Stopped && run.Conflicts === 0;
   return (
     <Press onPress={onPress} accessibilityRole="button" style={[styles.row, styles.across]}>
       <Text style={[styles.runName, { color: p.text }]}>{run.Job}</Text>
       <View style={[styles.badges, { width: RUN_COLUMNS.state }]}>
+        {run.Running ? <Badge label={t("status.running")} tone="accent" /> : null}
         {failed(run) ? <Badge label={t("history.failed")} tone="fail" /> : null}
         {run.Stopped ? <Badge label={t("status.stopped")} /> : null}
         {run.Conflicts > 0 ? <Badge label={capitalized(t("history.conflicts", { count: run.Conflicts }), lang)} tone="warn" /> : null}
@@ -793,36 +729,6 @@ function RunRowAcross({ run, onPress }: { run: Run; onPress: () => void }) {
         <Caption>{clock(run.Started, lang)}</Caption>
       </View>
     </Press>
-  );
-}
-
-/**
- * Where a file went, in the names the job's card gives its sides: both with
- * the arrow between them, as the job's way line draws it, or the one side a
- * deletion or a rename happened on. A long name is cut at its end so the line
- * keeps to one row.
- */
-function FileWay({ way }: { way: { from: string; to: string } | { on: string } }) {
-  const { t, rtl } = useT();
-  const { p } = useTheme();
-  const name = [styles.place, { color: p.textSub }];
-  if ("on" in way) {
-    return (
-      <Text style={name} numberOfLines={1}>
-        {t("entry.inPlace", { place: way.on })}
-      </Text>
-    );
-  }
-  return (
-    <View style={styles.way} accessible accessibilityLabel={t("entry.fromTo", { from: way.from, to: way.to })}>
-      <Text style={name} numberOfLines={1}>
-        {way.from}
-      </Text>
-      <Glyph name={rtl ? "IconToLeft" : "IconToRight"} color={p.textMuted} size={14} />
-      <Text style={name} numberOfLines={1}>
-        {way.to}
-      </Text>
-    </View>
   );
 }
 
@@ -854,8 +760,6 @@ const styles = StyleSheet.create({
   runName: { flex: 1, fontSize: text.body, fontWeight: "600" },
   meta: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: space.sm },
   wayLine: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  way: { flexDirection: "row", alignItems: "center", gap: space.xs, flexShrink: 1, minWidth: 0 },
-  place: { fontSize: text.subline, lineHeight: 18, flexShrink: 1 },
   // A row that wraps, so the badge starts under the column's head and the
   // way goes beside it or, when the names are long, on a line of its own.
   what: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.xs },
@@ -866,5 +770,4 @@ const styles = StyleSheet.create({
   when: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: space.sm },
   dot: { width: 8, height: 8, borderRadius: 4 },
   separator: { height: StyleSheet.hairlineWidth, opacity: 0.6 },
-  group: { gap: space.xs },
 });

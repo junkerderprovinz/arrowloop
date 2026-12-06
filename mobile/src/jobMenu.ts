@@ -20,6 +20,8 @@ export interface JobMenuActions {
   open?: () => void;
   edit?: () => void;
   duplicate: () => void;
+  /** Missing for a job that never ran, which has no log to show. */
+  log?: () => void;
   preview: () => void;
   check: () => void;
   dupes: () => void;
@@ -53,6 +55,7 @@ export function jobMenu(
       row(t("action.edit"), "IconPencil", act?.edit),
     ],
     duplicate: () => [row(t("edit.duplicate"), "IconCopy", act?.duplicate)],
+    log: () => [row(t("jobs.runLog"), "IconHistory", act?.log)],
     preview: () => [row(t("jobs.preview"), "IconPreview", act?.preview)],
     check: () => [row(t("jobs.check"), "IconCheck", act?.check)],
     dupes: () => [row(t("jobs.dupes"), "IconSearch", act?.dupes)],

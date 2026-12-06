@@ -4,7 +4,7 @@
 // with (internal/web/guard.go).
 
 import Constants from "expo-constants";
-import type { BackupKey } from "./backupFile";
+import type { BackupKey, BackupTargets } from "./backupFile";
 import { engine } from "./engine";
 import type { Built } from "./toolRows";
 import type { FindingListing, JobLearning } from "../../web/src/lib/anomalies";
@@ -237,6 +237,11 @@ export interface Run {
   NoTrash?: boolean;
   /** Somebody stopped the run, or the engine ended with it. It has no Err and did not finish. */
   Stopped?: boolean;
+  /**
+   * A run still going, listed only when asked for with `going`. Its id is
+   * negative, its counts are what it has done so far and it has no end yet.
+   */
+  Running?: boolean;
   /** What the files the run copied hold together. An older engine does not say. */
   Bytes?: number;
 }
@@ -671,9 +676,10 @@ export const api = {
       body: JSON.stringify({ path, runId }),
     }),
 
-  history: (limit = 50) => call<Run[]>(`/api/history?limit=${limit}`),
-  jobHistory: (job: string, limit = 20) =>
-    call<Run[]>(`/api/history?job=${name(job)}&limit=${limit}`),
+  /** The run log, newest first. `going` lists the runs still going among them. */
+  history: (limit = 50, going = false) => call<Run[]>(`/api/history?limit=${limit}${going ? "&going=1" : ""}`),
+  jobHistory: (job: string, limit = 20, going = false) =>
+    call<Run[]>(`/api/history?job=${name(job)}&limit=${limit}${going ? "&going=1" : ""}`),
   runEntries: (id: number, limit = 200) =>
     call<Entry[]>(`/api/history/${id}/entries?limit=${limit}`),
 
@@ -705,12 +711,18 @@ export const api = {
   /** Puts a whole saved configuration back, with the password its key is locked with. */
   restoreConfig: (doc: string, password: string) =>
     call<{ jobs: number }>("/api/config/restore", { method: "POST", body: JSON.stringify({ doc, password }) }),
-  /** The install's key for a backup, locked with the password unless that is empty. */
+  /** The install's key and the targets for a backup, locked with the password unless that is empty. */
   backupKey: (password: string) =>
-    call<{ appKey?: BackupKey }>("/api/key/backup", { method: "POST", body: JSON.stringify({ password }) }),
-  /** Hands the key of this app's own backup back to the engine, which takes it over at its next start. */
-  restoreKey: (appKey: BackupKey, password: string) =>
-    call<void>("/api/key/restore", { method: "POST", body: JSON.stringify({ appKey, password }) }),
+    call<{ appKey?: BackupKey; targets?: BackupTargets }>("/api/key/backup", {
+      method: "POST",
+      body: JSON.stringify({ password }),
+    }),
+  /**
+   * Hands the key and the targets of this app's own backup back to the engine,
+   * which writes the targets at once and takes the key over at its next start.
+   */
+  restoreKey: (appKey: BackupKey | undefined, targets: BackupTargets | undefined, password: string) =>
+    call<void>("/api/key/restore", { method: "POST", body: JSON.stringify({ appKey, targets, password }) }),
   /** Where the automatic backups go, which are there and how the last one went. */
   autoBackups: () => call<AutoBackups>("/api/config/backups"),
   /** What a FolderSync backup or export or a luckyBackup profile would add, or which kind of file it is. Saves nothing. */

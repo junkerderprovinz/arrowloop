@@ -1,0 +1,165 @@
+import { useEffect, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { entryLabel, entryNote, groupWord, unreadFolder } from "../../web/src/lib/entryLabel";
+import { failureLine } from "../../web/src/lib/failure";
+import { runLength } from "../../web/src/lib/runLength";
+import { sameRun } from "../../web/src/lib/sameRun";
+import { api, failed, type Entry, type Job, type Run } from "./api";
+import { clock } from "./clock";
+import { fileWay } from "./fileWay";
+import { Glyph } from "./glyphs";
+import { useT } from "./i18n";
+import { counters } from "./runLine";
+import { space, text } from "./theme";
+import { AxisLabel, Badge, Body, Caption, Empty, Mono, Pair, Sheet, useTheme } from "./ui";
+
+/**
+ * The run a sheet shows: its job, and its id and the run itself where the
+ * opener has them. Without an id the sheet shows the job's newest run.
+ */
+export type Opened = { job: string; id?: number; run?: Run };
+
+/**
+ * How often a run still going is read again. Less often than the web's run
+ * window, since every read brings the whole list and a phone pays for it.
+ */
+const FOLLOW_MS = 2000;
+
+/** How many of a job's newest runs are read to find the open one, past a run that started since. */
+const FOLLOWED = 5;
+
+/**
+ * What one run did, path by path, in a sheet over the list. The entries are
+ * fetched only when it opens, since the lists need nothing but the summaries.
+ * A run still going is read again while it goes, and once it ends the sheet
+ * takes up its stored record.
+ */
+export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; jobs: Job[]; onClose: () => void }) {
+  const { t, lang, spell } = useT();
+  const [run, setRun] = useState<Run | null>(null);
+  const [entries, setEntries] = useState<Entry[] | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    setRun(opened?.run ?? null);
+    setEntries(null);
+    setError("");
+    if (!opened) return;
+    let shown = opened.run;
+    let gone = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const read = async () => {
+      try {
+        // A stored run stays as it is, so only one still going or one the opener did not have needs the listing.
+        if (!shown || shown.Running) {
+          const runs = await api.jobHistory(opened.job, FOLLOWED, true);
+          if (shown) {
+            // A run that ends without a record, such as one a safety brake held, stays as it was last read.
+            shown = sameRun(runs, shown) ?? { ...shown, Running: false };
+          } else {
+            shown = opened.id === undefined ? runs[0] : runs.find((r) => r.ID === opened.id);
+          }
+        }
+        const id = shown?.ID ?? opened.id;
+        const got = id === undefined ? [] : await api.runEntries(id);
+        if (gone) return;
+        setRun(shown ?? null);
+        setEntries(got);
+        if (shown?.Running) timer = setTimeout(read, FOLLOW_MS);
+      } catch (e) {
+        if (!gone) setError((e as Error).message);
+      }
+    };
+    void read();
+    return () => {
+      gone = true;
+      clearTimeout(timer);
+    };
+  }, [opened]);
+
+  const groups = new Map<string, Entry[]>();
+  for (const entry of entries ?? []) {
+    const list = groups.get(entry.Kind) ?? [];
+    list.push(entry);
+    groups.set(entry.Kind, list);
+  }
+  const length = run ? runLength(run, t) : null;
+  const line = !run ? "" : failed(run) ? failureLine(run.Err, run.Failure, t, lang) : counters(run, t, lang);
+
+  return (
+    <Sheet open={opened !== null} title={opened?.job ?? ""} onClose={onClose} centred>
+      {run ? (
+        <>
+          <View style={styles.head}>
+            <Caption>{clock(run.Started, lang)}</Caption>
+            {run.Running ? <Badge label={t("status.running")} tone="accent" /> : null}
+          </View>
+          {length ? <Pair label={t("overview.duration")} value={length} /> : null}
+          {line ? <Body>{line}</Body> : null}
+          {run.Stopped ? <Caption>{t("history.stopped")}</Caption> : null}
+        </>
+      ) : null}
+      {error ? <Body>{error}</Body> : null}
+      {!error && entries === null ? <Caption>{t("history.working")}</Caption> : null}
+      {/* A run that has only just started has touched nothing yet, which its badge says already. */}
+      {entries?.length === 0 && !run?.Running ? <Empty nested glyph="IconHistory" title={t("phone.runEmpty")} /> : null}
+      {[...groups.entries()].map(([kind, list]) => (
+        <View key={kind} style={styles.group}>
+          <AxisLabel>{`${groupWord(t, kind, list)} · ${list.length}`}</AxisLabel>
+          {list.slice(0, 50).map((entry, i) => {
+            const labelled = { Kind: entry.Kind, Side: entry.Side ?? "", Note: entry.Note, Path: entry.Path, Code: entry.Code, Vars: entry.Vars };
+            const way = opened ? fileWay({ ...labelled, Job: opened.job }, jobs, t) : null;
+            const note = entryNote(t, labelled, spell);
+            return (
+              <View key={`${entry.Path}-${i}`}>
+                <Mono>{entry.Path}</Mono>
+                {way ? <FileWay way={way} /> : null}
+                {/* Among the paths left alone, a folder nobody could read is named as one. */}
+                {unreadFolder(labelled) ? <Caption>{entryLabel(t, labelled, undefined, [])}</Caption> : null}
+                {note ? <Caption>{note}</Caption> : null}
+              </View>
+            );
+          })}
+          {list.length > 50 ? <Caption>{t("trash.more", { total: list.length, shown: 50 })}</Caption> : null}
+        </View>
+      ))}
+    </Sheet>
+  );
+}
+
+/**
+ * Where a file went, in the names the job's card gives its sides: both with
+ * the arrow between them, as the job's way line draws it, or the one side a
+ * deletion or a rename happened on. A long name is cut at its end so the line
+ * keeps to one row.
+ */
+export function FileWay({ way }: { way: { from: string; to: string } | { on: string } }) {
+  const { t, rtl } = useT();
+  const { p } = useTheme();
+  const name = [styles.place, { color: p.textSub }];
+  if ("on" in way) {
+    return (
+      <Text style={name} numberOfLines={1}>
+        {t("entry.inPlace", { place: way.on })}
+      </Text>
+    );
+  }
+  return (
+    <View style={styles.way} accessible accessibilityLabel={t("entry.fromTo", { from: way.from, to: way.to })}>
+      <Text style={name} numberOfLines={1}>
+        {way.from}
+      </Text>
+      <Glyph name={rtl ? "IconToLeft" : "IconToRight"} color={p.textMuted} size={14} />
+      <Text style={name} numberOfLines={1}>
+        {way.to}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
+  group: { gap: space.xs },
+  way: { flexDirection: "row", alignItems: "center", gap: space.xs, flexShrink: 1, minWidth: 0 },
+  place: { fontSize: text.subline, lineHeight: 18, flexShrink: 1 },
+});

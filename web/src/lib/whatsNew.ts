@@ -63,6 +63,25 @@ const JOBS: TranslationKey[] = ['nav.jobs']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '3.2.2',
+    changes: [
+      {
+        id: 'backup-targets',
+        at: ['/settings/general'],
+        where: ['nav.settings', 'settings.general'],
+        text: 'new.change.backupTargets',
+        names: { export: 'backup.export' },
+      },
+      {
+        id: 'run-log',
+        at: ['/jobs'],
+        where: JOBS,
+        text: 'new.change.runLog',
+        names: { log: 'jobs.runLog' },
+      },
+    ],
+  },
+  {
     after: '3.2.0',
     changes: [
       {

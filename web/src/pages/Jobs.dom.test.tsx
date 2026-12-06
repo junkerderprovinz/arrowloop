@@ -781,7 +781,7 @@ describe('a job card', () => {
     page()
     const items = (await more('photos')).getAllByRole('menuitem')
     expect(items.map((i) => i.textContent?.trim())).toEqual([
-      'Pause', 'Edit', 'Duplicate', 'Preview', 'Check this job', 'Find duplicates', "Open this job's trash", 'Remove', 'Move up', 'Move down',
+      'Pause', 'Edit', 'Duplicate', 'Run log', 'Preview', 'Check this job', 'Find duplicates', "Open this job's trash", 'Remove', 'Move up', 'Move down',
     ])
     expect(opened).not.toHaveBeenCalled()
   })

@@ -36,6 +36,7 @@ vi.mock('../lib/api', () => ({
     remotes: () => Promise.resolve({ remotes: [], backends: [] }),
     history: () => history(),
     log: () => log(),
+    runEntries: () => Promise.resolve([]),
     historyStats: () => Promise.reject(new Error('none')),
     forgetJobState: (name: string) => forgetJobState(name),
     checkJob: (name: string) => checkJob(name),
@@ -257,12 +258,44 @@ describe('a job page', () => {
     const menu = await screen.findByRole('menu')
     const entries = within(menu).getAllByRole('menuitem')
     expect(entries.map((m) => m.textContent)).toEqual([
-      'Pause', 'Edit', 'Duplicate', 'Preview', 'Check this job', 'Find duplicates', "Open this job's trash", 'Remove',
+      'Pause', 'Edit', 'Duplicate', 'Run log', 'Preview', 'Check this job', 'Find duplicates', "Open this job's trash", 'Remove',
     ])
     expect(entries.at(-1)!.className).not.toMatch(/statusFail|text-red|border-t/)
     expect(entries.at(-1)!.previousElementSibling?.getAttribute('role')).toBe('menuitem')
     expect(entries[0]!.getAttribute('data-tip')).toBeNull()
     for (const name of ['Pause', 'Edit']) expect(screen.queryByRole('button', { name })).toBeNull()
+  })
+
+  it('opens the run going from Run log while the job runs', async () => {
+    const at = '2027-03-01T03:00:00Z'
+    history.mockImplementation(() =>
+      Promise.resolve([
+        {
+          ID: -1, Job: 'photos', Started: at, Finished: '', Copied: 2, Moved: 0, Trashed: 0, Conflicts: 0,
+          DirsMade: 0, DirsRemoved: 0, Unchanged: 0, Skipped: 0, Err: '', Running: true,
+        },
+      ]),
+    )
+    render(
+      <ToastProvider>
+        <LiveJobs.Provider
+          value={{ jobs: [{ ...job('photos'), running: true }], findings: [], conflicted: [], progress: {}, speeds: {}, onSaved: () => undefined }}
+        >
+          <JobPage name="photos" />
+        </LiveJobs.Provider>
+      </ToastProvider>,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'More' }))
+    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Run log' }))
+    expect(await screen.findByRole('dialog', { name: /^photos, / })).toBeTruthy()
+    history.mockImplementation(() => Promise.resolve([]))
+  })
+
+  it('keeps Run log off for a job that never ran', async () => {
+    page()
+    fireEvent.click(await screen.findByRole('button', { name: 'More' }))
+    const entry = within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Run log' })
+    expect((entry as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('pauses the job from More', async () => {

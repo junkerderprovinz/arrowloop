@@ -10,13 +10,14 @@ import { findingText, useT } from "../i18n";
 import type { JobsStack, Nav } from "../nav";
 import { softOn, space, text } from "../theme";
 import { useEngineEvents } from "../useEngine";
-import { Badge, Body, Button, Caption, Empty, Section, useTheme } from "../ui";
+import { Badge, Body, Button, Caption, Empty, Press, Section, useTheme } from "../ui";
 import { counters } from "../runLine";
 import { clock } from "../clock";
 import { arrow, duplicateJob } from "./Jobs";
 import { CardMenu, type CardAction, type CardEntry } from "../CardMenu";
 import { jobMenu } from "../jobMenu";
 import { sidePair } from "../sides";
+import { RunSheet, type Opened } from "../runSheet";
 
 /**
  * The actions and recent runs of a saved job, shown above its fields in
@@ -43,6 +44,7 @@ export function JobLive({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [found, setFound] = useState<Finding[] | null>(null);
+  const [opened, setOpened] = useState<Opened | null>(null);
 
   /**
    * Checks whether the job can work, and only then whether both sides match
@@ -71,7 +73,7 @@ export function JobLive({
 
   const load = useCallback(async () => {
     try {
-      const [all, history] = await Promise.all([api.jobs(), api.jobHistory(jobName, 10)]);
+      const [all, history] = await Promise.all([api.jobs(), api.jobHistory(jobName, 10, true)]);
       setJob(all.find((j) => j.name === jobName) ?? null);
       setRuns(history);
       setError("");
@@ -121,6 +123,7 @@ export function JobLive({
       [upper, lower],
       {
         duplicate: () => void act("duplicate", () => duplicateJob(job.name, t)),
+        log: job.running || job.recent.length > 0 ? () => setOpened({ job: job.name }) : undefined,
         preview: () => nav.navigate("Plan", { name: job.name }),
         check: () => void act("check", look),
         dupes: () => nav.navigate("Dupes", { name: job.name, places: [upper, lower] }),
@@ -175,12 +178,19 @@ export function JobLive({
           const line = failed(run) ? failureLine(run.Err, run.Failure, t, lang) : counters(run, t, lang);
           return (
             // Each run a group on the card, since a card holds no card.
-            <View key={run.ID} style={styles.run}>
+            <Press
+              key={run.ID}
+              onPress={() => setOpened({ id: run.ID, job: job.name, run })}
+              accessibilityRole="button"
+              style={styles.run}
+            >
               <View style={styles.head}>
                 <Caption>{clock(run.Started, lang)}</Caption>
                 {/* A run with nothing to do completed too. The line below says
                     what it found. */}
-                {failed(run) ? (
+                {run.Running ? (
+                  <Badge label={t("status.running")} tone="accent" />
+                ) : failed(run) ? (
                   <Badge label={t("history.failed")} tone="fail" />
                 ) : run.Stopped ? (
                   <Badge label={t("status.stopped")} />
@@ -190,12 +200,13 @@ export function JobLive({
               </View>
               {line ? <Body>{line}</Body> : null}
               {run.Stopped ? <Caption>{t("history.stopped")}</Caption> : null}
-            </View>
+            </Press>
           );
         })}
       </Section>
 
       {error ? <Caption>{error}</Caption> : null}
+      <RunSheet opened={opened} jobs={[job]} onClose={() => setOpened(null)} />
     </>
   );
 }
