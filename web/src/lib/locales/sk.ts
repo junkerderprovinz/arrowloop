@@ -2272,6 +2272,7 @@ const sk: Translations = {
   'new.change.listFiles': 'Zdieľané zoznamy môžu byť aj textové súbory v priečinku lists vedľa arrowloop.json, jeden vzor na riadok tak, ako ich píše rsync, takže súbor vylúčení, ktorý máš pre rsync, funguje bez zmeny. Karta {lists} v sekcii {sync} ich ukazuje len na čítanie.',
   'new.change.ignoreDenied': '{option} vo formulári úlohy zaistí, že súbor, ktorý ArrowLoop nesmie čítať ani zapisovať, nenechá beh zlyhať. Beh ho naďalej preskočí a ukáže ho s dôvodom vo svojom zozname.',
   'new.change.sharedFolders': 'Karta {shares} v sekcii {targets} zdieľa priečinky tohto zariadenia s ostatnými zariadeniami tvojej skupiny, každý len na čítanie, alebo na čítanie a zápis.',
+  'new.change.jottaSections': 'Cieľ Jottacloud okrem Archive dosiahne aj na Sync a zálohy ďalších počítačov. Test s novým prihlasovacím tokenom sa opýta na sekciu, a najprv na zariadenie, ak účet zálohuje viac počítačov.',
   'new.change.fortressCard': 'Karta {fortress} sa presunula z {pairing} na dlaždicu {integrations}.',
   'new.change.pairedDevice': 'Spárované zariadenie môže byť cieľom: vyber {peer} a jeden z priečinkov, ktoré zdieľa. Súbory idú priamo medzi zariadeniami, keď sa navzájom dosiahnu, a inak cez relé, zašifrované tak, že ich relé nemôže čítať.',
   'new.change.backupPassword': '{export} sa pýta na heslo, ktoré môžete nechať prázdne. Súbor nesie kľúč inštalácie, zamknutý heslom, ak ho zadáte. Nová inštalácia kľúč prevezme pri ďalšom spustení po obnovení. Karta „Zálohovať kľúč“ už nie je.',

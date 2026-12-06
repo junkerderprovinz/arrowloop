@@ -2272,6 +2272,7 @@ const sl: Translations = {
   'new.change.listFiles': 'Deljeni seznami so lahko tudi besedilne datoteke v mapi lists poleg arrowloop.json, en vzorec v vrstici, kot jih piše rsync, zato datoteka izključitev, ki jo vodiš za rsync, deluje kar takšna, kot je. Kartica {lists} pod {sync} jih prikaže samo za branje.',
   'new.change.ignoreDenied': '{option} v obrazcu opravila prepreči, da bi datoteka, ki je ArrowLoop ne sme brati ali pisati, povzročila neuspeh zagona. Zagon datoteko še vedno preskoči in jo z razlogom prikaže na svojem seznamu.',
   'new.change.sharedFolders': 'Kartica {shares} pod {targets} deli mape te naprave z drugimi napravami tvoje skupine, vsako samo za branje ali za branje in pisanje.',
+  'new.change.jottaSections': 'Cilj Jottacloud poleg Archive doseže tudi Sync in varnostne kopije drugih računalnikov. Preizkus z novim žetonom za prijavo vpraša za razdelek, najprej pa za napravo, če račun varnostno kopira več računalnikov.',
   'new.change.fortressCard': 'Kartica {fortress} se je preselila iz {pairing} na ploščico {integrations}.',
   'new.change.pairedDevice': 'Seznanjena naprava je lahko cilj: izberi {peer} in eno od map, ki jih deli. Datoteke gredo neposredno med napravama, ko se dosežeta, sicer pa prek releja, šifrirane tako, da jih rele ne more prebrati.',
   'new.change.backupPassword': '{export} vpraša za geslo, ki ga lahko pustite prazno. Datoteka nosi ključ namestitve, zaklenjen z geslom, če ga nastavite. Nova namestitev ključ prevzame ob naslednjem zagonu po obnovitvi. Kartice »Varnostna kopija ključa« ni več.',

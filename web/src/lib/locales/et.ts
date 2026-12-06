@@ -2272,6 +2272,7 @@ const et: Translations = {
   'new.change.listFiles': 'Jagatud loendid võivad olla ka tekstifailid kaustas lists faili arrowloop.json kõrval, üks muster rea kohta nii, nagu rsync neid kirjutab, nii et rsynci jaoks peetav välistusfail töötab muutmata kujul. Kaart {lists} jaotises {sync} näitab neid ainult lugemiseks.',
   'new.change.ignoreDenied': '{option} töö vormis hoolitseb, et fail, mida ArrowLoop ei tohi lugeda ega kirjutada, ei lase käivitusel nurjuda. Käivitus jätab faili ikka vahele ja näitab seda koos põhjusega oma loendis.',
   'new.change.sharedFolders': 'Kaart {shares} jaotises {targets} jagab selle seadme kaustu sinu grupi teiste seadmetega, igaüht kas ainult lugemiseks või lugemiseks ja kirjutamiseks.',
+  'new.change.jottaSections': 'Jottacloudi sihtkoht jõuab lisaks Archive\'ile ka Synci ja teiste arvutite varukoopiateni. Test uue sisselogimisloaga küsib jaotist ja enne seda seadet, kui konto varundab mitut arvutit.',
   'new.change.fortressCard': 'Kaart {fortress} kolis jaotisest {pairing} paanile {integrations}.',
   'new.change.pairedDevice': 'Seotud seade võib olla sihtkoht: vali {peer} ja üks kaustadest, mida see jagab. Failid liiguvad seadmete vahel otse, kui need jõuavad üksteiseni, ja muidu edastaja kaudu, krüpteeritult nii, et edastaja ei saa neid lugeda.',
   'new.change.backupPassword': '{export} küsib parooli, mille võid tühjaks jätta. Fail sisaldab paigalduse võtit, mis on parooliga lukus, kui selle määrad. Uus paigaldus võtab võtme üle järgmisel käivitusel pärast taastamist. Kaarti „Varunda võti“ enam pole.',

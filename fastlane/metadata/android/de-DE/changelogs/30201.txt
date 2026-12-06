@@ -1,0 +1,1 @@
+Ein Jottacloud-Ziel erreicht neben Archive auch Sync und die Sicherungen anderer Computer. Der Test mit einem frischen Login-Token fragt nach dem Bereich und, wenn das Konto mehrere Computer sichert, vorher nach dem Gerät.

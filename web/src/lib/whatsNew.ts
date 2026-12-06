@@ -63,6 +63,17 @@ const JOBS: TranslationKey[] = ['nav.jobs']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '3.2.0',
+    changes: [
+      {
+        id: 'jotta-sections',
+        at: ['/settings/targets'],
+        where: ['nav.settings', 'nav.targets'],
+        text: 'new.change.jottaSections',
+      },
+    ],
+  },
+  {
     after: '3.1.0',
     changes: [
       {

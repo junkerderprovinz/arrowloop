@@ -2272,6 +2272,7 @@ const zh: Translations = {
   'new.change.listFiles': '共享列表也可以是 arrowloop.json 旁边 lists 文件夹中的文本文件，每行一个模式，写法与 rsync 相同，所以为 rsync 准备的排除文件可以直接使用。{sync} 下的 {lists} 卡片以只读方式显示它们。',
   'new.change.ignoreDenied': '任务表单中的 {option} 让 ArrowLoop 无权读写的文件不再导致运行失败。运行仍会跳过该文件，并在其列表中连同原因一起显示。',
   'new.change.sharedFolders': '{targets} 下的 {shares} 卡片会把这台设备的文件夹共享给你的组里的其他设备，每个文件夹可设为只读或读写。',
+  'new.change.jottaSections': 'Jottacloud 目标除了 Archive，也能到达 Sync 和其他电脑的备份。用新的登录令牌测试时会询问分区，如果账户备份了多台电脑，会先询问设备。',
   'new.change.fortressCard': '{fortress}卡片已从{pairing}移到{integrations}磁贴。',
   'new.change.pairedDevice': '已配对的设备可以作为目标：选择 {peer}，再选一个它共享的文件夹。设备之间能直接连通时，文件直接在它们之间传输，否则经过中继，并且经过加密，中继无法读取。',
   'new.change.backupPassword': '{export} 会询问密码，可以留空。文件里带有安装的密钥，设了密码就用它锁住。新安装在恢复后的下一次启动时接管密钥。“备份密钥”卡片已经移除。',

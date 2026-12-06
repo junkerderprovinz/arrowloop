@@ -2272,6 +2272,7 @@ const vi: Translations = {
   'new.change.listFiles': 'Danh sách dùng chung cũng có thể là tệp văn bản trong thư mục lists bên cạnh arrowloop.json, mỗi dòng một mẫu theo cách rsync viết, nên tệp loại trừ bạn giữ cho rsync dùng được ngay như vậy. Thẻ {lists} trong {sync} hiển thị chúng ở chế độ chỉ đọc.',
   'new.change.ignoreDenied': '{option} trong biểu mẫu công việc giúp một tệp mà ArrowLoop không được đọc hoặc ghi không còn làm lần chạy thất bại. Lần chạy vẫn bỏ qua tệp đó và hiển thị nó kèm lý do trong danh sách của mình.',
   'new.change.sharedFolders': 'Trong {targets}, thẻ {shares} chia sẻ thư mục của thiết bị này với các thiết bị khác trong nhóm của bạn, mỗi thư mục ở chế độ chỉ đọc hoặc đọc và ghi.',
+  'new.change.jottaSections': 'Đích Jottacloud giờ đến được Sync và bản sao lưu của các máy tính khác, ngoài Archive. Lần kiểm tra với mã đăng nhập mới sẽ hỏi mục, và hỏi thiết bị trước nếu tài khoản sao lưu nhiều máy tính.',
   'new.change.fortressCard': 'Thẻ {fortress} đã chuyển từ {pairing} sang ô {integrations}.',
   'new.change.pairedDevice': 'Thiết bị đã ghép nối có thể làm đích: hãy chọn {peer} và một trong các thư mục mà thiết bị đó chia sẻ. Tệp đi thẳng giữa các thiết bị khi chúng kết nối được với nhau, còn không thì đi qua relay, được mã hóa để relay không thể đọc.',
   'new.change.backupPassword': '{export} hỏi một mật khẩu mà bạn có thể để trống. Tệp chứa khóa của bản cài đặt, được khóa bằng mật khẩu nếu bạn đặt. Bản cài đặt mới nhận khóa ở lần khởi động tiếp theo sau khi khôi phục. Thẻ “Sao lưu khóa” không còn nữa.',

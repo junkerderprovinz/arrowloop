@@ -2272,6 +2272,7 @@ const lv: Translations = {
   'new.change.listFiles': 'Kopīgie saraksti var būt arī teksta faili mapē lists blakus arrowloop.json, viens šablons rindā, kā tos raksta rsync, tāpēc rsync paredzēts izslēgšanas fails darbojas tāds, kāds tas ir. Kartīte {lists} sadaļā {sync} tos rāda tikai lasīšanai.',
   'new.change.ignoreDenied': '{option} uzdevuma veidlapā neļauj failam, ko ArrowLoop nedrīkst lasīt vai rakstīt, izgāzt palaišanu. Palaišana joprojām izlaiž failu un parāda to ar iemeslu savā sarakstā.',
   'new.change.sharedFolders': 'Kartīte {shares} sadaļā {targets} kopīgo šīs ierīces mapes ar citām tavas grupas ierīcēm, katru tikai lasīšanai vai lasīšanai un rakstīšanai.',
+  'new.change.jottaSections': 'Jottacloud mērķis bez Archive sasniedz arī Sync un citu datoru dublējumus. Pārbaude ar jaunu pieteikšanās marķieri jautā sadaļu, bet vispirms ierīci, ja konts dublē vairāk nekā vienu datoru.',
   'new.change.fortressCard': 'Kartīte {fortress} pārcēlās no {pairing} uz flīzi {integrations}.',
   'new.change.pairedDevice': 'Sapārota ierīce var būt galamērķis: izvēlies {peer} un vienu no mapēm, ko tā kopīgo. Faili iet tieši starp ierīcēm, kad tās sasniedz cita citu, un citādi caur releju, šifrēti tā, lai relejs tos nevarētu izlasīt.',
   'new.change.backupPassword': '{export} prasa paroli, ko vari atstāt tukšu. Failā ir instalācijas atslēga, aizslēgta ar paroli, ja tādu iestati. Jauna instalācija pārņem atslēgu nākamajā startā pēc atjaunošanas. Kartītes „Dublēt atslēgu” vairs nav.',

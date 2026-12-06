@@ -2272,6 +2272,7 @@ const da: Translations = {
   'new.change.listFiles': 'Delte lister kan også være tekstfiler i en mappe lists ved siden af arrowloop.json, ét mønster pr. linje, som rsync skriver dem, så en udelukkelsesfil til rsync virker, som den er. Kortet {lists} under {sync} viser dem skrivebeskyttet.',
   'new.change.ignoreDenied': '{option} i jobformularen sørger for, at en fil, ArrowLoop ikke må læse eller skrive, ikke får kørslen til at fejle. Kørslen springer stadig filen over og viser den med årsagen i sin liste.',
   'new.change.sharedFolders': 'Kortet {shares} under {targets} deler mapper på denne enhed med de andre enheder i din gruppe, hver med kun læsning eller med læsning og skrivning.',
+  'new.change.jottaSections': 'Et Jottacloud-mål når både Archive, Sync og backups af andre computere. Testen med et nyt login-token spørger om sektionen og først om enheden, når kontoen tager backup af mere end én computer.',
   'new.change.fortressCard': 'Kortet {fortress} er flyttet fra {pairing} til feltet {integrations}.',
   'new.change.pairedDevice': 'En parret enhed kan være et mål: vælg {peer} og en af de mapper, den deler. Filerne går direkte mellem enhederne, når de kan nå hinanden, og ellers gennem videresenderen, krypteret, så videresenderen ikke kan læse dem.',
   'new.change.backupPassword': '{export} spørger efter en adgangskode, som du kan lade stå tom. Filen indeholder installationens nøgle, låst med adgangskoden, hvis du sætter en. En ny installation overtager nøglen ved næste start efter gendannelsen. Kortet ”Sikkerhedskopiér nøgle” er væk.',

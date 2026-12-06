@@ -2272,6 +2272,7 @@ const ko: Translations = {
   'new.change.listFiles': '공용 목록은 arrowloop.json 옆의 lists 폴더에 있는 텍스트 파일일 수도 있으며, rsync처럼 한 줄에 패턴 하나씩 쓰므로 rsync용 제외 파일을 그대로 쓸 수 있습니다. {sync}의 {lists} 카드는 이 목록을 읽기 전용으로 보여 줍니다.',
   'new.change.ignoreDenied': '작업 편집 화면의 {option}을 켜면 ArrowLoop가 읽거나 쓸 권한이 없는 파일 때문에 실행이 실패하지 않습니다. 그 파일은 여전히 건너뛰고, 실행 목록에 이유와 함께 표시됩니다.',
   'new.change.sharedFolders': '{targets}의 {shares} 카드에서 이 기기의 폴더를 그룹의 다른 기기와 공유합니다. 폴더마다 읽기 전용 또는 읽기 및 쓰기로 정할 수 있습니다.',
+  'new.change.jottaSections': 'Jottacloud 대상이 Archive뿐 아니라 Sync와 다른 컴퓨터의 백업에도 닿습니다. 새 로그인 토큰으로 테스트하면 섹션을 묻고, 계정이 여러 컴퓨터를 백업하면 먼저 기기를 묻습니다.',
   'new.change.fortressCard': '{fortress} 카드가 {pairing}에서 {integrations} 타일로 옮겨졌습니다.',
   'new.change.pairedDevice': '페어링된 기기를 대상으로 쓸 수 있습니다. {peer}와 그 기기가 공유하는 폴더 하나를 선택하세요. 기기끼리 직접 연결될 때는 파일이 기기 사이를 바로 오가고, 그렇지 않을 때는 릴레이를 거칩니다. 파일은 릴레이가 읽을 수 없도록 암호화됩니다.',
   'new.change.backupPassword': '{export}에서 비밀번호를 묻습니다. 비워 두어도 됩니다. 파일에는 설치의 키가 들어 있고, 비밀번호를 정하면 그것으로 잠깁니다. 새 설치는 복원 후 다음 시작 때 키를 넘겨받습니다. \'키 백업\' 카드는 없어졌습니다.',
