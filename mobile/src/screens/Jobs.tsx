@@ -47,6 +47,7 @@ import { ListHead, type Head } from "../listHead";
 import { animateNext, useMotion } from "../motion";
 import type { Nav, JobsStack } from "../nav";
 import { RunProgress, useRunProgress, type Progress } from "../progress";
+import { RunSheet, type Opened } from "../runSheet";
 import { MoveScope, MovingCell, useHoldToMove } from "../reorder";
 import { useFrame } from "../frame";
 import { useOtherInstances, useRemoteRun } from "../otherInstances";
@@ -141,6 +142,7 @@ export function Jobs() {
 
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [opened, setOpened] = useState<Opened | null>(null);
   const { pickedJobView, layout } = useAppearance();
   const engine = useEngineSettings(true);
   // A moved job keeps its new place until the engine has the order and the
@@ -456,6 +458,7 @@ export function Jobs() {
           open: () => nav.navigate("JobDetail", { name: job.name }),
           edit: () => nav.navigate("JobEdit", { name: job.name }),
           duplicate: () => void duplicate(job),
+          log: job.running || job.recent.length > 0 ? () => setOpened({ job: job.name }) : undefined,
           preview: () => nav.navigate("Plan", { name: job.name }),
           // The findings need room, which the job's own screen has.
           check: () => nav.navigate("JobDetail", { name: job.name, check: true }),
@@ -714,6 +717,7 @@ export function Jobs() {
       </View>
       <JobsBar buttons={bar} onPress={(id) => press[id]()} />
       <Tip open={why !== ""} text={why} onClose={() => setWhy("")} />
+      <RunSheet opened={opened} jobs={jobs} onClose={() => setOpened(null)} />
       {editing ? (
         <GroupWindow
           group={editing}

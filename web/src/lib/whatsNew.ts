@@ -72,6 +72,13 @@ export const RELEASES: Release[] = [
         text: 'new.change.backupTargets',
         names: { export: 'backup.export' },
       },
+      {
+        id: 'run-log',
+        at: ['/jobs'],
+        where: JOBS,
+        text: 'new.change.runLog',
+        names: { log: 'jobs.runLog' },
+      },
     ],
   },
   {

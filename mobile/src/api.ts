@@ -237,6 +237,11 @@ export interface Run {
   NoTrash?: boolean;
   /** Somebody stopped the run, or the engine ended with it. It has no Err and did not finish. */
   Stopped?: boolean;
+  /**
+   * A run still going, listed only when asked for with `going`. Its id is
+   * negative, its counts are what it has done so far and it has no end yet.
+   */
+  Running?: boolean;
   /** What the files the run copied hold together. An older engine does not say. */
   Bytes?: number;
 }
@@ -671,9 +676,10 @@ export const api = {
       body: JSON.stringify({ path, runId }),
     }),
 
-  history: (limit = 50) => call<Run[]>(`/api/history?limit=${limit}`),
-  jobHistory: (job: string, limit = 20) =>
-    call<Run[]>(`/api/history?job=${name(job)}&limit=${limit}`),
+  /** The run log, newest first. `going` lists the runs still going among them. */
+  history: (limit = 50, going = false) => call<Run[]>(`/api/history?limit=${limit}${going ? "&going=1" : ""}`),
+  jobHistory: (job: string, limit = 20, going = false) =>
+    call<Run[]>(`/api/history?job=${name(job)}&limit=${limit}${going ? "&going=1" : ""}`),
   runEntries: (id: number, limit = 200) =>
     call<Entry[]>(`/api/history/${id}/entries?limit=${limit}`),
 

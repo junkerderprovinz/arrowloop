@@ -30,12 +30,13 @@ export function isPerfectlyIdle(runId: number, unchanged: number): boolean {
 
 /**
  * What a run that did not fail did, on one line, or nothing for a run stopped
- * before it found anything, whose zero would claim a comparison it never made.
+ * before it found anything or still going without a figure yet, whose zero
+ * would claim a comparison it never made.
  */
 export function counters(run: Run, t: T, lang: string): string {
   const parts = runFigures(run, t, lang);
   if (parts.length === 0) {
-    if (run.Stopped && run.Unchanged === 0) return "";
+    if ((run.Stopped || run.Running) && run.Unchanged === 0) return "";
     if (isPerfectlyIdle(run.ID, run.Unchanged)) return t("history.perfectlyIdle");
     return t("preview.identical", { count: run.Unchanged });
   }

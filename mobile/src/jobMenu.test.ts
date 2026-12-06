@@ -8,6 +8,7 @@ const act: JobMenuActions = {
   open: none,
   edit: none,
   duplicate: none,
+  log: none,
   preview: none,
   check: none,
   dupes: none,
@@ -22,6 +23,7 @@ test("the job card lists every action in the shared order, with no lines between
     "action.open",
     "action.edit",
     "edit.duplicate",
+    "jobs.runLog",
     "jobs.preview",
     "jobs.check",
     "jobs.dupes",
@@ -44,6 +46,11 @@ test("a job not saved yet shows every action, each one off", () => {
   const entries = jobMenu(t, sides, null, "screen");
   assert.deepEqual(rows(entries), rows(jobMenu(t, sides, act, "screen")));
   assert.ok(entries.every((e) => e === "-" || e.disabled));
+});
+
+test("a job that never ran offers its run log, but off", () => {
+  const entries = jobMenu(t, sides, { ...act, log: undefined }, "card");
+  assert.deepEqual(rows(entries.filter((e) => e !== "-" && e.disabled)), ["jobs.runLog"]);
 });
 
 test("each trash row opens the trash of its own side", () => {

@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { Dialog } from './Dialog'
 import { FailureText } from './FailureText'
 import { IconClose, IconExport } from './glyphs'
 import { RunDetail } from './RunDetail'
-import type { Run, RunEntry } from '../lib/api'
+import { api, type Run, type RunEntry } from '../lib/api'
 import { bytes } from '../lib/bytes'
 import { dayTime } from '../lib/dayTime'
 import { download } from '../lib/download'
@@ -12,11 +12,48 @@ import { Button } from '../lib/glimstone/Button'
 import { useT } from '../lib/i18n'
 import { useLiveTick } from '../lib/liveTick'
 import { runLength } from '../lib/runLength'
+import { sameRun } from '../lib/sameRun'
 
 // Codepoints rather than escapes: a tab mangled into a space still looks right
 // but breaks the columns.
 const TAB = String.fromCharCode(9)
 const NEWLINE = String.fromCharCode(10)
+
+/** How many of a job's newest runs are read to find the open one again, past a run that started since. */
+const FOLLOWED = 5
+
+/**
+ * A job's newest run in its window: the one going while the job runs, else
+ * the last one. The window stays on that run, reads it again while it goes
+ * and takes up its stored record once it ends.
+ */
+export function NewestRunSheet({ job, onClose }: { job: string; onClose: () => void }) {
+  const [run, setRun] = useState<Run | null>(null)
+  const tick = useLiveTick(!!run?.Running)
+
+  useEffect(() => {
+    let live = true
+    api.history(job, 'all', FOLLOWED, '', '', true).then(
+      (got) => {
+        if (!live) return
+        if (tick === 0) {
+          if (got[0]) setRun(got[0])
+          else onClose()
+          return
+        }
+        // A run that ends without a record, such as one a safety brake held, stays as it was last read.
+        setRun((was) => was && (sameRun(got, was) ?? { ...was, Running: false }))
+      },
+      () => live && tick === 0 && onClose(),
+    )
+    return () => {
+      live = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [job, tick])
+
+  return run && <RunSheet run={run} onClose={onClose} />
+}
 
 /**
  * One run in a window: when, how long, what it added up to, why it failed if

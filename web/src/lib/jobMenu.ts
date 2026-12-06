@@ -5,6 +5,7 @@ import { jobActionGroups, type JobAction } from './jobActions.data'
 const LABEL: Record<JobAction, TranslationKey> = {
   edit: 'job.edit',
   duplicate: 'edit.duplicate',
+  log: 'jobs.runLog',
   preview: 'jobs.preview',
   check: 'jobs.check',
   dupes: 'jobs.dupes',

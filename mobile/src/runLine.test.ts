@@ -34,6 +34,10 @@ test("a run stopped before it compared anything claims nothing is identical", ()
   assert.equal(counters(run({ Stopped: true }), translator(en), "en"), "");
 });
 
+test("a run still going that has done nothing yet claims nothing is identical", () => {
+  assert.equal(counters(run({ ID: -1, Running: true }), translator(en), "en"), "");
+});
+
 test("a stopped run still counts the files it found identical", () => {
   assert.equal(counters(run({ Stopped: true, Unchanged: 12 }), translator(en), "en"), "Already identical on both sides: 12");
 });
