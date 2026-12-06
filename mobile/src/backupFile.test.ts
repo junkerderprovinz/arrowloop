@@ -7,7 +7,7 @@ import { ownBackup, ownBackupFile } from "./backupFile.ts";
 test("the phone's backup carries the key the engine handed out", () => {
   const file = ownBackupFile({ language: "de" }, { jobs: [] }, { age: "YWdl" });
   const back = ownBackup(file);
-  assert.deepEqual(back, { settings: { language: "de" }, config: { jobs: [] }, appKey: { age: "YWdl" } });
+  assert.deepEqual(back, { settings: { language: "de" }, config: { jobs: [] }, appKey: { age: "YWdl" }, targets: undefined });
   assert.equal(backupLocked(file), true);
 });
 
@@ -19,10 +19,21 @@ test("a key in the clear leaves the phone's backup unlocked", () => {
 
 test("an older phone backup without a key still reads", () => {
   const older = JSON.stringify({ kind: "arrowloop-settings", version: 1, settings: {}, config: { jobs: [] } });
-  assert.deepEqual(ownBackup(older), { settings: {}, config: { jobs: [] }, appKey: undefined });
+  assert.deepEqual(ownBackup(older), { settings: {}, config: { jobs: [] }, appKey: undefined, targets: undefined });
 });
 
 test("other files are not taken for the phone's backup", () => {
   assert.equal(ownBackup(JSON.stringify({ appKey: { plain: "3f" }, jobs: [] })), null);
   assert.equal(ownBackup("***** luckyBackup *****"), null);
+});
+
+test("the phone's backup carries the targets the engine handed out", () => {
+  const targets = { age: "dGFyZ2V0cw==" };
+  const file = ownBackupFile({}, { jobs: [] }, { age: "YWdl" }, targets);
+  assert.deepEqual(ownBackup(file)?.targets, targets);
+});
+
+test("targets locked with a password lock the phone's backup", () => {
+  const file = ownBackupFile({}, { jobs: [] }, undefined, { age: "dGFyZ2V0cw==" });
+  assert.equal(backupLocked(file), true);
 });

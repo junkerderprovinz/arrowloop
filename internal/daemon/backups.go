@@ -7,6 +7,7 @@ import (
 
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 )
 
 // backupRetry is how long the schedule waits after a failed backup. Trying on
@@ -82,7 +83,12 @@ func (r *Runner) backUp(cfg *job.Config, now time.Time) error {
 	b := &r.backups
 	dir := cfg.BackupDir()
 	run := BackupRun{At: now}
-	f, wrote, err := autobackup.Save(dir, cfg.Raw(), now, cfg.AutoBackup.KeepCount())
+	doc, err := remotes.AddToBackup(cfg.Raw(), "")
+	if err != nil {
+		doc = cfg.Raw()
+		r.log("the automatic backup goes without the targets: %v", err)
+	}
+	f, wrote, err := autobackup.Save(dir, doc, now, cfg.AutoBackup.KeepCount())
 	b.last = &run
 	if err != nil && !wrote {
 		run.Error = err.Error()

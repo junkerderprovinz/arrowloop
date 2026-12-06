@@ -245,9 +245,9 @@ export function Settings() {
   };
 
   /**
-   * Backs up the engine's settings and the jobs with the install's key, which
-   * the phone's own lock guards where there is one. The appearance and the
-   * lock belong to this install and stay out.
+   * Backs up the engine's settings, the jobs and the targets with the
+   * install's key, which the phone's own lock guards where there is one. The
+   * appearance and the lock belong to this install and stay out.
    */
   const exportSettings = async (password: string) => {
     const locked = await engine.hasDeviceLock().catch(() => false);
@@ -256,7 +256,7 @@ export function Settings() {
     setBackupSaid("");
     try {
       const [config, current, key] = await Promise.all([api.config(), settingsApi.read(), api.backupKey(password)]);
-      const where = await engine.exportSettings(ownBackupFile(current, config, key.appKey), backupFile);
+      const where = await engine.exportSettings(ownBackupFile(current, config, key.appKey, key.targets), backupFile);
       setBackupFile(where);
       setBackupSaid(t("settings.exported", { path: where }));
       setExported((n) => n + 1);
@@ -292,9 +292,9 @@ export function Settings() {
         ]);
       const backup = ownBackup(text);
       if (backup) {
-        // The key goes first, so a wrong password stops the restore before anything changed.
+        // The key and the targets go first, so a wrong password stops the restore before anything changed.
         askReplace(async (password) => {
-          if (backup.appKey) await api.restoreKey(backup.appKey, password);
+          if (backup.appKey || backup.targets) await api.restoreKey(backup.appKey, backup.targets, password);
           await settingsApi.write(backup.settings as EngineSettings);
           await api.writeConfig(backup.config as never);
         });
@@ -1128,11 +1128,12 @@ export function Settings() {
       </OnTile>
 
       <OnTile section="autoBackup">
-        <AutoBackupSection hue={11} />
+        {/* A restore replaces the settings the card read when it opened, and a stale card would write them back. */}
+        <AutoBackupSection key={imported} hue={11} />
       </OnTile>
 
       <OnTile section="history">
-        <HistorySection hue={12} />
+        <HistorySection key={imported} hue={12} />
       </OnTile>
 
       <OnTile section="systemLog">

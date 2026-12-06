@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 
+	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
@@ -18,10 +19,10 @@ const (
 	backupPassword = "backup-password"
 )
 
-// downloadBackup hands out the configuration with the install's key in it,
-// locked with the password when one is given. Whoever holds the key opens
-// the pairing, the VPN logins and the password, so it wants a sign-in from
-// moments ago, as the phrase does.
+// downloadBackup hands out the configuration with the install's key and the
+// targets in it, locked with the password when one is given. Whoever holds
+// the key opens the pairing, the VPN logins and the password, so it wants a
+// sign-in from moments ago, as the phrase does.
 func (s *Server) downloadBackup(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Password string `json:"password"`
@@ -33,9 +34,12 @@ func (s *Server) downloadBackup(w http.ResponseWriter, r *http.Request) {
 	if !s.signedInMoments(w, r) {
 		return
 	}
-	doc := s.Runner.Config().Raw()
+	doc, err := remotes.AddToBackup(s.Runner.Config().Raw(), body.Password)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
 	if s.Key != nil {
-		var err error
 		if doc, err = security.AddBackupKey(doc, s.Key, body.Password); err != nil {
 			writeError(w, http.StatusInternalServerError, err)
 			return
@@ -61,38 +65,46 @@ func (s *Server) restoreBackup(w http.ResponseWriter, r *http.Request) {
 	s.restore(w, []byte(body.Doc), body.Password)
 }
 
-// restoreKey keeps the key of a phone's own backup, whose settings and jobs
-// go back through their own calls.
+// restoreKey keeps the key and the targets of a phone's own backup, whose
+// settings and jobs go back through their own calls.
 func (s *Server) restoreKey(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		AppKey   json.RawMessage `json:"appKey"`
+		Targets  json.RawMessage `json:"targets"`
 		Password string          `json:"password"`
 	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 64<<10)).Decode(&body); err != nil || body.AppKey == nil {
-		writeError(w, http.StatusBadRequest, errors.New(`send the key as {"appKey": {...}, "password": "..."}`))
+	if err := json.NewDecoder(io.LimitReader(r.Body, 5<<20)).Decode(&body); err != nil || body.AppKey == nil && body.Targets == nil {
+		writeError(w, http.StatusBadRequest, errors.New(`send the backup as {"appKey": {...}, "targets": {...}, "password": "..."}`))
 		return
 	}
-	doc, err := json.Marshal(map[string]json.RawMessage{"appKey": body.AppKey})
+	members := map[string]json.RawMessage{}
+	if body.AppKey != nil {
+		members["appKey"] = body.AppKey
+	}
+	if body.Targets != nil {
+		members["targets"] = body.Targets
+	}
+	doc, err := json.Marshal(members)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	_, key, err := security.TakeBackupKey(doc, body.Password)
+	_, key, targets, err := openBackup(doc, body.Password)
 	if err != nil {
 		refuseBackup(w, err)
 		return
 	}
-	if err := s.keepKey(key); err != nil {
+	if err := s.keepBackup(key, targets); err != nil {
 		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{})
 }
 
-// restore checks the backup's key before anything is replaced, so a wrong
-// password leaves the setup as it was.
+// restore opens the backup's key and targets before anything is replaced, so
+// a wrong password leaves the setup as it was.
 func (s *Server) restore(w http.ResponseWriter, doc []byte, password string) {
-	doc, key, err := security.TakeBackupKey(doc, password)
+	doc, key, targets, err := openBackup(doc, password)
 	if err != nil {
 		refuseBackup(w, err)
 		return
@@ -106,11 +118,34 @@ func (s *Server) restore(w http.ResponseWriter, doc []byte, password string) {
 		return
 	}
 	s.Runner.Reload(next)
-	if err := s.keepKey(key); err != nil {
+	if err := s.keepBackup(key, targets); err != nil {
 		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"jobs": len(next.Jobs)})
+}
+
+// openBackup splits a backup into the configuration, the key and the targets.
+func openBackup(doc []byte, password string) ([]byte, []byte, map[string]map[string]string, error) {
+	doc, key, err := security.TakeBackupKey(doc, password)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	doc, targets, err := remotes.TakeFromBackup(doc, password)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	return doc, key, targets, nil
+}
+
+// keepBackup writes the backup's targets and stages its key.
+func (s *Server) keepBackup(key []byte, targets map[string]map[string]string) error {
+	if targets != nil {
+		if err := remotes.PutSections(targets); err != nil {
+			return err
+		}
+	}
+	return s.keepKey(key)
 }
 
 // keepKey stages a key other than the one in use for the next start. The

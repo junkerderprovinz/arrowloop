@@ -12,9 +12,13 @@ import (
 	"filippo.io/age"
 )
 
-// backupKeyField is the member of a downloaded backup that carries the
-// install's key, beside the configuration's own keys.
-const backupKeyField = "appKey"
+// backupKeyField and backupTargetsField are the members of a downloaded
+// backup that carry the install's key and the targets, beside the
+// configuration's own keys.
+const (
+	backupKeyField     = "appKey"
+	backupTargetsField = "targets"
+)
 
 // backupWork is the scrypt work factor of a backup's password. Each step
 // doubles the memory as well as the time, and a phone restores with it too.
@@ -42,13 +46,72 @@ func AddBackupKey(doc, key []byte, password string) ([]byte, error) {
 	if password == "" {
 		field.Plain = hex.EncodeToString(key)
 	} else {
-		box, err := sealBackupKey(key, password)
+		box, err := seal(key, password)
 		if err != nil {
 			return nil, err
 		}
 		field.Age = base64.StdEncoding.EncodeToString(box)
 	}
-	member, err := json.Marshal(field)
+	return addMember(doc, backupKeyField, field)
+}
+
+// backupTargets are the targets as a backup holds them: as rclone keeps them,
+// or locked with age to the password.
+type backupTargets struct {
+	Plain json.RawMessage `json:"plain,omitempty"`
+	Age   string          `json:"age,omitempty"`
+}
+
+// AddBackupTargets puts targets, a JSON object of rclone's sections, into the
+// configuration doc, locked with password unless that is empty.
+func AddBackupTargets(doc, targets []byte, password string) ([]byte, error) {
+	var field backupTargets
+	if password == "" {
+		field.Plain = targets
+	} else {
+		box, err := seal(targets, password)
+		if err != nil {
+			return nil, err
+		}
+		field.Age = base64.StdEncoding.EncodeToString(box)
+	}
+	return addMember(doc, backupTargetsField, field)
+}
+
+// TakeBackupTargets splits a backup into the configuration to restore and the
+// targets it carries, which are nil for a backup without them.
+func TakeBackupTargets(doc []byte, password string) (config, targets []byte, err error) {
+	var members map[string]json.RawMessage
+	if json.Unmarshal(doc, &members) != nil {
+		return doc, nil, nil
+	}
+	raw, ok := members[backupTargetsField]
+	if !ok {
+		return doc, nil, nil
+	}
+	var field backupTargets
+	if err := json.Unmarshal(raw, &field); err != nil {
+		return nil, nil, fmt.Errorf("the targets in the backup are damaged: %w", err)
+	}
+	switch {
+	case field.Age != "":
+		targets, err = open(field.Age, password, "the targets in the backup are damaged")
+	case field.Plain != nil:
+		targets = field.Plain
+	default:
+		err = errors.New("the backup names targets but holds none")
+	}
+	if err != nil {
+		return nil, nil, err
+	}
+	delete(members, backupTargetsField)
+	config, err = json.Marshal(members)
+	return config, targets, err
+}
+
+// addMember writes field first into doc and leaves the rest as it was written.
+func addMember(doc []byte, field string, value any) ([]byte, error) {
+	member, err := json.Marshal(value)
 	if err != nil {
 		return nil, err
 	}
@@ -60,7 +123,7 @@ func AddBackupKey(doc, key []byte, password string) ([]byte, error) {
 	if bytes.HasPrefix(bytes.TrimSpace(body), []byte("}")) {
 		sep = ""
 	}
-	out := fmt.Appendf(nil, "{\n  %q: %s%s", backupKeyField, member, sep)
+	out := fmt.Appendf(nil, "{\n  %q: %s%s", field, member, sep)
 	return append(out, body...), nil
 }
 
@@ -96,7 +159,7 @@ func TakeBackupKey(doc []byte, password string) (config, key []byte, err error) 
 	return config, key, err
 }
 
-func sealBackupKey(key []byte, password string) ([]byte, error) {
+func seal(data []byte, password string) ([]byte, error) {
 	to, err := age.NewScryptRecipient(password)
 	if err != nil {
 		return nil, err
@@ -107,7 +170,7 @@ func sealBackupKey(key []byte, password string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if _, err := w.Write(key); err != nil {
+	if _, err := w.Write(data); err != nil {
 		return nil, err
 	}
 	if err := w.Close(); err != nil {
@@ -117,9 +180,22 @@ func sealBackupKey(key []byte, password string) ([]byte, error) {
 }
 
 func openBackupKey(encoded, password string) ([]byte, error) {
+	key, err := open(encoded, password, "the key in the backup is damaged")
+	if err != nil {
+		return nil, err
+	}
+	if len(key) != 32 {
+		return nil, errors.New("the key in the backup is damaged")
+	}
+	return key, nil
+}
+
+// open unlocks what seal locked. damaged starts the error for anything but a
+// missing or wrong password.
+func open(encoded, password, damaged string) ([]byte, error) {
 	box, err := base64.StdEncoding.DecodeString(encoded)
 	if err != nil {
-		return nil, fmt.Errorf("the key in the backup is damaged: %w", err)
+		return nil, fmt.Errorf("%s: %w", damaged, err)
 	}
 	if password == "" {
 		return nil, ErrBackupLocked
@@ -137,14 +213,11 @@ func openBackupKey(encoded, password string) ([]byte, error) {
 		if errors.As(err, &wrong) {
 			return nil, ErrBackupPassword
 		}
-		return nil, fmt.Errorf("the key in the backup is damaged: %w", err)
+		return nil, fmt.Errorf("%s: %w", damaged, err)
 	}
-	key, err := io.ReadAll(r)
+	data, err := io.ReadAll(r)
 	if err != nil {
-		return nil, fmt.Errorf("the key in the backup is damaged: %w", err)
+		return nil, fmt.Errorf("%s: %w", damaged, err)
 	}
-	if len(key) != 32 {
-		return nil, errors.New("the key in the backup is damaged")
-	}
-	return key, nil
+	return data, nil
 }

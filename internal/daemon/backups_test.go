@@ -14,6 +14,7 @@ import (
 
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 )
 
 // configured is a runner over a configuration file holding body, without a
@@ -270,5 +271,27 @@ func TestAFailedBackupIsToldAndTriedAgainLater(t *testing.T) {
 	r.backUpIfDue(now.Add(61 * time.Minute))
 	if n := len(backups(t, r)); n != 1 {
 		t.Errorf("%d backups an hour later, want 1", n)
+	}
+}
+
+func TestAnAutomaticBackupCarriesTheTargets(t *testing.T) {
+	if err := remotes.PutSections(map[string]map[string]string{"nas": {"type": "sftp", "host": "nas.lan", "pass": "OBSCURED"}}); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = remotes.Delete("nas") })
+	r, _ := configured(t, `{"jobs":[]}`)
+	r.backUpIfDue(time.Now())
+
+	files := backups(t, r)
+	if len(files) != 1 {
+		t.Fatalf("%d backups after the first look", len(files))
+	}
+	got, err := autobackup.Read(r.Config().BackupDir(), files[0].Name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, targets, err := remotes.TakeFromBackup(got, "")
+	if err != nil || targets["nas"]["pass"] != "OBSCURED" {
+		t.Errorf("the backup carries the targets %v, %v:\n%s", targets, err, got)
 	}
 }

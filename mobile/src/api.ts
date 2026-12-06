@@ -4,7 +4,7 @@
 // with (internal/web/guard.go).
 
 import Constants from "expo-constants";
-import type { BackupKey } from "./backupFile";
+import type { BackupKey, BackupTargets } from "./backupFile";
 import { engine } from "./engine";
 import type { Built } from "./toolRows";
 import type { FindingListing, JobLearning } from "../../web/src/lib/anomalies";
@@ -705,12 +705,18 @@ export const api = {
   /** Puts a whole saved configuration back, with the password its key is locked with. */
   restoreConfig: (doc: string, password: string) =>
     call<{ jobs: number }>("/api/config/restore", { method: "POST", body: JSON.stringify({ doc, password }) }),
-  /** The install's key for a backup, locked with the password unless that is empty. */
+  /** The install's key and the targets for a backup, locked with the password unless that is empty. */
   backupKey: (password: string) =>
-    call<{ appKey?: BackupKey }>("/api/key/backup", { method: "POST", body: JSON.stringify({ password }) }),
-  /** Hands the key of this app's own backup back to the engine, which takes it over at its next start. */
-  restoreKey: (appKey: BackupKey, password: string) =>
-    call<void>("/api/key/restore", { method: "POST", body: JSON.stringify({ appKey, password }) }),
+    call<{ appKey?: BackupKey; targets?: BackupTargets }>("/api/key/backup", {
+      method: "POST",
+      body: JSON.stringify({ password }),
+    }),
+  /**
+   * Hands the key and the targets of this app's own backup back to the engine,
+   * which writes the targets at once and takes the key over at its next start.
+   */
+  restoreKey: (appKey: BackupKey | undefined, targets: BackupTargets | undefined, password: string) =>
+    call<void>("/api/key/restore", { method: "POST", body: JSON.stringify({ appKey, targets, password }) }),
   /** Where the automatic backups go, which are there and how the last one went. */
   autoBackups: () => call<AutoBackups>("/api/config/backups"),
   /** What a FolderSync backup or export or a luckyBackup profile would add, or which kind of file it is. Saves nothing. */

@@ -1,0 +1,78 @@
+package remotes
+
+import (
+	"encoding/json"
+	"fmt"
+
+	"github.com/rclone/rclone/fs/config"
+
+	"github.com/junkerderprovinz/arrowloop/internal/security"
+)
+
+// Sections returns every target as rclone keeps it, for a backup. Secrets stay
+// obscured where rclone obscures them, which hides them from a glance only.
+func Sections() map[string]map[string]string {
+	data := config.LoadedData()
+	out := map[string]map[string]string{}
+	for _, name := range data.GetSectionList() {
+		section := map[string]string{}
+		for _, key := range data.GetKeyList(name) {
+			section[key], _ = data.GetValue(name, key)
+		}
+		out[name] = section
+	}
+	return out
+}
+
+// PutSections writes the targets of a backup. Each replaces a target of the
+// same name whole, so a key the backup lacks does not linger, and a target
+// the backup does not name stays as it is.
+func PutSections(sections map[string]map[string]string) error {
+	for name, section := range sections {
+		if err := validName(name); err != nil {
+			return err
+		}
+		if section["type"] == "" {
+			return fmt.Errorf("the target %s in the backup has no type", name)
+		}
+	}
+	data := config.LoadedData()
+	for name, section := range sections {
+		data.DeleteSection(name)
+		for key, value := range section {
+			data.SetValue(name, key, value)
+		}
+	}
+	if err := data.Save(); err != nil {
+		return fmt.Errorf("write rclone's configuration: %w", err)
+	}
+	return nil
+}
+
+// AddToBackup puts every target into a backup's doc, locked with password
+// unless that is empty. A machine without targets leaves the doc as it is.
+func AddToBackup(doc []byte, password string) ([]byte, error) {
+	sections := Sections()
+	if len(sections) == 0 {
+		return doc, nil
+	}
+	targets, err := json.Marshal(sections)
+	if err != nil {
+		return nil, err
+	}
+	return security.AddBackupTargets(doc, targets, password)
+}
+
+// TakeFromBackup splits the targets off a backup's doc, opening them with
+// password, and returns the rest with the targets for PutSections.
+func TakeFromBackup(doc []byte, password string) ([]byte, map[string]map[string]string, error) {
+	doc, raw, err := security.TakeBackupTargets(doc, password)
+	if err != nil || raw == nil {
+		return doc, nil, err
+	}
+	var sections map[string]map[string]string
+	if err := json.Unmarshal(raw, &sections); err != nil {
+		return nil, nil, fmt.Errorf("the targets in the backup are damaged: %w", err)
+	}
+	return doc, sections, nil
+}
