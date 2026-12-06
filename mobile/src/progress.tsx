@@ -98,6 +98,11 @@ export function useRunProgress(): Record<string, Progress> {
       return;
     }
     if (!pending.current) pending.current = setTimeout(draw, DRAW_MS);
+  }, () => {
+    // The stream rests while the app is away, and a run that ended meanwhile
+    // sent its "finished" to nobody. Runs still going report again within a second.
+    heard.current = {};
+    if (!pending.current) pending.current = setTimeout(draw, DRAW_MS);
   });
 
   return shown;
