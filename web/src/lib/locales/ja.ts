@@ -731,6 +731,7 @@ const ja: Translations = {
   'progress.listRight': '右側を読み込み中',
   'progress.listPlace': '読み込み中：{place}',
   'progress.compare': '両側を比較中',
+  'progress.record': '両側ですでに同じファイルを記録中',
   'progress.opening': '実行を開始し、両側を比較しています。',
   'progress.queued': '別のジョブが終わるのを待っています。',
   'reason.newOnSide': 'このファイルは{side}側で新しく作られました。',

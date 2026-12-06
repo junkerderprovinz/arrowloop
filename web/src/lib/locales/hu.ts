@@ -731,6 +731,7 @@ const hu: Translations = {
   'progress.listRight': 'A jobb oldal beolvasása',
   'progress.listPlace': 'Beolvasás: {place}',
   'progress.compare': 'A két oldal összevetése',
+  'progress.record': 'A két oldalon már egyező fájlok feljegyzése',
   'progress.opening': 'Indul a futás, a két oldal összevetése folyik.',
   'progress.queued': 'Arra vár, hogy egy másik feladat befejeződjön.',
   'reason.newOnSide': 'A fájl új a {side} oldalon.',

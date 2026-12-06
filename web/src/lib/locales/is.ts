@@ -731,6 +731,7 @@ const is: Translations = {
   'progress.listRight': 'Les hægri hlið',
   'progress.listPlace': 'Les: {place}',
   'progress.compare': 'Ber saman báðar hliðar',
+  'progress.record': 'Skráir skrár sem eru þegar eins báðum megin',
   'progress.opening': 'Keyrslan hefst, báðar hliðar eru bornar saman.',
   'progress.queued': 'Bíður eftir að annað verk klárist.',
   'reason.newOnSide': 'Skráin er ný á {side} hlið.',

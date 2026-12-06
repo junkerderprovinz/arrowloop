@@ -731,6 +731,7 @@ const ro: Translations = {
   'progress.listRight': 'Se citește partea dreaptă',
   'progress.listPlace': 'Se citește: {place}',
   'progress.compare': 'Se compară cele două părți',
+  'progress.record': 'Se notează fișierele care sunt deja la fel pe ambele părți',
   'progress.opening': 'Rularea pornește, se compară cele două părți.',
   'progress.queued': 'Așteaptă să se termine altă sarcină.',
   'reason.newOnSide': 'Fișierul este nou în {side}.',

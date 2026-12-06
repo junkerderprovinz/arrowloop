@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Finding } from '../lib/anomalies'
-import type { Direction, Job, RawJob, Run } from '../lib/api'
+import type { Direction, Job, RawJob, Run, RunEvent } from '../lib/api'
 import { GoTo } from '../lib/goTo'
 import { en } from '../lib/i18n.data'
 import { LiveJobs } from '../lib/live'
@@ -133,6 +133,20 @@ describe('a job page', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Cancel the run' }))
     const stopping = await screen.findByRole('button', { name: 'Stopping the run' })
     expect((stopping as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('names the last step of a run, when files already alike are noted and no bytes move', async () => {
+    const event = { job: 'photos', phase: 'progress', kind: 'record', path: 'a.jpg', done: 5, total: 10 } as RunEvent
+    render(
+      <ToastProvider>
+        <LiveJobs.Provider
+          value={{ jobs: [{ ...job('photos'), running: true }], findings: [], conflicted: [], progress: { photos: event }, speeds: {}, onSaved: () => undefined }}
+        >
+          <JobPage name="photos" />
+        </LiveJobs.Provider>
+      </ToastProvider>,
+    )
+    expect(await screen.findByText('Noting files already the same on both sides')).toBeTruthy()
   })
 
   it('leads back to the jobs from its head', async () => {

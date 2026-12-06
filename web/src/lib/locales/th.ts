@@ -731,6 +731,7 @@ const th: Translations = {
   'progress.listRight': 'กำลังอ่านฝั่งขวา',
   'progress.listPlace': 'กำลังอ่าน: {place}',
   'progress.compare': 'กำลังเปรียบเทียบทั้งสองฝั่ง',
+  'progress.record': 'กำลังบันทึกไฟล์ที่ตรงกันอยู่แล้วทั้งสองฝั่ง',
   'progress.opening': 'กำลังเริ่มการทำงาน และเปรียบเทียบทั้งสองฝั่ง',
   'progress.queued': 'กำลังรอให้งานอื่นเสร็จ',
   'reason.newOnSide': 'ไฟล์นี้เป็นไฟล์ใหม่ที่ฝั่ง{side}',

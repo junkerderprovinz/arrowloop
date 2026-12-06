@@ -731,6 +731,7 @@ const pt: Translations = {
   'progress.listRight': 'Lendo o lado direito',
   'progress.listPlace': 'Lendo: {place}',
   'progress.compare': 'Comparando os dois lados',
+  'progress.record': 'Registrando os arquivos que já são iguais nos dois lados',
   'progress.opening': 'A iniciar a execução, a comparar os dois lados.',
   'progress.queued': 'À espera que outra tarefa termine.',
   'reason.newOnSide': 'O ficheiro é novo à {side}.',

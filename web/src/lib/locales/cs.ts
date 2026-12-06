@@ -731,6 +731,7 @@ const cs: Translations = {
   'progress.listRight': 'Načítá se pravá strana',
   'progress.listPlace': 'Načítá se: {place}',
   'progress.compare': 'Porovnávají se obě strany',
+  'progress.record': 'Zaznamenávají se soubory, které už jsou na obou stranách stejné',
   'progress.opening': 'Běh se spouští, obě strany se porovnávají.',
   'progress.queued': 'Čeká, až skončí jiná úloha.',
   'reason.newOnSide': 'Soubor je {side} nový.',

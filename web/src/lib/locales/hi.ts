@@ -731,6 +731,7 @@ const hi: Translations = {
   'progress.listRight': 'दायाँ पक्ष पढ़ा जा रहा है',
   'progress.listPlace': 'पढ़ा जा रहा है: {place}',
   'progress.compare': 'दोनों पक्षों की तुलना हो रही है',
+  'progress.record': 'दोनों ओर पहले से एक जैसी फ़ाइलें दर्ज हो रही हैं',
   'progress.opening': 'चक्र शुरू हो रहा है, दोनों पक्षों की तुलना हो रही है।',
   'progress.queued': 'दूसरे जॉब के पूरा होने का इंतज़ार कर रहा है।',
   'reason.newOnSide': 'फ़ाइल {side} नई है।',

@@ -731,6 +731,7 @@ const lt: Translations = {
   'progress.listRight': 'Skaitoma dešinioji pusė',
   'progress.listPlace': 'Skaitoma: {place}',
   'progress.compare': 'Lyginamos abi pusės',
+  'progress.record': 'Pažymimi failai, kurie abiejose pusėse jau vienodi',
   'progress.opening': 'Paleidimas pradedamas, lyginamos abi pusės.',
   'progress.queued': 'Laukia, kol baigsis kita užduotis.',
   'reason.newOnSide': 'Failas yra naujas ({side} pusė).',

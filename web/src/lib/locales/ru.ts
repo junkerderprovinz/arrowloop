@@ -731,6 +731,7 @@ const ru: Translations = {
   'progress.listRight': 'Чтение правой стороны',
   'progress.listPlace': 'Чтение: {place}',
   'progress.compare': 'Сравнение обеих сторон',
+  'progress.record': 'Отмечаются файлы, которые уже совпадают с обеих сторон',
   'progress.opening': 'Запуск, сравниваются обе стороны.',
   'progress.queued': 'Ждёт, пока завершится другое задание.',
   'reason.newOnSide': 'Файл {side} новый.',

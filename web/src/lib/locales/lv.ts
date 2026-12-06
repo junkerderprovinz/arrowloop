@@ -731,6 +731,7 @@ const lv: Translations = {
   'progress.listRight': 'Nolasa labo pusi',
   'progress.listPlace': 'Nolasa: {place}',
   'progress.compare': 'Salīdzina abas puses',
+  'progress.record': 'Atzīmē failus, kas abās pusēs jau ir vienādi',
   'progress.opening': 'Palaišana sākas, tiek salīdzinātas abas puses.',
   'progress.queued': 'Gaida, kamēr beigsies cits uzdevums.',
   'reason.newOnSide': 'Fails ir jauns ({side} puse).',

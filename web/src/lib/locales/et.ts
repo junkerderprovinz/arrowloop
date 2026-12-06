@@ -731,6 +731,7 @@ const et: Translations = {
   'progress.listRight': 'Parema poole lugemine',
   'progress.listPlace': 'Lugemine: {place}',
   'progress.compare': 'Mõlema poole võrdlemine',
+  'progress.record': 'Märgitakse failid, mis on mõlemal poolel juba samad',
   'progress.opening': 'Käivitus algab, mõlemat poolt võrreldakse.',
   'progress.queued': 'Ootab, kuni teine töö lõpeb.',
   'reason.newOnSide': '{side} pool sisaldab uut faili.',

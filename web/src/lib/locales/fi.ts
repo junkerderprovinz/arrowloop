@@ -731,6 +731,7 @@ const fi: Translations = {
   'progress.listRight': 'Luetaan oikeaa puolta',
   'progress.listPlace': 'Luetaan: {place}',
   'progress.compare': 'Verrataan molempia puolia',
+  'progress.record': 'Kirjataan tiedostot, jotka ovat jo samat molemmilla puolilla',
   'progress.opening': 'Ajo alkaa, molempia puolia verrataan.',
   'progress.queued': 'Odottaa, että toinen tehtävä valmistuu.',
   'reason.newOnSide': 'Tiedosto on uusi ({side} puoli).',

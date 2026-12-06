@@ -33,6 +33,8 @@ export interface Progress {
   done: number;
   total: number;
   stage?: RunEvent["stage"];
+  /** What the last step was; `record` marks files found alike, where no bytes move. */
+  kind?: string;
   side?: string;
   guess?: boolean;
   /** Bytes a second, read from rclone's accounting; zero while nothing moves. */
@@ -85,6 +87,7 @@ export function useRunProgress(): Record<string, Progress> {
         done: event.done ?? 0,
         total: event.total ?? 0,
         stage: event.stage,
+        kind: event.kind,
         side: event.side,
         guess: event.guess,
         speed: was?.speed ?? 0,
@@ -128,6 +131,7 @@ export function RunProgress({ job, at, hue }: { job: Job; at?: Progress; hue: st
   return (
     <>
       {at.stage ? <Caption>{stageLine(at.stage, at.side, job, t)}</Caption> : null}
+      {at.kind === "record" ? <Caption>{t("progress.record")}</Caption> : null}
       <Meter done={at.guess ? Math.min(at.done, at.total * 0.99) : at.done} total={at.total} hue={hue} />
       <Caption>{at.speed > 0 ? `${line} · ${perSecond(at.speed, lang)}` : line}</Caption>
     </>
