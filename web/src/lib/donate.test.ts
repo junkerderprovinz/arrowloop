@@ -1,6 +1,7 @@
 // The donation addresses, checked as far as each format allows. A typo here
 // sends a stranger's money nowhere and nobody reports it. Bitcoin and XRP carry
-// a real checksum; the rest are pinned by length and alphabet.
+// a real checksum; the rest are pinned by length and alphabet, and the Lightning
+// address by its name@domain shape.
 import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 import { ADDRESS_BY_CHAIN, CRYPTO_COINS } from "./donate";
@@ -63,8 +64,8 @@ it("points every chain at the wallet it is supposed to reach", () => {
       expect(n.address, `${coin.id}/${n.id} points at the wrong wallet`).toBe(ADDRESS_BY_CHAIN[n.id]);
     }
   }
-  // Exactly five wallets, so a sixth cannot arrive without a format test.
-  expect(new Set(Object.values(ADDRESS_BY_CHAIN)).size).toBe(5);
+  // Exactly six wallets, so a seventh cannot arrive without a format test.
+  expect(new Set(Object.values(ADDRESS_BY_CHAIN)).size).toBe(6);
 });
 
 it("the Bitcoin address passes its own bech32 checksum", () => {
@@ -96,12 +97,20 @@ it("the EVM and Sui addresses are hex of the right length", () => {
   expect(chain("sui")!.address).toMatch(/^0x[0-9a-fA-F]{64}$/);
 });
 
+it("offers Lightning under Bitcoin as a name@domain address a wallet resolves itself", () => {
+  const btc = CRYPTO_COINS.find((c) => c.id === "btc")!;
+  expect(btc.networks.map((n) => n.id)).toEqual(["bitcoin", "lightning"]);
+  const ln = chain("lightning")!.address;
+  expect(ln).toMatch(/^[a-z0-9._-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/);
+  expect(ADDRESS_BY_CHAIN.lightning).toBe(ln);
+});
+
 it("offers no chain an address cannot live on", () => {
   // There is no Tron address, so Tron must not be offered.
   expect(JSON.stringify(CRYPTO_COINS).toLowerCase()).not.toContain("tron");
   // A 0x address is unreachable on the non-EVM chains.
   const evm = ADDRESS_BY_CHAIN.ethereum;
-  for (const id of ["solana", "bitcoin", "xrpl", "sui"]) {
+  for (const id of ["solana", "bitcoin", "lightning", "xrpl", "sui"]) {
     expect(ADDRESS_BY_CHAIN[id], `${id} must not share the EVM wallet`).not.toBe(evm);
   }
 });

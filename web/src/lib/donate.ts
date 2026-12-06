@@ -75,6 +75,8 @@ const EVM = "0xFF6726C5bd76C8FD6b6bE7Ea5CEd4621fde5e841";
 const SOL = "GrTyhSbZVArdaZAr3TqWDrkEGahomLtNZJ41qPLm3dHd";
 const SUI = "0xa76677f71d107c9a957c2d1814b68027cbd4ad9dbf28d911a97fad5d2fc3a414";
 const XRP = "rwMK2nXqChT4JYWVypMypnpctDcM9jgWmG";
+/** A Lightning address (LUD-16): the wallet resolves it to an invoice itself. */
+const LN = "junkerderprovinz@cake.cash";
 
 const ETHEREUM = { id: "ethereum", name: "Ethereum", address: EVM };
 const BASE = { id: "base", name: "Base", address: EVM };
@@ -87,7 +89,10 @@ export const CRYPTO_COINS: CryptoCoin[] = [
     id: "btc",
     symbol: "BTC",
     name: "Bitcoin",
-    networks: [{ id: "bitcoin", name: "Bitcoin", address: BTC }],
+    networks: [
+      { id: "bitcoin", name: "Bitcoin", address: BTC },
+      { id: "lightning", name: "Lightning", address: LN },
+    ],
   },
   {
     id: "eth",
@@ -149,6 +154,7 @@ export const CRYPTO_COINS: CryptoCoin[] = [
  */
 export const ADDRESS_BY_CHAIN: Record<string, string> = {
   bitcoin: BTC,
+  lightning: LN,
   ethereum: EVM,
   base: EVM,
   optimism: EVM,
