@@ -10,9 +10,9 @@ The full notes for each release are in
 
 ## Unreleased
 
-## 3.1.7 - 2026-12-05
+## 3.2.0 - 2026-12-06
 
-ArrowLoop 3.1.7 syncs with the folders of a paired device, gathers jobs in groups, keeps the install's key in the system's key store and seals the sign-in, the pairing and the VPN logins with age.
+ArrowLoop 3.2.0 syncs with the folders of a paired device, gathers jobs in groups, keeps the install's key in the system's key store and seals the sign-in, the pairing and the VPN logins with age.
 
 ## ⚠️ Before you update
 

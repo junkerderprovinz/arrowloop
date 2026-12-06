@@ -79,11 +79,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
-    <release version="3.1.7" date="2026-12-04">
+    <release version="3.2.0" date="2026-12-06">
       <description>
         <p>ArrowLoop syncs with the folders of a paired device, keeps the install's key in the system's key store and seals the sign-in, the pairing and the VPN logins with age.</p>
       </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.1.7</url>
+      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.2.0</url>
     </release>
     <release version="3.1.6" date="2026-12-03">
       <description>
