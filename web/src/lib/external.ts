@@ -5,18 +5,14 @@
 
 import type { MouseEvent } from 'react';
 
-interface WailsRuntime {
-  BrowserOpenURL(url: string): void;
-  Environment(): Promise<{ platform: string }>;
-}
+import { inDesktopWindow, runtimeCall } from './desk';
 
-function wails(): WailsRuntime | undefined {
-  return (window as unknown as { runtime?: WailsRuntime }).runtime;
-}
+// The runtime's browser object and its one method, as @wailsio/runtime numbers them.
+const BROWSER = 9;
+const BROWSER_OPEN_URL = 0;
 
 export function openExternal(url: string): void {
-  const runtime = wails();
-  if (runtime) runtime.BrowserOpenURL(url);
+  if (inDesktopWindow()) void runtimeCall(BROWSER, BROWSER_OPEN_URL, { url });
   else window.open(url, '_blank', 'noopener,noreferrer');
 }
 
@@ -25,7 +21,7 @@ export function openExternal(url: string): void {
  * does its own work, so middle-click and copy-link keep working.
  */
 export function followExternal(e: MouseEvent<HTMLAnchorElement>): void {
-  if (!wails()) return;
+  if (!inDesktopWindow()) return;
   e.preventDefault();
   openExternal(e.currentTarget.href);
 }
@@ -35,9 +31,6 @@ export function followExternal(e: MouseEvent<HTMLAnchorElement>): void {
  * which the PayPal wallet's login needs. A browser and the Windows webview do;
  * the WebKit views the desktop build uses on macOS and Linux open nothing.
  */
-export async function popupsWork(): Promise<boolean> {
-  const runtime = wails();
-  if (!runtime) return true;
-  const { platform } = await runtime.Environment();
-  return platform === 'windows';
+export function popupsWork(): boolean {
+  return !inDesktopWindow() || /Windows/.test(navigator.userAgent);
 }

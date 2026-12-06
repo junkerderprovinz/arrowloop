@@ -72,17 +72,26 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
-  delete (window as unknown as { runtime?: unknown }).runtime
+  serveFrom('http://localhost:3000/')
 })
 
-// The part of the Wails runtime the tile uses, as the desktop build injects it.
-function desktop(platform: string) {
-  const runtime = {
-    BrowserOpenURL: vi.fn(),
-    Environment: vi.fn(async () => ({ buildType: 'production', platform, arch: 'amd64' })),
-  }
-  ;(window as unknown as { runtime?: typeof runtime }).runtime = runtime
-  return runtime
+function serveFrom(url: string) {
+  ;(window as unknown as { jsdom: { reconfigure(options: { url: string }): void } }).jsdom.reconfigure({ url })
+}
+
+/** A desktop window, with the runtime's endpoint behind fetch. */
+function desktop() {
+  serveFrom('http://wails.localhost/')
+  return vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 200 }))
+}
+
+/** The addresses the tile handed to the runtime's Browser.OpenURL. */
+function opened(fetch: ReturnType<typeof desktop>): string[] {
+  return fetch.mock.calls
+    .filter(([path]) => path === '/wails/runtime')
+    .map(([, init]) => JSON.parse(String(init?.body)))
+    .filter((body) => body.object === 9 && body.method === 0)
+    .map((body) => body.args.url)
 }
 
 const windowSettings: WindowSettings = {
@@ -320,14 +329,14 @@ describe('the Info tile', () => {
   })
 
   it('reaches GitHub, Discord and the manual through the system in the desktop build', async () => {
-    const runtime = desktop('linux')
+    const fetch = desktop()
     const open = vi.spyOn(window, 'open')
     render(<InfoPage version="v1.0.0" {...server} />)
     await click('GitHub')
     await click('Discord')
     await click(/Manual/)
     await click('1.8.0', 'link')
-    expect(runtime.BrowserOpenURL.mock.calls.map((c) => c[0])).toEqual([
+    expect(opened(fetch)).toEqual([
       'https://github.com/junkerderprovinz/arrowloop',
       'https://discord.gg/XpMW5dgVRa',
       'https://junkerderprovinz.github.io/arrowloop/',

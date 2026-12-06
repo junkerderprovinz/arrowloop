@@ -143,23 +143,26 @@ const WINDOW_IS_MAXIMISED = 14
 const WINDOW_MINIMISE = 17
 const WINDOW_TOGGLE_MAXIMISE = 39
 
-/** Runs a method of the window the request comes from, which the webview names itself. */
-async function windowCall(method: number): Promise<unknown> {
+/**
+ * Runs a method of one of the runtime's objects. Methods of the window run on
+ * the window the request comes from, which the webview names itself.
+ */
+export async function runtimeCall(object: number, method: number, args?: Record<string, unknown>): Promise<unknown> {
   const res = await fetch('/wails/runtime', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ object: WINDOW, method }),
+    body: JSON.stringify({ object, method, args }),
   })
   if (!res.ok) throw new Error(res.statusText)
   return res.headers.get('Content-Type')?.includes('application/json') ? res.json() : res.text()
 }
 
 export const frame = {
-  minimise: () => windowCall(WINDOW_MINIMISE).then(() => undefined),
-  toggleMaximise: () => windowCall(WINDOW_TOGGLE_MAXIMISE).then(() => undefined),
+  minimise: () => runtimeCall(WINDOW, WINDOW_MINIMISE).then(() => undefined),
+  toggleMaximise: () => runtimeCall(WINDOW, WINDOW_TOGGLE_MAXIMISE).then(() => undefined),
   /** Asks the way the native close button does, so the shell still chooses between the tray and quitting. */
-  close: () => windowCall(WINDOW_CLOSE).then(() => undefined),
-  maximised: async () => (await windowCall(WINDOW_IS_MAXIMISED)) === true,
+  close: () => runtimeCall(WINDOW, WINDOW_CLOSE).then(() => undefined),
+  maximised: async () => (await runtimeCall(WINDOW, WINDOW_IS_MAXIMISED)) === true,
   /** Hands a press that has started to move to the system, which moves the window from there. */
   drag: () => (window as unknown as WailsHost)._wails?.invoke?.('wails:drag'),
 }
