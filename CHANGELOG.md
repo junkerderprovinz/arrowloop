@@ -10,6 +10,10 @@ The full notes for each release are in
 
 ## Unreleased
 
+## 3.2.2 - 2026-12-06
+
+ArrowLoop 3.2.2 lets the switch for files without permission cover folders, and drops stray spaces around server and user names.
+
 ## 🐛 Fixed
 
 - **Ignore files ArrowLoop may not access covers folders too.** A folder the job may not list, such as another app's folder on a phone, no longer fails every second run with the switch on. The run leaves it alone on both sides and lists it with the reason.

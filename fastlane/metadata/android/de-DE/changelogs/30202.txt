@@ -1,0 +1,1 @@
+„Dateien ohne Zugriffsrecht übergehen“ gilt auch für Ordner, ein Ordner einer anderen App lässt also nicht mehr jeden zweiten Lauf scheitern. Leerzeichen hinter Server oder Benutzer stören die Anmeldung nicht mehr, Passwörter bleiben, wie sie getippt sind.
