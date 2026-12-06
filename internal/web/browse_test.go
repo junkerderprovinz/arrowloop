@@ -68,6 +68,32 @@ func TestThePickerWalksATarget(t *testing.T) {
 	}
 }
 
+func TestATargetListsItsHiddenFoldersOnlyWhenAsked(t *testing.T) {
+	h := newHarness(t)
+	root := aliasTarget(t)
+	for _, d := range []string{".config", "Photos"} {
+		if err := os.MkdirAll(filepath.Join(root, d), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	names := func(q string) []string {
+		var got browseAnswer
+		h.get(t, "/api/browse?path="+url.QueryEscape("box:")+q, &got)
+		var out []string
+		for _, e := range got.Entries {
+			out = append(out, e.Name)
+		}
+		return out
+	}
+	if got := names(""); len(got) != 1 || got[0] != "Photos" {
+		t.Errorf("with hidden folders off the target lists %v", got)
+	}
+	if got := names("&hidden=1"); len(got) != 2 || got[0] != ".config" {
+		t.Errorf("with hidden folders on the target lists %v", got)
+	}
+}
+
 func TestANewFolderLandsOnTheTarget(t *testing.T) {
 	h := newHarness(t)
 	root := aliasTarget(t)

@@ -72,8 +72,7 @@ func wantsHidden(r *http.Request) bool {
 }
 
 // folderListing lists the folders in at, a folder on this machine, on a
-// marked drive or on a target. A target lists its hidden folders either way,
-// as rclone lists them, and is read through the VPN of a job on it.
+// marked drive or on a target. A target is read through the VPN of a job on it.
 func (s *Server) folderListing(ctx context.Context, at string, hidden bool) (browseAnswer, error) {
 	if strings.HasPrefix(at, volume.Prefix) {
 		return volumeListing(at, hidden)
@@ -93,6 +92,9 @@ func (s *Server) folderListing(ctx context.Context, at string, hidden bool) (bro
 		}
 		out := make([]browseEntry, 0, len(folders))
 		for _, f := range folders {
+			if !hidden && strings.HasPrefix(f, ".") {
+				continue
+			}
 			out = append(out, browseEntry{Name: f, Path: remotes.Join(name, path.Join(dir, f))})
 		}
 		here := remotes.Join(name, dir)
