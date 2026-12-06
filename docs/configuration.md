@@ -83,7 +83,7 @@ manager happened to start the process in.
 | `foldCase` | ask the backends | `true` treats names that differ only in case as one file, `false` as two; see [Upper and lower case](#upper-and-lower-case). |
 | `noTrash` | `false` | Delete outright instead of moving into the side's own trash. See the note below before switching it on. |
 | `newerWins` | `false` | Settle a conflict for the version changed last and move the other into the trash, instead of keeping both. Two versions whose times lie within `modWindow` of each other still keep both. Only a job that writes both ways has conflicts. |
-| `ignoreDenied` | `false` | Keep a file the job has no permission to read or write from failing a run when it is left for later twice in a row. The file still shows in the run's list with its reason. See [Files without permission](#files-without-permission). |
+| `ignoreDenied` | `false` | Keep a file or folder the job has no permission to read or write from failing a run when it is left for later twice in a row. The file still shows in the run's list with its reason. See [Files without permission](#files-without-permission). |
 | `reportOnly` | `false` | Compare on every automatic turn and apply nothing. A run somebody starts by hand still applies. |
 | `brakePercent` | `50` | Hold a run deleting more than this share of known files. `0` switches the brake off. |
 | `changePercent` | `50` | Hold a run overwriting more than this share of known files. `0` switches the brake off. |
@@ -132,9 +132,10 @@ can be run by everyone and read by nobody, its owner included, so a job that
 carries it fails every second run. `ignoreDenied`, **Ignore files ArrowLoop may
 not access** in the job form, leaves such files out of that rule. They are
 still left alone and listed in the run with their reason, so you can see what
-was not copied. A file left for later for another reason, such as a full
-disk, still fails the run, and so does a server that refuses the SSH key,
-which is a sign-in problem rather than a file's.
+was not copied. A folder ArrowLoop may not list counts the same way: the run
+leaves it alone on both sides and lists it. A file left for later for another
+reason, such as a full disk, still fails the run, and so does a server that
+refuses the SSH key, which is a sign-in problem rather than a file's.
 
 To have the file copied instead, give ArrowLoop read access, for example with
 `chmod u+r` on the file. To keep it out of the job altogether, add it to

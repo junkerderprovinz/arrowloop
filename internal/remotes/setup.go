@@ -104,6 +104,7 @@ func Setup(ctx context.Context, backend string, settings map[string]string) (map
 		out[k] = v
 	}
 	unpackAuthorize(out)
+	trimNames(out)
 	bracketIPv6(backend, out)
 	if backend == "s3" {
 		tidyS3(out)
@@ -296,6 +297,17 @@ func (s *setupMemory) keep(key string, settings map[string]string) {
 		}
 	}
 	s.done[key] = remembered{settings: maps.Clone(settings), at: time.Now()}
+}
+
+// trimNames drops the spaces a phone keyboard leaves after a word from the
+// settings that name a server or an account, which no server takes with them.
+// Passwords keep every character.
+func trimNames(settings map[string]string) {
+	for _, k := range []string{"host", "port", "user", "domain"} {
+		if v, ok := settings[k]; ok {
+			settings[k] = strings.TrimSpace(v)
+		}
+	}
 }
 
 // bracketIPv6 writes an IPv6 host the way a URL does. rclone's sftp, smb and

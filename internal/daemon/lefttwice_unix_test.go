@@ -70,3 +70,28 @@ func TestAnIgnoredUnreadableFileStaysInTheLogWithoutFailingTheRun(t *testing.T) 
 		t.Fatalf("the run's log left %v, %v, want tor in it", left, err)
 	}
 }
+
+func TestAnIgnoredFolderWithoutPermissionDoesNotFailTheSecondRun(t *testing.T) {
+	r, hist := runnerWithAnUnreadableFile(t, true)
+	left := r.Config().Jobs[0].Left
+	sealed := filepath.Join(left, "private")
+	if err := os.Mkdir(sealed, 0o755); err != nil {
+		t.Fatalf("mkdir: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(sealed, "diary.txt"), []byte("x"), 0o644); err != nil {
+		t.Fatalf("write: %v", err)
+	}
+	if err := os.Chmod(sealed, 0); err != nil {
+		t.Fatalf("chmod: %v", err)
+	}
+	t.Cleanup(func() { os.Chmod(sealed, 0o755) })
+	for i := range 2 {
+		if rec, err := r.Run(context.Background(), "test"); err != nil || rec.Failed() {
+			t.Fatalf("run %d: %+v with error %v, want no failure", i+1, rec, err)
+		}
+	}
+	got, err := hist.LeftLastTime(context.Background(), "j1")
+	if err != nil || !got["private"] {
+		t.Fatalf("the run's log left %v, %v, want private in it", got, err)
+	}
+}

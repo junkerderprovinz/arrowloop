@@ -10,6 +10,11 @@ The full notes for each release are in
 
 ## Unreleased
 
+## 🐛 Fixed
+
+- **Ignore files ArrowLoop may not access covers folders too.** A folder the job may not list, such as another app's folder on a phone, no longer fails every second run with the switch on. The run leaves it alone on both sides and lists it with the reason.
+- **Spaces around a server or user name no longer break the sign-in.** A phone keyboard often adds a space after a word, and an SMB server then refused the user. ArrowLoop drops spaces before and after the server, port, user and domain of a target, and keeps passwords exactly as typed.
+
 ## 3.2.1 - 2026-12-06
 
 ArrowLoop 3.2.1 lets a Jottacloud target reach Sync and the backups of your computers.

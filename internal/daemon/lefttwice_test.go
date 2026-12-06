@@ -163,7 +163,7 @@ func TestAJobIgnoringDeniedFilesStillFailsOverAnyOtherReason(t *testing.T) {
 		"another error": copyFailed("big.iso", "write /mnt/backup/big.iso: no space left on device"),
 		// An SSH key the server refused is a sign-in problem, not a file's.
 		"a refused key": copyFailed("notes.txt", "sftp: exit status 255: me@nas: Permission denied (publickey)."),
-		"a folder":      {Path: "private", Reason: plan.Because("unreadable", "side", "left")},
+		"a folder gone": {Path: "old", Reason: plan.Because("vanished", "side", "left")},
 	}
 	for name, s := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -173,6 +173,14 @@ func TestAJobIgnoringDeniedFilesStillFailsOverAnyOtherReason(t *testing.T) {
 				t.Fatalf("got %q with %+v, want the run failed for leaving %s twice", again, twice, s.Path)
 			}
 		})
+	}
+}
+
+func TestAJobIgnoringDeniedFilesDoesNotFailOverAFolderItMayNotRead(t *testing.T) {
+	r, j := afterARunThatLeft(t, true, "Android/media/com.whatsapp")
+	skipped := []plan.Skip{{Path: "Android/media/com.whatsapp", Reason: plan.Because("unreadable", "side", "left")}}
+	if again, twice := r.leftAgain(context.Background(), j, skipped); again != "" || twice != nil {
+		t.Fatalf("got %q with %+v, want no failure", again, twice)
 	}
 }
 

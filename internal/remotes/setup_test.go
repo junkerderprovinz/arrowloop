@@ -314,3 +314,17 @@ func TestATokenThatIsNoConfigBlobStaysAsTyped(t *testing.T) {
 		}
 	}
 }
+
+func TestSetupTrimsSpacesAroundNamesButLeavesPasswordsAlone(t *testing.T) {
+	form := map[string]string{"host": " nas.local ", "port": "445 ", "user": "sven ", "domain": " WORKGROUP", "pass": " secret "}
+	got, _, err := Setup(context.Background(), "smb", form)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"host": "nas.local", "port": "445", "user": "sven", "domain": "WORKGROUP", "pass": " secret "}
+	for k, v := range want {
+		if got[k] != v {
+			t.Errorf("%s = %q, want %q", k, got[k], v)
+		}
+	}
+}

@@ -55,9 +55,13 @@ func (r *Runner) leftAgain(ctx context.Context, j job.Job, skipped []plan.Skip) 
 }
 
 // denied reports whether a step failed because the backend refused access to
-// the file. A refused SSH key reads "permission denied" too, but failure.Of
+// the file, or a folder could not be listed, which the scan only reports for a
+// refusal. A refused SSH key reads "permission denied" too, but failure.Of
 // sorts it under the sign-in, which says nothing about the file.
 func denied(r plan.Reason) bool {
+	if r.Code == "unreadable" {
+		return true
+	}
 	if r.Code != "stepFailed" {
 		return false
 	}
