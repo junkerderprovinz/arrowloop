@@ -12,11 +12,12 @@ The full notes for each release are in
 
 ## 3.2.3 - 2026-12-06
 
-ArrowLoop 3.2.3 brings the targets back with a settings backup, names the limits of the project relay and keeps hidden folders on a target hidden.
+ArrowLoop 3.2.3 brings the targets back with a settings backup, lets you follow a running job file by file, names the limits of the project relay and keeps hidden folders on a target hidden.
 
 ## ✨ Added
 
 - **The settings backup carries the targets.** Export settings writes every target into the file with its password or key, and Import settings puts them back, replacing a target of the same name. With an export password the targets are locked in the file together with the install's key. The automatic backups carry the targets too, as rclone keeps them. Thanks to @NearestWater262 for reporting it ([#340](https://github.com/junkerderprovinz/arrowloop/issues/340)).
+- **Follow a run while it goes.** Run log in a job's menu opens the run that is going, or the last one, and the window follows it file by file until it ends. On the phone, every run in the job's recent runs opens the same window, and a running run carries its badge in the run list. Thanks to @NearestWater262 for suggesting it ([#342](https://github.com/junkerderprovinz/arrowloop/issues/342)).
 
 ## ⚡ Improved
 

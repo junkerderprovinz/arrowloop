@@ -81,7 +81,7 @@
   <releases>
     <release version="3.2.3" date="2026-12-06">
       <description>
-        <p>A settings backup brings the targets back, and hidden folders on a target stay hidden in the folder picker.</p>
+        <p>A settings backup brings the targets back, a running job can be followed file by file, and hidden folders on a target stay hidden in the folder picker.</p>
       </description>
       <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.2.3</url>
     </release>
