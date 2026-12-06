@@ -2266,7 +2266,6 @@ const ko: Translations = {
   'new.change.bucketField': 'S3 대상에 버킷을 지정할 수 있어서, Cloudflare R2 객체 토큰처럼 버킷 하나만 열 수 있는 키도 테스트를 통과하고 폴더 선택에서 그 버킷을 엽니다.',
   'new.change.targetFlags': '{more}의 {field}에서 한 대상에 대해 --disable-http2 같은 네트워크 플래그를 rclone에 넘길 수 있습니다. 예를 들어 Koofr가 빨라집니다.',
   'new.change.keepLinks': '작업 편집 화면의 {option}을 켜면 로컬 폴더와 SFTP 서버의 심볼릭 링크가 링크 그대로 유지됩니다. 두 SFTP 서버 사이에서도 마찬가지입니다.',
-  'new.change.pairedNoFiles': '페어링한 인스턴스는 작업 창에서 페어링으로는 파일이 전송되지 않는다고 알려 주고, 다른 컴퓨터를 대상으로 만드는 방법을 링크로 보여 줍니다. {look}의 {show}는 닫은 알림을 모두 다시 보여 줍니다.',
   'new.change.jobListTools': '작업 목록의 {filter}와 {sort}로 한 가지 색이거나 이름에 특정 단어가 있는 작업과 그룹만 보고, 마지막 실행, 다음 실행, 최신 순, 이름으로 정렬할 수 있습니다. 이 브라우저가 선택을 기억합니다.',
   'new.change.listFiles': '공용 목록은 arrowloop.json 옆의 lists 폴더에 있는 텍스트 파일일 수도 있으며, rsync처럼 한 줄에 패턴 하나씩 쓰므로 rsync용 제외 파일을 그대로 쓸 수 있습니다. {sync}의 {lists} 카드는 이 목록을 읽기 전용으로 보여 줍니다.',
   'new.change.ignoreDenied': '작업 편집 화면의 {option}을 켜면 ArrowLoop가 읽거나 쓸 권한이 없는 파일 때문에 실행이 실패하지 않습니다. 그 파일은 여전히 건너뛰고, 실행 목록에 이유와 함께 표시됩니다.',

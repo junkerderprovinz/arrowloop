@@ -2266,7 +2266,6 @@ const zh: Translations = {
   'new.change.bucketField': 'S3 目标可以指定存储桶，因此只能打开一个存储桶的密钥（例如 Cloudflare R2 对象令牌）也能通过测试，并在文件夹选择中打开那个存储桶。',
   'new.change.targetFlags': '{more} 里的 {field} 可以为单个目标给 rclone 传入 --disable-http2 等网络参数，比如能让 Koofr 更快。',
   'new.change.keepLinks': '任务表单中的 {option} 让本地文件夹和 SFTP 服务器上的符号链接保持为链接，两台 SFTP 服务器之间也是如此。',
-  'new.change.pairedNoFiles': '已配对的实例会在任务窗口中说明配对不会传输任何文件，并附上如何把另一台电脑设为目标的链接。{look} 中的 {show} 会恢复你关闭过的所有提示。',
   'new.change.jobListTools': '任务列表上的 {filter} 和 {sort} 只显示某一种颜色或名称中含有某个词的任务和分组，并按上次运行、下次运行、最新的在前或名称排序。此浏览器会记住你的选择。',
   'new.change.listFiles': '共享列表也可以是 arrowloop.json 旁边 lists 文件夹中的文本文件，每行一个模式，写法与 rsync 相同，所以为 rsync 准备的排除文件可以直接使用。{sync} 下的 {lists} 卡片以只读方式显示它们。',
   'new.change.ignoreDenied': '任务表单中的 {option} 让 ArrowLoop 无权读写的文件不再导致运行失败。运行仍会跳过该文件，并在其列表中连同原因一起显示。',

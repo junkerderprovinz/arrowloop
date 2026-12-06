@@ -2266,7 +2266,6 @@ const is: Translations = {
   'new.change.bucketField': 'S3-áfangastaður tekur fötu, svo lykill sem má aðeins opna eina, eins og hlutalykill Cloudflare R2, stenst prófið og opnar þá fötu í möppuvalinu.',
   'new.change.targetFlags': '{field} undir {more} sendir rclone netrofa eins og --disable-http2 fyrir einn áfangastað, sem gerir til dæmis Koofr hraðvirkara.',
   'new.change.keepLinks': '{option} á eyðublaði verksins heldur táknrænum tenglum sem tenglum í staðbundnum möppum og á SFTP-þjónum, líka milli tveggja SFTP-þjóna.',
-  'new.change.pairedNoFiles': 'Pöruð tilvik segja í verkglugganum að engar skrár fari í gegnum pörunina, með tengli á hvernig önnur tölva verður áfangastaður. {show} undir {look} sækir aftur hverja tilkynningu sem þú lokaðir.',
   'new.change.jobListTools': '{filter} og {sort} á verkalistanum sýna aðeins verk og hópa í einum lit eða með orði í nafninu og raða þeim eftir síðustu keyrslu, næstu keyrslu, nýjustu fyrst eða nafni. Þessi vafri man valið þitt.',
   'new.change.listFiles': 'Sameiginlegir listar geta líka verið textaskrár í möppunni lists við hliðina á arrowloop.json, eitt mynstur í línu eins og rsync skrifar þau, svo útilokunarskrá sem þú heldur fyrir rsync virkar óbreytt. Spjaldið {lists} undir {sync} sýnir þá eingöngu til lestrar.',
   'new.change.ignoreDenied': '{option} á eyðublaði verksins kemur í veg fyrir að skrá sem ArrowLoop má ekki lesa eða skrifa láti keyrsluna mistakast. Keyrslan sleppir skránni áfram og sýnir hana með ástæðunni í lista sínum.',

@@ -2266,7 +2266,6 @@ const et: Translations = {
   'new.change.bucketField': 'S3-sihtkoht võtab ämbri, nii et võti, mis tohib avada ainult ühe, näiteks Cloudflare R2 objektiluba, läbib testi ja avab selle ämbri kaustavalijas.',
   'new.change.targetFlags': '{field} jaotises {more} annab rclone\'ile ühe sihtkoha jaoks võrgulipud nagu --disable-http2, mis teeb näiteks Koofri kiiremaks.',
   'new.change.keepLinks': '{option} töö vormis hoiab sümbollingid kohalikes kaustades ja SFTP-serverites linkidena alles, ka kahe SFTP-serveri vahel.',
-  'new.change.pairedNoFiles': 'Seotud eksemplarid loevad tööaknas, et sidumise kaudu ei liigu ühtegi faili, koos lingiga sellele, kuidas teisest arvutist saab sihtkoht. {show} jaotises {look} toob tagasi iga suletud teate.',
   'new.change.jobListTools': '{filter} ja {sort} tööde loendis näitavad ainult ühte värvi või nimes kindlat sõna sisaldavaid töid ja rühmi ning järjestavad need viimase käivituse, järgmise käivituse, uusimate või nime järgi. See brauser jätab sinu valiku meelde.',
   'new.change.listFiles': 'Jagatud loendid võivad olla ka tekstifailid kaustas lists faili arrowloop.json kõrval, üks muster rea kohta nii, nagu rsync neid kirjutab, nii et rsynci jaoks peetav välistusfail töötab muutmata kujul. Kaart {lists} jaotises {sync} näitab neid ainult lugemiseks.',
   'new.change.ignoreDenied': '{option} töö vormis hoolitseb, et fail, mida ArrowLoop ei tohi lugeda ega kirjutada, ei lase käivitusel nurjuda. Käivitus jätab faili ikka vahele ja näitab seda koos põhjusega oma loendis.',

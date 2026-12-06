@@ -2266,7 +2266,6 @@ const lv: Translations = {
   'new.change.bucketField': 'S3 galamērķis pieņem spaini, tāpēc atslēga, kas drīkst atvērt tikai vienu, piemēram, Cloudflare R2 objektu marķieris, iztur pārbaudi un mapju izvēlē atver šo spaini.',
   'new.change.targetFlags': '{field} sadaļā {more} nodod rclone tīkla karodziņus, piemēram, --disable-http2, vienam galamērķim, kas, piemēram, paātrina Koofr.',
   'new.change.keepLinks': '{option} uzdevuma veidlapā saglabā simboliskās saites kā saites lokālās mapēs un SFTP serveros, arī starp diviem SFTP serveriem.',
-  'new.change.pairedNoFiles': 'Pārotās instances uzdevuma logā norāda, ka caur pārošanu neplūst neviens fails, ar saiti uz to, kā cits dators kļūst par galamērķi. {show} sadaļā {look} atgriež katru aizvērto paziņojumu.',
   'new.change.jobListTools': 'Uzdevumu saraksta {filter} un {sort} rāda tikai vienas krāsas vai nosaukumā kādu vārdu saturošus uzdevumus un grupas un sakārto tos pēc pēdējās palaišanas, nākamās palaišanas, jaunākajiem vispirms vai nosaukuma. Šī pārlūkprogramma atceras jūsu izvēli.',
   'new.change.listFiles': 'Kopīgie saraksti var būt arī teksta faili mapē lists blakus arrowloop.json, viens šablons rindā, kā tos raksta rsync, tāpēc rsync paredzēts izslēgšanas fails darbojas tāds, kāds tas ir. Kartīte {lists} sadaļā {sync} tos rāda tikai lasīšanai.',
   'new.change.ignoreDenied': '{option} uzdevuma veidlapā neļauj failam, ko ArrowLoop nedrīkst lasīt vai rakstīt, izgāzt palaišanu. Palaišana joprojām izlaiž failu un parāda to ar iemeslu savā sarakstā.',

@@ -2266,7 +2266,6 @@ const ja: Translations = {
   'new.change.bucketField': 'S3 の接続先にバケットを指定できるようになり、1 つしか開けないキー (Cloudflare R2 のオブジェクトトークンなど) でもテストに通り、フォルダーの選択でそのバケットが開きます。',
   'new.change.targetFlags': '{more} の {field} で、1 つの接続先について --disable-http2 などのネットワークのフラグを rclone に渡せます。たとえば Koofr が速くなります。',
   'new.change.keepLinks': 'ジョブの編集画面の{option}をオンにすると、ローカルフォルダーと SFTP サーバー上のシンボリックリンクがリンクのまま保たれます。2 台の SFTP サーバーの間でも同じです。',
-  'new.change.pairedNoFiles': 'ペアリングしたインスタンスでは、ジョブの画面にペアリングではファイルが送られないことが表示され、別のコンピューターを接続先にする方法へのリンクが付きます。{look} の {show} で、閉じたお知らせがすべて戻ります。',
   'new.change.jobListTools': 'ジョブ一覧の {filter} と {sort} で、1 つの色のジョブとグループや名前に特定の語を含むものだけを表示し、前回の実行、次回の実行、新しい順、名前で並べ替えられます。このブラウザーが選択を覚えます。',
   'new.change.listFiles': '共通のリストは arrowloop.json の隣の lists フォルダーにあるテキストファイルにもでき、rsync と同じく 1 行に 1 つのパターンを書くので、rsync 用の除外ファイルがそのまま使えます。{sync} の {lists} カードでは読み取り専用で表示されます。',
   'new.change.ignoreDenied': 'ジョブの編集画面の{option}をオンにすると、ArrowLoop に読み書きの権限がないファイルで実行が失敗しなくなります。そのファイルは引き続きスキップされ、理由と一緒に実行の一覧に表示されます。',

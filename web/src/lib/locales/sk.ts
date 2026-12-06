@@ -2266,7 +2266,6 @@ const sk: Translations = {
   'new.change.bucketField': 'Cieľ S3 prijíma bucket, takže kľúč, ktorý smie otvoriť len jeden, napríklad objektový token Cloudflare R2, prejde testom a otvorí tento bucket vo výbere priečinka.',
   'new.change.targetFlags': '{field} v časti {more} odovzdá rclone pre jeden cieľ sieťové prepínače ako --disable-http2, čo napríklad zrýchli Koofr.',
   'new.change.keepLinks': '{option} vo formulári úlohy zachová symbolické odkazy ako odkazy v miestnych priečinkoch a na serveroch SFTP, aj medzi dvoma servermi SFTP.',
-  'new.change.pairedNoFiles': 'Spárované inštancie v okne úlohy upozornia, že cez párovanie neprechádzajú žiadne súbory, a odkážu na to, ako sa z iného počítača stane cieľ. {show} v časti {look} vráti každé zatvorené upozornenie.',
   'new.change.jobListTools': '{filter} a {sort} v zozname úloh zobrazia len úlohy a skupiny jednej farby alebo so slovom v názve a zoradia ich podľa posledného behu, ďalšieho behu, od najnovších alebo podľa názvu. Tento prehliadač si tvoju voľbu pamätá.',
   'new.change.listFiles': 'Zdieľané zoznamy môžu byť aj textové súbory v priečinku lists vedľa arrowloop.json, jeden vzor na riadok tak, ako ich píše rsync, takže súbor vylúčení, ktorý máš pre rsync, funguje bez zmeny. Karta {lists} v sekcii {sync} ich ukazuje len na čítanie.',
   'new.change.ignoreDenied': '{option} vo formulári úlohy zaistí, že súbor, ktorý ArrowLoop nesmie čítať ani zapisovať, nenechá beh zlyhať. Beh ho naďalej preskočí a ukáže ho s dôvodom vo svojom zozname.',

@@ -1,1 +1,0 @@
-SFTP-, SMB- und FTP-Ziele mit einer IPv6-Adresse verbinden sich, etwa ein Rechner, den du über Yggdrasil erreichst. Das Handbuch beschreibt Yggdrasil für den Abgleich ohne weitergeleiteten Port.

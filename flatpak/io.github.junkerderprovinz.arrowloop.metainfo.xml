@@ -85,36 +85,6 @@
       </description>
       <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.2.0</url>
     </release>
-    <release version="3.1.6" date="2026-12-03">
-      <description>
-        <p>ArrowLoop follows GlimStone 5.0.4: a disabled button no longer lights up under the pointer, and in a Windows contrast theme it stays grey and the busy ring shows.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.1.6</url>
-    </release>
-    <release version="3.1.5" date="2026-12-03">
-      <description>
-        <p>SFTP, SMB and FTP targets at an IPv6 address connect, and the manual describes Yggdrasil for syncing without a forwarded port.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.1.5</url>
-    </release>
-    <release version="3.1.4" date="2026-12-03">
-      <description>
-        <p>The phone tells you once when a job has not reached its server for longer than it may be overdue, and a job whose VPN cannot connect waits quietly instead of failing.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.1.4</url>
-    </release>
-    <release version="3.1.2" date="2026-12-02">
-      <description>
-        <p>Testing an SFTP target behind Tor or another SOCKS proxy goes through that proxy, and the manual explains how to set one up.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.1.2</url>
-    </release>
-    <release version="3.1.1" date="2026-12-02">
-      <description>
-        <p>The job editor tells paired instances that pairing carries no files, the manual explains how a phone syncs with a computer, and Every N counts from the end of the last run.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.1.1</url>
-    </release>
     <release version="3.1.0" date="2026-12-01">
       <description>
         <p>Shared lists can come from text files, a target can carry its own rclone flags, a job can ignore files it may not access, Import reads FolderSync's database backup, and plain exclude names work at any depth. The job window has a new look, and files owned by root or another group no longer fail a job that carries ownership.</p>

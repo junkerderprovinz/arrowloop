@@ -2266,7 +2266,6 @@ const nl: Translations = {
   'new.change.bucketField': 'Een S3-doel neemt een bucket, zodat een sleutel die er maar één mag openen, zoals een objecttoken van Cloudflare R2, de test doorstaat en die bucket in de mapkiezer opent.',
   'new.change.targetFlags': '{field} onder {more} geeft rclone netwerkvlaggen zoals --disable-http2 voor één doel, wat bijvoorbeeld Koofr sneller maakt.',
   'new.change.keepLinks': '{option} in het taakformulier houdt symbolische links als links in lokale mappen en op SFTP-servers, ook tussen twee SFTP-servers.',
-  'new.change.pairedNoFiles': 'Gekoppelde instanties melden in het taakvenster dat er via de koppeling geen bestanden gaan, met een link naar hoe een andere computer een doel wordt. {show} onder {look} haalt elke melding terug die je hebt gesloten.',
   'new.change.jobListTools': '{filter} en {sort} op de takenlijst tonen alleen de taken en groepen van één kleur of met een woord in hun naam, en zetten ze op laatste run, volgende run, nieuwste eerst of naam. Deze browser onthoudt je keuze.',
   'new.change.listFiles': 'Gedeelde lijsten kunnen ook tekstbestanden zijn in een map lists naast arrowloop.json, één patroon per regel zoals rsync ze schrijft, dus een uitsluitbestand dat je voor rsync bijhoudt werkt zoals het is. De kaart {lists} onder {sync} toont ze alleen-lezen.',
   'new.change.ignoreDenied': '{option} in het taakformulier zorgt dat een bestand dat ArrowLoop niet mag lezen of schrijven de run niet meer laat mislukken. De run slaat het bestand nog steeds over en toont het met de reden in zijn lijst.',

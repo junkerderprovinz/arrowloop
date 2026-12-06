@@ -2266,7 +2266,6 @@ const no: Translations = {
   'new.change.bucketField': 'Et S3-mål tar en bucket, så en nøkkel som bare kan åpne én, som et objekttoken fra Cloudflare R2, består testen og åpner den bucketen i mappevelgeren.',
   'new.change.targetFlags': '{field} under {more} gir rclone nettverksflagg som --disable-http2 for ett mål, noe som for eksempel gjør Koofr raskere.',
   'new.change.keepLinks': '{option} i jobbskjemaet beholder symbolske lenker som lenker i lokale mapper og på SFTP-servere, også mellom to SFTP-servere.',
-  'new.change.pairedNoFiles': 'Parede instanser forteller i jobbvinduet at ingen filer går gjennom paringen, med en lenke til hvordan en annen datamaskin blir et mål. {show} under {look} henter tilbake hver melding du har lukket.',
   'new.change.jobListTools': '{filter} og {sort} på jobblisten viser bare jobbene og gruppene med én farge eller et ord i navnet, og ordner dem etter siste kjøring, neste kjøring, nyeste først eller navn. Denne nettleseren husker valget ditt.',
   'new.change.listFiles': 'Delte lister kan også være tekstfiler i en mappe lists ved siden av arrowloop.json, ett mønster per linje slik rsync skriver dem, så en ekskluderingsfil du har for rsync, virker som den er. Kortet {lists} under {sync} viser dem skrivebeskyttet.',
   'new.change.ignoreDenied': '{option} i jobbskjemaet gjør at en fil ArrowLoop ikke har lov til å lese eller skrive, ikke får kjøringen til å mislykkes. Kjøringen hopper fortsatt over filen og viser den med årsaken i listen sin.',

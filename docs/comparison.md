@@ -50,8 +50,10 @@ community build · ❌ no · ❓ undocumented.
 Checked against each project's own documentation in September 2026,
 FolderSync and luckyBackup in November 2026.
 
-Files never go through a relay: ArrowLoop connects to each side itself, and
-the relay that pairs your instances carries only their messages. To sync
+ArrowLoop connects to a server or a cloud itself, so those files never go
+through a relay. Between [paired devices](installing.md#between-paired-devices)
+the files go directly when the two reach each other and through the relay of
+the pairing otherwise, sealed so that the relay cannot read them. To sync
 between two places over the internet, put both machines in one private network, as
 [Installing](installing.md#syncing-between-two-places-over-the-internet)
 describes.

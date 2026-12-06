@@ -38,18 +38,29 @@ ArrowLoop 3.2.0 syncs with the folders of a paired device, gathers jobs in group
 ## ⚡ Improved
 
 - **Clearer Settings.** Shared folders moved to the Targets tile and the fortress to its own card under Integrations, so the Pairing tile is about pairing alone. Without a password, Two-factor, Passkeys and Sessions still show their buttons, greyed out with the reason. Empty cards are lower, and one with a button shows its text in the middle of the card.
-- **GlimStone 5.0.5 in the web interface and on the phone.** The crypto donation window shows each coin as a square tile with its mark, and the chosen network's address as a QR code ([#336](https://github.com/junkerderprovinz/arrowloop/issues/336)).
+- **GlimStone 5.0.5 in the web interface and on the phone.** A disabled button no longer lights up under the pointer, and in a Windows contrast theme it stays grey and the busy ring shows. The crypto donation window shows each coin as a square tile with its mark, and the chosen network's address as a QR code ([#336](https://github.com/junkerderprovinz/arrowloop/issues/336)).
 - **One switch for updates.** The Info tile keeps Update automatically and drops the switch that only looked for new versions, since Check for updates does that. In a container or a server install the switch stays greyed out and says why.
 - **age in the Components card.** The Info tile lists the version of age that ArrowLoop is built with, next to rclone, and its (i) says what age seals.
 - **The phone tells you when a job asks for less than fifteen minutes.** Android wakes ArrowLoop at most every fifteen minutes, so the Every field says so under the number when it is set shorter ([#324](https://github.com/junkerderprovinz/arrowloop/issues/324)).
 - **Flatpak copies installed from a release file get updates.** The `.flatpak` files carry the Flatpak repository and its key, so `flatpak update` finds new versions for them too. Each release also carries `arrowloop.flatpakref`, which installs ArrowLoop and adds the repository in one command ([#325](https://github.com/junkerderprovinz/arrowloop/issues/325)).
 - **The folder picker shows its places as tiles and names a target that does not answer.** It gives up on a silent target after a while and says so, in the picker and at the job, where it used to wait or show an empty list. A target with neither a password nor a key says that it needs one. Thanks to @NearestWater262 for the report ([#333](https://github.com/junkerderprovinz/arrowloop/issues/333)).
-- **The Components card lists ParleyPort and Yggdrasil** next to rclone and age. ArrowLoop is built with ParleyPort 1.4.7, whose groups reach the project relay over Yggdrasil.
+- **The Components card lists ParleyPort and Yggdrasil** next to rclone and age. ArrowLoop is built with ParleyPort 1.4.9, whose groups reach the project relay over Yggdrasil.
 - **Copy only says plainly that a deletion never carries over.** Use Mirror when a file deleted on one side should go on the other too. Thanks to @chau-intl for asking ([#335](https://github.com/junkerderprovinz/arrowloop/issues/335)).
+- **A note about paired devices in the job editor.** On an instance paired with others, the job editor says how to sync with a paired device and opens the section of the manual about it. The note closes with its cross, and Show again under Look brings back every note you closed, on the web and on the phone. Thanks to @NearestWater262 for the question ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
+- **A server that is gone gets one notification.** On a phone, a run that cannot reach its server waits quietly, as on mobile data with a NAS at home. Once such a job has missed its turn by more than Overdue after, two days by default, the phone says once that the job cannot reach its server and when it last synced, so a server that is gone for good does not go unnoticed. Thanks to @kdqic3 for the discussion ([#262](https://github.com/junkerderprovinz/arrowloop/issues/262)).
+- **From the phone to a computer, in the manual.** The Android section explains how a phone syncs with a computer: the computer takes connections over SFTP or as a shared folder, the phone adds it under More, Targets, and a job joins a phone folder with it ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
+- **Tor and SOCKS proxies, in the manual.** The Targets section explains how an SFTP or FTP target reaches its server through Tor or another SOCKS5 proxy, and why the other kinds of target take no proxy of their own ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
+- **Yggdrasil in the manual.** [Syncing between two places over the internet](https://junkerderprovinz.github.io/arrowloop/installing/#syncing-between-two-places-over-the-internet) describes Yggdrasil next to Tailscale and WireGuard. It needs neither an account nor a forwarded port, and the section says how to keep the rest of the mesh away from your SSH server. Thanks to @NearestWater262 for the idea ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
 
 ## 🐛 Fixed
 
 - **A phone whose Android Keystore lost the key starts over cleanly.** It used to draw a new key quietly and leave the pairing and the VPN logins sealed under the old one. It now moves them aside, starts with a new key and tells you once to set up the pairing and the VPNs again.
+- **A device joining a group no longer waits when a member leaves.** If a member left the group while it was being asked about the newcomer, the join hung until the 15 second timeout, and so did every device behind it. With ParleyPort 1.4.9 the join goes on straight away.
+- **Every N counts from the last run.** A job set to run every few hours counted from whenever ArrowLoop last set up its schedule, so opening the app, restarting it or saving a job pushed the next run back, and the job card showed the later time. The interval now counts from the end of the last run, and a turn missed while the computer was off keeps the same rhythm. Thanks to @Franzl123 for the report ([#323](https://github.com/junkerderprovinz/arrowloop/issues/323)).
+- **A VPN without internet no longer fails the sync.** On a phone, a job that goes through a VPN reported a failed sync whenever the tunnel could not connect, as on a wifi without internet. Such a job now waits quietly, like a job whose server is out of reach, and the phone tells you once if it stays that way for longer than Overdue after. A VPN provider that refuses the login is still reported straight away. Thanks to @kdqic3 for the discussion ([#262](https://github.com/junkerderprovinz/arrowloop/issues/262)).
+- **Targets at an IPv6 address connect.** An SFTP, SMB or FTP target whose host was a bare IPv6 address, such as a Yggdrasil one, failed with "too many colons in address". ArrowLoop puts such an address in brackets before it reaches rclone, so these targets connect and their connection test reads the host key as usual.
+- **An SFTP target behind a SOCKS proxy passes its test.** Testing or saving an SFTP target with a SOCKS5 proxy read the server's host key over a direct connection, so a server that only the proxy can reach, such as a `.onion` address behind Tor, failed with "no such host". ArrowLoop reads the host key through the proxy too. Thanks to @NearestWater262 for asking about Tor ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
+- **Ignore files ArrowLoop may not access works on a Mac too.** Between two folders on the same Mac, macOS reported a file ArrowLoop may not read only as "errno -1", so the option did not recognise it and the job failed once the file had been left twice. ArrowLoop now opens the file itself to find out, and the reason in the run's list says access was denied.
 - **The Info tile names the right place for updates.** A Flatpak said its updates came from Flathub, where ArrowLoop is not listed. It now says Flatpak and has a button to the repository's commands in the manual. The web interface of a phone engine names no store, since it cannot tell which one installed the app ([#325](https://github.com/junkerderprovinz/arrowloop/issues/325)).
 - On the phone, the Show and Review buttons in Waiting for you no longer run into each other ([#328](https://github.com/junkerderprovinz/arrowloop/issues/328)).
 - **A job on a phone's storage root runs past Android/data and Android/obb.** On an SD card Android hides other apps' folders there, and on the internal storage it refuses them, so the job stopped with "A folder the job needs does not exist". ArrowLoop passes over both. Thanks to @NearestWater262 for the report ([#334](https://github.com/junkerderprovinz/arrowloop/issues/334)).
@@ -58,71 +69,6 @@ ArrowLoop 3.2.0 syncs with the folders of a paired device, gathers jobs in group
 - On the phone, the password sheets and the colour picker stay above the keyboard, and the colour picker's hex field takes typing.
 - On the phone, a run stopped before it compared anything no longer says "Already identical on both sides: 0", and the storage roots are called Internal storage and SD card in the history instead of "0".
 - The SFTP password hint, the message for a missing backup file and the names of the accent colours appear in your language.
-
-## 3.1.6 - 2026-12-03
-
-ArrowLoop 3.1.6 moves to GlimStone 5.0.4.
-
-## 🎨 Design
-
-- **ArrowLoop follows GlimStone 5.0.4 on the web and on the phone.** A disabled button no longer lights up under the pointer, and in a Windows contrast theme it stays grey and the busy ring shows.
-
-## 3.1.5 - 2026-12-03
-
-ArrowLoop 3.1.5 reaches SFTP, SMB and FTP targets at an IPv6 address, and the manual describes Yggdrasil for syncing without a forwarded port.
-
-## ⚡ Improved
-
-- **Yggdrasil in the manual.** [Syncing between two places over the internet](https://junkerderprovinz.github.io/arrowloop/installing/#syncing-between-two-places-over-the-internet) describes Yggdrasil next to Tailscale and WireGuard. It needs neither an account nor a forwarded port, and the section says how to keep the rest of the mesh away from your SSH server. Thanks to @NearestWater262 for the idea ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
-
-## 🐛 Fixed
-
-- **Targets at an IPv6 address connect.** An SFTP, SMB or FTP target whose host was a bare IPv6 address, such as a Yggdrasil one, failed with "too many colons in address". ArrowLoop puts such an address in brackets before it reaches rclone, so these targets connect and their connection test reads the host key as usual.
-
-## 3.1.4 - 2026-12-03
-
-ArrowLoop 3.1.4 lets the phone tell you once when a server has been out of reach for longer than a job may be overdue, and keeps it quiet when a job's VPN cannot connect.
-
-## ⚡ Improved
-
-- **A server that is gone gets one notification.** On a phone, a run that cannot reach its server waits quietly, as on mobile data with a NAS at home. Once such a job has missed its turn by more than Overdue after, two days by default, the phone says once that the job cannot reach its server and when it last synced, so a server that is gone for good does not go unnoticed. Thanks to @kdqic3 for the discussion ([#262](https://github.com/junkerderprovinz/arrowloop/issues/262)).
-
-## 🐛 Fixed
-
-- **A VPN without internet no longer fails the sync.** On a phone, a job that goes through a VPN reported a failed sync whenever the tunnel could not connect, as on a wifi without internet. Such a job now waits quietly, like a job whose server is out of reach, and the phone tells you once if it stays that way for longer than Overdue after. A VPN provider that refuses the login is still reported straight away. Thanks to @kdqic3 for the discussion ([#262](https://github.com/junkerderprovinz/arrowloop/issues/262)).
-
-## 3.1.2 - 2026-12-02
-
-ArrowLoop 3.1.2 tests an SFTP target behind Tor or another SOCKS proxy through that proxy, and the manual explains how to set one up.
-
-## ⚡ Improved
-
-- **Tor and SOCKS proxies, in the manual.** The Targets section explains how an SFTP or FTP target reaches its server through Tor or another SOCKS5 proxy, and why the other kinds of target take no proxy of their own ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
-
-## 🐛 Fixed
-
-- **An SFTP target behind a SOCKS proxy passes its test.** Testing or saving an SFTP target with a SOCKS5 proxy read the server's host key over a direct connection, so a server that only the proxy can reach, such as a `.onion` address behind Tor, failed with "no such host". ArrowLoop reads the host key through the proxy too. Thanks to @NearestWater262 for asking about Tor ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
-
-## 3.1.1 - 2026-12-02
-
-ArrowLoop 3.1.1 tells paired instances in the job editor that pairing carries no files, explains in the manual how a phone syncs with a computer, and counts Every N from the end of the last run.
-
-## ✨ Added
-
-- **A note about pairing in the job editor.** On an instance paired with others, the job editor says that pairing lets them see and start each other's jobs but carries no files, and that another computer joins a job as a target. How it works opens the new section of the manual. The note closes with its cross, and Show again under Look brings back every note you closed, on the web and on the phone. Thanks to @NearestWater262 for the question ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
-
-## ⚡ Improved
-
-- **From the phone to a computer, in the manual.** The Android section explains how a phone syncs with a computer: the computer takes connections over SFTP or as a shared folder, the phone adds it under More, Targets, and a job joins a phone folder with it. The README and the comparison say that files never go through a relay, since the relay that pairs your instances carries only their messages ([#322](https://github.com/junkerderprovinz/arrowloop/issues/322)).
-
-## 🐛 Fixed
-
-- **Every N counts from the last run.** A job set to run every few hours counted from whenever ArrowLoop last set up its schedule, so opening the app, restarting it or saving a job pushed the next run back, and the job card showed the later time. The interval now counts from the end of the last run, and a turn missed while the computer was off keeps the same rhythm. Thanks to @Franzl123 for the report ([#323](https://github.com/junkerderprovinz/arrowloop/issues/323)).
-- **Ignore files ArrowLoop may not access works on a Mac too.** Between two folders on the same Mac, macOS reported a file ArrowLoop may not read only as "errno -1", so the option did not recognise it and the job failed once the file had been left twice. ArrowLoop now opens the file itself to find out, and the reason in the run's list says access was denied.
-
-## 🌐 Translations
-
-- **The note and Show again, in all 42 languages.**
 
 ## 3.1.0 - 2026-12-01
 

@@ -2266,7 +2266,6 @@ const hr: Translations = {
   'new.change.bucketField': 'S3 odredište prima spremnik, pa ključ koji smije otvoriti samo jedan, poput Cloudflare R2 tokena za objekte, prolazi test i otvara taj spremnik pri odabiru mape.',
   'new.change.targetFlags': '{field} pod {more} daje rcloneu mrežne zastavice poput --disable-http2 za jedno odredište, što primjerice ubrzava Koofr.',
   'new.change.keepLinks': '{option} u obrascu zadatka zadržava simboličke veze kao veze u lokalnim mapama i na SFTP poslužiteljima, i između dva SFTP poslužitelja.',
-  'new.change.pairedNoFiles': 'Uparene instance u prozoru zadatka govore da kroz uparivanje ne prolazi nijedna datoteka, uz poveznicu na to kako drugo računalo postaje odredište. {show} pod {look} vraća svaku obavijest koju si zatvorio.',
   'new.change.jobListTools': '{filter} i {sort} na popisu zadataka prikazuju samo zadatke i grupe jedne boje ili s riječju u nazivu i slažu ih po posljednjem pokretanju, sljedećem pokretanju, najnovijima ili nazivu. Ovaj preglednik pamti tvoj odabir.',
   'new.change.listFiles': 'Zajedničke liste mogu biti i tekstne datoteke u mapi lists pokraj arrowloop.json, jedan uzorak po retku kako ih piše rsync, pa datoteka isključenja koju vodiš za rsync radi takva kakva jest. Kartica {lists} pod {sync} prikazuje ih samo za čitanje.',
   'new.change.ignoreDenied': '{option} u obrascu zadatka sprječava da datoteka koju ArrowLoop ne smije čitati ni pisati sruši pokretanje. Pokretanje i dalje preskače datoteku i prikazuje je s razlogom na svom popisu.',

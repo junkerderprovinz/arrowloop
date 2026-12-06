@@ -1,1 +1,0 @@
-ArrowLoop folgt GlimStone 5.0.4: Ein ausgegrauter Knopf leuchtet unter dem Mauszeiger nicht mehr auf, und im Kontrastmodus von Windows bleibt er grau und der Ladering ist zu sehen.
