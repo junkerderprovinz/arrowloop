@@ -79,6 +79,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.2.3" date="2026-12-06">
+      <description>
+        <p>A settings backup brings the targets back, and hidden folders on a target stay hidden in the folder picker.</p>
+      </description>
+      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.2.3</url>
+    </release>
     <release version="3.2.2" date="2026-12-06">
       <description>
         <p>Ignoring files without permission covers folders too, and spaces around server and user names no longer break the sign-in.</p>
