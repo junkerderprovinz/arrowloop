@@ -83,7 +83,7 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
     list.push(entry);
     groups.set(entry.Kind, list);
   }
-  const length = run ? runLength(run, t) : null;
+  const length = run ? runLength(run, t, Date.now()) : null;
   const line = !run ? "" : failed(run) ? failureLine(run.Err, run.Failure, t, lang) : counters(run, t, lang);
 
   return (

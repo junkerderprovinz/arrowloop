@@ -21,4 +21,9 @@ describe('runLength', () => {
     expect(runLength(run('2026-11-16T20:00:00Z', ''), t)).toBeNull()
     expect(runLength(run('2026-11-16T20:00:00Z', '0001-01-01T00:00:00Z', true), t)).toBeNull()
   })
+
+  it('counts a run still going up to now when it is given one', () => {
+    const now = Date.parse('2026-11-16T20:12:20Z')
+    expect(runLength(run('2026-11-16T20:00:00Z', '0001-01-01T00:00:00Z', true), t, now)).toBe('12 min')
+  })
 })
