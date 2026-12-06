@@ -2186,6 +2186,8 @@ const fr: Translations = {
   'targets.question.drive': 'Lecteur',
   'targets.question.workspace': 'Espace de travail',
   'targets.question.team': 'Équipe',
+  'targets.question.device': 'Appareil',
+  'targets.question.section': 'Section',
   'targets.question.other': 'Choix',
   'targets.question.code': 'Code à deux facteurs',
   'targets.question.codeHint': 'Votre compte se connecte avec une seconde étape. Saisissez le code que votre application d\'authentification affiche maintenant, puis testez à nouveau.',

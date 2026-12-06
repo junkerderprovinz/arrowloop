@@ -2186,6 +2186,8 @@ const is: Translations = {
   'targets.question.drive': 'Drif',
   'targets.question.workspace': 'Vinnusvæði',
   'targets.question.team': 'Teymi',
+  'targets.question.device': 'Tæki',
+  'targets.question.section': 'Hluti',
   'targets.question.other': 'Val',
   'targets.question.code': 'Tveggja þrepa kóði',
   'targets.question.codeHint': 'Aðgangurinn þinn skráir sig inn með öðru þrepi. Sláðu inn kóðann sem auðkenningarforritið þitt sýnir núna og prófaðu aftur.',

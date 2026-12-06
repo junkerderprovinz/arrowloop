@@ -2186,6 +2186,8 @@ const eu: Translations = {
   'targets.question.drive': 'Unitatea',
   'targets.question.workspace': 'Lan-eremua',
   'targets.question.team': 'Taldea',
+  'targets.question.device': 'Gailua',
+  'targets.question.section': 'Atala',
   'targets.question.other': 'Aukera',
   'targets.question.code': 'Bi urratseko kodea',
   'targets.question.codeHint': 'Zure kontuak bigarren urrats batekin hasten du saioa. Idatzi zure autentifikazio-aplikazioak orain erakusten duen kodea eta probatu berriro.',

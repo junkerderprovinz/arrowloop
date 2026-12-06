@@ -2186,6 +2186,8 @@ const vi: Translations = {
   'targets.question.drive': 'Ổ đĩa',
   'targets.question.workspace': 'Không gian làm việc',
   'targets.question.team': 'Nhóm',
+  'targets.question.device': 'Thiết bị',
+  'targets.question.section': 'Mục',
   'targets.question.other': 'Lựa chọn',
   'targets.question.code': 'Mã xác thực hai lớp',
   'targets.question.codeHint': 'Tài khoản của bạn đăng nhập với bước thứ hai. Hãy nhập mã mà ứng dụng xác thực của bạn đang hiển thị, rồi thử lại.',

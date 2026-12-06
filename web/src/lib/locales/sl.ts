@@ -2186,6 +2186,8 @@ const sl: Translations = {
   'targets.question.drive': 'Pogon',
   'targets.question.workspace': 'Delovni prostor',
   'targets.question.team': 'Ekipa',
+  'targets.question.device': 'Naprava',
+  'targets.question.section': 'Razdelek',
   'targets.question.other': 'Izbira',
   'targets.question.code': 'Koda za dvostopenjsko preverjanje',
   'targets.question.codeHint': 'Vaš račun se prijavlja z drugim korakom. Vpišite kodo, ki jo zdaj kaže vaša aplikacija za preverjanje pristnosti, in znova preizkusite.',

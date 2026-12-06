@@ -2186,6 +2186,8 @@ const ca: Translations = {
   'targets.question.drive': 'Unitat',
   'targets.question.workspace': 'Espai de treball',
   'targets.question.team': 'Equip',
+  'targets.question.device': 'Dispositiu',
+  'targets.question.section': 'Secció',
   'targets.question.other': 'Elecció',
   'targets.question.code': 'Codi de verificació en dos passos',
   'targets.question.codeHint': 'El vostre compte inicia la sessió amb un segon pas. Escriviu el codi que mostra ara la vostra aplicació d\'autenticació i torneu a provar.',

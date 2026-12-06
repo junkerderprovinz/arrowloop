@@ -2186,6 +2186,8 @@ const no: Translations = {
   'targets.question.drive': 'Disk',
   'targets.question.workspace': 'Arbeidsområde',
   'targets.question.team': 'Team',
+  'targets.question.device': 'Enhet',
+  'targets.question.section': 'Seksjon',
   'targets.question.other': 'Valg',
   'targets.question.code': 'Tofaktorkode',
   'targets.question.codeHint': 'Kontoen din logger inn med et ekstra trinn. Skriv inn koden som autentiseringsappen din viser nå, og test på nytt.',

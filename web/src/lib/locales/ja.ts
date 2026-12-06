@@ -2186,6 +2186,8 @@ const ja: Translations = {
   'targets.question.drive': 'ドライブ',
   'targets.question.workspace': 'ワークスペース',
   'targets.question.team': 'チーム',
+  'targets.question.device': 'デバイス',
+  'targets.question.section': 'セクション',
   'targets.question.other': '選択',
   'targets.question.code': '2段階認証コード',
   'targets.question.codeHint': 'このアカウントは2段階目の確認でサインインします。認証アプリにいま表示されているコードを入力して、もう一度テストしてください。',

@@ -2186,6 +2186,8 @@ const lv: Translations = {
   'targets.question.drive': 'Disks',
   'targets.question.workspace': 'Darbvieta',
   'targets.question.team': 'Komanda',
+  'targets.question.device': 'Ierīce',
+  'targets.question.section': 'Sadaļa',
   'targets.question.other': 'Izvēle',
   'targets.question.code': 'Divu faktoru kods',
   'targets.question.codeHint': 'Jūsu konts piesakās ar otru soli. Ievadiet kodu, ko jūsu autentifikācijas lietotne rāda tagad, un pārbaudiet vēlreiz.',

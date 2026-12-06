@@ -2186,6 +2186,8 @@ const gl: Translations = {
   'targets.question.drive': 'Unidade',
   'targets.question.workspace': 'Espazo de traballo',
   'targets.question.team': 'Equipo',
+  'targets.question.device': 'Dispositivo',
+  'targets.question.section': 'Sección',
   'targets.question.other': 'Escolla',
   'targets.question.code': 'Código de dous factores',
   'targets.question.codeHint': 'A túa conta inicia sesión cun segundo paso. Escribe o código que amosa agora a túa app de autenticación e proba de novo.',

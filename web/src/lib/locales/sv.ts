@@ -2186,6 +2186,8 @@ const sv: Translations = {
   'targets.question.drive': 'Enhet',
   'targets.question.workspace': 'Arbetsyta',
   'targets.question.team': 'Team',
+  'targets.question.device': 'Enhet',
+  'targets.question.section': 'Avsnitt',
   'targets.question.other': 'Val',
   'targets.question.code': 'Tvåfaktorskod',
   'targets.question.codeHint': 'Ditt konto loggar in med ett extra steg. Skriv koden som din autentiseringsapp visar just nu och testa igen.',

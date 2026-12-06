@@ -2186,6 +2186,8 @@ const ko: Translations = {
   'targets.question.drive': '드라이브',
   'targets.question.workspace': '작업 공간',
   'targets.question.team': '팀',
+  'targets.question.device': '기기',
+  'targets.question.section': '섹션',
   'targets.question.other': '선택',
   'targets.question.code': '2단계 인증 코드',
   'targets.question.codeHint': '이 계정은 두 번째 단계로 로그인합니다. 인증 앱에 지금 표시된 코드를 입력한 뒤 다시 테스트하세요.',

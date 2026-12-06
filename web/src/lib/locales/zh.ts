@@ -2186,6 +2186,8 @@ const zh: Translations = {
   'targets.question.drive': '驱动器',
   'targets.question.workspace': '工作区',
   'targets.question.team': '团队',
+  'targets.question.device': '设备',
+  'targets.question.section': '分区',
   'targets.question.other': '选择',
   'targets.question.code': '两步验证码',
   'targets.question.codeHint': '你的账户需要第二步验证才能登录。输入身份验证器应用现在显示的验证码，然后再测试一次。',

@@ -2186,6 +2186,8 @@ const pt: Translations = {
   'targets.question.drive': 'Unidade',
   'targets.question.workspace': 'Área de trabalho',
   'targets.question.team': 'Equipa',
+  'targets.question.device': 'Dispositivo',
+  'targets.question.section': 'Secção',
   'targets.question.other': 'Escolha',
   'targets.question.code': 'Código de dois fatores',
   'targets.question.codeHint': 'A sua conta inicia sessão com um segundo passo. Escreva o código que a sua aplicação de autenticação mostra agora e teste de novo.',

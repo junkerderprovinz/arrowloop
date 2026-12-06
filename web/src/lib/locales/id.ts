@@ -2186,6 +2186,8 @@ const id: Translations = {
   'targets.question.drive': 'Drive',
   'targets.question.workspace': 'Ruang kerja',
   'targets.question.team': 'Tim',
+  'targets.question.device': 'Perangkat',
+  'targets.question.section': 'Bagian',
   'targets.question.other': 'Pilihan',
   'targets.question.code': 'Kode dua faktor',
   'targets.question.codeHint': 'Akun Anda masuk dengan langkah kedua. Ketik kode yang sedang ditampilkan aplikasi autentikator Anda, lalu uji lagi.',

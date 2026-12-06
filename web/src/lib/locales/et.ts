@@ -2186,6 +2186,8 @@ const et: Translations = {
   'targets.question.drive': 'Ketas',
   'targets.question.workspace': 'Tööala',
   'targets.question.team': 'Meeskond',
+  'targets.question.device': 'Seade',
+  'targets.question.section': 'Jaotis',
   'targets.question.other': 'Valik',
   'targets.question.code': 'Kaheastmelise kinnituse kood',
   'targets.question.codeHint': 'Sinu konto logib sisse teise sammuga. Sisesta kood, mida su autentimisrakendus praegu näitab, ja testi uuesti.',

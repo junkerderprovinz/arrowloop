@@ -10,6 +10,10 @@ The full notes for each release are in
 
 ## Unreleased
 
+## ✨ Added
+
+- **Jottacloud reaches Sync and the backups of your computers, not only Archive.** Testing a Jottacloud target with a new login token asks which section to use, and first which device when the account backs up more than one computer. A saved target keeps Archive until you paste a fresh login token and test it again. Thanks to @Toni22 for asking ([#339](https://github.com/junkerderprovinz/arrowloop/issues/339)).
+
 ## 3.2.0 - 2026-12-06
 
 ArrowLoop 3.2.0 syncs with the folders of a paired device, gathers jobs in groups, keeps the install's key in the system's key store and seals the sign-in, the pairing and the VPN logins with age.

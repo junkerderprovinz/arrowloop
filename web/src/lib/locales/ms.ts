@@ -2186,6 +2186,8 @@ const ms: Translations = {
   'targets.question.drive': 'Pemacu',
   'targets.question.workspace': 'Ruang kerja',
   'targets.question.team': 'Pasukan',
+  'targets.question.device': 'Peranti',
+  'targets.question.section': 'Bahagian',
   'targets.question.other': 'Pilihan',
   'targets.question.code': 'Kod dua faktor',
   'targets.question.codeHint': 'Akaun anda log masuk dengan langkah kedua. Taip kod yang ditunjukkan oleh apl pengesah anda sekarang, kemudian uji semula.',

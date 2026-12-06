@@ -2186,6 +2186,8 @@ const da: Translations = {
   'targets.question.drive': 'Drev',
   'targets.question.workspace': 'Arbejdsområde',
   'targets.question.team': 'Team',
+  'targets.question.device': 'Enhed',
+  'targets.question.section': 'Sektion',
   'targets.question.other': 'Valg',
   'targets.question.code': 'Tofaktorkode',
   'targets.question.codeHint': 'Din konto logger ind med et ekstra trin. Skriv den kode, din godkendelsesapp viser lige nu, og test igen.',

@@ -2186,6 +2186,8 @@ const hi: Translations = {
   'targets.question.drive': 'ड्राइव',
   'targets.question.workspace': 'वर्कस्पेस',
   'targets.question.team': 'टीम',
+  'targets.question.device': 'डिवाइस',
+  'targets.question.section': 'अनुभाग',
   'targets.question.other': 'चुनाव',
   'targets.question.code': 'दो-चरणीय कोड',
   'targets.question.codeHint': 'आपका खाता एक दूसरे चरण से साइन इन करता है। आपका ऑथेंटिकेटर ऐप अभी जो कोड दिखा रहा है, उसे लिखें, फिर दोबारा जाँचें।',

@@ -2186,6 +2186,8 @@ const fa: Translations = {
   'targets.question.drive': 'درایو',
   'targets.question.workspace': 'فضای کاری',
   'targets.question.team': 'تیم',
+  'targets.question.device': 'دستگاه',
+  'targets.question.section': 'بخش',
   'targets.question.other': 'انتخاب',
   'targets.question.code': 'کد تأیید دومرحله‌ای',
   'targets.question.codeHint': 'حساب شما با یک مرحلهٔ دوم وارد می‌شود. کدی را که برنامهٔ احراز هویت شما الان نشان می‌دهد وارد کنید و دوباره آزمایش کنید.',

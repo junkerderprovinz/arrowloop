@@ -2186,6 +2186,8 @@ const ru: Translations = {
   'targets.question.drive': 'Диск',
   'targets.question.workspace': 'Рабочее пространство',
   'targets.question.team': 'Команда',
+  'targets.question.device': 'Устройство',
+  'targets.question.section': 'Раздел',
   'targets.question.other': 'Выбор',
   'targets.question.code': 'Код двухфакторной проверки',
   'targets.question.codeHint': 'Ваша учётная запись входит со вторым шагом. Введите код, который сейчас показывает ваше приложение-аутентификатор, и проверьте ещё раз.',

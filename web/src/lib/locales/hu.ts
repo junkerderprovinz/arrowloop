@@ -2186,6 +2186,8 @@ const hu: Translations = {
   'targets.question.drive': 'Meghajtó',
   'targets.question.workspace': 'Munkaterület',
   'targets.question.team': 'Csapat',
+  'targets.question.device': 'Eszköz',
+  'targets.question.section': 'Szakasz',
   'targets.question.other': 'Választás',
   'targets.question.code': 'Kétlépcsős kód',
   'targets.question.codeHint': 'A fiókod egy második lépéssel jelentkezik be. Írd be a kódot, amelyet a hitelesítő alkalmazásod most mutat, majd teszteld újra.',

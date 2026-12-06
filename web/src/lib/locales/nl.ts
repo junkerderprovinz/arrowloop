@@ -2186,6 +2186,8 @@ const nl: Translations = {
   'targets.question.drive': 'Schijf',
   'targets.question.workspace': 'Werkruimte',
   'targets.question.team': 'Team',
+  'targets.question.device': 'Apparaat',
+  'targets.question.section': 'Sectie',
   'targets.question.other': 'Keuze',
   'targets.question.code': 'Tweestapscode',
   'targets.question.codeHint': 'Je account meldt zich aan met een tweede stap. Typ de code die je authenticator-app nu toont en test opnieuw.',

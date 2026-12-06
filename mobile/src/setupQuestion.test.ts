@@ -16,3 +16,9 @@ test("the phone still lists the drives a sign-in opens", () => {
   assert.equal(typedAnswer(drives), false);
   assert.equal(en[questionLabel(drives)], "Drive");
 });
+
+test("the phone names the device and section of a Jottacloud account", () => {
+  const section = { name: "config_mountpoint", choices: [{ value: "Archive", help: "" }, { value: "Sync", help: "" }] };
+  assert.equal(en[questionLabel({ name: "config_device", choices: section.choices })], "Device");
+  assert.equal(en[questionLabel(section)], "Section");
+});

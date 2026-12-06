@@ -2186,6 +2186,8 @@ const bg: Translations = {
   'targets.question.drive': 'Устройство',
   'targets.question.workspace': 'Работно пространство',
   'targets.question.team': 'Екип',
+  'targets.question.device': 'Устройство',
+  'targets.question.section': 'Раздел',
   'targets.question.other': 'Избор',
   'targets.question.code': 'Код за двуфакторно удостоверяване',
   'targets.question.codeHint': 'Профилът ви влиза с втора стъпка. Въведете кода, който приложението ви за удостоверяване показва в момента, и тествайте отново.',

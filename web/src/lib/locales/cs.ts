@@ -2186,6 +2186,8 @@ const cs: Translations = {
   'targets.question.drive': 'Disk',
   'targets.question.workspace': 'Pracovní prostor',
   'targets.question.team': 'Tým',
+  'targets.question.device': 'Zařízení',
+  'targets.question.section': 'Sekce',
   'targets.question.other': 'Volba',
   'targets.question.code': 'Dvoufázový kód',
   'targets.question.codeHint': 'Váš účet se přihlašuje druhým krokem. Zadejte kód, který vaše ověřovací aplikace právě ukazuje, a otestujte znovu.',

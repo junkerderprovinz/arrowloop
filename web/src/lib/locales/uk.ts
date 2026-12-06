@@ -2186,6 +2186,8 @@ const uk: Translations = {
   'targets.question.drive': 'Диск',
   'targets.question.workspace': 'Робочий простір',
   'targets.question.team': 'Команда',
+  'targets.question.device': 'Пристрій',
+  'targets.question.section': 'Розділ',
   'targets.question.other': 'Вибір',
   'targets.question.code': 'Код двофакторної перевірки',
   'targets.question.codeHint': 'Ваш обліковий запис входить із другим кроком. Введіть код, який зараз показує ваш застосунок-автентифікатор, і перевірте ще раз.',

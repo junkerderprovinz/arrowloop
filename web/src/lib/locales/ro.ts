@@ -2186,6 +2186,8 @@ const ro: Translations = {
   'targets.question.drive': 'Unitate',
   'targets.question.workspace': 'Spațiu de lucru',
   'targets.question.team': 'Echipă',
+  'targets.question.device': 'Dispozitiv',
+  'targets.question.section': 'Secțiune',
   'targets.question.other': 'Alegere',
   'targets.question.code': 'Cod în doi pași',
   'targets.question.codeHint': 'Contul tău se autentifică cu un al doilea pas. Scrie codul pe care îl arată acum aplicația ta de autentificare, apoi testează din nou.',

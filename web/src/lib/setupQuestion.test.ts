@@ -20,6 +20,13 @@ describe('a question from a backend setup', () => {
     expect(en[questionHint(code)]).toMatch(/authenticator app/)
   })
 
+  it('names the device and section of a Jottacloud account', () => {
+    const device = { name: 'config_device', choices: [{ value: 'Jotta', help: '' }, { value: 'Laptop', help: '' }] }
+    const section = { name: 'config_mountpoint', choices: [{ value: 'Archive', help: '' }, { value: 'Sync', help: '' }] }
+    expect(en[questionLabel(device)]).toBe('Device')
+    expect(en[questionLabel(section)]).toBe('Section')
+  })
+
   it('names an unknown typed question as an answer rather than a choice', () => {
     const other = { name: 'config_site', choices: [] }
     expect(oneTimeCode(other)).toBe(false)

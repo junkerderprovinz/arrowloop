@@ -2186,6 +2186,8 @@ const sr: Translations = {
   'targets.question.drive': 'Диск',
   'targets.question.workspace': 'Радни простор',
   'targets.question.team': 'Тим',
+  'targets.question.device': 'Уређај',
+  'targets.question.section': 'Одељак',
   'targets.question.other': 'Избор',
   'targets.question.code': 'Код за двофакторску пријаву',
   'targets.question.codeHint': 'Ваш налог се пријављује уз други корак. Унесите код који ваша апликација за потврду идентитета сада приказује и поново тестирајте.',

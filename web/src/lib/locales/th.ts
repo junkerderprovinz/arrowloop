@@ -2186,6 +2186,8 @@ const th: Translations = {
   'targets.question.drive': 'ไดรฟ์',
   'targets.question.workspace': 'พื้นที่ทำงาน',
   'targets.question.team': 'ทีม',
+  'targets.question.device': 'อุปกรณ์',
+  'targets.question.section': 'ส่วน',
   'targets.question.other': 'ตัวเลือก',
   'targets.question.code': 'รหัสยืนยันสองขั้นตอน',
   'targets.question.codeHint': 'บัญชีของคุณลงชื่อเข้าด้วยขั้นตอนที่สอง พิมพ์รหัสที่แอปยืนยันตัวตนแสดงอยู่ตอนนี้ แล้วทดสอบอีกครั้ง',

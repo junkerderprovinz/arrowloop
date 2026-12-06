@@ -2186,6 +2186,8 @@ const el: Translations = {
   'targets.question.drive': 'Μονάδα',
   'targets.question.workspace': 'Χώρος εργασίας',
   'targets.question.team': 'Ομάδα',
+  'targets.question.device': 'Συσκευή',
+  'targets.question.section': 'Ενότητα',
   'targets.question.other': 'Επιλογή',
   'targets.question.code': 'Κωδικός δύο παραγόντων',
   'targets.question.codeHint': 'Ο λογαριασμός σας συνδέεται με δεύτερο βήμα. Πληκτρολογήστε τον κωδικό που δείχνει τώρα η εφαρμογή ελέγχου ταυτότητας και δοκιμάστε ξανά.',

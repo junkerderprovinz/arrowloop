@@ -2186,6 +2186,8 @@ const hr: Translations = {
   'targets.question.drive': 'Pogon',
   'targets.question.workspace': 'Radni prostor',
   'targets.question.team': 'Tim',
+  'targets.question.device': 'Uređaj',
+  'targets.question.section': 'Odjeljak',
   'targets.question.other': 'Izbor',
   'targets.question.code': 'Kôd za dvofaktorsku prijavu',
   'targets.question.codeHint': 'Vaš se račun prijavljuje s drugim korakom. Upišite kôd koji vaša aplikacija za autentifikaciju sada prikazuje i ponovno testirajte.',

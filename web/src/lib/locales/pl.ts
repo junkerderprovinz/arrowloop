@@ -2186,6 +2186,8 @@ const pl: Translations = {
   'targets.question.drive': 'Dysk',
   'targets.question.workspace': 'Obszar roboczy',
   'targets.question.team': 'Zespół',
+  'targets.question.device': 'Urządzenie',
+  'targets.question.section': 'Sekcja',
   'targets.question.other': 'Wybór',
   'targets.question.code': 'Kod dwuskładnikowy',
   'targets.question.codeHint': 'Twoje konto loguje się z drugim krokiem. Wpisz kod, który teraz pokazuje twoja aplikacja uwierzytelniająca, i przetestuj ponownie.',

@@ -49,12 +49,13 @@ func typedIn(value string) bool {
 var setupSteps = map[string]setupStep{
 	// Jottacloud signs in with a personal login token from its security page,
 	// which only its setup trades for an OAuth token and the client it
-	// belongs to. The login token works once.
+	// belongs to. The login token works once. Its setup then asks which
+	// device and mountpoint to use: Archive, Sync or a computer's backup.
 	"jottacloud": {
 		due: func(s map[string]string) bool {
 			return typedIn(s["token"]) && !strings.HasPrefix(strings.TrimSpace(s["token"]), "{")
 		},
-		answers: map[string]string{"config_type": "standard", "config_non_standard": "false"},
+		answers: map[string]string{"config_type": "standard", "config_non_standard": "true"},
 		asked:   map[string]string{"config_login_token": "token"},
 	},
 	// OneDrive needs the drive a token opens, which only the setup looks up.
@@ -132,11 +133,23 @@ func Setup(ctx context.Context, backend string, settings map[string]string) (map
 		choices[question] = out[setting]
 		delete(m, setting)
 	}
-	maps.Copy(choices, picked)
 
 	ctx, stop := context.WithTimeout(ctx, CheckWait)
 	defer stop()
 	in := rclonefs.ConfigIn{}
+	// A setup that spent the form's input before its first question goes on
+	// from that question, since the input cannot be spent twice.
+	base, spends := setupKey(backend, out), len(step.asked) > 0
+	from, held := paused.recall(base)
+	held = held && spends
+	if held {
+		answer, ok := pick(from.question, picked)
+		if !ok {
+			return nil, from.question, nil
+		}
+		m = maps.Clone(from.m)
+		in = rclonefs.ConfigIn{State: from.state, Result: answer}
+	}
 	// A choice with one way to go is taken, so a person with one drive is
 	// never asked which.
 	for range 8 {
@@ -156,15 +169,46 @@ func Setup(ctx context.Context, backend string, settings map[string]string) (map
 		case len(next.Option.Examples) == 1:
 			in = rclonefs.ConfigIn{State: next.State, Result: next.Option.Examples[0].Value}
 		default:
-			// Empty rather than nil, so the page reads no choices as a field.
-			q := &Question{Name: next.Option.Name, Choices: []Example{}}
-			for _, e := range next.Option.Examples {
-				q.Choices = append(q.Choices, Example{Value: e.Value, Help: firstLine(e.Help)})
+			q := questionOf(next.Option)
+			if spends && !held {
+				paused.keep(base, pause{m: maps.Clone(m), state: next.State, question: q})
+				held = true
+			}
+			if answer, ok := pick(q, picked); ok {
+				in = rclonefs.ConfigIn{State: next.State, Result: answer}
+				continue
 			}
 			return nil, q, nil
 		}
 	}
 	return nil, nil, fmt.Errorf("rclone's setup of %s kept asking", backend)
+}
+
+func questionOf(o *rclonefs.Option) *Question {
+	// Empty rather than nil, so the page reads no choices as a field.
+	q := &Question{Name: o.Name, Choices: []Example{}}
+	for _, e := range o.Examples {
+		q.Choices = append(q.Choices, Example{Value: e.Value, Help: firstLine(e.Help)})
+	}
+	return q
+}
+
+// pick is the form's answer to q. A choice counts only if it was offered:
+// Jottacloud makes a new device or mountpoint out of a name it does not know.
+func pick(q *Question, picked map[string]string) (string, bool) {
+	answer := picked[q.Name]
+	if answer == "" {
+		return "", false
+	}
+	if len(q.Choices) == 0 {
+		return answer, true
+	}
+	for _, c := range q.Choices {
+		if c.Value == answer {
+			return answer, true
+		}
+	}
+	return "", false
 }
 
 // learned is what the setup left in m, as a form would type it. Its own
@@ -265,4 +309,42 @@ func bracketIPv6(backend string, settings map[string]string) {
 	if addr, err := netip.ParseAddr(host); err == nil && addr.Is6() {
 		settings["host"] = "[" + host + "]"
 	}
+}
+
+// paused holds setups that stopped at their first question after spending
+// the form's input, by the form without its answers.
+var paused = &pauseMemory{at: map[string]pause{}}
+
+type pause struct {
+	m        configmap.Simple
+	state    string
+	question *Question
+	since    time.Time
+}
+
+type pauseMemory struct {
+	mu sync.Mutex
+	at map[string]pause
+}
+
+func (p *pauseMemory) recall(key string) (pause, bool) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	got, ok := p.at[key]
+	if !ok || time.Since(got.since) > setupKept {
+		return pause{}, false
+	}
+	return got, true
+}
+
+func (p *pauseMemory) keep(key string, at pause) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for k, old := range p.at {
+		if time.Since(old.since) > setupKept {
+			delete(p.at, k)
+		}
+	}
+	at.since = time.Now()
+	p.at[key] = at
 }

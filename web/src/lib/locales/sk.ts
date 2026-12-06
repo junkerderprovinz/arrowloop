@@ -2186,6 +2186,8 @@ const sk: Translations = {
   'targets.question.drive': 'Disk',
   'targets.question.workspace': 'Pracovný priestor',
   'targets.question.team': 'Tím',
+  'targets.question.device': 'Zariadenie',
+  'targets.question.section': 'Sekcia',
   'targets.question.other': 'Voľba',
   'targets.question.code': 'Dvojfaktorový kód',
   'targets.question.codeHint': 'Váš účet sa prihlasuje druhým krokom. Zadajte kód, ktorý vaša overovacia aplikácia práve ukazuje, a otestujte znova.',

@@ -2186,6 +2186,8 @@ const lt: Translations = {
   'targets.question.drive': 'Diskas',
   'targets.question.workspace': 'Darbo sritis',
   'targets.question.team': 'Komanda',
+  'targets.question.device': 'Įrenginys',
+  'targets.question.section': 'Skyrius',
   'targets.question.other': 'Pasirinkimas',
   'targets.question.code': 'Dviejų veiksnių kodas',
   'targets.question.codeHint': 'Jūsų paskyra prisijungia su antru žingsniu. Įveskite kodą, kurį dabar rodo jūsų autentifikavimo programėlė, ir išbandykite dar kartą.',

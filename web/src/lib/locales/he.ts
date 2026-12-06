@@ -2186,6 +2186,8 @@ const he: Translations = {
   'targets.question.drive': 'כונן',
   'targets.question.workspace': 'סביבת עבודה',
   'targets.question.team': 'צוות',
+  'targets.question.device': 'מכשיר',
+  'targets.question.section': 'אזור',
   'targets.question.other': 'בחירה',
   'targets.question.code': 'קוד אימות דו־שלבי',
   'targets.question.codeHint': 'החשבון שלך נכנס עם שלב נוסף. הקלד את הקוד שאפליקציית האימות מציגה עכשיו ובדוק שוב.',

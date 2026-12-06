@@ -2186,6 +2186,8 @@ const fi: Translations = {
   'targets.question.drive': 'Asema',
   'targets.question.workspace': 'Työtila',
   'targets.question.team': 'Tiimi',
+  'targets.question.device': 'Laite',
+  'targets.question.section': 'Osio',
   'targets.question.other': 'Valinta',
   'targets.question.code': 'Kaksivaiheisen tunnistautumisen koodi',
   'targets.question.codeHint': 'Tilisi kirjautuu toisella vaiheella. Kirjoita koodi, jonka todennussovelluksesi näyttää nyt, ja testaa uudelleen.',

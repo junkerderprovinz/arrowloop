@@ -12,6 +12,8 @@ const LABELS: Record<string, TranslationKey> = {
   config_driveid: 'targets.question.drive',
   config_workspace: 'targets.question.workspace',
   config_team_drive_id: 'targets.question.team',
+  config_device: 'targets.question.device',
+  config_mountpoint: 'targets.question.section',
   config_2fa: 'targets.question.code',
 }
 

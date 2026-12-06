@@ -2186,6 +2186,8 @@ const ar: Translations = {
   'targets.question.drive': 'محرك الأقراص',
   'targets.question.workspace': 'مساحة العمل',
   'targets.question.team': 'الفريق',
+  'targets.question.device': 'الجهاز',
+  'targets.question.section': 'القسم',
   'targets.question.other': 'الاختيار',
   'targets.question.code': 'رمز التحقق بخطوتين',
   'targets.question.codeHint': 'حسابك يسجّل الدخول بخطوة ثانية. اكتب الرمز الذي يعرضه تطبيق المصادقة الآن، ثم اختبر من جديد.',

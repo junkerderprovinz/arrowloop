@@ -2186,6 +2186,8 @@ const tr: Translations = {
   'targets.question.drive': 'Sürücü',
   'targets.question.workspace': 'Çalışma alanı',
   'targets.question.team': 'Ekip',
+  'targets.question.device': 'Cihaz',
+  'targets.question.section': 'Bölüm',
   'targets.question.other': 'Seçim',
   'targets.question.code': 'İki adımlı doğrulama kodu',
   'targets.question.codeHint': 'Hesabınız ikinci bir adımla oturum açıyor. Doğrulama uygulamanızın şu an gösterdiği kodu yazın ve yeniden test edin.',
