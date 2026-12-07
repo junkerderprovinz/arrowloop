@@ -45,6 +45,10 @@ class EngineService : Service() {
     @Volatile
     private var cut = false
 
+    /** Whether the person stopped the run, on the notification or in Settings. */
+    @Volatile
+    private var stopped = false
+
     /** Whether the service is up to keep a run the screens started on the network. */
     private val guarding = AtomicBoolean(false)
 
@@ -61,6 +65,7 @@ class EngineService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
+                stopped = true
                 guarding.set(false)
                 finish()
                 return START_NOT_STICKY
@@ -118,6 +123,8 @@ class EngineService : Service() {
      */
     private fun begin(wake: Boolean, changed: Boolean = false, then: () -> Unit = {}): Boolean {
         if (!running.compareAndSet(false, true)) return false
+        cut = false
+        stopped = false
 
         // The run conditions matter most when no screen is open.
         Device.watch(this)
@@ -207,12 +214,7 @@ class EngineService : Service() {
             Log.w(TAG, "woke and could not run: ${e.javaClass.simpleName} ${e.message}")
             // A reason this app authored is shown translated, anything else as
             // the raw message.
-            val why = when {
-                cut -> getString(R.string.notify_failed_cut)
-                e is Silent -> getString(e.said, *e.args)
-                else -> e.message ?: ""
-            }
-            tell(CHANNEL_FAILED, FAILED_ID, getString(R.string.notify_failed), why)
+            tellFailed { if (e is Silent) getString(e.said, *e.args) else e.message ?: "" }
         } finally {
             finish()
             // After stopSelf, so a wake-up arriving in between cannot start a
@@ -231,11 +233,24 @@ class EngineService : Service() {
         due.found.forEach(::tellFound)
         due.gone.forEach(::tellGone)
         if (due.failed > 0) {
-            tell(CHANNEL_FAILED, FAILED_ID, getString(R.string.notify_failed), whyFailed(due))
+            tellFailed { whyFailed(due) }
             return
         }
         if (!due.changed()) return
         tell(CHANNEL_DONE, DONE_ID, getString(R.string.notify_done), doneWhat(due))
+    }
+
+    /**
+     * Posts that the run failed. The engine answers a run it was stopped in
+     * the middle of like any other failure, so how it ended is decided here.
+     */
+    private fun tellFailed(why: () -> String) {
+        val detail = when (failedNote(cut, stopped)) {
+            FailedNote.NONE -> return
+            FailedNote.CUT -> getString(R.string.notify_failed_cut)
+            FailedNote.REASON -> why()
+        }
+        tell(CHANNEL_FAILED, FAILED_ID, getString(R.string.notify_failed), detail)
     }
 
     /**
@@ -741,6 +756,19 @@ class EngineService : Service() {
             false
         }
     }
+}
+
+/** How a failed run is told. */
+internal enum class FailedNote { REASON, CUT, NONE }
+
+/**
+ * A run Android cut short is told with the way to give runs more time, and
+ * one the person stopped is not told at all, since they asked for it.
+ */
+internal fun failedNote(cut: Boolean, stopped: Boolean): FailedNote = when {
+    stopped -> FailedNote.NONE
+    cut -> FailedNote.CUT
+    else -> FailedNote.REASON
 }
 
 /**
