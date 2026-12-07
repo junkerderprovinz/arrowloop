@@ -273,6 +273,18 @@ func TestWithoutAGroupNothingIsReached(t *testing.T) {
 	}
 }
 
+// run, run-due and daemon hold no group of their own, whatever pairing.json
+// says, so they must not send the person to look at their pairing.
+func TestACommandWithoutTheGroupSaysWhereThePairedDeviceIsReached(t *testing.T) {
+	peerfs.Use(nil)
+	defer peerfs.Use(func() peerfs.Peer { return reached })
+	f := newFs(t, ":arrowloop-peer,member="+cellar+",share=docs:")
+	_, err := f.List(context.Background(), "")
+	if !errors.Is(err, peerfs.ErrNoPeerHere) {
+		t.Errorf("listing from a command = %v, want ErrNoPeerHere", err)
+	}
+}
+
 func TestTheOptionsAreRequired(t *testing.T) {
 	for _, remote := range []string{":arrowloop-peer,share=docs:", ":arrowloop-peer,member=" + cellar + ":"} {
 		if _, err := fs.NewFs(context.Background(), remote); err == nil {

@@ -68,6 +68,10 @@ type Peer interface {
 // instance is in no group.
 var ErrNoGroup = errors.New("this instance is in no group, so it reaches no paired device")
 
+// ErrNoPeerHere is what every remote of this type fails with in a process
+// that does not hold the group, such as the run, run-due and daemon commands.
+var ErrNoPeerHere = errors.New("a paired device's folder is reached only while ArrowLoop's app or web interface runs, not from a command on its own")
+
 // ErrRelayLimit is what a file to or from a paired device fails with once the
 // relay has carried all it allows for the group today, or for everyone this
 // month: the relay names both limits in one reason.
@@ -80,7 +84,8 @@ var using struct {
 
 // Use makes current the way to the other instances. It is asked on every
 // call, so a group opened again after a change of settings is used at once;
-// nil from it means there is no group.
+// nil from it means there is no group. Only the process that holds the group
+// calls Use.
 func Use(current func() Peer) {
 	using.Lock()
 	defer using.Unlock()
@@ -92,7 +97,7 @@ func peer() (Peer, error) {
 	current := using.current
 	using.Unlock()
 	if current == nil {
-		return nil, ErrNoGroup
+		return nil, ErrNoPeerHere
 	}
 	p := current()
 	if p == nil {
