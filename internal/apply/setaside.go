@@ -76,7 +76,7 @@ func (t *tally) roomToSetAside(ctx context.Context, ends Ends, on map[plan.Side]
 		})
 		switch {
 		case err == nil:
-		case ctx.Err() != nil, cutOff(err), errors.As(err, new(*LostError)):
+		case ctx.Err() != nil, errors.As(err, new(*LostError)):
 			return err
 		default:
 			return &TrashRefusedError{Side: side, Err: err}
