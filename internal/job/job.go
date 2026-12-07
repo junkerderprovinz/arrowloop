@@ -1319,7 +1319,12 @@ func (c *Config) Replace(doc []byte) (*Config, error) {
 	if err := json.Unmarshal(doc, &probe); err != nil {
 		return nil, fmt.Errorf("this is not a configuration file: %w", err)
 	}
-	return c.save(func(into map[string]any) {
+	base, err := c.onDisk()
+	if err != nil {
+		// A restore is how a file that does not load is put right.
+		base = c
+	}
+	return c.write(base, func(into map[string]any) {
 		for k := range into {
 			delete(into, k)
 		}
@@ -1347,14 +1352,19 @@ func (c *Config) SettingsAsMap() (map[string]any, error) {
 	return doc, nil
 }
 
-// save applies one edit to the document as the file reads now, writes the
-// result beside the real file, validates it with Load and only then renames it
-// into place, so a crash or a refused edit leaves the old file intact.
+// save applies one edit to the document as the file reads now.
 func (c *Config) save(edit func(map[string]any)) (*Config, error) {
 	base, err := c.onDisk()
 	if err != nil {
 		return nil, err
 	}
+	return c.write(base, edit)
+}
+
+// write applies one edit to base, writes the result beside the real file,
+// validates it with Load and only then renames it into place, so a crash or a
+// refused edit leaves the old file intact.
+func (c *Config) write(base *Config, edit func(map[string]any)) (*Config, error) {
 	var doc map[string]any
 	if err := json.Unmarshal(base.raw, &doc); err != nil {
 		return nil, fmt.Errorf("re-read the configuration: %w", err)
@@ -1364,8 +1374,7 @@ func (c *Config) save(edit func(map[string]any)) (*Config, error) {
 	}
 	edit(doc)
 	base.settleIDs(doc)
-	// The dates Backdate moved are in c alone until this write.
-	c.settleCreated(doc, time.Now())
+	c.settleCreated(doc, base, time.Now())
 	settleGroupIDs(doc)
 	base.followRenames(doc)
 	keepCommands(base, doc)

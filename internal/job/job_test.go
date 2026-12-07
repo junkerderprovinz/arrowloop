@@ -282,6 +282,50 @@ func TestASaveLeavesAFileThatNoLongerLoadsAlone(t *testing.T) {
 	}
 }
 
+// Restoring a backup is how a file that does not load is put right, so the
+// restore replaces it.
+func TestARestoreReplacesAFileThatDoesNotLoad(t *testing.T) {
+	path := writeConfig(t, `{"jobs": [{"name": "photos", "left": "a", "right": "b", "state": "s.db"}]}`)
+	cfg, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	write(t, path, `{"jobs": [{"name": "photos", "left": "a", "right": "b", "state": "s.db", "after": "echo`)
+
+	next, err := cfg.Replace([]byte(`{"jobs": [{"name": "music", "left": "c", "right": "d", "state": "m.db"}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := next.Find("music"); !ok || len(next.Jobs) != 1 {
+		t.Errorf("the restore left %d jobs", len(next.Jobs))
+	}
+	if _, err := Load(path); err != nil {
+		t.Errorf("the restored file does not load: %v", err)
+	}
+}
+
+// A job added to the file by hand keeps its date through a save from an
+// interface that has not seen it yet.
+func TestASaveKeepsTheDateOfAJobAddedByHand(t *testing.T) {
+	path := writeConfig(t, `{"jobs": [{"name": "photos", "left": "a", "right": "b", "state": "s.db"}]}`)
+	cfg, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	write(t, path, `{"jobs": [
+		{"id": "`+cfg.Jobs[0].ID+`", "name": "photos", "left": "a", "right": "b", "state": "s.db", "created": "`+cfg.Jobs[0].Created+`"},
+		{"id": "music", "name": "music", "left": "c", "right": "d", "state": "m.db", "created": "2024-01-01T00:00:00Z"}
+	]}`)
+
+	next, err := cfg.SaveSettings(map[string]any{"language": "de"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if music, _ := next.Find("music"); music.Created != "2024-01-01T00:00:00Z" {
+		t.Errorf("music is dated %s", music.Created)
+	}
+}
+
 // encoding/json matches field names without regard to case, so "Before" and
 // "Jobs" reach the same fields as "before" and "jobs".
 func TestACommandSpelledInAnotherCaseIsStillRefused(t *testing.T) {

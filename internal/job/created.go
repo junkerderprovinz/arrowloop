@@ -36,12 +36,17 @@ func (c *Config) giveCreated(written time.Time) bool {
 }
 
 // settleCreated writes into doc the creation time each job already has, and
-// now for a job the file did not hold before, whatever the client sent.
-func (c *Config) settleCreated(doc map[string]any, now time.Time) {
+// now for a job neither c nor the file on disk held before, whatever the
+// client sent. c comes first, since the dates Backdate moved are in it alone
+// until this write.
+func (c *Config) settleCreated(doc map[string]any, onDisk *Config, now time.Time) {
 	for _, j := range docJobs(doc) {
 		created := stamp(now)
-		if was, ok := c.Find(idOf(j)); ok && was.ID == idOf(j) && dated(was.Created) {
-			created = was.Created
+		for _, from := range []*Config{c, onDisk} {
+			if was, ok := from.Find(idOf(j)); ok && was.ID == idOf(j) && dated(was.Created) {
+				created = was.Created
+				break
+			}
 		}
 		for k := range j {
 			if strings.EqualFold(k, "created") {
