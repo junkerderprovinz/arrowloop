@@ -158,6 +158,15 @@ func TestAJobIgnoringDeniedFilesDoesNotFailOverOne(t *testing.T) {
 	}
 }
 
+func TestAJobIgnoringDeniedFilesKnowsADenialInAnyLanguage(t *testing.T) {
+	r, j := afterARunThatLeft(t, true, "tor")
+	s := plan.Skip{Path: "tor", Reason: plan.Because("stepFailed", "what", "copy",
+		"error", `open D:\Fotos\tor: Zugriff verweigert`, "failure", failure.PermissionDenied)}
+	if again, twice := r.leftAgain(context.Background(), j, []plan.Skip{s}); again != "" || twice != nil {
+		t.Fatalf("got %q with %+v, want no failure", again, twice)
+	}
+}
+
 func TestAJobIgnoringDeniedFilesStillFailsOverAnyOtherReason(t *testing.T) {
 	cases := map[string]plan.Skip{
 		"another error": copyFailed("big.iso", "write /mnt/backup/big.iso: no space left on device"),

@@ -24,6 +24,7 @@ import (
 	"github.com/rclone/rclone/fs/operations"
 
 	"github.com/junkerderprovinz/arrowloop/internal/detach"
+	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/lockprobe"
 	"github.com/junkerderprovinz/arrowloop/internal/pathid"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
@@ -831,10 +832,19 @@ func whyFailed(ends Ends, suspects []touch, what, ordinary string, err error) pl
 	}
 	for _, s := range suspects {
 		if denial := s.refused(ends); denial != nil {
-			return plan.Because(ordinary, "what", what, "error", denial.Error())
+			return failed(ordinary, what, denial)
 		}
 	}
-	return plan.Because(ordinary, "what", what, "error", err.Error())
+	return failed(ordinary, what, err)
+}
+
+// failed is the reason for err under code. The kind of failure goes beside the
+// system's words, which Windows gives in the system's language.
+func failed(code, what string, err error) plan.Reason {
+	if f := failure.OfError(err); f != nil {
+		return plan.Because(code, "what", what, "error", err.Error(), "failure", f.Code)
+	}
+	return plan.Because(code, "what", what, "error", err.Error())
 }
 
 // LocalPath maps an rclone object back to a real filesystem path, for the local

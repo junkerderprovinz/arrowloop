@@ -2,9 +2,14 @@ package failure
 
 import "golang.org/x/sys/windows"
 
-// cutOff are the socket errors of a connection that did not get through or
-// was cut off. Windows words them in the system's language.
-var cutOff = []error{
-	windows.WSAECONNREFUSED, windows.WSAECONNRESET, windows.WSAETIMEDOUT,
-	windows.WSAEHOSTUNREACH, windows.WSAENETUNREACH,
+// errnos are the system's errors for each kind of failure, which Windows words
+// in the system's language.
+var errnos = map[string][]error{
+	Unreachable: {
+		windows.WSAECONNREFUSED, windows.WSAECONNRESET, windows.WSAETIMEDOUT,
+		windows.WSAEHOSTUNREACH, windows.WSAENETUNREACH,
+	},
+	SignInFailed:     {windows.ERROR_LOGON_FAILURE},
+	PermissionDenied: {windows.ERROR_ACCESS_DENIED},
+	NotFound:         {windows.ERROR_FILE_NOT_FOUND, windows.ERROR_PATH_NOT_FOUND},
 }
