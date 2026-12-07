@@ -3,6 +3,7 @@ package daemon
 import (
 	"encoding/json"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/engine"
 )
@@ -125,5 +126,35 @@ func TestOnlyAChangedReadingIsWorthSending(t *testing.T) {
 				t.Errorf("sameMoving = %v, want %v", got, c.same)
 			}
 		})
+	}
+}
+
+// A screen that connects while one chunk is on its way would otherwise wait
+// for the next before it hears the speed.
+func TestAnUnchangedFrameGoesOutAgainAfterAWhile(t *testing.T) {
+	start := time.Date(2027, 3, 1, 12, 0, 0, 0, time.UTC)
+	one := []engine.Moving{{Path: "film.mp4", Bytes: 8 << 20, Size: 64 << 20, Side: "right"}}
+	var sent lastFrame
+	if !sent.due(start, one, 0, 2_400_000) {
+		t.Fatal("the first frame did not go out")
+	}
+	if sent.due(start.Add(MovingTick), one, 0, 2_400_000) {
+		t.Error("the same frame went out again at once")
+	}
+	if !sent.due(start.Add(MovingRepeat), one, 0, 2_400_000) {
+		t.Error("the same frame did not go out again after MovingRepeat")
+	}
+	if !sent.due(start.Add(MovingRepeat+MovingTick), one, 0, 2_500_000) {
+		t.Error("a new speed did not go out")
+	}
+}
+
+func TestNothingMovingIsNotRepeated(t *testing.T) {
+	start := time.Date(2027, 3, 1, 12, 0, 0, 0, time.UTC)
+	var sent lastFrame
+	for i := range 10 {
+		if sent.due(start.Add(time.Duration(i)*MovingRepeat), nil, 0, 0) {
+			t.Fatalf("an empty frame went out %d repeats in", i)
+		}
 	}
 }
