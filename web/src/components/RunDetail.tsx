@@ -23,11 +23,13 @@ const KEPT_BOTH = 'keep both'
 
 /**
  * Which lines are a problem, so a failed run's own lines stand out in it. A
- * folder that could not be read is a warning: nothing in it was touched.
+ * folder that could not be read is a warning: nothing in it was touched. A
+ * connection that was lost is a warning until the line that says it is back.
  */
 function tone(e: RunEntry): 'ok' | 'warn' | 'fail' | 'neutral' {
   if (unreadFolder(e)) return 'warn'
   if (e.Kind === 'conflict') return 'warn'
+  if (e.Kind === 'connection') return e.Code === 'connectionBack' ? 'ok' : 'warn'
   return 'neutral'
 }
 
