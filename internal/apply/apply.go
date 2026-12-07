@@ -1052,16 +1052,18 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 		return rec.settle(ctx, act.Path, left, right, false)
 
 	case plan.Delete:
-		// A path gone from both sides destroys nothing; only the record goes.
-		if act.LeftNow == nil && act.RightNow == nil {
-			return rec.db.Forget(ctx, act.Path)
-		}
+		// With no file on the destination nothing is destroyed; only the
+		// record goes.
 		live := act.LeftNow
 		if act.Dst == plan.Right {
 			live = act.RightNow
 		}
 		if live == nil {
-			return rec.db.Forget(ctx, act.Path)
+			if err := rec.db.Forget(ctx, act.Path); err != nil {
+				return err
+			}
+			t.passed(spelled(act))
+			return nil
 		}
 		obj, err := asScanned(ctx, ends.side(act.Dst), act.Dst, live.Path, live, opt.ModWindow)
 		if err != nil {

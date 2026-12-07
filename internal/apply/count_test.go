@@ -1,9 +1,14 @@
 package apply
 
 import (
+	"context"
+	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
+	"github.com/junkerderprovinz/arrowloop/internal/scan"
+	"github.com/junkerderprovinz/arrowloop/internal/state"
 )
 
 // The progress total has to be what the run will report, and a move reports
@@ -67,5 +72,41 @@ func TestAMoveCountsAsTheTwoStepsItReports(t *testing.T) {
 				t.Errorf("countWork = %d, want %d", got, c.want)
 			}
 		})
+	}
+}
+
+// progress remembers where the last step left the count.
+type progress struct{ total, done int }
+
+func (p *progress) Starting(total int)                 { p.total = total }
+func (p *progress) Did(_, _, _, _ string, done, _ int) { p.done = done }
+
+// A delete that finds no file on the destination only clears the record. That is
+// a step like any other, or the run ends short of its total with nothing undone.
+func TestClearingARecordMovesTheProgressOn(t *testing.T) {
+	j := newCopyJob(t)
+	ctx := context.Background()
+	for _, key := range []string{"gone.txt", "kept.txt"} {
+		if err := j.db.Put(ctx, state.Entry{Path: key, LeftPath: key, RightPath: key}); err != nil {
+			t.Fatalf("put: %v", err)
+		}
+	}
+	writeAt(t, filepath.Join(j.left, "kept.txt"), "AAAA", j.stamp)
+	p := &plan.Plan{Actions: []plan.Action{
+		{Kind: plan.Delete, Path: "gone.txt", Dst: plan.Right, DstPath: "gone.txt"},
+		// Gone from the right only, so there is nothing there to delete.
+		{Kind: plan.Delete, Path: "kept.txt", Dst: plan.Right, DstPath: "kept.txt",
+			LeftNow: &scan.Entry{Path: "kept.txt", Size: 4, Mod: j.stamp}},
+	}}
+
+	seen := &progress{}
+	if _, err := RunWatched(ctx, j.ends, j.db, p, plan.Options{ModWindow: 2 * time.Second, Transfers: 1}, seen); err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if j.recorded(t, "gone.txt") || j.recorded(t, "kept.txt") {
+		t.Fatal("a record stayed")
+	}
+	if seen.done != seen.total {
+		t.Errorf("the run ended at %d of %d steps", seen.done, seen.total)
 	}
 }
