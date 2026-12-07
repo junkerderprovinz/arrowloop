@@ -238,6 +238,7 @@ func sweep(a Action, dst Side) (Action, bool) {
 	a.SrcPath = ""
 	a.DstPath = live.Path
 	a.OldDstPath = ""
+	a.OldDstNow = nil
 	a.Resolve = KeepBoth
 	a.Reason = because("mirror", "side", dst.Other().String())
 	return a, true

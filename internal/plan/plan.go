@@ -197,9 +197,10 @@ type Action struct {
 	DstPath    string // what the destination side should call it afterwards
 	OldDstPath string // Move: where the destination side currently keeps it
 
-	LeftNow  *scan.Entry
-	RightNow *scan.Entry
-	Prev     *state.Entry
+	LeftNow   *scan.Entry
+	RightNow  *scan.Entry
+	OldDstNow *scan.Entry // Move: what the scan saw under OldDstPath
+	Prev      *state.Entry
 
 	// Resolve applies only to a conflict. Its zero value is KeepBoth, which is
 	// what an unattended run does unless the job lets the newer version win.
@@ -903,6 +904,11 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 		if !ok || removed[j] || p.Actions[j].Dst != a.Dst {
 			continue
 		}
+		gone := p.Actions[j]
+		there := gone.LeftNow
+		if gone.Dst == Right {
+			there = gone.RightNow
+		}
 		p.Actions[i] = Action{
 			Kind:       Move,
 			Path:       a.Path,
@@ -910,11 +916,12 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 			Dst:        a.Dst,
 			SrcPath:    src.Path,
 			DstPath:    src.Path,
-			OldDstPath: p.Actions[j].DstPath,
+			OldDstPath: gone.DstPath,
 			Reason:     because("renamedOnSide", "side", a.Src.String()),
 			LeftNow:    a.LeftNow,
 			RightNow:   a.RightNow,
-			Prev:       p.Actions[j].Prev,
+			OldDstNow:  there,
+			Prev:       gone.Prev,
 		}
 		removed[j] = true
 		delete(deletions, key{src.Size, h})

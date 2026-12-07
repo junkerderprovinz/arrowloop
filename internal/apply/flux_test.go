@@ -346,7 +346,8 @@ func TestARenamedFileEditedDuringTheRunIsLeftForTheNextRun(t *testing.T) {
 			p := &plan.Plan{Actions: []plan.Action{{
 				Kind: plan.Move, Path: "new.txt", Src: plan.Left, Dst: plan.Right,
 				SrcPath: "new.txt", DstPath: "new.txt", OldDstPath: "old.txt",
-				LeftNow: &scan.Entry{Path: "new.txt", Size: 10, Mod: j.stamp},
+				LeftNow:   &scan.Entry{Path: "new.txt", Size: 10, Mod: j.stamp},
+				OldDstNow: &scan.Entry{Path: "old.txt", Size: 10, Mod: j.stamp},
 				Prev: &state.Entry{
 					Path: "old.txt", LeftPath: "old.txt", RightPath: "old.txt",
 					LeftSize: 10, LeftMod: j.stamp, RightSize: 10, RightMod: j.stamp,

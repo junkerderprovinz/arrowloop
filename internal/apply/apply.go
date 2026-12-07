@@ -1048,14 +1048,8 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 		if err := rec.db.Forget(ctx, pathid.Key(act.OldDstPath, opt.FoldCase)); err != nil {
 			return err
 		}
-		// The scan saw the destination's file under its old name, where it
-		// still matched its record, or no rename would have been found.
 		seen := [2]*scan.Entry{act.LeftNow, act.RightNow}
-		was := &scan.Entry{Path: act.DstPath, Size: act.Prev.LeftSize, Mod: act.Prev.LeftMod}
-		if act.Dst == plan.Right {
-			was.Size, was.Mod = act.Prev.RightSize, act.Prev.RightMod
-		}
-		seen[act.Dst] = was
+		seen[act.Dst] = act.OldDstNow
 		left, right := act.Names()
 		return rec.settleSeen(ctx, act.Path, left, right, seen)
 
