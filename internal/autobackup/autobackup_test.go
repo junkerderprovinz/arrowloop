@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"testing"
 	"time"
 	_ "time/tzdata"
@@ -99,6 +100,34 @@ func TestOnlyTheNewestAreKept(t *testing.T) {
 		if want := noon.AddDate(0, 0, 4-i); !f.Made.Equal(want) {
 			t.Errorf("backup %d was made %v, want %v", i, f.Made, want)
 		}
+	}
+}
+
+// Backups made while the clock ran ahead sort as the newest, and the one
+// written once it is right again has to outlast them.
+func TestABackupWrittenAfterTheClockWentBackIsKept(t *testing.T) {
+	dir := t.TempDir()
+	ahead := noon.AddDate(1, 0, 0)
+	for day := range 3 {
+		doc := fmt.Appendf(nil, `{"jobs":[],"day":%d}`, day)
+		if _, _, err := Save(dir, doc, ahead.AddDate(0, 0, day), 3); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f, wrote, err := Save(dir, []byte(`{"jobs":[]}`), noon, 3)
+	if err != nil || !wrote {
+		t.Fatalf("wrote %v, %v", wrote, err)
+	}
+	files, err := List(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, f := range files {
+		names = append(names, f.Name)
+	}
+	if len(files) != 3 || !slices.Contains(names, f.Name) || slices.Contains(names, Name(ahead)) {
+		t.Errorf("after writing %s the folder holds %v, want it and the two newest made ahead", f.Name, names)
 	}
 }
 
@@ -202,9 +231,13 @@ func TestTheNextBackupIsDueAtItsTimeOnTheDayItsDaysComeRound(t *testing.T) {
 		{"an older look changes nothing", made(at(11, 7, 3, 0)), at(11, 6, 3, 0), daily, at(11, 8, 3, 0)},
 		{"by the clock on the day the clocks go forward", made(at(3, 28, 3, 0)), time.Time{}, daily, at(3, 29, 3, 0)},
 		{"by the clock on the day the clocks go back", made(at(10, 24, 3, 0)), time.Time{}, daily, at(10, 25, 3, 0)},
+		{"at once when the newest was made ahead of the clock", made(at(12, 24, 3, 0)), time.Time{}, daily, time.Time{}},
+		{"after the newest made before a clock that ran ahead", []File{{Made: at(12, 24, 3, 0).UTC()}, {Made: at(11, 7, 3, 0).UTC()}}, time.Time{}, daily, at(11, 8, 3, 0)},
+		{"after the newest when a look ran ahead of the clock", made(at(11, 7, 3, 0)), at(12, 24, 3, 0), daily, at(11, 8, 3, 0)},
 	}
+	now := at(11, 20, 12, 0)
 	for _, c := range cases {
-		if got := Next(c.files, c.checked, c.schedule, loc); !got.Equal(c.want) {
+		if got := Next(c.files, c.checked, now, c.schedule, loc); !got.Equal(c.want) {
 			t.Errorf("%s: got %v, want %v", c.name, got.In(loc), c.want)
 		}
 	}
@@ -215,7 +248,7 @@ func TestTheNextBackupIsDueAtItsTimeOnTheDayItsDaysComeRound(t *testing.T) {
 func TestATimeTheClocksSkipStillGetsItsBackupThatDay(t *testing.T) {
 	loc := vienna(t)
 	last := time.Date(2026, 3, 28, 2, 30, 0, 0, loc)
-	got := Next([]File{{Made: last.UTC()}}, time.Time{}, Schedule{EveryDays: 1, Hour: 2, Minute: 30}, loc).In(loc)
+	got := Next([]File{{Made: last.UTC()}}, time.Time{}, last, Schedule{EveryDays: 1, Hour: 2, Minute: 30}, loc).In(loc)
 	if got.Day() != 29 || got.Sub(last) > 24*time.Hour {
 		t.Errorf("due at %v, want on the 29th", got)
 	}

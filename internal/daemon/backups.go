@@ -86,7 +86,7 @@ func (r *Runner) backUpIfDue(now time.Time) {
 	files, err := autobackup.List(cfg.BackupDir())
 	// now is on the machine's clock, which the jobs' cron schedules follow
 	// too.
-	if err == nil && now.Before(autobackup.Next(files, b.checked, cfg.AutoBackup.Schedule(), now.Location())) {
+	if err == nil && now.Before(autobackup.Next(files, b.checked, now, cfg.AutoBackup.Schedule(), now.Location())) {
 		return
 	}
 	r.backUp(cfg, now)

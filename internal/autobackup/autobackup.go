@@ -107,13 +107,18 @@ type Schedule struct {
 //
 // It is read off the files rather than kept anywhere, so an engine that
 // restarts every night neither backs up on every start nor never, and days
-// missed while it was off add up to one backup, not several.
-func Next(files []File, checked time.Time, s Schedule, loc *time.Location) time.Time {
+// missed while it was off add up to one backup, not several. What is dated
+// after now was made while the clock ran ahead and would hold every backup
+// back until it caught up, so it does not count.
+func Next(files []File, checked, now time.Time, s Schedule, loc *time.Location) time.Time {
 	var last time.Time
-	if len(files) > 0 {
-		last = files[0].Made
+	for _, f := range files {
+		if !f.Made.After(now) {
+			last = f.Made
+			break
+		}
 	}
-	if checked.After(last) {
+	if checked.After(last) && !checked.After(now) {
 		last = checked
 	}
 	if last.IsZero() {
@@ -160,7 +165,7 @@ func Save(dir string, doc []byte, now time.Time, keep int) (File, bool, error) {
 		return File{}, false, fmt.Errorf("write the backup %s: %w", final, err)
 	}
 	made, _ := ParseName(name)
-	return File{Name: name, Bytes: int64(len(doc)), Made: made}, true, prune(dir, keep)
+	return File{Name: name, Bytes: int64(len(doc)), Made: made}, true, prune(dir, keep, name)
 }
 
 func writeSynced(path string, doc []byte) error {
@@ -196,13 +201,18 @@ func removeTemps(dir string) error {
 	return nil
 }
 
-// prune deletes the oldest backups in dir until keep are left. Keeping fewer
-// than one would delete the backup just written.
-func prune(dir string, keep int) error {
+// prune deletes the oldest backups in dir until keep are left. The one just
+// written always stays, since its name sorts below the others when they were
+// made while the clock ran ahead.
+func prune(dir string, keep int, written string) error {
 	files, err := List(dir)
-	keep = max(keep, 1)
-	if err != nil || len(files) <= keep {
+	if err != nil {
 		return err
+	}
+	files = slices.DeleteFunc(files, func(f File) bool { return f.Name == written })
+	keep = max(keep-1, 0)
+	if len(files) <= keep {
+		return nil
 	}
 	for _, f := range files[keep:] {
 		if err := os.Remove(filepath.Join(dir, f.Name)); err != nil && !errors.Is(err, fs.ErrNotExist) {
