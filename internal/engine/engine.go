@@ -233,10 +233,12 @@ func Prepare(ctx context.Context, ends apply.Ends, db *state.DB, opt Options) (*
 }
 
 // passOverSealed takes the folders one side will not open, sealed by the
-// backend or hidden by the system, out of both listings, so nothing is copied
-// into them and nothing on the other side reads as new. If the record holds
-// files in one, the folder could be read before, and passing over it would
-// read those files as deleted.
+// backend, hidden by the system or kept by Android, out of both listings, so
+// nothing is copied into them and nothing on the other side reads as new. If
+// the record holds files in a sealed or hidden one, the folder could be read
+// before, and passing over it would read those files as deleted. Files the
+// record holds in a folder Android keeps were carried while an older Android
+// let them be read, and they stay as they are on both sides.
 func passOverSealed(left, right *scan.Listing, visible map[string]state.Entry, fold bool) ([]plan.Skip, error) {
 	var skips []plan.Skip
 	for _, side := range []plan.Side{plan.Left, plan.Right} {
@@ -244,17 +246,22 @@ func passOverSealed(left, right *scan.Listing, visible map[string]state.Entry, f
 		if side == plan.Right {
 			listing = right
 		}
-		for i, dir := range slices.Concat(listing.Sealed, listing.Hidden) {
+		for i, dir := range slices.Concat(listing.Sealed, listing.Hidden, listing.Kept) {
 			code := "sealed"
 			if i >= len(listing.Sealed) {
 				code = "hidden"
 			}
+			kept := i >= len(listing.Sealed)+len(listing.Hidden)
 			key := pathid.Key(dir, fold)
 			inside := func(p string) bool { return strings.HasPrefix(pathid.Key(p, fold), key+"/") }
-			for _, entry := range visible {
-				if inside(entry.LeftPath) || inside(entry.RightPath) {
+			for k, entry := range visible {
+				if !inside(entry.LeftPath) && !inside(entry.RightPath) {
+					continue
+				}
+				if !kept {
 					return nil, fmt.Errorf("the %s side no longer lets %s be read, and the record holds files in it", side, dir)
 				}
+				delete(visible, k)
 			}
 			for _, l := range []*scan.Listing{left, right} {
 				for k, e := range l.Files {
