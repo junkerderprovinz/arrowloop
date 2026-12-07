@@ -377,6 +377,9 @@ func (e *Entry) Hash(ctx context.Context) string {
 	if e.obj == nil {
 		return ""
 	}
+	if announce, ok := ctx.Value(summingKey{}).(func(string)); ok && e.obj.Fs().Features().SlowHash && e.Summable() {
+		announce(e.Path)
+	}
 	// An SFTP host reads the whole file in a command that does not stop with
 	// the run, so a stop leaves it behind.
 	sum, err := detach.Until(ctx, func() (string, error) { return e.obj.Hash(ctx, hash.MD5) })
@@ -388,6 +391,19 @@ func (e *Entry) Hash(ctx context.Context) string {
 	}
 	e.hashsum = sum
 	return sum
+}
+
+// Summable reports whether this side can give the file's MD5 at all, so a
+// comparison does not read one side to its end for a checksum the other side
+// can never match.
+func (e *Entry) Summable() bool {
+	return e.obj != nil && e.obj.Fs().Hashes().Contains(hash.MD5)
+}
+
+// Local reports whether the file is on a disk of this machine, where reading
+// two files at once may mean one disk seeking between them.
+func (e *Entry) Local() bool {
+	return e.obj != nil && e.obj.Fs().Features().IsLocal
 }
 
 // TimePrecision is how finely this side keeps modification times, reported

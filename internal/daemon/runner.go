@@ -746,7 +746,9 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 	ctx = engine.Configure(ctx, opt)
 	ctx = apply.WithVersions(ctx, versions)
 	ctx = apply.WithTrash(ctx, !j.NoTrash)
-	ctx = scan.WithWatch(ctx, (&readingFor{runner: r, job: j}).report)
+	reading := &readingFor{runner: r, job: j}
+	defer reading.stop()
+	ctx = scan.WithWatch(ctx, reading.report)
 	// A shadow copy is taken only once a file is found held open, and removed
 	// with the run, since it holds space on its volume.
 	if shots := shadow.New(r.shadows); shots != nil {
@@ -1455,7 +1457,7 @@ func (p progressFor) Logged(e apply.Entry) {
 const readingEvery = 250 * time.Millisecond
 
 // readingFor passes the reading stages on to the stream, before the plan
-// exists and the apply stage takes over.
+// exists and the apply stage takes over, and logs how the comparison went.
 type readingFor struct {
 	runner *Runner
 	job    job.Job
@@ -1463,19 +1465,94 @@ type readingFor struct {
 	mu    sync.Mutex
 	last  time.Time
 	stage scan.Reading
+	// held is the newest reading that came too soon after the last one sent.
+	// It goes out when its turn comes, or a file that takes minutes to read
+	// would leave the stream on the file before it.
+	held    *scan.Reading
+	timer   *time.Timer
+	stopped bool
+
+	began  time.Time
+	summed int
 }
 
 func (w *readingFor) report(r scan.Reading) {
 	w.mu.Lock()
-	now := time.Now()
-	same := r.Stage == w.stage.Stage && r.Side == w.stage.Side
-	if same && now.Sub(w.last) < readingEvery {
-		w.mu.Unlock()
+	defer w.mu.Unlock()
+	if w.stopped {
 		return
 	}
-	w.last, w.stage = now, r
-	w.mu.Unlock()
-	w.runner.publish(Event{Job: w.job.Name, JobID: w.job.Key(), Phase: "progress", Stage: string(r.Stage), Side: r.Side, Done: r.Done, Total: r.Total, Guess: r.Guess})
+	end := w.logCompare(r)
+	now := time.Now()
+	same := r.Stage == w.stage.Stage && r.Side == w.stage.Side
+	if same && !end && now.Sub(w.last) < readingEvery {
+		w.held = &r
+		if w.timer == nil {
+			w.timer = time.AfterFunc(readingEvery-now.Sub(w.last), w.sendHeld)
+		}
+		return
+	}
+	w.send(r, now)
+}
+
+// logCompare logs the start and end of the comparison and the first file it
+// reads for a checksum, and reports whether r ends it.
+func (w *readingFor) logCompare(r scan.Reading) bool {
+	if r.Stage != scan.StageCompare {
+		return false
+	}
+	name := w.job.Name
+	end := r.Done == r.Total && r.Path == ""
+	if w.began.IsZero() {
+		w.began = time.Now()
+		if !end {
+			w.runner.log("%s: comparing %d files", name, r.Total)
+		}
+	}
+	if r.Summing {
+		if w.summed == 0 {
+			w.runner.log("%s: reading %s to its end for a checksum, since size and time do not settle it", name, r.Path)
+		}
+		w.summed++
+	}
+	if end {
+		took := time.Since(w.began).Round(time.Millisecond)
+		if w.summed > 0 {
+			w.runner.log("%s: compared %d files in %s, %d checksums read", name, r.Total, took, w.summed)
+		} else {
+			w.runner.log("%s: compared %d files in %s", name, r.Total, took)
+		}
+	}
+	return end
+}
+
+func (w *readingFor) sendHeld() {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.timer = nil
+	if w.held != nil && !w.stopped {
+		w.send(*w.held, time.Now())
+	}
+}
+
+// send publishes r. It is called with mu held, so a held reading cannot
+// overtake a newer one.
+func (w *readingFor) send(r scan.Reading, now time.Time) {
+	w.last, w.stage, w.held = now, r, nil
+	w.runner.publish(Event{Job: w.job.Name, JobID: w.job.Key(), Phase: "progress", Stage: string(r.Stage), Side: r.Side, Done: r.Done, Total: r.Total, Guess: r.Guess, Path: r.Path})
+}
+
+// stop drops what is held back, since once the run is over a late reading
+// would put a bar back on a job that has finished.
+func (w *readingFor) stop() {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.stopped = true
+	w.held = nil
+	if w.timer != nil {
+		w.timer.Stop()
+		w.timer = nil
+	}
 }
 
 // Subscribe returns a channel of events and the function that stops it. A send

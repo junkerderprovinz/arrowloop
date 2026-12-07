@@ -841,9 +841,13 @@ export function SubCard({
   );
 }
 
-export function Mono({ children }: { children: ReactNode }) {
+export function Mono({ children, lines }: { children: ReactNode; lines?: number }) {
   const { p } = useTheme();
-  return <Text style={[styles.mono, { color: useContext(OnFill) ?? p.textSub }]}>{children}</Text>;
+  return (
+    <Text style={[styles.mono, { color: useContext(OnFill) ?? p.textSub }]} numberOfLines={lines} ellipsizeMode="middle">
+      {children}
+    </Text>
+  );
 }
 
 export type Tone = "accent" | "neutral" | "ok" | "fail" | "warn";
