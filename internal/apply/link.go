@@ -18,6 +18,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
+	"github.com/junkerderprovinz/arrowloop/internal/scan"
 )
 
 // KindConnection is the kind of a line about the run's connection to a side
@@ -153,13 +154,35 @@ func (l *link) say(side plan.Side, r plan.Reason) {
 	}
 }
 
-// remote is the side of an action that is reached over a network: the
-// destination, unless that is a folder on this machine.
-func (e Ends) remote(act plan.Action) plan.Side {
-	if _, local := LocalPath(e.side(act.Dst), ""); local {
-		return act.Src
+// cutFrom names the side, of those a step talks to, whose connection it
+// lost. A folder on this machine is never the one. Of two sides across a
+// network it is the first that no longer answers, since the error of a copy
+// does not say whether the reading or the writing end broke.
+func (e Ends) cutFrom(ctx context.Context, sides ...plan.Side) plan.Side {
+	var across []plan.Side
+	for _, s := range sides {
+		if _, local := LocalPath(e.side(s), ""); !local {
+			across = append(across, s)
+		}
 	}
-	return act.Dst
+	if len(across) == 0 {
+		return sides[len(sides)-1]
+	}
+	for _, s := range across[:len(across)-1] {
+		if _, err := e.side(s).NewObject(ctx, scan.MetaDir); cutOff(err) {
+			return s
+		}
+	}
+	return across[len(across)-1]
+}
+
+// reaches lists the sides an action talks to, its source before its
+// destination.
+func reaches(act plan.Action) []plan.Side {
+	if act.Kind == plan.Copy || act.Kind == plan.Relocate {
+		return []plan.Side{act.Src, act.Dst}
+	}
+	return []plan.Side{act.Dst}
 }
 
 // onceKey marks a step that is tried again after a lost connection, which the

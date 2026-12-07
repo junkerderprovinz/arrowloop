@@ -574,7 +574,7 @@ func (t *tally) forEach(ctx context.Context, ends Ends, acts []plan.Action, work
 				}
 				err := fn(ctx, act)
 				for act.Kind != plan.Conflict && cutOff(err) && ctx.Err() == nil {
-					err = t.link.recover(ctx, ends.remote(act), err, func(ctx context.Context) error { return fn(ctx, act) })
+					err = t.link.recover(ctx, ends.cutFrom(ctx, reaches(act)...), err, func(ctx context.Context) error { return fn(ctx, act) })
 				}
 				if err != nil {
 					var dis *DisagreementError

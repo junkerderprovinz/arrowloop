@@ -343,3 +343,23 @@ func TestARunStopsOnceAPairedDeviceStaysAway(t *testing.T) {
 		t.Errorf("the run reported %d files as failed, each for the same lost connection", n)
 	}
 }
+
+func TestARunBetweenTwoServersNamesTheOneThatWentAway(t *testing.T) {
+	quickly(t)
+	j := newCopyJob(t)
+	src := &flaky{Fs: j.ends.Left}
+	src.down.Store(true)
+	j.ends.Left = src
+	j.ends.Right = &flaky{Fs: j.ends.Right, kind: "drive"}
+
+	res, err := Run(context.Background(), j.ends, j.db, j.films(t, 3), plan.Options{ModWindow: 2 * time.Second, Transfers: 1})
+	var lost *LostError
+	if !errors.As(err, &lost) || lost.Side != plan.Left {
+		t.Fatalf("run = %v, want the left side lost", err)
+	}
+	for _, e := range res.Entries {
+		if e.Kind == KindConnection && e.Side != "left" {
+			t.Errorf("a line about the connection names the %s side: %+v", e.Side, e)
+		}
+	}
+}
