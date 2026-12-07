@@ -48,6 +48,7 @@ import { sidePair } from "../sides";
 import { SideRow, sideMark } from "../sideRow";
 import { space, text, TOUCH } from "../theme";
 import { useEngineEvents } from "../useEngine";
+import { newestRead } from "../newest";
 import { useWaiting } from "../waiting";
 import { WayGlyph, wayLabel, wayOf } from "../way";
 import {
@@ -142,16 +143,19 @@ export function Jobs() {
   const others = useOtherInstances();
   const { wide } = useFrame();
 
+  const [ask] = useState(newestRead);
   const load = useCallback(async () => {
+    const current = ask();
     try {
       const [list, file] = await Promise.all([api.jobs(), api.config()]);
+      if (!current()) return;
       setJobs(list);
       setConfig(file);
       setError("");
     } catch (e) {
-      setError((e as Error).message);
+      if (current()) setError((e as Error).message);
     }
-  }, []);
+  }, [ask]);
 
   useEffect(() => {
     const stop = nav.addListener("focus", () => {

@@ -21,7 +21,8 @@ import { sidePair } from "../sides";
 import { isAccount, ReachBadge, Room, useReach, type Reach, useRoom } from "../space";
 import { overviewSummary } from "../overviewSummary";
 import { mixHex, space, text, TOUCH } from "../theme";
-import { useEngineEvents, useEngineStream } from "../useEngine";
+import { useEngineEvents, useReadAgain } from "../useEngine";
+import { newestRead } from "../newest";
 import { useWaiting } from "../waiting";
 import { WayGlyph, wayLabel, wayOf } from "../way";
 import { failing, headOf, lastAndNext, type Headline } from "../../../web/src/lib/overviewHead";
@@ -68,27 +69,29 @@ export function Overview() {
   const [remotes, setRemotes] = useState<Remote[] | null>(null);
   const [error, setError] = useState("");
   const { refresh } = waiting;
-  const reload = recent.reload;
 
+  const [ask] = useState(newestRead);
   const load = useCallback(async () => {
+    const current = ask();
     try {
-      setJobs(await api.jobs());
+      const list = await api.jobs();
+      if (!current()) return;
+      setJobs(list);
       setError("");
     } catch (e) {
-      setError((e as Error).message);
+      if (current()) setError((e as Error).message);
     }
-  }, []);
+  }, [ask]);
 
   useEffect(() => {
     const stop = nav.addListener("focus", () => {
       void load();
       refresh();
-      reload();
       // Asked again on focus, so a target added behind More shows up here.
       api.storage().then((s) => setRemotes(s.remotes), () => setRemotes((was) => was ?? []));
     });
     return stop;
-  }, [nav, load, refresh, reload]);
+  }, [nav, load, refresh]);
 
   useEngineEvents(true, load);
 
@@ -278,8 +281,9 @@ function markXml(mark: Mark, ink: string, ground: string): string {
 }
 
 /**
- * The newest run across all jobs and what it did. Asked for again only when a
- * run finishes, not on every progress frame.
+ * The newest run across all jobs and what it did. Asked for again when a run
+ * finishes and whenever the screen may have missed one, not on every progress
+ * frame.
  */
 function useRecentRuns() {
   const [newest, setNewest] = useState<Run | null | "none">(null);
@@ -302,11 +306,9 @@ function useRecentRuns() {
   }, []);
 
   useEffect(reload, [reload]);
-  useEngineStream(true, (event) => {
-    if (event.phase === "finished") reload();
-  });
+  useReadAgain(reload, ["finished"]);
 
-  return { newest, tally, reload };
+  return { newest, tally };
 }
 
 /**

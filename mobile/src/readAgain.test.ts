@@ -76,3 +76,24 @@ test("a screen that goes stops listening to every cue", () => {
   follow(cues, () => {})();
   assert.equal(off(), 3);
 });
+
+test("a list that only the start and end of a run change reads nothing again for a file's progress", () => {
+  const { cues, fire, tick } = fake();
+  let reads = 0;
+  follow(cues, () => reads++, ["started", "finished", "anomaly"]);
+  for (let i = 0; i < 600; i++) fire.event("progress");
+  tick(2000);
+  assert.equal(reads, 0);
+  fire.event("finished");
+  assert.equal(reads, 1);
+});
+
+test("a screen that hears only finished runs still reads again when the app comes back", () => {
+  const { cues, fire } = fake();
+  let reads = 0;
+  follow(cues, () => reads++, ["finished"]);
+  fire.front();
+  fire.open();
+  fire.event("started");
+  assert.equal(reads, 2);
+});

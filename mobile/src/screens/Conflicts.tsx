@@ -7,7 +7,7 @@ import { remoteOf, sidePair } from "../sides";
 import { SideRow, sideMark } from "../sideRow";
 import { bytes } from "../usage";
 import { space } from "../theme";
-import { useEngineStream } from "../useEngine";
+import { useReadAgain } from "../useEngine";
 import { CONFLICT_KINDS, conflictKey, conflictKind, decisionsByJob, newerSide, type ConflictKind } from "../../../web/src/lib/conflicts";
 import { failureLine, type Failure } from "../../../web/src/lib/failure";
 import { jobNamesInOrder } from "../../../web/src/lib/jobOrder";
@@ -80,9 +80,7 @@ export function Conflicts() {
     void load();
     api.storage().then((found) => setRemotes(found.remotes), () => {});
   }, [load]);
-  useEngineStream(true, (event) => {
-    if (event.phase === "finished") void load();
-  });
+  useReadAgain(load, ["finished"]);
 
   const decide = async (rows: OpenConflict[], keep: Keep) => {
     setBusy(true);

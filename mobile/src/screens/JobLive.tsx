@@ -10,6 +10,7 @@ import { findingText, useT } from "../i18n";
 import type { JobsStack, Nav } from "../nav";
 import { softOn, space, text } from "../theme";
 import { useEngineEvents } from "../useEngine";
+import { newestRead } from "../newest";
 import { Badge, Body, Button, Caption, Empty, Press, Section, useTheme } from "../ui";
 import { counters } from "../runLine";
 import { clock } from "../clock";
@@ -71,16 +72,19 @@ export function JobLive({
     setFound(out);
   };
 
+  const [ask] = useState(newestRead);
   const load = useCallback(async () => {
+    const current = ask();
     try {
       const [all, history] = await Promise.all([api.jobs(), api.jobHistory(jobName, 10, true)]);
+      if (!current()) return;
       setJob(all.find((j) => j.name === jobName) ?? null);
       setRuns(history);
       setError("");
     } catch (e) {
-      setError((e as Error).message);
+      if (current()) setError((e as Error).message);
     }
-  }, [jobName]);
+  }, [ask, jobName]);
 
   useEffect(() => {
     // Loaded on mount as well: this mounts inside a screen that is already

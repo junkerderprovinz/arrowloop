@@ -6,7 +6,7 @@ import { useT } from "../i18n";
 import { jobSides } from "../sides";
 import { bytes } from "../usage";
 import { space } from "../theme";
-import { useEngineStream } from "../useEngine";
+import { useReadAgain } from "../useEngine";
 import { failureLine } from "../../../web/src/lib/failure";
 import { byJob, trashTotals } from "../../../web/src/lib/trashView";
 import { JobChips } from "../jobChips";
@@ -52,9 +52,7 @@ export function TrashAll() {
   useEffect(() => {
     void load();
   }, [load]);
-  useEngineStream(true, (event) => {
-    if (event.phase === "finished") void load();
-  });
+  useReadAgain(load, ["finished"]);
 
   // One request after another; the first refusal stops the rest.
   const run = async (work: (() => Promise<unknown>)[]) => {
