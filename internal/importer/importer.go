@@ -118,25 +118,30 @@ func utf16(s string) []byte {
 // those the plan already holds, and carries a target's new name into the
 // sides and notes that use it.
 func Settle(p *Plan, jobTaken, targetTaken func(string) bool) {
+	// A new name can be the old name of a target further down the plan, so
+	// every side is rewritten once from the full set of renames.
+	renamed := map[string]string{}
 	used := map[string]bool{}
 	for i, t := range p.Targets {
 		name := free(t.Name, "-", func(n string) bool { return used[n] || targetTaken(n) })
 		used[name] = true
-		if name == t.Name {
-			continue
+		if name != t.Name {
+			renamed[t.Name] = name
+			p.Targets[i].Name = name
 		}
-		p.Targets[i].Name = name
-		for _, j := range p.Jobs {
-			for _, side := range []string{"left", "right"} {
-				if s, _ := j[side].(string); strings.HasPrefix(s, t.Name+":") {
-					j[side] = name + s[len(t.Name):]
-				}
+	}
+	for _, j := range p.Jobs {
+		for _, side := range []string{"left", "right"} {
+			s, _ := j[side].(string)
+			target, rest, found := strings.Cut(s, ":")
+			if name, ok := renamed[target]; found && ok {
+				j[side] = name + ":" + rest
 			}
 		}
-		for k := range p.FillIn {
-			if p.FillIn[k].Subject == t.Name {
-				p.FillIn[k].Subject = name
-			}
+	}
+	for k := range p.FillIn {
+		if name, ok := renamed[p.FillIn[k].Subject]; ok {
+			p.FillIn[k].Subject = name
 		}
 	}
 

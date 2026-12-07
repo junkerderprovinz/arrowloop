@@ -170,3 +170,31 @@ func TestSettleRenamesWhatIsTaken(t *testing.T) {
 		t.Errorf("the note still names %q", p.FillIn[0].Subject)
 	}
 }
+
+func TestSettleKeepsEveryJobOnItsOwnTargetWhenANewNameIsTakenInThePlan(t *testing.T) {
+	p := importer.Plan{
+		Jobs: []map[string]any{
+			{"name": "Photos", "left": "/a", "right": "NAS:/photos"},
+			{"name": "Music", "left": "/b", "right": "NAS-2:/music"},
+		},
+		Targets: []importer.Target{
+			{Name: "NAS", Type: "sftp", Settings: map[string]string{}},
+			{Name: "NAS-2", Type: "sftp", Settings: map[string]string{}},
+		},
+		FillIn: []importer.Note{{Subject: "NAS", What: importer.Password}, {Subject: "NAS-2", What: importer.Password}},
+	}
+	importer.Settle(&p,
+		func(string) bool { return false },
+		func(name string) bool { return name == "NAS" })
+
+	first, second := p.Targets[0].Name, p.Targets[1].Name
+	if first == second || first == "NAS" || second == "NAS" {
+		t.Fatalf("the targets are called %q and %q", first, second)
+	}
+	if p.Jobs[0]["right"] != first+":/photos" || p.Jobs[1]["right"] != second+":/music" {
+		t.Errorf("with targets %s and %s the sides read %v and %v", first, second, p.Jobs[0]["right"], p.Jobs[1]["right"])
+	}
+	if p.FillIn[0].Subject != first || p.FillIn[1].Subject != second {
+		t.Errorf("with targets %s and %s the notes name %q and %q", first, second, p.FillIn[0].Subject, p.FillIn[1].Subject)
+	}
+}
