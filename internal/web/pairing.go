@@ -90,6 +90,10 @@ func (s *Server) StopPairing() {
 	}
 }
 
+// routeCheck is how often an app looks whether its address on the network
+// changed.
+var routeCheck = 30 * time.Second
+
 // openRouteLocked opens the app's own port for the group, once.
 func (s *Server) openRouteLocked() {
 	if s.OpenRoute == nil || s.ownRoute() != nil {
@@ -103,6 +107,17 @@ func (s *Server) openRouteLocked() {
 	s.liveMu.Lock()
 	s.route = r
 	s.liveMu.Unlock()
+	r.Follow(routeCheck, s.routeMoved)
+}
+
+// routeMoved tells the others where this instance is reached now.
+func (s *Server) routeMoved() {
+	self := s.self(s.Pairing.Get())
+	if f := s.fortressNow(); f != nil {
+		f.SetSelf(self)
+	} else if g := s.joined(); g != nil {
+		g.SetSelf(self)
+	}
 }
 
 func (s *Server) ownRoute() *direct.Route {
@@ -124,7 +139,8 @@ func (s *Server) network() *lan.Service {
 // nothing does until a browser shows the address.
 func (s *Server) directURL() string {
 	if r := s.ownRoute(); r != nil {
-		return r.URL
+		url, _ := r.URLs()
+		return url
 	}
 	return s.DirectURL
 }
@@ -132,7 +148,8 @@ func (s *Server) directURL() string {
 // wideURL is where the others beyond this network reach this instance.
 func (s *Server) wideURL() string {
 	if r := s.ownRoute(); r != nil {
-		return r.WideURL
+		_, wide := r.URLs()
+		return wide
 	}
 	return s.WideURL
 }

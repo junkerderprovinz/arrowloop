@@ -43,6 +43,14 @@ func ShortenSignInCheck(t testing.TB, d time.Duration) {
 	t.Cleanup(func() { signInCheck = was })
 }
 
+// ShortenRouteCheck has an app look whether its address on the network
+// changed every d instead of every half minute.
+func ShortenRouteCheck(t testing.TB, d time.Duration) {
+	was := routeCheck
+	routeCheck = d
+	t.Cleanup(func() { routeCheck = was })
+}
+
 // InFortress reports whether s has its fortress open.
 func (s *Server) InFortress() bool { return s.fortressNow() != nil }
 

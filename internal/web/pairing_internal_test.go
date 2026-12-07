@@ -2,6 +2,7 @@ package web
 
 import (
 	"bytes"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -110,7 +111,12 @@ func TestTheGroupHearsBothAddressesOfTheOwnRoute(t *testing.T) {
 	if got := s.self(pairing.State{}); got.DirectURL != s.DirectURL || got.WideURL != s.WideURL {
 		t.Errorf("self = %+v, want the addresses the server was given", got)
 	}
-	s.route = &direct.Route{URL: "http://10.0.0.5:8423", WideURL: "http://[201::5]:8423"}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.route = direct.Serve(ln, func() (string, string) { return "http://10.0.0.5:8423", "http://[201::5]:8423" }, nil, http.NotFoundHandler())
+	t.Cleanup(func() { _ = s.route.Close() })
 	if got := s.self(pairing.State{}); got.DirectURL != "http://10.0.0.5:8423" || got.WideURL != "http://[201::5]:8423" {
 		t.Errorf("self = %+v, want the addresses of the route", got)
 	}

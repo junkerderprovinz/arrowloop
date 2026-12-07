@@ -513,7 +513,8 @@ func TestAnAppListensForItsGroupOnlyOnceItIsInOne(t *testing.T) {
 		if err != nil {
 			return nil, err
 		}
-		return direct.Serve(ln, "http://"+ln.Addr().String(), appLAN, h), nil
+		url := "http://" + ln.Addr().String()
+		return direct.Serve(ln, func() (string, string) { return url, "" }, appLAN, h), nil
 	}
 	app := nodeWith(t, setup{deployment: "phone", route: route}, newHarness(t))
 	other := nodeWith(t, setup{lan: network()}, newHarness(t))
@@ -529,6 +530,42 @@ func TestAnAppListensForItsGroupOnlyOnceItIsInOne(t *testing.T) {
 	if n := opened.Load(); n != 1 {
 		t.Errorf("the app opened %d routes, want one", n)
 	}
+}
+
+// A laptop carried to another network, or an app started before the
+// network was up, is reached at a new address without a restart.
+func TestAnAppAnnouncesItsAddressAgainOnceItsNetworkChanged(t *testing.T) {
+	web.ShortenRouteCheck(t, 20*time.Millisecond)
+	network := onOneNetwork(t)
+	appLAN, otherLAN := network(), network()
+	const away = "http://192.0.2.7:8423"
+	var moved atomic.Bool
+	route := func(h http.Handler) (*direct.Route, error) {
+		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			return nil, err
+		}
+		home := "http://" + ln.Addr().String()
+		return direct.Serve(ln, func() (string, string) {
+			if moved.Load() {
+				return away, ""
+			}
+			return home, ""
+		}, appLAN, h), nil
+	}
+	app := nodeWith(t, setup{deployment: "phone", route: route}, newHarness(t))
+	other := nodeWith(t, setup{lan: otherLAN}, newHarness(t))
+	_, appID := pair(t, other, app)
+
+	moved.Store(true)
+	eventually(t, "the app's new address on the network", func() bool {
+		for _, p := range otherLAN.Members() {
+			if p.ID == appID && p.URL == away {
+				return true
+			}
+		}
+		return false
+	})
 }
 
 // beforeKit is where the pairing package keeps the files ArrowLoop 2.6 wrote
