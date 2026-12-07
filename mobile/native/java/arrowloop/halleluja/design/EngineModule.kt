@@ -64,7 +64,11 @@ class EngineModule(private val context: ReactApplicationContext) :
      * the service take it over only while the app is still in front.
      */
     override fun onHostPause() {
-        Thread { EngineService.leave(context) }.start()
+        Thread {
+            EngineService.leave(context)
+            // The screens are where jobs are added and removed.
+            Waker.follow(context)
+        }.start()
     }
 
     override fun onHostResume() {
@@ -80,7 +84,8 @@ class EngineModule(private val context: ReactApplicationContext) :
      * Starts the engine for the screens as a plain child process, which a
      * visible app may run without a foreground service or its notification.
      * It dies with the app; scheduled runs go through Waker and EngineService.
-     * The wake-ups are armed here, once the app has been opened.
+     * The wake-ups are armed here, once the app has been opened, if there is
+     * a job for them to run.
      */
     @ReactMethod
     fun start(promise: Promise) {
@@ -90,7 +95,7 @@ class EngineModule(private val context: ReactApplicationContext) :
             Engine.screens = true
             Engine.start(context)
             Device.watch(context)
-            Waker.arm(context)
+            Waker.follow(context)
             promise.resolve(null)
         } catch (e: Exception) {
             promise.reject("start", e.message, e)

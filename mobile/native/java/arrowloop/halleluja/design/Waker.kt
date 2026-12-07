@@ -8,6 +8,8 @@ import android.os.Build
 import android.os.PersistableBundle
 import android.provider.MediaStore
 import android.util.Log
+import java.io.File
+import java.io.IOException
 
 /**
  * Registers the Android jobs that wake the app, so no foreground service and
@@ -114,6 +116,27 @@ object Waker {
         }
     }
 
+    /**
+     * Arms the wake-ups while the configuration has a job, and disarms them
+     * once it has none: every wake-up starts the engine in the foreground,
+     * which without a job is battery spent on nothing. A timer already armed
+     * is left as it is, since scheduling it again starts its period over; the
+     * content trigger does not survive a reboot.
+     */
+    fun follow(context: Context) {
+        val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
+        val jobs = try {
+            hasJobs(File(Engine.home(context), "arrowloop.json").readText())
+        } catch (_: IOException) {
+            false
+        }
+        when {
+            !jobs -> disarm(context)
+            scheduler.getPendingJob(TIMER) == null -> arm(context)
+            scheduler.getPendingJob(WATCH) == null -> watch(context)
+        }
+    }
+
     fun disarm(context: Context) {
         val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
         scheduler.cancel(TIMER)
@@ -121,3 +144,10 @@ object Waker {
         Log.i(TAG, "waking disarmed")
     }
 }
+
+/**
+ * Reports whether the engine's configuration holds a job: a jobs list that
+ * starts with an object. A text search rather than a parse, since a broadcast
+ * receiver has only seconds to run; a group lists its jobs by id, as strings.
+ */
+internal fun hasJobs(config: String): Boolean = Regex(""""jobs"\s*:\s*\[\s*\{""").containsMatchIn(config)
