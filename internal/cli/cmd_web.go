@@ -15,6 +15,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/direct"
@@ -142,6 +143,7 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	defer tunnel.Close()
 	runner.SetVPN(tunnel)
 	runner.SetWifi(held.Wifi)
+	runner.SetBackupLock(autobackup.OpenLock(filepath.Dir(*configPath), key))
 
 	server := &web.Server{
 		History:     hist,

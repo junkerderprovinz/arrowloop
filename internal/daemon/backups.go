@@ -1,6 +1,7 @@
 package daemon
 
 import (
+	"errors"
 	"path/filepath"
 	"sync"
 	"time"
@@ -32,6 +33,9 @@ type Backups struct {
 	Files []autobackup.File `json:"files"`
 	// Last is nil until this process has made or tried one.
 	Last *BackupRun `json:"last"`
+	// Locked says a password locks the targets in each backup. The password
+	// itself never leaves the engine.
+	Locked bool `json:"locked"`
 }
 
 // backupState is the schedule's memory in this process. Losing it in a
@@ -42,6 +46,27 @@ type backupState struct {
 	checked time.Time
 	retryAt time.Time
 	last    *BackupRun
+	// lock is nil where nothing keeps a password, as for a single run from
+	// the command line.
+	lock *autobackup.Lock
+}
+
+// SetBackupLock gives the runner the password its backups are locked with.
+func (r *Runner) SetBackupLock(l *autobackup.Lock) {
+	r.backups.mu.Lock()
+	r.backups.lock = l
+	r.backups.mu.Unlock()
+}
+
+// LockBackups sets the password the next backups are locked with, or clears
+// it when password is empty.
+func (r *Runner) LockBackups(password string) error {
+	r.backups.mu.Lock()
+	defer r.backups.mu.Unlock()
+	if r.backups.lock == nil {
+		return errors.New("this engine keeps no backup password")
+	}
+	return r.backups.lock.Set(password)
 }
 
 // backUpIfDue makes an automatic backup when the schedule says one is due.
@@ -83,7 +108,7 @@ func (r *Runner) backUp(cfg *job.Config, now time.Time) error {
 	b := &r.backups
 	dir := cfg.BackupDir()
 	run := BackupRun{At: now}
-	doc, err := remotes.AddToBackup(cfg.Raw(), "")
+	doc, err := r.backupDoc(cfg, dir)
 	if err != nil {
 		doc = cfg.Raw()
 		r.log("the automatic backup goes without the targets: %v", err)
@@ -112,6 +137,28 @@ func (r *Runner) backUp(cfg *job.Config, now time.Time) error {
 	return nil
 }
 
+// backupDoc is the configuration with the targets, locked with the backup
+// password when one is set. A locked setup that has not changed since the
+// newest backup comes back as that backup, which Save then finds unchanged.
+func (r *Runner) backupDoc(cfg *job.Config, dir string) ([]byte, error) {
+	var password string
+	if l := r.backups.lock; l != nil {
+		var err error
+		if password, err = l.Password(); err != nil {
+			return nil, err
+		}
+	}
+	if password != "" {
+		if files, err := autobackup.List(dir); err == nil && len(files) > 0 {
+			newest, err := autobackup.Read(dir, files[0].Name)
+			if err == nil && remotes.SameBackup(newest, cfg.Raw(), password) {
+				return newest, nil
+			}
+		}
+	}
+	return remotes.AddToBackup(cfg.Raw(), password)
+}
+
 // Backups lists the automatic backups and how the last one went.
 func (r *Runner) Backups() Backups {
 	cfg := r.config()
@@ -127,5 +174,6 @@ func (r *Runner) Backups() Backups {
 		last := *r.backups.last
 		out.Last = &last
 	}
+	out.Locked = r.backups.lock != nil && r.backups.lock.On()
 	return out
 }

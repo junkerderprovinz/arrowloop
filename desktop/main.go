@@ -28,6 +28,7 @@ import (
 	"github.com/rclone/rclone/fs/config/configfile"
 
 	"github.com/junkerderprovinz/arrowloop/desktop/accent"
+	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/autostart"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/deskset"
@@ -198,6 +199,7 @@ func run() error {
 	}
 	defer tunnel.Close()
 	runner.SetVPN(tunnel)
+	runner.SetBackupLock(autobackup.OpenLock(filepath.Dir(configPath), key))
 
 	// A newer release is downloaded in the background and starts next time;
 	// see updates.go. The installed copy leaves that to the installer's
