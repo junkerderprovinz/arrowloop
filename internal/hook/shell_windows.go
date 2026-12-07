@@ -3,29 +3,56 @@ package hook
 import (
 	"context"
 	"fmt"
+	"os"
 	"os/exec"
-	"slices"
 	"strings"
 	"syscall"
 
 	"golang.org/x/sys/windows"
 )
 
-// shell hands the command line to cmd.exe as written. Go would otherwise
-// escape its quotes the C way, which cmd does not read, so any path with a
-// space in it would break. cmd reads /C only up to the first line break, so
-// the lines are joined with & to run one after the other, as sh -c runs them.
-// The desktop app has no console, and without CREATE_NO_WINDOW cmd.exe would
-// open a console window for the whole command.
-func shell(ctx context.Context, command string) *exec.Cmd {
-	lines := strings.FieldsFunc(command, func(r rune) bool { return r == '\n' || r == '\r' })
-	lines = slices.DeleteFunc(lines, func(line string) bool { return strings.TrimSpace(line) == "" })
+// shell hands a command of one line to cmd /C, whose rules it was written
+// for. A command of several lines goes into a batch file, where a rem line
+// ends at its line break, a variable set on one line is seen on the next and a
+// block may span lines, as in any .cmd file. The command line is handed to
+// cmd.exe as written, since Go would escape its quotes the C way, which cmd
+// does not read. The desktop app has no console, and without CREATE_NO_WINDOW
+// cmd.exe would open a console window for the whole command.
+func shell(ctx context.Context, command string) (*exec.Cmd, func(), error) {
+	line, done := strings.TrimSpace(command), func() {}
+	if strings.ContainsAny(line, "\r\n") {
+		script, err := batch(line)
+		if err != nil {
+			return nil, nil, fmt.Errorf("write the command to a batch file: %w", err)
+		}
+		line, done = `"`+script+`"`, func() { os.Remove(script) }
+	}
 	cmd := exec.CommandContext(ctx, "cmd")
 	cmd.SysProcAttr = &syscall.SysProcAttr{
-		CmdLine:       `cmd /S /C "` + strings.Join(lines, " & ") + `"`,
+		CmdLine:       `cmd /S /C "` + line + `"`,
 		CreationFlags: windows.CREATE_NO_WINDOW,
 	}
-	return cmd
+	return cmd, done, nil
+}
+
+// batch writes the lines to a new .cmd file and returns its path. cmd reads
+// the file in the console's code page, which chcp turns to UTF-8 so that
+// names outside the system's code page stay intact.
+func batch(lines string) (string, error) {
+	f, err := os.CreateTemp("", "arrowloop-*.cmd")
+	if err != nil {
+		return "", err
+	}
+	lines = strings.ReplaceAll(strings.ReplaceAll(lines, "\r\n", "\n"), "\n", "\r\n")
+	_, err = f.WriteString("@echo off\r\nchcp 65001 >nul\r\n" + lines + "\r\n")
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		os.Remove(f.Name())
+		return "", err
+	}
+	return f.Name(), nil
 }
 
 var resumeProcess = windows.NewLazySystemDLL("ntdll.dll").NewProc("NtResumeProcess")
