@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">इंजन</string>
+    <string name="channel_engine_why">जब ArrowLoop पृष्ठभूमि में सिंक कर रहा हो, तब दिखती है। बिना आवाज़।</string>
+    <string name="channel_done">पूरे हुए रन</string>
+    <string name="channel_done_why">किसी निर्धारित रन ने क्या कॉपी किया, स्थानांतरित किया या रद्दी में डाला। केवल तब, जब कुछ बदला हो।</string>
+    <string name="channel_failed">विफल रन</string>
+    <string name="channel_failed_why">एक निर्धारित रन जो पूरा नहीं हुआ, और क्यों। चुपचाप विफल होने वाला सिंक खुलकर विफल होने वाले से बुरा है।</string>
+    <string name="channel_anomaly">विसंगतियाँ</string>
+    <string name="channel_anomaly_why">एक काम जिसे सुरक्षा ब्रेक आपके निर्णय तक रोके रखता है, और उस काम के बारे में टिप्पणियाँ जो बार-बार विफल होता है, देर से है या असामान्य रूप से चला।</string>
+    <string name="notify_running">ArrowLoop चल रहा है</string>
+    <string name="notify_running_why">सिंक के लिए तैयार, और स्क्रीन बंद होने पर भी चलता रह सकता है।</string>
+    <string name="notify_stop">रोकें</string>
+    <string name="notify_done">सिंक पूरा हुआ</string>
+    <string name="notify_done_what">नकल की गई: %1$d · खिसकाई गई: %2$d · रद्दी में: %3$d · टकराव: %4$d</string>
+    <string name="notify_done_what_deleted">नकल की गई: %1$d · खिसकाई गई: %2$d · हटाए गए: %3$d · टकराव: %4$d</string>
+    <string name="notify_done_what_both">नकल की गई: %1$d · खिसकाई गई: %2$d · रद्दी में: %3$d · हटाए गए: %4$d · टकराव: %5$d</string>
+    <string name="notify_failed">सिंक विफल रहा</string>
+    <string name="notify_failed_no_engine">इंजन शुरू नहीं हुआ। ArrowLoop एक बार खोलें और सिंक इंजन कार्ड देखें।</string>
+    <string name="notify_failed_conditions">इंजन को बैटरी और नेटवर्क की शर्तें समय पर नहीं मिलीं। अगली बार जागने पर फिर कोशिश होगी।</string>
+    <string name="notify_failed_cut">Android ने रन को पूरा होने से पहले रोक दिया। ArrowLoop के लिए बैटरी ऑप्टिमाइज़ेशन बंद करें, ताकि पृष्ठभूमि के रन को अधिक समय मिले।</string>
+    <string name="notify_gone">\"%1$s\" अपने सर्वर तक नहीं पहुँच रहा</string>
+    <string name="notify_gone_why">आख़िरी सिंक %1$s को हुआ था, और तब से सर्वर ने जवाब नहीं दिया है। जाँचें कि वह चालू है और काम में दिया पता अब भी सही है। अगर फ़ोन बस सर्वर के नेटवर्क से दूर है, तो कुछ करने की ज़रूरत नहीं: सर्वर के जवाब देते ही काम फिर से सिंक करेगा।</string>
+    <string name="notify_held">\"%1$s\" रोका गया है</string>
+    <string name="notify_note">\"%1$s\" के बारे में एक टिप्पणी</string>
+    <string name="notify_held_why">%1$s। ArrowLoop खोलें और विसंगतियाँ में निर्णय लें।</string>
+    <string name="anomaly_delete">एक रन ज़्यादातर फ़ाइलें मिटा देता</string>
+    <string name="anomaly_change">एक रन ज़्यादातर फ़ाइलें अधिलेखित कर देता</string>
+    <string name="anomaly_empty">एक तरफ़ एक भी फ़ाइल नहीं दिखती</string>
+    <string name="anomaly_failing">पिछले रन विफल रहे</string>
+    <string name="anomaly_overdue">कई दिनों से समय-सारणी का पालन नहीं हुआ</string>
+    <string name="anomaly_unusual">एक रन सामान्य से बहुत अलग रहा</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">इंजन ने बताया: %1$s</string>
+    <string name="failure_space_left">गंतव्य (बाएँ) पर %1$s खाली है, और यह काम कम से कम %2$s लिखेगा।</string>
+    <string name="failure_space_right">गंतव्य (दाएँ) पर %1$s खाली है, और यह काम कम से कम %2$s लिखेगा।</string>
+    <string name="failure_volume_left">बाईं ओर की डिस्क जुड़ी नहीं है।</string>
+    <string name="failure_volume_right">दाईं ओर की डिस्क जुड़ी नहीं है।</string>
+    <string name="failure_unreachable">सर्वर तक नहीं पहुँचा जा सका।</string>
+    <string name="failure_sign_in">साइन इन विफल रहा। उपयोक्ता नाम, पासवर्ड या कुंजी जाँचें।</string>
+    <string name="failure_permission">पहुँच नहीं मिली: इस खाते को वहाँ पढ़ने या लिखने की अनुमति नहीं है।</string>
+    <string name="failure_no_file_access">ArrowLoop को इस फ़ोन के फ़ोल्डर पढ़ने की अनुमति नहीं है। सेटिंग्स में \"फ़ाइल पहुँच\" चालू करें।</string>
+    <string name="failure_not_found">काम को जिस फ़ोल्डर की ज़रूरत है, वह मौजूद नहीं है।</string>
+    <string name="failure_not_found_path">फ़ोल्डर %1$s मौजूद नहीं है।</string>
+    <string name="failure_quota">स्टोरेज भर गया है: उसका कोटा खत्म हो गया है।</string>
+    <string name="failure_rate_limited">बहुत ज़्यादा अनुरोधों के बाद सेवा ने रुकने को कहा। अगला रन फिर से कोशिश करेगा।</string>
+    <string name="failure_stopped">रन पूरा होने से पहले रोक दिया गया।</string>
+    <string name="failure_before">रन से पहले वाला कमांड विफल रहा, इसलिए रन शुरू नहीं हुआ।</string>
+    <string name="failure_after">रन के बाद वाला कमांड विफल रहा।</string>
     <string name="plugin_title">कोई काम शुरू करें</string>
     <string name="plugin_intro">चुनें कि आपका ऑटोमेशन क्या शुरू करे। यह ऐसे गिना जाता है जैसे आपने खुद चलाया हो, इसलिए सेटिंग्स की बैटरी और नेटवर्क वाली शर्तें इसे नहीं रोकतीं।</string>
     <string name="plugin_empty">अभी शुरू करने के लिए कोई काम नहीं है। ArrowLoop में एक काम बनाएँ और फिर यहाँ लौटें।</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">रुका हुआ, फिर भी शुरू होगा</string>
     <string name="plugin_blurb_one">%1$s चलाएँ</string>
     <string name="plugin_blurb_all">सभी काम चलाएँ</string>
-    <string name="notify_failed">सिंक विफल रहा</string>
-    <string name="notify_failed_no_engine">इंजन शुरू नहीं हुआ। ArrowLoop एक बार खोलें और सिंक इंजन कार्ड देखें।</string>
     <string name="notify_start_refused">आपके ऑटोमेशन ने जो शुरुआत माँगी थी, इंजन ने उसे मना कर दिया (HTTP %1$d)। कारण देखने के लिए ArrowLoop में काम शुरू करें।</string>
     <string name="notify_start_unreachable">जब आपके ऑटोमेशन ने शुरुआत माँगी, तब इंजन ने जवाब नहीं दिया। ArrowLoop एक बार खोलें और सिंक इंजन कार्ड देखें।</string>
 </resources>

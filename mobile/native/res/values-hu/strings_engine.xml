@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Motor</string>
+    <string name="channel_engine_why">Akkor látszik, amikor az ArrowLoop a háttérben szinkronizál. Néma.</string>
+    <string name="channel_done">Befejezett futások</string>
+    <string name="channel_done_why">Mit másolt, helyezett át vagy tett a kukába egy ütemezett futás. Csak ha valami változott.</string>
+    <string name="channel_failed">Sikertelen futások</string>
+    <string name="channel_failed_why">Egy ütemezett futás, amely nem fejeződött be, és hogy miért. A csendben hibázó szinkronizálás rosszabb, mint a hangosan hibázó.</string>
+    <string name="channel_anomaly">Rendellenességek</string>
+    <string name="channel_anomaly_why">Egy feladat, amelyet egy biztonsági fék visszatart, amíg döntesz, és a megjegyzések egy feladatról, amely ismételten hibázik, késésben van vagy szokatlanul futott.</string>
+    <string name="notify_running">Az ArrowLoop fut</string>
+    <string name="notify_running_why">Kész a szinkronizálásra, és kikapcsolt képernyővel is tud folytatni.</string>
+    <string name="notify_stop">Leállítás</string>
+    <string name="notify_done">A szinkronizálás befejeződött</string>
+    <string name="notify_done_what">Másolva: %1$d · Áthelyezve: %2$d · Kukába: %3$d · Ütközések: %4$d</string>
+    <string name="notify_done_what_deleted">Másolva: %1$d · Áthelyezve: %2$d · Törölve: %3$d · Ütközések: %4$d</string>
+    <string name="notify_done_what_both">Másolva: %1$d · Áthelyezve: %2$d · Kukába: %3$d · Törölve: %4$d · Ütközések: %5$d</string>
+    <string name="notify_failed">A szinkronizálás nem sikerült</string>
+    <string name="notify_failed_no_engine">A motor nem indult el. Nyisd meg egyszer az ArrowLoopot, és nézd meg a Szinkronizálási motor kártyát.</string>
+    <string name="notify_failed_conditions">A motor nem kapta meg időben az akkumulátor és a hálózat feltételeit. A következő ébredés újra megpróbálja.</string>
+    <string name="notify_failed_cut">Az Android leállította a futást, mielőtt befejeződött volna. Kapcsold ki az ArrowLoop akkumulátor-optimalizálását, hogy a háttérben futó futások több időt kapjanak.</string>
+    <string name="notify_gone">A(z) „%1$s” nem éri el a szerverét</string>
+    <string name="notify_gone_why">Az utolsó szinkronizálás %1$s volt, és azóta a szerver nem válaszol. Ellenőrizd, hogy be van-e kapcsolva, és hogy a feladatban megadott cím még helyes-e. Ha a telefon csak távol van a szerver hálózatától, nincs teendő: a feladat újra szinkronizál, amint a szerver válaszol.</string>
+    <string name="notify_held">A(z) „%1$s” vissza van tartva</string>
+    <string name="notify_note">Megjegyzés a(z) „%1$s” feladatról</string>
+    <string name="notify_held_why">%1$s. Nyisd meg az ArrowLoopot, és dönts a Rendellenességek alatt.</string>
+    <string name="anomaly_delete">Egy futás a legtöbb fájlt törölné</string>
+    <string name="anomaly_change">Egy futás a legtöbb fájlt felülírná</string>
+    <string name="anomaly_empty">Az egyik oldal egyetlen fájlt sem mutat</string>
+    <string name="anomaly_failing">Az utolsó futások sikertelenek voltak</string>
+    <string name="anomaly_overdue">Napok óta nem tartják be az ütemezést</string>
+    <string name="anomaly_unusual">Egy futás messze kilógott a megszokottból</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">A motor jelentése: %1$s</string>
+    <string name="failure_space_left">A célon (bal oldal) %1$s szabad hely van, ez a feladat pedig legalább %2$s adatot írna.</string>
+    <string name="failure_space_right">A célon (jobb oldal) %1$s szabad hely van, ez a feladat pedig legalább %2$s adatot írna.</string>
+    <string name="failure_volume_left">A bal oldal lemeze nincs csatlakoztatva.</string>
+    <string name="failure_volume_right">A jobb oldal lemeze nincs csatlakoztatva.</string>
+    <string name="failure_unreachable">A kiszolgáló nem volt elérhető.</string>
+    <string name="failure_sign_in">A bejelentkezés nem sikerült. Ellenőrizd a felhasználónevet, a jelszót vagy a kulcsot.</string>
+    <string name="failure_permission">A hozzáférés megtagadva: a fióknak nincs joga ott olvasni vagy írni.</string>
+    <string name="failure_no_file_access">Az ArrowLoop nem olvashatja a telefon mappáit. Kapcsold be a „Fájlhozzáférés” lehetőséget itt: Beállítások.</string>
+    <string name="failure_not_found">Egy mappa, amelyre a feladatnak szüksége van, nem létezik.</string>
+    <string name="failure_not_found_path">A(z) %1$s mappa nem létezik.</string>
+    <string name="failure_quota">A tárhely megtelt: elfogyott a kvótája.</string>
+    <string name="failure_rate_limited">A szolgáltatás túl sok kérés után szünetet kért. A következő futás újra megpróbálja.</string>
+    <string name="failure_stopped">A futást leállították, mielőtt befejeződött volna.</string>
+    <string name="failure_before">A futás előtti parancs sikertelen volt, ezért a futás nem indult el.</string>
+    <string name="failure_after">A futás utáni parancs sikertelen volt.</string>
     <string name="plugin_title">Feladat indítása</string>
     <string name="plugin_intro">Válaszd ki, mit indítson az automatizálásod. Ez saját kezű indításnak számít, így a beállítások akkumulátor- és hálózati feltételei nem tartják vissza.</string>
     <string name="plugin_empty">Még nincs indítható feladat. Hozz létre egyet az ArrowLoopban, aztán gyere vissza ide.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">Szüneteltetve, de így is elindul</string>
     <string name="plugin_blurb_one">%1$s futtatása</string>
     <string name="plugin_blurb_all">Összes feladat futtatása</string>
-    <string name="notify_failed">A szinkronizálás nem sikerült</string>
-    <string name="notify_failed_no_engine">A motor nem indult el. Nyisd meg egyszer az ArrowLoopot, és nézd meg a Szinkronizálási motor kártyát.</string>
     <string name="notify_start_refused">A motor elutasította az indítást, amit az automatizálásod kért (HTTP %1$d). Indítsd el a feladatot az ArrowLoopban, és meglátod, miért.</string>
     <string name="notify_start_unreachable">A motor nem válaszolt, amikor az automatizálásod indítást kért. Nyisd meg egyszer az ArrowLoopot, és nézd meg a Szinkronizálási motor kártyát.</string>
 </resources>

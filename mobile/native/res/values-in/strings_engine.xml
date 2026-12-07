@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Mesin</string>
+    <string name="channel_engine_why">Ditampilkan saat ArrowLoop menyinkronkan di latar belakang. Tanpa suara.</string>
+    <string name="channel_done">Proses yang selesai</string>
+    <string name="channel_done_why">Apa yang disalin, dipindahkan, atau dibuang ke tempat sampah oleh proses terjadwal. Hanya jika ada yang berubah.</string>
+    <string name="channel_failed">Proses yang gagal</string>
+    <string name="channel_failed_why">Proses terjadwal yang tidak selesai, dan alasannya. Sinkronisasi yang gagal diam-diam lebih buruk daripada yang gagal secara terang-terangan.</string>
+    <string name="channel_anomaly">Anomali</string>
+    <string name="channel_anomaly_why">Tugas yang ditahan rem pengaman sampai kamu memutuskan, serta catatan tentang tugas yang terus gagal, terlambat, atau berjalan tidak biasa.</string>
+    <string name="notify_running">ArrowLoop sedang berjalan</string>
+    <string name="notify_running_why">Siap menyinkronkan, dan bisa terus berjalan saat layar mati.</string>
+    <string name="notify_stop">Hentikan</string>
+    <string name="notify_done">Sinkronisasi selesai</string>
+    <string name="notify_done_what">Disalin: %1$d · Dipindahkan: %2$d · Ke tempat sampah: %3$d · Konflik: %4$d</string>
+    <string name="notify_done_what_deleted">Disalin: %1$d · Dipindahkan: %2$d · Dihapus: %3$d · Konflik: %4$d</string>
+    <string name="notify_done_what_both">Disalin: %1$d · Dipindahkan: %2$d · Ke tempat sampah: %3$d · Dihapus: %4$d · Konflik: %5$d</string>
+    <string name="notify_failed">Sinkronisasi gagal</string>
+    <string name="notify_failed_no_engine">Mesin tidak menyala. Buka ArrowLoop sekali dan periksa kartu Mesin sinkronisasi.</string>
+    <string name="notify_failed_conditions">Mesin tidak menerima kondisi baterai dan jaringan tepat waktu. Bangun berikutnya akan mencoba lagi.</string>
+    <string name="notify_failed_cut">Android menghentikan proses sebelum selesai. Matikan optimasi baterai untuk ArrowLoop agar proses di latar belakang mendapat lebih banyak waktu.</string>
+    <string name="notify_gone">“%1$s” tidak dapat menjangkau servernya</string>
+    <string name="notify_gone_why">Sinkronisasi terakhir pada %1$s, dan server belum menjawab sejak itu. Periksa apakah server menyala dan alamat di tugas masih benar. Jika ponsel hanya sedang jauh dari jaringan server, tidak perlu melakukan apa pun: tugas akan menyinkronkan lagi begitu server menjawab.</string>
+    <string name="notify_held">“%1$s” ditahan</string>
+    <string name="notify_note">Catatan tentang “%1$s”</string>
+    <string name="notify_held_why">%1$s. Buka ArrowLoop dan putuskan di Anomali.</string>
+    <string name="anomaly_delete">Sebuah proses akan menghapus sebagian besar file</string>
+    <string name="anomaly_change">Sebuah proses akan menimpa sebagian besar file</string>
+    <string name="anomaly_empty">Satu sisi tidak menampilkan file sama sekali</string>
+    <string name="anomaly_failing">Proses-proses terakhir gagal</string>
+    <string name="anomaly_overdue">Jadwal sudah berhari-hari tidak ditepati</string>
+    <string name="anomaly_unusual">Sebuah proses jauh di luar kebiasaan</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Mesin melaporkan: %1$s</string>
+    <string name="failure_space_left">Tujuan (kiri) punya %1$s ruang kosong, sedangkan tugas ini akan menulis setidaknya %2$s.</string>
+    <string name="failure_space_right">Tujuan (kanan) punya %1$s ruang kosong, sedangkan tugas ini akan menulis setidaknya %2$s.</string>
+    <string name="failure_volume_left">Cakram di sisi kiri tidak terpasang.</string>
+    <string name="failure_volume_right">Cakram di sisi kanan tidak terpasang.</string>
+    <string name="failure_unreachable">Server tidak dapat dijangkau.</string>
+    <string name="failure_sign_in">Gagal masuk. Periksa nama pengguna, kata sandi, atau kunci.</string>
+    <string name="failure_permission">Akses ditolak: akun ini tidak boleh membaca atau menulis di sana.</string>
+    <string name="failure_no_file_access">ArrowLoop tidak diizinkan membaca folder di ponsel ini. Aktifkan \"Akses berkas\" di Pengaturan.</string>
+    <string name="failure_not_found">Sebuah folder yang dibutuhkan tugas ini tidak ada.</string>
+    <string name="failure_not_found_path">Folder %1$s tidak ada.</string>
+    <string name="failure_quota">Penyimpanan penuh: kuotanya sudah habis.</string>
+    <string name="failure_rate_limited">Layanan meminta jeda setelah terlalu banyak permintaan. Proses berikutnya akan mencoba lagi.</string>
+    <string name="failure_stopped">Proses dihentikan sebelum selesai.</string>
+    <string name="failure_before">Perintah sebelum proses gagal, jadi proses tidak dimulai.</string>
+    <string name="failure_after">Perintah sesudah proses gagal.</string>
     <string name="plugin_title">Mulai tugas</string>
     <string name="plugin_intro">Pilih apa yang dimulai otomatisasimu. Ini dihitung sebagai proses yang kamu mulai sendiri, jadi syarat baterai dan jaringan di Pengaturan tidak menahannya.</string>
     <string name="plugin_empty">Belum ada tugas untuk dimulai. Buat satu di ArrowLoop, lalu kembali ke sini.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">Dijeda, tetapi tetap dimulai</string>
     <string name="plugin_blurb_one">Jalankan %1$s</string>
     <string name="plugin_blurb_all">Jalankan semua tugas</string>
-    <string name="notify_failed">Sinkronisasi gagal</string>
-    <string name="notify_failed_no_engine">Mesin tidak menyala. Buka ArrowLoop sekali dan periksa kartu Mesin sinkronisasi.</string>
     <string name="notify_start_refused">Mesin menolak permintaan mulai dari otomatisasimu (HTTP %1$d). Mulai tugas itu di ArrowLoop untuk melihat sebabnya.</string>
     <string name="notify_start_unreachable">Mesin tidak menjawab saat otomatisasimu meminta mulai. Buka ArrowLoop sekali dan periksa kartu Mesin sinkronisasi.</string>
 </resources>

@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Motor</string>
+    <string name="channel_engine_why">Móstrase mentres ArrowLoop sincroniza en segundo plano. Sen son.</string>
+    <string name="channel_done">Execucións rematadas</string>
+    <string name="channel_done_why">O que unha execución planificada copiou, moveu ou mandou ao lixo. Só cando cambiou algo.</string>
+    <string name="channel_failed">Execucións falidas</string>
+    <string name="channel_failed_why">Unha execución planificada que non rematou, e por que. Unha sincronización que falla en silencio é peor ca unha que falla á vista.</string>
+    <string name="channel_anomaly">Anomalías</string>
+    <string name="channel_anomaly_why">Unha tarefa que un freo de seguridade retén ata que decidas, e as notas sobre unha tarefa que falla unha e outra vez, vai atrasada ou tivo unha execución pouco habitual.</string>
+    <string name="notify_running">ArrowLoop está en marcha</string>
+    <string name="notify_running_why">Listo para sincronizar, e pode seguir coa pantalla apagada.</string>
+    <string name="notify_stop">Deter</string>
+    <string name="notify_done">Sincronización rematada</string>
+    <string name="notify_done_what">Copiados: %1$d · Movidos: %2$d · Ao lixo: %3$d · Conflitos: %4$d</string>
+    <string name="notify_done_what_deleted">Copiados: %1$d · Movidos: %2$d · Borrados: %3$d · Conflitos: %4$d</string>
+    <string name="notify_done_what_both">Copiados: %1$d · Movidos: %2$d · Ao lixo: %3$d · Borrados: %4$d · Conflitos: %5$d</string>
+    <string name="notify_failed">A sincronización fallou</string>
+    <string name="notify_failed_no_engine">O motor non se iniciou. Abre ArrowLoop unha vez e revisa a tarxeta do motor de sincronización.</string>
+    <string name="notify_failed_conditions">O motor non recibiu a tempo as condicións de batería e rede. O seguinte espertar volverao tentar.</string>
+    <string name="notify_failed_cut">Android detivo a execución antes de que rematase. Desactiva a optimización de batería para ArrowLoop para que as execucións en segundo plano teñan máis tempo.</string>
+    <string name="notify_gone">«%1$s» non chega ao seu servidor</string>
+    <string name="notify_gone_why">A última sincronización foi o %1$s, e desde entón o servidor non responde. Comproba que estea acendido e que o enderezo da tarefa siga sendo correcto. Se o teléfono só está lonxe da rede do servidor, non fai falla facer nada: a tarefa volve sincronizar en canto o servidor responda.</string>
+    <string name="notify_held">«%1$s» está retida</string>
+    <string name="notify_note">Unha nota sobre «%1$s»</string>
+    <string name="notify_held_why">%1$s. Abre ArrowLoop e decide en Anomalías.</string>
+    <string name="anomaly_delete">Unha execución eliminaría a maioría dos ficheiros</string>
+    <string name="anomaly_change">Unha execución sobrescribiría a maioría dos ficheiros</string>
+    <string name="anomaly_empty">Un lado non mostra ningún ficheiro</string>
+    <string name="anomaly_failing">As últimas execucións fallaron</string>
+    <string name="anomaly_overdue">Hai días que non se cumpre a planificación</string>
+    <string name="anomaly_unusual">Unha execución quedou moi lonxe do habitual</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">O motor informou: %1$s</string>
+    <string name="failure_space_left">O destino (esquerda) ten %1$s libres, e esta tarefa escribiría polo menos %2$s.</string>
+    <string name="failure_space_right">O destino (dereita) ten %1$s libres, e esta tarefa escribiría polo menos %2$s.</string>
+    <string name="failure_volume_left">O disco do lado esquerdo non está conectado.</string>
+    <string name="failure_volume_right">O disco do lado dereito non está conectado.</string>
+    <string name="failure_unreachable">Non se puido chegar ao servidor.</string>
+    <string name="failure_sign_in">Fallou o inicio de sesión. Comproba o nome de usuario, o contrasinal ou a chave.</string>
+    <string name="failure_permission">Denegouse o acceso: a conta non pode ler nin escribir alí.</string>
+    <string name="failure_no_file_access">ArrowLoop non ten permiso para ler os cartafoles deste teléfono. Activa «Acceso aos ficheiros» en Axustes.</string>
+    <string name="failure_not_found">Non existe un cartafol que a tarefa necesita.</string>
+    <string name="failure_not_found_path">O cartafol %1$s non existe.</string>
+    <string name="failure_quota">O almacenamento está cheo: esgotouse a súa cota.</string>
+    <string name="failure_rate_limited">O servizo pediu unha pausa despois de demasiadas solicitudes. A seguinte execución tentarao de novo.</string>
+    <string name="failure_stopped">A execución detívose antes de rematar.</string>
+    <string name="failure_before">A orde previa á execución fallou, polo que a execución non comezou.</string>
+    <string name="failure_after">A orde posterior á execución fallou.</string>
     <string name="plugin_title">Iniciar unha tarefa</string>
     <string name="plugin_intro">Escolle que inicia a túa automatización. Conta como unha execución que inicias ti, así que as condicións de batería e rede da configuración non a frean.</string>
     <string name="plugin_empty">Aínda non hai tarefas que iniciar. Crea unha en ArrowLoop e volve aquí.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">En pausa, pero iníciase igualmente</string>
     <string name="plugin_blurb_one">Executar %1$s</string>
     <string name="plugin_blurb_all">Executar todas as tarefas</string>
-    <string name="notify_failed">A sincronización fallou</string>
-    <string name="notify_failed_no_engine">O motor non se iniciou. Abre ArrowLoop unha vez e revisa a tarxeta do motor de sincronización.</string>
     <string name="notify_start_refused">O motor rexeitou o inicio que pediu a túa automatización (HTTP %1$d). Inicia a tarefa en ArrowLoop para ver por que.</string>
     <string name="notify_start_unreachable">O motor non respondeu cando a túa automatización pediu un inicio. Abre ArrowLoop unha vez e revisa a tarxeta do motor de sincronización.</string>
 </resources>

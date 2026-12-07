@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Mootor</string>
+    <string name="channel_engine_why">Kuvatakse, kui ArrowLoop taustal sünkroonib. Hääletu.</string>
+    <string name="channel_done">Lõpetatud käivitused</string>
+    <string name="channel_done_why">Mida ajastatud käivitus kopeeris, teisaldas või prügikasti pani. Ainult siis, kui midagi muutus.</string>
+    <string name="channel_failed">Ebaõnnestunud käivitused</string>
+    <string name="channel_failed_why">Ajastatud käivitus, mis ei lõppenud, ja miks. Vaikselt ebaõnnestuv sünkroonimine on halvem kui valjult ebaõnnestuv.</string>
+    <string name="channel_anomaly">Anomaaliad</string>
+    <string name="channel_anomaly_why">Töö, mida turvapidur hoiab kinni, kuni sa otsustad, ning märkused töö kohta, mis ebaõnnestub korduvalt, on üle tähtaja või käivitus ebatavaliselt.</string>
+    <string name="notify_running">ArrowLoop töötab</string>
+    <string name="notify_running_why">Valmis sünkroonima ja suudab jätkata ka siis, kui ekraan on väljas.</string>
+    <string name="notify_stop">Peata</string>
+    <string name="notify_done">Sünkroonimine lõpetatud</string>
+    <string name="notify_done_what">Kopeeritud: %1$d · Teisaldatud: %2$d · Prügikasti: %3$d · Vastuolud: %4$d</string>
+    <string name="notify_done_what_deleted">Kopeeritud: %1$d · Teisaldatud: %2$d · Kustutatud: %3$d · Vastuolud: %4$d</string>
+    <string name="notify_done_what_both">Kopeeritud: %1$d · Teisaldatud: %2$d · Prügikasti: %3$d · Kustutatud: %4$d · Vastuolud: %5$d</string>
+    <string name="notify_failed">Sünkroonimine ebaõnnestus</string>
+    <string name="notify_failed_no_engine">Mootor ei käivitunud. Ava ArrowLoop korra ja vaata sünkroonimismootori kaarti.</string>
+    <string name="notify_failed_conditions">Mootor ei saanud aku ja võrgu tingimusi õigel ajal kätte. Järgmine ärkamine proovib uuesti.</string>
+    <string name="notify_failed_cut">Android peatas käivituse enne, kui see valmis sai. Lülita ArrowLoopi aku optimeerimine välja, et taustal käivitused saaksid rohkem aega.</string>
+    <string name="notify_gone">„%1$s“ ei jõua oma serverini</string>
+    <string name="notify_gone_why">Viimane sünkroonimine oli %1$s ja sellest ajast pole server vastanud. Kontrolli, et see on sisse lülitatud ja et töö aadress on endiselt õige. Kui telefon on lihtsalt serveri võrgust eemal, pole vaja midagi teha: töö sünkroonib uuesti kohe, kui server vastab.</string>
+    <string name="notify_held">„%1$s“ on peatatud</string>
+    <string name="notify_note">Märkus töö „%1$s“ kohta</string>
+    <string name="notify_held_why">%1$s. Ava ArrowLoop ja otsusta jaotises Anomaaliad.</string>
+    <string name="anomaly_delete">Käivitus kustutaks enamiku faile</string>
+    <string name="anomaly_change">Käivitus kirjutaks üle enamiku faile</string>
+    <string name="anomaly_empty">Üks pool ei näita ühtegi faili</string>
+    <string name="anomaly_failing">Viimased käivitused ebaõnnestusid</string>
+    <string name="anomaly_overdue">Ajakavast pole päevi kinni peetud</string>
+    <string name="anomaly_unusual">Käivitus oli tavapärasest kaugel</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Mootor teatas: %1$s</string>
+    <string name="failure_space_left">Sihtkohas (vasak pool) on vaba %1$s ja see töö kirjutaks vähemalt %2$s.</string>
+    <string name="failure_space_right">Sihtkohas (parem pool) on vaba %1$s ja see töö kirjutaks vähemalt %2$s.</string>
+    <string name="failure_volume_left">Vasaku poole ketas pole ühendatud.</string>
+    <string name="failure_volume_right">Parema poole ketas pole ühendatud.</string>
+    <string name="failure_unreachable">Server ei olnud kättesaadav.</string>
+    <string name="failure_sign_in">Sisselogimine ebaõnnestus. Kontrolli kasutajanime, parooli või võtit.</string>
+    <string name="failure_permission">Juurdepääs keelati: kontol pole lubatud seal lugeda ega kirjutada.</string>
+    <string name="failure_no_file_access">ArrowLoop ei tohi selle telefoni kaustu lugeda. Lülita sisse „Juurdepääs failidele“ jaotises Seaded.</string>
+    <string name="failure_not_found">Kausta, mida töö vajab, pole olemas.</string>
+    <string name="failure_not_found_path">Kausta %1$s pole olemas.</string>
+    <string name="failure_quota">Hoidla on täis: selle kvoot on otsas.</string>
+    <string name="failure_rate_limited">Teenus palus liiga paljude päringute järel pausi. Järgmine käivitus proovib uuesti.</string>
+    <string name="failure_stopped">Käivitus peatati enne, kui see lõppes.</string>
+    <string name="failure_before">Käivituse eelne käsk ebaõnnestus, seega käivitus ei alanud.</string>
+    <string name="failure_after">Käivituse järgne käsk ebaõnnestus.</string>
     <string name="plugin_title">Käivita töö</string>
     <string name="plugin_intro">Vali, mida sinu automatiseering käivitab. See loeb nagu käivitus, mille teed ise, nii et seadete aku- ja võrgutingimused seda kinni ei pea.</string>
     <string name="plugin_empty">Käivitamiseks pole veel ühtegi tööd. Loo üks ArrowLoopis ja tule siis siia tagasi.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">Pausil, aga käivitub ikkagi</string>
     <string name="plugin_blurb_one">Käivita %1$s</string>
     <string name="plugin_blurb_all">Käivita kõik tööd</string>
-    <string name="notify_failed">Sünkroonimine ebaõnnestus</string>
-    <string name="notify_failed_no_engine">Mootor ei käivitunud. Ava ArrowLoop korra ja vaata sünkroonimismootori kaarti.</string>
     <string name="notify_start_refused">Mootor keeldus käivitusest, mida su automatiseering palus (HTTP %1$d). Käivita töö ArrowLoopis, siis näed, miks.</string>
     <string name="notify_start_unreachable">Mootor ei vastanud, kui su automatiseering käivitust palus. Ava ArrowLoop korra ja vaata sünkroonimismootori kaarti.</string>
 </resources>

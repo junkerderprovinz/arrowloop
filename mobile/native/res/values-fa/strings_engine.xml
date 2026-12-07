@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">موتور</string>
+    <string name="channel_engine_why">تا وقتی ArrowLoop در پس‌زمینه همگام‌سازی می‌کند نشان داده می‌شود. بی‌صدا.</string>
+    <string name="channel_done">اجراهای تمام‌شده</string>
+    <string name="channel_done_why">آنچه یک اجرای زمان‌بندی‌شده رونوشت کرد، جابه‌جا کرد یا به سطل زباله برد. فقط وقتی چیزی تغییر کرده باشد.</string>
+    <string name="channel_failed">اجراهای ناموفق</string>
+    <string name="channel_failed_why">یک اجرای زمان‌بندی‌شده که تمام نشد، و دلیل آن. همگام‌سازی‌ای که بی‌صدا شکست بخورد بدتر از آن است که با سروصدا شکست بخورد.</string>
+    <string name="channel_anomaly">ناهنجاری‌ها</string>
+    <string name="channel_anomaly_why">کاری که یک ترمز ایمنی تا تصمیم شما نگه می‌دارد، و یادداشت‌ها درباره‌ی کاری که پیاپی شکست می‌خورد، عقب افتاده یا اجرای غیرعادی داشته است.</string>
+    <string name="notify_running">ArrowLoop در حال اجراست</string>
+    <string name="notify_running_why">آماده‌ی همگام‌سازی است و با صفحه‌ی خاموش هم می‌تواند ادامه دهد.</string>
+    <string name="notify_stop">توقف</string>
+    <string name="notify_done">همگام‌سازی تمام شد</string>
+    <string name="notify_done_what">رونوشت‌شده: %1$d · جابه‌جاشده: %2$d · به سطل زباله: %3$d · تعارض‌ها: %4$d</string>
+    <string name="notify_done_what_deleted">رونوشت‌شده: %1$d · جابه‌جاشده: %2$d · حذف‌شده: %3$d · تعارض‌ها: %4$d</string>
+    <string name="notify_done_what_both">رونوشت‌شده: %1$d · جابه‌جاشده: %2$d · به سطل زباله: %3$d · حذف‌شده: %4$d · تعارض‌ها: %5$d</string>
+    <string name="notify_failed">همگام‌سازی ناموفق بود</string>
+    <string name="notify_failed_no_engine">موتور شروع نشد. یک بار ArrowLoop را باز کن و کارت موتور همگام‌سازی را ببین.</string>
+    <string name="notify_failed_conditions">موتور شرایط باتری و شبکه را به‌موقع دریافت نکرد. بیدارشدن بعدی دوباره تلاش می‌کند.</string>
+    <string name="notify_failed_cut">Android اجرا را پیش از پایانش متوقف کرد. بهینه‌سازی باتری را برای ArrowLoop خاموش کنید تا اجراهای پس‌زمینه زمان بیشتری داشته باشند.</string>
+    <string name="notify_gone">«%1$s» به سرورش نمی‌رسد</string>
+    <string name="notify_gone_why">آخرین همگام‌سازی در %1$s بود و سرور از آن زمان پاسخی نداده است. بررسی کنید که روشن باشد و نشانی در کار هنوز درست باشد. اگر گوشی فقط از شبکه‌ی سرور دور است، کاری لازم نیست: کار به‌محض پاسخ سرور دوباره همگام‌سازی می‌کند.</string>
+    <string name="notify_held">«%1$s» نگه داشته شده است</string>
+    <string name="notify_note">یک یادداشت درباره‌ی «%1$s»</string>
+    <string name="notify_held_why">%1$s. ArrowLoop را باز کنید و در بخش ناهنجاری‌ها تصمیم بگیرید.</string>
+    <string name="anomaly_delete">یک اجرا بیشتر فایل‌ها را حذف می‌کرد</string>
+    <string name="anomaly_change">یک اجرا بیشتر فایل‌ها را بازنویسی می‌کرد</string>
+    <string name="anomaly_empty">یک طرف هیچ فایلی نشان نمی‌دهد</string>
+    <string name="anomaly_failing">آخرین اجراها شکست خوردند</string>
+    <string name="anomaly_overdue">چند روز است که زمان‌بندی رعایت نشده است</string>
+    <string name="anomaly_unusual">یک اجرا بسیار بیرون از حالت معمول بود</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">موتور گزارش داد: %1$s</string>
+    <string name="failure_space_left">در مقصد (چپ) %1$s جای خالی هست و این کار دست‌کم %2$s می‌نوشت.</string>
+    <string name="failure_space_right">در مقصد (راست) %1$s جای خالی هست و این کار دست‌کم %2$s می‌نوشت.</string>
+    <string name="failure_volume_left">دیسک طرف چپ وصل نیست.</string>
+    <string name="failure_volume_right">دیسک طرف راست وصل نیست.</string>
+    <string name="failure_unreachable">سرور در دسترس نبود.</string>
+    <string name="failure_sign_in">ورود ناموفق بود. نام کاربری، گذرواژه یا کلید را بررسی کن.</string>
+    <string name="failure_permission">دسترسی رد شد: این حساب اجازه ندارد آنجا بخواند یا بنویسد.</string>
+    <string name="failure_no_file_access">ArrowLoop اجازه ندارد پوشه‌های این گوشی را بخواند. «دسترسی به فایل‌ها» را در تنظیمات روشن کنید.</string>
+    <string name="failure_not_found">پوشه‌ای که کار به آن نیاز دارد وجود ندارد.</string>
+    <string name="failure_not_found_path">پوشهٔ %1$s وجود ندارد.</string>
+    <string name="failure_quota">فضای ذخیره‌سازی پر است: سهمیه‌اش تمام شده است.</string>
+    <string name="failure_rate_limited">سرویس پس از درخواست‌های بیش از حد خواست کمی مکث شود. اجرای بعدی دوباره تلاش می‌کند.</string>
+    <string name="failure_stopped">اجرا پیش از تمام شدن متوقف شد.</string>
+    <string name="failure_before">فرمان پیش از اجرا ناموفق بود، پس اجرا شروع نشد.</string>
+    <string name="failure_after">فرمان پس از اجرا ناموفق بود.</string>
     <string name="plugin_title">شروع یک کار</string>
     <string name="plugin_intro">انتخاب کن اتوماسیونت چه چیزی را شروع کند. این مثل اجرایی حساب می‌شود که خودت شروع می‌کنی، پس شرایط باتری و شبکه در تنظیمات جلویش را نمی‌گیرد.</string>
     <string name="plugin_empty">هنوز کاری برای شروع نیست. یکی در ArrowLoop بساز و بعد به اینجا برگرد.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">متوقف، ولی باز هم شروع می‌شود</string>
     <string name="plugin_blurb_one">اجرای %1$s</string>
     <string name="plugin_blurb_all">اجرای همه کارها</string>
-    <string name="notify_failed">همگام‌سازی ناموفق بود</string>
-    <string name="notify_failed_no_engine">موتور شروع نشد. یک بار ArrowLoop را باز کن و کارت موتور همگام‌سازی را ببین.</string>
     <string name="notify_start_refused">موتور شروعی را که اتوماسیونت خواسته بود رد کرد (HTTP %1$d). کار را در ArrowLoop شروع کن تا علتش را ببینی.</string>
     <string name="notify_start_unreachable">وقتی اتوماسیونت شروعی خواست، موتور پاسخ نداد. یک بار ArrowLoop را باز کن و کارت موتور همگام‌سازی را ببین.</string>
 </resources>

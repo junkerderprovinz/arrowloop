@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Checks that every translation carries the same placeholders as the original.
+"""Checks that every translation carries every line of the original, with the
+same placeholders.
 
 `getString(id, a, b)` fills by position, so a translation with one placeholder
 fewer silently drops the remaining arguments. Android Lint calls this check
@@ -9,8 +10,8 @@ A bare apostrophe ends the build: aapt2 wants it written as \\' unless the
 whole text is in double quotes, and the build is the first to notice.
 
 A translation may not add a key the original lacks, since it would never be
-read. Missing keys are fine: Android falls back to values/, and they are only
-counted.
+read, nor miss one: Android would fall back to values/ and show that line in
+English.
 """
 import io
 import re
@@ -63,7 +64,10 @@ def main():
         if not path.is_file():
             continue
         translated = strings(path)
-        missing = sorted(set(original) - set(translated))
+        problems.extend(
+            "%s: %s is missing, so it shows in English" % (folder.name, key)
+            for key in sorted(set(original) - set(translated))
+        )
         for key, text in sorted(translated.items()):
             if key not in original:
                 problems.append(
@@ -80,9 +84,7 @@ def main():
                     "%s: %s has %s, the original has %s"
                     % (folder.name, key, sorted(have) or "no placeholders", sorted(want) or "none")
                 )
-        print("%s: %d keys checked, %d missing (those fall back to values/)%s"
-              % (folder.name, len(translated), len(missing),
-                 ": " + ", ".join(missing) if missing else ""))
+        print("%s: %d keys checked" % (folder.name, len(translated)))
 
     if problems:
         print()

@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">المحرك</string>
+    <string name="channel_engine_why">يظهر أثناء مزامنة ArrowLoop في الخلفية. بلا صوت.</string>
+    <string name="channel_done">عمليات التشغيل المنتهية</string>
+    <string name="channel_done_why">ما نسخه تشغيل مجدول أو نقله أو وضعه في سلة المهملات. فقط عندما يتغير شيء.</string>
+    <string name="channel_failed">عمليات التشغيل الفاشلة</string>
+    <string name="channel_failed_why">تشغيل مجدول لم يكتمل، وسبب ذلك. المزامنة التي تفشل بصمت أسوأ من التي تفشل بصوت عالٍ.</string>
+    <string name="channel_anomaly">الحالات الشاذة</string>
+    <string name="channel_anomaly_why">مهمة يوقفها مكبح أمان حتى تقرر، والملاحظات عن مهمة تفشل مرارًا أو متأخرة أو جرى تشغيلها بشكل غير معتاد.</string>
+    <string name="notify_running">ArrowLoop يعمل</string>
+    <string name="notify_running_why">جاهز للمزامنة، ويستطيع الاستمرار والشاشة مطفأة.</string>
+    <string name="notify_stop">إيقاف</string>
+    <string name="notify_done">انتهت المزامنة</string>
+    <string name="notify_done_what">المنسوخة: %1$d · المنقولة: %2$d · إلى سلة المهملات: %3$d · التعارضات: %4$d</string>
+    <string name="notify_done_what_deleted">المنسوخة: %1$d · المنقولة: %2$d · المحذوفة: %3$d · التعارضات: %4$d</string>
+    <string name="notify_done_what_both">المنسوخة: %1$d · المنقولة: %2$d · إلى سلة المهملات: %3$d · المحذوفة: %4$d · التعارضات: %5$d</string>
+    <string name="notify_failed">فشلت المزامنة</string>
+    <string name="notify_failed_no_engine">لم يبدأ المحرك. افتح ArrowLoop مرة وتحقق من بطاقة محرك المزامنة.</string>
+    <string name="notify_failed_conditions">لم يتلقَّ المحرك شروط البطارية والشبكة في الوقت المناسب. يحاول الاستيقاظ التالي مرة أخرى.</string>
+    <string name="notify_failed_cut">أوقف Android التشغيل قبل أن ينتهي. أوقف تحسين البطارية لـ ArrowLoop ليحصل التشغيل في الخلفية على وقت أطول.</string>
+    <string name="notify_gone">«%1$s» لا يصل إلى خادمه</string>
+    <string name="notify_gone_why">كانت آخر مزامنة في %1$s، ولم يرد الخادم منذ ذلك الحين. تحقق من أنه يعمل وأن العنوان في المهمة ما زال صحيحًا. إذا كان الهاتف بعيدًا عن شبكة الخادم فقط، فلا حاجة لفعل شيء: تعود المهمة إلى المزامنة حالما يرد الخادم.</string>
+    <string name="notify_held">«%1$s» موقوفة</string>
+    <string name="notify_note">ملاحظة بخصوص «%1$s»</string>
+    <string name="notify_held_why">%1$s. افتح ArrowLoop وقرر في قسم الحالات الشاذة.</string>
+    <string name="anomaly_delete">تشغيل سيحذف معظم الملفات</string>
+    <string name="anomaly_change">تشغيل سيستبدل معظم الملفات</string>
+    <string name="anomaly_empty">أحد الجانبين لا يعرض أي ملف</string>
+    <string name="anomaly_failing">فشلت عمليات التشغيل الأخيرة</string>
+    <string name="anomaly_overdue">لم يُلتزم بالجدول منذ أيام</string>
+    <string name="anomaly_unusual">تشغيل خرج كثيرًا عن المعتاد</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">أفاد المحرك: %1$s</string>
+    <string name="failure_space_left">المساحة الفارغة في الوجهة (اليسار) %1$s، وهذه المهمة ستكتب %2$s على الأقل.</string>
+    <string name="failure_space_right">المساحة الفارغة في الوجهة (اليمين) %1$s، وهذه المهمة ستكتب %2$s على الأقل.</string>
+    <string name="failure_volume_left">قرص الجانب الأيسر غير موصول.</string>
+    <string name="failure_volume_right">قرص الجانب الأيمن غير موصول.</string>
+    <string name="failure_unreachable">تعذّر الوصول إلى الخادم.</string>
+    <string name="failure_sign_in">فشل تسجيل الدخول. تحقّق من اسم المستخدم أو كلمة المرور أو المفتاح.</string>
+    <string name="failure_permission">رُفض الوصول: لا يحق للحساب القراءة أو الكتابة هناك.</string>
+    <string name="failure_no_file_access">لا يُسمح لـ ArrowLoop بقراءة المجلدات على هذا الهاتف. فعّل «الوصول إلى الملفات» في الإعدادات.</string>
+    <string name="failure_not_found">مجلد تحتاجه المهمة غير موجود.</string>
+    <string name="failure_not_found_path">المجلد %1$s غير موجود.</string>
+    <string name="failure_quota">التخزين ممتلئ: نفدت حصته.</string>
+    <string name="failure_rate_limited">طلبت الخدمة مهلة بعد طلبات كثيرة جدًا. سيحاول التشغيل التالي مرة أخرى.</string>
+    <string name="failure_stopped">أُوقف التشغيل قبل أن ينتهي.</string>
+    <string name="failure_before">فشل الأمر الذي يسبق التشغيل، فلم يبدأ التشغيل.</string>
+    <string name="failure_after">فشل الأمر الذي يلي التشغيل.</string>
     <string name="plugin_title">ابدأ مهمة</string>
     <string name="plugin_intro">اختر ما تشغّله أتمتتك. يُحسب هذا تشغيلًا تبدؤه بنفسك، لذلك لا توقفه شروط البطارية والشبكة في الإعدادات.</string>
     <string name="plugin_empty">لا توجد مهام لتشغيلها بعد. أنشئ مهمة في ArrowLoop ثم عد إلى هنا.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">متوقفة مؤقتًا، لكنها تبدأ رغم ذلك</string>
     <string name="plugin_blurb_one">شغّل %1$s</string>
     <string name="plugin_blurb_all">شغّل كل المهام</string>
-    <string name="notify_failed">فشلت المزامنة</string>
-    <string name="notify_failed_no_engine">لم يبدأ المحرك. افتح ArrowLoop مرة وتحقق من بطاقة محرك المزامنة.</string>
     <string name="notify_start_refused">رفض المحرك التشغيل الذي طلبته أتمتتك (HTTP %1$d). شغّل المهمة في ArrowLoop لترى السبب.</string>
     <string name="notify_start_unreachable">لم يستجب المحرك عندما طلبت أتمتتك تشغيلًا. افتح ArrowLoop مرة وتحقق من بطاقة محرك المزامنة.</string>
 </resources>

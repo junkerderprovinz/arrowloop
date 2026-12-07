@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Dzinējs</string>
+    <string name="channel_engine_why">Redzams, kamēr ArrowLoop sinhronizē fonā. Bez skaņas.</string>
+    <string name="channel_done">Pabeigtās palaišanas</string>
+    <string name="channel_done_why">Ko ieplānota palaišana nokopēja, pārvietoja vai ielika miskastē. Tikai tad, ja kaut kas mainījās.</string>
+    <string name="channel_failed">Neizdevušās palaišanas</string>
+    <string name="channel_failed_why">Ieplānota palaišana, kas nepabeidzās, un kāpēc. Sinhronizācija, kas klusi neizdodas, ir sliktāka par tādu, kas neizdodas skaļi.</string>
+    <string name="channel_anomaly">Anomālijas</string>
+    <string name="channel_anomaly_why">Uzdevums, ko drošības bremze aiztur, līdz jūs izlemjat, un piezīmes par uzdevumu, kas atkārtoti neizdodas, kavējas vai tika palaists neparasti.</string>
+    <string name="notify_running">ArrowLoop darbojas</string>
+    <string name="notify_running_why">Gatavs sinhronizēt un var turpināt arī ar izslēgtu ekrānu.</string>
+    <string name="notify_stop">Apturēt</string>
+    <string name="notify_done">Sinhronizācija pabeigta</string>
+    <string name="notify_done_what">Nokopēti: %1$d · Pārvietoti: %2$d · Uz miskasti: %3$d · Konflikti: %4$d</string>
+    <string name="notify_done_what_deleted">Nokopēti: %1$d · Pārvietoti: %2$d · Dzēsti: %3$d · Konflikti: %4$d</string>
+    <string name="notify_done_what_both">Nokopēti: %1$d · Pārvietoti: %2$d · Uz miskasti: %3$d · Dzēsti: %4$d · Konflikti: %5$d</string>
+    <string name="notify_failed">Sinhronizācija neizdevās</string>
+    <string name="notify_failed_no_engine">Dzinējs nepalaidās. Atveriet ArrowLoop vienreiz un apskatiet sinhronizācijas dzinēja karti.</string>
+    <string name="notify_failed_conditions">Dzinējs laikus nesaņēma akumulatora un tīkla nosacījumus. Nākamā pamošanās mēģinās vēlreiz.</string>
+    <string name="notify_failed_cut">Android apturēja palaišanu, pirms tā bija pabeigta. Izslēdziet ArrowLoop akumulatora optimizāciju, lai palaišanām fonā būtu vairāk laika.</string>
+    <string name="notify_gone">„%1$s“ nesasniedz savu serveri</string>
+    <string name="notify_gone_why">Pēdējā sinhronizācija bija %1$s, un kopš tā laika serveris neatbild. Pārbaudiet, vai tas ir ieslēgts un vai adrese uzdevumā joprojām ir pareiza. Ja tālrunis ir tikai ārpus servera tīkla, nekas nav jādara: uzdevums atkal sinhronizēs, tiklīdz serveris atbildēs.</string>
+    <string name="notify_held">„%1$s“ ir aizturēts</string>
+    <string name="notify_note">Piezīme par „%1$s“</string>
+    <string name="notify_held_why">%1$s. Atveriet ArrowLoop un izlemiet sadaļā Anomālijas.</string>
+    <string name="anomaly_delete">Palaišana izdzēstu lielāko daļu failu</string>
+    <string name="anomaly_change">Palaišana pārrakstītu lielāko daļu failu</string>
+    <string name="anomaly_empty">Viena puse nerāda nevienu failu</string>
+    <string name="anomaly_failing">Pēdējās palaišanas neizdevās</string>
+    <string name="anomaly_overdue">Grafiks netiek ievērots jau vairākas dienas</string>
+    <string name="anomaly_unusual">Palaišana bija tālu ārpus ierastā</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Dzinējs ziņoja: %1$s</string>
+    <string name="failure_space_left">Mērķī (kreisajā pusē) brīvi ir %1$s, bet šis uzdevums ierakstītu vismaz %2$s.</string>
+    <string name="failure_space_right">Mērķī (labajā pusē) brīvi ir %1$s, bet šis uzdevums ierakstītu vismaz %2$s.</string>
+    <string name="failure_volume_left">Kreisās puses disks nav pievienots.</string>
+    <string name="failure_volume_right">Labās puses disks nav pievienots.</string>
+    <string name="failure_unreachable">Serveri neizdevās sasniegt.</string>
+    <string name="failure_sign_in">Pieteikšanās neizdevās. Pārbaudi lietotājvārdu, paroli vai atslēgu.</string>
+    <string name="failure_permission">Piekļuve liegta: kontam nav atļauts tur lasīt vai rakstīt.</string>
+    <string name="failure_no_file_access">ArrowLoop nedrīkst lasīt šī tālruņa mapes. Ieslēdz “Piekļuve failiem” sadaļā Iestatījumi.</string>
+    <string name="failure_not_found">Mape, kas vajadzīga uzdevumam, nepastāv.</string>
+    <string name="failure_not_found_path">Mape %1$s nepastāv.</string>
+    <string name="failure_quota">Krātuve ir pilna: tās kvota ir izsmelta.</string>
+    <string name="failure_rate_limited">Pakalpojums pēc pārāk daudziem pieprasījumiem lūdza pauzi. Nākamā palaišana mēģinās vēlreiz.</string>
+    <string name="failure_stopped">Palaišana tika apturēta, pirms tā bija pabeigta.</string>
+    <string name="failure_before">Komanda pirms palaišanas neizdevās, tāpēc palaišana nesākās.</string>
+    <string name="failure_after">Komanda pēc palaišanas neizdevās.</string>
     <string name="plugin_title">Palaist uzdevumu</string>
     <string name="plugin_intro">Izvēlieties, ko palaiž jūsu automatizācija. Tas skaitās kā palaišana, ko sākat paši, tāpēc iestatījumu akumulatora un tīkla nosacījumi to neaiztur.</string>
     <string name="plugin_empty">Vēl nav neviena uzdevuma, ko palaist. Izveidojiet to ArrowLoop un atgriezieties šeit.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">Pauzēts, bet tik un tā sākas</string>
     <string name="plugin_blurb_one">Palaist %1$s</string>
     <string name="plugin_blurb_all">Palaist visus uzdevumus</string>
-    <string name="notify_failed">Sinhronizācija neizdevās</string>
-    <string name="notify_failed_no_engine">Dzinējs nepalaidās. Atveriet ArrowLoop vienreiz un apskatiet sinhronizācijas dzinēja karti.</string>
     <string name="notify_start_refused">Dzinējs noraidīja palaišanu, ko lūdza jūsu automatizācija (HTTP %1$d). Palaidiet uzdevumu ArrowLoop, lai redzētu, kāpēc.</string>
     <string name="notify_start_unreachable">Dzinējs neatbildēja, kad jūsu automatizācija lūdza palaišanu. Atveriet ArrowLoop vienreiz un apskatiet sinhronizācijas dzinēja karti.</string>
 </resources>

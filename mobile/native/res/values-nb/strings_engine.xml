@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Motor</string>
+    <string name="channel_engine_why">Vises mens ArrowLoop synkroniserer i bakgrunnen. Lydløs.</string>
+    <string name="channel_done">Fullførte kjøringer</string>
+    <string name="channel_done_why">Hva en planlagt kjøring kopierte, flyttet eller la i papirkurven. Bare når noe har endret seg.</string>
+    <string name="channel_failed">Mislykkede kjøringer</string>
+    <string name="channel_failed_why">En planlagt kjøring som ikke ble ferdig, og hvorfor. En synkronisering som feiler stille, er verre enn en som feiler høylytt.</string>
+    <string name="channel_anomaly">Avvik</string>
+    <string name="channel_anomaly_why">En jobb som en sikkerhetsbrems holder tilbake til du bestemmer deg, og merknadene om en jobb som feiler gang på gang, er forfalt eller kjørte uvanlig.</string>
+    <string name="notify_running">ArrowLoop kjører</string>
+    <string name="notify_running_why">Klar til å synkronisere, og kan fortsette mens skjermen er av.</string>
+    <string name="notify_stop">Stopp</string>
+    <string name="notify_done">Synkronisering ferdig</string>
+    <string name="notify_done_what">Kopiert: %1$d · Flyttet: %2$d · Til papirkurven: %3$d · Konflikter: %4$d</string>
+    <string name="notify_done_what_deleted">Kopiert: %1$d · Flyttet: %2$d · Slettet: %3$d · Konflikter: %4$d</string>
+    <string name="notify_done_what_both">Kopiert: %1$d · Flyttet: %2$d · Til papirkurven: %3$d · Slettet: %4$d · Konflikter: %5$d</string>
+    <string name="notify_failed">Synkroniseringen mislyktes</string>
+    <string name="notify_failed_no_engine">Motoren startet ikke. Åpne ArrowLoop én gang og se på kortet Synkroniseringsmotor.</string>
+    <string name="notify_failed_conditions">Motoren fikk ikke batteri- og nettverksvilkårene i tide. Neste oppvåkning prøver igjen.</string>
+    <string name="notify_failed_cut">Android stoppet kjøringen før den var ferdig. Slå av batterioptimalisering for ArrowLoop, så får kjøringer i bakgrunnen mer tid.</string>
+    <string name="notify_gone">«%1$s» når ikke serveren sin</string>
+    <string name="notify_gone_why">Siste synkronisering var %1$s, og serveren har ikke svart siden. Sjekk at den er slått på, og at adressen i jobben fortsatt stemmer. Hvis telefonen bare er borte fra serverens nettverk, trenger du ikke gjøre noe: jobben synkroniserer igjen så snart serveren svarer.</string>
+    <string name="notify_held">«%1$s» holdes tilbake</string>
+    <string name="notify_note">En merknad om «%1$s»</string>
+    <string name="notify_held_why">%1$s. Åpne ArrowLoop og bestem under Avvik.</string>
+    <string name="anomaly_delete">En kjøring ville slette de fleste filene</string>
+    <string name="anomaly_change">En kjøring ville overskrive de fleste filene</string>
+    <string name="anomaly_empty">Den ene siden viser ingen filer i det hele tatt</string>
+    <string name="anomaly_failing">De siste kjøringene feilet</string>
+    <string name="anomaly_overdue">Tidsplanen har ikke blitt holdt på flere dager</string>
+    <string name="anomaly_unusual">En kjøring lå langt utenfor det vanlige</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Motoren meldte: %1$s</string>
+    <string name="failure_space_left">Målet (venstre) har %1$s ledig, og denne jobben ville skrevet minst %2$s.</string>
+    <string name="failure_space_right">Målet (høyre) har %1$s ledig, og denne jobben ville skrevet minst %2$s.</string>
+    <string name="failure_volume_left">Disken på venstre side er ikke tilkoblet.</string>
+    <string name="failure_volume_right">Disken på høyre side er ikke tilkoblet.</string>
+    <string name="failure_unreachable">Serveren kunne ikke nås.</string>
+    <string name="failure_sign_in">Innloggingen mislyktes. Sjekk brukernavnet, passordet eller nøkkelen.</string>
+    <string name="failure_permission">Tilgang ble nektet: kontoen har ikke lov til å lese eller skrive der.</string>
+    <string name="failure_no_file_access">ArrowLoop har ikke lov til å lese mappene på denne telefonen. Slå på «Filtilgang» under Innstillinger.</string>
+    <string name="failure_not_found">En mappe som jobben trenger, finnes ikke.</string>
+    <string name="failure_not_found_path">Mappen %1$s finnes ikke.</string>
+    <string name="failure_quota">Lagringen er full: kvoten er brukt opp.</string>
+    <string name="failure_rate_limited">Tjenesten ba om en pause etter for mange forespørsler. Neste kjøring prøver igjen.</string>
+    <string name="failure_stopped">Kjøringen ble stoppet før den var ferdig.</string>
+    <string name="failure_before">Kommandoen før kjøringen feilet, så kjøringen startet ikke.</string>
+    <string name="failure_after">Kommandoen etter kjøringen feilet.</string>
     <string name="plugin_title">Start en jobb</string>
     <string name="plugin_intro">Velg hva automatiseringen din starter. Det regnes som en kjøring du starter selv, så betingelsene for batteri og nettverk i innstillingene holder den ikke tilbake.</string>
     <string name="plugin_empty">Det finnes ingen jobber å starte ennå. Lag en i ArrowLoop, og kom så tilbake hit.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">På pause, men starter likevel</string>
     <string name="plugin_blurb_one">Kjør %1$s</string>
     <string name="plugin_blurb_all">Kjør alle jobber</string>
-    <string name="notify_failed">Synkroniseringen mislyktes</string>
-    <string name="notify_failed_no_engine">Motoren startet ikke. Åpne ArrowLoop én gang og se på kortet Synkroniseringsmotor.</string>
     <string name="notify_start_refused">Motoren avviste starten automatiseringen din ba om (HTTP %1$d). Start jobben i ArrowLoop for å se hvorfor.</string>
     <string name="notify_start_unreachable">Motoren svarte ikke da automatiseringen din ba om en start. Åpne ArrowLoop én gang og se på kortet Synkroniseringsmotor.</string>
 </resources>

@@ -89,9 +89,9 @@ jobs:
         working-directory: mobile
         run: npm test
 
-      # getString fills by position, so a translation with fewer placeholders
-      # silently drops the remaining arguments.
-      - name: The translations carry the same placeholders
+      # A missing line falls back to English, and getString fills by position,
+      # so a translation with fewer placeholders silently drops the rest.
+      - name: The translations carry every line with the same placeholders
         run: python mobile/tools/check_strings.py
 
       # A key used without the number it carries renders a literal {count},

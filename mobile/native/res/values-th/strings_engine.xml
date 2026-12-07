@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">เอนจิน</string>
+    <string name="channel_engine_why">แสดงขณะที่ ArrowLoop ซิงค์อยู่เบื้องหลัง ไม่มีเสียง</string>
+    <string name="channel_done">การทำงานที่เสร็จแล้ว</string>
+    <string name="channel_done_why">สิ่งที่การทำงานตามกำหนดคัดลอก ย้าย หรือใส่ถังขยะ เฉพาะเมื่อมีบางอย่างเปลี่ยนไป</string>
+    <string name="channel_failed">การทำงานที่ล้มเหลว</string>
+    <string name="channel_failed_why">การทำงานตามกำหนดที่ไม่เสร็จ และสาเหตุ การซิงค์ที่ล้มเหลวอย่างเงียบ ๆ แย่กว่าการซิงค์ที่ล้มเหลวให้เห็นชัด</string>
+    <string name="channel_anomaly">ความผิดปกติ</string>
+    <string name="channel_anomaly_why">งานที่เบรกนิรภัยหยุดไว้จนกว่าคุณจะตัดสินใจ และหมายเหตุเกี่ยวกับงานที่ล้มเหลวซ้ำ ๆ เลยกำหนด หรือทำงานผิดปกติ</string>
+    <string name="notify_running">ArrowLoop กำลังทำงาน</string>
+    <string name="notify_running_why">พร้อมซิงค์ และทำงานต่อได้แม้หน้าจอปิดอยู่</string>
+    <string name="notify_stop">หยุด</string>
+    <string name="notify_done">ซิงค์เสร็จแล้ว</string>
+    <string name="notify_done_what">คัดลอก: %1$d · ย้าย: %2$d · ลงถังขยะ: %3$d · ความขัดแย้ง: %4$d</string>
+    <string name="notify_done_what_deleted">คัดลอก: %1$d · ย้าย: %2$d · ลบแล้ว: %3$d · ความขัดแย้ง: %4$d</string>
+    <string name="notify_done_what_both">คัดลอก: %1$d · ย้าย: %2$d · ลงถังขยะ: %3$d · ลบแล้ว: %4$d · ความขัดแย้ง: %5$d</string>
+    <string name="notify_failed">ซิงก์ไม่สำเร็จ</string>
+    <string name="notify_failed_no_engine">เอนจินไม่ได้เริ่มทำงาน เปิด ArrowLoop หนึ่งครั้งแล้วดูการ์ดเอนจินซิงก์</string>
+    <string name="notify_failed_conditions">เอนจินไม่ได้รับเงื่อนไขแบตเตอรี่และเครือข่ายทันเวลา การตื่นครั้งถัดไปจะลองอีกครั้ง</string>
+    <string name="notify_failed_cut">Android หยุดการทำงานก่อนที่จะเสร็จ ปิดการประหยัดแบตเตอรี่สำหรับ ArrowLoop เพื่อให้การทำงานเบื้องหลังมีเวลามากขึ้น</string>
+    <string name="notify_gone">“%1$s” เข้าถึงเซิร์ฟเวอร์ของตัวเองไม่ได้</string>
+    <string name="notify_gone_why">การซิงค์ครั้งล่าสุดคือ %1$s และหลังจากนั้นเซิร์ฟเวอร์ไม่ตอบเลย ตรวจสอบว่าเซิร์ฟเวอร์เปิดอยู่ และที่อยู่ในงานยังถูกต้อง ถ้าโทรศัพท์แค่อยู่นอกเครือข่ายของเซิร์ฟเวอร์ ก็ไม่ต้องทำอะไร: งานจะซิงค์อีกครั้งทันทีที่เซิร์ฟเวอร์ตอบ</string>
+    <string name="notify_held">“%1$s” ถูกพักไว้</string>
+    <string name="notify_note">หมายเหตุเกี่ยวกับ “%1$s”</string>
+    <string name="notify_held_why">%1$s เปิด ArrowLoop แล้วตัดสินใจในส่วนความผิดปกติ</string>
+    <string name="anomaly_delete">การทำงานครั้งหนึ่งจะลบไฟล์ส่วนใหญ่</string>
+    <string name="anomaly_change">การทำงานครั้งหนึ่งจะเขียนทับไฟล์ส่วนใหญ่</string>
+    <string name="anomaly_empty">ฝั่งหนึ่งไม่แสดงไฟล์เลย</string>
+    <string name="anomaly_failing">การทำงานครั้งล่าสุดล้มเหลว</string>
+    <string name="anomaly_overdue">ไม่ได้ทำตามกำหนดการมาหลายวันแล้ว</string>
+    <string name="anomaly_unusual">การทำงานครั้งหนึ่งต่างจากปกติมาก</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">เครื่องยนต์แจ้งว่า: %1$s</string>
+    <string name="failure_space_left">ปลายทาง (ซ้าย) มีที่ว่าง %1$s แต่งานนี้จะเขียนอย่างน้อย %2$s</string>
+    <string name="failure_space_right">ปลายทาง (ขวา) มีที่ว่าง %1$s แต่งานนี้จะเขียนอย่างน้อย %2$s</string>
+    <string name="failure_volume_left">ดิสก์ของฝั่งซ้ายไม่ได้ต่ออยู่</string>
+    <string name="failure_volume_right">ดิสก์ของฝั่งขวาไม่ได้ต่ออยู่</string>
+    <string name="failure_unreachable">ติดต่อเซิร์ฟเวอร์ไม่ได้</string>
+    <string name="failure_sign_in">เข้าสู่ระบบไม่สำเร็จ ตรวจสอบชื่อผู้ใช้ รหัสผ่าน หรือคีย์</string>
+    <string name="failure_permission">การเข้าถึงถูกปฏิเสธ: บัญชีนี้ไม่มีสิทธิ์อ่านหรือเขียนที่นั่น</string>
+    <string name="failure_no_file_access">ArrowLoop ไม่ได้รับอนุญาตให้อ่านโฟลเดอร์ในเครื่องนี้ เปิด \"การเข้าถึงไฟล์\" ในตั้งค่า</string>
+    <string name="failure_not_found">ไม่มีโฟลเดอร์ที่งานนี้ต้องใช้</string>
+    <string name="failure_not_found_path">ไม่มีโฟลเดอร์ %1$s</string>
+    <string name="failure_quota">ที่เก็บข้อมูลเต็ม: ใช้โควตาหมดแล้ว</string>
+    <string name="failure_rate_limited">บริการขอให้พักก่อน เพราะมีคำขอมากเกินไป การทำงานครั้งถัดไปจะลองใหม่</string>
+    <string name="failure_stopped">การทำงานถูกหยุดก่อนที่จะเสร็จ</string>
+    <string name="failure_before">คำสั่งก่อนการทำงานล้มเหลว การทำงานจึงไม่ได้เริ่ม</string>
+    <string name="failure_after">คำสั่งหลังการทำงานล้มเหลว</string>
     <string name="plugin_title">เริ่มงาน</string>
     <string name="plugin_intro">เลือกสิ่งที่ระบบอัตโนมัติของคุณจะเริ่ม การเริ่มนี้นับเหมือนคุณเริ่มเอง เงื่อนไขแบตเตอรี่และเครือข่ายในการตั้งค่าจึงไม่รั้งไว้</string>
     <string name="plugin_empty">ยังไม่มีงานให้เริ่ม สร้างงานใน ArrowLoop ก่อน แล้วกลับมาที่นี่</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">หยุดชั่วคราว แต่ยังเริ่มได้</string>
     <string name="plugin_blurb_one">เรียกใช้ %1$s</string>
     <string name="plugin_blurb_all">เรียกใช้งานทั้งหมด</string>
-    <string name="notify_failed">ซิงก์ไม่สำเร็จ</string>
-    <string name="notify_failed_no_engine">เอนจินไม่ได้เริ่มทำงาน เปิด ArrowLoop หนึ่งครั้งแล้วดูการ์ดเอนจินซิงก์</string>
     <string name="notify_start_refused">เอนจินปฏิเสธการเริ่มที่ระบบอัตโนมัติของคุณขอ (HTTP %1$d) เริ่มงานใน ArrowLoop เพื่อดูสาเหตุ</string>
     <string name="notify_start_unreachable">เอนจินไม่ตอบเมื่อระบบอัตโนมัติของคุณขอให้เริ่ม เปิด ArrowLoop หนึ่งครั้งแล้วดูการ์ดเอนจินซิงก์</string>
 </resources>

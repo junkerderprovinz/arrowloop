@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Погон</string>
+    <string name="channel_engine_why">Приказује се док ArrowLoop синхронизује у позадини. Без звука.</string>
+    <string name="channel_done">Завршена извршавања</string>
+    <string name="channel_done_why">Шта је заказано извршавање копирало, преместило или ставило у корпу. Само када се нешто променило.</string>
+    <string name="channel_failed">Неуспела извршавања</string>
+    <string name="channel_failed_why">Заказано извршавање које се није завршило, и зашто. Синхронизација која тихо не успе гора је од оне која не успе гласно.</string>
+    <string name="channel_anomaly">Аномалије</string>
+    <string name="channel_anomaly_why">Посао који сигурносна кочница задржава док не одлучите, и напомене о послу који стално не успева, касни или се извршио необично.</string>
+    <string name="notify_running">ArrowLoop ради</string>
+    <string name="notify_running_why">Спреман за синхронизацију и може да настави док је екран искључен.</string>
+    <string name="notify_stop">Заустави</string>
+    <string name="notify_done">Синхронизација завршена</string>
+    <string name="notify_done_what">Копирано: %1$d · Премештено: %2$d · У корпу: %3$d · Сукоби: %4$d</string>
+    <string name="notify_done_what_deleted">Копирано: %1$d · Премештено: %2$d · Обрисано: %3$d · Сукоби: %4$d</string>
+    <string name="notify_done_what_both">Копирано: %1$d · Премештено: %2$d · У корпу: %3$d · Обрисано: %4$d · Сукоби: %5$d</string>
+    <string name="notify_failed">Синхронизација није успела</string>
+    <string name="notify_failed_no_engine">Погон се није покренуо. Отвори ArrowLoop једном и погледај картицу Погон за синхронизацију.</string>
+    <string name="notify_failed_conditions">Погон није на време добио услове батерије и мреже. Следеће буђење ће покушати поново.</string>
+    <string name="notify_failed_cut">Android је зауставио извршавање пре него што се завршило. Искључите оптимизацију батерије за ArrowLoop да би извршавања у позадини имала више времена.</string>
+    <string name="notify_gone">Посао „%1$s“ не стиже до свог сервера</string>
+    <string name="notify_gone_why">Последња синхронизација била је %1$s и од тада сервер не одговара. Проверите да ли је укључен и да ли је адреса у послу и даље исправна. Ако је телефон само ван мреже сервера, ништа не треба радити: посао ће се поново синхронизовати чим сервер одговори.</string>
+    <string name="notify_held">Посао „%1$s“ је задржан</string>
+    <string name="notify_note">Напомена о послу „%1$s“</string>
+    <string name="notify_held_why">%1$s. Отворите ArrowLoop и одлучите под Аномалије.</string>
+    <string name="anomaly_delete">Извршавање би избрисало већину датотека</string>
+    <string name="anomaly_change">Извршавање би преписало већину датотека</string>
+    <string name="anomaly_empty">Једна страна не приказује ниједну датотеку</string>
+    <string name="anomaly_failing">Последња извршавања нису успела</string>
+    <string name="anomaly_overdue">Распоред се већ данима не поштује</string>
+    <string name="anomaly_unusual">Извршавање је било далеко изван уобичајеног</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Мотор је јавио: %1$s</string>
+    <string name="failure_space_left">На одредишту (лево) слободно је %1$s, а овај посао би уписао најмање %2$s.</string>
+    <string name="failure_space_right">На одредишту (десно) слободно је %1$s, а овај посао би уписао најмање %2$s.</string>
+    <string name="failure_volume_left">Диск леве стране није прикључен.</string>
+    <string name="failure_volume_right">Диск десне стране није прикључен.</string>
+    <string name="failure_unreachable">Сервер није био доступан.</string>
+    <string name="failure_sign_in">Пријава није успела. Провери корисничко име, лозинку или кључ.</string>
+    <string name="failure_permission">Приступ је одбијен: налог тамо не сме да чита ни да пише.</string>
+    <string name="failure_no_file_access">ArrowLoop не сме да чита фасцикле на овом телефону. Укључи „Приступ датотекама” у одељку Подешавања.</string>
+    <string name="failure_not_found">Фасцикла која је потребна послу не постоји.</string>
+    <string name="failure_not_found_path">Фасцикла %1$s не постоји.</string>
+    <string name="failure_quota">Складиште је пуно: његова квота је потрошена.</string>
+    <string name="failure_rate_limited">Сервис је после превише захтева тражио паузу. Следеће извршавање покушава поново.</string>
+    <string name="failure_stopped">Извршавање је заустављено пре него што је завршено.</string>
+    <string name="failure_before">Команда пре извршавања није успела, па извршавање није почело.</string>
+    <string name="failure_after">Команда после извршавања није успела.</string>
     <string name="plugin_title">Покрени посао</string>
     <string name="plugin_intro">Изабери шта твоја аутоматизација покреће. То се рачуна као покретање које си сам покренуо, па га услови за батерију и мрежу у подешавањима не задржавају.</string>
     <string name="plugin_empty">Још нема послова за покретање. Направи један у ArrowLoop-у и врати се овде.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">На паузи, али се ипак покреће</string>
     <string name="plugin_blurb_one">Покрени %1$s</string>
     <string name="plugin_blurb_all">Покрени све послове</string>
-    <string name="notify_failed">Синхронизација није успела</string>
-    <string name="notify_failed_no_engine">Погон се није покренуо. Отвори ArrowLoop једном и погледај картицу Погон за синхронизацију.</string>
     <string name="notify_start_refused">Погон је одбио покретање које је тражила твоја аутоматизација (HTTP %1$d). Покрени посао у ArrowLoop-у да видиш зашто.</string>
     <string name="notify_start_unreachable">Погон није одговорио када је твоја аутоматизација тражила покретање. Отвори ArrowLoop једном и погледај картицу Погон за синхронизацију.</string>
 </resources>

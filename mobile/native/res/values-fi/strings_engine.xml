@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Moottori</string>
+    <string name="channel_engine_why">Näkyy, kun ArrowLoop synkronoi taustalla. Äänetön.</string>
+    <string name="channel_done">Valmiit ajot</string>
+    <string name="channel_done_why">Mitä ajastettu ajo kopioi, siirsi tai vei roskakoriin. Vain kun jotain muuttui.</string>
+    <string name="channel_failed">Epäonnistuneet ajot</string>
+    <string name="channel_failed_why">Ajastettu ajo, joka ei valmistunut, ja miksi. Hiljaa epäonnistuva synkronointi on pahempi kuin äänekkäästi epäonnistuva.</string>
+    <string name="channel_anomaly">Poikkeamat</string>
+    <string name="channel_anomaly_why">Työ, jonka turvajarru pysäyttää, kunnes päätät, sekä huomautukset työstä, joka epäonnistuu toistuvasti, on myöhässä tai ajettiin epätavallisesti.</string>
+    <string name="notify_running">ArrowLoop on käynnissä</string>
+    <string name="notify_running_why">Valmiina synkronoimaan ja voi jatkaa näytön ollessa pois päältä.</string>
+    <string name="notify_stop">Pysäytä</string>
+    <string name="notify_done">Synkronointi valmis</string>
+    <string name="notify_done_what">Kopioitu: %1$d · Siirretty: %2$d · Roskakoriin: %3$d · Ristiriidat: %4$d</string>
+    <string name="notify_done_what_deleted">Kopioitu: %1$d · Siirretty: %2$d · Poistettu: %3$d · Ristiriidat: %4$d</string>
+    <string name="notify_done_what_both">Kopioitu: %1$d · Siirretty: %2$d · Roskakoriin: %3$d · Poistettu: %4$d · Ristiriidat: %5$d</string>
+    <string name="notify_failed">Synkronointi epäonnistui</string>
+    <string name="notify_failed_no_engine">Moottori ei käynnistynyt. Avaa ArrowLoop kerran ja katso Synkronointimoottori-korttia.</string>
+    <string name="notify_failed_conditions">Moottori ei saanut akun ja verkon ehtoja ajoissa. Seuraava herätys yrittää uudelleen.</string>
+    <string name="notify_failed_cut">Android pysäytti ajon ennen kuin se valmistui. Ota ArrowLoopin akun optimointi pois käytöstä, niin taustalla ajettavat ajot saavat enemmän aikaa.</string>
+    <string name="notify_gone">\"%1$s\" ei tavoita palvelintaan</string>
+    <string name="notify_gone_why">Viimeisin synkronointi oli %1$s, eikä palvelin ole vastannut sen jälkeen. Tarkista, että se on päällä ja että työn osoite on yhä oikein. Jos puhelin on vain poissa palvelimen verkosta, mitään ei tarvitse tehdä: työ synkronoi taas heti, kun palvelin vastaa.</string>
+    <string name="notify_held">\"%1$s\" on pysäytetty</string>
+    <string name="notify_note">Huomautus työstä \"%1$s\"</string>
+    <string name="notify_held_why">%1$s. Avaa ArrowLoop ja päätä kohdassa Poikkeamat.</string>
+    <string name="anomaly_delete">Ajo poistaisi suurimman osan tiedostoista</string>
+    <string name="anomaly_change">Ajo korvaisi suurimman osan tiedostoista</string>
+    <string name="anomaly_empty">Toinen puoli ei näytä yhtään tiedostoa</string>
+    <string name="anomaly_failing">Viimeisimmät ajot epäonnistuivat</string>
+    <string name="anomaly_overdue">Aikataulua ei ole noudatettu päiviin</string>
+    <string name="anomaly_unusual">Ajo poikkesi paljon tavallisesta</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Moottori ilmoitti: %1$s</string>
+    <string name="failure_space_left">Kohteessa (vasen) on %1$s vapaana, ja tämä työ kirjoittaisi vähintään %2$s.</string>
+    <string name="failure_space_right">Kohteessa (oikea) on %1$s vapaana, ja tämä työ kirjoittaisi vähintään %2$s.</string>
+    <string name="failure_volume_left">Vasemman puolen levy ei ole liitettynä.</string>
+    <string name="failure_volume_right">Oikean puolen levy ei ole liitettynä.</string>
+    <string name="failure_unreachable">Palvelimeen ei saatu yhteyttä.</string>
+    <string name="failure_sign_in">Kirjautuminen epäonnistui. Tarkista käyttäjätunnus, salasana tai avain.</string>
+    <string name="failure_permission">Pääsy estettiin: tilillä ei ole oikeutta lukea tai kirjoittaa siellä.</string>
+    <string name="failure_no_file_access">ArrowLoop ei saa lukea tämän puhelimen kansioita. Ota \"Tiedostojen käyttöoikeus\" käyttöön kohdassa Asetukset.</string>
+    <string name="failure_not_found">Työn tarvitsemaa kansiota ei ole olemassa.</string>
+    <string name="failure_not_found_path">Kansiota %1$s ei ole olemassa.</string>
+    <string name="failure_quota">Tallennustila on täynnä: sen kiintiö on käytetty loppuun.</string>
+    <string name="failure_rate_limited">Palvelu pyysi taukoa liian monen pyynnön jälkeen. Seuraava ajo yrittää uudelleen.</string>
+    <string name="failure_stopped">Ajo pysäytettiin ennen kuin se valmistui.</string>
+    <string name="failure_before">Ajoa edeltävä komento epäonnistui, joten ajo ei alkanut.</string>
+    <string name="failure_after">Ajon jälkeinen komento epäonnistui.</string>
     <string name="plugin_title">Käynnistä työ</string>
     <string name="plugin_intro">Valitse, mitä automaatiosi käynnistää. Se lasketaan ajoksi, jonka käynnistät itse, joten asetusten akku- ja verkkoehdot eivät pidättele sitä.</string>
     <string name="plugin_empty">Käynnistettäviä töitä ei vielä ole. Luo sellainen ArrowLoopissa ja palaa sitten tänne.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">Keskeytetty, mutta käynnistyy silti</string>
     <string name="plugin_blurb_one">Suorita %1$s</string>
     <string name="plugin_blurb_all">Suorita kaikki työt</string>
-    <string name="notify_failed">Synkronointi epäonnistui</string>
-    <string name="notify_failed_no_engine">Moottori ei käynnistynyt. Avaa ArrowLoop kerran ja katso Synkronointimoottori-korttia.</string>
     <string name="notify_start_refused">Moottori torjui käynnistyksen, jota automaatiosi pyysi (HTTP %1$d). Käynnistä työ ArrowLoopissa, niin näet syyn.</string>
     <string name="notify_start_unreachable">Moottori ei vastannut, kun automaatiosi pyysi käynnistystä. Avaa ArrowLoop kerran ja katso Synkronointimoottori-korttia.</string>
 </resources>
