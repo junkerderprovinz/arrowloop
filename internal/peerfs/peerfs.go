@@ -21,6 +21,7 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/group"
 	"github.com/rclone/rclone/backend/overview"
 	"github.com/rclone/rclone/fs"
+	"github.com/rclone/rclone/fs/config"
 	"github.com/rclone/rclone/fs/config/configmap"
 	"github.com/rclone/rclone/fs/config/configstruct"
 	"github.com/rclone/rclone/fs/fserrors"
@@ -252,6 +253,44 @@ func hasCode(err error, code string) bool {
 	return errors.As(err, &r) && r.code == code
 }
 
+// ErrRelayOnly is what CarriesFiles says of a paired device that takes calls
+// through the relay while no route carries a file to or from it: no direct
+// path, and no bridge across the relay.
+var ErrRelayOnly = errors.New("the paired device is reachable only through the relay, which carries calls but opened no route for files")
+
+// CarriesFiles reports whether files would move between this instance and the
+// paired device remote names, without moving one. It asks for a stream the
+// device turns away, which still takes the route a file would. A remote of
+// another type carries files as far as this package can tell.
+func CarriesFiles(ctx context.Context, remote string) error {
+	data := config.LoadedData()
+	if backend, _ := data.GetValue(remote, "type"); backend != Name {
+		return nil
+	}
+	member, _ := data.GetValue(remote, "member")
+	p, err := peer()
+	if err != nil {
+		return err
+	}
+	// A stream slot keeps the look from taking the last bridge the device
+	// serves from a run that is moving files.
+	release, err := slot(ctx, false, member)
+	if err != nil {
+		return err
+	}
+	defer release()
+	_, body, err := p.Stream(ctx, member, shares.FilesPath)
+	switch {
+	case relayLimited(err):
+		return ErrRelayLimit
+	case errors.Is(err, group.ErrNotDirect), errors.Is(err, group.ErrUnreachable):
+		return fmt.Errorf("%w: %w", ErrRelayOnly, err)
+	case err != nil:
+		return err
+	}
+	return body.Close()
+}
+
 // carried says why a file found no way to the member. A file needs a direct
 // route or a bridge across the relay, where a call also goes across the relay
 // itself, so the member can answer every call and still take no file. The
@@ -259,8 +298,7 @@ func hasCode(err error, code string) bool {
 // through before the day ends, and the rest reads as a connection that did
 // not get through.
 func carried(err error) error {
-	var closed websocket.CloseError
-	if errors.As(err, &closed) && closed.Code == websocket.StatusPolicyViolation && strings.Contains(closed.Reason, bridgeLimitReason) {
+	if relayLimited(err) {
 		return fserrors.FatalError(ErrRelayLimit)
 	}
 	if errors.Is(err, group.ErrNotDirect) || errors.Is(err, group.ErrUnreachable) {
@@ -272,6 +310,11 @@ func carried(err error) error {
 // bridgeLimitReason is how the relay words its limit when it closes a
 // bridge, which is all of it that reaches this side.
 const bridgeLimitReason = "carries no more for this group today"
+
+func relayLimited(err error) bool {
+	var closed websocket.CloseError
+	return errors.As(err, &closed) && closed.Code == websocket.StatusPolicyViolation && strings.Contains(closed.Reason, bridgeLimitReason)
+}
 
 // waits are the pauses before a call that found the member busy is made
 // again.

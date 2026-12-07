@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
@@ -14,7 +15,11 @@ import (
 	"github.com/rclone/rclone/fs/operations"
 	"github.com/rclone/rclone/fs/sync"
 
+	"github.com/coder/websocket"
+	"github.com/junkerderprovinz/parleyport/kit/relay"
+
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
+	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/shares"
 )
 
@@ -109,5 +114,78 @@ func TestTheTargetFormListsTheFoldersAPairedInstanceShares(t *testing.T) {
 	want := shares.Shared{ID: "docs", Name: "Documents", Write: true}
 	if len(listed) != 1 || listed[0] != want {
 		t.Errorf("the shares listed = %+v, want %+v", listed, want)
+	}
+}
+
+// relayWithBridges is a relay that opens bridges, and returns the address the
+// instances connect to.
+func relayWithBridges(t *testing.T) string {
+	t.Helper()
+	r := relay.New()
+	mux := http.NewServeMux()
+	mux.Handle("/relay/connect", r)
+	mux.HandleFunc("/relay/bridge", r.ServeBridge)
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	return srv.URL + "/relay/connect"
+}
+
+// checkPairedTarget pairs two instances on relayURL, makes a share of the
+// first a target of the second and checks that target there.
+func checkPairedTarget(t *testing.T, relayURL string) checkAnswer {
+	t.Helper()
+	withRcloneConfig(t)
+	a := newNode(t, relayURL)
+	b := newNode(t, relayURL)
+	aID, _ := pair(t, a, b)
+	a.share(t, t.TempDir())
+	peerfs.Use(b.server.Peer)
+	t.Cleanup(func() { peerfs.Use(nil) })
+	if err := remotes.Save("cellar", peerfs.Name, map[string]string{"member": aID, "share": "docs"}); err != nil {
+		t.Fatal(err)
+	}
+	var got checkAnswer
+	eventually(t, "the share listed from the other instance", func() bool {
+		got = postCheck(t, b.srv, "/api/remotes/cellar/check", nil)
+		return got.OK
+	})
+	return got
+}
+
+func TestAPairedDeviceABridgeReachesIsSimplyConnected(t *testing.T) {
+	if got := checkPairedTarget(t, relayWithBridges(t)); got.RelayOnly != "" {
+		t.Errorf("check %+v, want files to get through the bridge", got)
+	}
+}
+
+func TestAPairedDeviceOnARelayWithoutBridgesIsReachableOnlyThroughTheRelay(t *testing.T) {
+	if got := checkPairedTarget(t, testRelay(t)); got.RelayOnly != "noRoute" {
+		t.Errorf("check %+v, want it reachable only through the relay, with no route for files", got)
+	}
+}
+
+// spentRelay is a relay whose group has used up the day's allowance, so it
+// turns every bridge away in its own words as the bridge opens.
+func spentRelay(t *testing.T) string {
+	t.Helper()
+	mux := http.NewServeMux()
+	mux.Handle("/relay/connect", relay.New())
+	mux.HandleFunc("/relay/bridge", func(w http.ResponseWriter, r *http.Request) {
+		c, err := websocket.Accept(w, r, nil)
+		if err != nil {
+			return
+		}
+		if _, _, err := c.Read(r.Context()); err == nil {
+			_ = c.Close(websocket.StatusPolicyViolation, "this relay carries no more for this group today, or for anyone this month")
+		}
+	})
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	return srv.URL + "/relay/connect"
+}
+
+func TestAPairedDeviceBehindASpentRelayIsReachableOnlyThroughTheRelay(t *testing.T) {
+	if got := checkPairedTarget(t, spentRelay(t)); got.RelayOnly != "limit" {
+		t.Errorf("check %+v, want it reachable only through the relay, whose limit is used up", got)
 	}
 }

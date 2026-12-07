@@ -12,6 +12,7 @@ import (
 
 	"github.com/junkerderprovinz/arrowloop/internal/certpin"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
+	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/volume"
 	"github.com/junkerderprovinz/arrowloop/internal/vpnconn"
@@ -306,7 +307,28 @@ func (s *Server) checkRemote(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, refused(err))
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	answer := map[string]any{"ok": true}
+	if why := relayOnly(r.Context(), name); why != "" {
+		answer["relayOnly"] = why
+	}
+	writeJSON(w, http.StatusOK, answer)
+}
+
+// relayOnly says why files would not move to or from target, a paired device
+// that answers calls through the relay all the same: "limit" once the relay
+// has carried all it allows today, "noRoute" when no direct path and no bridge
+// opened. It is "" when files get through, and for any other target.
+func relayOnly(ctx context.Context, target string) string {
+	ctx, cancel := context.WithTimeout(ctx, relayTimeout)
+	defer cancel()
+	err := peerfs.CarriesFiles(ctx, target)
+	switch {
+	case errors.Is(err, peerfs.ErrRelayLimit):
+		return "limit"
+	case errors.Is(err, peerfs.ErrRelayOnly):
+		return "noRoute"
+	}
+	return ""
 }
 
 // refused is a check's answer for settings that do not work: rclone's words,

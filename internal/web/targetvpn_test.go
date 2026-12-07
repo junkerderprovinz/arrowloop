@@ -63,6 +63,7 @@ type checkAnswer struct {
 	OK        bool   `json:"ok"`
 	Reason    string `json:"reason"`
 	Unchecked bool   `json:"unchecked"`
+	RelayOnly string `json:"relayOnly"`
 }
 
 func postCheck(t *testing.T, srv *httptest.Server, path string, body any) checkAnswer {
