@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { stillGoing } from "./stillGoing.ts";
 
 test("a run still going keeps the counts heard before the app went away", () => {
@@ -14,4 +17,11 @@ test("a run that ended while the app was away loses its counts", () => {
 
 test("nothing running leaves nothing heard", () => {
   assert.deepEqual(stillGoing({ Photos: { done: 1, total: 2 } }, []), {});
+});
+
+test("the progress bars keep what they heard when the stream reopens, dropping only runs that ended", () => {
+  const progress = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "progress.tsx"), "utf8");
+  const reopened = /\}, \(\) => \{([\s\S]*?)\n  \}\);/.exec(progress)?.[1] ?? "";
+  assert.match(reopened, /heard\.current = stillGoing\(heard\.current,/);
+  assert.doesNotMatch(reopened, /heard\.current = \{\}/);
 });
