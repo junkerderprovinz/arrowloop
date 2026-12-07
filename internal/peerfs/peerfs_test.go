@@ -365,6 +365,42 @@ func TestARelayPastItsDailyLimitStopsTheRunInPlainWords(t *testing.T) {
 	}
 }
 
+// What the group returns once a relay without bridges answered the handshake
+// with status.
+func bridgeMissing(t *testing.T, status int) error {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(status) }))
+	defer srv.Close()
+	_, _, err := websocket.Dial(context.Background(), srv.URL+"/relay/bridge", nil)
+	if err == nil {
+		t.Fatal("a server without bridges opened one")
+	}
+	return fmt.Errorf("%w: %w", group.ErrNotDirect, fmt.Errorf("relay: open a bridge: %w", err))
+}
+
+func TestARelayWithoutBridgesStopsTheRunInPlainWords(t *testing.T) {
+	for _, status := range []int{http.StatusNotFound, http.StatusOK} {
+		err := uploadThrough(t, bridgeMissing(t, status))
+		if !errors.Is(err, peerfs.ErrNoBridges) {
+			t.Errorf("upload through a relay that answers a bridge with %d = %v, want ErrNoBridges", status, err)
+		}
+		var fatal fserrors.Fataler
+		if !errors.As(err, &fatal) || !fatal.Fatal() {
+			t.Errorf("%v does not stop the run, so every file would wait for a connection that is there", err)
+		}
+	}
+}
+
+func TestARelayThatCannotOpenABridgeForNowIsAConnectionThatDidNotGetThrough(t *testing.T) {
+	err := uploadThrough(t, bridgeMissing(t, http.StatusBadGateway))
+	if errors.Is(err, peerfs.ErrNoBridges) {
+		t.Errorf("%v blamed on a relay without bridges", err)
+	}
+	if f := failure.OfError(err); f == nil || f.Code != failure.Unreachable {
+		t.Errorf("%v reads as %+v, want a connection that did not get through", err, f)
+	}
+}
+
 func TestAMemberNoRouteCarriesFilesToReadsAsAConnectionThatDidNotGetThrough(t *testing.T) {
 	for name, cause := range map[string]error{
 		"no bridge":  bridgeRefused("this group has as many bridges open as a group may"),

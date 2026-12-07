@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"net/url"
 	"path"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -72,6 +73,11 @@ var ErrNoGroup = errors.New("this instance is in no group, so it reaches no pair
 // ErrRelayLimit is what a file to or from a paired device fails with once the
 // relay has carried all it allows for the group today.
 var ErrRelayLimit = errors.New("the relay has carried all it allows for this group today, so files to and from the paired device wait until midnight UTC or until the two devices reach each other directly")
+
+// ErrNoBridges is what a file to or from a paired device fails with when the
+// relay of the group opens no bridges, which came with ParleyPort 1.4.0 and
+// ArrowLoop 3.2.0.
+var ErrNoBridges = errors.New("the relay of this group is too old to carry files, so files to and from the paired device wait until ParleyPort or ArrowLoop is updated where the relay runs, or until the two devices reach each other directly")
 
 var using struct {
 	sync.Mutex
@@ -274,13 +280,16 @@ func hasCode(err error, code string) bool {
 // carried says why a call or a file found no way to the member. A file needs
 // a direct route or a bridge across the relay, where a call also goes across
 // the relay itself, so the member can answer every call and still take no
-// file. The relay's limit is named plainly and stops the run, since no file
-// gets through before the day ends, and the rest reads as a connection that
-// did not get through.
+// file. The relay's limit and a relay without bridges are named plainly and
+// stop the run, since no file gets through until the day ends or the relay is
+// updated, and the rest reads as a connection that did not get through.
 func carried(err error) error {
 	var closed websocket.CloseError
 	if errors.As(err, &closed) && closed.Code == websocket.StatusPolicyViolation && strings.Contains(closed.Reason, bridgeLimitReason) {
 		return fserrors.FatalError(ErrRelayLimit)
+	}
+	if errors.Is(err, group.ErrNotDirect) && noBridges.MatchString(err.Error()) {
+		return fserrors.FatalError(ErrNoBridges)
 	}
 	for _, lost := range []error{group.ErrNotDirect, group.ErrUnreachable, relay.ErrAway, relay.ErrCutOff} {
 		if errors.Is(err, lost) {
@@ -293,6 +302,10 @@ func carried(err error) error {
 // bridgeLimitReason is how the relay words its limit when it closes a
 // bridge, which is all of it that reaches this side.
 const bridgeLimitReason = "carries no more for this group today"
+
+// noBridges is how the handshake for a bridge fails at a relay that has none:
+// the address is not found or not taken, or a page comes back.
+var noBridges = regexp.MustCompile(`expected handshake response status code 101 but got (?:2\d\d|404|405)\b`)
 
 // waits are the pauses before a call that found the member busy is made
 // again.
