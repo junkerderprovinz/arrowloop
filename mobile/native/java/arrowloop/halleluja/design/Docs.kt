@@ -67,22 +67,29 @@ object Docs {
             .map { it.uri }
         val names = context.getSharedPreferences(NAMES, Context.MODE_PRIVATE)
         val kept = names.all.mapNotNull { (uri, name) -> (name as? String)?.let { uri to it } }.toMap()
-        val given = folderNames(grants.map { it.toString() }, kept) { folderName(context, Uri.parse(it)) }
-        val fresh = given.filterKeys { it !in kept }
-        if (fresh.isNotEmpty()) names.edit().apply { fresh.forEach { (uri, name) -> putString(uri, name) } }.apply()
-        return grants.map { Folder(given.getValue(it.toString()), it, appLabel(context, it)) }
+        val given = folderNames(
+            grants.map { it.toString() },
+            kept,
+            treeId = { usable(DocumentsContract.getTreeDocumentId(Uri.parse(it))) },
+        ) { displayName(context, Uri.parse(it))?.let(::usable) }
+        if (given.keep.isNotEmpty()) {
+            names.edit().apply { given.keep.forEach { (uri, name) -> putString(uri, name) } }.apply()
+        }
+        return grants.map { Folder(given.names.getValue(it.toString()), it, appLabel(context, it)) }
     }
 
-    private fun folderName(context: Context, tree: Uri): String {
+    /** The folder's name from its app, or null while the app does not answer, as while its SD card is out. */
+    private fun displayName(context: Context, tree: Uri): String? {
         val root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-        val name = try {
+        return try {
             context.contentResolver.query(root, arrayOf(Document.COLUMN_DISPLAY_NAME), null, null, null)
                 ?.use { if (it.moveToFirst()) it.getString(0) else null }
         } catch (e: Exception) {
             null
         }
-        return (name ?: DocumentsContract.getTreeDocumentId(tree)).replace('/', '_').ifBlank { "folder" }
     }
+
+    private fun usable(name: String) = name.replace('/', '_').ifBlank { "folder" }
 
     private fun appLabel(context: Context, tree: Uri): String {
         val pm = context.packageManager
@@ -474,24 +481,40 @@ object Docs {
         context.packageManager.queryIntentActivities(pickIntent(), PackageManager.MATCH_DEFAULT_ONLY).isNotEmpty()
 }
 
+/** The names the granted folders go by, by tree URI, and the new ones among them to keep from now on. */
+internal class FolderNames(val names: Map<String, String>, val keep: Map<String, String>)
+
 /**
- * The names the granted folders go by in the target, by tree URI, given in
- * the order they were added. A folder keeps the name it was first given, kept
- * says which, and no other folder ever takes it: jobs find their folder by
- * that name, and a name passed on would point them at another app's files.
- * A new folder goes by base, numbered when that is taken.
+ * Names the granted folders, given in the order they were added. A folder
+ * keeps the name it was first given, kept says which, and no other folder
+ * ever takes it: jobs find their folder by that name, and a name passed on
+ * would point them at another app's files. A new folder goes by the name its
+ * app gives it, numbered when that is taken. One whose app does not answer
+ * goes by treeId until it does, and so do the new folders after it, whose
+ * numbers its name may still change.
  */
-internal fun folderNames(grants: List<String>, kept: Map<String, String>, base: (String) -> String): Map<String, String> {
+internal fun folderNames(
+    grants: List<String>,
+    kept: Map<String, String>,
+    treeId: (String) -> String,
+    named: (String) -> String?,
+): FolderNames {
     val taken = HashSet(kept.values)
-    return grants.associateWith { uri ->
+    val keep = HashMap<String, String>()
+    var sure = true
+    val names = grants.associateWith { uri ->
         kept[uri] ?: run {
-            val first = base(uri)
+            val given = named(uri)
+            if (given == null) sure = false
+            val first = given ?: treeId(uri)
             var name = first
             var n = 2
             while (!taken.add(name)) name = "$first ${n++}"
+            if (sure) keep[uri] = name
             name
         }
     }
+    return FolderNames(names, keep)
 }
 
 /**

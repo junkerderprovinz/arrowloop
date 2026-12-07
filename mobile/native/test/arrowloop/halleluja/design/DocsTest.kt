@@ -39,18 +39,19 @@ class FolderNamesTest {
     private val b = "content://two/tree/Documents"
     private val c = "content://three/tree/Documents"
 
+    private val treeId = { _: String -> "primary:Documents" }
+
     @Test
     fun `folders with the same name are numbered in the order they were added`() {
-        assertEquals(
-            mapOf(a to "Documents", b to "Documents 2"),
-            folderNames(listOf(a, b), emptyMap()) { "Documents" },
-        )
+        val given = folderNames(listOf(a, b), emptyMap(), treeId) { "Documents" }
+        assertEquals(mapOf(a to "Documents", b to "Documents 2"), given.names)
+        assertEquals(given.names, given.keep)
     }
 
     @Test
     fun `a folder keeps its name when another one with the same name is removed`() {
         val kept = mapOf(a to "Documents", b to "Documents 2")
-        assertEquals(mapOf(b to "Documents 2"), folderNames(listOf(b), kept) { "Documents" })
+        assertEquals(mapOf(b to "Documents 2"), folderNames(listOf(b), kept, treeId) { "Documents" }.names)
     }
 
     @Test
@@ -58,7 +59,7 @@ class FolderNamesTest {
         val kept = mapOf(a to "Documents", b to "Documents 2")
         assertEquals(
             mapOf(b to "Documents 2", c to "Documents 3"),
-            folderNames(listOf(b, c), kept) { "Documents" },
+            folderNames(listOf(b, c), kept, treeId) { "Documents" }.names,
         )
     }
 
@@ -67,13 +68,32 @@ class FolderNamesTest {
         val kept = mapOf(a to "Documents", b to "Documents 2")
         assertEquals(
             mapOf(b to "Documents 2", a to "Documents"),
-            folderNames(listOf(b, a), kept) { "Documents" },
+            folderNames(listOf(b, a), kept, treeId) { "Documents" }.names,
         )
     }
 
     @Test
     fun `a folder its app renamed keeps the name the jobs know`() {
         val kept = mapOf(a to "Documents")
-        assertEquals(mapOf(a to "Documents"), folderNames(listOf(a), kept) { "Notes" })
+        val given = folderNames(listOf(a), kept, treeId) { "Notes" }
+        assertEquals(mapOf(a to "Documents"), given.names)
+        assertEquals(emptyMap<String, String>(), given.keep)
+    }
+
+    @Test
+    fun `a folder its app does not answer for goes by its tree until the app names it`() {
+        val first = folderNames(listOf(a), emptyMap(), treeId) { null }
+        assertEquals(mapOf(a to "primary:Documents"), first.names)
+        assertEquals(emptyMap<String, String>(), first.keep)
+
+        val later = folderNames(listOf(a), first.keep, treeId) { "Documents" }
+        assertEquals(mapOf(a to "Documents"), later.keep)
+    }
+
+    @Test
+    fun `a folder added after one that is not named yet waits for that name`() {
+        val given = folderNames(listOf(a, b), emptyMap(), treeId) { if (it == a) null else "Documents" }
+        assertEquals(mapOf(a to "primary:Documents", b to "Documents"), given.names)
+        assertEquals(emptyMap<String, String>(), given.keep)
     }
 }
