@@ -195,6 +195,17 @@ func TestAnSMBTargetWhoseProxyRefusesConnectsNowhereElse(t *testing.T) {
 	}
 }
 
+func TestAnSMBTargetAtAnIPv6AddressAsksTheRunsProxyForThatAddress(t *testing.T) {
+	p := startConnectProxy(t, false)
+	remote := `:smb,host="[fd00::5]",port=445,user=someone,pass=` + pass + ":share/backup"
+	if _, err := rclonefs.NewFs(throughRun(p.url), remote); err == nil {
+		t.Fatal("the share opened while the proxy refused it")
+	}
+	if got := p.asked(); !slices.Contains(got, "CONNECT [fd00::5]:445") {
+		t.Errorf("the proxy was asked for %v, want [fd00::5]:445", got)
+	}
+}
+
 func TestAnSMBTargetOutsideARunDialsOnItsOwn(t *testing.T) {
 	server, _, remote := nas(t)
 	ctx, ci := rclonefs.AddConfig(context.Background())

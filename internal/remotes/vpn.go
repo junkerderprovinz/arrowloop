@@ -6,6 +6,7 @@ import (
 	"io"
 	"net"
 	"net/url"
+	"strings"
 	"sync"
 	"time"
 
@@ -54,9 +55,10 @@ func throughRelay(next newFs) newFs {
 		if vpnconn.ProxyOf(ctx) == "" {
 			return next(ctx, name, root, m)
 		}
+		// Setup keeps an IPv6 host in brackets, which JoinHostPort adds itself.
 		host, _ := m.Get("host")
 		port, _ := m.Get("port")
-		addr, err := relayTo(ctx, net.JoinHostPort(host, port))
+		addr, err := relayTo(ctx, net.JoinHostPort(strings.Trim(host, "[]"), port))
 		if err != nil {
 			return nil, err
 		}
