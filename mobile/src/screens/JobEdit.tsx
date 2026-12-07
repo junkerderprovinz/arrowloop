@@ -167,6 +167,8 @@ export function JobEdit() {
         if (at >= 0) jobs[at] = complete;
         else jobs.push(complete);
         await api.writeConfig({ ...current, jobs });
+        // The run card, the trash and the usual run go by the name in the route.
+        if (editing && name !== savedAs.current) nav.setParams({ name });
         savedAs.current = name;
         setError("");
         return true;
@@ -176,7 +178,7 @@ export function JobEdit() {
         return false;
       }
     },
-    [t, remotes],
+    [t, remotes, editing, nav],
   );
   const latestPersist = useRef(persist);
   latestPersist.current = persist;
