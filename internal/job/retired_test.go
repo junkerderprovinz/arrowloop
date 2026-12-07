@@ -58,3 +58,18 @@ func TestARetiredFieldIsFoundAtTheTopLevelToo(t *testing.T) {
 		t.Fatalf("a retired field outside a job stopped the load: %v", err)
 	}
 }
+
+// Names somebody chose, such as a shared list's, may happen to match a
+// retired field and are kept.
+func TestASharedListNamedLikeARetiredFieldIsKept(t *testing.T) {
+	cfg, err := Load(writeConfig(t, `{"excludeSets":{"firstRun":["*.tmp"]},"jobs":[{"name":"x","left":"/a","right":"/b","state":"s.db","excludeSets":["firstRun"]}]}`))
+	if err != nil {
+		t.Fatalf("load: %v", err)
+	}
+	if got := cfg.Jobs[0].Exclude; len(got) != 1 || got[0] != "*.tmp" {
+		t.Errorf("the job excludes %v", got)
+	}
+	if got := cfg.Retired(); len(got) != 0 {
+		t.Errorf("a list name was reported as a retired field: %v", got)
+	}
+}

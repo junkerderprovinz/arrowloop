@@ -658,37 +658,25 @@ var retiredFields = map[string]bool{
 	"firstRun": true,
 }
 
-// withoutRetired removes retired field names anywhere in a raw configuration
-// and reports which ones it found. An unparseable document comes back
-// untouched, so the decoder reports the real error.
+// withoutRetired removes retired field names from the top level of a raw
+// configuration and from its jobs, and reports which ones it found. Deeper
+// keys are left alone, since some of them are names somebody chose. An
+// unparseable document comes back untouched, so the decoder reports the real
+// error.
 func withoutRetired(data []byte) ([]byte, []string) {
-	var doc any
+	var doc map[string]any
 	if err := json.Unmarshal(data, &doc); err != nil {
 		return data, nil
 	}
 	var found []string
-	var walk func(any) any
-	walk = func(node any) any {
-		switch v := node.(type) {
-		case map[string]any:
-			for key := range v {
-				if retiredFields[key] {
-					delete(v, key)
-					found = append(found, key)
-					continue
-				}
-				v[key] = walk(v[key])
+	for _, m := range append(docJobs(doc), doc) {
+		for key := range m {
+			if retiredFields[key] {
+				delete(m, key)
+				found = append(found, key)
 			}
-			return v
-		case []any:
-			for i := range v {
-				v[i] = walk(v[i])
-			}
-			return v
 		}
-		return node
 	}
-	walk(doc)
 	if len(found) == 0 {
 		return data, nil
 	}
