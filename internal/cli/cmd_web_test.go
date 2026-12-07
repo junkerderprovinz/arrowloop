@@ -3,12 +3,16 @@ package cli
 import (
 	"bufio"
 	"context"
+	"encoding/json"
 	"net"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 )
 
 // The phone app keeps /api/events open for as long as a screen is showing, and
@@ -64,5 +68,52 @@ func TestAPodmanContainerSaysItIsAContainer(t *testing.T) {
 	t.Cleanup(func() { containerRoot = was })
 	if got := deployment(); got != "container" {
 		t.Errorf("deployment = %q, want container", got)
+	}
+}
+
+// A job that runs at start goes off the moment the scheduler starts, so the
+// web interface has to hold the way to the group by then. Without one it is
+// in no group, which is what the run should say.
+func TestAPairedDeviceJobRunAtStartFindsTheWebInterfaceHoldingTheGroup(t *testing.T) {
+	o, _ := setup(t, map[string]any{"name": "phone", "runAtStart": true})
+	body, err := os.ReadFile(o.Config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cfg map[string]any
+	if err := json.Unmarshal(body, &cfg); err != nil {
+		t.Fatal(err)
+	}
+	cfg["jobs"].([]any)[0].(map[string]any)["right"] = ":arrowloop-peer,member=cellar,share=docs:"
+	if body, err = json.Marshal(cfg); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(o.Config, body, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { peerfs.Use(nil) })
+
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- o.cmdWeb(ctx, []string{"-addr", "127.0.0.1:0"}) }()
+	defer func() {
+		cancel()
+		if err := <-done; err != nil {
+			t.Errorf("web: %v", err)
+		}
+	}()
+
+	deadline := time.Now().Add(30 * time.Second)
+	for {
+		if got := runs(t, o, "phone"); len(got) > 0 {
+			if !strings.Contains(got[0].Err, peerfs.ErrNoGroup.Error()) {
+				t.Errorf("the run at start failed with %q, want %q", got[0].Err, peerfs.ErrNoGroup)
+			}
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the job set to run at start did not run")
+		}
+		time.Sleep(50 * time.Millisecond)
 	}
 }

@@ -185,6 +185,12 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 		}
 	}()
 
+	// A job set to run at start goes off as soon as the scheduler does, and a
+	// Paired device on one side needs the group by then.
+	server.StartPairing()
+	defer server.StopPairing()
+	peerfs.Use(server.Peer)
+
 	if !*noSchedule {
 		go func() {
 			if err := runner.Serve(ctx); err != nil {
@@ -192,10 +198,6 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 			}
 		}()
 	}
-
-	server.StartPairing()
-	defer server.StopPairing()
-	peerfs.Use(server.Peer)
 	go server.WatchReleases(ctx)
 
 	boot.Ready(fmt.Sprintf("http://%s", listener.Addr()))
