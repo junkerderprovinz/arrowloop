@@ -636,7 +636,9 @@ restart what `before` stopped. It learns how the run went from its environment:
 
 A command that exits with an error after a successful run marks the run failed,
 so a notification goes out for it. The commands run through `sh -c`, or
-`cmd /C` on Windows, in the program's working directory. Each may take fifteen
+`cmd /C` on Windows, in the program's working directory. A command may span
+several lines, which run one after the other. On Windows they are joined with
+`&`, so the exit code is that of the last line. Each may take fifteen
 minutes; after that it is stopped, because a hanging command would hold its
 job's place and every job queued behind it. A command that is stopped, at that
 limit or because the run was stopped, takes every program it started with it.
