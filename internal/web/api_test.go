@@ -272,6 +272,22 @@ func TestAnUnknownJobIsRefused(t *testing.T) {
 	}
 }
 
+// A Run from a window that still shows a deleted job, or on a job without both
+// sides, would otherwise say started and then do nothing.
+func TestRunningAJobThatCannotRunIsRefused(t *testing.T) {
+	h := engineFor(t, `{"jobs":[{"name":"draft","state":"%[1]s/draft.db"}]}`)
+	for path, want := range map[string]int{
+		"/api/jobs/nosuchjob/run": http.StatusNotFound,
+		"/api/jobs/draft/run":     http.StatusConflict,
+	} {
+		resp := h.post(t, path, ``)
+		resp.Body.Close()
+		if resp.StatusCode != want {
+			t.Errorf("POST %s: %s, want %d", path, resp.Status, want)
+		}
+	}
+}
+
 // A preview that fails says what kind of failure it was, as a failed run does,
 // so the interface can say it in the reader's language.
 func TestAFailedPreviewNamesItsFailure(t *testing.T) {
