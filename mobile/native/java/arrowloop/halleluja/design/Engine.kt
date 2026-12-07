@@ -225,8 +225,16 @@ object Engine {
      * call started it. The screens and the wake-up service both start it, and
      * only the caller that started it may stop it.
      */
-    @Synchronized
     fun start(context: Context): Boolean {
+        // An engine stopped a moment ago answers until its runs have wound
+        // down, and would be taken for one that goes on running. Waited for
+        // outside the lock, so stop stays quick on the main thread.
+        synchronized(asked) { asked.toList() }.forEach(::awaitExit)
+        return launch(context)
+    }
+
+    @Synchronized
+    private fun launch(context: Context): Boolean {
         // Before the checks below, since an engine an earlier process of this
         // app left running reads the same files.
         followNameservers(context)
@@ -350,12 +358,6 @@ object Engine {
         val old = process ?: return
         asked.add(old)
         old.destroy()
-        // An engine still running would answer the probe in start, which
-        // would then leave it be and start nothing.
-        if (!old.waitFor(10, TimeUnit.SECONDS)) {
-            old.destroyForcibly()
-            old.waitFor()
-        }
         process = null
         start(context)
     }
@@ -376,4 +378,15 @@ object Engine {
 internal fun engineCommand(binary: String, config: String, forScreens: Boolean): List<String> {
     val command = listOf(binary, "web", "-config", config)
     return if (forScreens) command else command + "-no-start-runs"
+}
+
+/**
+ * Waits for an engine sent SIGTERM to exit, and kills one that takes longer
+ * than its runs get to wind down (shutdownGrace in internal/cli/cmd_web.go).
+ */
+internal fun awaitExit(engine: Process) {
+    if (!engine.waitFor(10, TimeUnit.SECONDS)) {
+        engine.destroyForcibly()
+        engine.waitFor()
+    }
 }
