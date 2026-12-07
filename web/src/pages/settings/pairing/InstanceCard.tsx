@@ -32,6 +32,8 @@ export function InstanceCard({
   const [name, setName] = useState(group.name)
   const [error, setError] = useState<string | null>(null)
   const typing = useRef(false)
+  // Counts keystrokes, so only the save of the last one ends the typing.
+  const edits = useRef(0)
   const timer = useRef<number | undefined>(undefined)
 
   // The page reads the group again whenever it changes, which must not undo what is being typed.
@@ -41,6 +43,7 @@ export function InstanceCard({
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
   function type(next: string) {
+    const edit = ++edits.current
     typing.current = true
     setName(next)
     setError(null)
@@ -50,7 +53,7 @@ export function InstanceCard({
       saved
         .catch((e: unknown) => setError(refusalText(t, e)))
         .finally(() => {
-          typing.current = false
+          if (edit === edits.current) typing.current = false
         })
     }, SETTLE_MS)
   }

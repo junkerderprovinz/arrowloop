@@ -1078,6 +1078,8 @@ function InstanceCard({
   const [name, setName] = useState(group.name);
   const [refusal, setRefusal] = useState<string | null>(null);
   const typing = useRef(false);
+  // Counts keystrokes, so only the save of the last one ends the typing.
+  const edits = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // The screen reads the group again whenever it changes, which must not undo what is being typed.
@@ -1087,6 +1089,7 @@ function InstanceCard({
   useEffect(() => () => clearTimeout(timer.current), []);
 
   function type(next: string) {
+    const edit = ++edits.current;
     typing.current = true;
     setName(next);
     setRefusal(null);
@@ -1096,7 +1099,7 @@ function InstanceCard({
       saved
         .catch((e: unknown) => setRefusal(refusalText(t, e)))
         .finally(() => {
-          typing.current = false;
+          if (edit === edits.current) typing.current = false;
         });
     }, SETTLE_MS);
   }
@@ -1187,6 +1190,8 @@ function RelayCard({
   const [address, setAddress] = useState(relay.relayUrl);
   const [refusal, setRefusal] = useState<string | null>(null);
   const typing = useRef(false);
+  // Counts keystrokes, so only the save of the last one ends the typing.
+  const edits = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // The screen reads the relay again whenever the group changes, which must not undo what is being typed or picked.
@@ -1212,6 +1217,7 @@ function RelayCard({
   }
 
   function type(next: string) {
+    const edit = ++edits.current;
     typing.current = true;
     setAddress(next);
     setRefusal(null);
@@ -1221,7 +1227,7 @@ function RelayCard({
         .saveRelay({ relayUrl: next })
         .then(onRelay, (e: unknown) => setRefusal(refusalText(t, e)))
         .finally(() => {
-          typing.current = false;
+          if (edit === edits.current) typing.current = false;
         });
     }, SETTLE_MS);
   }
