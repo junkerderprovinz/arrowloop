@@ -175,8 +175,13 @@ func List(ctx context.Context, f fs.Fs, opt Options) (*Listing, error) {
 				if IsReserved(rel) {
 					continue
 				}
-				if opt.Exclude.Excluded(rel) {
+				if opt.Exclude.ExcludesTree(rel) {
 					side.hid(rel)
+					continue
+				}
+				// A folder matching a file pattern is not carried empty, but
+				// what it holds is still synced.
+				if opt.Exclude.Excluded(rel) {
 					continue
 				}
 				out.Dirs[pathid.Key(rel, opt.FoldCase)] = rel
