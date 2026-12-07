@@ -7,8 +7,10 @@ import { Since } from '../../components/Since'
 import { TimePicker } from '../../components/TimePicker'
 import { ToggleRow } from '../../components/ToggleRow'
 import { api, type AutoBackups, type Settings } from '../../lib/api'
+import { errorText } from '../../lib/errorText'
 import { Button } from '../../lib/glimstone/Button'
 import { Card } from '../../lib/glimstone/Card'
+import { PasswordField } from '../../lib/glimstone/PasswordField'
 import { useT } from '../../lib/i18n'
 import { BackupRow } from './BackupRow'
 import { Reading, useEngineSettings } from './engineSettings'
@@ -20,6 +22,10 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
   const { loaded, draft, patch, error } = useEngineSettings()
   const [state, setState] = useState<AutoBackups | null>(null)
   const [picking, setPicking] = useState(false)
+  /** The backup password being typed. The one saved never comes back from the engine. */
+  const [password, setPassword] = useState('')
+  const [locking, setLocking] = useState(false)
+  const [lockError, setLockError] = useState<string | null>(null)
 
   // Read again after every save, since a new folder or a smaller count
   // changes what is there.
@@ -34,6 +40,19 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
   const on = !auto.off
   const latest = state?.files[0]
   const failed = state?.last?.error
+
+  function lock(next: string) {
+    setLocking(true)
+    setLockError(null)
+    api
+      .setBackupPassword(next)
+      .then((s) => {
+        setState(s)
+        setPassword('')
+      })
+      .catch((e: Error) => setLockError(errorText(t, e)))
+      .finally(() => setLocking(false))
+  }
 
   return (
     <div data-new="auto-backup">
@@ -84,6 +103,33 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
                 }}
               />
             </FieldRow>
+            <FieldRow label={t('autoBackup.password')} hint={t('autoBackup.passwordHint')} width="w-[31rem]">
+              <span className="flex w-full flex-wrap items-center gap-2 [&>.glim-secret]:min-w-[12rem] [&>.glim-secret]:flex-1">
+                <PasswordField
+                  value={password}
+                  autoComplete="new-password"
+                  placeholder={state?.locked ? t('autoBackup.passwordKept') : ''}
+                  text={{ show: t('secret.show'), hide: t('secret.hide') }}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <Button
+                  label={t('autoBackup.passwordSave')}
+                  labelKey="autoBackup.passwordSave"
+                  busy={locking}
+                  disabled={!password || locking}
+                  onClick={() => lock(password)}
+                />
+                {state?.locked && (
+                  <Button
+                    label={t('autoBackup.passwordRemove')}
+                    labelKey="autoBackup.passwordRemove"
+                    disabled={locking}
+                    onClick={() => lock('')}
+                  />
+                )}
+              </span>
+            </FieldRow>
+            {lockError && <p className="text-subline text-statusFail">{lockError}</p>}
           </>
         )}
         <SettingsRow label={t('autoBackup.latest')}>

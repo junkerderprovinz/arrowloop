@@ -68,6 +68,8 @@ export interface AutoBackups {
   files: { name: string; bytes: number; made: string }[];
   /** How the last try in this run of the engine went, null before the first. */
   last: { at: string; file?: string; unchanged?: boolean; error?: string } | null;
+  /** A password locks the targets in each backup. The password never comes back. */
+  locked: boolean;
 }
 
 /**
@@ -725,6 +727,9 @@ export const api = {
     call<void>("/api/key/restore", { method: "POST", body: JSON.stringify({ appKey, targets, password }) }),
   /** Where the automatic backups go, which are there and how the last one went. */
   autoBackups: () => call<AutoBackups>("/api/config/backups"),
+  /** Locks the targets in the next automatic backups with password, or unlocks them when it is empty. */
+  setBackupPassword: (password: string) =>
+    call<AutoBackups>("/api/config/backup-password", { method: "PUT", body: JSON.stringify({ password }) }),
   /** What a FolderSync backup or export or a luckyBackup profile would add, or which kind of file it is. Saves nothing. */
   checkImport: (file: ImportFile) =>
     call<ImportPlan>("/api/import/check", { method: "POST", body: importBody(file) }),

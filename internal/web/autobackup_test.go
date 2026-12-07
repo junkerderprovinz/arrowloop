@@ -13,6 +13,7 @@ import (
 
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
+	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 )
 
 func put(t *testing.T, h *harness, path, body string) *http.Response {
@@ -111,5 +112,78 @@ func TestABackupFolderThatCannotBeWrittenIsRefused(t *testing.T) {
 	ok, _ := json.Marshal(map[string]any{"autoBackup": map[string]any{"folder": "saved", "keep": 3}})
 	if resp := put(t, h, "/api/settings", string(ok)); resp.StatusCode != http.StatusOK {
 		t.Errorf("a folder beside the configuration answered %s", resp.Status)
+	}
+}
+
+func TestABackupPasswordIsSetButNeverHandedOut(t *testing.T) {
+	h := newHarness(t)
+	h.runner.SetBackupLock(autobackup.OpenLock(h.dir, testKey))
+	if resp := put(t, h, "/api/config/backup-password", `{"password":"open sesame"}`); resp.StatusCode != http.StatusOK {
+		t.Fatalf("setting the password answered %s", resp.Status)
+	}
+
+	var got daemon.Backups
+	h.get(t, "/api/config/backups", &got)
+	if !got.Locked {
+		t.Error("the state says the backups have no password")
+	}
+	for _, path := range []string{"/api/config/backups", "/api/settings", "/api/config", "/api/config/raw"} {
+		resp, err := h.srv.Client().Get(h.srv.URL + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if bytes.Contains(body, []byte("open sesame")) {
+			t.Errorf("%s hands out the password: %s", path, body)
+		}
+	}
+	if raw, _ := os.ReadFile(h.configPath); bytes.Contains(raw, []byte("password")) {
+		t.Errorf("the configuration file holds the password: %s", raw)
+	}
+
+	if resp := put(t, h, "/api/config/backup-password", `{"password":""}`); resp.StatusCode != http.StatusOK {
+		t.Fatalf("clearing the password answered %s", resp.Status)
+	}
+	h.get(t, "/api/config/backups", &got)
+	if got.Locked {
+		t.Error("the state still says the backups have a password")
+	}
+}
+
+// An automatic backup goes back through the same restore as an export, which
+// asks for the password the targets are locked with.
+func TestALockedAutomaticBackupAsksForItsPassword(t *testing.T) {
+	h := newHarness(t)
+	savedNAS(t)
+	h.runner.SetBackupLock(autobackup.OpenLock(h.dir, testKey))
+	put(t, h, "/api/config/backup-password", `{"password":"open sesame"}`)
+	if err := h.runner.BackUp(time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	var state daemon.Backups
+	h.get(t, "/api/config/backups", &state)
+	resp, err := h.srv.Client().Get(h.srv.URL + "/api/config/backups/" + state.Files[0].Name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	backup, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if err := remotes.Delete("nas"); err != nil {
+		t.Fatal(err)
+	}
+
+	for password, code := range map[string]string{"": "backup-locked", "wrong": "backup-password"} {
+		status, body := sendKey(t, h.srv.Client(), h.srv, http.MethodPost, "/api/config/restore", asJSON(t, map[string]string{"doc": string(backup), "password": password}))
+		if status != http.StatusBadRequest || !strings.Contains(body, code) {
+			t.Errorf("the restore with password %q = %d %s", password, status, body)
+		}
+	}
+	status, body := sendKey(t, h.srv.Client(), h.srv, http.MethodPost, "/api/config/restore", asJSON(t, map[string]string{"doc": string(backup), "password": "open sesame"}))
+	if status != http.StatusOK {
+		t.Fatalf("the restore with the password = %d %s", status, body)
+	}
+	if got := remotes.Sections()["nas"]; got["host"] != "nas.lan" {
+		t.Errorf("the target came back as %v", got)
 	}
 }

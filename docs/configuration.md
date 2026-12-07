@@ -1019,6 +1019,20 @@ settings**, which asks first like any import. The phone app has the same card un
 On the phone the copies stay inside the app unless you choose a folder in
 Download or Documents, which needs access to all files.
 
+**Backup password** locks the targets in every copy made from then on, with
+[age](https://age-encryption.org) in the same way **Export settings** locks
+them, so a copy can only be restored with that password. Importing such a copy
+asks for it, as it does for an export, and a wrong one changes nothing. Leave it
+empty and the copies stay as described above. The engine keeps the password in
+`backup-lock.json` beside the configuration, sealed with the install's key, and
+never hands it back to the interface, which only shows that one is set. It is
+not part of `arrowloop.json`, so no copy carries it and an import leaves it as
+it is. **Remove password** clears it. Copies made before stay as they were
+written, and a changed password applies to the next copy. The rest of the file,
+the notification secrets among it, stays readable in a copy as it does in an
+export. If the key changes and the saved password does not open with it, the
+copies go without the targets until the password is set again.
+
 ### Moving over from FolderSync or luckyBackup
 
 The same **Import settings** button takes two files from other programs and

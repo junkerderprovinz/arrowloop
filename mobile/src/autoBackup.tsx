@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { errorText } from "../../web/src/lib/errorText";
 import { api, type AutoBackups } from "./api";
 import { dated } from "./clock";
 import { Field, NumberField, TimeField } from "./fields";
@@ -28,6 +29,10 @@ export function AutoBackupSection({ hue }: { hue: number }) {
   // can write there and a half-typed path would be refused on the way.
   const [folder, setFolder] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  // The backup password being typed. The one saved never comes back from the engine.
+  const [password, setPassword] = useState("");
+  const [locking, setLocking] = useState(false);
+  const [lockError, setLockError] = useState("");
 
   const auto = (settings?.autoBackup ?? {}) as AutoBackup;
   const on = !auto.off;
@@ -39,6 +44,19 @@ export function AutoBackupSection({ hue }: { hue: number }) {
   useEffect(read, [read, settings]);
 
   const latest = state?.files[0];
+
+  const lock = (next: string) => {
+    setLocking(true);
+    setLockError("");
+    api
+      .setBackupPassword(next)
+      .then((s) => {
+        setState(s);
+        setPassword("");
+      })
+      .catch((e: unknown) => setLockError(errorText(t, e)))
+      .finally(() => setLocking(false));
+  };
 
   if (!settings) return null;
 
@@ -95,6 +113,30 @@ export function AutoBackupSection({ hue }: { hue: number }) {
             }}
             onClose={() => setPicking(false)}
           />
+          <Field
+            label={t("autoBackup.password")}
+            hint={t("autoBackup.passwordHint")}
+            secret
+            value={password}
+            onChange={setPassword}
+            placeholder={state?.locked ? t("autoBackup.passwordKept") : undefined}
+            error={lockError || undefined}
+          />
+          <Button
+            label={t("autoBackup.passwordSave")}
+            labelKey="autoBackup.passwordSave"
+            busy={locking}
+            disabled={!password || locking}
+            onPress={() => lock(password)}
+          />
+          {state?.locked ? (
+            <Button
+              label={t("autoBackup.passwordRemove")}
+              labelKey="autoBackup.passwordRemove"
+              disabled={locking}
+              onPress={() => lock("")}
+            />
+          ) : null}
         </>
       )}
       <Pair

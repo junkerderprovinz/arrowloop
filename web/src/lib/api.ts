@@ -675,6 +675,8 @@ export interface AutoBackups {
   files: { name: string; bytes: number; made: string }[]
   /** How the last try in this run of the engine went, null before the first. */
   last: { at: string; file?: string; unchanged?: boolean; error?: string } | null
+  /** A password locks the targets in each backup. The password never comes back. */
+  locked: boolean
 }
 
 export class ApiError extends Error {
@@ -1024,6 +1026,10 @@ export const api = {
 
   /** Where the automatic backups go, which are there and how the last one went. */
   autoBackups: () => request<AutoBackups>('/api/config/backups'),
+
+  /** Locks the targets in the next automatic backups with password, or unlocks them when it is empty. */
+  setBackupPassword: (password: string) =>
+    request<AutoBackups>('/api/config/backup-password', { method: 'PUT', body: JSON.stringify({ password }) }),
 
   /**
    * Put a backup back, with the password its key is locked with. Validated by

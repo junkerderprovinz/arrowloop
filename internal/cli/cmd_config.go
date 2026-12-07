@@ -95,7 +95,7 @@ func (o Options) cmdRun(ctx context.Context, args []string) error {
 	ctx, stop := stopOnSignal(ctx)
 	defer stop()
 	runner := daemon.New(cfg, hist, o.progress)
-	closeVPN, err := withVPN(runner, *configPath, o.progress)
+	closeVPN, err := withSealed(runner, *configPath, o.progress)
 	if err != nil {
 		return err
 	}
@@ -143,7 +143,7 @@ func (o Options) cmdDaemon(ctx context.Context, args []string) error {
 			runner.SetHistoryKeep(*keepFlag)
 		}
 	})
-	closeVPN, err := withVPN(runner, *configPath, logf)
+	closeVPN, err := withSealed(runner, *configPath, logf)
 	if err != nil {
 		return err
 	}
