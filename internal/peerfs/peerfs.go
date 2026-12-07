@@ -17,6 +17,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/coder/websocket"
+	"github.com/junkerderprovinz/parleyport/kit/group"
 	"github.com/rclone/rclone/backend/overview"
 	"github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/config/configmap"
@@ -65,6 +67,10 @@ type Peer interface {
 // ErrNoGroup is what every remote of this type fails with while this
 // instance is in no group.
 var ErrNoGroup = errors.New("this instance is in no group, so it reaches no paired device")
+
+// ErrRelayLimit is what a file to or from a paired device fails with once the
+// relay has carried all it allows for the group today.
+var ErrRelayLimit = errors.New("the relay has carried all it allows for this group today, so files to and from the paired device wait until midnight UTC or until the two devices reach each other directly")
 
 var using struct {
 	sync.Mutex
@@ -245,6 +251,27 @@ func hasCode(err error, code string) bool {
 	var r *refused
 	return errors.As(err, &r) && r.code == code
 }
+
+// carried says why a file found no way to the member. A file needs a direct
+// route or a bridge across the relay, where a call also goes across the relay
+// itself, so the member can answer every call and still take no file. The
+// relay's limit is named plainly and stops the run, since no file gets
+// through before the day ends, and the rest reads as a connection that did
+// not get through.
+func carried(err error) error {
+	var closed websocket.CloseError
+	if errors.As(err, &closed) && closed.Code == websocket.StatusPolicyViolation && strings.Contains(closed.Reason, bridgeLimitReason) {
+		return fserrors.FatalError(ErrRelayLimit)
+	}
+	if errors.Is(err, group.ErrNotDirect) || errors.Is(err, group.ErrUnreachable) {
+		return fmt.Errorf("could not connect to the paired device: %w", err)
+	}
+	return err
+}
+
+// bridgeLimitReason is how the relay words its limit when it closes a
+// bridge, which is all of it that reaches this side.
+const bridgeLimitReason = "carries no more for this group today"
 
 // waits are the pauses before a call that found the member busy is made
 // again.
