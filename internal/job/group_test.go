@@ -1,8 +1,11 @@
 package job_test
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 )
@@ -145,5 +148,56 @@ func TestAddingAGroupLeavesTheJobsAndTheirOrderAlone(t *testing.T) {
 	}
 	if ssd, _ := next.Find("ssd"); ssd.Group != "backup" {
 		t.Errorf("SSD to HDD is in %q", ssd.Group)
+	}
+}
+
+// Load reads the keys in any case, so writing back the ids it gives has to
+// find them in the same spelling, or every write leaves the file unsettled
+// and Load writes it again.
+func TestAGroupListSpeltInAnotherCaseIsSettledOnce(t *testing.T) {
+	for _, body := range []string{
+		`{"Groups":[{"name":"Photos"}],"jobs":[{"name":"x","left":"/a","right":"/b","state":"x.db"}]}`,
+		`{"groups":[{"Name":"Photos"},{"Name":"Music"}],"jobs":[{"name":"x","left":"/a","right":"/b","state":"x.db"}]}`,
+	} {
+		path := filepath.Join(t.TempDir(), "arrowloop.json")
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		loaded := make(chan *job.Config, 1)
+		go func() {
+			cfg, err := job.Load(path)
+			if err != nil {
+				t.Error(err)
+			}
+			loaded <- cfg
+		}()
+		select {
+		case cfg := <-loaded:
+			if cfg != nil && (len(cfg.Groups) == 0 || cfg.Groups[0].ID == "") {
+				t.Errorf("%s loaded the groups %+v", body, cfg.Groups)
+			}
+		case <-time.After(10 * time.Second):
+			raw, _ := os.ReadFile(path)
+			t.Fatalf("%s is still being written back:\n%s", body, raw)
+		}
+	}
+}
+
+func TestDeletingTheGroupsOfAFileThatSpellsThemInAnotherCase(t *testing.T) {
+	cfg, err := load(t, `{
+	  "Groups": [{"id":"backup","name":"Backup"}],
+	  "jobs": [{"id":"ssd","name":"SSD to HDD","left":"/ssd","right":"/hdd","state":"ssd.db","Group":"backup"}]}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	next, err := cfg.SaveGroups(nil, []job.Placed{{Job: "ssd"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(next.Groups) != 0 {
+		t.Errorf("the groups are still there: %+v", next.Groups)
+	}
+	if ssd, _ := next.Find("ssd"); ssd.Group != "" {
+		t.Errorf("SSD to HDD still names group %q", ssd.Group)
 	}
 }
