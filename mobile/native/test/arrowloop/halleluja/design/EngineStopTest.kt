@@ -1,8 +1,11 @@
 package arrowloop.halleluja.design
 
+import android.content.ContextWrapper
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
+import kotlin.system.measureTimeMillis
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -54,5 +57,19 @@ class EngineStopTest {
         awaitExit(engine)
         assertTrue(engine.killed)
         assertFalse(engine.alive)
+    }
+
+    @Test
+    fun `a stop is not held up by a restart waiting for the old engine, and wins over it`() {
+        val old = Stopping(windDownMs = 600)
+        Engine::class.java.getDeclaredField("process").apply { isAccessible = true }.set(Engine, old)
+        // The context is never used: the restart gives way to the stop before it starts anything.
+        val restarting = thread { Engine.restart(ContextWrapper(null)) }
+        while (Engine.alive()) Thread.sleep(5)
+        val took = measureTimeMillis { Engine.stop() }
+        restarting.join()
+        assertTrue("stop took $took ms", took < 300)
+        assertFalse(old.alive)
+        assertFalse(Engine.alive())
     }
 }

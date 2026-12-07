@@ -50,6 +50,9 @@ object Engine {
      */
     private val asked: MutableSet<Process> = Collections.synchronizedSet(HashSet())
 
+    /** Counts the stops, so a restart that waited through one does not bring the engine back. */
+    private var stops = 0
+
     @Volatile
     private var token: String? = null
 
@@ -226,12 +229,17 @@ object Engine {
      * only the caller that started it may stop it.
      */
     fun start(context: Context): Boolean {
-        // An engine stopped a moment ago answers until its runs have wound
-        // down, and would be taken for one that goes on running. Waited for
-        // outside the lock, so stop stays quick on the main thread.
-        synchronized(asked) { asked.toList() }.forEach(::awaitExit)
+        awaitStopped()
         return launch(context)
     }
+
+    /**
+     * Waits for the engines sent SIGTERM. One stopped a moment ago answers
+     * until its runs have wound down, and would be taken for one that goes on
+     * running. Waited for outside the lock, so stop stays quick on the main
+     * thread.
+     */
+    private fun awaitStopped() = synchronized(asked) { asked.toList() }.forEach(::awaitExit)
 
     @Synchronized
     private fun launch(context: Context): Boolean {
@@ -345,6 +353,7 @@ object Engine {
             it.destroy()
         }
         process = null
+        stops++
         AppData.stop()
     }
 
@@ -353,13 +362,16 @@ object Engine {
      * engine this process started can be; any other picks the change up when
      * it next starts.
      */
-    @Synchronized
     fun restart(context: Context) {
-        val old = process ?: return
-        asked.add(old)
-        old.destroy()
-        process = null
-        start(context)
+        val since = synchronized(this) {
+            val old = process ?: return
+            asked.add(old)
+            old.destroy()
+            process = null
+            stops
+        }
+        awaitStopped()
+        synchronized(this) { if (stops == since) launch(context) }
     }
 
     /**
