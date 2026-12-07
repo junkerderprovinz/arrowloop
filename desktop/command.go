@@ -3,10 +3,12 @@ package main
 import (
 	"fmt"
 	"io"
+	"path/filepath"
 
 	"github.com/rclone/rclone/fs/config"
 
 	"github.com/junkerderprovinz/arrowloop/internal/cli"
+	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
 // isCommand reports whether the program was started with one of the engine's
@@ -27,7 +29,16 @@ func command(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "error:", err)
 		return 1
 	}
-	return cli.Main(args, cli.Options{Config: path, Remotes: useRcloneConfig, Stdout: stdout, Stderr: stderr})
+	logf := func(format string, a ...any) { fmt.Fprintf(stderr, format+"\n", a...) }
+	return cli.Main(args, cli.Options{
+		Config:  path,
+		Remotes: useRcloneConfig,
+		Key: func(configPath string) ([]byte, error) {
+			return security.LoadKeyFrom(configPath, systemKeyStore{folder: filepath.Dir(configPath)}, logf)
+		},
+		Stdout: stdout,
+		Stderr: stderr,
+	})
 }
 
 // useRcloneConfig points rclone at the configuration rcloneConfig names for

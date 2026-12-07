@@ -21,6 +21,7 @@ import (
 
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
+	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
 const usage = `arrowloop synchronises two folders in both directions.
@@ -48,6 +49,9 @@ type Options struct {
 	// Remotes points rclone at the storage targets that go with the
 	// configuration file at path.
 	Remotes func(path string) error
+	// Key returns the install's key for the configuration file at path. Nil
+	// reads it as security.LoadKey does, from the environment or a key file.
+	Key func(path string) ([]byte, error)
 
 	Stdout, Stderr io.Writer
 }
@@ -56,6 +60,13 @@ type Options struct {
 // directory, the storage targets beside it.
 func Engine() Options {
 	return Options{Config: "arrowloop.json", Remotes: remotes.Use, Stdout: os.Stdout, Stderr: os.Stderr}
+}
+
+func (o Options) key(configPath string) ([]byte, error) {
+	if o.Key == nil {
+		return security.LoadKey(configPath)
+	}
+	return o.Key(configPath)
 }
 
 type command func(o Options, ctx context.Context, args []string) error

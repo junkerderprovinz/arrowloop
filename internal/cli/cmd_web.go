@@ -65,7 +65,7 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	cfg = cfg.StateByID(logf)
 	// Read before anything listens, so a damaged file stops the start instead
 	// of serving an install whose password has gone missing.
-	key, err := security.LoadKey(*configPath)
+	key, err := o.key(*configPath)
 	if err != nil {
 		return err
 	}
