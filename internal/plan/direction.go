@@ -212,6 +212,7 @@ func relocate(a Action, src Side) Action {
 	a.Dst = src.Other()
 	a.SrcPath = have.Path
 	a.DstPath = there.Path
+	a.Arrived = true
 	return a
 }
 

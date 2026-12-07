@@ -766,3 +766,28 @@ func TestASideThatCannotBeReachedIsReportedWithoutBeingOpened(t *testing.T) {
 		t.Errorf("the folder on this device is still checked, got %+v", rep)
 	}
 }
+
+// A job switched to Move takes what it copied earlier off the source, and the
+// destination already holds those bytes.
+func TestTakingCopiedFilesOffTheSourceNeedsNoRoom(t *testing.T) {
+	f := newFixture(t)
+	f.job.Direction = "leftToRight"
+	f.job.Mode = "move"
+	stamp := time.Now().Add(-time.Hour).Truncate(time.Second)
+	for _, side := range []string{f.left, f.right} {
+		write(t, side, "a.txt", "hello")
+		if err := os.Chtimes(filepath.Join(side, "a.txt"), stamp, stamp); err != nil {
+			t.Fatalf("chtimes: %v", err)
+		}
+	}
+	agreeOn(t, f, "a.txt", 5, stamp)
+
+	rep := f.check(t, precheck.Opts{ForceFree: map[plan.Side]int64{plan.Right: 0}})
+
+	if rep.Right.Needed == nil || *rep.Right.Needed != 0 {
+		t.Errorf("the destination already holds the file, got %v needed", rep.Right.Needed)
+	}
+	if _, ok := findingFor(rep, "notEnoughSpace", "right"); ok {
+		t.Error("a full destination refused files it already holds")
+	}
+}

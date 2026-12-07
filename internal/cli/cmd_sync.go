@@ -135,6 +135,10 @@ func report(p *plan.Plan) {
 		case plan.Copy:
 			fmt.Printf("  copy     %s -> %s: %s (%s)\n", act.Src, act.Dst, act.DstPath, act.Reason)
 		case plan.Relocate:
+			if act.Arrived {
+				fmt.Printf("  move     %s: %s, already on %s (%s)\n", act.Src, act.SrcPath, act.Dst, act.Reason)
+				break
+			}
 			fmt.Printf("  move     %s -> %s: %s, then gone from %s (%s)\n",
 				act.Src, act.Dst, act.DstPath, act.Src, act.Reason)
 		case plan.Delete:

@@ -209,6 +209,10 @@ type Action struct {
 	// Aside applies only to a Relocate: the destination's version is moved to
 	// a conflict name before the copy lands, because it lives nowhere else.
 	Aside bool
+
+	// Arrived applies only to a Relocate: the destination already holds the
+	// source's content, so nothing is sent and only the source's file goes.
+	Arrived bool
 }
 
 // Resolution is what to do with the two versions of a file that disagree.

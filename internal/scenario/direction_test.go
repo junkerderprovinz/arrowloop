@@ -468,9 +468,12 @@ func TestSwitchingToMoveTakesWhatWasCopiedOffTheSource(t *testing.T) {
 	j.run(t)
 
 	j.opt.Compare.Mode = plan.ModeMove
-	_, res := j.run(t)
-	if res.Moved != 2 {
-		t.Errorf("%d files moved, want 2", res.Moved)
+	_, res, err := engine.Once(apply.WithVersions(context.Background(), 3), j.ends, j.db, j.opt)
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if res.Moved != 2 || res.Copied != 0 {
+		t.Errorf("%d files moved and %d copied, want 2 moved and none copied", res.Moved, res.Copied)
 	}
 	for _, name := range []string{"a.jpg", "b.jpg"} {
 		if _, err := os.Stat(filepath.Join(j.left, name)); err == nil {
@@ -479,6 +482,9 @@ func TestSwitchingToMoveTakesWhatWasCopiedOffTheSource(t *testing.T) {
 		if got := readFile(t, j.right, name); got != "photo "+name[:1] {
 			t.Errorf("the destination holds %q as %s", got, name)
 		}
+	}
+	if _, err := os.Stat(filepath.Join(j.right, ".arrowloop")); err == nil {
+		t.Error("the destination kept a version of a file it already held")
 	}
 	if p, _ := j.run(t); len(p.Actions) != 0 {
 		t.Fatalf("the job did not settle: %+v", p.Actions)

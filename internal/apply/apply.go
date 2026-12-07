@@ -336,7 +336,7 @@ func countWork(p *plan.Plan) int {
 	for _, a := range p.Actions {
 		n++
 		// A Relocate reports two steps: the copy, and the source going.
-		if a.Kind == plan.Relocate {
+		if a.Kind == plan.Relocate && !a.Arrived {
 			n++
 		}
 	}
@@ -993,6 +993,21 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 		}
 		if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, over, opt.ModWindow); err != nil {
 			return err
+		}
+		if act.Arrived {
+			// Nothing reads the source on the way, so this is the only check
+			// that it still holds what the destination holds.
+			obj, err := asScanned(ctx, src, act.Src, act.SrcPath, sent, opt.ModWindow)
+			if err != nil {
+				return err
+			}
+			if err := discard(ctx, src, obj, runID); err != nil {
+				return err
+			}
+			t.count(func(r *Result) { r.Moved++ })
+			t.sized("move", act.SrcPath, act.Src.String(), NoteRelocated, sent.Size)
+			left, right := act.Names()
+			return rec.settle(ctx, act.Path, left, right, true)
 		}
 		if act.Aside && over != nil {
 			aside := conflictName(over.Path, act.Dst, runID)
