@@ -15,6 +15,7 @@ import type { FortressInfo, FortressLeft, FortressPermission } from "../../web/s
 import type { ImportPlan } from "../../web/src/lib/importPlan";
 import type { JobGroup } from "../../web/src/lib/jobGroups";
 import type { Shared } from "../../web/src/lib/shares";
+import type { RelayOnly } from "../../web/src/lib/targetCheck";
 import type { VpnField, VpnState } from "../../web/src/lib/vpn";
 import { learnTargets } from "../../web/src/lib/targetLabels";
 
@@ -777,7 +778,7 @@ export const api = {
     call<void>(`/api/remotes/${name(remote)}`, { method: "DELETE" }),
   /** Reports whether the target answers; the explanation is in `reason`. */
   checkRemote: (remote: string) =>
-    call<{ ok: boolean; unchecked?: boolean; reason?: string; failure?: Failure }>(`/api/remotes/${name(remote)}/check`, {
+    call<{ ok: boolean; unchecked?: boolean; relayOnly?: RelayOnly; reason?: string; failure?: Failure }>(`/api/remotes/${name(remote)}/check`, {
       method: "POST",
     }),
   aboutRemote: (remote: string) => call<Usage>(`/api/remotes/${name(remote)}/about`),

@@ -17,7 +17,9 @@ const checked = vi.fn((name: string) =>
       ? { ok: true }
       : name === 'nas'
         ? { ok: false, unchecked: true, reason: 'the VPN is off until a run of its job needs it' }
-        : { ok: false, reason: 'dial tcp 10.0.0.9:443: connect: connection refused', failure: { code: 'unreachable' } },
+        : name === 'cellar'
+          ? { ok: true, relayOnly: 'limit' }
+          : { ok: false, reason: 'dial tcp 10.0.0.9:443: connect: connection refused', failure: { code: 'unreachable' } },
   ),
 )
 const connected = vi.fn((_name: string) => {})
@@ -33,6 +35,7 @@ vi.mock('../lib/api', () => ({
           target('home'),
           target('away'),
           target('nas'),
+          { name: 'cellar', type: 'arrowloop-peer', settings: [{ key: 'member', value: 'c0ffee', secret: false }] },
           { name: 'here', type: 'alias', settings: [{ key: 'remote', value: 'D:/Backups', secret: false }] },
         ],
         backends: [],
@@ -133,6 +136,14 @@ describe('Targets', () => {
     const nas = await screen.findByRole('group', { name: 'nas' })
     expect(await within(nas).findByText('Through the VPN, checked when a job runs')).toBeTruthy()
     expect(within(nas).queryByText('Not connected')).toBeNull()
+  })
+
+  it('says a paired device whose files find no route is reachable only through the relay, and why', async () => {
+    show()
+    const cellar = await screen.findByRole('group', { name: 'cellar' })
+    expect(await within(cellar).findByText('Only through the relay')).toBeTruthy()
+    expect(within(cellar).getByText(/daily limit is used up/)).toBeTruthy()
+    expect(within(cellar).queryByText('Connected')).toBeNull()
   })
 
   it('brings the VPN up for a test somebody pressed', async () => {

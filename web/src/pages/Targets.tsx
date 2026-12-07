@@ -64,7 +64,7 @@ import { failureLine, type Failure } from '../lib/failure'
 import { CERTIFICATE_KEY, type RefusedCertificate } from '../lib/certificate'
 import { FLAGS_KEY } from '../lib/rcloneFlags'
 import { anySaved } from '../lib/savedSettings'
-import { checkWord } from '../lib/targetCheck'
+import { checkWord, relayOnlyWhy } from '../lib/targetCheck'
 import { withTargetIds } from '../lib/wrappedTarget'
 
 /**
@@ -412,7 +412,8 @@ function RemoteRow({
   const label = remote.label || remote.name
   const facts = [label === remote.name ? '' : `${remote.name}:`, remote.mark ? '' : remote.type, summary].filter(Boolean)
   const failed = !!result && !result.ok && !result.unchecked
-  const why = failed && result.reason ? failureLine(result.reason, result.failure, t, lang) : ''
+  const relayOnly = result ? relayOnlyWhy(result) : undefined
+  const why = failed && result.reason ? failureLine(result.reason, result.failure, t, lang) : relayOnly ? t(relayOnly) : ''
 
   return (
     <ConnectionRow
@@ -421,11 +422,17 @@ function RemoteRow({
       // The engine identifies the product and its mark from the saved
       // settings (internal/remotes/identify.go).
       mark={pickMark(remote.mark) ?? <IconTabStorage />}
-      status={result && !failed ? t(checkWord(result)) : undefined}
-      badges={failed && <Badge tone="fail">{t('targets.checkFailed')}</Badge>}
+      status={result && !failed && !relayOnly ? t(checkWord(result)) : undefined}
+      badges={
+        failed ? (
+          <Badge tone="fail">{t('targets.checkFailed')}</Badge>
+        ) : (
+          relayOnly && <Badge tone="warn">{t('targets.relayOnly')}</Badge>
+        )
+      }
       test={{
         busy: checking,
-        tone: checking || !result ? undefined : result.ok ? 'ok' : asked ? 'danger' : undefined,
+        tone: checking || !result || relayOnly ? undefined : result.ok ? 'ok' : asked ? 'danger' : undefined,
         title: t('targets.checkHint'),
         ...(result && { title: why || t(checkWord(result)) }),
       }}
