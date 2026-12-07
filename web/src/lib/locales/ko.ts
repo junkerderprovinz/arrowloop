@@ -2656,6 +2656,7 @@ const ko: Translations = {
   'failure.noVpn': '이 작업은 VPN을 거치는데, 이 기기의 ArrowLoop에는 내장 VPN이 없습니다. "VPN 경유"를 끄고 시스템의 VPN을 사용하세요.',
   'failure.trashRefused.left': '왼쪽에서는 ArrowLoop가 맨 위에 .arrowloop 폴더를 만들 수 없습니다. 휴지통과 이전 버전이 그곳에 들어가므로, 실행은 아무것도 바꾸기 전에 멈췄습니다. 이 작업이 그곳에서 바로 삭제해도 된다면 "양쪽에 휴지통을 둔다"를 끄고, 이전 버전을 보관한다면 그것도 끄세요.',
   'failure.trashRefused.right': '오른쪽에서는 ArrowLoop가 맨 위에 .arrowloop 폴더를 만들 수 없습니다. 휴지통과 이전 버전이 그곳에 들어가므로, 실행은 아무것도 바꾸기 전에 멈췄습니다. 이 작업이 그곳에서 바로 삭제해도 된다면 "양쪽에 휴지통을 둔다"를 끄고, 이전 버전을 보관한다면 그것도 끄세요.',
+  'failure.noBridges': '이 그룹의 릴레이가 너무 오래되어 파일을 전달할 수 없습니다. 페어링된 기기와 주고받는 파일은 릴레이가 실행되는 곳에서 ParleyPort 또는 ArrowLoop가 업데이트되거나 두 기기가 직접 연결될 때까지 기다립니다.',
   'new.change.vpn': '내장 VPN, 여러 개도 됩니다. {integrations}에서 제공업체를 고르거나 WireGuard 구성을 붙여 넣어 설정한 다음, 작업에서 하나를 고릅니다. VPN은 그 작업의 실행을 위해 연결되고 끝나면 끊깁니다. 연결할 수 없으면 실행이 실패하고 내 연결로는 아무것도 동기화되지 않습니다.',
   'new.change.appimage': 'ArrowLoop는 Linux용 AppImage로도 제공됩니다. 자체 WebKitGTK를 담은 파일 하나로, 스스로 업데이트합니다. {apps} 타일에서 x64와 ARM64용으로, Flatpak 바로 앞에 있습니다.',
   'new.change.downloadButtons': '{apps} 타일의 다운로드 버튼에 포인터를 올리면 두 번째 줄에 어떤 빌드인지 나옵니다. 예를 들어 x64, Mac이면 Apple과 Intel입니다.',

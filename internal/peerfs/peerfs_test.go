@@ -388,6 +388,9 @@ func TestARelayWithoutBridgesStopsTheRunInPlainWords(t *testing.T) {
 		if !errors.As(err, &fatal) || !fatal.Fatal() {
 			t.Errorf("%v does not stop the run, so every file would wait for a connection that is there", err)
 		}
+		if f := failure.OfError(err); f == nil || f.Code != failure.NoBridges {
+			t.Errorf("%v reads as %+v, want a relay without bridges", err, f)
+		}
 	}
 }
 
