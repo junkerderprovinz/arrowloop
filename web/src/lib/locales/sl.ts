@@ -2510,6 +2510,7 @@ const sl: Translations = {
   'relay.serve': 'Deluj kot rele',
   'relay.serveHint': 'To vklopi na instanci, ki je dosegljiva od zunaj. Ta nato na svojem naslovu pod /relay/connect odgovarja drugim instancam tvoje skupine.',
   'relay.serveClients': 'Trenutno povezanih: {count}',
+  'relay.usedToday': 'Danes {used} od {daily}',
   'relay.instanceCert': 'Rele nato teče pod /relay/connect na njenem naslovu, za istim reverse proxyjem in potrdilom.',
   'relay.instanceCertTip': 'Zanj ne potrebuje lastnega potrdila. Karkoli tvojo instanco naredi dosegljivo od zunaj, zadošča tudi za rele.',
   'relay.plaintextWarning': 'Ta naslov nima TLS, zato ključ releja potuje po omrežju kot navadno besedilo. Kdorkoli na poti ga lahko prebere in se pridruži tvoji skupini na releju. Ne more prebrati, kaj si tvoje instance pošiljajo, vidi pa, katere instance in kdaj komunicirajo. To uporabljaj samo v omrežju, ki mu zaupaš.',

@@ -14,6 +14,7 @@ import type { Failure } from "../../web/src/lib/failure";
 import type { FortressInfo, FortressLeft, FortressPermission } from "../../web/src/lib/fortress";
 import type { ImportPlan } from "../../web/src/lib/importPlan";
 import type { JobGroup } from "../../web/src/lib/jobGroups";
+import type { RelayUsage } from "../../web/src/lib/relayUsage";
 import type { Shared } from "../../web/src/lib/shares";
 import type { VpnField, VpnState } from "../../web/src/lib/vpn";
 import { learnTargets } from "../../web/src/lib/targetLabels";
@@ -137,6 +138,8 @@ export interface RelayConfig {
   serve: boolean;
   serveClients: number;
   canServe: boolean;
+  /** What the relay carried for the group today, missing when it names no daily limit. */
+  usage?: RelayUsage;
 }
 
 /** The words and the text for the QR code beside them. */

@@ -2510,6 +2510,7 @@ const ca: Translations = {
   'relay.serve': 'Actua com a repetidor',
   'relay.serveHint': 'Activa això a la instància accessible des de fora. Llavors respondrà a les altres instàncies del teu grup a /relay/connect a la seva pròpia adreça.',
   'relay.serveClients': 'Connectades ara mateix: {count}',
+  'relay.usedToday': 'Avui {used} de {daily}',
   'relay.instanceCert': 'El repetidor llavors funciona a /relay/connect a la seva adreça, darrere el mateix proxy invers i certificat.',
   'relay.instanceCertTip': 'No necessita un certificat propi. El que faci accessible la teva instància des de fora ja és suficient per al repetidor.',
   'relay.plaintextWarning': 'Aquesta adreça no té TLS, així que la clau del repetidor travessa la xarxa en text pla. Qualsevol que hi hagi pel camí la pot llegir i unir-se al teu grup al repetidor. No pot llegir el que s\'envien les teves instàncies, però veu quines instàncies parlen entre elles i quan. Fes-ho servir només en una xarxa de confiança.',

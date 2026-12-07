@@ -2510,6 +2510,7 @@ const no: Translations = {
   'relay.serve': 'Fungere som relé',
   'relay.serveHint': 'Slå dette på på instansen som er tilgjengelig utenfra. Den svarer da de andre instansene i gruppen din på /relay/connect på sin egen adresse.',
   'relay.serveClients': 'Tilkoblet akkurat nå: {count}',
+  'relay.usedToday': 'I dag {used} av {daily}',
   'relay.instanceCert': 'Reléet kjører da på /relay/connect på adressen dens, bak samme reverse proxy og sertifikat.',
   'relay.instanceCertTip': 'Det trenger ikke sitt eget sertifikat. Det som allerede gjør instansen din tilgjengelig utenfra, er nok for reléet også.',
   'relay.plaintextWarning': 'Denne adressen har ikke TLS, så relénøkkelen går over nettverket i klartekst. Alle underveis kan lese den og bli med i gruppen din på reléet. De kan ikke lese hva instansene dine sender hverandre, men de ser hvilke instanser som snakker sammen, og når. Bruk dette bare på et nettverk du stoler på.',

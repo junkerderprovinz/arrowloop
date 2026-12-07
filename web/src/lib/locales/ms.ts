@@ -2510,6 +2510,7 @@ const ms: Translations = {
   'relay.serve': 'Berkhidmat sebagai relay',
   'relay.serveHint': 'Hidupkan ini pada instans yang boleh dicapai dari luar. Ia kemudian akan menjawab instans lain dalam kumpulan anda di /relay/connect pada alamatnya sendiri.',
   'relay.serveClients': 'Bersambung sekarang: {count}',
+  'relay.usedToday': 'Hari ini {used} daripada {daily}',
   'relay.instanceCert': 'Relay itu kemudian berjalan di /relay/connect pada alamatnya, di belakang reverse proxy dan sijil yang sama.',
   'relay.instanceCertTip': 'Ia tidak memerlukan sijil sendiri. Apa sahaja yang menjadikan instans anda boleh dicapai dari luar sudah memadai untuk relay itu juga.',
   'relay.plaintextWarning': 'Alamat ini tiada TLS, jadi kunci relay melalui rangkaian sebagai teks biasa. Sesiapa di sepanjang laluan boleh membacanya dan menyertai kumpulan anda pada relay. Mereka tidak boleh membaca apa yang dihantar oleh instans anda sesama sendiri, tetapi boleh melihat instans mana yang berhubung dan bila. Gunakan ini hanya pada rangkaian yang anda percayai.',

@@ -90,6 +90,16 @@ describe('the relay card', () => {
     expect(screen.getByRole('img', { name: en['relay.pic.relay'] })).toBeTruthy()
   })
 
+  it('says how much of the daily allowance the group used today', () => {
+    card({ usage: { used: 800_000_000, daily: 2_000_000_000 } })
+    expect(screen.getByTestId('relay-usage').textContent).toBe('Today 0.8 GB of 2 GB')
+  })
+
+  it('names no usage where the relay sets no daily limit', () => {
+    card({ mode: 'own', relayUrl: 'wss://relay.example.org' })
+    expect(screen.queryByTestId('relay-usage')).toBeNull()
+  })
+
   it('asks for the address of an own relay', () => {
     card({ mode: 'own', relayUrl: 'wss://relay.example.org' })
     expect(text()).toContain(en['relay.ownSentence'])

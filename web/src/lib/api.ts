@@ -8,6 +8,7 @@ import type { RefusedCertificate } from './certificate'
 import type { Failure } from './failure'
 import type { ImportPlan } from './importPlan'
 import type { JobGroup } from './jobGroups'
+import type { RelayUsage } from './relayUsage'
 import type { Shared, SharedFolder } from './shares'
 import type { Channel, Notify } from './notify'
 import type { VpnField, VpnState } from './vpn'
@@ -844,6 +845,8 @@ export type RelayConfig = {
   serveClients: number
   /** False on a phone and in the desktop app, which nobody else reaches. */
   canServe: boolean
+  /** What the relay carried for the group today, missing when it names no daily limit. */
+  usage?: RelayUsage
 }
 
 /** The words and the text for the QR code beside them. */

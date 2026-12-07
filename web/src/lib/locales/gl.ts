@@ -2510,6 +2510,7 @@ const gl: Translations = {
   'relay.serve': 'Actuar como relé',
   'relay.serveHint': 'Activa isto na instancia que é accesible desde fóra. A partir de aí responde ás outras instancias do teu grupo en /relay/connect, no seu propio enderezo.',
   'relay.serveClients': 'Conectadas agora mesmo: {count}',
+  'relay.usedToday': 'Hoxe {used} de {daily}',
   'relay.instanceCert': 'O relé pasa entón a funcionar en /relay/connect no seu enderezo, detrás do mesmo proxy inverso e certificado.',
   'relay.instanceCertTip': 'Non precisa certificado propio. O que xa fai que a túa instancia sexa accesible desde fóra abonda tamén para o relé.',
   'relay.plaintextWarning': 'Este enderezo non ten TLS, así que a chave do relé atravesa a rede en texto simple. Calquera que estea no camiño pode lela e unirse ao teu grupo no relé. Non pode ler o que se envían as túas instancias, pero ve que instancias falan entre si e cando. Úsao só nunha rede na que confíes.',

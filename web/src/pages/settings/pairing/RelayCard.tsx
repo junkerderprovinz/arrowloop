@@ -12,6 +12,7 @@ import { Card } from '../../../lib/glimstone/Card'
 import { InfoBubble } from '../../../lib/glimstone/InfoBubble'
 import { useT, type TranslationKey } from '../../../lib/i18n'
 import { refusalText, type PairStage } from '../../../lib/pairing'
+import { usageLine } from '../../../lib/relayUsage'
 import { useToast } from '../../../lib/toast'
 import { FactGlyph, RouteDiagram, RouteGlyph } from './pairingArt'
 import { CardFoot, Fact, Lead } from './parts'
@@ -59,7 +60,7 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
   onRelay: (r: RelayConfig) => void
   onRefresh: () => void
 }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const push = useToast()
   const [mode, setMode] = useState<RelayMode>(relay.mode)
   // Which of the two own routes was picked here. The engine stores one mode
@@ -162,6 +163,11 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
           <div className="flex min-w-0 flex-col gap-3.5">
             <Fact glyph={<RouteGlyph kind="relay" />}>
               {form === 'project' ? t(copy.sentence, { host: hostOf(relay.projectRelayUrl) }) : t(copy.sentence)}
+              {form !== 'off' && relay.usage && (
+                <span className="mt-1 block text-meta text-stone-textMuted" data-testid="relay-usage">
+                  {usageLine(relay.usage, t, lang)}
+                </span>
+              )}
             </Fact>
             <Fact glyph={<FactGlyph kind="need" />}>
               <Lead>{t('relay.needLabel')}</Lead>
