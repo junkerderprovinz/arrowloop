@@ -312,6 +312,41 @@ func TestARenameAfterTwoFullFoldersMetIsAMove(t *testing.T) {
 	requireConverged(t, j, "after the rename")
 }
 
+// A file renamed over another replaces the other's content on the far side as
+// any copy would, so a job that keeps versions keeps the content it replaced.
+func TestARenameOverAnotherFileKeepsTheReplacedVersion(t *testing.T) {
+	j := newJob(t, quick())
+	write(t, j.left, "draft.txt", "the new text, longer than the old one")
+	write(t, j.left, "final.txt", "the old final text")
+	j.sync(t)
+
+	if err := os.Rename(filepath.Join(j.left, "draft.txt"), filepath.Join(j.left, "final.txt")); err != nil {
+		t.Fatalf("rename: %v", err)
+	}
+	if _, _, err := engine.Once(apply.WithVersions(context.Background(), 5), j.ends, j.db, j.opt); err != nil {
+		t.Fatalf("sync: %v", err)
+	}
+	requireConverged(t, j, "after the rename")
+
+	var kept []string
+	err := filepath.WalkDir(filepath.Join(j.right, ".arrowloop"), func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		data, err := os.ReadFile(p)
+		if string(data) == "the old final text" {
+			kept = append(kept, p)
+		}
+		return err
+	})
+	if err != nil {
+		t.Fatalf("walk: %v", err)
+	}
+	if len(kept) != 1 {
+		t.Errorf("the replaced final.txt is kept %d times on the right, want once", len(kept))
+	}
+}
+
 // Neither edit is lost, and the next run has nothing left to do.
 func TestConflictKeepsBothVersions(t *testing.T) {
 	j := newJob(t, quick())

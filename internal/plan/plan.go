@@ -859,7 +859,7 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 	}
 	copied := map[int64]bool{}
 	for _, a := range p.Actions {
-		if src := a.from(); a.Kind == Copy && src != nil {
+		if src := a.from(); a.Kind == Copy && a.there() == nil && src != nil {
 			copied[src.Size] = true
 		}
 	}
@@ -897,7 +897,9 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 	removed := map[int]bool{}
 	for i := range p.Actions {
 		a := p.Actions[i]
-		if a.Kind != Copy {
+		// A copy onto a file the far side holds replaces that file, which a
+		// move would do without keeping a version or meeting the change brake.
+		if a.Kind != Copy || a.there() != nil {
 			continue
 		}
 		src := a.from()
