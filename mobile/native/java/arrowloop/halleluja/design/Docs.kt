@@ -43,6 +43,7 @@ object Docs {
 
     private const val TAG = "ArrowLoop"
     private const val TIMES = "docTimes"
+    private const val NAMES = "docNames"
     private const val CHUNK = 64 * 1024
 
     private val COLUMNS = arrayOf(
@@ -58,18 +59,18 @@ object Docs {
     private var server: LocalServerSocket? = null
 
     /** The folders granted so far, in the order they were added, named apart. */
+    @Synchronized
     fun folders(context: Context): List<Folder> {
-        val taken = HashSet<String>()
-        return context.contentResolver.persistedUriPermissions
+        val grants = context.contentResolver.persistedUriPermissions
             .filter { it.isReadPermission && DocumentsContract.isTreeUri(it.uri) }
             .sortedBy { it.persistedTime }
-            .map { grant ->
-                val base = folderName(context, grant.uri)
-                var name = base
-                var n = 2
-                while (!taken.add(name)) name = "$base ${n++}"
-                Folder(name, grant.uri, appLabel(context, grant.uri))
-            }
+            .map { it.uri }
+        val names = context.getSharedPreferences(NAMES, Context.MODE_PRIVATE)
+        val kept = names.all.mapNotNull { (uri, name) -> (name as? String)?.let { uri to it } }.toMap()
+        val given = folderNames(grants.map { it.toString() }, kept) { folderName(context, Uri.parse(it)) }
+        val fresh = given.filterKeys { it !in kept }
+        if (fresh.isNotEmpty()) names.edit().apply { fresh.forEach { (uri, name) -> putString(uri, name) } }.apply()
+        return grants.map { Folder(given.getValue(it.toString()), it, appLabel(context, it)) }
     }
 
     private fun folderName(context: Context, tree: Uri): String {
@@ -97,6 +98,7 @@ object Docs {
         Engine.restart(context)
     }
 
+    /** Gives the grant back. Its name stays taken, so no other folder inherits the jobs that used it. */
     fun remove(context: Context, uri: Uri) {
         val all = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         try {
@@ -470,6 +472,26 @@ object Docs {
     /** Whether some app on the phone answers the folder picker. */
     fun canPick(context: Context): Boolean =
         context.packageManager.queryIntentActivities(pickIntent(), PackageManager.MATCH_DEFAULT_ONLY).isNotEmpty()
+}
+
+/**
+ * The names the granted folders go by in the target, by tree URI, given in
+ * the order they were added. A folder keeps the name it was first given, kept
+ * says which, and no other folder ever takes it: jobs find their folder by
+ * that name, and a name passed on would point them at another app's files.
+ * A new folder goes by base, numbered when that is taken.
+ */
+internal fun folderNames(grants: List<String>, kept: Map<String, String>, base: (String) -> String): Map<String, String> {
+    val taken = HashSet(kept.values)
+    return grants.associateWith { uri ->
+        kept[uri] ?: run {
+            val first = base(uri)
+            var name = first
+            var n = 2
+            while (!taken.add(name)) name = "$first ${n++}"
+            name
+        }
+    }
 }
 
 /**
