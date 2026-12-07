@@ -720,12 +720,6 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ password }),
     }),
-  /**
-   * Hands the key and the targets of this app's own backup back to the engine,
-   * which writes the targets at once and takes the key over at its next start.
-   */
-  restoreKey: (appKey: BackupKey | undefined, targets: BackupTargets | undefined, password: string) =>
-    call<void>("/api/key/restore", { method: "POST", body: JSON.stringify({ appKey, targets, password }) }),
   /** Where the automatic backups go, which are there and how the last one went. */
   autoBackups: () => call<AutoBackups>("/api/config/backups"),
   /** Locks the targets in the next automatic backups with password, or unlocks them when it is empty. */

@@ -43,7 +43,6 @@ import {
   settings as settingsApi,
   useAppearance,
   type BarLabelMode,
-  type EngineSettings,
   type GlyphStyle,
   type JobView,
   type LabelMode,
@@ -290,14 +289,9 @@ export function Settings() {
             onPress: () => (backupLocked(text) ? openLock({ restore: put }) : void restore(put, "")),
           },
         ]);
-      const backup = ownBackup(text);
-      if (backup) {
-        // The key and the targets go first, so a wrong password stops the restore before anything changed.
-        askReplace(async (password) => {
-          if (backup.appKey || backup.targets) await api.restoreKey(backup.appKey, backup.targets, password);
-          await settingsApi.write(backup.settings as EngineSettings);
-          await api.writeConfig(backup.config as never);
-        });
+      if (ownBackup(text)) {
+        // The engine opens the key and the targets before it replaces anything, so a wrong password changes nothing.
+        askReplace((password) => api.restoreConfig(text, password));
         return;
       }
       const plan = await api.checkImport(file);

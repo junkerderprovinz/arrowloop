@@ -110,6 +110,63 @@ func Merge(next, prev []Channel) ([]Channel, error) {
 	return out, nil
 }
 
+// Restore puts back what Merge can of the channels a backup brought with
+// placeholders in place of their secrets. A channel whose secret stayed on
+// the engine the backup was made on comes back switched off without it, to be
+// typed again, and off names it.
+func Restore(next, prev []Channel) (out []Channel, off []string) {
+	for _, c := range next {
+		if merged, err := Merge([]Channel{c}, prev); err == nil {
+			out = append(out, merged[0])
+			continue
+		}
+		c = withoutPlaceholders(c)
+		c.Enabled = false
+		out = append(out, c)
+		if c.Name != "" {
+			off = append(off, c.Name)
+		} else {
+			off = append(off, c.ID)
+		}
+	}
+	return out, off
+}
+
+// withoutPlaceholders empties every value of c that is a placeholder and
+// drops it from lists, through the JSON form, which reaches every kind's
+// fields alike.
+func withoutPlaceholders(c Channel) Channel {
+	raw, _ := json.Marshal(c)
+	var tree any
+	_ = json.Unmarshal(raw, &tree)
+	raw, _ = json.Marshal(stripPlaceholders(tree))
+	var out Channel
+	_ = json.Unmarshal(raw, &out)
+	return out
+}
+
+func stripPlaceholders(v any) any {
+	switch t := v.(type) {
+	case string:
+		if t == Placeholder {
+			return ""
+		}
+	case []any:
+		kept := t[:0]
+		for _, e := range t {
+			if e != Placeholder {
+				kept = append(kept, stripPlaceholders(e))
+			}
+		}
+		return kept
+	case map[string]any:
+		for k, e := range t {
+			t[k] = stripPlaceholders(e)
+		}
+	}
+	return v
+}
+
 // lost names the first secret that was a placeholder in sent and did not come
 // back in merged.
 func lost(sent, merged *Channel) string {
