@@ -731,6 +731,7 @@ const ar: Translations = {
   'progress.listRight': 'جارٍ قراءة الجانب الأيمن',
   'progress.listPlace': 'جارٍ القراءة: {place}',
   'progress.compare': 'جارٍ مقارنة الجانبين',
+  'progress.record': 'تسجيل الملفات المتطابقة أصلًا على الجانبين',
   'progress.opening': 'يبدأ التشغيل، وتجري مقارنة الجانبين.',
   'progress.queued': 'بانتظار أن تنتهي مهمة أخرى.',
   'reason.newOnSide': 'الملف جديد على {side}.',

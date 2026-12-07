@@ -731,6 +731,7 @@ const ca: Translations = {
   'progress.listRight': 'Llegint el costat dret',
   'progress.listPlace': 'Llegint: {place}',
   'progress.compare': 'Comparant els dos costats',
+  'progress.record': 'Anotant els fitxers que ja són iguals als dos costats',
   'progress.opening': 'S\'inicia l\'execució, es comparen els dos costats.',
   'progress.queued': 'Esperant que acabi una altra tasca.',
   'reason.newOnSide': 'El fitxer és nou a la banda {side}.',

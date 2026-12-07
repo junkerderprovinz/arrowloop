@@ -731,6 +731,7 @@ const hr: Translations = {
   'progress.listRight': 'Čitanje desne strane',
   'progress.listPlace': 'Čitanje: {place}',
   'progress.compare': 'Usporedba obiju strana',
+  'progress.record': 'Bilježe se datoteke koje su već iste na obje strane',
   'progress.opening': 'Pokretanje počinje, uspoređuju se obje strane.',
   'progress.queued': 'Čeka da drugi zadatak završi.',
   'reason.newOnSide': 'Datoteka je nova {side}.',

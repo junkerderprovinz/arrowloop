@@ -4,6 +4,7 @@ import { AppState } from "react-native";
 import { api, events, type RunEvent } from "./api";
 import { engine } from "./engine";
 import type { T } from "./i18n";
+import { whileInFront, type Front } from "./inFront";
 import { follow } from "./readAgain";
 
 export type EngineState = "starting" | "ready" | "trouble";
@@ -114,7 +115,8 @@ export function useEngine(t: T) {
 }
 
 /**
- * Calls onEvent for every engine event that can change what a list shows.
+ * Calls onEvent for every engine event that can change what a list shows, and
+ * whenever the stream connects, coming back to the front included.
  */
 export function useEngineEvents(ready: boolean, onEvent: () => void) {
   useEngineStream(ready, (event) => {
@@ -122,7 +124,7 @@ export function useEngineEvents(ready: boolean, onEvent: () => void) {
     // pairing group is the Pairing screen's alone.
     if (event.phase === "moving" || event.phase === "group") return;
     onEvent();
-  });
+  }, onEvent);
 }
 
 /**
@@ -146,8 +148,17 @@ export function useEngineStream(ready: boolean, onEvent: (event: RunEvent) => vo
   }, [ready]);
 }
 
+/** The app counts as away only once Android has sent it to the background. */
+const appFront: Front = {
+  active: () => AppState.currentState !== "background",
+  watch: (changed) => {
+    const sub = AppState.addEventListener("change", (next) => changed(next !== "background"));
+    return () => sub.remove();
+  },
+};
+
 /** The loop of useEngineStream, until the function it returns is called. */
-function streamEngine(onEvent: (event: RunEvent) => void, onOpen: () => void): () => void {
+function openStream(onEvent: (event: RunEvent) => void, onOpen: () => void): () => void {
   const control = new AbortController();
   let stopped = false;
 
@@ -178,6 +189,8 @@ function streamEngine(onEvent: (event: RunEvent) => void, onOpen: () => void): (
     control.abort();
   };
 }
+
+const streamEngine = whileInFront(openStream, appFront);
 
 /**
  * Calls `read` whenever what a screen shows may be old: when the screen comes

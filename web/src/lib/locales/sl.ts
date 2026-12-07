@@ -731,6 +731,7 @@ const sl: Translations = {
   'progress.listRight': 'Branje desne strani',
   'progress.listPlace': 'Branje: {place}',
   'progress.compare': 'Primerjava obeh strani',
+  'progress.record': 'Beleženje datotek, ki so na obeh straneh že enake',
   'progress.opening': 'Zagon se začenja, primerjam obe strani.',
   'progress.queued': 'Čaka, da se konča drugo opravilo.',
   'reason.newOnSide': 'Datoteka je {side} nova.',

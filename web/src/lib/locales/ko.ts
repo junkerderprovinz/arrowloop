@@ -731,6 +731,7 @@ const ko: Translations = {
   'progress.listRight': '오른쪽을 읽는 중',
   'progress.listPlace': '읽는 중: {place}',
   'progress.compare': '양쪽을 비교하는 중',
+  'progress.record': '양쪽에서 이미 같은 파일을 기록하는 중',
   'progress.opening': '실행을 시작하고 양쪽을 비교하는 중입니다.',
   'progress.queued': '다른 작업이 끝나기를 기다리는 중입니다.',
   'reason.newOnSide': '이 파일은 {side}에 새로 생겼습니다.',

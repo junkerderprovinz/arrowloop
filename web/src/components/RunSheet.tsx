@@ -73,7 +73,7 @@ export function RunSheet({ run, onClose }: { run: Run; onClose: () => void }) {
     [t('history.fig.left'), run.Skipped],
     [t('history.fig.bytes'), bytes(run.Bytes ?? 0, lang)],
   ]
-  const length = runLength(run, t)
+  const length = runLength(run, t, Date.now())
   if (length) figures.unshift([t('overview.duration'), length])
   return (
     <Dialog

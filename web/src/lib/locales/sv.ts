@@ -731,6 +731,7 @@ const sv: Translations = {
   'progress.listRight': 'Läser höger sida',
   'progress.listPlace': 'Läser: {place}',
   'progress.compare': 'Jämför båda sidorna',
+  'progress.record': 'Noterar filer som redan är lika på båda sidorna',
   'progress.opening': 'Körningen startar, båda sidorna jämförs.',
   'progress.queued': 'Väntar på att ett annat jobb ska bli klart.',
   'reason.newOnSide': 'Filen är ny på {side} sida.',

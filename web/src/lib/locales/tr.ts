@@ -731,6 +731,7 @@ const tr: Translations = {
   'progress.listRight': 'Sağ taraf okunuyor',
   'progress.listPlace': 'Okunuyor: {place}',
   'progress.compare': 'İki taraf karşılaştırılıyor',
+  'progress.record': 'İki tarafta zaten aynı olan dosyalar kaydediliyor',
   'progress.opening': 'Çalıştırma başlıyor, iki taraf karşılaştırılıyor.',
   'progress.queued': 'Başka bir işin bitmesini bekliyor.',
   'reason.newOnSide': 'Dosya {side} tarafta yeni.',

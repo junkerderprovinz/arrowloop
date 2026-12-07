@@ -731,6 +731,7 @@ const fa: Translations = {
   'progress.listRight': 'در حال خواندن سمت راست',
   'progress.listPlace': 'در حال خواندن: {place}',
   'progress.compare': 'در حال مقایسهٔ دو سمت',
+  'progress.record': 'در حال ثبت فایل‌هایی که در دو سمت از قبل یکسان‌اند',
   'progress.opening': 'اجرا آغاز می‌شود و دو سمت مقایسه می‌شوند.',
   'progress.queued': 'در انتظار تمام شدن کاری دیگر.',
   'reason.newOnSide': 'این فایل در طرف {side} تازه است.',

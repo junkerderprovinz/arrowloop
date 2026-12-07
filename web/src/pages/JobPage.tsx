@@ -475,6 +475,7 @@ function Now({ event, speed, queued }: { event?: RunEvent; speed?: number; queue
   return (
     <section className="glim-well flex flex-col gap-1.5 rounded-card p-4" aria-live="polite">
       {event?.stage && <p className="text-subline text-stone-textSub">{t(stageKey(event.stage, event.side))}</p>}
+      {event?.kind === 'record' && <p className="text-subline text-stone-textSub">{t('progress.record')}</p>}
       {event?.path && (
         <p className="flex min-w-0 items-center gap-1.5 text-subline text-stone-textMuted">
           <span className="truncate font-mono" title={event.path}>

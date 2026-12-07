@@ -731,6 +731,7 @@ const id: Translations = {
   'progress.listRight': 'Membaca sisi kanan',
   'progress.listPlace': 'Membaca: {place}',
   'progress.compare': 'Membandingkan kedua sisi',
+  'progress.record': 'Mencatat file yang sudah sama di kedua sisi',
   'progress.opening': 'Memulai proses, membandingkan kedua sisi.',
   'progress.queued': 'Menunggu tugas lain selesai.',
   'reason.newOnSide': 'Berkas ini baru di sisi {side}.',

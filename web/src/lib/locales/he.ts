@@ -731,6 +731,7 @@ const he: Translations = {
   'progress.listRight': 'קורא את הצד הימני',
   'progress.listPlace': 'קורא: {place}',
   'progress.compare': 'משווה בין שני הצדדים',
+  'progress.record': 'רושם קבצים שכבר זהים בשני הצדדים',
   'progress.opening': 'ההרצה מתחילה, משווה בין שני הצדדים.',
   'progress.queued': 'ממתינה שמשימה אחרת תסתיים.',
   'reason.newOnSide': 'הקובץ חדש בצד {side}.',

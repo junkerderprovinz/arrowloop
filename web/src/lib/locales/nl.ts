@@ -731,6 +731,7 @@ const nl: Translations = {
   'progress.listRight': 'Rechterkant wordt ingelezen',
   'progress.listPlace': 'Wordt ingelezen: {place}',
   'progress.compare': 'Beide kanten worden vergeleken',
+  'progress.record': 'Bestanden die aan beide kanten al gelijk zijn worden vastgelegd',
   'progress.opening': 'De run start, beide kanten worden vergeleken.',
   'progress.queued': 'Wacht tot een andere taak klaar is.',
   'reason.newOnSide': 'Het bestand is {side} nieuw.',

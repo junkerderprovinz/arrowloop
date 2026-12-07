@@ -731,6 +731,7 @@ const el: Translations = {
   'progress.listRight': 'Ανάγνωση δεξιάς πλευράς',
   'progress.listPlace': 'Ανάγνωση: {place}',
   'progress.compare': 'Σύγκριση των δύο πλευρών',
+  'progress.record': 'Καταγραφή αρχείων που είναι ήδη ίδια και στις δύο πλευρές',
   'progress.opening': 'Η εκτέλεση ξεκινά, οι δύο πλευρές συγκρίνονται.',
   'progress.queued': 'Περιμένει να τελειώσει μια άλλη εργασία.',
   'reason.newOnSide': 'Το αρχείο είναι νέο {side}.',

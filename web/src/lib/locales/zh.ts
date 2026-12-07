@@ -731,6 +731,7 @@ const zh: Translations = {
   'progress.listRight': '正在读取右侧',
   'progress.listPlace': '正在读取：{place}',
   'progress.compare': '正在比较两侧',
+  'progress.record': '正在记录两侧已相同的文件',
   'progress.opening': '正在开始运行，比较两侧。',
   'progress.queued': '正在等待另一个任务完成。',
   'reason.newOnSide': '这个文件是{side}新增的。',

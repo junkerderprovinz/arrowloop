@@ -731,6 +731,7 @@ const eu: Translations = {
   'progress.listRight': 'Eskuineko aldea irakurtzen',
   'progress.listPlace': 'Irakurtzen: {place}',
   'progress.compare': 'Bi aldeak alderatzen',
+  'progress.record': 'Bi aldeetan dagoeneko berdinak diren fitxategiak erregistratzen',
   'progress.opening': 'Exekuzioa abiatzen, bi aldeak alderatzen.',
   'progress.queued': 'Beste lan bat amaitu arte zain.',
   'reason.newOnSide': 'Fitxategia berria da ({side}).',

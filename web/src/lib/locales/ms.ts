@@ -731,6 +731,7 @@ const ms: Translations = {
   'progress.listRight': 'Membaca sisi kanan',
   'progress.listPlace': 'Membaca: {place}',
   'progress.compare': 'Membandingkan kedua-dua sisi',
+  'progress.record': 'Mencatat fail yang sudah sama di kedua-dua sisi',
   'progress.opening': 'Memulakan larian, membandingkan kedua-dua sisi.',
   'progress.queued': 'Menunggu tugas lain selesai.',
   'reason.newOnSide': 'Fail ini baharu di sebelah {side}.',

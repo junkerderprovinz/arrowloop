@@ -731,6 +731,7 @@ const uk: Translations = {
   'progress.listRight': 'Читання правої сторони',
   'progress.listPlace': 'Читання: {place}',
   'progress.compare': 'Порівняння обох сторін',
+  'progress.record': 'Позначаються файли, які вже однакові з обох боків',
   'progress.opening': 'Запуск, порівнюються обидві сторони.',
   'progress.queued': 'Чекає, доки завершиться інше завдання.',
   'reason.newOnSide': 'Файл {side} новий.',

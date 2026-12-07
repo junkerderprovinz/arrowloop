@@ -731,6 +731,7 @@ const vi: Translations = {
   'progress.listRight': 'Đang đọc bên phải',
   'progress.listPlace': 'Đang đọc: {place}',
   'progress.compare': 'Đang so sánh hai bên',
+  'progress.record': 'Đang ghi nhận các tệp đã giống nhau ở hai bên',
   'progress.opening': 'Đang bắt đầu chạy, so sánh hai bên.',
   'progress.queued': 'Đang chờ một tác vụ khác xong.',
   'reason.newOnSide': 'Tệp này mới ở bên {side}.',
