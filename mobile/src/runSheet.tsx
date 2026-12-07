@@ -50,9 +50,10 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
     let gone = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const read = async () => {
+      // A stored run stays as it is, so only one still going or one the opener did not have needs the listing.
+      const following = !shown || shown.Running;
       try {
-        // A stored run stays as it is, so only one still going or one the opener did not have needs the listing.
-        if (!shown || shown.Running) {
+        if (following) {
           const runs = await api.jobHistory(opened.job, FOLLOWED, true);
           if (shown) {
             // A run that ends without a record, such as one a safety brake held, stays as it was last read.
@@ -66,9 +67,13 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
         if (gone) return;
         setRun(shown ?? null);
         setEntries(got);
+        setError("");
         if (shown?.Running) timer = setTimeout(read, FOLLOW_MS);
       } catch (e) {
-        if (!gone) setError((e as Error).message);
+        if (gone) return;
+        setError((e as Error).message);
+        // An engine that is restarting answers again shortly, and the run goes on meanwhile.
+        if (following) timer = setTimeout(read, FOLLOW_MS);
       }
     };
     void read();
