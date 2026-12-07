@@ -51,7 +51,7 @@ func (s *Server) pairingRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/relay/config", s.readRelay)
 	mux.HandleFunc("PUT /api/relay/config", s.writeRelay)
 	// Open like a relay of its own: the relay key in the first frame is the
-	// credential, and nothing but this group's key gets in.
+	// credential, and nothing but the keys of this instance's groups get in.
 	mux.HandleFunc("GET "+servedRelayPath, s.serveRelay)
 	mux.HandleFunc("GET "+servedBridgePath, s.serveBridge)
 	mux.HandleFunc("GET /api/instances", s.listInstances)
@@ -928,13 +928,39 @@ func (s *Server) servedRelay() *relay.Server {
 		srv := relay.New()
 		srv.Admit = func(key string) bool {
 			st := s.Pairing.Get()
-			// Constant time, because the caller controls the guess.
-			return s.serving(st) && hmac.Equal([]byte(key), []byte(pairing.Domain.GroupKey(st.Secret)))
+			if !s.serving(st) {
+				return false
+			}
+			admitted := false
+			for _, k := range servedKeys(st) {
+				// Constant time, because the caller controls the guess.
+				admitted = hmac.Equal([]byte(key), []byte(k)) || admitted
+			}
+			return admitted
 		}
 		srv.TrustedProxies = s.trustedProxies
 		s.served = srv
 	})
 	return s.served
+}
+
+// servedKeys are the relay keys of every group this instance dials: in a
+// fortress the fortress itself beside the pairing, the pairing under the app's
+// own phrase while its instances move in, and the fortress on its phrase
+// before a change while the kit still answers there.
+func servedKeys(st pairing.State) []string {
+	keys := []string{pairing.Domain.GroupKey(st.Secret)}
+	if !st.Fortress {
+		return keys
+	}
+	keys = append(keys, kitfortress.Domain.GroupKey(st.Secret))
+	if st.MoveFrom != nil {
+		keys = append(keys, pairing.Domain.GroupKey(st.MoveFrom))
+	}
+	if st.FortressPrevious != nil {
+		keys = append(keys, kitfortress.Domain.GroupKey(st.FortressPrevious))
+	}
+	return keys
 }
 
 // serveRelay is the relay socket while this instance serves one. With the
