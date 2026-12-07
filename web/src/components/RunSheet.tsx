@@ -76,7 +76,7 @@ export function RunSheet({ run, onClose }: { run: Run; onClose: () => void }) {
     [t('history.fig.left'), run.Skipped],
     [t('history.fig.bytes'), bytes(run.Bytes ?? 0, lang)],
   ]
-  const length = runLength(run, t, Date.now())
+  const length = runLength(run, t, lang, Date.now())
   if (length) figures.unshift([t('overview.duration'), length])
   // Worded as the window words them, so what is sent on reads like what was on screen.
   const config = jobs.find((j) => j.name === run.Job)

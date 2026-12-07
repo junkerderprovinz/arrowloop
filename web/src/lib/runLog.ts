@@ -40,7 +40,7 @@ export function runLog(run: LoggedRun, lines: LogLine[], t: Translate, lang: str
     head.push(`${t('history.ended')}: ${t('status.running')}`)
   } else {
     head.push(`${t('history.ended')}: ${stamp(run.Finished)}`)
-    const length = runLength(run, t)
+    const length = runLength(run, t, lang)
     if (length) head.push(`${t('overview.duration')}: ${length}`)
     const outcome = run.Err
       ? failureLine(run.Err, run.Failure, t, lang)

@@ -9,10 +9,11 @@ import type { Translate } from './i18n.data'
 export function runLength(
   run: { Started: string; Finished: string; Running?: boolean },
   t: Translate,
+  lang: string,
   now?: number,
 ): string | null {
   const end = run.Running || !run.Finished ? now : Date.parse(run.Finished)
   if (end === undefined) return null
   const secs = Math.max(0, Math.round((end - Date.parse(run.Started)) / 1000))
-  return amount('duration', secs, t)
+  return amount('duration', secs, t, lang)
 }

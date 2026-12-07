@@ -10,20 +10,20 @@ const run = (started: string, finished: string, running = false) => ({ Started: 
 
 describe('runLength', () => {
   it('keeps half a minute from reading as a time of day', () => {
-    expect(runLength(run('2026-11-16T20:27:00Z', '2026-11-16T20:27:31Z'), t)).toBe('31 s')
+    expect(runLength(run('2026-11-16T20:27:00Z', '2026-11-16T20:27:31Z'), t, 'en')).toBe('31 s')
   })
 
   it('counts a longer run in minutes', () => {
-    expect(runLength(run('2026-11-16T20:00:00Z', '2026-11-16T20:12:20Z'), t)).toBe('12 min')
+    expect(runLength(run('2026-11-16T20:00:00Z', '2026-11-16T20:12:20Z'), t, 'en')).toBe('12 min')
   })
 
   it('gives a run still going no length yet', () => {
-    expect(runLength(run('2026-11-16T20:00:00Z', ''), t)).toBeNull()
-    expect(runLength(run('2026-11-16T20:00:00Z', '0001-01-01T00:00:00Z', true), t)).toBeNull()
+    expect(runLength(run('2026-11-16T20:00:00Z', ''), t, 'en')).toBeNull()
+    expect(runLength(run('2026-11-16T20:00:00Z', '0001-01-01T00:00:00Z', true), t, 'en')).toBeNull()
   })
 
   it('counts a run still going up to now when it is given one', () => {
     const now = Date.parse('2026-11-16T20:12:20Z')
-    expect(runLength(run('2026-11-16T20:00:00Z', '0001-01-01T00:00:00Z', true), t, now)).toBe('12 min')
+    expect(runLength(run('2026-11-16T20:00:00Z', '0001-01-01T00:00:00Z', true), t, 'en', now)).toBe('12 min')
   })
 })

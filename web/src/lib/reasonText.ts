@@ -60,7 +60,7 @@ export function reasonText(t: T, reason: Reason, spell: Spelling): string {
   for (const name of ['runs', 'attempt', 'attempts']) {
     if (given[name]) vars[name] = count(given[name])
   }
-  if (given.seconds) vars.period = amount('duration', Number(given.seconds), t)
+  if (given.seconds) vars.period = amount('duration', Number(given.seconds), t, spell.lang)
   if (reason.code === 'inFlux') vars.details = fluxDetails(t, given, spell, count) ?? given.details ?? ''
   const said = t(key, vars)
   // Both surfaces hand back the key itself for a sentence they do not have.

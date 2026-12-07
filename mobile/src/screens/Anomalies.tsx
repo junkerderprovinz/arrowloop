@@ -107,7 +107,7 @@ export function Anomalies() {
     const empty = places[finding.side === "right" ? 1 : 0];
     const message =
       how === "run"
-        ? `${sentence(finding, t, places)} ${t("anomaly.runHint")}`
+        ? `${sentence(finding, t, places, lang)} ${t("anomaly.runHint")}`
         : finding.kind === "empty"
           ? `${t("anomaly.restoreEmpty", { place: empty })} ${t("anomaly.restoreHint")}`
           : t("anomaly.restoreHint");
@@ -256,7 +256,7 @@ function FindingCard({
   const { t, lang } = useT();
   const paths = (f.paths ?? []).slice(0, SHOWN_FILES);
   const unnamed = (f.count ?? 0) - paths.length;
-  const shown = figures(f, t);
+  const shown = figures(f, t, lang);
   const failed = f.kind === "failing" && !!f.detail;
   const [expanded, setExpanded] = useState(false);
   // Whether the sentence runs past two lines, which is more to say on its own.
@@ -306,7 +306,7 @@ function FindingCard({
           if (!expanded && e.nativeEvent.lines.length > 2) setCut(true);
         }}
       >
-        {sentence(f, t, places)}
+        {sentence(f, t, places, lang)}
       </Body>
       {expanded ? (
         <>

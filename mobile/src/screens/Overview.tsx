@@ -381,7 +381,7 @@ function LastRun({ run, tally, jobs }: { run: Run | null | "none"; tally: Tally 
   if (run === null) return <Caption>{t("history.working")}</Caption>;
   if (run === "none") return <Empty nested glyph="IconHistory" title={t("history.empty")} />;
 
-  const length = runLength(run, t);
+  const length = runLength(run, t, lang);
 
   return (
     <>
