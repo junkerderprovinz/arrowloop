@@ -872,7 +872,7 @@ function JobCard({
         <Press onPress={onFinding} accessibilityRole="button" style={styles.finding}>
           <Glyph name="IconAnomalies" color={p.textSub} />
           <Text style={[styles.findingText, { color: p.text }]} numberOfLines={2}>
-            {`${t(`anomaly.kind.${finding.kind}`)}: ${shortLine(finding, t, sidePair(job.left, job.right, t), lang)}`}
+            {`${t(`anomaly.kind.${finding.kind}`)} · ${shortLine(finding, t, sidePair(job.left, job.right, t), lang)}`}
           </Text>
         </Press>
       ) : null}

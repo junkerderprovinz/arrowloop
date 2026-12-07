@@ -31,3 +31,16 @@ describe('the way to the changes', () => {
     }
   })
 })
+
+describe('an English sentence with a count', () => {
+  // Shown only for more than one, or worded per plural form.
+  const many = (key: string) => key === 'tray.runsToday' || key.startsWith('new.way.')
+
+  it('reads right for one', () => {
+    const plural = Object.entries(allLocales.en!)
+      .filter(([key, text]) => !many(key) && text.includes('{count}'))
+      .filter(([, text]) => /\b1 (?!of\b)[a-z]+s\b/.test(text.replaceAll('{count}', '1')))
+      .map(([key]) => key)
+    expect(plural).toEqual([])
+  })
+})
