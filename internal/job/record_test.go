@@ -3,8 +3,10 @@ package job
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 // A state database has no column for the job, so a job that shares one
@@ -69,5 +71,31 @@ func TestASaveThatPointsAJobAtAnotherJobsRecordIsRefused(t *testing.T) {
 	}
 	if _, err := cfg.SaveJobs(jobs); err == nil || !strings.Contains(err.Error(), "also keeps its record") {
 		t.Errorf("a save that gives music the record of docs went through: %v", err)
+	}
+}
+
+// Load runs on every save in the editors and at every start, so a config with
+// many jobs over one tree must not look at the disk for every pair of them.
+func TestManyJobsOverOneTreeLoadQuickly(t *testing.T) {
+	dir := t.TempDir()
+	jobs := []string{ringJob(dir, "all", "a", "backup", `,"direction":"leftToRight"`)}
+	for i := range 200 {
+		sub := "f" + strconv.Itoa(i)
+		for _, side := range []string{"a", "b"} {
+			if err := os.MkdirAll(filepath.Join(dir, side, sub), 0o755); err != nil {
+				t.Fatal(err)
+			}
+		}
+		jobs = append(jobs, ringJob(dir, sub, "a/"+sub, "b/"+sub, ""))
+	}
+	started := time.Now()
+	cfg := loadRing(t, jobs...)
+	if took := time.Since(started); took > 3*time.Second {
+		t.Errorf("loading %d jobs took %v", len(cfg.Jobs), took)
+	}
+	for _, j := range cfg.Jobs {
+		if j.Refused() != nil {
+			t.Errorf("%s was refused: %v", j.Name, j.Refused())
+		}
 	}
 }

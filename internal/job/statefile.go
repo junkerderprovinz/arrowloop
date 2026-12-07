@@ -123,11 +123,29 @@ func (c *Config) shared(j Job, to string) bool {
 // refuseSharedRecords refuses each job whose state database another job keeps
 // its record in too. A record has no column for the job, so each run would
 // forget the other job's files as gone from both sides.
+//
+// Like SamePlace, it knows a database by its resolved spelling and, where it
+// exists, by the file system's identity, but looks each one up only once.
 func (c *Config) refuseSharedRecords() {
+	type record struct {
+		at   string
+		info os.FileInfo
+	}
+	records := make([]record, len(c.Jobs))
+	for i, j := range c.Jobs {
+		records[i].at = j.State
+		if localPath(j.State) {
+			records[i].at = resolved(j.State)
+			if info, err := os.Stat(records[i].at); err == nil {
+				records[i].info = info
+			}
+		}
+	}
 	for i := range c.Jobs {
 		j := &c.Jobs[i]
-		for _, other := range c.Jobs {
-			if other.Name == j.Name || other.State != j.State && !SamePlace(other.State, j.State) {
+		for k, other := range c.Jobs {
+			a, b := records[i], records[k]
+			if other.Name == j.Name || a.at != b.at && (a.info == nil || b.info == nil || !os.SameFile(a.info, b.info)) {
 				continue
 			}
 			j.refused = fmt.Errorf(

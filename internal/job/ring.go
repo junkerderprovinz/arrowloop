@@ -40,6 +40,10 @@ type carry struct {
 type rings struct {
 	places []place
 	flows  []flow
+	// near holds for each side the flows whose source is that side, lies
+	// inside it or holds it. Only those can take its files along, and finding
+	// them once spares each walk a look at every flow on every step.
+	near [][]int
 }
 
 // refuseRings refuses the jobs that between them carry the files of a folder
@@ -66,6 +70,7 @@ func (c *Config) refuseRings(excludes []*filter.Set) {
 			r.flows = append(r.flows, flow{job: i, from: rt, to: l, exclude: excludes[i]})
 		}
 	}
+	r.findNear()
 	for start := range r.places {
 		jobs := r.ringFrom(start)
 		if jobs == nil {
@@ -82,6 +87,45 @@ func (c *Config) refuseRings(excludes []*filter.Set) {
 			}
 		}
 	}
+}
+
+// findNear fills near, looking at each pair of sides once.
+func (r *rings) findNear() {
+	leaving := make([][]int, len(r.places))
+	for k, f := range r.flows {
+		leaving[f.from] = append(leaving[f.from], k)
+	}
+	r.near = make([][]int, len(r.places))
+	for a := range r.places {
+		r.near[a] = append(r.near[a], leaving[a]...)
+		for b := a + 1; b < len(r.places); b++ {
+			if r.related(a, b) {
+				r.near[a] = append(r.near[a], leaving[b]...)
+				r.near[b] = append(r.near[b], leaving[a]...)
+			}
+		}
+	}
+	// A walk tries the flows in the order of the jobs, whichever side it is at.
+	for _, n := range r.near {
+		slices.Sort(n)
+	}
+}
+
+// related reports whether one of two sides lies inside the other or is it.
+func (r *rings) related(a, b int) bool {
+	pa, pb := r.places[a], r.places[b]
+	if pa.local == "" || pb.local == "" {
+		_, in := r.holds(a, b)
+		_, out := r.holds(b, a)
+		return in || out
+	}
+	rel, err := filepath.Rel(pa.local, pb.local)
+	if err != nil {
+		return false
+	}
+	// b lies below a, or the way to it only climbs out of a.
+	steps := strings.Split(rel, string(filepath.Separator))
+	return steps[0] != ".." || !slices.ContainsFunc(steps, func(s string) bool { return s != ".." })
 }
 
 // add keeps a side's place, a folder on this machine by the spelling the disk
@@ -107,7 +151,8 @@ func (r *rings) ringFrom(start int) []int {
 	for len(queue) > 0 && len(seen) < ringSteps {
 		w := queue[0]
 		queue = queue[1:]
-		for _, f := range r.flows {
+		for _, k := range r.near[w.at.side] {
+			f := r.flows[k]
 			c := carry{flow: f, origin: w.origin}
 			if base, ok := r.under(f.from, w.at); ok {
 				if base != "" && keptOut(f.exclude, base) {
