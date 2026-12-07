@@ -132,9 +132,27 @@ func slot(ctx context.Context, upload bool, member string) (func(), error) {
 	select {
 	case ch <- struct{}{}:
 		return func() { <-ch }, nil
+	default:
+	}
+	if waiting, ok := ctx.Value(turnKey{}).(func(bool)); ok {
+		waiting(true)
+		defer waiting(false)
+	}
+	select {
+	case ch <- struct{}{}:
+		return func() { <-ch }, nil
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
+}
+
+type turnKey struct{}
+
+// WithTurns has every stream and upload under ctx tell waiting when it starts
+// to wait for its turn at the member and when the turn came, so a watch on the
+// transfer does not take the wait for a connection that died.
+func WithTurns(ctx context.Context, waiting func(bool)) context.Context {
+	return context.WithValue(ctx, turnKey{}, waiting)
 }
 
 // Fs is a folder in a share of another instance.

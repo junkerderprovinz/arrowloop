@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/rclone/rclone/fs"
@@ -261,15 +262,24 @@ func (e *stalledError) Error() string {
 // no bytes of it for stallAfter, send's context is cancelled and the copy is
 // left behind, as detach.Until leaves work that does not hear a stop. Only a
 // transfer under way is watched, since rclone compares a file before and after
-// it moves and an SFTP host takes minutes over the checksum of a film. A copy
-// within one remote may run on the server and count no bytes, so it is not
-// watched, and neither is one to a destination that uploads in chunks.
+// it moves and an SFTP host takes minutes over the checksum of a film, and
+// neither is one waiting for its turn at a paired device. A copy within one
+// remote may run on the server and count no bytes, so it is not watched, and
+// neither is one to a destination that uploads in chunks.
 func watched(ctx context.Context, dst, src fs.Fs, remote string, send func(context.Context) error) error {
 	if operations.SameConfig(dst, src) || !streams(dst) {
 		return send(ctx)
 	}
 	ctx, cancel := context.WithCancelCause(ctx)
 	defer cancel(nil)
+	var waiting atomic.Int32
+	ctx = peerfs.WithTurns(ctx, func(on bool) {
+		if on {
+			waiting.Add(1)
+		} else {
+			waiting.Add(-1)
+		}
+	})
 	done := make(chan struct{})
 	defer close(done)
 	go func() {
@@ -282,7 +292,7 @@ func watched(ctx context.Context, dst, src fs.Fs, remote string, send func(conte
 				return
 			case now := <-tick.C:
 				bytes, size, moving := transferring(ctx, remote)
-				if !moving || bytes != last || size >= 0 && bytes >= size {
+				if !moving || waiting.Load() > 0 || bytes != last || size >= 0 && bytes >= size {
 					last, since = bytes, now
 					continue
 				}
