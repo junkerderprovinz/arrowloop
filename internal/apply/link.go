@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/rclone/rclone/fs/rc"
 
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
+	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
 )
 
@@ -193,9 +195,9 @@ func (e *stalledError) Error() string {
 // transfer under way is watched, since rclone compares a file before and after
 // it moves and an SFTP host takes minutes over the checksum of a film. A copy
 // within one remote may run on the server and count no bytes, so it is not
-// watched.
+// watched, and neither is one to a destination that uploads in chunks.
 func watched(ctx context.Context, dst, src fs.Fs, remote string, send func(context.Context) error) error {
-	if operations.SameConfig(dst, src) {
+	if operations.SameConfig(dst, src) || !streams(dst) {
 		return send(ctx)
 	}
 	ctx, cancel := context.WithCancelCause(ctx)
@@ -229,6 +231,22 @@ func watched(ctx context.Context, dst, src fs.Fs, remote string, send func(conte
 		return stalled
 	}
 	return err
+}
+
+// streaming are the backends that send what they read as they read it, so a
+// count that stands still means nothing moves on the wire.
+var streaming = map[string]bool{"local": true, "sftp": true, "ftp": true, "smb": true, peerfs.Name: true}
+
+// streams reports whether a transfer to f may be watched. Backends that upload
+// in chunks, such as Drive, OneDrive, Dropbox, B2 and S3, count a chunk once
+// it is buffered and then send it for as long as a slow line takes, so they
+// are left to rclone's own idle timeout.
+func streams(f fs.Fs) bool {
+	name, _, _ := strings.Cut(f.Name(), "{")
+	if kind, ok := fs.ConfigMap("", nil, name, nil).Get("type"); ok {
+		name = kind
+	}
+	return streaming[name]
 }
 
 // transferring finds the transfer of remote among the run's, as rclone's

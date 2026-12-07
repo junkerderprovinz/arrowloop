@@ -1,6 +1,8 @@
 package apply
 
 import (
+	"bytes"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -14,28 +16,34 @@ import (
 
 	rclonefs "github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/accounting"
+	"github.com/rclone/rclone/fs/config"
 	"github.com/rclone/rclone/fs/fserrors"
 
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
+	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
 )
 
-// flaky is a destination across a network that goes away. While it is down
-// it answers nothing. A stalled upload takes its first bytes and then nothing
-// more, as a connection that died without a word, and only lets go once it is
-// given up.
+// flaky is a destination across a network that goes away, an SFTP host unless
+// kind names another backend. While it is down it answers nothing. A stalled
+// upload takes its first bytes and then nothing more, as a connection that
+// died without a word, and only lets go once it is given up. With holds set,
+// an upload reads its first chunk and then takes that long to send it before
+// it reads on, as a backend that uploads in chunks does.
 type flaky struct {
 	rclonefs.Fs
+	kind   string
 	down   atomic.Bool
 	stalls atomic.Int32
 	puts   atomic.Int32
 	refuse error
+	holds  time.Duration
 }
 
 var errNoNetwork = errors.New("dial tcp 192.0.2.7:22: connect: network is unreachable")
 
-func (f *flaky) Name() string { return "flaky" }
+func (f *flaky) Name() string { return cmp.Or(f.kind, "sftp") }
 
 func (f *flaky) Features() *rclonefs.Features {
 	ft := *f.Fs.Features()
@@ -68,6 +76,17 @@ func (f *flaky) Put(ctx context.Context, in io.Reader, src rclonefs.ObjectInfo, 
 		_, _ = io.CopyN(io.Discard, in, 4)
 		<-ctx.Done()
 		return nil, ctx.Err()
+	case f.holds > 0:
+		chunk := make([]byte, src.Size()/2)
+		if _, err := io.ReadFull(in, chunk); err != nil {
+			return nil, err
+		}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(f.holds):
+		}
+		in = io.MultiReader(bytes.NewReader(chunk), in)
 	}
 	return f.Fs.Put(ctx, in, src, options...)
 }
@@ -162,6 +181,46 @@ func TestATransferThatStopsMovingIsGivenUpAndSentAgain(t *testing.T) {
 	}
 	if waited := time.Since(started); waited > 10*time.Second {
 		t.Errorf("took %v to give up a transfer that stopped moving", waited)
+	}
+}
+
+func TestAnUploadSentInChunksIsNotGivenUpWhileAChunkIsOnItsWay(t *testing.T) {
+	quickly(t)
+	j := newCopyJob(t)
+	dst := &flaky{Fs: j.ends.Right, kind: "drive", holds: 3 * stallAfter}
+	j.ends.Right = dst
+	ctx := accounting.WithStatsGroup(context.Background(), t.Name())
+
+	res, err := j.run(ctx, j.films(t, 1))
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if !j.recorded(t, "film-00.mkv") {
+		t.Errorf("the file never arrived: %+v", res.Entries)
+	}
+	if got := connection(res); len(got) != 0 || dst.puts.Load() != 1 {
+		t.Errorf("a slow chunk was taken for a lost connection: %v after %d uploads", got, dst.puts.Load())
+	}
+}
+
+func TestOnlyADestinationThatSendsWhatItReadsIsWatched(t *testing.T) {
+	sections := map[string]string{"nas": "sftp", "photos": "drive", "paired": peerfs.Name, "bucket": "s3"}
+	for name, kind := range sections {
+		config.FileSetValue(name, "type", kind)
+	}
+	t.Cleanup(func() {
+		for name := range sections {
+			config.LoadedData().DeleteSection(name)
+		}
+	})
+	j := newCopyJob(t)
+	for name, want := range map[string]bool{
+		"nas": true, "paired": true, "sftp{4b2e}": true, "ftp": true, "smb": true, "local": true,
+		"photos": false, "bucket": false, "onedrive": false, "dropbox{19af}": false, "b2": false,
+	} {
+		if got := streams(&flaky{Fs: j.ends.Right, kind: name}); got != want {
+			t.Errorf("a destination named %q is watched: %v, want %v", name, got, want)
+		}
 	}
 }
 
