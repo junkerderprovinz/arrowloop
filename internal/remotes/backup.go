@@ -8,6 +8,7 @@ import (
 	"maps"
 
 	"github.com/rclone/rclone/fs/config"
+	"github.com/rclone/rclone/fs/fspath"
 
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
@@ -29,11 +30,12 @@ func Sections() map[string]map[string]string {
 
 // PutSections writes the targets of a backup. Each replaces a target of the
 // same name whole, so a key the backup lacks does not linger, and a target
-// the backup does not name stays as it is.
+// the backup does not name stays as it is. A name passes when rclone accepts
+// it, since a backup carries the rclone.conf a desktop adopted as it was.
 func PutSections(sections map[string]map[string]string) error {
 	for name, section := range sections {
-		if err := validName(name); err != nil {
-			return err
+		if err := fspath.CheckConfigName(name); err != nil {
+			return fmt.Errorf("the target %q in the backup: %w", name, err)
 		}
 		if section["type"] == "" {
 			return fmt.Errorf("the target %s in the backup has no type", name)

@@ -64,6 +64,34 @@ func TestPutSectionsRefusesATargetWithoutAType(t *testing.T) {
 	}
 }
 
+func TestPutSectionsRestoresATargetWhoseNameHasASpace(t *testing.T) {
+	useConfigFile(t, "[My Drive]\ntype = alias\nremote = /data\n")
+	doc, err := AddToBackup([]byte(`{"jobs":[]}`), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	useConfigFile(t, "")
+	_, sections, err := TakeFromBackup(doc, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := PutSections(sections); err != nil {
+		t.Fatal(err)
+	}
+	if got := Sections()["My Drive"]["remote"]; got != "/data" {
+		t.Errorf("the restored target reads %v", Sections())
+	}
+}
+
+func TestPutSectionsRefusesANameRcloneCannotRead(t *testing.T) {
+	useConfigFile(t, "[box]\ntype = alias\nremote = /data\n")
+
+	if err := PutSections(map[string]map[string]string{"nas:/x": {"type": "sftp"}}); err == nil {
+		t.Error("a target with a colon in its name was written")
+	}
+}
+
 func TestSameBackupLooksPastTheLock(t *testing.T) {
 	useConfigFile(t, "[nas]\ntype = sftp\nhost = nas.lan\npass = OBSCURED\n")
 	doc := []byte("{\n  \"jobs\": []\n}\n")
