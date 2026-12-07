@@ -186,6 +186,7 @@ type Decision struct {
 // versions of, with the outcome a choice before the run gives: the chosen
 // version under the plain name on both sides and the other in the trash.
 // Keeping both only records the decision, and one that fails becomes a skip.
+// A stopped context ends the run with the context's error.
 func Decide(ctx context.Context, ends Ends, db *state.DB, decisions []Decision, opt plan.Options, watcher Progress) (Result, error) {
 	t := &tally{progress: watcher}
 	t.logger, _ = watcher.(Logger)
@@ -213,6 +214,8 @@ func Decide(ctx context.Context, ends Ends, db *state.DB, decisions []Decision, 
 		case err == nil:
 		case errors.As(err, &dis):
 			return t.res, err
+		case ctx.Err() != nil:
+			return t.res, ctx.Err()
 		case errors.Is(err, errGone):
 			t.skip(d.Copy, "", plan.Because("conflictGone"))
 		default:
