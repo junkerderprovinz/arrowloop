@@ -40,7 +40,7 @@ class EngineService : Service() {
     @Volatile
     private var ours = false
 
-    /** Whether a run is under way. Only the thread doing it clears this. */
+    /** Whether a run is under way. Only its wrap-up clears this. */
     private val running = AtomicBoolean(false)
 
     /** Whether Android stopped the job this run was going on in. */
@@ -128,6 +128,12 @@ class EngineService : Service() {
      */
     private fun begin(wake: Boolean, changed: Boolean = false, then: () -> Unit = {}): Boolean {
         if (!running.compareAndSet(false, true)) return false
+        go(wake, changed, then)
+        return true
+    }
+
+    /** Does the run under way on a thread of its own, starting the engine again if a stop took it. */
+    private fun go(wake: Boolean, changed: Boolean, then: () -> Unit) {
         cut = false
         stopped = false
 
@@ -140,9 +146,12 @@ class EngineService : Service() {
             // open the engine belongs to the screens, and stopping it would
             // blank them.
             if (Engine.start(this)) ours = true
-            work(wake, changed, then)
+            val failed = !work(wake, changed)
+            // On the main thread, where the starts arrive: one asked for
+            // after the run last looked is either taken on there, or finds
+            // no run under way and begins its own.
+            main.post { wrapUp(then, failed) }
         }.start()
-        return true
     }
 
     /**
@@ -196,9 +205,9 @@ class EngineService : Service() {
     /**
      * Asks the engine to run whatever its cron expressions say is due after a
      * wake-up, then starts what automation apps asked for. Both block until the
-     * copying is done, hence the thread.
+     * copying is done, hence the thread. Reports whether the run got through.
      */
-    private fun work(wake: Boolean, changed: Boolean, then: () -> Unit) {
+    private fun work(wake: Boolean, changed: Boolean): Boolean {
         try {
             waitForEngine()
             Device.awaitUnblocked(this)
@@ -215,25 +224,23 @@ class EngineService : Service() {
                 Log.i(TAG, "started on request, ran ${it.ran} job(s), ${it.failed} failed")
                 report(it)
             }
+            return true
         } catch (e: Exception) {
             Log.w(TAG, "woke and could not run: ${e.javaClass.simpleName} ${e.message}")
             // A reason this app authored is shown translated, anything else as
             // the raw message.
             tellFailed { if (e is Silent) getString(e.said, *e.args) else e.message ?: "" }
-        } finally {
-            // On the main thread, where the starts arrive: one asked for
-            // after the run last looked is either taken on there, or finds
-            // no run under way and begins its own.
-            main.post { wrapUp(then) }
+            return false
         }
     }
 
     /** Ends the run and calls then, unless starts were asked for meanwhile, which the run goes on with. */
-    private fun wrapUp(then: () -> Unit) {
-        if (asked.isNotEmpty()) {
-            Thread { work(wake = false, changed = false, then) }.start()
+    private fun wrapUp(then: () -> Unit, failed: Boolean) {
+        if (carriesOn(asked.isNotEmpty(), failed, stopped)) {
+            go(wake = false, changed = false, then)
             return
         }
+        asked.clear()
         finish()
         running.set(false)
         then()
@@ -806,6 +813,15 @@ internal fun Due.with(run: Ran): Due {
         params = run.params,
     )
 }
+
+/**
+ * Whether a run that ended goes on with the starts asked for meanwhile. One
+ * that failed has told the failure, and its starts would fail the same way
+ * again. One the person stopped failed for the stop alone, and a start asked
+ * for after it has not been tried yet.
+ */
+internal fun carriesOn(waiting: Boolean, failed: Boolean, stopped: Boolean): Boolean =
+    waiting && (!failed || stopped)
 
 /** How a failed run is told. */
 internal enum class FailedNote { REASON, CUT, NONE }
