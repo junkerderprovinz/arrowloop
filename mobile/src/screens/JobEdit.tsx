@@ -104,18 +104,24 @@ export function JobEdit() {
   const { settings: engineSettings, reload: reloadSettings } = useEngineSettings(true);
   // A new job starts from the engine's own values for one, so it waits for them.
   const ready = Boolean(editing) || engineSettings !== null;
+  /**
+   * The name the job is saved under, which a rename looks up and replaces.
+   * A ref, since nothing renders from it.
+   */
+  const savedAs = useRef<string | undefined>(editing);
+
   useEffect(() => {
     if (!ready) return;
     api.config().then(
       (c) => {
         setJobs(c.jobs);
         setGroups(c.groups ?? []);
-        const found = editing ? c.jobs.find((j) => j.name === editing) : undefined;
+        const found = c.jobs.find((j) => j.name === savedAs.current);
         setJob((was) => was ?? (found ? { ...found } : startingJob(engineSettings?.newJob, t("edit.newJob"))));
       },
       (e: Error) => setError(e.message),
     );
-  }, [editing, t, ready]);
+  }, [t, ready]);
   const lists = (engineSettings?.excludeSets as Record<string, string[]> | undefined) ?? {};
   const emptySets = Object.keys(lists).filter((name) => lists[name]!.length === 0);
   const manageLists = () => nav.getParent()?.navigate("MoreTab", { screen: "Sync" });
@@ -132,12 +138,6 @@ export function JobEdit() {
   }, []);
   useEffect(readTargets, [readTargets]);
   useReadAgain(readTargets, false);
-
-  /**
-   * The name the job is saved under, which a rename looks up and replaces.
-   * A ref, since nothing renders from it.
-   */
-  const savedAs = useRef<string | undefined>(editing);
 
   // The engine's last refusal, read by Save to find the field it names.
   const refusal = useRef("");
@@ -206,21 +206,24 @@ export function JobEdit() {
 
   // A shared list may have been edited or removed behind Manage lists, so a
   // saved job reads itself and the lists again when it comes back into view.
-  // An edit still waiting to be written is kept.
+  // An edit still waiting to be written is kept. It goes by the name last
+  // written rather than the route's, which a rename sets while the name is
+  // still being typed: a read started then would put the old name back.
   useFocusEffect(
     useCallback(() => {
       reloadSettings();
-      if (!editing) return;
+      const name = savedAs.current;
+      if (!name) return;
       api.config().then(
         (c) => {
           setJobs(c.jobs);
           setGroups(c.groups ?? []);
-          const found = c.jobs.find((j) => j.name === (savedAs.current ?? editing));
+          const found = c.jobs.find((j) => j.name === name);
           if (found && !typed.waiting()) setJob({ ...found });
         },
         () => {},
       );
-    }, [editing, reloadSettings, typed]),
+    }, [reloadSettings, typed]),
   );
 
   const [saving, setSaving] = useState(false);
