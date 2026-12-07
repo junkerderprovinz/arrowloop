@@ -28,8 +28,8 @@ export function About({ hueIndex }: { hueIndex: number }) {
         onCrypto={() => setOpen('crypto')}
         // The window's wallet button logs in through a popup. Where the webview
         // cannot open one, PayPal's own donation page does the whole job.
-        onPaypal={async () => {
-          if (await popupsWork()) setOpen('paypal')
+        onPaypal={() => {
+          if (popupsWork()) setOpen('paypal')
           else openExternal(PAYPAL)
         }}
         paypalGlyph={<IconPayPal />}

@@ -93,32 +93,45 @@ afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
   for (const s of document.head.querySelectorAll('script')) s.remove()
-  delete (window as unknown as { runtime?: unknown }).runtime
+  serveFrom('http://localhost:3000/')
 })
 
-// The part of the Wails runtime the card uses, as the desktop build injects it.
-function desktop(platform: string) {
-  const runtime = {
-    BrowserOpenURL: vi.fn(),
-    Environment: vi.fn(async () => ({ buildType: 'production', platform, arch: 'amd64' })),
-  }
-  ;(window as unknown as { runtime?: typeof runtime }).runtime = runtime
-  return runtime
+function serveFrom(url: string) {
+  ;(window as unknown as { jsdom: { reconfigure(options: { url: string }): void } }).jsdom.reconfigure({ url })
+}
+
+/** A desktop window whose webview names the system in its user agent, with the runtime's endpoint behind fetch. */
+function desktop(userAgent: string) {
+  serveFrom('http://wails.localhost/')
+  vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent)
+  return vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 200 }))
+}
+
+/** The addresses the card handed to the runtime's Browser.OpenURL. */
+function opened(fetch: ReturnType<typeof desktop>): string[] {
+  return fetch.mock.calls
+    .filter(([path]) => path === '/wails/runtime')
+    .map(([, init]) => JSON.parse(String(init?.body)))
+    .filter((body) => body.object === 9 && body.method === 0)
+    .map((body) => body.args.url)
 }
 
 describe('the PayPal button in the desktop build', () => {
-  it.each(['darwin', 'linux'])('opens the donation page in the system browser on %s', async (platform) => {
-    const runtime = desktop(platform)
+  it.each([
+    ['macOS', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)'],
+    ['Linux', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko)'],
+  ])('opens the donation page in the system browser on %s', async (_, userAgent) => {
+    const fetch = desktop(userAgent)
     await openPaypal()
-    expect(runtime.BrowserOpenURL).toHaveBeenCalledWith('https://www.paypal.com/donate/?hosted_button_id=76FVV52TKXTUS')
+    expect(opened(fetch)).toEqual(['https://www.paypal.com/donate/?hosted_button_id=76FVV52TKXTUS'])
     expect(scripts).toEqual([])
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('keeps the PayPal window on Windows, where its popup works', async () => {
-    const runtime = desktop('windows')
+    const fetch = desktop('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0')
     await openPaypal()
-    expect(runtime.BrowserOpenURL).not.toHaveBeenCalled()
+    expect(opened(fetch)).toEqual([])
     expect(scripts).toHaveLength(1)
   })
 })
