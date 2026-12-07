@@ -16,6 +16,7 @@ import { JobChips } from "../jobChips";
 import { ListHead, ListSearch, Narrowed, type SortDir } from "../listHead";
 import { space, text } from "../theme";
 import { useReadAgain } from "../useEngine";
+import { newestRead } from "../newest";
 import {
   AxisLabel,
   Badge,
@@ -144,12 +145,15 @@ function FileLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void })
 
   // The jobs come with every load, so a list the engine could not give at
   // first, or a job made or renamed since, still names the sides.
+  const [ask] = useState(newestRead);
   const load = useCallback(async () => {
+    const current = ask();
     try {
       const [got, list] = await Promise.all([
         api.log({ job, contains: query, kinds: SHOWS[show], limit }),
         api.jobs().catch(() => null),
       ]);
+      if (!current()) return;
       setRows(got);
       if (list) {
         setJobs(list.map((j) => j.name));
@@ -157,9 +161,9 @@ function FileLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void })
       }
       setError("");
     } catch (e) {
-      setError((e as Error).message);
+      if (current()) setError((e as Error).message);
     }
-  }, [job, query, show, limit]);
+  }, [ask, job, query, show, limit]);
 
   useEffect(() => {
     void load();
@@ -378,17 +382,20 @@ function RunLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void }) 
   const [order, setOrder] = useState<string[]>([]);
   const [configs, setConfigs] = useState<Job[]>([]);
 
+  const [ask] = useState(newestRead);
   const load = useCallback(async () => {
+    const current = ask();
     try {
       const [got, jobs] = await Promise.all([api.history(100, true), api.jobs()]);
+      if (!current()) return;
       setRuns(got);
       setOrder(jobs.map((j) => j.name));
       setConfigs(jobs);
       setError("");
     } catch (e) {
-      setError((e as Error).message);
+      if (current()) setError((e as Error).message);
     }
-  }, []);
+  }, [ask]);
 
   useEffect(() => {
     void load();

@@ -288,22 +288,24 @@ function markXml(mark: Mark, ink: string, ground: string): string {
 function useRecentRuns() {
   const [newest, setNewest] = useState<Run | null | "none">(null);
   const [tally, setTally] = useState<Tally | null>(null);
+  const [ask] = useState(newestRead);
 
+  // The run and its counts are set together, so the card never shows one
+  // run's time with another's counts.
   const reload = useCallback(() => {
+    const current = ask();
     api.history(1).then(
-      (runs) => {
+      async (runs) => {
         const first = runs[0];
-        if (!first) {
-          setNewest("none");
-          return;
-        }
-        setNewest(first);
-        api.runSummary(first.ID).then(setTally, () => {});
+        const counts = first ? await api.runSummary(first.ID).catch(() => null) : null;
+        if (!current()) return;
+        setTally(counts);
+        setNewest(first ?? "none");
       },
       // The app already reports an engine that does not answer.
-      () => setNewest((was) => was ?? "none"),
+      () => current() && setNewest((was) => was ?? "none"),
     );
-  }, []);
+  }, [ask]);
 
   useEffect(reload, [reload]);
   useReadAgain(reload, ["finished"]);
