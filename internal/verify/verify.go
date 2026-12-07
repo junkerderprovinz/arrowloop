@@ -187,8 +187,12 @@ func Check(ctx context.Context, j job.Job, opt Opts) (Report, error) {
 	// The record is filtered as the sides are, or newly excluded paths would
 	// be reported as on neither side.
 	visible := make(map[string]state.Entry, len(prev))
+	excluded := scan.LeaveOutExcluded(scanOpt.FoldCase, left, right)
 	for key, entry := range prev {
 		if settings.Exclude.Excluded(entry.LeftPath) || settings.Exclude.Excluded(entry.RightPath) {
+			continue
+		}
+		if excluded(entry.LeftPath) || excluded(entry.RightPath) {
 			continue
 		}
 		visible[key] = entry

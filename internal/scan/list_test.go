@@ -216,3 +216,48 @@ func TestAListingLeavesNoStatsGroupBehind(t *testing.T) {
 		}
 	}
 }
+
+// A folder and a file hidden under one spelling are hidden under every other
+// spelling of their keys, on the other listing as in the record.
+func TestWhatOneSideExcludesIsLeftOutUnderEverySpelling(t *testing.T) {
+	exclude, err := filter.New([]string{"Projects", "Notes.TXT"})
+	if err != nil {
+		t.Fatalf("compile: %v", err)
+	}
+	list := func(names ...string) *Listing {
+		root := t.TempDir()
+		for _, rel := range names {
+			full := filepath.Join(root, filepath.FromSlash(rel))
+			if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+				t.Fatalf("mkdir: %v", err)
+			}
+			if err := os.WriteFile(full, []byte(rel), 0o644); err != nil {
+				t.Fatalf("write: %v", err)
+			}
+		}
+		f, err := fs.NewFs(context.Background(), root)
+		if err != nil {
+			t.Fatalf("fs: %v", err)
+		}
+		l, err := List(context.Background(), f, Options{FoldCase: true, Exclude: exclude})
+		if err != nil {
+			t.Fatalf("list: %v", err)
+		}
+		return l
+	}
+	hiding := list("Projects/plan.txt", "Notes.TXT")
+	shown := list("projects/plan.txt", "notes.txt", "kept.txt")
+
+	excluded := LeaveOutExcluded(true, hiding, shown)
+	for _, rel := range []string{"projects/plan.txt", "PROJECTS/old.txt", "notes.txt"} {
+		if !excluded(rel) {
+			t.Errorf("%s is not left out", rel)
+		}
+	}
+	if excluded("kept.txt") || excluded("projects-old/plan.txt") {
+		t.Error("a path under no excluded key is left out")
+	}
+	if len(hiding.Files) != 0 || len(shown.Files) != 1 || shown.Files["kept.txt"] == nil {
+		t.Errorf("the listings keep %d and %d files, want none and kept.txt", len(hiding.Files), len(shown.Files))
+	}
+}
