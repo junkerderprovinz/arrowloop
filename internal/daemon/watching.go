@@ -189,6 +189,8 @@ func (r *Runner) startWatcher(ctx, round context.Context, j job.Job, prev *watch
 			// The change arrived while the job was already working on it.
 		case errors.Is(err, ErrWithdrawn):
 			r.log("%s: %v", name, err)
+		case rec.Stopped:
+			r.log("%s: stopped before it finished", name)
 		case err != nil:
 			r.log("%s failed after a change: %v", name, err)
 		case rec.Changed():

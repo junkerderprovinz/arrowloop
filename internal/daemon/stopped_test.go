@@ -13,6 +13,7 @@ import (
 
 	"github.com/junkerderprovinz/arrowloop/internal/anomaly"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
+	"github.com/junkerderprovinz/arrowloop/internal/job"
 )
 
 // stopMidway starts the test job, stops it with stop once it has copied a few
@@ -24,16 +25,7 @@ func stopMidway(t *testing.T, r *Runner, stop func()) history.Run {
 		_, err := r.Run(context.Background(), "test")
 		done <- err
 	}()
-	deadline := time.Now().Add(30 * time.Second)
-	for {
-		if w := r.Working(); len(w) == 1 && w[0].Done >= 20 {
-			break
-		}
-		if time.Now().After(deadline) {
-			t.Fatal("the run never got going")
-		}
-		time.Sleep(time.Millisecond)
-	}
+	midway(t, r)
 	stop()
 	select {
 	case <-done:
@@ -45,6 +37,21 @@ func stopMidway(t *testing.T, r *Runner, stop func()) history.Run {
 		t.Fatalf("the log holds %d runs for one that was stopped", len(runs))
 	}
 	return runs[0]
+}
+
+// midway waits until the one run going has copied a few files.
+func midway(t *testing.T, r *Runner) {
+	t.Helper()
+	deadline := time.Now().Add(30 * time.Second)
+	for {
+		if w := r.Working(); len(w) == 1 && w[0].Done >= 20 {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the run never got going")
+		}
+		time.Sleep(time.Millisecond)
+	}
 }
 
 func copying(t *testing.T) (*Runner, string) {
@@ -138,5 +145,46 @@ func TestTheAfterCommandHearsTheRunWasStopped(t *testing.T) {
 	}
 	if strings.TrimSpace(string(got)) != "stopped" {
 		t.Errorf("the after command saw %q, want stopped", got)
+	}
+}
+
+// Stopping a job during a wake-up is no failure the phone should tell of, and
+// what the run copied before the stop still counts.
+func TestAStoppedRunInAWakeUpIsNoFailure(t *testing.T) {
+	r, _ := copying(t)
+	r.config().Jobs[0].Schedule = "0 3 * * *"
+	got := make(chan Due, 1)
+	go func() { got <- r.RunDue(context.Background()) }()
+	midway(t, r)
+	r.Cancel("test")
+
+	due := <-got
+	if len(due.Jobs) != 1 || !due.Jobs[0].Run.Stopped {
+		t.Fatalf("wake-up %+v, want the one run, stopped", due)
+	}
+	if due.Failed != 0 || due.Reason != "" {
+		t.Errorf("the stopped run counts as failed: %d failed, reason %q", due.Failed, due.Reason)
+	}
+	if due.Copied == 0 {
+		t.Error("the files the stopped run copied are not counted")
+	}
+}
+
+func TestAStoppedRunInAGroupIsNoFailure(t *testing.T) {
+	r, _ := copying(t)
+	r.config().Jobs[0].Group = "backup"
+	r.config().Groups = []job.Group{{ID: "backup", Name: "Backup"}}
+	log := &heard{}
+	r.log = log.log
+	done := make(chan error, 1)
+	go func() { done <- r.RunGroup(context.Background(), "backup") }()
+	midway(t, r)
+	r.Cancel("test")
+
+	if err := <-done; err != nil {
+		t.Errorf("the group ended with %v", err)
+	}
+	if log.said("failed") || !log.said("Backup: stopped after test did not finish") {
+		t.Errorf("the log says %q, want the group stopped after an unfinished run", log.lines)
 	}
 }

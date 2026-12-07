@@ -31,12 +31,12 @@ func (r *Runner) RunGroup(ctx context.Context, id string) error {
 	for i := 0; i < len(row); i++ {
 		rec, err := r.Run(turn, row[i])
 		switch {
-		case err != nil:
-			r.log("%s: stopped after %s failed", g.Name, r.nameOf(row[i]))
-			return err
 		case rec.Stopped || rec.Offline:
 			r.log("%s: stopped after %s did not finish", g.Name, r.nameOf(row[i]))
 			return nil
+		case err != nil:
+			r.log("%s: stopped after %s failed", g.Name, r.nameOf(row[i]))
+			return err
 		}
 		if next := r.nextAfter(row[i], rec, err); next != "" && !slices.Contains(row[i+1:], next) {
 			row = append(row, next)
