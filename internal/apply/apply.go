@@ -422,7 +422,7 @@ func RunVerified(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt
 	if watcher != nil {
 		watcher.Starting(t.total)
 	}
-	if err := roomToSetAside(ctx, ends, settingAside(ctx, p)); err != nil {
+	if err := t.roomToSetAside(ctx, ends, settingAside(ctx, p)); err != nil {
 		return t.res, err
 	}
 	runID := time.Now().UTC().Format(runIDLayout)
@@ -432,9 +432,12 @@ func RunVerified(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt
 		if d.Kind == plan.RemoveDir {
 			continue
 		}
-		if err := applyDir(ctx, ends, db, d); err != nil {
+		if err := t.steady(ctx, ends, []plan.Side{d.Dst}, func(ctx context.Context) error { return applyDir(ctx, ends, db, d) }); err != nil {
 			if ctx.Err() != nil {
 				return t.res, ctx.Err()
+			}
+			if errors.As(err, new(*LostError)) {
+				return t.res, err
 			}
 			if gone := ends.gone(); gone != nil {
 				return t.res, gone
@@ -458,9 +461,9 @@ func RunVerified(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt
 			t.skip(act.Path, "", why)
 			continue
 		}
-		if err := one(ctx, ends, rec, act, runID, opt, t); err != nil {
+		if err := t.steady(ctx, ends, reaches(act), func(ctx context.Context) error { return one(ctx, ends, rec, act, runID, opt, t) }); err != nil {
 			var dis *DisagreementError
-			if errors.As(err, &dis) {
+			if errors.As(err, &dis) || errors.As(err, new(*LostError)) {
 				return t.res, err
 			}
 			if ctx.Err() != nil {
@@ -489,9 +492,11 @@ func RunVerified(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt
 	for _, act := range p.Agreed {
 		left, right := act.Names()
 		t.passed(spelled(act))
-		if err := rec.settle(ctx, act.Path, left, right, false); err != nil {
+		if err := t.steady(ctx, ends, []plan.Side{plan.Left, plan.Right}, func(ctx context.Context) error {
+			return rec.settle(ctx, act.Path, left, right, false)
+		}); err != nil {
 			var dis *DisagreementError
-			if errors.As(err, &dis) {
+			if errors.As(err, &dis) || errors.As(err, new(*LostError)) {
 				return t.res, err
 			}
 			if ctx.Err() != nil {
@@ -519,9 +524,12 @@ func RunVerified(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt
 		if d.Kind != plan.RemoveDir {
 			continue
 		}
-		if err := applyDir(ctx, ends, db, d); err != nil {
+		if err := t.steady(ctx, ends, []plan.Side{d.Dst}, func(ctx context.Context) error { return applyDir(ctx, ends, db, d) }); err != nil {
 			if ctx.Err() != nil {
 				return t.res, ctx.Err()
+			}
+			if errors.As(err, new(*LostError)) {
+				return t.res, err
 			}
 			if gone := ends.gone(); gone != nil {
 				return t.res, gone
@@ -572,9 +580,11 @@ func (t *tally) forEach(ctx context.Context, ends Ends, acts []plan.Action, work
 					}
 					return
 				}
-				err := fn(ctx, act)
-				for act.Kind != plan.Conflict && cutOff(err) && ctx.Err() == nil {
-					err = t.link.recover(ctx, ends.cutFrom(ctx, reaches(act)...), err, func(ctx context.Context) error { return fn(ctx, act) })
+				var err error
+				if act.Kind == plan.Conflict {
+					err = fn(ctx, act)
+				} else {
+					err = t.steady(ctx, ends, reaches(act), func(ctx context.Context) error { return fn(ctx, act) })
 				}
 				if err != nil {
 					var dis *DisagreementError
@@ -963,22 +973,30 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 		if act.Dst == plan.Right {
 			from, over = act.LeftNow, act.RightNow
 		}
-		if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, over, opt.ModWindow); err != nil {
-			return err
+		done := progressOf(ctx)
+		if !done.landed {
+			if !done.clear.made(ctx, dst, act.DstPath) {
+				if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, over, opt.ModWindow); err != nil {
+					return err
+				}
+				done.clear.tried = true
+				// A failure to keep the old version stops the copy, since the
+				// promise is that the old content is kept before the new
+				// content lands.
+				if err := keepVersion(ctx, dst, act.DstPath, runID); err != nil {
+					return err
+				}
+			}
+			if err := retrying(ctx, func() error {
+				return sendFile(again(ctx, act), dst, src, act.DstPath, act.SrcPath, from, over)
+			}); err != nil {
+				return sourceTrouble(ctx, src, act, err)
+			}
+			done.landed = true
+			t.count(func(r *Result) { r.Copied++ })
+			// The source's size is what was just written.
+			t.sized("copy", act.DstPath, act.Dst.String(), replacing(over), sizeOf(from))
 		}
-		// A failure to keep the old version stops the copy, since the promise
-		// is that the old content is kept before the new content lands.
-		if err := keepVersion(ctx, dst, act.DstPath, runID); err != nil {
-			return err
-		}
-		if err := retrying(ctx, func() error {
-			return sendFile(again(ctx, act), dst, src, act.DstPath, act.SrcPath, from, over)
-		}); err != nil {
-			return sourceTrouble(ctx, src, act, err)
-		}
-		t.count(func(r *Result) { r.Copied++ })
-		// The source's size is what was just written.
-		t.sized("copy", act.DstPath, act.Dst.String(), replacing(over), sizeOf(from))
 		left, right := act.Names()
 		return rec.settle(ctx, act.Path, left, right, true)
 
@@ -991,32 +1009,45 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 		if act.Dst == plan.Right {
 			sent, over = act.LeftNow, act.RightNow
 		}
-		if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, over, opt.ModWindow); err != nil {
-			return err
-		}
-		if act.Aside && over != nil {
-			aside := conflictName(over.Path, act.Dst, runID)
-			if err := trash.Move(ctx, dst, aside, over.Path); err != nil {
-				return err
+		done := progressOf(ctx)
+		if !done.landed {
+			if !done.clear.made(ctx, dst, act.DstPath) {
+				if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, over, opt.ModWindow); err != nil {
+					return err
+				}
+				done.clear.tried = true
+				if act.Aside && over != nil {
+					aside := conflictName(over.Path, act.Dst, runID)
+					if err := trash.Move(ctx, dst, aside, over.Path); err != nil {
+						return err
+					}
+					t.logged(Entry{Kind: "move", Side: act.Dst.String(), Path: aside, Note: over.Path, Size: over.Size})
+				} else if err := keepVersion(ctx, dst, act.DstPath, runID); err != nil {
+					return err
+				}
 			}
-			t.logged(Entry{Kind: "move", Side: act.Dst.String(), Path: aside, Note: over.Path, Size: over.Size})
-			over = nil
-		} else if err := keepVersion(ctx, dst, act.DstPath, runID); err != nil {
-			return err
+			if act.Aside {
+				over = nil
+			}
+			if err := retrying(ctx, func() error {
+				return sendFile(ctx, dst, src, act.DstPath, act.SrcPath, sent, over)
+			}); err != nil {
+				return sourceTrouble(ctx, src, act, err)
+			}
+			done.landed = true
+			t.count(func(r *Result) { r.Copied++ })
+			t.sized("copy", act.DstPath, act.Dst.String(), replacing(over), sizeOf(sent))
 		}
-		if err := retrying(ctx, func() error {
-			return sendFile(ctx, dst, src, act.DstPath, act.SrcPath, sent, over)
-		}); err != nil {
-			return sourceTrouble(ctx, src, act, err)
-		}
-		t.count(func(r *Result) { r.Copied++ })
-		t.sized("copy", act.DstPath, act.Dst.String(), replacing(over), sizeOf(sent))
 
 		// Into the source side's own bin, like every other removal.
-		if sent != nil {
-			if err := discard(ctx, src, sent.Object(), runID); err != nil {
-				return err
+		if sent != nil && !done.discarded {
+			if !done.discard.made(ctx, src, act.SrcPath) {
+				done.discard.tried = true
+				if err := discard(ctx, src, sent.Object(), runID); err != nil {
+					return err
+				}
 			}
+			done.discarded = true
 			t.count(func(r *Result) { r.Moved++ })
 			t.sized("move", act.SrcPath, act.Src.String(), NoteRelocated, sent.Size)
 		}
@@ -1031,20 +1062,28 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 		if act.Dst == plan.Right {
 			renamed, there = act.LeftNow, act.RightNow
 		}
-		// MoveFile replaces whatever holds the new name. A side that ignores
-		// case finds the file itself there when only the case changes.
-		if !strings.EqualFold(act.DstPath, act.OldDstPath) {
-			if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, there, opt.ModWindow); err != nil {
-				return err
+		done := progressOf(ctx)
+		if !done.landed {
+			if !done.clear.made(ctx, dst, act.OldDstPath) {
+				// MoveFile replaces whatever holds the new name. A side that
+				// ignores case finds the file itself there when only the case
+				// changes.
+				if !strings.EqualFold(act.DstPath, act.OldDstPath) {
+					if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, there, opt.ModWindow); err != nil {
+						return err
+					}
+				}
+				done.clear.tried = true
+				if err := retrying(ctx, func() error {
+					return trash.Move(ctx, dst, act.DstPath, act.OldDstPath)
+				}); err != nil {
+					return err
+				}
 			}
+			done.landed = true
+			t.count(func(r *Result) { r.Moved++ })
+			t.sized("move", act.DstPath, act.Dst.String(), act.OldDstPath, sizeOf(renamed))
 		}
-		if err := retrying(ctx, func() error {
-			return trash.Move(ctx, dst, act.DstPath, act.OldDstPath)
-		}); err != nil {
-			return err
-		}
-		t.count(func(r *Result) { r.Moved++ })
-		t.sized("move", act.DstPath, act.Dst.String(), act.OldDstPath, sizeOf(renamed))
 		if err := rec.db.Forget(ctx, pathid.Key(act.OldDstPath, opt.FoldCase)); err != nil {
 			return err
 		}
@@ -1063,12 +1102,16 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 		if live == nil {
 			return rec.db.Forget(ctx, act.Path)
 		}
-		obj, err := asScanned(ctx, ends.side(act.Dst), act.Dst, live.Path, live, opt.ModWindow)
-		if err != nil {
-			return err
-		}
-		if err := discard(ctx, ends.side(act.Dst), obj, runID); err != nil {
-			return err
+		dst, done := ends.side(act.Dst), progressOf(ctx)
+		if !done.clear.made(ctx, dst, live.Path) {
+			obj, err := asScanned(ctx, dst, act.Dst, live.Path, live, opt.ModWindow)
+			if err != nil {
+				return err
+			}
+			done.clear.tried = true
+			if err := discard(ctx, dst, obj, runID); err != nil {
+				return err
+			}
 		}
 		t.count(func(r *Result) { r.Trashed++ })
 		binned := ""

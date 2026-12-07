@@ -32,7 +32,8 @@ import (
 // upload takes its first bytes and then nothing more, as a connection that
 // died without a word, and only lets go once it is given up. With holds set,
 // an upload reads its first chunk and then takes that long to send it before
-// it reads on, as a backend that uploads in chunks does.
+// it reads on, as a backend that uploads in chunks does. With cut set, as many
+// uploads under that name as drops says break off before they get anywhere.
 type flaky struct {
 	rclonefs.Fs
 	kind   string
@@ -41,6 +42,8 @@ type flaky struct {
 	puts   atomic.Int32
 	refuse error
 	holds  time.Duration
+	cut    string
+	drops  atomic.Int32
 }
 
 var errNoNetwork = errors.New("dial tcp 192.0.2.7:22: connect: network is unreachable")
@@ -67,12 +70,21 @@ func (f *flaky) List(ctx context.Context, dir string) (rclonefs.DirEntries, erro
 	return f.Fs.List(ctx, dir)
 }
 
+func (f *flaky) Mkdir(ctx context.Context, dir string) error {
+	if f.down.Load() {
+		return errNoNetwork
+	}
+	return f.Fs.Mkdir(ctx, dir)
+}
+
 func (f *flaky) Put(ctx context.Context, in io.Reader, src rclonefs.ObjectInfo, options ...rclonefs.OpenOption) (rclonefs.Object, error) {
 	f.puts.Add(1)
 	switch {
 	case f.refuse != nil:
 		return nil, f.refuse
 	case f.down.Load():
+		return nil, errNoNetwork
+	case f.cut != "" && strings.HasPrefix(src.Remote(), f.cut) && f.drops.Add(-1) >= 0:
 		return nil, errNoNetwork
 	case f.stalls.Add(-1) >= 0:
 		_, _ = io.CopyN(io.Discard, in, 4)
@@ -361,5 +373,148 @@ func TestARunBetweenTwoServersNamesTheOneThatWentAway(t *testing.T) {
 		if e.Kind == KindConnection && e.Side != "left" {
 			t.Errorf("a line about the connection names the %s side: %+v", e.Side, e)
 		}
+	}
+}
+
+func TestARunThatLosesTheConnectionBeforeItsFirstChangeWaitsForIt(t *testing.T) {
+	quickly(t)
+	j := newCopyJob(t)
+	writeAt(t, filepath.Join(j.right, "old.txt"), "old words", j.stamp)
+	dst := &flaky{Fs: j.ends.Right}
+	dst.down.Store(true)
+	j.ends.Right = dst
+	p := &plan.Plan{Actions: []plan.Action{{
+		Kind: plan.Delete, Path: "old.txt", Src: plan.Left, Dst: plan.Right, DstPath: "old.txt",
+		RightNow: &scan.Entry{Path: "old.txt", Size: 9, Mod: j.stamp},
+	}}}
+
+	res, err := RunWatched(context.Background(), j.ends, j.db, p, plan.Options{ModWindow: 2 * time.Second, Transfers: 1}, &listening{back: 2, dst: dst})
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if res.Trashed != 1 {
+		t.Errorf("trashed %d of 1 once the connection was back: %+v", res.Trashed, res.Entries)
+	}
+	if got := strings.Join(connection(res), " "); got != "connectionLost connectionRetry connectionRetry connectionBack" {
+		t.Errorf("the log says %q about the connection", got)
+	}
+}
+
+func TestRenamesWaitForTheConnectionLikeCopiesDo(t *testing.T) {
+	quickly(t)
+	j := newCopyJob(t)
+	p := &plan.Plan{}
+	for i := range 5 {
+		was, name := fmt.Sprintf("draft-%d.txt", i), fmt.Sprintf("final-%d.txt", i)
+		writeAt(t, filepath.Join(j.left, name), "words", j.stamp)
+		writeAt(t, filepath.Join(j.right, was), "words", j.stamp)
+		p.Actions = append(p.Actions, plan.Action{
+			Kind: plan.Move, Path: name, Src: plan.Left, Dst: plan.Right, SrcPath: name, DstPath: name, OldDstPath: was,
+			LeftNow: &scan.Entry{Path: name, Size: 5, Mod: j.stamp},
+		})
+	}
+	dst := &flaky{Fs: j.ends.Right}
+	dst.down.Store(true)
+	j.ends.Right = dst
+
+	res, err := RunWatched(context.Background(), j.ends, j.db, p, plan.Options{ModWindow: 2 * time.Second, Transfers: 1}, &listening{back: 2, dst: dst})
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if res.Moved != 5 || skips(res) != 0 {
+		t.Errorf("renamed %d of 5 and left %d for later: %+v", res.Moved, skips(res), res.Entries)
+	}
+	if got := strings.Join(connection(res), " "); got != "connectionLost connectionRetry connectionRetry connectionBack" {
+		t.Errorf("the log says %q about the connection", got)
+	}
+}
+
+func TestRenamesStopTheRunOnceTheConnectionStaysAway(t *testing.T) {
+	quickly(t)
+	j := newCopyJob(t)
+	writeAt(t, filepath.Join(j.left, "final.txt"), "words", j.stamp)
+	writeAt(t, filepath.Join(j.right, "draft.txt"), "words", j.stamp)
+	dst := &flaky{Fs: j.ends.Right}
+	dst.down.Store(true)
+	j.ends.Right = dst
+	p := &plan.Plan{Actions: []plan.Action{{
+		Kind: plan.Move, Path: "final.txt", Src: plan.Left, Dst: plan.Right, SrcPath: "final.txt", DstPath: "final.txt", OldDstPath: "draft.txt",
+		LeftNow: &scan.Entry{Path: "final.txt", Size: 5, Mod: j.stamp},
+	}}}
+
+	res, err := j.run(context.Background(), p)
+	var lost *LostError
+	if !errors.As(err, &lost) || lost.Side != plan.Right {
+		t.Fatalf("run = %v, want the right side lost", err)
+	}
+	if n := skips(res); n != 0 {
+		t.Errorf("the run reported %d renames as failed", n)
+	}
+}
+
+func TestAnOverwriteThatLostTheConnectionLandsOnceItIsBackWithVersionsKept(t *testing.T) {
+	quickly(t)
+	j := newCopyJob(t)
+	writeAt(t, filepath.Join(j.left, "doc.txt"), "the new words", j.stamp)
+	writeAt(t, filepath.Join(j.right, "doc.txt"), "old words", j.stamp.Add(-time.Hour))
+	dst := &flaky{Fs: j.ends.Right, cut: "doc.txt"}
+	dst.drops.Store(1)
+	j.ends.Right = dst
+	p := &plan.Plan{Actions: []plan.Action{{
+		Kind: plan.Copy, Path: "doc.txt", Src: plan.Left, Dst: plan.Right, SrcPath: "doc.txt", DstPath: "doc.txt",
+		LeftNow:  &scan.Entry{Path: "doc.txt", Size: 13, Mod: j.stamp},
+		RightNow: &scan.Entry{Path: "doc.txt", Size: 9, Mod: j.stamp.Add(-time.Hour)},
+	}}}
+
+	res, err := j.run(WithVersions(context.Background(), 3), p)
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if res.Copied != 1 || skips(res) != 0 {
+		t.Errorf("copied %d and skipped %d once the connection was back: %+v", res.Copied, skips(res), res.Entries)
+	}
+	if got, _ := os.ReadFile(filepath.Join(j.right, "doc.txt")); string(got) != "the new words" {
+		t.Errorf("the right side holds %q", got)
+	}
+	kept := false
+	_ = filepath.WalkDir(filepath.Join(j.right, scan.MetaDir), func(path string, d os.DirEntry, err error) error {
+		if got, _ := os.ReadFile(path); err == nil && !d.IsDir() && string(got) == "old words" {
+			kept = true
+		}
+		return nil
+	})
+	if !kept {
+		t.Error("the old version was not kept")
+	}
+}
+
+func TestAMovedFileLeavesItsSourceOnceTheConnectionIsBack(t *testing.T) {
+	quickly(t)
+	j := newCopyJob(t)
+	writeAt(t, filepath.Join(j.left, "photo.jpg"), "a photo", j.stamp)
+	src := &flaky{Fs: j.ends.Left, cut: scan.TrashDir}
+	src.drops.Store(1)
+	j.ends.Left = src
+	listing, err := scan.List(context.Background(), src, scan.Options{})
+	if err != nil {
+		t.Fatalf("scan: %v", err)
+	}
+	p := &plan.Plan{Actions: []plan.Action{{
+		Kind: plan.Relocate, Path: "photo.jpg", Src: plan.Left, Dst: plan.Right, SrcPath: "photo.jpg", DstPath: "photo.jpg",
+		LeftNow: listing.Files["photo.jpg"],
+	}}}
+
+	res, err := j.run(context.Background(), p)
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if res.Copied != 1 || res.Moved != 1 || skips(res) != 0 {
+		t.Errorf("copied %d, took %d off the source and skipped %d: %+v", res.Copied, res.Moved, skips(res), res.Entries)
+	}
+	if _, err := os.Stat(filepath.Join(j.left, "photo.jpg")); err == nil {
+		t.Error("the file is still on the source")
+	}
+	if _, err := os.Stat(filepath.Join(j.right, "photo.jpg")); err != nil {
+		t.Errorf("the file did not arrive: %v", err)
 	}
 }

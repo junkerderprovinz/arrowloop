@@ -185,6 +185,51 @@ func reaches(act plan.Action) []plan.Side {
 	return []plan.Side{act.Dst}
 }
 
+// steady runs step, and while it lost the connection to one of the sides it
+// talks to, makes it again after each of the link's waits. The step's progress
+// goes along from try to try.
+func (t *tally) steady(ctx context.Context, ends Ends, sides []plan.Side, step func(context.Context) error) error {
+	ctx = context.WithValue(ctx, progressKey{}, &progress{})
+	err := step(ctx)
+	for cutOff(err) && ctx.Err() == nil {
+		err = t.link.recover(ctx, ends.cutFrom(ctx, sides...), err, step)
+	}
+	return err
+}
+
+// progress is how far a step got over its tries, so a try made once the
+// connection is back takes up where the last one broke off instead of meeting
+// its own work as a change somebody else made.
+type progress struct {
+	clear     change // the destination's file going aside, into the trash or to its new name
+	landed    bool   // the step's copy or rename went through and was counted
+	discard   change // a moved file leaving its source
+	discarded bool
+}
+
+type progressKey struct{}
+
+func progressOf(ctx context.Context) *progress {
+	if p, ok := ctx.Value(progressKey{}).(*progress); ok {
+		return p
+	}
+	return &progress{}
+}
+
+// change is a change that takes a file away from where it was. A lost
+// connection can take its answer after the change went through.
+type change struct{ tried bool }
+
+// made reports whether an earlier try of the change went through: it was
+// tried, and the file is no longer at remote.
+func (c *change) made(ctx context.Context, f fs.Fs, remote string) bool {
+	if !c.tried {
+		return false
+	}
+	_, err := f.NewObject(ctx, remote)
+	return errors.Is(err, fs.ErrorObjectNotFound)
+}
+
 // onceKey marks a step that is tried again after a lost connection, which the
 // link already paces, so retrying makes one attempt only.
 type onceKey struct{}
