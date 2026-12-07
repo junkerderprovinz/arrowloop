@@ -15,6 +15,7 @@ import type { JobsStack, Nav } from "../nav";
 import { space, text } from "../theme";
 import { useEngineSettings } from "../settings";
 import { useReadAgain } from "../useEngine";
+import { settler } from "../settle";
 import { DEVICE, sideMark } from "../sideRow";
 import { remoteOf, sideName, sidePair } from "../sides";
 import { isAccount } from "../space";
@@ -138,7 +139,6 @@ export function JobEdit() {
    */
   const savedAs = useRef<string | undefined>(editing);
 
-  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The engine's last refusal, read by Save to find the field it names.
   const refusal = useRef("");
 
@@ -178,6 +178,9 @@ export function JobEdit() {
     },
     [t, remotes],
   );
+  const latestPersist = useRef(persist);
+  latestPersist.current = persist;
+  const [typed] = useState(() => settler<JobConfig>(WRITE_AFTER, (next) => void latestPersist.current(next)));
 
   /**
    * Changes a field. A saved job writes itself: `now` at once, for switches
@@ -191,17 +194,12 @@ export function JobEdit() {
         if (!old) return old;
         const next = { ...old, ...patch };
         if (!editing) return next;
-        if (pending.current) clearTimeout(pending.current);
-        if (now) void persist(next);
-        else
-          pending.current = setTimeout(() => {
-            pending.current = null;
-            void persist(next);
-          }, WRITE_AFTER);
+        if (now) typed.now(next);
+        else typed.later(next);
         return next;
       });
     },
-    [persist, editing],
+    [typed, editing],
   );
 
   // A shared list may have been edited or removed behind Manage lists, so a
@@ -216,23 +214,20 @@ export function JobEdit() {
           setJobs(c.jobs);
           setGroups(c.groups ?? []);
           const found = c.jobs.find((j) => j.name === (savedAs.current ?? editing));
-          if (found && !pending.current) setJob({ ...found });
+          if (found && !typed.waiting()) setJob({ ...found });
         },
         () => {},
       );
-    }, [editing, reloadSettings]),
+    }, [editing, reloadSettings, typed]),
   );
 
   const [saving, setSaving] = useState(false);
   // A counter rather than a flag, so every refused attempt shakes the button.
   const [refused, setRefused] = useState(0);
 
-  useEffect(
-    () => () => {
-      if (pending.current) clearTimeout(pending.current);
-    },
-    [],
-  );
+  // Back closes the screen as if it had saved, so a change still settling
+  // goes out as it leaves.
+  useEffect(() => () => typed.flush(), [typed]);
 
   // A new job says what is missing once its Save was refused; a saved job,
   // which writes itself, says so at once, since nothing else would.
@@ -284,7 +279,7 @@ export function JobEdit() {
         // Not "destructive": GlimStone paints no delete red, dialogs included.
         onPress: async () => {
           // A typed change still waiting to be written would bring the job back.
-          if (pending.current) clearTimeout(pending.current);
+          typed.drop();
           try {
             // Read again, so a change made elsewhere since the screen opened
             // is not written back.
@@ -328,8 +323,7 @@ export function JobEdit() {
       reveal(found.spot);
       return;
     }
-    if (pending.current) clearTimeout(pending.current);
-    pending.current = null;
+    typed.drop();
     setSaving(true);
     const written = await persist(job);
     setSaving(false);
