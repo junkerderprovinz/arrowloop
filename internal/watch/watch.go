@@ -239,6 +239,11 @@ func (w *Watcher) interesting(ev fsnotify.Event) bool {
 		if err != nil || strings.HasPrefix(rel, "..") {
 			continue
 		}
+		// A change reported at the root itself stands for anything under it,
+		// and a pattern such as .* would match its name, ".".
+		if rel == "." {
+			return true
+		}
 		rel = filepath.ToSlash(rel)
 		if scan.IsReserved(rel) {
 			return false
