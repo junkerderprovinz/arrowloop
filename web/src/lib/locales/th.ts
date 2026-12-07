@@ -386,6 +386,7 @@ const th: Translations = {
   'failure.leftTwice': 'มีบางไฟล์ที่ย้ายไม่ได้สองรอบติดกัน รายการของรอบนี้บอกว่าไฟล์ใดและเพราะอะไร',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'ไฟล์อื่นที่เลื่อนไว้ก่อน: {count}',
+  'failure.leftTwice.ignoreDenied': 'เมื่อเปิด “{option}” ในงาน ไฟล์ที่ ArrowLoop ไม่มีสิทธิ์เข้าถึงจะไม่ทำให้รอบล้มเหลวอีก',
   'anomaly.say.overdue': 'การทำงานครั้งล่าสุดคือเมื่อ {count} วันก่อน และรอบตามกำหนดถัดจากนั้นเลยกำหนดแล้ว',
   'anomaly.where.delete': 'ถูกลบ: {from} จะถูกลบออก: {to}',
   'anomaly.where.change': 'ถูกเปลี่ยน: {from} จะถูกเขียนทับ: {to}',

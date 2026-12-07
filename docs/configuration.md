@@ -133,7 +133,9 @@ carries it fails every second run. `ignoreDenied`, **Ignore files ArrowLoop may
 not access** in the job form, leaves such files out of that rule. They are
 still left alone and listed in the run with their reason, so you can see what
 was not copied. A folder ArrowLoop may not list counts the same way: the run
-leaves it alone on both sides and lists it. A file left for later for another
+leaves it alone on both sides and lists it. So does a file that shows up in its
+folder and is then reported missing when ArrowLoop opens it, which is how
+Android keeps some files of other apps on a memory card. A file left for later for another
 reason, such as a full disk, still fails the run, and so does a server that
 refuses the SSH key, which is a sign-in problem rather than a file's.
 

@@ -386,6 +386,7 @@ const sl: Translations = {
   'failure.leftTwice': 'Nekaterih datotek ni bilo mogoče prenesti v dveh tekih zapored. Seznam teka pove, katerih in zakaj.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Še datoteke, odložene za pozneje: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Ko je v opravilu vklopljeno „{option}“, datoteke, do katerih ArrowLoop nima dostopa, ne povzročijo več neuspeha teka.',
   'anomaly.say.overdue': 'Zadnji zagon je bil pred {count} dnevi, načrtovani zagon za njim pa zamuja.',
   'anomaly.where.delete': 'Izbrisano: {from}. Bi bilo odstranjeno: {to}.',
   'anomaly.where.change': 'Spremenjeno: {from}. Bi bilo prepisano: {to}.',

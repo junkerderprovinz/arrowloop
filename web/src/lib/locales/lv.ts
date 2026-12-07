@@ -386,6 +386,7 @@ const lv: Translations = {
   'failure.leftTwice': 'Dažus failus neizdevās pārnest divās izpildēs pēc kārtas. Izpildes sarakstā redzams, kurus un kāpēc.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Vēl vēlākam atlikti faili: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Ja uzdevumā ir ieslēgts „{option}“, faili, kuriem ArrowLoop nav piekļuves, vairs neizgāž izpildi.',
   'anomaly.say.overdue': 'Pēdējā palaišana bija pirms {count} d., un nākamā plānotā palaišana kavējas.',
   'anomaly.where.delete': 'Izdzēsts: {from}. Tiktu noņemts: {to}.',
   'anomaly.where.change': 'Mainīts: {from}. Tiktu pārrakstīts: {to}.',

@@ -386,6 +386,7 @@ const hu: Translations = {
   'failure.leftTwice': 'Néhány fájlt két egymást követő futásban sem sikerült átvinni. A futás listája megmondja, melyeket és miért.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'További későbbre hagyott fájlok: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Ha a feladatban be van kapcsolva a(z) „{option}” beállítás, azok a fájlok, amelyekhez az ArrowLoopnak nincs hozzáférése, már nem hiúsítják meg a futást.',
   'anomaly.say.overdue': 'Az utolsó futás {count} napja volt, és az utána ütemezett futás késésben van.',
   'anomaly.where.delete': 'Törölve: {from}. Eltávolításra kerülne: {to}.',
   'anomaly.where.change': 'Módosítva: {from}. Felülírásra kerülne: {to}.',

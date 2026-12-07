@@ -71,6 +71,17 @@ test("a file left twice whose reason has no code keeps the engine's English", ()
   );
 });
 
+test("files the system keeps from ArrowLoop name the option that lets them pass", () => {
+  const failure = {
+    code: "leftTwice",
+    twice: {
+      files: [{ path: "Android/data/.nomedia", code: "", text: "Copy failed." }],
+      denied: true,
+    },
+  };
+  assert.ok(failureLine("left for later in two runs in a row: Android/data/.nomedia", failure, t, "de", spell).includes(`„${de["edit.ignoreDenied"]}“`));
+});
+
 test("a sentence missing from a table falls back to English", () => {
   assert.equal(translator({})("side.left"), "left");
 });

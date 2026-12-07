@@ -386,6 +386,7 @@ const bg: Translations = {
   'failure.leftTwice': 'Някои файлове не можаха да бъдат пренесени в две поредни изпълнения. Списъкът на изпълнението показва кои и защо.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Още файлове, оставени за по-късно: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Когато „{option}“ е включено в задачата, файлове, до които ArrowLoop няма достъп, вече не провалят изпълнение.',
   'anomaly.say.overdue': 'Последното изпълнение беше преди {count} дни, а планираното след него е просрочено.',
   'anomaly.where.delete': 'Изтрито: {from}. Ще бъде премахнато: {to}.',
   'anomaly.where.change': 'Променено: {from}. Ще бъде презаписано: {to}.',

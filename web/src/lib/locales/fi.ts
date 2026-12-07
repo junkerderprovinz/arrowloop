@@ -386,6 +386,7 @@ const fi: Translations = {
   'failure.leftTwice': 'Joitakin tiedostoja ei saatu siirrettyä kahdessa peräkkäisessä ajossa. Ajon luettelo kertoo mitkä ja miksi.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Lisää myöhemmäksi jätettyjä tiedostoja: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Kun työssä on "{option}" päällä, tiedostot, joihin ArrowLoopilla ei ole pääsyä, eivät enää kaada ajoa.',
   'anomaly.say.overdue': 'Viimeisin ajo oli {count} päivää sitten, ja sen jälkeinen aikataulun mukainen ajo on myöhässä.',
   'anomaly.where.delete': 'Poistettu: {from}. Poistettaisiin: {to}.',
   'anomaly.where.change': 'Muutettu: {from}. Ylikirjoitettaisiin: {to}.',

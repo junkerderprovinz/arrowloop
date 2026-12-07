@@ -386,6 +386,7 @@ const ar: Translations = {
   'failure.leftTwice': 'لم يمكن نقل بعض الملفات في تشغيلين متتاليين. تذكر قائمة التشغيل أيها ولماذا.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'ملفات أخرى تُركت لوقت لاحق: {count}.',
+  'failure.leftTwice.ignoreDenied': 'مع تفعيل «{option}» في المهمة، لا تُفشل الملفات التي لا يحق لـ ArrowLoop الوصول إليها أي تشغيل بعد الآن.',
   'anomaly.say.overdue': 'كان آخر تشغيل قبل {count} يومًا، والتشغيل المجدول بعده متأخر.',
   'anomaly.where.delete': 'المحذوف: {from}. سيُزال: {to}.',
   'anomaly.where.change': 'المتغيّر: {from}. سيُستبدل: {to}.',

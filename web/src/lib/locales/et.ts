@@ -386,6 +386,7 @@ const et: Translations = {
   'failure.leftTwice': 'Mõnda faili ei õnnestunud kahel järjestikusel käivitusel üle viia. Käivituse loend ütleb, milliseid ja miks.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Veel hilisemaks jäetud faile: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Kui töös on „{option}“ sisse lülitatud, ei lase failid, millele ArrowLoopil pole juurdepääsu, enam ühtki käivitust nurjuda.',
   'anomaly.say.overdue': 'Viimane käivitus oli {count} päeva tagasi ja sellele järgnev ajastatud käivitus on üle tähtaja.',
   'anomaly.where.delete': 'Kustutatud: {from}. Eemaldataks: {to}.',
   'anomaly.where.change': 'Muudetud: {from}. Kirjutataks üle: {to}.',

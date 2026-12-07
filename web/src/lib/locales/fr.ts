@@ -386,6 +386,7 @@ const fr: Translations = {
   'failure.leftTwice': 'Certains fichiers n\'ont pas pu être transférés lors de deux exécutions de suite. La liste de l\'exécution indique lesquels et pourquoi.',
   'failure.leftFile': '{path} : {reason}',
   'failure.leftMore': 'Autres fichiers laissés pour plus tard : {count}.',
+  'failure.leftTwice.ignoreDenied': 'Avec « {option} » activé dans la tâche, les fichiers auxquels ArrowLoop n\'a pas accès ne font plus échouer d\'exécution.',
   'anomaly.say.overdue': 'La dernière exécution date de {count} jours, et l\'exécution planifiée suivante est en retard.',
   'anomaly.where.delete': 'Supprimé : {from}. Serait retiré : {to}.',
   'anomaly.where.change': 'Modifié : {from}. Serait écrasé : {to}.',

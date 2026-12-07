@@ -117,6 +117,22 @@ describe('a failed run in words', () => {
     )
   })
 
+  it('names the option that lets files ArrowLoop may not access pass, where it would', () => {
+    const nomedia = {
+      path: 'Android/data/.nomedia',
+      code: 'stepFailed',
+      vars: { what: 'copy', error: 'failed to open source object: open /storage/1234-ABCD/Android/data/.nomedia: no such file or directory' },
+      text: 'Copy failed.',
+    }
+    const failure = { code: 'leftTwice', twice: { files: [nomedia], denied: true } }
+    for (const table of [en, de]) {
+      const { said } = sayFailure(twiceRaw, failure, tIn(table), 'de')
+      expect(said.startsWith(table['failure.leftTwice'])).toBe(true)
+      expect(said).toContain(table['edit.ignoreDenied'])
+    }
+    expect(sayFailure(twiceRaw, { code: 'leftTwice', twice: { files: [pipe] } }, tIn(de), 'de').said).toBe(de['failure.leftTwice'])
+  })
+
   it("keeps the engine's English for a file whose reason this build has no words for", () => {
     const newer = { path: 'odd.bin', code: 'fromTheFuture', text: 'A reason from a newer engine.' }
     const failure = { code: 'leftTwice', twice: { files: [newer] } }

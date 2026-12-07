@@ -386,6 +386,7 @@ const ms: Translations = {
   'failure.leftTwice': 'Sesetengah fail tidak dapat dipindahkan dalam dua larian berturut-turut. Senarai larian menyatakan yang mana dan sebabnya.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Fail lain yang ditangguhkan: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Dengan "{option}" dihidupkan dalam tugas, fail yang tidak boleh diakses oleh ArrowLoop tidak lagi menggagalkan larian.',
   'anomaly.say.overdue': 'Larian terakhir {count} hari yang lalu, dan larian berjadual selepasnya terlewat.',
   'anomaly.where.delete': 'Dipadam: {from}. Akan dibuang: {to}.',
   'anomaly.where.change': 'Diubah: {from}. Akan ditimpa: {to}.',

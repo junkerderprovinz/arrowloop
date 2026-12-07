@@ -386,6 +386,7 @@ const fa: Translations = {
   'failure.leftTwice': 'برخی فایل‌ها در دو اجرای پشت سر هم منتقل نشدند. فهرست اجرا می‌گوید کدام‌ها و چرا.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'فایل‌های دیگری که برای بعد ماندند: {count}.',
+  'failure.leftTwice.ignoreDenied': 'با روشن بودن «{option}» در کار، فایل‌هایی که ArrowLoop به آن‌ها دسترسی ندارد دیگر هیچ اجرایی را ناموفق نمی‌کنند.',
   'anomaly.say.overdue': 'آخرین اجرا {count} روز پیش بود و اجرای زمان‌بندی‌شده بعد از آن عقب افتاده است.',
   'anomaly.where.delete': 'حذف‌شده: {from}. برداشته می‌شد: {to}.',
   'anomaly.where.change': 'تغییرکرده: {from}. بازنویسی می‌شد: {to}.',

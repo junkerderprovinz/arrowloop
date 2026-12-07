@@ -386,6 +386,7 @@ const ca: Translations = {
   'failure.leftTwice': 'Alguns fitxers no s\'han pogut traspassar en dues execucions seguides. La llista de l\'execució diu quins i per què.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Més fitxers deixats per a més tard: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Amb «{option}» activat a la tasca, els fitxers als quals ArrowLoop no pot accedir ja no fan fallar cap execució.',
   'anomaly.say.overdue': 'L\'última execució va ser fa {count} dies, i l\'execució planificada següent va endarrerida.',
   'anomaly.where.delete': 'Esborrat: {from}. S\'eliminaria: {to}.',
   'anomaly.where.change': 'Canviat: {from}. Se sobreescriuria: {to}.',

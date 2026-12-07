@@ -386,6 +386,7 @@ const hr: Translations = {
   'failure.leftTwice': 'Neke datoteke nisu se mogle prenijeti u dva pokretanja zaredom. Popis pokretanja navodi koje i zašto.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Još datoteka ostavljenih za kasnije: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Kad je u zadatku uključeno „{option}“, datoteke kojima ArrowLoop nema pristup više ne ruše pokretanje.',
   'anomaly.say.overdue': 'Posljednje izvođenje bilo je prije {count} dana, a zakazano izvođenje nakon njega kasni.',
   'anomaly.where.delete': 'Obrisano: {from}. Bilo bi uklonjeno: {to}.',
   'anomaly.where.change': 'Promijenjeno: {from}. Bilo bi prepisano: {to}.',

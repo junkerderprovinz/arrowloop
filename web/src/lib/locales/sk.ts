@@ -386,6 +386,7 @@ const sk: Translations = {
   'failure.leftTwice': 'Niektoré súbory sa nepodarilo preniesť v dvoch behoch za sebou. Zoznam behu uvádza ktoré a prečo.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Ďalšie súbory odložené na neskôr: {count}.',
+  'failure.leftTwice.ignoreDenied': 'So zapnutou voľbou „{option}“ v úlohe už súbory, ku ktorým ArrowLoop nemá prístup, žiadny beh nezhodia.',
   'anomaly.say.overdue': 'Posledný beh prebehol pred {count} dňami a plánovaný beh po ňom je po termíne.',
   'anomaly.where.delete': 'Odstránené: {from}. Odstránilo by sa: {to}.',
   'anomaly.where.change': 'Zmenené: {from}. Prepísalo by sa: {to}.',

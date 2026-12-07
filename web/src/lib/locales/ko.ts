@@ -386,6 +386,7 @@ const ko: Translations = {
   'failure.leftTwice': '일부 파일을 두 번 연속으로 옮기지 못했습니다. 실행 목록에서 어떤 파일인지와 이유를 볼 수 있습니다.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': '나중으로 미룬 다른 파일: {count}개.',
+  'failure.leftTwice.ignoreDenied': '작업에서 “{option}”을 켜면 ArrowLoop이 접근할 수 없는 파일 때문에 실행이 실패하지 않습니다.',
   'anomaly.say.overdue': '마지막 실행은 {count}일 전이었고, 그다음 예약 실행이 기한을 넘겼습니다.',
   'anomaly.where.delete': '삭제됨: {from}. 제거될 쪽: {to}.',
   'anomaly.where.change': '변경됨: {from}. 덮어쓸 쪽: {to}.',
