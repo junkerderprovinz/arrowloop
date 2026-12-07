@@ -17,6 +17,7 @@ import { ownBackup, ownBackupFile } from "../backupFile";
 import { AutoBackupSection } from "../autoBackup";
 import { HistorySection } from "../historySection";
 import { SystemLogSection } from "../systemLogSection";
+import { reportLines, type Exit } from "../exits";
 import { IntegrationsSection } from "../vpnSection";
 import { rootActions, rootStatus, shizukuStatus, switchesHeld } from "../rootCard";
 import {
@@ -180,6 +181,7 @@ export function Settings() {
   const [crypto, setCrypto] = useState(false);
   const [dockerCopied, setDockerCopied] = useState(false);
   const [reportCopied, setReportCopied] = useState(false);
+  const [exits, setExits] = useState<Exit[]>([]);
   const [built, setBuilt] = useState<Built | null>(null);
   const [updates, setUpdates] = useState(updatesFrom(""));
   const words = useMemo(() => componentText(lang), [lang]);
@@ -396,6 +398,7 @@ export function Settings() {
       (installer) => setUpdates(updatesFrom(installer)),
       () => {},
     );
+    engine.exits().then(setExits, () => {});
   }, []);
 
   useEffect(() => {
@@ -448,7 +451,7 @@ export function Settings() {
   // What a report needs and nothing more. No path, no job or target name and
   // no address: it is meant to be pasted into a public issue.
   const appVersion = Constants.expoConfig?.version ?? "?";
-  const report = [
+  const reportHead = [
     `app:      ${appVersion} (${Constants.expoConfig?.android?.versionCode ?? "?"})`,
     `engine:   ${version ?? "?"}`,
     `android:  ${Platform.Version}`,
@@ -456,6 +459,7 @@ export function Settings() {
     `look:     design=${look.theme}${look.theme === "system" ? ` (${scheme})` : ""} corners=${look.shape} rainbow=${look.rainbow ? "on" : "off"} labels=${look.labels} bar=${barLabels} motion=${look.motion}${reduced ? " (reduced)" : ""} light=${look.light} glyphs=${look.glyphs}`,
     `glimstone: ${GLIMSTONE_VERSION}`,
   ].join("\n");
+  const report = [reportHead, ...reportLines(exits)].join("\n");
 
   /**
    * Asks before taking every job and every storage location out of the app,
@@ -1137,7 +1141,7 @@ export function Settings() {
       </OnTile>
 
       <OnTile section="systemLog">
-        <SystemLogSection hue={13} />
+        <SystemLogSection hue={13} head={reportHead} exits={exits} />
       </OnTile>
 
       {/* The forms of ArrowLoop a phone is not, in the README's order: the

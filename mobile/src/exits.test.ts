@@ -1,0 +1,163 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { de, en } from "../../web/src/lib/i18n.data.ts";
+import type { SystemLine } from "./api";
+import { exitKind, exitLine, exitSentence, logText, reportLines, scrubbed, standing, standingSentence, type Exit } from "./exits.ts";
+import { translator } from "./translate.ts";
+
+const exit = (over: Partial<Exit>): Exit => ({
+  at: Date.UTC(2026, 11, 6, 21, 4, 11),
+  pid: 4242,
+  reason: 6,
+  status: 0,
+  importance: 125,
+  description: "",
+  process: "arrowloop.halleluja.design",
+  pss: 0,
+  rss: 0,
+  trace: "",
+  ...over,
+});
+
+test("every reason Android gives falls into one the app has words for", () => {
+  const kinds = Array.from({ length: 17 }, (_, reason) => exitKind(reason));
+  assert.deepEqual(kinds, [
+    "unknown",
+    "self",
+    "system",
+    "lowMemory",
+    "crash",
+    "crash",
+    "anr",
+    "system",
+    "system",
+    "excessive",
+    "user",
+    "user",
+    "system",
+    "system",
+    "system",
+    "system",
+    "update",
+  ]);
+});
+
+test("a reason from a newer Android than the app knows counts as unknown", () => {
+  assert.equal(exitKind(99), "unknown");
+});
+
+test("the reason is told in the reader's language", () => {
+  assert.equal(exitSentence(exit({ reason: 6 }), translator(en)), en["systemLog.exit.anr"]);
+  assert.equal(exitSentence(exit({ reason: 3 }), translator(de)), de["systemLog.exit.lowMemory"]);
+});
+
+test("what the app was doing is told from how important Android held it", () => {
+  assert.equal(standing(100), "front");
+  assert.equal(standing(200), "front");
+  assert.equal(standing(325), "screenOff");
+  assert.equal(standing(125), "service");
+  assert.equal(standing(300), "background");
+  assert.equal(standing(400), "background");
+  assert.equal(standingSentence(exit({ importance: 125 }), translator(de)), de["systemLog.while.service"]);
+});
+
+test("a line names Android's own reason and importance, in UTC", () => {
+  assert.equal(exitLine(exit({})), "2026-12-06 21:04:11 UTC  anr, foreground_service");
+});
+
+test("a status is named only where there is one, such as the signal of a native crash", () => {
+  assert.equal(
+    exitLine(exit({ reason: 5, status: 11, importance: 100 })),
+    "2026-12-06 21:04:11 UTC  crash_native, foreground, status 11",
+  );
+});
+
+test("a reason or importance the app does not know is named by its number", () => {
+  assert.equal(exitLine(exit({ reason: 99, importance: 150 })), "2026-12-06 21:04:11 UTC  reason 99, importance 150");
+});
+
+test("the report holds the newest three exits with their description and no trace", () => {
+  const exits = [
+    exit({ at: 4000, reason: 6, description: "Input dispatching timed out", trace: "\"main\" prio=5 tid=1" }),
+    exit({ at: 3000, reason: 3, importance: 400 }),
+    exit({ at: 2000, reason: 10, importance: 100 }),
+    exit({ at: 1000, reason: 4 }),
+  ];
+  assert.deepEqual(reportLines(exits), [
+    "exit:     1970-01-01 00:00:04 UTC  anr, foreground_service: Input dispatching timed out",
+    "exit:     1970-01-01 00:00:03 UTC  low_memory, cached",
+    "exit:     1970-01-01 00:00:02 UTC  user_requested, foreground",
+  ]);
+});
+
+test("a phone that keeps no exits adds nothing to the report", () => {
+  assert.deepEqual(reportLines([]), []);
+});
+
+test("a description loses paths, links and addresses, and keeps the names of the app's parts", () => {
+  assert.equal(
+    scrubbed("executing service arrowloop.halleluja.design/.EngineService"),
+    "executing service arrowloop.halleluja.design/.EngineService",
+  );
+  assert.equal(scrubbed("open /storage/emulated/0/DCIM/a.jpg: denied"), "open <path>: denied");
+  assert.equal(scrubbed("dial sftp://nas.home:22/backup failed"), "dial <link> failed");
+  assert.equal(scrubbed("no route to 192.168.10.5:22"), "no route to <address>");
+  assert.equal(scrubbed("mail me at someone@example.org"), "mail me at <address>");
+});
+
+const line = (over: Partial<SystemLine>): SystemLine => ({
+  ID: 1, At: "2026-12-06T20:00:01Z", Source: "rclone", Text: "Failed to copy: disk full", Count: 1, ...over,
+});
+
+test("the shared log holds the exits, the system log and both engine logs, in that order", () => {
+  const text = logText({
+    head: "ArrowLoop 3.2.4 (30204), Android 14",
+    exits: [
+      exit({ at: 4000, description: "Input dispatching timed out", pss: 2048, rss: 4096, trace: "\"main\" prio=5 tid=1 Blocked" }),
+      exit({ at: 3000, reason: 3, importance: 400 }),
+    ],
+    system: [line({ Count: 3 })],
+    engine: "starting libarrowloop.so\n",
+    engineBefore: "the engine exited with code 137 (killed by signal 9)\n",
+  });
+  assert.equal(
+    text,
+    [
+      "ArrowLoop 3.2.4 (30204), Android 14",
+      "",
+      "Exits, newest first",
+      "1970-01-01 00:00:04 UTC  anr, foreground_service",
+      "  process arrowloop.halleluja.design, pid 4242, pss 2048 kB, rss 4096 kB",
+      "  Input dispatching timed out",
+      "  \"main\" prio=5 tid=1 Blocked",
+      "1970-01-01 00:00:03 UTC  low_memory, cached",
+      "  process arrowloop.halleluja.design, pid 4242",
+      "",
+      "System log",
+      "2026-12-06T20:00:01Z  rclone 3×  Failed to copy: disk full",
+      "",
+      "Engine log",
+      "starting libarrowloop.so",
+      "",
+      "Engine log, the start before",
+      "the engine exited with code 137 (killed by signal 9)",
+    ].join("\n"),
+  );
+});
+
+test("only the newest trace is shared, since each runs to many kilobytes", () => {
+  const text = logText({
+    head: "",
+    exits: [exit({ at: 2000, trace: "newer trace" }), exit({ at: 1000, trace: "older trace" })],
+    system: [],
+    engine: "",
+    engineBefore: "",
+  });
+  assert.match(text, /newer trace/);
+  assert.doesNotMatch(text, /older trace/);
+});
+
+test("an empty engine log says so, and the other empty parts are left out", () => {
+  const text = logText({ head: "ArrowLoop", exits: [], system: [], engine: "", engineBefore: "" });
+  assert.equal(text, "ArrowLoop\n\nEngine log\n(empty)");
+});

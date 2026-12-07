@@ -91,6 +91,7 @@ class EngineModule(private val context: ReactApplicationContext) :
             Engine.start(context)
             Device.watch(context)
             Waker.arm(context)
+            Thread { Exits.keep(context) }.start()
             promise.resolve(null)
         } catch (e: Exception) {
             promise.reject("start", e.message, e)
@@ -123,6 +124,34 @@ class EngineModule(private val context: ReactApplicationContext) :
                 "the log could not be read: ${e.javaClass.simpleName} ${e.message}"
             },
         )
+    }
+
+    /**
+     * The ends of the engine's log and of the one from its start before, for
+     * the system log card. A long run's log is too long to hand over whole.
+     */
+    @ReactMethod
+    fun logs(promise: Promise) {
+        Thread {
+            val home = Engine.home(context)
+            fun tail(name: String) = try {
+                logTail(File(home, name), LOG_TAIL)
+            } catch (e: Exception) {
+                "the log could not be read: ${e.javaClass.simpleName} ${e.message}"
+            }
+            promise.resolve(
+                Arguments.createMap().apply {
+                    putString("current", tail("engine.log"))
+                    putString("previous", tail("engine.previous.log"))
+                },
+            )
+        }.start()
+    }
+
+    /** Why Android ended the app the last few times, newest first, and none before Android 11. */
+    @ReactMethod
+    fun exits(promise: Promise) {
+        Thread { promise.resolve(Exits.toJs(Exits.keep(context))) }.start()
     }
 
     /** Reports whether the process this app started is still running. */
@@ -691,6 +720,9 @@ class EngineModule(private val context: ReactApplicationContext) :
         private const val UNLOCK_REQUEST = 8422
         private const val PICK_REQUEST = 8425
         private const val FILE_REQUEST = 8426
+
+        /** In bytes, per log. Both together stay well inside what Android's share sheet takes. */
+        private const val LOG_TAIL = 24 * 1024
     }
 
     private var pending: Promise? = null
