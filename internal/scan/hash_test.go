@@ -62,3 +62,26 @@ func TestAStoppedRunReadsNoChecksum(t *testing.T) {
 		t.Error("the empty answer of a stopped run was kept, so a later run would never read the file")
 	}
 }
+
+func TestReadingAChecksumIsAnnouncedOnce(t *testing.T) {
+	e := localEntry(t)
+	var heard []string
+	ctx := WithSumming(context.Background(), func(path string) { heard = append(heard, path) })
+
+	e.CheapHash(ctx)
+	e.Hash(ctx)
+	e.Hash(ctx)
+
+	if len(heard) != 1 || heard[0] != "song.flac" {
+		t.Errorf("heard %q, want the one read of song.flac", heard)
+	}
+}
+
+func TestALocalFileCanBeSummed(t *testing.T) {
+	if !localEntry(t).Summable() {
+		t.Error("a local file does not offer its checksum")
+	}
+	if (&Entry{Path: "loose"}).Summable() {
+		t.Error("an entry with no backend offers a checksum")
+	}
+}

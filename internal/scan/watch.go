@@ -13,13 +13,18 @@ const (
 )
 
 // Reading is how far one stage has got. Total is zero when nothing hints at
-// it; Guess says it comes from the last run rather than from this one.
+// it; Guess says it comes from the last run rather than from this one. Path is
+// the file a comparison is on, and Summing says it is being read to its end
+// for a checksum, which on a large file can take minutes. A comparison ends
+// with a reading that has every file done and names none.
 type Reading struct {
-	Stage Stage
-	Side  string
-	Done  int
-	Total int
-	Guess bool
+	Stage   Stage
+	Side    string
+	Done    int
+	Total   int
+	Guess   bool
+	Path    string
+	Summing bool
 }
 
 // Watch hears how reading a job is going. Walking a large share can take many
@@ -54,4 +59,12 @@ func Report(ctx context.Context, r Reading) {
 	if w, ok := ctx.Value(watchKey{}).(Watch); ok {
 		w(r)
 	}
+}
+
+type summingKey struct{}
+
+// WithSumming returns a context under which Hash calls announce before it
+// reads a file to its end for a checksum.
+func WithSumming(ctx context.Context, announce func(path string)) context.Context {
+	return context.WithValue(ctx, summingKey{}, announce)
 }

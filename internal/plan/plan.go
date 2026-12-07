@@ -543,11 +543,19 @@ func Build(ctx context.Context, left, right *scan.Listing, prev map[string]state
 	}
 	sort.Strings(ordered)
 
+	// A checksum can take minutes on a large file, so the file being read
+	// stands where the count alone would look stuck.
+	done, total := 0, len(ordered)
+	ctx = scan.WithSumming(ctx, func(path string) {
+		scan.Report(ctx, scan.Reading{Stage: scan.StageCompare, Done: done, Total: total, Path: path, Summing: true})
+	})
+
 	for i, p := range ordered {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		scan.Report(ctx, scan.Reading{Stage: scan.StageCompare, Done: i, Total: len(ordered)})
+		done = i
+		scan.Report(ctx, scan.Reading{Stage: scan.StageCompare, Done: i, Total: total, Path: p})
 		l, hasL := left.Files[p]
 		r, hasR := right.Files[p]
 		s, hasPrev := prev[p]
@@ -636,9 +644,11 @@ func Build(ctx context.Context, left, right *scan.Listing, prev map[string]state
 		}
 	}
 
+	done = total
 	detectRenames(ctx, out, opt.Direction)
 	enforce(ctx, out, opt.Direction, opt.Mode)
 	holdYoung(out, opt)
+	scan.Report(ctx, scan.Reading{Stage: scan.StageCompare, Done: total, Total: total})
 
 	// The brake weighs the plan after enforce, which adds a mirror's
 	// deletions. With no record yet, a mirror weighs them against what the
@@ -731,7 +741,7 @@ func sameLive(ctx context.Context, l, r *scan.Entry, opt Options, careful bool) 
 	if !careful && timed && Same(Facts{l.Size, l.Mod, l.CheapHash(ctx)}, Facts{r.Size, r.Mod, r.CheapHash(ctx)}, opt.ModWindow) {
 		return true
 	}
-	lsum, rsum := l.Hash(ctx), r.Hash(ctx)
+	lsum, rsum := checksums(ctx, l, r)
 	if lsum == "" || rsum == "" {
 		// A backend without checksums leaves only size and time, and one that
 		// keeps no times leaves the bytes themselves.
@@ -741,6 +751,22 @@ func sameLive(ctx context.Context, l, r *scan.Entry, opt Options, careful bool) 
 		return Same(Facts{Size: l.Size, Mod: l.Mod}, Facts{Size: r.Size, Mod: r.Mod}, opt.ModWindow)
 	}
 	return lsum == rsum
+}
+
+// checksums reads both files' checksums, or neither where a side has none to
+// give. Two sides on different machines each read their own file, so they read
+// at the same time; two on this machine may share a disk and take turns.
+func checksums(ctx context.Context, l, r *scan.Entry) (string, string) {
+	if !l.Summable() || !r.Summable() {
+		return "", ""
+	}
+	if l.Local() && r.Local() {
+		return l.Hash(ctx), r.Hash(ctx)
+	}
+	right := make(chan string, 1)
+	go func() { right <- r.Hash(ctx) }()
+	lsum := l.Hash(ctx)
+	return lsum, <-right
 }
 
 // alike is a pair both sides already hold the same, which needs only its row.
