@@ -20,11 +20,11 @@ type Target struct {
 }
 
 // AndroidData is the target the app folders show up as.
-var AndroidData = Target{Name: "Android", Marker: "Android/data on this phone, set up by ArrowLoop"}
+var AndroidData = Target{Name: "Android", Marker: remotes.AndroidDataMarker}
 
 // Root is the target a rooted phone's whole file system shows up as. Its
 // server only reads.
-var Root = Target{Name: "Root", Marker: "The whole file system of this phone, read only, set up by ArrowLoop"}
+var Root = Target{Name: "Root", Marker: remotes.RootMarker}
 
 // Holds reports whether side lies on this target and not on one a person
 // named the same.

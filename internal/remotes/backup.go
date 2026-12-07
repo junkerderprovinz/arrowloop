@@ -12,6 +12,25 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
+// The descriptions of the targets the phone app links to its own loopback
+// servers on every start.
+const (
+	AndroidDataMarker   = "Android/data on this phone, set up by ArrowLoop"
+	RootMarker          = "The whole file system of this phone, read only, set up by ArrowLoop"
+	SharedFoldersMarker = "Folders other apps share with ArrowLoop on this phone"
+)
+
+// linked reports whether section is one of the targets linked on every start.
+// Their port and password end with the engine that drew them, so a backup
+// neither keeps nor restores them.
+func linked(section map[string]string) bool {
+	switch section["description"] {
+	case AndroidDataMarker, RootMarker, SharedFoldersMarker:
+		return true
+	}
+	return false
+}
+
 // Sections returns every target as rclone keeps it, for a backup. Secrets stay
 // obscured where rclone obscures them, which hides them from a glance only.
 func Sections() map[string]map[string]string {
@@ -22,23 +41,17 @@ func Sections() map[string]map[string]string {
 		for _, key := range data.GetKeyList(name) {
 			section[key], _ = data.GetValue(name, key)
 		}
-		out[name] = section
+		if !linked(section) {
+			out[name] = section
+		}
 	}
 	return out
 }
 
-// PutSections writes the targets of a backup. Each replaces a target of the
-// same name whole, so a key the backup lacks does not linger, and a target
-// the backup does not name stays as it is.
+// PutSections writes the targets TakeFromBackup opened. Each replaces a
+// target of the same name whole, so a key the backup lacks does not linger,
+// and a target the backup does not name stays as it is.
 func PutSections(sections map[string]map[string]string) error {
-	for name, section := range sections {
-		if err := validName(name); err != nil {
-			return err
-		}
-		if section["type"] == "" {
-			return fmt.Errorf("the target %s in the backup has no type", name)
-		}
-	}
 	data := config.LoadedData()
 	for name, section := range sections {
 		data.DeleteSection(name)
@@ -67,7 +80,8 @@ func AddToBackup(doc []byte, password string) ([]byte, error) {
 }
 
 // TakeFromBackup splits the targets off a backup's doc, opening them with
-// password, and returns the rest with the targets for PutSections.
+// password, and returns the rest with the targets for PutSections. It checks
+// them here, so a restore can refuse the backup before it replaces anything.
 func TakeFromBackup(doc []byte, password string) ([]byte, map[string]map[string]string, error) {
 	doc, raw, err := security.TakeBackupTargets(doc, password)
 	if err != nil || raw == nil {
@@ -76,6 +90,18 @@ func TakeFromBackup(doc []byte, password string) ([]byte, map[string]map[string]
 	var sections map[string]map[string]string
 	if err := json.Unmarshal(raw, &sections); err != nil {
 		return nil, nil, fmt.Errorf("the targets in the backup are damaged: %w", err)
+	}
+	for name, section := range sections {
+		if linked(section) {
+			delete(sections, name)
+			continue
+		}
+		if err := validName(name); err != nil {
+			return nil, nil, err
+		}
+		if section["type"] == "" {
+			return nil, nil, fmt.Errorf("the target %s in the backup has no type", name)
+		}
 	}
 	return doc, sections, nil
 }

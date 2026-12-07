@@ -1,8 +1,10 @@
 package web_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
+	"os"
 	"strings"
 	"testing"
 
@@ -75,5 +77,22 @@ func TestThePhonesBackupHandsItsTargetsBack(t *testing.T) {
 	}
 	if got := remotes.Sections()["nas"]; got["host"] != "nas.lan" {
 		t.Errorf("the target came back as %v", got)
+	}
+}
+
+func TestABackupWithATargetThatCannotBeWrittenReplacesNothing(t *testing.T) {
+	h := keyServer(t, "", testKey)
+	withRcloneConfig(t)
+	before, err := os.ReadFile(h.configPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := `{"targets":{"plain":{"leftover":{"host":"nas.lan"}}},"jobs":[]}`
+	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/config/restore", asJSON(t, map[string]string{"doc": doc, "password": ""}))
+	if status != http.StatusBadRequest || !strings.Contains(body, "has no type") {
+		t.Errorf("the restore = %d %s", status, body)
+	}
+	if after, _ := os.ReadFile(h.configPath); !bytes.Equal(before, after) {
+		t.Errorf("a refused restore replaced the configuration with %s", after)
 	}
 }
