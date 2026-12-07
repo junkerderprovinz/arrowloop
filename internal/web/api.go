@@ -270,6 +270,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/config/restore", s.restoreBackup)
 	mux.HandleFunc("GET /api/config/backups", s.listBackups)
 	mux.HandleFunc("GET /api/config/backups/{name}", s.readBackup)
+	mux.HandleFunc("PUT /api/config/backup-password", s.writeBackupPassword)
 	mux.HandleFunc("POST /api/import/check", s.checkImport)
 	mux.HandleFunc("POST /api/import", s.applyImport)
 	mux.HandleFunc("DELETE /api/jobs/{name}/state", s.forgetJobState)
@@ -1059,6 +1060,24 @@ func (s *Server) readBackup(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(doc)
+}
+
+// writeBackupPassword sets the password the automatic backups lock their
+// targets with, or clears it when it is empty, and answers as listBackups
+// does. The password goes no further than the engine.
+func (s *Server) writeBackupPassword(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Password string `json:"password"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 64<<10)).Decode(&body); err != nil {
+		writeError(w, http.StatusBadRequest, fmt.Errorf("send the password as {\"password\": \"...\"}: %w", err))
+		return
+	}
+	if err := s.Runner.LockBackups(body.Password); err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, s.Runner.Backups())
 }
 
 // checkBackupFolder refuses a backup folder the engine cannot write to, so the
