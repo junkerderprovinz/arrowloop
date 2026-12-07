@@ -94,6 +94,12 @@ var reasonText = map[string]string{
 	"connectionRetry": "Trying again in {period}, attempt {attempt} of {attempts}.",
 	"connectionBack":  "The connection is back, and the run carries on.",
 	"connectionGone":  "The connection did not come back after {attempts} tries, so the run stopped.",
+
+	// What a run says about reading both sides before it decides anything.
+	"listed":       "Files on the {side}: {files}, listed in {period}.",
+	"comparing":    "Files to compare: {files}.",
+	"checksumRead": "Read to its end for a checksum in {period}.",
+	"compared":     "Done in {period}. Files read for a checksum: {checksums}.",
 }
 
 // String is the English sentence, so %s and %v print the sentence rather than
