@@ -13,7 +13,9 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/parleyport/kit/notify"
+	"github.com/rclone/rclone/fs"
 
+	"github.com/junkerderprovinz/arrowloop/internal/engine"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	alnotify "github.com/junkerderprovinz/arrowloop/internal/notify"
@@ -258,5 +260,18 @@ func TestAJobEditedWhileWaitingForItsTurnRunsAsEdited(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(cfg.Jobs[1].Right, "neu.txt")); err != nil {
 		t.Errorf("the run used the job as it was before the edit: %v", err)
+	}
+}
+
+// A restore swaps the whole file, and the limit in it has to reach rclone's
+// token bucket as a saved setting does.
+func TestAReloadAppliesItsBandwidthLimit(t *testing.T) {
+	r := requestRunner(t)
+	t.Cleanup(func() { _ = engine.ApplyBwLimit(context.Background(), "") })
+	next := edited(r.config())
+	next.BwLimit = "5M"
+	r.Reload(next)
+	if got := fs.GetConfig(context.Background()).BwLimit.String(); got != "5Mi" {
+		t.Errorf("the running limit is %q after a reload to 5M", got)
 	}
 }

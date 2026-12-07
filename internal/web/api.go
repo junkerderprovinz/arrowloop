@@ -29,7 +29,6 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/deskset"
 	"github.com/junkerderprovinz/arrowloop/internal/direct"
-	"github.com/junkerderprovinz/arrowloop/internal/engine"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/hold"
@@ -1275,12 +1274,6 @@ func (s *Server) writeSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.Runner.Reload(next)
-	// The bandwidth limit lives in rclone's process-wide token bucket, which a
-	// reload does not touch. The setting is saved either way, so a failure is
-	// logged rather than returned.
-	if err := engine.ApplyBwLimit(r.Context(), next.BwLimit); err != nil {
-		s.logf("could not apply the new bandwidth limit: %v", err)
-	}
 	settings, err := next.SettingsAsMap()
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, err)
