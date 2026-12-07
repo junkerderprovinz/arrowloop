@@ -33,6 +33,7 @@ import {
   LANGUAGES,
   SUPPORTED,
   isRtl,
+  offeredLanguage,
   type Language,
   type TranslationKey,
   type Translations,
@@ -56,8 +57,8 @@ const STORAGE_KEY = 'arrowloop.lang'
 function resolveCode(raw: string | null): string {
   if (raw && SUPPORTED.includes(raw)) return raw
   for (const candidate of navigator.languages ?? [navigator.language]) {
-    const short = candidate.slice(0, 2).toLowerCase()
-    if (SUPPORTED.includes(short)) return short
+    const code = offeredLanguage(candidate)
+    if (code) return code
   }
   return DEFAULT_CODE
 }

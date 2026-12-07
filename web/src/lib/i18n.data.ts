@@ -5518,4 +5518,15 @@ export const LANGUAGES: Language[] = [
 
 export const SUPPORTED = LANGUAGES.map((l) => l.code)
 
+// Android and many browsers name Norwegian Bokmål and Nynorsk by their own
+// codes, and older Android still says iw and in for Hebrew and Indonesian.
+const SAME_TABLE: Record<string, string> = { nb: 'no', nn: 'no', iw: 'he', in: 'id' }
+
+/** The table for a system language tag such as "nb-NO", or undefined when there is none. */
+export function offeredLanguage(tag: string): string | undefined {
+  const base = tag.split(/[-_]/)[0]!.toLowerCase()
+  const code = SAME_TABLE[base] ?? base
+  return SUPPORTED.includes(code) ? code : undefined
+}
+
 export const isRtl = (code: string): boolean => LANGUAGES.find((l) => l.code === code)?.rtl ?? false
