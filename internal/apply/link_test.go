@@ -14,9 +14,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/junkerderprovinz/parleyport/kit/group"
 	rclonefs "github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/accounting"
 	"github.com/rclone/rclone/fs/config"
+	"github.com/rclone/rclone/fs/config/configmap"
 	"github.com/rclone/rclone/fs/fserrors"
 
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
@@ -302,5 +304,42 @@ func TestAFileTheServerRefusesIsStillLeftForLater(t *testing.T) {
 	}
 	if got := connection(res); len(got) != 0 {
 		t.Errorf("a refusal was taken for a lost connection: %v", got)
+	}
+}
+
+// gonePeer is a group whose only member has just left the network: every way
+// to it fails as the group words a route that is no longer there.
+type gonePeer struct{}
+
+func (gonePeer) Call(context.Context, string, string, string, []byte) (int, []byte, error) {
+	return 0, nil, fmt.Errorf("%w", group.ErrUnreachable)
+}
+
+func (gonePeer) Stream(context.Context, string, string) (int, io.ReadCloser, error) {
+	return 0, nil, fmt.Errorf("%w", group.ErrUnreachable)
+}
+
+func (gonePeer) Upload(context.Context, string, string, io.Reader, int64) (int, []byte, error) {
+	return 0, nil, fmt.Errorf("%w", group.ErrUnreachable)
+}
+
+func TestARunStopsOnceAPairedDeviceStaysAway(t *testing.T) {
+	quickly(t)
+	peerfs.Use(func() peerfs.Peer { return gonePeer{} })
+	t.Cleanup(func() { peerfs.Use(nil) })
+	j := newCopyJob(t)
+	right, err := peerfs.NewFs(context.Background(), "paired", "", configmap.Simple{"member": "phone", "share": "photos"})
+	if err != nil {
+		t.Fatalf("paired device: %v", err)
+	}
+	j.ends.Right = right
+
+	res, err := Run(context.Background(), j.ends, j.db, j.films(t, 5), plan.Options{ModWindow: 2 * time.Second, Transfers: 2})
+	var lost *LostError
+	if !errors.As(err, &lost) || lost.Side != plan.Right {
+		t.Errorf("run = %v, want the right side lost", err)
+	}
+	if n := skips(res); n != 0 {
+		t.Errorf("the run reported %d files as failed, each for the same lost connection", n)
 	}
 }

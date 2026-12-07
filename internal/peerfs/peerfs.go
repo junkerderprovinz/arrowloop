@@ -19,6 +19,7 @@ import (
 
 	"github.com/coder/websocket"
 	"github.com/junkerderprovinz/parleyport/kit/group"
+	"github.com/junkerderprovinz/parleyport/kit/relay"
 	"github.com/rclone/rclone/backend/overview"
 	"github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/config/configmap"
@@ -252,19 +253,21 @@ func hasCode(err error, code string) bool {
 	return errors.As(err, &r) && r.code == code
 }
 
-// carried says why a file found no way to the member. A file needs a direct
-// route or a bridge across the relay, where a call also goes across the relay
-// itself, so the member can answer every call and still take no file. The
-// relay's limit is named plainly and stops the run, since no file gets
-// through before the day ends, and the rest reads as a connection that did
-// not get through.
+// carried says why a call or a file found no way to the member. A file needs
+// a direct route or a bridge across the relay, where a call also goes across
+// the relay itself, so the member can answer every call and still take no
+// file. The relay's limit is named plainly and stops the run, since no file
+// gets through before the day ends, and the rest reads as a connection that
+// did not get through.
 func carried(err error) error {
 	var closed websocket.CloseError
 	if errors.As(err, &closed) && closed.Code == websocket.StatusPolicyViolation && strings.Contains(closed.Reason, bridgeLimitReason) {
 		return fserrors.FatalError(ErrRelayLimit)
 	}
-	if errors.Is(err, group.ErrNotDirect) || errors.Is(err, group.ErrUnreachable) {
-		return fmt.Errorf("could not connect to the paired device: %w", err)
+	for _, lost := range []error{group.ErrNotDirect, group.ErrUnreachable, relay.ErrAway, relay.ErrCutOff} {
+		if errors.Is(err, lost) {
+			return fmt.Errorf("could not connect to the paired device: %w", err)
+		}
 	}
 	return err
 }
@@ -314,11 +317,14 @@ func (f *Fs) call(ctx context.Context, method, name string, query url.Values, bo
 	var answer []byte
 	err = again(ctx, func() error {
 		status, b, err := p.Call(ctx, f.opt.Member, method, target, raw)
-		if err == nil && (status < 200 || status > 299) {
-			err = refusal(status, b)
+		if err != nil {
+			return carried(err)
 		}
 		answer = b
-		return err
+		if status < 200 || status > 299 {
+			return refusal(status, b)
+		}
+		return nil
 	})
 	if err != nil || out == nil {
 		return err

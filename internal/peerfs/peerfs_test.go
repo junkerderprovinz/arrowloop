@@ -26,6 +26,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/junkerderprovinz/parleyport/kit/group"
 	"github.com/junkerderprovinz/parleyport/kit/member"
+	"github.com/junkerderprovinz/parleyport/kit/relay"
 
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
@@ -375,6 +376,45 @@ func TestAMemberNoRouteCarriesFilesToReadsAsAConnectionThatDidNotGetThrough(t *t
 		}
 		if errors.Is(err, peerfs.ErrRelayLimit) {
 			t.Errorf("%s: %v blamed on the relay's limit", name, err)
+		}
+	}
+}
+
+// away fails every call, stream and upload with err, as the group does once
+// the member has left the network and the relay.
+type away struct{ err error }
+
+func (a away) Call(context.Context, string, string, string, []byte) (int, []byte, error) {
+	return 0, nil, a.err
+}
+
+func (a away) Stream(context.Context, string, string) (int, io.ReadCloser, error) {
+	return 0, nil, a.err
+}
+
+func (a away) Upload(context.Context, string, string, io.Reader, int64) (int, []byte, error) {
+	return 0, nil, a.err
+}
+
+func TestEveryCallToAMemberThatIsAwayReadsAsAConnectionThatDidNotGetThrough(t *testing.T) {
+	ctx := context.Background()
+	for name, cause := range map[string]error{
+		"no route":         fmt.Errorf("%w", group.ErrUnreachable),
+		"relay lost it":    relay.ErrAway,
+		"relay cut it off": relay.ErrCutOff,
+	} {
+		peerfs.Use(func() peerfs.Peer { return away{cause} })
+		f := newFs(t, ":arrowloop-peer,member="+cellar+",share=docs:")
+		_, listed := f.List(ctx, "")
+		_, found := f.NewObject(ctx, "note.txt")
+		made := f.Mkdir(ctx, "new")
+		_, put := operations.Rcat(ctx, f, "photo.jpg", io.NopCloser(strings.NewReader("pixels")), time.Now(), nil)
+		peerfs.Use(func() peerfs.Peer { return reached })
+
+		for what, err := range map[string]error{"listing": listed, "stat": found, "mkdir": made, "upload": put} {
+			if f := failure.OfError(err); f == nil || f.Code != failure.Unreachable {
+				t.Errorf("%s, %s: %v reads as %+v, want a connection that did not get through", name, what, err, f)
+			}
 		}
 	}
 }
