@@ -221,7 +221,10 @@ function Summary({ jobs }: { jobs: Job[] }) {
     "tab" in place ? nav.getParent()?.navigate(place.tab) : nav.navigate(place.screen),
   );
   const { last, next } = lastAndNext(jobs);
-  const paused = !!useEngineSettings(true).settings?.pauseAutomatic;
+  // Paused and resumed from the job list, which the tabs keep mounted beside this one.
+  const engine = useEngineSettings(true);
+  useReadAgain(engine.reload, false);
+  const paused = !!engine.settings?.pauseAutomatic;
   const line = [
     last ? t("jobs.lastRun", { when: clock(last, lang) }) : "",
     paused ? t("automatic.paused") : next ? t("jobs.fact.next", { when: clock(next, lang) }) : "",
