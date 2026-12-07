@@ -178,11 +178,13 @@ func (l *TrayLive) follow(ev daemon.Event) {
 	case "progress":
 		l.working[ev.Key()] = activity{job: ev.Job, done: ev.Done, total: ev.Total}
 	case "finished":
+		_, started := l.working[ev.Key()]
 		delete(l.working, ev.Key())
 		// A failure outranks a success that arrives after it while other
 		// jobs are still running. A job a brake holds has not failed: its
-		// finding is told on its own.
-		if ev.Held {
+		// finding is told on its own. A run stopped before its turn came did
+		// nothing at all.
+		if ev.Held || !started && ev.Error == "" {
 			return
 		}
 		if ev.Error != "" {

@@ -340,13 +340,26 @@ func (r *Runner) runAs(ctx context.Context, name string, auto bool, do work) (hi
 
 // runAnswering is runAs for a run that answers a finding: once its plan is
 // past the brakes, the job's findings of these kinds close with this outcome.
+// The messages about the run go out once the job is free again, since a
+// message service that is slow to answer would otherwise keep the job
+// looking busy long after its run.
 func (r *Runner) runAnswering(ctx context.Context, ref string, auto bool, ans answer, do work) (history.Run, error) {
+	rec, tell, err := r.runClaimed(ctx, ref, auto, ans, do)
+	if tell != nil {
+		tell()
+	}
+	return rec, err
+}
+
+// runClaimed is runAnswering up to the end of the job's claim. It returns what
+// is left to tell about the run, or nil when there is nothing.
+func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answer, do work) (history.Run, func(), error) {
 	j, ok := r.config().Find(ref)
 	if !ok {
-		return history.Run{}, fmt.Errorf("no job called %q", ref)
+		return history.Run{}, nil, fmt.Errorf("no job called %q", ref)
 	}
 	if j.Left == "" || j.Right == "" {
-		return history.Run{}, fmt.Errorf("%w: %s", ErrHalfWritten, j.Name)
+		return history.Run{}, nil, fmt.Errorf("%w: %s", ErrHalfWritten, j.Name)
 	}
 	// From here the job is asked for by its key, which a rename leaves alone.
 	key := j.Key()
@@ -358,15 +371,19 @@ func (r *Runner) runAnswering(ctx context.Context, ref string, auto bool, ans an
 	ctx, stop := context.WithCancel(ctx)
 	defer stop()
 	if !r.claim(key, stop) {
-		return history.Run{}, ErrAlreadyRunning
+		return history.Run{}, nil, ErrAlreadyRunning
 	}
-	defer r.release(key)
+	// A run that never got its turn ends with this, so a screen that showed it
+	// waiting learns it is over.
+	ended := Event{Job: j.Name, JobID: key, Phase: "finished"}
+	defer func() { r.end(key, ended) }()
+	later := context.WithoutCancel(ctx)
 	// Locked by key beside the state database, so another process that still
 	// knows the job by its old name and state file finds the same lock.
 	unlock, held, lockErr := joblock.Take(filepath.Dir(j.State), key)
 	switch {
 	case held:
-		return history.Run{}, ErrRunningElsewhere
+		return history.Run{}, nil, ErrRunningElsewhere
 	case lockErr != nil:
 		// The claim above still keeps this process from overlapping itself,
 		// and a lock that cannot be written is no reason to miss a backup.
@@ -379,9 +396,9 @@ func (r *Runner) runAnswering(ctx context.Context, ref string, auto bool, ans an
 		// Pausing or removing a job stops it, and one still waiting has not run.
 		cfg := r.config()
 		if now, ok := cfg.Find(key); !ok || now.Disabled || auto && !cfg.RunsOnItsOwn(now) {
-			return history.Run{}, ErrWithdrawn
+			return history.Run{}, nil, ErrWithdrawn
 		}
-		return history.Run{}, err
+		return history.Run{}, nil, err
 	}
 	defer r.slots.give()
 
@@ -395,10 +412,10 @@ func (r *Runner) runAnswering(ctx context.Context, ref string, auto bool, ans an
 	}
 	j, ok = cfg.Find(key)
 	if !ok || auto && !cfg.RunsOnItsOwn(j) {
-		return history.Run{}, ErrWithdrawn
+		return history.Run{}, nil, ErrWithdrawn
 	}
 	if j.Left == "" || j.Right == "" {
-		return history.Run{}, fmt.Errorf("%w: %s", ErrHalfWritten, j.Name)
+		return history.Run{}, nil, fmt.Errorf("%w: %s", ErrHalfWritten, j.Name)
 	}
 	name := j.Name
 
@@ -454,8 +471,12 @@ func (r *Runner) runAnswering(ctx context.Context, ref string, auto bool, ans an
 	// A plan a brake refused holds the job. It is not a failure, or the retries
 	// would run it again within minutes and the note about failing runs would
 	// count it.
+	noted := func() {}
 	if found, braked := refusal(j, err); braked {
-		r.hold(ctx, found)
+		// Raised while the job is still claimed, so no run gets in between
+		// that does not know the job is held.
+		stored, change := r.anomalies.Raise(found)
+		noted = func() { r.noted(later, stored, change) }
 		err = fmt.Errorf("%w: %w", ErrHeld, err)
 	} else if p != nil {
 		r.settle(key, ans.outcome, ans.kinds...)
@@ -481,9 +502,11 @@ func (r *Runner) runAnswering(ctx context.Context, ref string, auto bool, ans an
 		if errors.Is(err, ErrVolumeMissing) {
 			r.waitForDrive(key, err)
 		}
-		checkOut(notify.PingFail, err.Error())
-		r.publish(Event{Job: name, JobID: key, Phase: "finished", Error: err.Error(), Held: errors.Is(err, ErrHeld)})
-		return history.Run{}, err
+		ended = Event{Job: name, JobID: key, Phase: "finished", Error: err.Error(), Held: errors.Is(err, ErrHeld)}
+		return history.Run{}, func() {
+			noted()
+			checkOut(notify.PingFail, err.Error())
+		}, err
 	}
 
 	// Whatever started it, a run that got this far found its drive.
@@ -534,24 +557,24 @@ func (r *Runner) runAnswering(ctx context.Context, ref string, auto bool, ans an
 		}
 	}
 	r.noteUnreached(rec)
-	said := summary(rec, res)
-	checkOut(ending(rec), said)
-	r.announce(ctx, rec, said)
-	r.review(ctx, rec)
-	finished := Event{Job: name, JobID: key, Phase: "finished", Run: &rec}
+	ended = Event{Job: name, JobID: key, Phase: "finished", Run: &rec}
 	if rec.Failed() {
-		finished.Error = err.Error()
+		ended.Error = err.Error()
 	}
-	r.publish(finished)
-	// A wake-up runs the next job itself, so the phone stays awake for it.
-	if next := r.nextAfter(key, rec, err); next != "" && ctx.Value(wakeUp{}) == nil {
-		// Asked for the way another app asks, so a next job that is running
-		// already runs once more after it.
-		if _, rErr := r.Request(next, name); rErr != nil {
-			r.log("%s: the job it starts next did not start: %v", name, rErr)
+	return rec, func() {
+		said := summary(rec, res)
+		checkOut(ending(rec), said)
+		r.announce(later, rec, said)
+		r.review(later, rec)
+		// A wake-up runs the next job itself, so the phone stays awake for it.
+		if next := r.nextAfter(key, rec, err); next != "" && ctx.Value(wakeUp{}) == nil {
+			// Asked for the way another app asks, so a next job that is
+			// running already runs once more after it.
+			if _, rErr := r.Request(next, name); rErr != nil {
+				r.log("%s: the job it starts next did not start: %v", name, rErr)
+			}
 		}
-	}
-	return rec, err
+	}, err
 }
 
 // wakeUp marks the context of a run that RunDue or RunGroup started, which
@@ -939,6 +962,20 @@ func (r *Runner) StopAll(ctx context.Context) {
 func (r *Runner) release(key string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	r.releaseLocked(key)
+}
+
+// end releases a job's claim and publishes ev in one step, so a screen that
+// hears the run end finds the job free, and the start of the run after it
+// cannot come between the two.
+func (r *Runner) end(key string, ev Event) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.releaseLocked(key)
+	r.publishLocked(ev)
+}
+
+func (r *Runner) releaseLocked(key string) {
 	delete(r.inflight, key)
 	delete(r.going, key)
 	if r.requested[key] {
@@ -1636,6 +1673,10 @@ func (r *Runner) Subscribe() (<-chan Event, func()) {
 func (r *Runner) publish(ev Event) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	r.publishLocked(ev)
+}
+
+func (r *Runner) publishLocked(ev Event) {
 	// A run goes on through a rename, and what it tells goes out under the
 	// name the job has now.
 	if j, ok := r.cfg.Find(ev.JobID); ev.JobID != "" && ok {

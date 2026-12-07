@@ -56,12 +56,6 @@ func refusal(j job.Job, err error) (anomaly.Finding, bool) {
 	return anomaly.Finding{}, false
 }
 
-// hold records what a brake refused and tells whoever is watching, once.
-func (r *Runner) hold(ctx context.Context, f anomaly.Finding) {
-	stored, change := r.anomalies.Raise(f)
-	r.noted(ctx, stored, change)
-}
-
 // noted publishes a change to the findings and sends the message a new one is
 // worth. A finding confirmed as it was is not published: the page asks for the
 // findings on every such event, and asking confirms the overdue ones again.
