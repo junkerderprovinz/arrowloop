@@ -1213,6 +1213,11 @@ func (r *Runner) config() *job.Config {
 // says where things are.
 const MovingTick = 500 * time.Millisecond
 
+// MovingRepeat is how long a frame that has not changed waits before it goes
+// out again. Between two chunks of an upload nothing changes for seconds, and a
+// screen that connected meanwhile, or missed a frame, would wait that long.
+const MovingRepeat = 2 * time.Second
+
 // MovingBusy is how many finished steps in one tick mean rclone is not asked
 // what is in flight. RemoteStats takes the lock every transfer takes, and
 // reading it twice a second made a 600-file job take 25.6 seconds instead of
@@ -1221,22 +1226,19 @@ const MovingBusy = 8
 
 // watchMoving publishes what rclone has in the air until the returned function
 // is called. It runs its own ticker because a large file finishes no steps for
-// seconds at a time. Identical frames are dropped, and the reading is skipped
-// while many steps finish in one tick; see MovingBusy.
+// seconds at a time. A frame the same as the last is held back, see lastFrame,
+// and the reading is skipped while many steps finish in one tick; see
+// MovingBusy.
 func (r *Runner) watchMoving(ctx context.Context, j job.Job, right rclonefs.Fs, steps *stepCount) func() {
 	done := make(chan struct{})
 	go func() {
 		tick := time.NewTicker(MovingTick)
 		defer tick.Stop()
-		var last []engine.Moving
-		lastRate := 0
-		var lastSpeed int64
-		send := func(now []engine.Moving, rate int, speed int64) {
-			if sameMoving(last, now) && rate == lastRate && speed == lastSpeed {
-				return
+		var sent lastFrame
+		send := func(at time.Time, moving []engine.Moving, rate int, speed int64) {
+			if sent.due(at, moving, rate, speed) {
+				r.publish(Event{Job: j.Name, JobID: j.Key(), Phase: "moving", Moving: moving, Rate: rate, Speed: speed})
 			}
-			last, lastRate, lastSpeed = now, rate, speed
-			r.publish(Event{Job: j.Name, JobID: j.Key(), Phase: "moving", Moving: now, Rate: rate, Speed: speed})
 		}
 		since := time.Now()
 		var gauge speedometer
@@ -1245,7 +1247,7 @@ func (r *Runner) watchMoving(ctx context.Context, j job.Job, right rclonefs.Fs, 
 			select {
 			case <-done:
 				// One last empty frame clears the rows on the screen.
-				if len(last) > 0 || lastRate > 0 || lastSpeed > 0 {
+				if !sent.empty() {
 					r.publish(Event{Job: j.Name, JobID: j.Key(), Phase: "moving", Moving: []engine.Moving{}})
 				}
 				return
@@ -1260,14 +1262,39 @@ func (r *Runner) watchMoving(ctx context.Context, j job.Job, right rclonefs.Fs, 
 				if count >= MovingBusy {
 					// The rows are cleared and the rate goes out instead, so
 					// the empty space does not read as a stall.
-					send(nil, perSecond(files, elapsed), speed)
+					send(now, nil, perSecond(files, elapsed), speed)
 					continue
 				}
-				send(engine.InFlight(ctx, right), 0, speed)
+				send(now, engine.InFlight(ctx, right), 0, speed)
 			}
 		}
 	}()
 	return func() { close(done) }
+}
+
+// lastFrame is the last frame of what is in the air that went out.
+type lastFrame struct {
+	at     time.Time
+	moving []engine.Moving
+	rate   int
+	speed  int64
+}
+
+// due says whether a frame goes out, and remembers it when it does. A frame
+// the same as the last waits for MovingRepeat, and one with nothing in it does
+// not go out again at all.
+func (f *lastFrame) due(at time.Time, moving []engine.Moving, rate int, speed int64) bool {
+	if sameMoving(f.moving, moving) && rate == f.rate && speed == f.speed {
+		if f.empty() || at.Sub(f.at) < MovingRepeat {
+			return false
+		}
+	}
+	*f = lastFrame{at, moving, rate, speed}
+	return true
+}
+
+func (f *lastFrame) empty() bool {
+	return len(f.moving) == 0 && f.rate == 0 && f.speed == 0
 }
 
 // stepCount is how many pieces of work finished since it was last read,
@@ -1310,17 +1337,26 @@ func perSecond(count int, over time.Duration) int {
 	return int(float64(count)/over.Seconds() + 0.5)
 }
 
-// speedSpan is how far back the transfer speed looks: long enough that the
-// files finishing between two ticks do not make it jump, short enough to
-// follow the line when it changes.
-const speedSpan = 3 * time.Second
+// speedSpan is how far back the transfer speed looks: long enough to hold a
+// few of the chunks a cloud upload sends at a time and the pause between two
+// files, short enough to follow the line when it changes.
+const speedSpan = 10 * time.Second
 
-// speedometer turns rclone's running count of bytes into bytes a second over
-// the last speedSpan. The count includes the files still in the air and never
-// misses one that finished between two readings, which adding up the rows of
-// each frame would.
+// speedometer turns rclone's running count of bytes into bytes a second. The
+// count includes the files still in the air and never misses one that finished
+// between two readings, which adding up the rows of each frame would.
+//
+// A backend that reads a whole chunk before it sends it, as Google Drive does
+// with 8 MiB, makes the count climb in steps seconds apart. A fixed window
+// reads nothing between two steps and too much right after one, so the speed
+// is measured from step to step instead.
 type speedometer struct {
-	seen []byteCount
+	// start is the first reading, and count the latest.
+	start byteCount
+	count int64
+	// steps are the readings at which the count went up, those of the last
+	// speedSpan and at least the last two.
+	steps []byteCount
 }
 
 type byteCount struct {
@@ -1330,24 +1366,44 @@ type byteCount struct {
 
 // read takes the count at one moment and returns the speed up to it.
 func (s *speedometer) read(at time.Time, bytes int64) int64 {
-	// A count that went down was reset, and the readings before it measure
-	// something else.
-	if n := len(s.seen); n > 0 && bytes < s.seen[n-1].bytes {
-		s.seen = s.seen[:0]
+	switch {
+	case s.start.at.IsZero() || bytes < s.count:
+		// A count that went down was reset, and the steps before it measure
+		// something else.
+		s.start, s.steps = byteCount{at, bytes}, s.steps[:0]
+	case bytes > s.count:
+		s.steps = append(s.steps, byteCount{at, bytes})
 	}
-	s.seen = append(s.seen, byteCount{at, bytes})
-	// The oldest reading kept is the last one at or before the span's start,
-	// so the whole span is measured.
-	for len(s.seen) > 2 && at.Sub(s.seen[1].at) >= speedSpan {
-		s.seen = s.seen[1:]
+	s.count = bytes
+	for len(s.steps) > 2 && at.Sub(s.steps[0].at) > speedSpan {
+		s.steps = s.steps[1:]
 	}
-	first := s.seen[0]
-	over := at.Sub(first.at)
-	moved := bytes - first.bytes
-	if over <= 0 || moved <= 0 {
+
+	if len(s.steps) == 0 {
 		return 0
 	}
-	return int64(float64(moved)/over.Seconds() + 0.5)
+	last := s.steps[len(s.steps)-1]
+	quiet := at.Sub(last.at)
+	if len(s.steps) == 1 {
+		// One step says how much moved but not how often, so it is spread
+		// over everything seen.
+		over := at.Sub(s.start.at)
+		if quiet > speedSpan || over <= 0 {
+			return 0
+		}
+		return int64(float64(bytes-s.start.bytes)/over.Seconds() + 0.5)
+	}
+
+	first := s.steps[0]
+	between := last.at.Sub(first.at)
+	gap := between / time.Duration(len(s.steps)-1)
+	// A wait longer than the steps' own rhythm is the line slowing down, and
+	// one much longer is a stall.
+	over := between + max(0, quiet-gap)
+	if quiet > max(speedSpan, 2*gap) || over <= 0 {
+		return 0
+	}
+	return int64(float64(last.bytes-first.bytes)/over.Seconds() + 0.5)
 }
 
 // sameMoving says whether two readings, byte counts included, would draw the
