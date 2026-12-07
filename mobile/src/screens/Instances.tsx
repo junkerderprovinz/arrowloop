@@ -9,6 +9,11 @@ export function Instances() {
     <Page spread>
       <OtherInstances
         firstHue={0}
+        reading={(reason) => (
+          <Section title={t("nav.instances")} hue={0}>
+            <Empty nested glyph="IconServer" title={t("history.working")} detail={reason || undefined} />
+          </Section>
+        )}
         empty={
           <Section title={t("nav.instances")} hue={0}>
             <Empty nested glyph="IconServer" title={t("instances.none")} />

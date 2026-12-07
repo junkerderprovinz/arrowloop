@@ -23,13 +23,21 @@ const RECENT = 3;
  * per instance. A job there can be started or stopped from here, and
  * everything else is changed on the instance itself. Outside a group, or
  * with an engine that cannot pair, it draws `empty`, once the engine has
- * answered.
+ * answered. Until then it draws `reading`, with the reason when a read failed.
  */
-export function OtherInstances({ firstHue, empty = null }: { firstHue: number; empty?: ReactNode }) {
+export function OtherInstances({
+  firstHue,
+  empty = null,
+  reading,
+}: {
+  firstHue: number;
+  empty?: ReactNode;
+  reading?: (reason: string) => ReactNode;
+}) {
   const { t, lang } = useT();
-  const { instances, load } = useOtherInstances();
+  const { instances, error, load } = useOtherInstances();
 
-  if (!instances) return null;
+  if (!instances) return reading?.(error) ?? null;
   if (instances.length === 0) return empty;
   return (
     <>
@@ -65,15 +73,20 @@ export function OtherInstances({ firstHue, empty = null }: { firstHue: number; e
 /**
  * The instances paired with this phone, asked again while the screen is in
  * view. Null until the engine has answered, and empty outside a group or with
- * an engine that cannot pair.
+ * an engine that cannot pair. A read that fails, such as while the engine
+ * restarts, keeps what was read before and gives its reason.
  */
-export function useOtherInstances(): { instances: OtherInstance[] | null; load: () => void } {
+export function useOtherInstances(): { instances: OtherInstance[] | null; error: string; load: () => void } {
   const [instances, setInstances] = useState<OtherInstance[] | null>(null);
+  const [error, setError] = useState("");
 
   const load = useCallback(() => {
     api.instances().then(
-      setInstances,
-      () => setInstances([]),
+      (list) => {
+        setInstances(list);
+        setError("");
+      },
+      (e: Error) => setError(e.message),
     );
   }, []);
 
@@ -85,7 +98,7 @@ export function useOtherInstances(): { instances: OtherInstance[] | null; load: 
     }, [load]),
   );
 
-  return { instances, load };
+  return { instances, error, load };
 }
 
 /** Starts or stops a job of another instance, and what came of it. */
