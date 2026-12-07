@@ -1,6 +1,8 @@
 package arrowloop.halleluja.design
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -39,5 +41,19 @@ class WakerTest {
             }
         """.trimIndent()
         assertTrue(hasJobs(config))
+    }
+
+    @Test
+    fun `two jobs asked to start get deferred starts of their own`() {
+        // The low twelve bits of their hashes are the same.
+        val first = Waker.startId(emptyMap(), "fae8ac6287d2")
+        val second = Waker.startId(mapOf("fae8ac6287d2" to first), "322b7f1ea74e")
+        assertNotEquals(first, second)
+    }
+
+    @Test
+    fun `a job asked to start twice is started once`() {
+        val known = mapOf("fae8ac6287d2" to 0x1000, "322b7f1ea74e" to 0x1001)
+        assertEquals(0x1001, Waker.startId(known, "322b7f1ea74e"))
     }
 }
