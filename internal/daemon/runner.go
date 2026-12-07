@@ -135,6 +135,8 @@ type Runner struct {
 	going    map[string]Working
 	subs     map[chan Event]struct{}
 	watchers map[string]*watched
+	// groups holds the ids of the groups RunGroup is working through.
+	groups map[string]bool
 }
 
 // New builds a runner. hist may be nil, which turns off the run log. The

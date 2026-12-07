@@ -154,3 +154,41 @@ func TestAGroupSaysWhyAJobOnAMissingDriveDidNotRun(t *testing.T) {
 		t.Errorf("the log says %q, want the group stopped because ssd did not run", log.lines)
 	}
 }
+
+// Starting a group again while it runs would run its jobs twice and, with more
+// than one job at a time, side by side, so the second start is turned away.
+func TestAGroupStartedAgainWhileItRunsIsTurnedAway(t *testing.T) {
+	r := groupRunner(t,
+		job.Job{ID: "ssd", Name: "ssd", Group: "backup"},
+		job.Job{ID: "hdd", Name: "hdd", Group: "backup"})
+	if !r.claim("ssd", func() {}) {
+		t.Fatal("could not stand in for a scheduled run")
+	}
+	first := make(chan error, 1)
+	go func() { first <- r.RunGroup(context.Background(), "backup") }()
+	time.Sleep(200 * time.Millisecond)
+
+	second := make(chan error, 1)
+	go func() { second <- r.RunGroup(context.Background(), "backup") }()
+	select {
+	case err := <-second:
+		if !errors.Is(err, ErrGroupRunning) {
+			t.Fatalf("the second start ended with %v, want ErrGroupRunning", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("the second start waited for the first")
+	}
+
+	r.release("ssd")
+	if err := <-first; err != nil {
+		t.Fatalf("the group ended with %v", err)
+	}
+	for _, name := range []string{"ssd", "hdd"} {
+		if n := recordedRuns(t, r, name); n != 1 {
+			t.Errorf("%s ran %d times, want once", name, n)
+		}
+	}
+	if err := r.RunGroup(context.Background(), "backup"); err != nil {
+		t.Fatalf("the group would not start again once it was over: %v", err)
+	}
+}

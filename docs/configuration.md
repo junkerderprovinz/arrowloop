@@ -522,7 +522,9 @@ The arrow at the start of a group's card folds it away, and each browser remembe
 what it folded.
 
 **Run group** runs the group's jobs one after another and stops at the first
-run that does not end well. A paused job is passed over. Beside it the group
+run that does not end well. A paused job is passed over, and a job that is
+already running is waited for and then run in its turn. Pressing it again
+while the group is still going does nothing. Beside it the group
 says how many of its jobs last ran well, and shows a failure in its colour.
 
 `color` takes one of `red`, `orange`, `sunflower`, `green`, `teal`, `blue`,
