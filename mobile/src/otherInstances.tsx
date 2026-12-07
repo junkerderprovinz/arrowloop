@@ -7,6 +7,7 @@ import { clock } from "./clock";
 import { Refusal } from "./fields";
 import { useT } from "./i18n";
 import { kindName, seenAt } from "./pairing";
+import { runButtonOff } from "./runButton";
 import { space, text } from "./theme";
 import { Badge, Body, Button, Caption, Empty, Section, SubCard, useTheme } from "./ui";
 
@@ -135,7 +136,7 @@ function OtherJob({ instance, job, onChanged }: { instance: OtherInstance; job: 
           glyphOnly
           wide={false}
           busy={busy}
-          disabled={job.disabled && !job.running}
+          disabled={runButtonOff(job)}
           onPress={() => void press()}
         />
       </View>

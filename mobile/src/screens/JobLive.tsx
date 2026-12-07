@@ -11,6 +11,7 @@ import type { JobsStack, Nav } from "../nav";
 import { softOn, space, text } from "../theme";
 import { useEngineEvents } from "../useEngine";
 import { newestRead } from "../newest";
+import { runButtonOff } from "../runButton";
 import { Badge, Body, Button, Caption, Empty, Press, Section, useTheme } from "../ui";
 import { counters } from "../runLine";
 import { clock } from "../clock";
@@ -149,7 +150,7 @@ export function JobLive({
             labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
             wide={false}
             busy={busy === "run"}
-            disabled={job.disabled}
+            disabled={runButtonOff(job)}
             onPress={() =>
               act("run", async () => {
                 if (job.running) await api.stop(job.name);

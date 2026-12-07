@@ -49,6 +49,7 @@ import { SideRow, sideMark } from "../sideRow";
 import { space, text, TOUCH } from "../theme";
 import { useEngineEvents } from "../useEngine";
 import { newestRead } from "../newest";
+import { runButtonOff } from "../runButton";
 import { useWaiting } from "../waiting";
 import { WayGlyph, wayLabel, wayOf } from "../way";
 import {
@@ -1119,7 +1120,7 @@ function RemoteRow({ instance, job, index, onChanged }: { instance: OtherInstanc
             snug
             wide={false}
             busy={busy}
-            disabled={job.disabled && !job.running}
+            disabled={runButtonOff(job)}
             onPress={() => void press()}
           />
         }
