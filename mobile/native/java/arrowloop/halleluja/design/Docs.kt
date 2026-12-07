@@ -17,6 +17,7 @@ import org.json.JSONObject
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
+import java.io.Closeable
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.FileNotFoundException
@@ -134,7 +135,11 @@ object Docs {
                     Log.w(TAG, "shared folders: ${e.message}")
                     break
                 }
-                Thread { conn.use { answer(context, it) } }.apply { isDaemon = true }.start()
+                Thread {
+                    exchange(conn) { answer(context, conn) }?.let {
+                        Log.w(TAG, "shared folders: a request broke off: ${it.javaClass.simpleName} ${it.message}")
+                    }
+                }.apply { isDaemon = true }.start()
             }
         }.apply { isDaemon = true }.start()
         return socket
@@ -465,4 +470,16 @@ object Docs {
     /** Whether some app on the phone answers the folder picker. */
     fun canPick(context: Context): Boolean =
         context.packageManager.queryIntentActivities(pickIntent(), PackageManager.MATCH_DEFAULT_ONLY).isNotEmpty()
+}
+
+/**
+ * Runs one request on conn and closes it, returning what broke it off. The
+ * engine hangs up mid-file whenever it is stopped or its spool fails, and an
+ * exception left to a connection's thread would end the whole app.
+ */
+internal fun exchange(conn: Closeable, work: () -> Unit): Exception? = try {
+    conn.use { work() }
+    null
+} catch (e: Exception) {
+    e
 }
