@@ -193,7 +193,9 @@ class EngineService : Service() {
             // An engine this wake-up started holds nothing yet, and every
             // report sent while it was starting found nobody listening. Only
             // what is due needs them: a start asked for is not held.
-            check(Device.reportNow(this) || !wake) { "the engine did not take the run conditions" }
+            if (!Device.reportNow(this) && wake) {
+                throw Silent(R.string.notify_failed_conditions, "the engine did not take the run conditions")
+            }
             if (wake) {
                 val due = runDueNow(changed)
                 Log.i(TAG, "woke, ran ${due.ran} job(s), ${due.failed} failed")

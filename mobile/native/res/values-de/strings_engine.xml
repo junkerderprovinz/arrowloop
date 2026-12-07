@@ -25,6 +25,7 @@
     <string name="notify_done_what_both">%1$d kopiert, %2$d verschoben, %3$d in den Papierkorb, %4$d gelöscht, %5$d Konflikte</string>
     <string name="notify_failed">Abgleich fehlgeschlagen</string>
     <string name="notify_failed_no_engine">Der Motor ist nicht gestartet. Öffne ArrowLoop einmal und sieh auf der Motor-Karte nach.</string>
+    <string name="notify_failed_conditions">Der Motor hat die Bedingungen für Akku und Netz nicht rechtzeitig bekommen. Beim nächsten Aufwachen versucht er es erneut.</string>
     <string name="notify_failed_cut">Android hat den Lauf abgebrochen, bevor er fertig war. Schalte die Akkuoptimierung für ArrowLoop aus, dann bekommen Läufe im Hintergrund mehr Zeit.</string>
 
     <string name="notify_gone">„%1$s“ erreicht seinen Server nicht</string>

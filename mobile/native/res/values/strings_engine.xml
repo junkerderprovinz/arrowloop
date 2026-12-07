@@ -53,6 +53,7 @@
       build or it could not start.
     -->
     <string name="notify_failed_no_engine">The engine did not start. Open ArrowLoop once and check the engine card.</string>
+    <string name="notify_failed_conditions">The engine did not get the battery and network conditions in time. The next wake-up tries again.</string>
     <!--
       Android runs a wake-up inside its job, which it ends after minutes, when
       the app may not start its foreground service from the background.
