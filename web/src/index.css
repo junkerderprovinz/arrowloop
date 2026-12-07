@@ -1404,45 +1404,10 @@ body {
   }
 }
 
-/* Outside a fortress GlimStone draws an empty place in an Instances grid, with
-   its button floating in the page's corner. Here the fortress is one card on
-   the Integrations tile, so the place becomes the card's text and the button
-   stands at the card's end like any card's action. */
-[data-fortress-card] .glim-fortress {
-  min-height: 0;
-  gap: var(--space-8);
-}
-[data-fortress-card] .glim-instance--out {
-  align-items: flex-start;
-  gap: var(--space-2);
-  padding: 0;
-  border: 0;
-  text-align: start;
-}
-[data-fortress-card] .glim-fortress-actions {
-  position: static;
-  margin-top: 0;
-  padding: 0;
-  background-color: transparent;
-}
-[data-fortress-card] .glim-fortress-actions > * {
-  box-shadow: none;
-}
-
-/* Local addition, bound for GlimStone with the list group: a colour somebody
-   chose for one item shows whatever the rainbow setting, since it means
-   something the row's place does not. The same redefinitions as
-   [data-rainbow] .glim-hue, for the item and every hue position inside it. */
+/* Tailwind resolves its colours once at :root, as tailwind-theme.css says, so
+   an item with a colour of its own (glim-hue-own in tokens.css) repeats them
+   for bg-accent and its kin. Bound for GlimStone's tailwind-theme.css. */
 :is(.glim-hue-own, .glim-hue-own .glim-hue) {
-  --accent: var(--item-hue);
-  --accent-contrast: var(--item-hue-ink);
-  --accent-soft: var(--item-hue-soft);
-  --accent-glyph: var(--item-hue-glyph);
-  --accent-hover: color-mix(in srgb, var(--item-hue) 85%, var(--stone-text));
-  --accent-raised: var(--item-hue-raised);
-  --focus-ring: var(--item-hue-ring);
-  --hover: light-dark(oklab(from var(--accent) 0.885 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.345 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
-  --hover-raised: light-dark(oklab(from var(--accent) 0.86 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.41 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
   --color-accent: var(--item-hue);
   --color-accentContrast: var(--item-hue-ink);
   --color-accentSoft: var(--item-hue-soft);
@@ -1451,13 +1416,6 @@ body {
   --color-accentRaised: var(--accent-raised);
   --color-hover: var(--hover);
   --color-hoverRaised: var(--hover-raised);
-}
-[data-oled] :is(.glim-hue-own, .glim-hue-own .glim-hue) {
-  --hover: light-dark(oklab(from var(--accent) 0.885 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.315 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
-  --hover-raised: light-dark(oklab(from var(--accent) 0.86 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.405 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
-}
-.glim-tint.glim-hue-own {
-  box-shadow: inset 0 0 0 999px var(--item-hue-wash);
 }
 
 /* Local addition, bound for GlimStone: the choices in a filter panel are list
@@ -1474,19 +1432,13 @@ body {
   justify-content: flex-start;
 }
 
-/* A job's card in its group's card lies on the group's surface, so it takes
-   the nested step a SubCard takes. */
-[data-testid="group-card"] .glim-panel .glim-panel {
+/* A job in a group lies on the group's card one step lower, the compact row
+   as the card does, and the tile of its direction one step below that. */
+.glim-list-group-item > .glim-card {
   background-color: var(--stone-surface2);
 }
-[data-testid="group-card"] .glim-panel .glim-panel .glim-row-glyph {
+.glim-list-group-item .glim-row-glyph {
   background-color: var(--stone-surface3);
-}
-
-/* The group card a job is carried out of stays above the cards it passes, or
-   the job would slide under the next one. */
-.glim-drag-rows > [data-held="true"] {
-  z-index: var(--drag-lift-z);
 }
 
 /* Local addition, bound for GlimStone: the open list of a select stands with
@@ -1494,36 +1446,3 @@ body {
    rather than the top layer, and a field that comes with the window puts its
    list into the page before the window itself, where the same layer hid it. */
 .glim-select-positioner { z-index: var(--z-menu); }
-
-/* Empty cards stand lower than GlimStone draws them. It belongs in the design
-   language, and this rule goes once it is there. */
-.glim-empty:not(.glim-card) {
-  min-height: 3.5rem;
-}
-
-/* An empty card with an action keeps its words in the middle of the card and
-   the action in the corner under them, both in one cell with the heading.
-   Bound for GlimStone with the rule above. A phone keeps them stacked, so
-   a title that wraps never runs into the button. */
-@media (min-width: 40rem) {
-  .glim-panel:has(> .glim-empty:not(.glim-card) + :last-child),
-  .glim-panel:has(> .glim-signin-tile-body > .glim-empty + .glim-signin-tile-foot),
-  .glim-signin-tile-body:has(> .glim-empty + .glim-signin-tile-foot) {
-    display: grid;
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  }
-  :is(.glim-panel, .glim-signin-tile-body):has(> .glim-empty:not(.glim-card) + :last-child) > *,
-  .glim-panel:has(> .glim-signin-tile-body > .glim-empty + .glim-signin-tile-foot) > * {
-    grid-area: 1 / 1;
-  }
-  .glim-panel:has(> .glim-empty:not(.glim-card) + :last-child) > .glim-panel-heading,
-  .glim-panel:has(> .glim-signin-tile-body > .glim-empty + .glim-signin-tile-foot) > .glim-panel-heading {
-    align-self: start;
-  }
-  :is(.glim-panel, .glim-signin-tile-body) > .glim-empty:not(.glim-card):has(+ :last-child) {
-    min-height: 7.5rem;
-  }
-  :is(.glim-panel, .glim-signin-tile-body) > .glim-empty:not(.glim-card) + :last-child {
-    align-self: end;
-  }
-}

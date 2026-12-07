@@ -25,8 +25,8 @@ import { overNetwork } from '../lib/localTarget'
 import { tunnelName, vpnChoiceNote, type VpnState } from '../lib/vpn'
 import { useT } from '../lib/i18n'
 import type { JobGroup } from '../lib/jobGroups'
-import { HueChoice } from '../components/HueChoice'
-import { JobGroupWindow, newGroupId } from '../components/JobGroupCard'
+import { HueChoice } from '@glimstone/react/HueChoice'
+import { JobGroupWindow, newGroupId, useHueText } from '../components/JobGroupWindow'
 
 /**
  * What a new job starts out ignoring: files the operating system or a tool
@@ -402,6 +402,7 @@ export function JobForm({
   patch: (next: Partial<RawJob>) => void
 }) {
   const { t } = useT()
+  const hues = useHueText()
   const host = useHost()
   const [lists, setLists] = useState<SharedLists | null>(null)
   useEffect(() => {
@@ -505,7 +506,7 @@ export function JobForm({
                   </span>
                 </SettingRow>
                 <SettingRow label={t('edit.color')} hint={t('edit.colorHint')}>
-                  <HueChoice value={job.color} onChange={(color) => patch({ color })} label={t('edit.color')} />
+                  <HueChoice value={job.color} onChange={(color) => patch({ color })} label={t('edit.color')} text={hues} />
                 </SettingRow>
               </SubCard>
 

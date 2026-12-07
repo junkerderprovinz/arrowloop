@@ -251,6 +251,15 @@ describe('the Info tile', () => {
     expect(saveSettings).not.toHaveBeenCalled()
   })
 
+  it('says in the (i) of the refused switch what updating automatically does', async () => {
+    versions.mockResolvedValueOnce({ arrowloop: 'v1.8.0', rclone: 'v1.75.2', go: 'go1.27.1', deployment: 'container' })
+    render(<InfoPage version="v1.8.0" {...server} />)
+    await screen.findByRole('switch', { name: 'Update automatically' })
+    const card = document.querySelector('[data-glim="InfoVersionCard"]') as HTMLElement
+    const bubble = card.querySelector('[data-glim-label="Update automatically"] [data-glim="InfoBubble"]')
+    expect(bubble?.getAttribute('aria-label')).toMatch(/^Once a day ArrowLoop looks for a new version/)
+  })
+
   it('greys out updating automatically on a server as well and says why', async () => {
     versions.mockResolvedValueOnce({ arrowloop: 'v1.8.0', rclone: 'v1.75.2', go: 'go1.27.1', deployment: 'server' })
     render(<InfoPage version="v1.8.0" {...server} />)

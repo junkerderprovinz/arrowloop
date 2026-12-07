@@ -48,7 +48,7 @@ const outside: FortressInfo = {
 }
 
 /** The card a heading titles. */
-const cardOf = (heading: HTMLElement) => heading.closest<HTMLElement>('.glim-panel')!
+const cardOf = (inside: HTMLElement) => inside.closest<HTMLElement>('.glim-panel')!
 
 beforeEach(() => {
   localStorage.clear()
@@ -60,8 +60,8 @@ describe('the Integrations tile', () => {
   it('gives the fortress a card titled Fortress that says where ArrowLoop stands and joins one', async () => {
     fortress.mockResolvedValue(outside)
     render(<IntegrationsPage />)
-    const card = cardOf(await screen.findByRole('heading', { name: en['fortress.title'] }))
-    expect(within(card).getByText('Not in a fortress yet')).toBeTruthy()
+    const card = cardOf(await screen.findByText('Not in a fortress yet'))
+    expect(card.getAttribute('data-glim-title')).toBe(en['fortress.title'])
     expect(within(card).getByRole('button', { name: 'Join a fortress' })).toBeTruthy()
   })
 

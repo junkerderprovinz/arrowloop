@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { dropRows, groupRows, moveRows } from '@glimstone/core'
 
-import { arrange, dragIds, groupState, groupsInOrder, hueOf, intoGroup, moveGroup, ownColor, placedByGroups, placedFrom } from './jobGroups'
+import { arrange, arrangedItems, hueOf, itemState, moveGroup, ownColor, rowId } from './jobGroups'
+import type { JobStatus } from './jobList'
 
 const groups = [
   { id: 'backup', name: 'Backup', color: 'teal' },
@@ -25,29 +27,32 @@ describe('job groups', () => {
   })
 
   it('drags a folded group as its heading alone', () => {
-    const shown = dragIds(arrange(jobs, groups), new Set(['backup']))
-    expect(shown).toEqual(['Notes', 'Music', 'group:backup', 'group:photos'])
+    const arranged = arrange(jobs, groups)
+    const rows = groupRows(arrangedItems(arranged), groups, new Set(['backup']))
+    expect(rows.map(rowId)).toEqual(['Notes', 'Music', 'group:backup', 'group:photos'])
   })
 
   it('files a job under the heading it was dropped below', () => {
     const arranged = arrange(jobs, groups)
-    const dropped = ['Notes', 'group:backup', 'SSD to HDD', 'HDD to cloud', 'group:photos', 'Music']
-    expect(placedFrom(dropped, arranged, new Set())).toEqual([
-      { job: 'Notes', group: '' },
-      { job: 'SSD to HDD', group: 'backup' },
-      { job: 'HDD to cloud', group: 'backup' },
-      { job: 'Music', group: 'photos' },
+    const rows = groupRows(arrangedItems(arranged), groups, new Set())
+    // Music, last of the loose jobs, carried to the end of the list.
+    expect(moveRows(rows, 1, rows.length - 1, arrangedItems(arranged), groups, new Set()).places).toEqual([
+      { id: 'Notes', group: '' },
+      { id: 'SSD to HDD', group: 'backup' },
+      { id: 'HDD to cloud', group: 'backup' },
+      { id: 'Music', group: 'photos' },
     ])
   })
 
   it('keeps the jobs of a folded group with it', () => {
     const arranged = arrange(jobs, groups)
-    const dropped = ['Notes', 'group:backup', 'group:photos', 'Music']
-    expect(placedFrom(dropped, arranged, new Set(['backup']))).toEqual([
-      { job: 'Notes', group: '' },
-      { job: 'SSD to HDD', group: 'backup' },
-      { job: 'HDD to cloud', group: 'backup' },
-      { job: 'Music', group: 'photos' },
+    const folded = new Set(['backup'])
+    const rows = groupRows(arrangedItems(arranged), groups, folded)
+    expect(moveRows(rows, 1, rows.length - 1, arrangedItems(arranged), groups, folded).places).toEqual([
+      { id: 'Notes', group: '' },
+      { id: 'SSD to HDD', group: 'backup' },
+      { id: 'HDD to cloud', group: 'backup' },
+      { id: 'Music', group: 'photos' },
     ])
   })
 
@@ -59,34 +64,20 @@ describe('job groups', () => {
   })
 
   it('files a job dropped on a heading as the first of that group', () => {
-    const ids = ['Notes', 'Music', 'group:backup', 'SSD to HDD', 'HDD to cloud', 'group:photos']
-    expect(intoGroup(ids, 'Music', 'photos')).toEqual(['Notes', 'group:backup', 'SSD to HDD', 'HDD to cloud', 'group:photos', 'Music'])
-    expect(intoGroup(ids, 'Notes', 'backup')).toEqual(['Music', 'group:backup', 'Notes', 'SSD to HDD', 'HDD to cloud', 'group:photos'])
-  })
-
-  it('leaves a job where it is when dropped on the heading of its own group', () => {
-    const ids = ['Notes', 'group:backup', 'SSD to HDD', 'HDD to cloud']
-    expect(intoGroup(ids, 'HDD to cloud', 'backup')).toEqual(ids)
-  })
-
-  it('puts the groups in the order their headings were dropped in', () => {
-    expect(groupsInOrder(['Notes', 'group:photos', 'Music', 'group:backup'], groups).map((g) => g.id)).toEqual(['photos', 'backup'])
+    const arranged = arrange(jobs, groups)
+    const rows = groupRows(arrangedItems(arranged), groups, new Set())
+    expect(dropRows(rows, 0, 2, arrangedItems(arranged), groups, new Set())).toEqual([
+      { id: 'Music', group: '' },
+      { id: 'Notes', group: 'backup' },
+      { id: 'SSD to HDD', group: 'backup' },
+      { id: 'HDD to cloud', group: 'backup' },
+    ])
   })
 
   it('moves a group past its neighbour and no further', () => {
     expect(moveGroup(groups, 'photos', -1).map((g) => g.id)).toEqual(['photos', 'backup'])
     expect(moveGroup(groups, 'photos', 1).map((g) => g.id)).toEqual(['backup', 'photos'])
     expect(moveGroup(groups, 'backup', -1).map((g) => g.id)).toEqual(['backup', 'photos'])
-  })
-
-  it('places every job by its group in the order of the groups, the loose ones first', () => {
-    const arranged = arrange(jobs, groups)
-    expect(placedByGroups(arranged, moveGroup(groups, 'photos', -1))).toEqual([
-      { job: 'Notes', group: '' },
-      { job: 'Music', group: '' },
-      { job: 'SSD to HDD', group: 'backup' },
-      { job: 'HDD to cloud', group: 'backup' },
-    ])
   })
 
   it('tells a colour of its own from one of the palette', () => {
@@ -96,10 +87,25 @@ describe('job groups', () => {
     expect(ownColor(undefined)).toBeUndefined()
   })
 
-  it('says a group is running while one of its jobs is, and failed while one has', () => {
-    expect(groupState(['last', 'running', 'failed'])).toEqual({ state: 'running', fine: 1, total: 3 })
-    expect(groupState(['last', 'failed', 'held'])).toEqual({ state: 'failed', fine: 1, total: 3 })
-    expect(groupState(['last', 'last'])).toEqual({ state: 'fine', fine: 2, total: 2 })
-    expect(groupState([])).toEqual({ state: 'empty', fine: 0, total: 0 })
+  it('counts a job that waits on somebody as failed in its group, and one that ran well as fine', () => {
+    const statuses: JobStatus[] = ['running', 'failed', 'held', 'conflict', 'last', 'paused', 'empty']
+    expect(statuses.map(itemState)).toEqual([
+      'running',
+      'failed',
+      'failed',
+      'failed',
+      'fine',
+      'idle',
+      'idle',
+    ])
+  })
+
+  it('lists the jobs of the arranged list with their groups, the loose ones first', () => {
+    expect(arrangedItems(arrange(jobs, groups))).toEqual([
+      { id: 'Notes' },
+      { id: 'Music' },
+      { id: 'SSD to HDD', group: 'backup' },
+      { id: 'HDD to cloud', group: 'backup' },
+    ])
   })
 })

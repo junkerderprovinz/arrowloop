@@ -115,7 +115,7 @@ export function VpnCard({ hueIndex }: { hueIndex: number }) {
         ))
       )}
 
-      <div className="flex flex-wrap justify-end gap-2" data-new="vpn">
+      <div className="glim-empty-foot" data-new="vpn">
         <Button label={t('vpn.setUp')} labelKey="vpn.setUp" glyph={<IconAdd />} onClick={() => setPicking(true)} />
       </div>
 

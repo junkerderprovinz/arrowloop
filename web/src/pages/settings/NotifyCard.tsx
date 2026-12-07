@@ -162,7 +162,7 @@ export function NotifyCard({
         />
       ))}
 
-      <div className="flex justify-end" data-new="notify-tiles" data-new-way="notify-add">
+      <div className="glim-empty-foot" data-new="notify-tiles" data-new-way="notify-add">
         <Button label={t('notify.add')} labelKey="notify.add" glyph={<IconAdd />} onClick={() => setChoosing(true)} />
       </div>
       {choosing && (

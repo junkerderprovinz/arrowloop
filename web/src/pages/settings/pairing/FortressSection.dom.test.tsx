@@ -167,11 +167,11 @@ describe('the fortress on the Pairing tile', () => {
     expect(refreshed).toHaveBeenCalled()
   })
 
-  it('is a card titled Fortress that names the state inside it while ArrowLoop is in none', async () => {
+  it('is an empty card titled Fortress that names the state inside it while ArrowLoop is in none', async () => {
     render(<Page start={outside()} />)
-    const card = (await screen.findByRole('heading', { name: en['fortress.title'] })).closest<HTMLElement>('.glim-panel')!
-    expect(within(card).getByText('Not in a fortress yet')).toBeTruthy()
-    expect(within(card).getByRole('button', { name: 'Join a fortress' })).toBeTruthy()
+    const card = (await screen.findByText('Not in a fortress yet')).closest<HTMLElement>('.glim-panel')!
+    expect(card.getAttribute('data-glim-title')).toBe(en['fortress.title'])
+    expect(card.querySelector('.glim-empty-foot')?.textContent).toBe('Join a fortress')
   })
 
   it('names a mistyped word and keeps the window open', async () => {
@@ -202,7 +202,7 @@ describe('the fortress on the Pairing tile', () => {
 
   it('says where the phrase comes from in words that fit this page', async () => {
     render(<Page start={outside()} />)
-    expect(await screen.findByText(en['fortress.outBody'].replace('{app}', 'ArrowLoop'))).toBeTruthy()
+    expect(await screen.findByRole('img', { name: en['fortress.outBody'].replace('{app}', 'ArrowLoop') })).toBeTruthy()
     await openJoin()
     expect(screen.getByText(en['fortress.phraseWhere'])).toBeTruthy()
     expect(document.body.textContent).not.toMatch(/under Instances|instances of ArrowLoop show up here/)
@@ -453,7 +453,7 @@ describe('the fortress on the Pairing tile', () => {
     it('says so when another app took ArrowLoop out', async () => {
       render(<Page start={outside({ removedHere: true })} />)
       expect(await screen.findByText('Removed from the fortress')).toBeTruthy()
-      expect(screen.getByText('Another app in the fortress removed ArrowLoop. Once the phrase has changed, the new one gets you back in.')).toBeTruthy()
+      expect(screen.getByRole('img', { name: 'Another app in the fortress removed ArrowLoop. Once the phrase has changed, the new one gets you back in.' })).toBeTruthy()
     })
   })
 })

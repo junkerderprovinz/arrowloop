@@ -227,10 +227,16 @@ function placeAt(el: Element, top: number, height: number) {
   Object.defineProperty(el, 'offsetHeight', { configurable: true, value: height })
 }
 const item = (id: string) => document.querySelector(`[data-job="${id}"]`) as HTMLElement
-/** The item a job or a group stands in, or null at the top of the list. */
-const outerOf = (id: string) => item(id).parentElement?.closest('[data-job]')?.getAttribute('data-job') ?? null
-/** The line at the top of a group's card: the fold, how its jobs stand, Run group and More. */
-const headOf = (group: string) => within(item(`group:${group}`).querySelector('[data-testid="group-head"]') as HTMLElement)
+/** The heading of the group a job stands in, or null for a job in none. */
+function groupOf(id: string): string | null {
+  const el = item(id)
+  if (!el.classList.contains('glim-list-group-item')) return null
+  let at = el.previousElementSibling
+  while (at && !at.classList.contains('glim-list-group-head')) at = at.previousElementSibling
+  return at?.getAttribute('data-job') ?? null
+}
+/** The heading of a group, the top of its card: the fold, how its jobs stand, More and Run group. */
+const headOf = (group: string) => within(item(`group:${group}`))
 
 /** Holds an item down until it lifts, carries it from one height to another and lets it go. */
 function carry(from: HTMLElement, y0: number, y1: number) {
@@ -258,12 +264,23 @@ describe('job groups', () => {
   const twoGroups = () => grouped([{ ...pair()[0], group: 'backup' }, { ...pair()[1], group: 'tunes' }], both)
   const items = () => [...document.querySelectorAll('[data-job]')].map((n) => n.getAttribute('data-job'))
 
-  it('puts the cards of the jobs without a group first and the jobs of a group in its card', async () => {
+  it('puts the cards of the jobs without a group first and the jobs of a group under its heading', async () => {
     grouped()
     await screen.findByText('Backup')
     expect(items()).toEqual(['music', 'group:backup', 'photos'])
-    expect(outerOf('music')).toBeNull()
-    expect(outerOf('photos')).toBe('group:backup')
+    expect(groupOf('music')).toBeNull()
+    expect(groupOf('photos')).toBe('group:backup')
+  })
+
+  it("draws the list as GlimStone's grouped list once it has a group, and as it was without one", async () => {
+    grouped()
+    await screen.findByText('Backup')
+    expect(item('music').parentElement?.classList.contains('glim-list-groups')).toBe(true)
+    cleanup()
+    config.mockImplementation(() => Promise.resolve({ jobs: pair() }))
+    page()
+    await loaded()
+    expect(item('music').parentElement?.classList.contains('glim-list-groups')).toBe(false)
   })
 
   it('names a job in a group above its sides rather than in a notch of its own', async () => {
@@ -277,10 +294,10 @@ describe('job groups', () => {
   it('draws a group as a card with its name in the notch and nothing on its edge', async () => {
     grouped()
     await screen.findByText('Backup')
-    const card = item('group:backup').querySelector('.glim-notch-card') as HTMLElement
-    expect(card.querySelector('h2')?.textContent).toBe('Backup')
-    expect(card.querySelector('h2 button')).toBeNull()
-    expect(card.querySelector('.glim-panel-action')).toBeNull()
+    const head = item('group:backup')
+    expect(head.classList.contains('glim-list-group-head')).toBe(true)
+    expect(head.querySelector('.glim-list-group-name')?.textContent).toBe('Backup')
+    expect(head.querySelector('.glim-list-group-name button')).toBeNull()
   })
 
   it('opens the card of a group with a line of the fold, how its jobs stand, More and Run group', async () => {
@@ -290,7 +307,7 @@ describe('job groups', () => {
       .getAllByRole('button')
       .map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())
     expect(names).toEqual(['Fold Backup', 'More', 'Run group'])
-    expect(headOf('backup').getByTestId('group-state').textContent).toBe('1 of 1 fine')
+    expect(item('group:backup').querySelector('.glim-list-group-state')?.textContent).toBe('1 of 1 fine')
   })
 
   it('keeps the card of a group without jobs, with a word on how to fill it', async () => {
@@ -316,7 +333,7 @@ describe('job groups', () => {
     grouped()
     await screen.findByText('Backup')
     fireEvent.keyDown(screen.getByRole('button', { name: 'music' }), { key: 'ArrowDown', altKey: true })
-    expect(outerOf('music')).toBe('group:backup')
+    expect(groupOf('music')).toBe('group:backup')
     await waitFor(() =>
       expect(saveGroups).toHaveBeenCalledWith(
         [backup],
@@ -406,7 +423,7 @@ describe('job groups', () => {
       fireEvent.pointerDown(row('music'), { button: 0, pointerId: 1, pointerType: 'mouse', clientX: 10, clientY: 25 })
       act(() => vi.advanceTimersByTime(300))
       fireEvent.pointerMove(document, { pointerId: 1, clientX: 10, clientY: 140 })
-      expect(outerOf('music')).toBe('group:backup')
+      expect(groupOf('music')).toBe('group:backup')
       act(() => vi.advanceTimersByTime(500))
       expect(items()).toEqual(['group:backup', 'photos', 'music'])
       fireEvent.pointerUp(document, { pointerId: 1 })
@@ -436,6 +453,16 @@ describe('job groups', () => {
         { job: 'photos', group: 'backup' },
       ]),
     )
+  })
+
+  it('says why a group stays put when its menu moves it in a sorted list', async () => {
+    localStorage.setItem('arrowloop.jobList', JSON.stringify({ sort: 'lastRun', filter: { text: '', color: '' } }))
+    twoGroups()
+    await screen.findByText('Tunes')
+    fireEvent.click(headOf('tunes').getByRole('button', { name: 'More' }))
+    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Move up' }))
+    expect(await screen.findByText(/^Sorted: Last run\. Choose Manual order under Sort/)).toBeTruthy()
+    expect(saveGroups).not.toHaveBeenCalled()
   })
 
   it('moves a group with Alt and an arrow key on its head line, and a job inside it on its own card', async () => {
