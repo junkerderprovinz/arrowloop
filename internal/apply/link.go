@@ -202,10 +202,11 @@ func (t *tally) steady(ctx context.Context, ends Ends, sides []plan.Side, step f
 // connection is back takes up where the last one broke off instead of meeting
 // its own work as a change somebody else made.
 type progress struct {
-	clear     change // the destination's file going aside, into the trash or to its new name
-	landed    bool   // the step's copy or rename went through and was counted
-	discard   change // a moved file leaving its source
-	discarded bool
+	clear       change // the destination's file going aside, into the trash or to its new name
+	asideLogged bool   // the run log says where the destination's file went
+	landed      bool   // the step's copy or rename went through and was counted
+	discard     change // a moved file leaving its source
+	discarded   bool
 }
 
 type progressKey struct{}

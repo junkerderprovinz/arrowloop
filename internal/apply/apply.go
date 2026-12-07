@@ -1017,14 +1017,16 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 				}
 				done.clear.tried = true
 				if act.Aside && over != nil {
-					aside := conflictName(over.Path, act.Dst, runID)
-					if err := trash.Move(ctx, dst, aside, over.Path); err != nil {
+					if err := trash.Move(ctx, dst, conflictName(over.Path, act.Dst, runID), over.Path); err != nil {
 						return err
 					}
-					t.logged(Entry{Kind: "move", Side: act.Dst.String(), Path: aside, Note: over.Path, Size: over.Size})
 				} else if err := keepVersion(ctx, dst, act.DstPath, runID); err != nil {
 					return err
 				}
+			}
+			if act.Aside && over != nil && !done.asideLogged {
+				done.asideLogged = true
+				t.logged(Entry{Kind: "move", Side: act.Dst.String(), Path: conflictName(over.Path, act.Dst, runID), Note: over.Path, Size: over.Size})
 			}
 			if act.Aside {
 				over = nil

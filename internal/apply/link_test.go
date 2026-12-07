@@ -518,3 +518,64 @@ func TestAMovedFileLeavesItsSourceOnceTheConnectionIsBack(t *testing.T) {
 		t.Errorf("the file did not arrive: %v", err)
 	}
 }
+
+// answerless is a destination that moves the file named and then loses the
+// answer, as a connection that drops just after the server did the work.
+type answerless struct {
+	rclonefs.Fs
+	name  string
+	drops atomic.Int32
+}
+
+func (a *answerless) Features() *rclonefs.Features {
+	ft := *a.Fs.Features()
+	move := ft.Move
+	ft.Move = func(ctx context.Context, src rclonefs.Object, remote string) (rclonefs.Object, error) {
+		o, err := move(ctx, src, remote)
+		if err == nil && src.Remote() == a.name && a.drops.Add(-1) >= 0 {
+			return nil, errNoNetwork
+		}
+		return o, err
+	}
+	return &ft
+}
+
+func TestAFileSetAsideIsInTheRunLogWhenTheAnswerToItsMoveWasLost(t *testing.T) {
+	quickly(t)
+	j := newCopyJob(t)
+	writeAt(t, filepath.Join(j.left, "photo.jpg"), "the moved photo", j.stamp)
+	writeAt(t, filepath.Join(j.right, "photo.jpg"), "another photo", j.stamp.Add(-time.Hour))
+	dst := &answerless{Fs: j.ends.Right, name: "photo.jpg"}
+	dst.drops.Store(1)
+	j.ends.Right = dst
+	ctx := context.Background()
+	left, err := scan.List(ctx, j.ends.Left, scan.Options{})
+	if err != nil {
+		t.Fatalf("scan left: %v", err)
+	}
+	right, err := scan.List(ctx, dst, scan.Options{})
+	if err != nil {
+		t.Fatalf("scan right: %v", err)
+	}
+	p := &plan.Plan{Actions: []plan.Action{{
+		Kind: plan.Relocate, Path: "photo.jpg", Src: plan.Left, Dst: plan.Right, SrcPath: "photo.jpg", DstPath: "photo.jpg",
+		Aside: true, LeftNow: left.Files["photo.jpg"], RightNow: right.Files["photo.jpg"],
+	}}}
+
+	res, err := j.run(ctx, p)
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	var aside []Entry
+	for _, e := range res.Entries {
+		if e.Kind == "move" && e.Side == "right" && e.Note == "photo.jpg" {
+			aside = append(aside, e)
+		}
+	}
+	if len(aside) != 1 {
+		t.Fatalf("the run log names the file set aside %d times: %+v", len(aside), res.Entries)
+	}
+	if got, _ := os.ReadFile(filepath.Join(j.right, filepath.FromSlash(aside[0].Path))); string(got) != "another photo" {
+		t.Errorf("%s holds %q, want the right side's own version", aside[0].Path, got)
+	}
+}
