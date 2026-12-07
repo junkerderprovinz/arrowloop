@@ -113,12 +113,19 @@ func because(code string, pairs ...string) Reason {
 	for i := 0; i+1 < len(pairs); i += 2 {
 		vars[pairs[i]] = pairs[i+1]
 	}
+	// Windows ends its error texts in a period and breaks some across lines,
+	// and each sentence puts its own period after the error.
+	if e, ok := vars["error"]; ok {
+		vars["error"] = strings.TrimSuffix(lineBreaks.Replace(e), ".")
+	}
 	template, worded := reasonText[code]
 	if !worded || template == "" {
 		return Reason{Code: code, Vars: vars, Text: code}
 	}
 	return Reason{Code: code, Vars: vars, Text: capitalized(fill(template, vars))}
 }
+
+var lineBreaks = strings.NewReplacer("\r\n", " ", "\n", " ")
 
 func capitalized(text string) string {
 	first, size := utf8.DecodeRuneInString(text)

@@ -3,6 +3,7 @@ package apply
 import (
 	"fmt"
 	"os"
+	"strings"
 	"testing"
 
 	"golang.org/x/sys/windows"
@@ -18,7 +19,7 @@ func TestARefusedCopyNamesItsKindBesideTheSystemsWords(t *testing.T) {
 	if r.Vars["failure"] != failure.PermissionDenied {
 		t.Errorf("reason %+v, want it named %s", r, failure.PermissionDenied)
 	}
-	if r.Vars["error"] != err.Error() {
+	if !strings.HasPrefix(err.Error(), r.Vars["error"]) {
 		t.Errorf("the error text became %q, want the system's own %q", r.Vars["error"], err.Error())
 	}
 }

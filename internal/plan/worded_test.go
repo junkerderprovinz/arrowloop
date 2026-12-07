@@ -75,3 +75,32 @@ func TestEveryReasonTheEngineGivesHasAnEnglishSentence(t *testing.T) {
 		}
 	}
 }
+
+// Windows ends its error texts in a period and breaks some across lines, and
+// every sentence puts its own period after the error.
+func TestASystemErrorReadsAsPartOfTheSentence(t *testing.T) {
+	cases := []struct {
+		reason Reason
+		text   string
+		err    string
+	}{
+		{
+			Because("stepFailed", "what", "copy", "error", "copy: Der Zugriff auf die Clouddatei wurde verweigert."),
+			"Copy failed: copy: Der Zugriff auf die Clouddatei wurde verweigert. The next run tries again.",
+			"copy: Der Zugriff auf die Clouddatei wurde verweigert",
+		},
+		{
+			Because("connectionLost", "error", "read: Eine bestehende Verbindung wurde softwaregesteuert\r\ndurch den Hostcomputer abgebrochen."),
+			"The connection was lost: read: Eine bestehende Verbindung wurde softwaregesteuert durch den Hostcomputer abgebrochen.",
+			"read: Eine bestehende Verbindung wurde softwaregesteuert durch den Hostcomputer abgebrochen",
+		},
+	}
+	for _, c := range cases {
+		if c.reason.Text != c.text {
+			t.Errorf("reason reads %q, want %q", c.reason.Text, c.text)
+		}
+		if got := c.reason.Vars["error"]; got != c.err {
+			t.Errorf("the error an interface words is %q, want %q", got, c.err)
+		}
+	}
+}
