@@ -52,6 +52,21 @@ func (o Options) load(ctx context.Context, path string) (*job.Config, error) {
 	return cfg, nil
 }
 
+// openHistory opens the history of cfg and moves the date of each job from
+// before creation times to its first run. Every command does it, because the
+// first one to read an upgraded file writes a guessed date that looks real to
+// the next.
+func openHistory(ctx context.Context, cfg *job.Config, log func(format string, args ...any)) (*job.Config, *history.DB, error) {
+	hist, err := history.Open(ctx, cfg.History)
+	if err != nil {
+		return nil, nil, err
+	}
+	if first, err := hist.FirstRuns(ctx); err == nil {
+		cfg = cfg.Backdate(first, log)
+	}
+	return cfg, hist, nil
+}
+
 func logf(format string, args ...any) {
 	fmt.Printf("%s  %s\n", time.Now().Format("15:04:05"), fmt.Sprintf(format, args...))
 }
@@ -86,7 +101,7 @@ func (o Options) cmdRun(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	hist, err := history.Open(ctx, cfg.History)
+	cfg, hist, err := openHistory(ctx, cfg, o.progress)
 	if err != nil {
 		return err
 	}
@@ -127,7 +142,7 @@ func (o Options) cmdDaemon(ctx context.Context, args []string) error {
 		return err
 	}
 	cfg = cfg.StateByID(logf)
-	hist, err := history.Open(ctx, cfg.History)
+	cfg, hist, err := openHistory(ctx, cfg, logf)
 	if err != nil {
 		return err
 	}
@@ -175,7 +190,7 @@ func (o Options) cmdJobs(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	hist, err := history.Open(ctx, cfg.History)
+	cfg, hist, err := openHistory(ctx, cfg, o.progress)
 	if err != nil {
 		return err
 	}
@@ -213,7 +228,7 @@ func (o Options) cmdHistory(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	hist, err := history.Open(ctx, cfg.History)
+	cfg, hist, err := openHistory(ctx, cfg, o.progress)
 	if err != nil {
 		return err
 	}
