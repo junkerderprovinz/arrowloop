@@ -11,10 +11,14 @@ import (
 
 // shell hands the command line to cmd.exe as written. Go would otherwise
 // escape its quotes the C way, which cmd does not read, so any path with a
-// space in it would break.
+// space in it would break. The desktop app has no console, and without
+// CREATE_NO_WINDOW cmd.exe would open a console window for the whole command.
 func shell(ctx context.Context, command string) *exec.Cmd {
 	cmd := exec.CommandContext(ctx, "cmd")
-	cmd.SysProcAttr = &syscall.SysProcAttr{CmdLine: `cmd /S /C "` + command + `"`}
+	cmd.SysProcAttr = &syscall.SysProcAttr{
+		CmdLine:       `cmd /S /C "` + command + `"`,
+		CreationFlags: windows.CREATE_NO_WINDOW,
+	}
 	return cmd
 }
 
