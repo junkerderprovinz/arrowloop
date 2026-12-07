@@ -85,9 +85,17 @@ var (
 	binned = regexp.MustCompile(`(?:^|: )the trash cannot be kept on the (left|right) side: `)
 )
 
-// missing finds the path in the system's error for one that is not there, as
-// Go words it on Linux, Android and Windows.
-var missing = regexp.MustCompile(`(?:^|: )(?:open|stat|lstat|opendir|readdirent|mkdir|CreateFile|GetFileAttributesEx|FindFirstFile) (.+?): (?i:no such file or directory|the system cannot find the (?:path|file) specified)`)
+// fileOp finds the path in Go's error for a file operation.
+const fileOp = `(?:^|: )(?:open|stat|lstat|opendir|readdirent|mkdir|CreateFile|GetFileAttributesEx|FindFirstFile) (.+?): `
+
+var (
+	// missing finds the path in the system's error for one that is not
+	// there, as Go words it on Linux, Android and Windows.
+	missing = regexp.MustCompile(fileOp + `(?i:no such file or directory|the system cannot find the (?:path|file) specified)`)
+	// opened finds it after the English words Reason puts in front of an
+	// error the system worded in another language.
+	opened = regexp.MustCompile(fileOp)
+)
 
 // unreached is the engine's sentence for a server out of reach.
 const unreached = "the server could not be reached"
@@ -251,6 +259,11 @@ func of(text string, err error) *Failure {
 func missingPath(text string, err error) string {
 	if m := missing.FindStringSubmatch(text); m != nil {
 		return m[1]
+	}
+	if rest, ok := strings.CutPrefix(text, inEnglish[NotFound]+": "); ok {
+		if m := opened.FindStringSubmatch(rest); m != nil {
+			return m[1]
+		}
 	}
 	var pathErr *fs.PathError
 	if errors.As(err, &pathErr) {

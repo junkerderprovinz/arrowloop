@@ -48,8 +48,8 @@ func TestAFileErrorIsNamedInAnyLanguage(t *testing.T) {
 func TestTheReasonForAFileErrorIsNamedFromItsTextAlone(t *testing.T) {
 	for name, c := range germanFileErrors {
 		reason := failure.Reason(c.err)
-		if got := failure.Of(reason); got == nil || got.Code != c.want.Code {
-			t.Errorf("%s: Of(%q) = %+v, want %s", name, reason, got, c.want.Code)
+		if got := failure.Of(reason); !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: Of(%q) = %+v, want %+v", name, reason, got, c.want)
 		}
 		if !strings.HasSuffix(reason, c.err.Error()) {
 			t.Errorf("%s: reason %q, want the system's own words %q at its end", name, reason, c.err.Error())
