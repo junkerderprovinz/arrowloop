@@ -177,7 +177,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
                   action={a}
                   ticked={!unticked.has(a.path)}
                   onToggle={() => toggle(a.path)}
-                  resolution={resolutions[a.path] ?? 'both'}
+                  resolution={resolutions[a.path] ?? a.resolve ?? 'both'}
                   onResolve={(next) => setResolutions((prev) => ({ ...prev, [a.path]: next }))}
                 />
               </li>

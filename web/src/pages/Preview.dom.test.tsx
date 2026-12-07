@@ -83,6 +83,47 @@ describe('the preview', () => {
   })
 })
 
+describe('a conflict the job settles by itself', () => {
+  const settled: Plan = {
+    ...plan,
+    actions: [
+      {
+        path: 'report.docx',
+        kind: 'conflict',
+        reason: { code: 'bothChanged' } as never,
+        left: { path: 'report.docx', size: 5, mod: '2026-01-01T10:00:00Z' },
+        right: { path: 'report.docx', size: 6, mod: '2026-01-01T11:00:00Z' },
+        resolve: 'right',
+      },
+    ],
+  }
+
+  it('starts on the version the run would keep', async () => {
+    planned = () => Promise.resolve(settled)
+    try {
+      render(<Preview job="docs" onDone={() => undefined} />)
+      const picked = await screen.findByRole('tab', { selected: true })
+      expect(picked.textContent).toBe('Keep right')
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+
+  it('sends keeping both when somebody picks it', async () => {
+    planned = () => Promise.resolve(settled)
+    run.mockClear()
+    try {
+      render(<Preview job="docs" onDone={() => undefined} />)
+      fireEvent.click(await screen.findByRole('tab', { name: 'Keep both' }))
+      fireEvent.click(screen.getByRole('button', { name: /Run 1 of 1/ }))
+      await waitFor(() => expect(run).toHaveBeenCalled())
+      expect(run.mock.calls[0][2]).toEqual({ 'report.docx': 'both' })
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+})
+
 describe('the files too young to go', () => {
   it('are counted beside the unchanged files, apart from the work left for later', async () => {
     plan.young = 3

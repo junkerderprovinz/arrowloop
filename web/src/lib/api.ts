@@ -73,6 +73,8 @@ export type Action = {
   reason: Reason
   left?: SideVersion
   right?: SideVersion
+  /** The side a conflict goes to unless somebody picks, for a job that lets the newer version win. */
+  resolve?: Resolution
 }
 
 /** A row as the preview listed it, which a run of ticked rows holds the fresh plan to. */
