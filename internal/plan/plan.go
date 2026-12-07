@@ -1006,7 +1006,9 @@ func weigh(p *Plan, kind Brake) *BrakeError {
 // TakeBack turns what a brake refused into its opposite and drops everything
 // else: a file one side lost is copied back from the other, and a file one side
 // changed gets the other side's version again. The rest of the run is left to
-// the next one, which finds nothing of this left to do.
+// the next one, which finds nothing of this left to do. The plan has to be
+// built both ways, since only then does each action start from the side that
+// changed.
 func TakeBack(p *Plan, kind Brake) *Plan {
 	if kind == BrakeEmpty {
 		// An emptied side reads as every file deleted there.

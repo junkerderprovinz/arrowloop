@@ -231,6 +231,63 @@ func TestTakingBackAChangeKeepsTheRewrittenContent(t *testing.T) {
 	}
 }
 
+// oneWay turns the job into one that only writes to the right side.
+func oneWay(r *Runner) {
+	cfg := *r.config()
+	cfg.Jobs = slices.Clone(cfg.Jobs)
+	cfg.Jobs[0].Direction = "leftToRight"
+	r.Reload(&cfg)
+}
+
+func TestTakingBackARewrittenDestinationLeavesTheSourceAlone(t *testing.T) {
+	r, left, right := syncedPair(t)
+	oneWay(r)
+	for i := range 30 {
+		write(t, filepath.Join(right, fmt.Sprintf("datei-%02d.txt", i)), "encrypted, and longer")
+	}
+	f := held(t, r)
+	if f.Kind != anomaly.Change {
+		t.Fatalf("got a %s finding, want a change", f.Kind)
+	}
+
+	if _, err := r.TakeBack(context.Background(), f.ID); err != nil {
+		t.Fatalf("take back: %v", err)
+	}
+	for _, side := range []string{left, right} {
+		if got, err := os.ReadFile(filepath.Join(side, "datei-00.txt")); err != nil || string(got) != "first" {
+			t.Errorf("%s reads %q (%v), want the first content", side, got, err)
+		}
+	}
+	if _, err := r.Run(context.Background(), "test"); err != nil {
+		t.Errorf("the run after taking back: %v", err)
+	}
+}
+
+func TestTakingBackAnEmptiedSideOfAOneWayJobRefillsIt(t *testing.T) {
+	for _, emptied := range []string{"left", "right"} {
+		t.Run(emptied, func(t *testing.T) {
+			r, left, right := syncedPair(t)
+			oneWay(r)
+			gone := left
+			if emptied == "right" {
+				gone = right
+			}
+			emptyOut(t, gone, 40)
+
+			f := held(t, r)
+			if f.Kind != anomaly.Empty || f.Side != emptied {
+				t.Fatalf("got a %s finding for the %s side, want the %s side empty", f.Kind, f.Side, emptied)
+			}
+			if _, err := r.TakeBack(context.Background(), f.ID); err != nil {
+				t.Fatalf("take back: %v", err)
+			}
+			if count(t, left) != 40 || count(t, right) != 40 {
+				t.Errorf("the sides hold %d and %d files, want 40 each", count(t, left), count(t, right))
+			}
+		})
+	}
+}
+
 func TestACauseThatWentAwayClosesTheFinding(t *testing.T) {
 	r, left, _ := syncedPair(t)
 	emptyOut(t, left, 30)
