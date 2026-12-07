@@ -272,6 +272,46 @@ func TestRenameBecomesAMove(t *testing.T) {
 	requireConverged(t, j, "after the rename")
 }
 
+func TestAFolderRenamedTwiceIsMovedBothTimes(t *testing.T) {
+	j := newJob(t, guarded())
+	for i := range 20 {
+		write(t, j.left, fmt.Sprintf("album/p%02d.jpg", i), fmt.Sprintf("photo number %d", i))
+	}
+	j.sync(t)
+
+	for _, names := range [][2]string{{"album", "holiday"}, {"holiday", "holiday 2026"}} {
+		if err := os.Rename(filepath.Join(j.left, names[0]), filepath.Join(j.left, names[1])); err != nil {
+			t.Fatalf("rename: %v", err)
+		}
+		_, res := j.sync(t)
+		if res.Moved != 20 || res.Copied != 0 || res.Trashed != 0 {
+			t.Fatalf("renaming %s to %s: %d moved, %d copied, %d trashed, want 20 moved", names[0], names[1], res.Moved, res.Copied, res.Trashed)
+		}
+	}
+	requireConverged(t, j, "after the renames")
+}
+
+// Two folders that held the same files before the job joined them agree
+// without a copy, and a rename afterwards is still a rename.
+func TestARenameAfterTwoFullFoldersMetIsAMove(t *testing.T) {
+	j := newJob(t, guarded())
+	for i := range 20 {
+		name, content := fmt.Sprintf("album/p%02d.jpg", i), fmt.Sprintf("photo number %d", i)
+		write(t, j.left, name, content)
+		write(t, j.right, name, content)
+	}
+	j.sync(t)
+
+	if err := os.Rename(filepath.Join(j.left, "album"), filepath.Join(j.left, "holiday")); err != nil {
+		t.Fatalf("rename: %v", err)
+	}
+	_, res := j.sync(t)
+	if res.Moved != 20 || res.Copied != 0 || res.Trashed != 0 {
+		t.Fatalf("%d moved, %d copied, %d trashed, want 20 moved", res.Moved, res.Copied, res.Trashed)
+	}
+	requireConverged(t, j, "after the rename")
+}
+
 // Neither edit is lost, and the next run has nothing left to do.
 func TestConflictKeepsBothVersions(t *testing.T) {
 	j := newJob(t, quick())

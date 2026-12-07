@@ -846,7 +846,7 @@ func newer(l, r *scan.Entry, window time.Duration) Resolution {
 
 // detectRenames folds a delete plus a copy of identical content into a single
 // move, so a renamed folder is renamed on the far side instead of uploaded
-// again. It needs a hash on both the record and the new file, since equal
+// again. It needs a hash of the old content and of the new file, since equal
 // sizes alone would pair up unrelated files.
 //
 // A rename on the destination of a one-way job is not folded: Enforce restores
@@ -856,6 +856,12 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 	type key struct {
 		size int64
 		hash string
+	}
+	copied := map[int64]bool{}
+	for _, a := range p.Actions {
+		if src := a.from(); a.Kind == Copy && src != nil {
+			copied[src.Size] = true
+		}
 	}
 	deletions := map[key]int{}
 	for i, a := range p.Actions {
@@ -873,6 +879,12 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 		if a.Dst == Right {
 			h, size = a.Prev.LeftHash, a.Prev.LeftSize
 		}
+		// A row settled without a copy, after a move or for two sides that
+		// already agreed, holds no checksum that means reading a local file.
+		// The file the deletion would remove still holds the agreed content.
+		if h == "" && copied[size] {
+			h = a.there().Hash(ctx)
+		}
 		if h == "" {
 			continue
 		}
@@ -888,10 +900,7 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 		if a.Kind != Copy {
 			continue
 		}
-		src := a.LeftNow
-		if a.Src == Right {
-			src = a.RightNow
-		}
+		src := a.from()
 		if src == nil {
 			continue
 		}
@@ -972,6 +981,14 @@ func counts(a Action, kind Brake) bool {
 // there is what the side an action writes to holds right now.
 func (a Action) there() *scan.Entry {
 	if a.Dst == Left {
+		return a.LeftNow
+	}
+	return a.RightNow
+}
+
+// from is what the side an action reads from holds right now.
+func (a Action) from() *scan.Entry {
+	if a.Src == Left {
 		return a.LeftNow
 	}
 	return a.RightNow
