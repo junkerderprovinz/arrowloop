@@ -60,29 +60,25 @@ export function Dupes() {
       {found && found.groups.length === 0 ? <Empty glyph="IconSearch" title={t("dupes.none", { scanned: found.scanned })} /> : null}
 
       {found && found.groups.length > 0 ? (
-        <>
-          <Caption>
-            {t("dupes.summary", { sets: found.groups.length, wasted: bytes(found.wasted), scanned: found.scanned })}
-          </Caption>
-          {/* Without this, a target that cannot hash would read as nothing more to find. */}
-          {found.unhashable > 0 ? (
-            <Text style={[styles.warn, { color: p.warnInk }]}>
-              {t("dupes.unhashable", { count: found.unhashable })}
-            </Text>
-          ) : null}
-          {found.groups.map((group) => (
-            <Card key={group.hash}>
-              <View style={styles.head}>
-                <Badge label={`${group.paths.length}×`} tone="warn" />
-                <Caption>{t("dupes.each", { size: bytes(group.size), wasted: bytes(group.wasted) })}</Caption>
-              </View>
-              {group.paths.map((path) => (
-                <Mono key={path}>{path}</Mono>
-              ))}
-            </Card>
-          ))}
-        </>
+        <Caption>{t("dupes.summary", { sets: found.groups.length, wasted: bytes(found.wasted), scanned: found.scanned })}</Caption>
       ) : null}
+
+      {/* Without this, a target that cannot hash would read as nothing more to find. */}
+      {found && found.unhashable > 0 ? (
+        <Text style={[styles.warn, { color: p.warnInk }]}>{t("dupes.unhashable", { count: found.unhashable })}</Text>
+      ) : null}
+
+      {found?.groups.map((group) => (
+        <Card key={group.hash}>
+          <View style={styles.head}>
+            <Badge label={`${group.paths.length}×`} tone="warn" />
+            <Caption>{t("dupes.each", { size: bytes(group.size), wasted: bytes(group.wasted) })}</Caption>
+          </View>
+          {group.paths.map((path) => (
+            <Mono key={path}>{path}</Mono>
+          ))}
+        </Card>
+      ))}
     </Page>
   );
 }
