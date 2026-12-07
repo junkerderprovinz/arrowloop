@@ -16,7 +16,8 @@ const (
 // it; Guess says it comes from the last run rather than from this one. Path is
 // the file a comparison is on, and Summing says it is being read to its end
 // for a checksum, which on a large file can take minutes. A comparison ends
-// with a reading that has every file done and names none.
+// with a reading that has every file done and names none, and a listing that
+// got through ends with one that is Listed, whose Done is every file found.
 type Reading struct {
 	Stage   Stage
 	Side    string
@@ -25,6 +26,7 @@ type Reading struct {
 	Guess   bool
 	Path    string
 	Summing bool
+	Listed  bool
 }
 
 // Watch hears how reading a job is going. Walking a large share can take many
