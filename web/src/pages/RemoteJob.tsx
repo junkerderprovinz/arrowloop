@@ -18,6 +18,7 @@ import { jobStatus } from '../lib/jobList'
 import { Places } from '../lib/places'
 import { navigate } from '../lib/router'
 import { remoteJobPath } from '../lib/routes'
+import { olderInstance } from '../lib/shares'
 import { useToast } from '../lib/toast'
 import { JobHead } from './JobPage'
 
@@ -192,14 +193,6 @@ function useOtherInstance(id: string): (OtherInstance & { reload: () => void }) 
   if (list === undefined) return undefined
   const found = list.find((o) => o.id === id)
   return found ? { ...found, reload } : null
-}
-
-/**
- * An instance that answers a job's own address with "no such address" runs a
- * version from before jobs could be edited from another instance.
- */
-function olderInstance(e: unknown): boolean {
-  return e instanceof Error && e.message.startsWith('no such address for the group')
 }
 
 /**

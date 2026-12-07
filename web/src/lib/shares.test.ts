@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { en, type Translate } from './i18n.data'
-import { newShareId, pairedDevices, shareChoice, withShare, withoutShare } from './shares'
+import { newShareId, pairedDevices, shareChoice, unlisted, withShare, withoutShare } from './shares'
 import type { ConnectInfo } from './api'
 
 const t: Translate = (key, vars) =>
@@ -59,5 +59,15 @@ describe('a shared folder in the chooser', () => {
   it('says when the folder may only be read', () => {
     expect(shareChoice({ id: 'docs', name: 'Documents' }, t)).toBe('Documents (read only)')
     expect(shareChoice({ id: 'docs', write: true }, t)).toBe('docs')
+  })
+})
+
+describe('a device whose folders could not be listed', () => {
+  it('asks for an update where the device answered from before shared folders', () => {
+    expect(unlisted(new Error('no such address for the group: GET /api/peer/v1/shares'))).toBe('targets.peer.older')
+  })
+
+  it('reads as out of reach otherwise', () => {
+    expect(unlisted(new Error('could not connect to the paired device'))).toBe('targets.peer.unreachable')
   })
 })

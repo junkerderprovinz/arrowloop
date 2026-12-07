@@ -65,6 +65,7 @@ const (
 	NoVPN                = "noVpn"
 	TrashRefused         = "trashRefused"
 	RelayLimit           = "relayLimit"
+	OlderPeer            = "olderPeer"
 )
 
 // The sentences the engine composes itself, in internal/daemon, internal/apply,
@@ -83,6 +84,7 @@ var (
 	unfit  = regexp.MustCompile(`(?:^|: )this job goes through the VPN, but one of its sides cannot: the (left|right) side: `)
 	novpn  = regexp.MustCompile(`(?:^|: )this job goes through the VPN, and ArrowLoop has no built-in VPN here`)
 	binned = regexp.MustCompile(`(?:^|: )the trash cannot be kept on the (left|right) side: `)
+	older  = regexp.MustCompile(`(?:^|: )the paired device runs an older ArrowLoop that shares no folders`)
 	relay  = regexp.MustCompile(`(?:^|: )the relay has carried all it allows for this group today or for everyone this month`)
 )
 
@@ -207,6 +209,9 @@ func of(text string, err error) *Failure {
 	}
 	if relay.MatchString(text) {
 		return &Failure{Code: RelayLimit}
+	}
+	if older.MatchString(text) {
+		return &Failure{Code: OlderPeer}
 	}
 	// Ahead of the rules, since the backend's reason after it is a refusal.
 	if m := binned.FindStringSubmatch(text); m != nil {

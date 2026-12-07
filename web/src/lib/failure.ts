@@ -68,6 +68,7 @@ const SAID: Record<string, Partial<Record<Side | 'either' | 'path', TranslationK
   noVpn: { either: 'failure.noVpn' },
   trashRefused: { left: 'failure.trashRefused.left', right: 'failure.trashRefused.right' },
   relayLimit: { either: 'failure.relayLimit' },
+  olderPeer: { either: 'failure.olderPeer' },
 }
 
 /**

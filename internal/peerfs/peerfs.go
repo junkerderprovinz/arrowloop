@@ -72,6 +72,10 @@ var ErrNoGroup = errors.New("this instance is in no group, so it reaches no pair
 // that does not hold the group, such as the run, run-due and daemon commands.
 var ErrNoPeerHere = errors.New("a paired device's folder is reached only while ArrowLoop's app or web interface runs, not from a command on its own")
 
+// ErrOlderPeer is what every remote of this type fails with while the member
+// runs a version from before shared folders, ArrowLoop 3.1 or older.
+var ErrOlderPeer = errors.New("the paired device runs an older ArrowLoop that shares no folders, so update ArrowLoop there")
+
 // ErrRelayLimit is what a file to or from a paired device fails with once the
 // relay has carried all it allows for the group today, or for everyone this
 // month: the relay names both limits in one reason.
@@ -235,6 +239,8 @@ func refusal(status int, body []byte) error {
 	_ = json.Unmarshal(body, &r)
 	err := &refused{status: status, code: r.Code, text: r.Error}
 	switch {
+	case status == http.StatusNotFound && r.Code == "" && strings.HasPrefix(r.Error, unknownAddress):
+		return fserrors.FatalError(ErrOlderPeer)
 	case busy(status):
 		return fserrors.RetryError(err)
 	case status == http.StatusForbidden:
@@ -242,6 +248,10 @@ func refusal(status int, body []byte) error {
 	}
 	return err
 }
+
+// unknownAddress is how an instance answers an address its group does not
+// serve, which every address of the shared folders is before 3.2.0.
+const unknownAddress = "no such address for the group"
 
 // busy reports whether status turns a call away for the moment only.
 func busy(status int) bool {
