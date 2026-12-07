@@ -567,7 +567,8 @@ const (
 	ShowChanged Show = "changed"
 	// ShowFailed is the runs that ended badly.
 	ShowFailed Show = "failed"
-	// ShowSucceeded is the runs that ended well, which a stopped run did not.
+	// ShowSucceeded is the runs that ended well, which neither a stopped run
+	// nor one the network left did.
 	ShowSucceeded Show = "succeeded"
 	// ShowUsual is the runs that ended well and that nobody answered, which
 	// are what a job's habits are learned from.
@@ -583,9 +584,9 @@ func (s Show) where() string {
 	case ShowFailed:
 		return `err <> ''`
 	case ShowSucceeded:
-		return `err = '' AND stopped = 0`
+		return succeeded
 	case ShowUsual:
-		return `err = '' AND stopped = 0 AND answered = 0`
+		return succeeded + ` AND answered = 0`
 	default:
 		return ``
 	}

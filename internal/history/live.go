@@ -136,9 +136,9 @@ func (s Show) shows(r Run) bool {
 	case ShowFailed:
 		return r.Failed()
 	case ShowSucceeded:
-		return !r.Failed() && !r.Stopped
+		return !r.Failed() && !r.Stopped && !r.Offline
 	case ShowUsual:
-		return !r.Failed() && !r.Stopped && !r.Answered
+		return !r.Failed() && !r.Stopped && !r.Offline && !r.Answered
 	default:
 		return true
 	}
