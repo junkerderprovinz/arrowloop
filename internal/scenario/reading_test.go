@@ -46,8 +46,8 @@ func TestReadingReportsEveryStageBeforeTheFirstFileMoves(t *testing.T) {
 	if r := last["list right"]; r.Done != 4 || r.Total != 3 || !r.Guess {
 		t.Errorf("right listing ended at %+v, want 4 of a guessed 3", r)
 	}
-	if r := last["compare "]; r.Total != 4 || r.Done != 3 {
-		t.Errorf("comparison ended at %+v, want the fourth of 4 paths", r)
+	if r := last["compare "]; r.Total != 4 || r.Done != 4 || r.Path != "" {
+		t.Errorf("comparison ended at %+v, want all 4 paths done and none named", r)
 	}
 }
 
