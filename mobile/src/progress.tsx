@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { speed as perSecond } from "../../web/src/lib/speed";
-import type { Job, Moving, RunEvent } from "./api";
+import { api, type Job, type Moving, type RunEvent } from "./api";
 import { useT, type T } from "./i18n";
 import { sidePair } from "./sides";
+import { stillGoing } from "./stillGoing";
 import { Caption, Meter, Mono } from "./ui";
 import { useEngineStream } from "./useEngine";
 
@@ -106,9 +107,15 @@ export function useRunProgress(): Record<string, Progress> {
     if (!pending.current) pending.current = setTimeout(draw, DRAW_MS);
   }, () => {
     // The stream rests while the app is away, and a run that ended meanwhile
-    // sent its "finished" to nobody. Runs still going report again within a second.
-    heard.current = {};
-    if (!pending.current) pending.current = setTimeout(draw, DRAW_MS);
+    // sent its "finished" to nobody. A run still going keeps its counts, since
+    // during one long transfer the next count comes only when the file is done.
+    api.jobs().then(
+      (jobs) => {
+        heard.current = stillGoing(heard.current, jobs.filter((j) => j.running).map((j) => j.name));
+        if (!pending.current) pending.current = setTimeout(draw, DRAW_MS);
+      },
+      () => {},
+    );
   });
 
   return shown;
