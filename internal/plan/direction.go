@@ -139,6 +139,12 @@ func enforce(ctx context.Context, p *Plan, dir Direction, mode Mode) {
 		}
 	}
 	if mode == ModeMove {
+		// The record shows the pair agreed and neither side changed since,
+		// which is as good as matching checksums. A job that copied before it
+		// was switched to Move holds every file it copied this way.
+		for _, a := range p.held {
+			kept = append(kept, relocate(a, src))
+		}
 		agreed := p.Agreed[:0]
 		for _, a := range p.Agreed {
 			if moved, ok := takeOff(ctx, a, src); ok {
@@ -192,12 +198,21 @@ func takeOff(ctx context.Context, a Action, src Side) (Action, bool) {
 	if sum == "" || sum != there.Hash(ctx) {
 		return Action{}, false
 	}
+	return relocate(a, src), true
+}
+
+// relocate rebuilds a pair both sides hold as a Relocate from the source.
+func relocate(a Action, src Side) Action {
+	have, there := a.LeftNow, a.RightNow
+	if src == Right {
+		have, there = a.RightNow, a.LeftNow
+	}
 	a.Kind = Relocate
 	a.Src = src
 	a.Dst = src.Other()
 	a.SrcPath = have.Path
 	a.DstPath = there.Path
-	return a, true
+	return a
 }
 
 // EnforceDirs drops the folder work a one-way job would do on its source.

@@ -751,6 +751,7 @@ const lt: Translations = {
   'reason.goneBoth': 'Failas dingo abiejose pusėse, todėl jo įrašas panaikinamas.',
   'reason.appearedSame': 'Failas atsirado abiejose pusėse su vienodu turiniu.',
   'reason.appearedDiffer': 'Failas atsirado abiejose pusėse su skirtingu turiniu.',
+  'reason.fileBoth': 'Failas yra abiejose pusėse.',
   'reason.dirBoth': 'Aplankas yra abiejose pusėse.',
   'reason.dirNewOnSide': 'Aplankas yra naujas ({side} pusė).',
   'reason.dirRemovedOnSide': 'Aplankas pašalintas ({side} pusė).',

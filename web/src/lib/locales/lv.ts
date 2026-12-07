@@ -751,6 +751,7 @@ const lv: Translations = {
   'reason.goneBoth': 'Fails pazudis abās pusēs, tāpēc tā ieraksts tiek atmests.',
   'reason.appearedSame': 'Fails parādījies abās pusēs ar vienādu saturu.',
   'reason.appearedDiffer': 'Fails parādījies abās pusēs ar atšķirīgu saturu.',
+  'reason.fileBoth': 'Fails ir abās pusēs.',
   'reason.dirBoth': 'Mape ir abās pusēs.',
   'reason.dirNewOnSide': 'Mape ir jauna ({side} puse).',
   'reason.dirRemovedOnSide': 'Mape ir noņemta ({side} puse).',

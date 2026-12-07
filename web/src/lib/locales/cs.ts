@@ -751,6 +751,7 @@ const cs: Translations = {
   'reason.goneBoth': 'Soubor zmizel na obou stranách, proto se jeho záznam ruší.',
   'reason.appearedSame': 'Soubor se objevil na obou stranách se shodným obsahem.',
   'reason.appearedDiffer': 'Soubor se objevil na obou stranách s odlišným obsahem.',
+  'reason.fileBoth': 'Soubor je na obou stranách.',
   'reason.dirBoth': 'Složka je na obou stranách.',
   'reason.dirNewOnSide': 'Složka je {side} nová.',
   'reason.dirRemovedOnSide': 'Složka byla {side} odebrána.',

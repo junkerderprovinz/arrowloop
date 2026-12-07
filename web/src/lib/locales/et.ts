@@ -751,6 +751,7 @@ const et: Translations = {
   'reason.goneBoth': 'Fail on mõlemalt poolelt kadunud, seega selle kirje kustub.',
   'reason.appearedSame': 'Fail ilmus mõlemale poolele ühesuguse sisuga.',
   'reason.appearedDiffer': 'Fail ilmus mõlemale poolele erineva sisuga.',
+  'reason.fileBoth': 'Fail on mõlemal pool olemas.',
   'reason.dirBoth': 'Kaust on mõlemal pool olemas.',
   'reason.dirNewOnSide': '{side} pool sisaldab uut kausta.',
   'reason.dirRemovedOnSide': '{side} pool on kausta eemaldanud.',

@@ -751,6 +751,7 @@ const fr: Translations = {
   'reason.goneBoth': 'Le fichier a disparu des deux côtés, son enregistrement est donc abandonné.',
   'reason.appearedSame': 'Le fichier est apparu des deux côtés avec un contenu identique.',
   'reason.appearedDiffer': 'Le fichier est apparu des deux côtés avec un contenu différent.',
+  'reason.fileBoth': 'Le fichier se trouve des deux côtés.',
   'reason.dirBoth': 'Le dossier se trouve des deux côtés.',
   'reason.dirNewOnSide': 'Le dossier est nouveau à {side}.',
   'reason.dirRemovedOnSide': 'Le dossier a été supprimé à {side}.',

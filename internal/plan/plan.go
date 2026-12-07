@@ -60,6 +60,7 @@ var reasonText = map[string]string{
 	"goneBoth":         "The file is gone on both sides, so its record is dropped.",
 	"appearedSame":     "The file appeared on both sides with the same content.",
 	"appearedDiffer":   "The file appeared on both sides with different content.",
+	"fileBoth":         "The file is on both sides.",
 	"dirBoth":          "The folder is on both sides.",
 	"dirNewOnSide":     "The folder is new on the {side}.",
 	"dirRemovedOnSide": "The folder was removed on the {side}.",
@@ -285,6 +286,10 @@ type Plan struct {
 	// reach MinAge. They are not skips: waiting is what the job was told to
 	// do, so a run does not report them as left for later.
 	Young int
+
+	// held lists the pairs neither side changed since they were recorded,
+	// which Move mode still takes off the source.
+	held []Action
 }
 
 // Options is the per-job settings shared by the comparison and the apply stage.
@@ -578,6 +583,10 @@ func Build(ctx context.Context, left, right *scan.Listing, prev map[string]state
 		base := Action{Path: p, LeftNow: l, RightNow: r, Prev: prevPtr}
 
 		if lState == unchanged && rState == unchanged {
+			if opt.Mode == ModeMove && opt.Direction != Both {
+				out.held = append(out.held, alike(base, l, r, because("fileBoth")))
+				continue
+			}
 			out.Unchanged++
 			continue
 		}

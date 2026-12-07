@@ -751,6 +751,7 @@ const th: Translations = {
   'reason.goneBoth': 'ไฟล์นี้หายไปทั้งสองฝั่ง จึงทิ้งบันทึกของไฟล์นี้',
   'reason.appearedSame': 'ไฟล์นี้โผล่มาทั้งสองฝั่งด้วยเนื้อหาเหมือนกัน',
   'reason.appearedDiffer': 'ไฟล์นี้โผล่มาทั้งสองฝั่งด้วยเนื้อหาต่างกัน',
+  'reason.fileBoth': 'ไฟล์นี้อยู่ทั้งสองฝั่ง',
   'reason.dirBoth': 'โฟลเดอร์นี้อยู่ทั้งสองฝั่ง',
   'reason.dirNewOnSide': 'โฟลเดอร์นี้เป็นโฟลเดอร์ใหม่ที่ฝั่ง{side}',
   'reason.dirRemovedOnSide': 'โฟลเดอร์นี้ถูกเอาออกที่ฝั่ง{side}',

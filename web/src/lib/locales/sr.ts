@@ -751,6 +751,7 @@ const sr: Translations = {
   'reason.goneBoth': 'Датотека је нестала са обе стране, па њен запис отпада.',
   'reason.appearedSame': 'Датотека се појавила на обе стране са истим садржајем.',
   'reason.appearedDiffer': 'Датотека се појавила на обе стране са различитим садржајем.',
+  'reason.fileBoth': 'Датотека постоји на обе стране.',
   'reason.dirBoth': 'Фасцикла постоји на обе стране.',
   'reason.dirNewOnSide': 'Фасцикла је {side} нова.',
   'reason.dirRemovedOnSide': 'Фасцикла је уклоњена {side}.',

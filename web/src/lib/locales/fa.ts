@@ -751,6 +751,7 @@ const fa: Translations = {
   'reason.goneBoth': 'این فایل در دو طرف ناپدید شده است، پس یادداشتش برداشته می‌شود.',
   'reason.appearedSame': 'این فایل در دو طرف با محتوای یکسان پدیدار شده است.',
   'reason.appearedDiffer': 'این فایل در دو طرف با محتوای متفاوت پدیدار شده است.',
+  'reason.fileBoth': 'این فایل در دو طرف هست.',
   'reason.dirBoth': 'این پوشه در دو طرف هست.',
   'reason.dirNewOnSide': 'این پوشه در طرف {side} تازه است.',
   'reason.dirRemovedOnSide': 'این پوشه در طرف {side} برداشته شده است.',

@@ -751,6 +751,7 @@ const zh: Translations = {
   'reason.goneBoth': '这个文件在两侧都已消失，因此丢弃它的记录。',
   'reason.appearedSame': '这个文件在两侧同时出现，内容相同。',
   'reason.appearedDiffer': '这个文件在两侧同时出现，内容不同。',
+  'reason.fileBoth': '这个文件在两侧都有。',
   'reason.dirBoth': '这个文件夹在两侧都有。',
   'reason.dirNewOnSide': '这个文件夹是{side}新建的。',
   'reason.dirRemovedOnSide': '这个文件夹已在{side}移除。',

@@ -751,6 +751,7 @@ const is: Translations = {
   'reason.goneBoth': 'Skráin er horfin báðum megin, svo færsla hennar fellur niður.',
   'reason.appearedSame': 'Skráin birtist báðum megin með sama efni.',
   'reason.appearedDiffer': 'Skráin birtist báðum megin með ólíku efni.',
+  'reason.fileBoth': 'Skráin er báðum megin.',
   'reason.dirBoth': 'Mappan er báðum megin.',
   'reason.dirNewOnSide': 'Mappan er ný á {side} hlið.',
   'reason.dirRemovedOnSide': 'Mappan var fjarlægð á {side} hlið.',

@@ -751,6 +751,7 @@ const vi: Translations = {
   'reason.goneBoth': 'Tệp này đã mất ở cả hai bên, nên ghi chú của nó được bỏ.',
   'reason.appearedSame': 'Tệp này xuất hiện ở cả hai bên với nội dung giống nhau.',
   'reason.appearedDiffer': 'Tệp này xuất hiện ở cả hai bên với nội dung khác nhau.',
+  'reason.fileBoth': 'Tệp này có ở cả hai bên.',
   'reason.dirBoth': 'Thư mục này có ở cả hai bên.',
   'reason.dirNewOnSide': 'Thư mục này mới ở bên {side}.',
   'reason.dirRemovedOnSide': 'Thư mục này đã bị bỏ ở bên {side}.',

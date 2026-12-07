@@ -751,6 +751,7 @@ const ms: Translations = {
   'reason.goneBoth': 'Fail ini hilang di kedua-dua belah, jadi rekodnya dilepaskan.',
   'reason.appearedSame': 'Fail ini muncul di kedua-dua belah dengan isi yang serupa.',
   'reason.appearedDiffer': 'Fail ini muncul di kedua-dua belah dengan isi yang berbeza.',
+  'reason.fileBoth': 'Fail ini ada di kedua-dua belah.',
   'reason.dirBoth': 'Folder ini ada di kedua-dua belah.',
   'reason.dirNewOnSide': 'Folder ini baharu di sebelah {side}.',
   'reason.dirRemovedOnSide': 'Folder ini dibuang di sebelah {side}.',

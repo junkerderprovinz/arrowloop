@@ -751,6 +751,7 @@ const bg: Translations = {
   'reason.goneBoth': 'Файлът е изчезнал и от двете страни, затова бележката за него отпада.',
   'reason.appearedSame': 'Файлът се появи и от двете страни с еднакво съдържание.',
   'reason.appearedDiffer': 'Файлът се появи и от двете страни с различно съдържание.',
+  'reason.fileBoth': 'Файлът е и от двете страни.',
   'reason.dirBoth': 'Папката е и от двете страни.',
   'reason.dirNewOnSide': 'Папката е нова от {side} страна.',
   'reason.dirRemovedOnSide': 'Папката е премахната от {side} страна.',

@@ -751,6 +751,7 @@ const ja: Translations = {
   'reason.goneBoth': 'このファイルは両側で消えたため、記録を破棄します。',
   'reason.appearedSame': 'このファイルは両側に同じ内容で現れました。',
   'reason.appearedDiffer': 'このファイルは両側に異なる内容で現れました。',
+  'reason.fileBoth': 'このファイルは両側にあります。',
   'reason.dirBoth': 'このフォルダーは両側にあります。',
   'reason.dirNewOnSide': 'このフォルダーは{side}側で新しく作られました。',
   'reason.dirRemovedOnSide': 'このフォルダーは{side}側で削除されました。',

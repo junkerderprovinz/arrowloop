@@ -751,6 +751,7 @@ const eu: Translations = {
   'reason.goneBoth': 'Fitxategia bi aldeetatik desagertu da, beraz haren erregistroa kentzen da.',
   'reason.appearedSame': 'Fitxategia bi aldeetan agertu da, eduki berarekin.',
   'reason.appearedDiffer': 'Fitxategia bi aldeetan agertu da, eduki desberdinarekin.',
+  'reason.fileBoth': 'Fitxategia bi aldeetan dago.',
   'reason.dirBoth': 'Karpeta bi aldeetan dago.',
   'reason.dirNewOnSide': 'Karpeta berria da ({side}).',
   'reason.dirRemovedOnSide': 'Karpeta kendu egin da ({side}).',

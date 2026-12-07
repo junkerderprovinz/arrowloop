@@ -751,6 +751,7 @@ const da: Translations = {
   'reason.goneBoth': 'Filen er væk på begge sider, så dens note bortfalder.',
   'reason.appearedSame': 'Filen er dukket op på begge sider med samme indhold.',
   'reason.appearedDiffer': 'Filen er dukket op på begge sider med forskelligt indhold.',
+  'reason.fileBoth': 'Filen findes på begge sider.',
   'reason.dirBoth': 'Mappen findes på begge sider.',
   'reason.dirNewOnSide': 'Mappen er ny på {side} side.',
   'reason.dirRemovedOnSide': 'Mappen er fjernet på {side} side.',

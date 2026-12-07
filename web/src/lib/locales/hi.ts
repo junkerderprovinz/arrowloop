@@ -751,6 +751,7 @@ const hi: Translations = {
   'reason.goneBoth': 'फ़ाइल दोनों ओर से गायब है, इसलिए उसका लेखा हटाया जा रहा है।',
   'reason.appearedSame': 'फ़ाइल दोनों ओर एक जैसी सामग्री के साथ प्रकट हुई है।',
   'reason.appearedDiffer': 'फ़ाइल दोनों ओर अलग-अलग सामग्री के साथ प्रकट हुई है।',
+  'reason.fileBoth': 'फ़ाइल दोनों ओर मौजूद है।',
   'reason.dirBoth': 'फ़ोल्डर दोनों ओर मौजूद है।',
   'reason.dirNewOnSide': 'फ़ोल्डर {side} नया है।',
   'reason.dirRemovedOnSide': 'फ़ोल्डर {side} हटाया गया है।',

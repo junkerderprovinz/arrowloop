@@ -751,6 +751,7 @@ const pt: Translations = {
   'reason.goneBoth': 'O ficheiro desapareceu dos dois lados, por isso o seu registo é abandonado.',
   'reason.appearedSame': 'O ficheiro apareceu dos dois lados com conteúdo idêntico.',
   'reason.appearedDiffer': 'O ficheiro apareceu dos dois lados com conteúdo diferente.',
+  'reason.fileBoth': 'O ficheiro está dos dois lados.',
   'reason.dirBoth': 'A pasta está dos dois lados.',
   'reason.dirNewOnSide': 'A pasta é nova à {side}.',
   'reason.dirRemovedOnSide': 'A pasta foi removida à {side}.',

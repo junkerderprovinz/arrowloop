@@ -751,6 +751,7 @@ const he: Translations = {
   'reason.goneBoth': 'הקובץ נעלם בשני הצדדים, ולכן הרישום שלו נמחק.',
   'reason.appearedSame': 'הקובץ הופיע בשני הצדדים עם תוכן זהה.',
   'reason.appearedDiffer': 'הקובץ הופיע בשני הצדדים עם תוכן שונה.',
+  'reason.fileBoth': 'הקובץ נמצא בשני הצדדים.',
   'reason.dirBoth': 'התיקייה נמצאת בשני הצדדים.',
   'reason.dirNewOnSide': 'התיקייה חדשה בצד {side}.',
   'reason.dirRemovedOnSide': 'התיקייה הוסרה בצד {side}.',

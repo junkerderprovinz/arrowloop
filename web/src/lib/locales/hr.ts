@@ -751,6 +751,7 @@ const hr: Translations = {
   'reason.goneBoth': 'Datoteka je nestala s obje strane, pa njezin zapis otpada.',
   'reason.appearedSame': 'Datoteka se pojavila na obje strane s jednakim sadržajem.',
   'reason.appearedDiffer': 'Datoteka se pojavila na obje strane s različitim sadržajem.',
+  'reason.fileBoth': 'Datoteka postoji na obje strane.',
   'reason.dirBoth': 'Mapa postoji na obje strane.',
   'reason.dirNewOnSide': 'Mapa je nova {side}.',
   'reason.dirRemovedOnSide': 'Mapa je uklonjena {side}.',
