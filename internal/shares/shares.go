@@ -25,6 +25,8 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/member"
 	"github.com/junkerderprovinz/parleyport/kit/relay"
 	"github.com/rclone/rclone/lib/encoder"
+
+	"github.com/junkerderprovinz/arrowloop/internal/scan"
 )
 
 // CallPath is where the small calls live, FilesPath where a file is streamed
@@ -41,10 +43,6 @@ const Wire = encoder.Standard | encoder.EncodeInvalidUtf8
 
 // NotEmpty is the code rmdir refuses a folder that still holds something with.
 const NotEmpty = "notEmpty"
-
-// uploadPrefix marks a file an upload is still being written to. Listings
-// leave it out, so nobody copies half a file.
-const uploadPrefix = ".arrowloop-upload-"
 
 // Share is a folder this instance shares with its group.
 type Share struct {
@@ -240,7 +238,7 @@ func entry(info fs.FileInfo) Entry {
 // devices, pipes and sockets, which hold nothing to copy, and uploads that
 // are not whole yet.
 func listed(info fs.FileInfo) bool {
-	return (info.Mode().IsRegular() || info.IsDir()) && !strings.HasPrefix(info.Name(), uploadPrefix)
+	return (info.Mode().IsRegular() || info.IsDir()) && !strings.HasPrefix(info.Name(), scan.UploadPrefix)
 }
 
 func (s *Server) shares(w http.ResponseWriter, _ *http.Request) {
@@ -614,7 +612,7 @@ func keep(root *os.Root, rel string, body io.Reader, mtime time.Time) (fs.FileIn
 	}
 	tag := make([]byte, 8)
 	_, _ = rand.Read(tag)
-	tmp := filepath.Join(dir, uploadPrefix+hex.EncodeToString(tag))
+	tmp := filepath.Join(dir, scan.UploadPrefix+hex.EncodeToString(tag))
 	f, err := root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o666)
 	if err != nil {
 		return nil, err

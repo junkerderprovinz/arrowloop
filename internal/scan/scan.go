@@ -113,7 +113,7 @@ type Options struct {
 	Dirs bool
 }
 
-// Directories the tool keeps for itself inside a synced tree. They are skipped
+// Names the tool keeps for itself inside a synced tree. They are skipped
 // on both sides, or each side's trash would be synced into the other's.
 const (
 	MetaDir  = ".arrowloop"
@@ -123,13 +123,19 @@ const (
 	// synced still hold one, with no row in the state database, so without
 	// the reservation its trash would be copied to the other side as new data.
 	legacyMetaDir = ".reeveroll"
+
+	// UploadPrefix starts the name a paired device's upload is written under
+	// beside its target until it is whole.
+	UploadPrefix = ".arrowloop-upload-"
 )
 
 // IsReserved reports whether a relative path belongs to the tool rather than
-// to the user's data.
+// to the user's data. The reserved folders count at any depth, because a job
+// whose folder holds another job's folder would otherwise sync that job's
+// trash and old versions, and read its emptied trash as a mass deletion.
 func IsReserved(rel string) bool {
-	for _, dir := range [...]string{MetaDir, legacyMetaDir} {
-		if rel == dir || strings.HasPrefix(rel, dir+"/") {
+	for name := range strings.SplitSeq(rel, "/") {
+		if name == MetaDir || name == legacyMetaDir || strings.HasPrefix(name, UploadPrefix) {
 			return true
 		}
 	}
