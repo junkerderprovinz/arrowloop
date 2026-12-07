@@ -319,17 +319,33 @@ func judge(ctx context.Context, key string, l, r *scan.Entry, row state.Entry, h
 	// unchanged, yet the sides differ. Such a side still holds what the run
 	// took a checksum of, so that checksum stands in where this check reads
 	// none, and copies agreed on by content are not told apart by their times.
-	if plan.Same(leftNow, rowLeft, window) && plan.Same(rightNow, rowRight, window) && !plan.Same(withRowHash(leftNow, rowLeft), withRowHash(rightNow, rowRight), across) {
+	if plan.Same(leftNow, rowLeft, window) && plan.Same(rightNow, rowRight, window) && !agree(ctx, l, r, withRowHash(leftNow, rowLeft), withRowHash(rightNow, rowRight), checksums, across) {
 		return finding("agreedButDiffer", key, "", true, describe(leftNow, rightNow)...), true
 	}
 
 	// The row's halves describe different files, which the apply stage would
 	// never have written.
-	if !plan.Same(rowLeft, rowRight, across) {
+	if !plan.Same(rowLeft, rowRight, across) && !byBytes(rowLeft, rowRight) {
 		return finding("recordDisagreesWithItself", key, "", false, describe(rowLeft, rowRight)...), true
 	}
 
 	return Finding{}, false
+}
+
+// agree reports whether two sides hold the same file. Size and time cannot
+// call a pair different that the apply stage agreed on by reading both files,
+// so only a check that reads content reads them again.
+func agree(ctx context.Context, l, r *scan.Entry, left, right plan.Facts, checksums bool, across time.Duration) bool {
+	if plan.Same(left, right, across) {
+		return true
+	}
+	return byBytes(left, right) && (!checksums || l.SameBytes(ctx, r))
+}
+
+// byBytes reports whether the apply stage settles a pair by reading both files
+// to the end: one of the same size that lacks a checksum on a side.
+func byBytes(a, b plan.Facts) bool {
+	return a.Size == b.Size && a.Size >= 0 && (a.Hash == "" || b.Hash == "")
 }
 
 // factsOf is what one side holds right now. The hash is only read when asked

@@ -2,10 +2,15 @@ package verify
 
 import (
 	"context"
+	"crypto/md5"
+	"encoding/hex"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
 	rclonefs "github.com/rclone/rclone/fs"
+	"github.com/rclone/rclone/fs/hash"
 
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
 	"github.com/junkerderprovinz/arrowloop/internal/state"
@@ -23,4 +28,83 @@ func TestAPairOnABackendWithoutTimesIsNotReported(t *testing.T) {
 	if found, ok := judge(context.Background(), "backup.json", l, r, row, true, false, 2*time.Second, rclonefs.ModTimeNotSupported); ok {
 		t.Errorf("a pair that agrees was reported as %q", found.Code)
 	}
+}
+
+// A share such as OpenCloud keeps times, ignores the one a copy sets and gives
+// no checksum, so a run agrees on a copy there by reading both files to the
+// end and records the two different times.
+func TestAPairAgreedOnByItsBytesIsNotReported(t *testing.T) {
+	ctx := context.Background()
+	written := time.Date(2026, 11, 19, 1, 4, 0, 0, time.UTC)
+	uploaded := time.Date(2026, 11, 20, 14, 27, 0, 0, time.UTC)
+	pair := func(left, right string) (*scan.Entry, *scan.Entry, state.Entry) {
+		l := listed(t, local(t), left, written)
+		r := listed(t, hashless{local(t)}, right, uploaded)
+		sum := md5.Sum([]byte(left))
+		row := state.Entry{
+			Path: "notes.txt", LeftPath: "notes.txt", RightPath: "notes.txt",
+			LeftSize: l.Size, LeftMod: l.Mod, LeftHash: hex.EncodeToString(sum[:]),
+			RightSize: r.Size, RightMod: r.Mod,
+		}
+		return l, r, row
+	}
+
+	l, r, row := pair("same", "same")
+	for _, checksums := range []bool{false, true} {
+		if found, ok := judge(ctx, "notes.txt", l, r, row, true, checksums, 2*time.Second, 2*time.Second); ok {
+			t.Errorf("with checksums %v the pair is reported as %q", checksums, found.Code)
+		}
+	}
+
+	l, r, row = pair("same", "diff")
+	if found, ok := judge(ctx, "notes.txt", l, r, row, true, true, 2*time.Second, 2*time.Second); !ok || found.Code != "agreedButDiffer" {
+		t.Errorf("two different files of one size are reported as %q (%v), want agreedButDiffer", found.Code, ok)
+	}
+}
+
+func local(t *testing.T) rclonefs.Fs {
+	t.Helper()
+	f, err := rclonefs.NewFs(context.Background(), t.TempDir())
+	if err != nil {
+		t.Fatalf("fs: %v", err)
+	}
+	return f
+}
+
+// listed writes notes.txt on a side with the given time and lists it back.
+func listed(t *testing.T, f rclonefs.Fs, content string, mod time.Time) *scan.Entry {
+	t.Helper()
+	path := filepath.Join(f.Root(), "notes.txt")
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatalf("write: %v", err)
+	}
+	if err := os.Chtimes(path, mod, mod); err != nil {
+		t.Fatalf("chtimes: %v", err)
+	}
+	l, err := scan.List(context.Background(), f, scan.Options{})
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	return l.Files["notes.txt"]
+}
+
+// hashless is a side that keeps no checksums.
+type hashless struct{ rclonefs.Fs }
+
+func (hashless) Hashes() hash.Set { return hash.Set(hash.None) }
+
+func (f hashless) List(ctx context.Context, dir string) (rclonefs.DirEntries, error) {
+	entries, err := f.Fs.List(ctx, dir)
+	for i, e := range entries {
+		if o, ok := e.(rclonefs.Object); ok {
+			entries[i] = hashlessObject{o}
+		}
+	}
+	return entries, err
+}
+
+type hashlessObject struct{ rclonefs.Object }
+
+func (hashlessObject) Hash(context.Context, hash.Type) (string, error) {
+	return "", hash.ErrUnsupported
 }
