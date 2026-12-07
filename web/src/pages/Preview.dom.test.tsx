@@ -83,6 +83,24 @@ describe('the preview', () => {
   })
 })
 
+describe('the preview of a job that moves its files over', () => {
+  it('names a file that leaves its side as moved, with the way it goes', async () => {
+    planned = () =>
+      Promise.resolve({
+        ...plan,
+        actions: [{ path: 'IMG_0001.jpg', kind: 'relocate', from: 'left', to: 'right', reason: { code: 'newLeft' } as never }],
+      })
+    try {
+      render(<Preview job="camera" onDone={() => undefined} />)
+      const row = (await screen.findByText('IMG_0001.jpg')).parentElement!
+      expect(row.textContent).toContain('move')
+      expect(row.textContent).toContain('left → right')
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+})
+
 describe('a conflict the job settles by itself', () => {
   const settled: Plan = {
     ...plan,

@@ -7,6 +7,7 @@ import { api, EngineError, type Action, type Plan as PlanType } from "../api";
 import { mayRunJob } from "../fileAccess";
 import { useT } from "../i18n";
 import type { JobsStack, Nav } from "../nav";
+import { kindKey } from "../planKind";
 import { space } from "../theme";
 import { Badge, Body, Button, Caption, Card, Empty, InfoBubble, Mono, Page, Title } from "../ui";
 
@@ -51,11 +52,12 @@ export function Plan() {
     return <Empty glyph="IconPreview" title={t("preview.nothing")} detail={young ? `${identical} · ${young}` : identical} />;
   }
 
-  const groups = new Map<string, Action[]>();
+  const groups = new Map<ReturnType<typeof kindKey>, Action[]>();
   for (const action of rest) {
-    const list = groups.get(action.kind) ?? [];
+    const key = kindKey(action.kind);
+    const list = groups.get(key) ?? [];
     list.push(action);
-    groups.set(action.kind, list);
+    groups.set(key, list);
   }
 
   return (
@@ -80,10 +82,10 @@ export function Plan() {
         </Card>
       ) : null}
 
-      {[...groups.entries()].map(([kind, list]) => (
-        <Card key={kind}>
+      {[...groups.entries()].map(([key, list]) => (
+        <Card key={key}>
           <View style={styles.head}>
-            <Title>{t(kindKey(kind))}</Title>
+            <Title>{t(key)}</Title>
             <Badge label={String(list.length)} />
           </View>
           {/* Capped, since hundreds of monospace rows stall the scroll. */}
@@ -117,24 +119,6 @@ export function Plan() {
       />
     </Page>
   );
-}
-
-function kindKey(kind: string): "kind.copy" | "kind.move" | "kind.delete" | "kind.mkdir" | "kind.rmdir" | "kind.conflict" {
-  switch (kind) {
-    case "copy":
-      return "kind.copy";
-    case "move":
-      return "kind.move";
-    case "trash":
-    case "delete":
-      return "kind.delete";
-    case "mkdir":
-      return "kind.mkdir";
-    case "rmdir":
-      return "kind.rmdir";
-    default:
-      return "kind.conflict";
-  }
 }
 
 const styles = StyleSheet.create({

@@ -219,6 +219,7 @@ function Skips({ title, skips }: { title: string; skips: Skip[] }) {
  */
 const tone = {
   copy: 'neutral',
+  relocate: 'neutral',
   move: 'neutral',
   mkdir: 'neutral',
   conflict: 'fail',
@@ -228,6 +229,7 @@ const tone = {
 
 const kindKey: Record<ActionKind, TranslationKey> = {
   copy: 'kind.copy',
+  relocate: 'kind.move',
   move: 'kind.move',
   delete: 'kind.delete',
   conflict: 'kind.conflict',
@@ -252,7 +254,7 @@ function Row({
   const reason = useReason()
   // A copy names two sides, which are translated; a move names two paths.
   const label =
-    action.kind === 'copy'
+    action.kind === 'copy' || action.kind === 'relocate'
       ? `${translateSide(t, action.from ?? '')} → ${translateSide(t, action.to ?? '')}`
       : action.kind === 'move'
         ? `${action.from} → ${action.to}`
