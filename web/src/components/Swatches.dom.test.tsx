@@ -2,8 +2,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { I18nProvider } from '../lib/i18n'
 import { storedLook, storedSlots, storeSlots } from '../lib/look'
-import { AccentSwatches } from './Swatches'
+import { AccentSwatches, PaletteSwatches } from './Swatches'
 
 const presets = [
   { name: 'Sunflower', hex: '#FCC419' },
@@ -13,6 +14,7 @@ const presets = [
 
 afterEach(() => {
   cleanup()
+  document.querySelector('.glim-picker-popover')?.remove()
   localStorage.clear()
 })
 
@@ -118,5 +120,22 @@ describe('the stored look', () => {
   it('keeps each swatch colour and falls back to the preset for anything unreadable', () => {
     storeSlots(['#123456', 'not a colour'])
     expect(storedSlots(presets.map((p) => p.hex))).toEqual(['#123456', '#1D99F3', '#6FDC8C'])
+  })
+})
+
+describe('the colour picker of a swatch', () => {
+  it('names its parts in the chosen language', () => {
+    localStorage.setItem('arrowloop.lang', 'de')
+    render(
+      <I18nProvider>
+        <PaletteSwatches palette={['#123456']} onChange={vi.fn()} />
+      </I18nProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: '#123456' }))
+    expect(screen.getAllByRole('slider').map((s) => s.getAttribute('aria-label'))).toEqual([
+      'Sättigung und Helligkeit',
+      'Farbton',
+    ])
+    expect(screen.getByRole('textbox', { name: 'Hex-Code' })).toBeTruthy()
   })
 })

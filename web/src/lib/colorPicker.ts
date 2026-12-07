@@ -273,9 +273,11 @@ export function openColorPickerPopover(
   trigger: HTMLElement,
   initialHex: string,
   onChange: (hex: string) => void,
-  onClose?: () => void,
+  options: { text?: Partial<Pick<ColorPickerPanelText, "area" | "hue" | "hex">>; onClose?: () => void } = {},
 ): ColorPickerPopoverHandle {
   openPopover?.close();
+  const { onClose } = options;
+  const text = { area: COLOR_PICKER_TEXT.area, hue: COLOR_PICKER_TEXT.hue, hex: COLOR_PICKER_TEXT.hex, ...options.text };
 
   const panel = document.createElement("div");
   panel.className = "glim-picker-popover";
@@ -287,12 +289,16 @@ export function openColorPickerPopover(
   hexInput.maxLength = 7;
   hexInput.spellcheck = false;
   hexInput.value = initialHex;
-  hexInput.setAttribute("aria-label", "Hex");
+  hexInput.setAttribute("aria-label", text.hex);
 
-  const picker = colorPicker(initialHex, (hex) => {
-    hexInput.value = hex;
-    onChange(hex);
-  });
+  const picker = colorPicker(
+    initialHex,
+    (hex) => {
+      hexInput.value = hex;
+      onChange(hex);
+    },
+    { text },
+  );
 
   hexInput.addEventListener("input", () => {
     const normalized = normalizeHex(hexInput.value);
