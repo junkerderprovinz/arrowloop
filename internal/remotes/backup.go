@@ -30,12 +30,13 @@ func Sections() map[string]map[string]string {
 
 // PutSections writes the targets of a backup. Each replaces a target of the
 // same name whole, so a key the backup lacks does not linger, and a target
-// the backup does not name stays as it is. A name passes when rclone accepts
-// it, since a backup carries the rclone.conf a desktop adopted as it was.
+// the backup does not name stays as it is. A name passes when either the app
+// or rclone accepts it: older targets kept the name they were given as their
+// ID, and a desktop that adopted an rclone.conf kept its names as they were.
 func PutSections(sections map[string]map[string]string) error {
 	for name, section := range sections {
-		if err := fspath.CheckConfigName(name); err != nil {
-			return fmt.Errorf("the target %q in the backup: %w", name, err)
+		if validName(name) != nil && fspath.CheckConfigName(name) != nil {
+			return fmt.Errorf("the target %q in the backup has a name that cannot be used", name)
 		}
 		if section["type"] == "" {
 			return fmt.Errorf("the target %s in the backup has no type", name)

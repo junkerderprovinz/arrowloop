@@ -84,6 +84,21 @@ func TestPutSectionsRestoresATargetWhoseNameHasASpace(t *testing.T) {
 	}
 }
 
+func TestPutSectionsRestoresANameTheAppAcceptsThoughRcloneWouldNot(t *testing.T) {
+	useConfigFile(t, "")
+	sections := map[string]map[string]string{}
+	for _, name := range []string{"Büro(alt)", "nas#1", "nas-", "-nas"} {
+		sections[name] = map[string]string{"type": "alias", "remote": "/data"}
+	}
+
+	if err := PutSections(sections); err != nil {
+		t.Fatal(err)
+	}
+	if got := Sections(); len(got) != len(sections) {
+		t.Errorf("the restored targets read %v", got)
+	}
+}
+
 func TestPutSectionsRefusesANameRcloneCannotRead(t *testing.T) {
 	useConfigFile(t, "[box]\ntype = alias\nremote = /data\n")
 
