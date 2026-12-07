@@ -362,6 +362,18 @@ func TestARelayPastItsDailyLimitStopsTheRunInPlainWords(t *testing.T) {
 	if !errors.As(err, &fatal) || !fatal.Fatal() {
 		t.Errorf("%v does not stop the run, so every file would fail the same way", err)
 	}
+	if f := failure.OfError(err); f == nil || f.Code != failure.RelayLimit {
+		t.Errorf("%v reads as %+v, want the relay's limit", err, f)
+	}
+}
+
+// The relay gives one reason for its daily limit per group and its monthly
+// limit for everyone, so the sentence cannot promise when files move again.
+func TestTheRelayLimitPromisesNoHourItCannotKeep(t *testing.T) {
+	text := peerfs.ErrRelayLimit.Error()
+	if strings.Contains(text, "midnight") || !strings.Contains(text, "month") {
+		t.Errorf("ErrRelayLimit = %q, want the day and the month named and no hour promised", text)
+	}
 }
 
 func TestAMemberNoRouteCarriesFilesToReadsAsAConnectionThatDidNotGetThrough(t *testing.T) {

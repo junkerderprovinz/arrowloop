@@ -2656,6 +2656,7 @@ const zh: Translations = {
   'failure.noVpn': '此任务通过 VPN，而 ArrowLoop 在这台设备上没有内置 VPN。请关闭“通过 VPN”，改用系统的 VPN。',
   'failure.trashRefused.left': '左侧不允许 ArrowLoop 在最顶层创建 .arrowloop 文件夹，而回收站和旧版本都放在那里，所以运行在做出任何改动之前就停下了。如果这个任务可以在那里直接删除，请关闭“两侧各保留一个回收站”，如果它保留旧版本，也一并关闭。',
   'failure.trashRefused.right': '右侧不允许 ArrowLoop 在最顶层创建 .arrowloop 文件夹，而回收站和旧版本都放在那里，所以运行在做出任何改动之前就停下了。如果这个任务可以在那里直接删除，请关闭“两侧各保留一个回收站”，如果它保留旧版本，也一并关闭。',
+  'failure.relayLimit': '中继今天已为这个组、或本月已为所有人传完了它允许的全部流量。与已配对设备之间往来的文件会等待，直到中继再次传输，或两台设备能直接互连。',
   'new.change.vpn': '内置 VPN，也可以有多个：在 {integrations} 中选择你的服务商或粘贴 WireGuard 配置来设置，然后在任务中选择其中一个。VPN 会为该任务的运行建立，之后断开。如果无法建立，运行会失败，也不会通过你自己的连接同步任何内容。',
   'new.change.appimage': 'ArrowLoop 也提供 Linux 版 AppImage：一个自带 WebKitGTK 的文件，能自己更新。{apps}磁贴提供 x64 和 ARM64 版本，就排在 Flatpak 前面。',
   'new.change.downloadButtons': '把指针移到{apps}磁贴上的下载按钮上，第二行会告诉你是哪个版本，比如 x64，或者 Mac 的 Apple 和 Intel。',

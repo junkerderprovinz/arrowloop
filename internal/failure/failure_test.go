@@ -14,6 +14,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/hook"
+	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
 )
 
@@ -73,6 +74,10 @@ func TestTheEnginesOwnSentencesCarryTheirFigures(t *testing.T) {
 		{
 			(&apply.TrashRefusedError{Side: plan.Right, Err: errors.New(`mkdir "/.arrowloop" failed: permission denied`)}).Error(),
 			failure.Failure{Code: failure.TrashRefused, Params: map[string]string{"side": "right"}},
+		},
+		{
+			"failed to open source object: " + peerfs.ErrRelayLimit.Error(),
+			failure.Failure{Code: failure.RelayLimit},
 		},
 		{
 			(&apply.LostError{Side: plan.Left, Tries: 6, Err: errors.New(`the connection stalled: nothing of "film.mkv" moved for 1m0s`)}).Error(),

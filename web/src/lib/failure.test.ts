@@ -87,6 +87,11 @@ describe('a failed run in words', () => {
     })
   })
 
+  it("says the relay's limit without the engine's English", () => {
+    const raw = 'failed to open source object: the relay has carried all it allows for this group today or for everyone this month'
+    expect(sayFailure(raw, { code: 'relayLimit' }, tIn(de), 'de')).toEqual({ said: de['failure.relayLimit'] })
+  })
+
   it('names the files left for later twice under its sentence', () => {
     const failure = { code: 'leftTwice', params: { output: 'photo.jpg (copy failed)' } }
     expect(sayFailure('left for later in two runs in a row: photo.jpg (copy failed)', failure, tIn(de), 'de')).toEqual({

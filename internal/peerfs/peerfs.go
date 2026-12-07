@@ -69,8 +69,9 @@ type Peer interface {
 var ErrNoGroup = errors.New("this instance is in no group, so it reaches no paired device")
 
 // ErrRelayLimit is what a file to or from a paired device fails with once the
-// relay has carried all it allows for the group today.
-var ErrRelayLimit = errors.New("the relay has carried all it allows for this group today, so files to and from the paired device wait until midnight UTC or until the two devices reach each other directly")
+// relay has carried all it allows for the group today, or for everyone this
+// month: the relay names both limits in one reason.
+var ErrRelayLimit = errors.New("the relay has carried all it allows for this group today or for everyone this month, so files to and from the paired device wait until it carries again or until the two devices reach each other directly")
 
 var using struct {
 	sync.Mutex
@@ -256,8 +257,8 @@ func hasCode(err error, code string) bool {
 // route or a bridge across the relay, where a call also goes across the relay
 // itself, so the member can answer every call and still take no file. The
 // relay's limit is named plainly and stops the run, since no file gets
-// through before the day ends, and the rest reads as a connection that did
-// not get through.
+// through before the relay carries again, and the rest reads as a connection
+// that did not get through.
 func carried(err error) error {
 	var closed websocket.CloseError
 	if errors.As(err, &closed) && closed.Code == websocket.StatusPolicyViolation && strings.Contains(closed.Reason, bridgeLimitReason) {
