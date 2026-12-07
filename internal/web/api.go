@@ -1049,8 +1049,12 @@ func (s *Server) listBackups(w http.ResponseWriter, r *http.Request) {
 }
 
 // readBackup hands back one automatic backup byte for byte, as readRawConfig
-// does the file, for the import to put back.
+// does the file, for the import to put back. It carries the targets as an
+// export does, so it wants a sign-in from moments ago, as downloadBackup does.
 func (s *Server) readBackup(w http.ResponseWriter, r *http.Request) {
+	if !s.signedInMoments(w, r) {
+		return
+	}
 	doc, err := autobackup.Read(s.Runner.Config().BackupDir(), r.PathValue("name"))
 	if err != nil {
 		writeError(w, http.StatusNotFound, fmt.Errorf("there is no automatic backup called %s", r.PathValue("name")))

@@ -5,7 +5,11 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/junkerderprovinz/parleyport/kit/signin"
+
+	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 )
 
@@ -75,5 +79,34 @@ func TestThePhonesBackupHandsItsTargetsBack(t *testing.T) {
 	}
 	if got := remotes.Sections()["nas"]; got["host"] != "nas.lan" {
 		t.Errorf("the target came back as %v", got)
+	}
+}
+
+func TestAnAutomaticBackupIsReadOnlyByAFreshSignIn(t *testing.T) {
+	h := keyServer(t, keyPassword, testKey)
+	savedNAS(t)
+	if err := h.runner.BackUp(time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	c := sameSite()
+	sendKey(t, c, h.srv, http.MethodPost, signin.APIPrefix+"login", `{"password":"`+keyPassword+`"}`)
+	var state daemon.Backups
+	if status, body := sendKey(t, c, h.srv, http.MethodGet, "/api/config/backups", ""); status != http.StatusOK || json.Unmarshal([]byte(body), &state) != nil || len(state.Files) != 1 {
+		t.Fatalf("the backups = %d %s", status, body)
+	}
+	path := "/api/config/backups/" + state.Files[0].Name
+	status, body := sendKey(t, c, h.srv, http.MethodPost, signin.APIPrefix+"me/tokens", `{"name":"everything","scopes":["all"]}`)
+	if status != http.StatusOK {
+		t.Fatalf("making a token = %d %s", status, body)
+	}
+	var token struct{ Value string }
+	_ = json.Unmarshal([]byte(body), &token)
+
+	status, body = sendKey(t, &http.Client{}, h.srv, http.MethodGet, path, "", "Authorization", "Bearer "+token.Value)
+	if status != http.StatusForbidden || !strings.Contains(body, "signInAgain") || strings.Contains(body, "nas.lan") {
+		t.Errorf("the backup with a token for everything = %d %s", status, body)
+	}
+	if status, body := sendKey(t, c, h.srv, http.MethodGet, path, ""); status != http.StatusOK || !strings.Contains(body, "nas.lan") {
+		t.Errorf("the backup after signing in = %d %s", status, body)
 	}
 }
