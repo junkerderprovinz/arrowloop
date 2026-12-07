@@ -333,34 +333,6 @@ class EngineService : Service() {
      */
     private class Silent(val said: Int, log: String, vararg val args: Any) : IllegalStateException(log)
 
-    /** The summary of one wake-up, as the engine reports it. */
-    private data class Due(
-        val ran: Int = 0,
-        val failed: Int = 0,
-        val copied: Int = 0,
-        val moved: Int = 0,
-        val trashed: Int = 0,
-        val deleted: Int = 0,
-        val conflicts: Int = 0,
-        val reason: String = "",
-        val failedJob: String = "",
-        /** The kind of failure the engine named in reason, and its figures; internal/failure. */
-        val failure: String = "",
-        val params: Map<String, String> = emptyMap(),
-        val found: List<Found> = emptyList(),
-        val gone: List<Gone> = emptyList(),
-        /** The HTTP status of a start the engine turned down, counted in failed. */
-        val refused: Int = 0,
-    ) {
-        fun changed() = copied + moved + trashed + deleted + conflicts > 0
-    }
-
-    /** A new finding the engine thinks somebody should hear of. */
-    private data class Found(val job: String, val kind: String, val held: Boolean)
-
-    /** A job whose server has been out of reach for longer than it may be overdue, and when it last synced. */
-    private data class Gone(val job: String, val since: Long)
-
     private fun runDueNow(changed: Boolean): Due {
         val call = Engine.connect(this, "/api/run-due")
         call.requestMethod = "POST"
@@ -485,35 +457,22 @@ class EngineService : Service() {
         for (seen in jobs) {
             val since = before[seen.job.id] ?: continue
             for (run in seen.runs.filter { it.optLong("ID") > since && !it.optBoolean("Running") }) {
-                val err = run.optString("Err")
-                if (err.isNotEmpty()) {
-                    due = if (due.failed > 0) {
-                        due.copy(ran = due.ran + 1, failed = due.failed + 1)
-                    } else {
-                        val failure = run.optJSONObject("Failure")
-                        due.copy(
-                            ran = due.ran + 1,
-                            failed = 1,
-                            reason = "${seen.name}: $err",
-                            failedJob = seen.name,
-                            failure = failure?.optString("code") ?: "",
-                            params = failure?.optJSONObject("params")?.let { p ->
-                                p.keys().asSequence().associateWith { p.optString(it) }
-                            } ?: emptyMap(),
-                        )
-                    }
-                    continue
-                }
-                // What a job without a trash counts as trashed is gone for good.
-                val gone = run.optInt("Trashed")
-                val noTrash = run.optBoolean("NoTrash")
-                due = due.copy(
-                    ran = due.ran + 1,
-                    copied = due.copied + run.optInt("Copied"),
-                    moved = due.moved + run.optInt("Moved"),
-                    trashed = due.trashed + if (noTrash) 0 else gone,
-                    deleted = due.deleted + if (noTrash) gone else 0,
-                    conflicts = due.conflicts + run.optInt("Conflicts"),
+                val failure = run.optJSONObject("Failure")
+                due = due.with(
+                    Ran(
+                        job = seen.name,
+                        err = run.optString("Err"),
+                        stopped = run.optBoolean("Stopped"),
+                        failure = failure?.optString("code") ?: "",
+                        params = failure?.optJSONObject("params")?.let { p ->
+                            p.keys().asSequence().associateWith { p.optString(it) }
+                        } ?: emptyMap(),
+                        copied = run.optInt("Copied"),
+                        moved = run.optInt("Moved"),
+                        trashed = run.optInt("Trashed"),
+                        noTrash = run.optBoolean("NoTrash"),
+                        conflicts = run.optInt("Conflicts"),
+                    ),
                 )
             }
         }
@@ -756,6 +715,79 @@ class EngineService : Service() {
             false
         }
     }
+}
+
+/** The summary of one wake-up, as the engine reports it. */
+internal data class Due(
+    val ran: Int = 0,
+    val failed: Int = 0,
+    val copied: Int = 0,
+    val moved: Int = 0,
+    val trashed: Int = 0,
+    val deleted: Int = 0,
+    val conflicts: Int = 0,
+    val reason: String = "",
+    val failedJob: String = "",
+    /** The kind of failure the engine named in reason, and its figures; internal/failure. */
+    val failure: String = "",
+    val params: Map<String, String> = emptyMap(),
+    val found: List<Found> = emptyList(),
+    val gone: List<Gone> = emptyList(),
+    /** The HTTP status of a start the engine turned down, counted in failed. */
+    val refused: Int = 0,
+) {
+    fun changed() = copied + moved + trashed + deleted + conflicts > 0
+}
+
+/** A new finding the engine thinks somebody should hear of. */
+internal data class Found(val job: String, val kind: String, val held: Boolean)
+
+/** A job whose server has been out of reach for longer than it may be overdue, and when it last synced. */
+internal data class Gone(val job: String, val since: Long)
+
+/** A finished run of a job, as /api/jobs lists it among the job's recent runs. */
+internal data class Ran(
+    val job: String,
+    val err: String = "",
+    /** Somebody stopped it, or it ended with the engine; history.Run.Stopped. */
+    val stopped: Boolean = false,
+    val failure: String = "",
+    val params: Map<String, String> = emptyMap(),
+    val copied: Int = 0,
+    val moved: Int = 0,
+    val trashed: Int = 0,
+    val noTrash: Boolean = false,
+    val conflicts: Int = 0,
+)
+
+/**
+ * The summary with run added. A stopped run has no error, yet what it left
+ * undone is still owed, so it counts as failed, as RunDue in
+ * internal/daemon/due.go counts it. What a job without a trash trashed is
+ * gone for good.
+ */
+internal fun Due.with(run: Ran): Due {
+    val failure = when {
+        run.err.isNotEmpty() -> run.failure
+        run.stopped -> "stopped"
+        else -> return copy(
+            ran = ran + 1,
+            copied = copied + run.copied,
+            moved = moved + run.moved,
+            trashed = trashed + if (run.noTrash) 0 else run.trashed,
+            deleted = deleted + if (run.noTrash) run.trashed else 0,
+            conflicts = conflicts + run.conflicts,
+        )
+    }
+    if (failed > 0) return copy(ran = ran + 1, failed = failed + 1)
+    return copy(
+        ran = ran + 1,
+        failed = 1,
+        reason = "${run.job}: ${run.err.ifEmpty { "stopped" }}",
+        failedJob = run.job,
+        failure = failure,
+        params = run.params,
+    )
 }
 
 /** How a failed run is told. */
