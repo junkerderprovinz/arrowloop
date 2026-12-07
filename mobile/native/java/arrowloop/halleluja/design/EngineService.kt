@@ -10,7 +10,9 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Binder
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.util.Log
@@ -55,6 +57,8 @@ class EngineService : Service() {
     /** What automation apps asked to start, by job id or StartJob.ALL, for the run to take on. */
     private val asked = ConcurrentLinkedQueue<String>()
 
+    private val main = Handler(Looper.getMainLooper())
+
     override fun onBind(intent: Intent?): IBinder = Run()
 
     override fun onCreate() {
@@ -66,6 +70,7 @@ class EngineService : Service() {
         when (intent?.action) {
             ACTION_STOP -> {
                 stopped = true
+                asked.clear()
                 guarding.set(false)
                 finish()
                 return START_NOT_STICKY
@@ -135,8 +140,7 @@ class EngineService : Service() {
             // open the engine belongs to the screens, and stopping it would
             // blank them.
             if (Engine.start(this)) ours = true
-            work(wake, changed)
-            then()
+            work(wake, changed, then)
         }.start()
         return true
     }
@@ -184,6 +188,7 @@ class EngineService : Service() {
         /** Ends the run because Android is stopping the job. */
         fun stop() {
             cut = true
+            asked.clear()
             release()
         }
     }
@@ -193,7 +198,7 @@ class EngineService : Service() {
      * wake-up, then starts what automation apps asked for. Both block until the
      * copying is done, hence the thread.
      */
-    private fun work(wake: Boolean, changed: Boolean) {
+    private fun work(wake: Boolean, changed: Boolean, then: () -> Unit) {
         try {
             waitForEngine()
             Device.awaitUnblocked(this)
@@ -216,11 +221,22 @@ class EngineService : Service() {
             // the raw message.
             tellFailed { if (e is Silent) getString(e.said, *e.args) else e.message ?: "" }
         } finally {
-            finish()
-            // After stopSelf, so a wake-up arriving in between cannot start a
-            // run in a service that is about to stop.
-            running.set(false)
+            // On the main thread, where the starts arrive: one asked for
+            // after the run last looked is either taken on there, or finds
+            // no run under way and begins its own.
+            main.post { wrapUp(then) }
         }
+    }
+
+    /** Ends the run and calls then, unless starts were asked for meanwhile, which the run goes on with. */
+    private fun wrapUp(then: () -> Unit) {
+        if (asked.isNotEmpty()) {
+            Thread { work(wake = false, changed = false, then) }.start()
+            return
+        }
+        finish()
+        running.set(false)
+        then()
     }
 
     /**
@@ -542,6 +558,7 @@ class EngineService : Service() {
     override fun onTimeout(startId: Int, fgsType: Int) {
         Log.w(TAG, "Android ended the run: the day's time for background sync is used up")
         guarding.set(false)
+        asked.clear()
         finish()
     }
 
