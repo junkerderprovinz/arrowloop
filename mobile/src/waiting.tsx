@@ -4,7 +4,6 @@ import type { Finding } from "../../web/src/lib/anomalies";
 import { coalesce } from "../../web/src/lib/coalesce";
 import { trashTotals } from "../../web/src/lib/trashView";
 import { api } from "./api";
-import { settings } from "./settings";
 import { useEngineStream } from "./useEngine";
 
 /**
@@ -73,7 +72,7 @@ export function WaitingProvider({ children }: { children: ReactNode }) {
     askConflicts();
     api.anomalies().then((got) => setFindings(got.open), () => {});
     askTrash();
-    settings.read().then(
+    api.readSettings().then(
       (got) => setAnomaliesOn((got.anomalies as { off?: boolean } | undefined)?.off !== true),
       () => {},
     );

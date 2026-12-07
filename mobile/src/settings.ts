@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { DEFAULT_LIGHT, DEFAULT_SHAPE, LIGHT_STORED, SHAPES_STORED, type Light, type Shape } from "../../web/src/lib/appearance";
 import { DEFAULT_LAYOUT, LAYOUTS, type Layout } from "@glimstone/core/appearance";
 import { DEFAULT_GLYPHS, GLYPH_STYLES, type GlyphStyle } from "../../web/src/lib/glyphStyle";
-import { engineHeaders, ORIGIN } from "./api";
+import { api } from "./api";
 import { storedJobView } from "./jobView";
 
 // Appearance belongs to the phone and lives in AsyncStorage. Behaviour, such
@@ -188,31 +188,13 @@ export interface EngineSettings {
   [key: string]: unknown;
 }
 
-export const settings = {
-  async read(): Promise<EngineSettings> {
-    const response = await fetch(ORIGIN + "/api/settings", { headers: await engineHeaders() });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return (await response.json()) as EngineSettings;
-  },
-
-  /** Merges the patch into the engine's settings. */
-  async write(patch: EngineSettings): Promise<void> {
-    const response = await fetch(ORIGIN + "/api/settings", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json", ...(await engineHeaders()) },
-      body: JSON.stringify(patch),
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  },
-};
-
 /** The engine's settings, with a setter that writes through. */
 export function useEngineSettings(ready: boolean) {
   const [value, setValue] = useState<EngineSettings | null>(null);
   const [error, setError] = useState("");
 
   const load = useCallback(() => {
-    settings.read().then(setValue, (e: Error) => setError(e.message));
+    api.readSettings().then(setValue, (e: Error) => setError(e.message));
   }, []);
 
   useEffect(() => {
@@ -224,7 +206,8 @@ export function useEngineSettings(ready: boolean) {
       // Applied at once and then reloaded, in case the engine refused.
       setValue((old) => ({ ...(old ?? {}), ...patch }));
       try {
-        await settings.write(patch);
+        await api.writeSettings(patch);
+        setError("");
       } catch (e) {
         setError((e as Error).message);
       }

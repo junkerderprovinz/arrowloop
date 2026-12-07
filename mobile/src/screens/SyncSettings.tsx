@@ -5,7 +5,7 @@ import { SettingsBack } from "../settingsNav";
 import { heldKey } from "../deviceConditions";
 import { engine, type DeviceConditions, type DevicePolicy } from "../engine";
 import { useT } from "../i18n";
-import { settings as engineSettings, useEngineSettings } from "../settings";
+import { useEngineSettings } from "../settings";
 import { useWaiting } from "../waiting";
 import { Field, LinesField, NumberField, Refusal } from "../fields";
 import { api } from "../api";
@@ -177,7 +177,7 @@ function SharedListsSection({ hue }: { hue: number }) {
   const [refused, setRefused] = useState<string | null>(null);
 
   const read = useCallback(() => {
-    engineSettings.read().then(
+    api.readSettings().then(
       (s) => setSets((s.excludeSets as Sets | undefined) ?? {}),
       () => setSets({}),
     );

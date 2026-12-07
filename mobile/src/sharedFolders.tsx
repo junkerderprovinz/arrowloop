@@ -7,7 +7,6 @@ import { Field, Refusal } from "./fields";
 import { FolderPicker } from "./FolderPicker";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
-import { settings } from "./settings";
 import { space } from "./theme";
 import { Body, Button, Caption, Choice, Empty, Row, Section, SubCard } from "./ui";
 import { optionLabel } from "../../web/src/lib/optionNames";
@@ -111,7 +110,7 @@ export function SharesSection({ hue }: { hue: number }) {
   const [editing, setEditing] = useState<SharedFolder | null>(null);
 
   const load = useCallback(() => {
-    settings.read().then(
+    api.readSettings().then(
       (s) => setShares((s.shares as SharedFolder[] | undefined) ?? []),
       (e: Error) => setError(e.message),
     );
