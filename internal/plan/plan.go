@@ -87,6 +87,13 @@ var reasonText = map[string]string{
 	"mirror":          "The file is not on the {side}, which this job mirrors.",
 	"conflictGone":    "One of the two versions is gone, so there is nothing left to decide.",
 	"takenBack":       "The version on the {side} is copied back, since a safety brake refused the change.",
+
+	// What a run says about its connection to a side while it waits for one
+	// that was lost.
+	"connectionLost":  "The connection was lost: {error}.",
+	"connectionRetry": "Trying again in {period}, attempt {attempt} of {attempts}.",
+	"connectionBack":  "The connection is back, and the run carries on.",
+	"connectionGone":  "The connection did not come back after {attempts} tries, so the run stopped.",
 }
 
 // String is the English sentence, so %s and %v print the sentence rather than
