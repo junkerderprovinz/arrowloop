@@ -3,7 +3,7 @@ import { speed as perSecond } from "../../web/src/lib/speed";
 import type { Job, Moving, RunEvent } from "./api";
 import { useT, type T } from "./i18n";
 import { sidePair } from "./sides";
-import { Caption, Meter } from "./ui";
+import { Caption, Meter, Mono } from "./ui";
 import { useEngineStream } from "./useEngine";
 
 /** How often stream updates reach the screen, in milliseconds. */
@@ -35,6 +35,8 @@ export interface Progress {
   stage?: RunEvent["stage"];
   side?: string;
   guess?: boolean;
+  /** The file a comparison is on, which may be one read to its end for a checksum. */
+  comparing?: string;
   /** Bytes a second, read from rclone's accounting; zero while nothing moves. */
   speed: number;
   /** The files in transfer, as many as rclone moves at once. */
@@ -87,6 +89,7 @@ export function useRunProgress(): Record<string, Progress> {
         stage: event.stage,
         side: event.side,
         guess: event.guess,
+        comparing: event.stage === "compare" ? event.path : undefined,
         speed: was?.speed ?? 0,
         moving: was?.moving ?? [],
         rate: was?.rate ?? 0,
@@ -123,6 +126,7 @@ export function RunProgress({ job, at, hue }: { job: Job; at?: Progress; hue: st
   return (
     <>
       {at.stage ? <Caption>{stageLine(at.stage, at.side, job, t)}</Caption> : null}
+      {at.comparing ? <Mono lines={1}>{at.comparing}</Mono> : null}
       <Meter done={at.guess ? Math.min(at.done, at.total * 0.99) : at.done} total={at.total} hue={hue} />
       <Caption>{at.speed > 0 ? `${line} · ${perSecond(at.speed, lang)}` : line}</Caption>
     </>
