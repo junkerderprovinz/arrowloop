@@ -65,6 +65,34 @@ func TestAGroupPassesOverAPausedJob(t *testing.T) {
 	}
 }
 
+// Someone who sees a later job's drive being swapped pauses it while the
+// group is still busy with an earlier one.
+func TestAGroupPassesOverAJobPausedWhileAnEarlierOneRuns(t *testing.T) {
+	r := groupRunner(t,
+		job.Job{ID: "ssd", Name: "ssd", Group: "backup"},
+		job.Job{ID: "hdd", Name: "hdd", Group: "backup"})
+	if err := r.slots.take(context.Background(), func() int { return 1 }); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() { done <- r.RunGroup(context.Background(), "backup") }()
+	waitForClaim(t, r, "ssd")
+
+	next := edited(r.config())
+	next.Jobs[1].Disabled = true
+	r.Reload(next)
+	r.slots.give()
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if n := recordedRuns(t, r, "ssd"); n != 1 {
+		t.Errorf("ssd ran %d times, want once", n)
+	}
+	if n := recordedRuns(t, r, "hdd"); n != 0 {
+		t.Errorf("hdd was paused before its turn and still ran %d times", n)
+	}
+}
+
 func TestAGroupThatIsGoneIsNotRun(t *testing.T) {
 	r := groupRunner(t, job.Job{ID: "ssd", Name: "ssd"})
 	if err := r.RunGroup(context.Background(), "nowhere"); !errors.Is(err, ErrNoSuchGroup) {

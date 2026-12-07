@@ -29,6 +29,11 @@ func (r *Runner) RunGroup(ctx context.Context, id string) error {
 	}
 	turn := context.WithValue(ctx, wakeUp{}, true)
 	for i := 0; i < len(row); i++ {
+		// A run started by hand goes ahead even when its job is paused, and
+		// one of the row can be paused or removed while an earlier one runs.
+		if j, ok := r.config().Find(row[i]); !ok || j.Disabled {
+			continue
+		}
 		rec, err := r.Run(turn, row[i])
 		switch {
 		case err != nil:
