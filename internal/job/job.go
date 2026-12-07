@@ -916,6 +916,7 @@ func load(path string) (*Config, error) {
 			return nil, fmt.Errorf("job %q watches but has no schedule; watching can miss an event and never know it did, so it needs a schedule behind it", j.Name)
 		}
 	}
+	cfg.refuseSharedRecords()
 	if err := cfg.checkChains(); err != nil {
 		return nil, err
 	}

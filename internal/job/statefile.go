@@ -120,6 +120,24 @@ func (c *Config) shared(j Job, to string) bool {
 	return false
 }
 
+// refuseSharedRecords refuses each job whose state database another job keeps
+// its record in too. A record has no column for the job, so each run would
+// forget the other job's files as gone from both sides.
+func (c *Config) refuseSharedRecords() {
+	for i := range c.Jobs {
+		j := &c.Jobs[i]
+		for _, other := range c.Jobs {
+			if other.Name == j.Name || other.State != j.State && !SamePlace(other.State, j.State) {
+				continue
+			}
+			j.refused = fmt.Errorf(
+				"job %q keeps its record in %s, and job %q also keeps its record there; a record holds the files of one job, so each run would forget the other's, bring deleted files back and trash new ones; give one of the two a state database of its own",
+				j.Name, j.State, other.Name)
+			break
+		}
+	}
+}
+
 // taken reports whether anything of a database is at p, or whether that
 // cannot be told.
 func taken(p string) bool {
