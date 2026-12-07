@@ -1338,6 +1338,8 @@ func (c *Config) Replace(doc []byte) (*Config, error) {
 		for k, v := range probe {
 			into[k] = v
 		}
+		c.settleIDs(into)
+		c.keepDatabases(into)
 	})
 }
 
