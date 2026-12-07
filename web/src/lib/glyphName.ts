@@ -155,9 +155,9 @@ const RULES: Rule[] = [
   [/acknowledge/i, 'IconCheck'],
 
   // Above `save`: exporting hands a copy to the person's disk rather than
-  // writing the program's own file. A run's list is written out the same way.
+  // writing the program's own file. A run's log is saved or shared the same way.
   [/^apps\.qr$/i, 'IconQr'],
-  [/export|^history\.download$/i, 'IconExport'],
+  [/export|^history\.(download|share)$/i, 'IconExport'],
   [/download/i, 'IconDownload'],
   [/^history\.filter$|^list\.filter$/i, 'IconFilter'],
   [/^list\.sort$/i, 'IconSort'],
