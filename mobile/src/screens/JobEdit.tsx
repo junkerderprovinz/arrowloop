@@ -47,7 +47,7 @@ import {
   useTheme,
 } from "../ui";
 import { WayButton } from "../way";
-import { amount, type JobLearning } from "../../../web/src/lib/anomalies";
+import { amount, globalBrakes, type Brakes, type JobLearning } from "../../../web/src/lib/anomalies";
 import { addList, jobsUsing, offered, pickSet, takesNothing, type Way } from "../../../web/src/lib/sharedLists";
 import {
   buildSchedule,
@@ -314,6 +314,7 @@ export function JobEdit() {
   const [upper, lower] = sidePair(job.left, job.right, t);
 
   const way = job.direction ?? "both";
+  const brakes = globalBrakes(engineSettings?.newJob as Partial<Brakes> | undefined);
 
   // A refused Save shakes, says why at the field it concerns and scrolls
   // there, since the field may be far above the button.
@@ -586,7 +587,7 @@ export function JobEdit() {
               key={setting}
               label={t(label)}
               hint={t(hint)}
-              value={String(job[setting] ?? 0)}
+              value={String(job[setting] ?? brakes[setting])}
               onChange={(v) => {
                 const value = Number(v.replace(/[^\d]/g, ""));
                 if (!Number.isNaN(value)) set({ [setting]: Math.min(100, value) });
