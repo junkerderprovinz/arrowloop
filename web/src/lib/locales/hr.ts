@@ -2154,6 +2154,7 @@ const hr: Translations = {
   'job.savedOn': 'Spremljeno na {name}.',
   'job.elsewhere': 'Ovaj zadatak pripada instanci {name}. Njegove datoteke, pregled, provjere i smeće nalaze se na njegovoj stranici tamo.',
   'job.updateThere': 'Na {name} radi stariji ArrowLoop, pa odavde možeš pokrenuti i zaustaviti ovaj zadatak, ali ga još ne možeš urediti. Ažuriraj ga tamo i uređivanje će raditi i odavde.',
+  'job.updateToSave': 'Na {name} radi stariji ArrowLoop koji ne poznaje sve ove postavke, pa zadatak nije spremljen. Ažuriraj ArrowLoop tamo i spremi ponovno.',
   'job.sideOutside': '{name} ne dopušta drugoj instanci da odabere {side}. Odaberi neko od njezinih odredišta, neki od njezinih diskova ili mapu koju neki njezin zadatak već koristi, ili mapu ispod nje.',
   'job.sideShare': 'Mrežna dijeljenja biraju se na samoj instanci {name}, pa se {side} ne može postaviti odavde.',
   'job.sidePrivate': 'U mapi {side} nalaze se postavke za ArrowLoop na {name}, pa je zadatak ne može koristiti odavde.',

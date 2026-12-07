@@ -2154,6 +2154,7 @@ const eu: Translations = {
   'job.savedOn': '{name} instantzian gordeta.',
   'job.elsewhere': 'Lan hau {name} instantziarena da. Bere fitxategiak, aurrebista, egiaztapenak eta zakarrontzia bertako bere orrian daude.',
   'job.updateThere': '{name} instantzian ArrowLoop zaharrago bat dabil, beraz hemendik lan hau abiarazi eta geldi dezakezu, baina oraindik ez editatu. Eguneratu han, eta hemendik ere editatu ahal izango duzu.',
+  'job.updateToSave': '{name} instantzian ArrowLoop zaharrago bat dabil, eta ez ditu ezarpen hauek guztiak ezagutzen, beraz lana ez da gorde. Eguneratu ArrowLoop han eta gorde berriro.',
   'job.sideOutside': '{name} instantziak ez dio beste instantzia bati {side} aukeratzen uzten. Aukeratu bere helburuetako bat, bere diskoetako bat edo bere lanen batek dagoeneko erabiltzen duen karpeta bat, edo horren azpiko bat.',
   'job.sideShare': 'Sareko partekatzeak {name} instantzian bertan aukeratzen dira, beraz {side} ezin da hemendik ezarri.',
   'job.sidePrivate': '{side} karpetan {name} instantziako ArrowLoop ezarpenak daude, beraz lan batek ezin du hemendik erabili.',

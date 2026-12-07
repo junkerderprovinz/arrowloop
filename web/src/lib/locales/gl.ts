@@ -2154,6 +2154,7 @@ const gl: Translations = {
   'job.savedOn': 'Gardado en {name}.',
   'job.elsewhere': 'Esta tarefa pertence a {name}. Os seus ficheiros, a vista previa, as comprobacións e o lixo están na súa páxina alí.',
   'job.updateThere': 'En {name} funciona un ArrowLoop máis antigo, así que desde aquí podes iniciar e deter esta tarefa, pero aínda non editala. Actualízao alí e a edición tamén funcionará desde aquí.',
+  'job.updateToSave': 'En {name} funciona un ArrowLoop máis antigo que non coñece todos estes axustes, así que a tarefa non se gardou. Actualiza ArrowLoop alí e garda de novo.',
   'job.sideOutside': '{name} non deixa que outra instancia escolla {side}. Escolle un dos seus destinos, un dos seus discos ou un cartafol que xa use algunha das súas tarefas, ou un que estea dentro.',
   'job.sideShare': 'As comparticións de rede escóllense directamente en {name}, así que {side} non se pode definir desde aquí.',
   'job.sidePrivate': '{side} contén os axustes de ArrowLoop en {name}, así que unha tarefa non pode usalo desde aquí.',

@@ -2154,6 +2154,7 @@ const tr: Translations = {
   'job.savedOn': '{name} üzerine kaydedildi.',
   'job.elsewhere': 'Bu iş {name} örneğine ait. Dosyaları, önizlemesi, denetimleri ve çöp kutusu oradaki sayfasında.',
   'job.updateThere': '{name} üzerinde daha eski bir ArrowLoop çalışıyor, bu yüzden bu işi buradan başlatıp durdurabilirsin ama henüz düzenleyemezsin. Orada güncellediğinde düzenleme buradan da çalışır.',
+  'job.updateToSave': '{name} üzerinde bu ayarların hepsini bilmeyen daha eski bir ArrowLoop çalışıyor, bu yüzden iş kaydedilmedi. ArrowLoop\'u orada güncelle ve yeniden kaydet.',
   'job.sideOutside': '{name}, başka bir örneğin {side} yolunu seçmesine izin vermiyor. Onun hedeflerinden ya da disklerinden birini, işlerinden birinin zaten kullandığı bir klasörü ya da onun altındaki bir klasörü seç.',
   'job.sideShare': 'Ağ paylaşımları doğrudan {name} üzerinde seçilir, bu yüzden {side} yolu buradan ayarlanamaz.',
   'job.sidePrivate': '{side} içinde {name} üzerindeki ArrowLoop ayarları duruyor, bu yüzden bir iş onu buradan kullanamaz.',

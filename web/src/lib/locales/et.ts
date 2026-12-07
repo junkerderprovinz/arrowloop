@@ -2154,6 +2154,7 @@ const et: Translations = {
   'job.savedOn': 'Salvestatud eksemplaris {name}.',
   'job.elsewhere': 'See töö kuulub eksemplarile {name}. Selle failid, eelvaade, kontrollid ja prügikast on tema lehel seal.',
   'job.updateThere': 'Eksemplaris {name} töötab vanem ArrowLoop, seega saad siit selle töö käivitada ja peatada, aga veel mitte muuta. Uuenda seda seal ja siis saad ka siit muuta.',
+  'job.updateToSave': 'Eksemplaris {name} töötab vanem ArrowLoop, mis ei tunne kõiki neid seadeid, seega tööd ei salvestatud. Uuenda seal ArrowLoopi ja salvesta uuesti.',
   'job.sideOutside': 'Eksemplaris {name} ei saa teine eksemplar valida asukohta {side}. Vali üks selle sihtkohtadest, üks selle ketastest või kaust, mida mõni selle töö juba kasutab, või kaust selle all.',
   'job.sideShare': 'Võrgujagamised valitakse eksemplaris {name} endas, seega ei saa asukohta {side} siit määrata.',
   'job.sidePrivate': 'Asukohas {side} hoiab ArrowLoop eksemplaris {name} oma seadeid, seega ei saa töö seda siit kasutada.',

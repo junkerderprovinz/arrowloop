@@ -2154,6 +2154,7 @@ const lt: Translations = {
   'job.savedOn': 'Įrašyta egzemplioriuje {name}.',
   'job.elsewhere': 'Ši užduotis priklauso egzemplioriui {name}. Jos failai, peržiūra, patikros ir šiukšlinė yra jos puslapyje ten.',
   'job.updateThere': 'Egzemplioriuje {name} veikia senesnis ArrowLoop, todėl iš čia gali šią užduotį paleisti ir sustabdyti, bet dar negali jos redaguoti. Atnaujink jį ten, ir redaguoti galėsi ir iš čia.',
+  'job.updateToSave': 'Egzemplioriuje {name} veikia senesnis ArrowLoop, kuris nežino visų šių nustatymų, todėl užduotis neišsaugota. Atnaujink ten ArrowLoop ir išsaugok dar kartą.',
   'job.sideOutside': 'Egzempliorius {name} neleidžia kitam egzemplioriui pasirinkti {side}. Pasirink vieną iš jo paskirčių, vieną iš jo diskų arba aplanką, kurį jau naudoja kuri nors jo užduotis, arba aplanką po juo.',
   'job.sideShare': 'Tinklo bendrinimai pasirenkami pačiame egzemplioriuje {name}, todėl {side} negalima nustatyti iš čia.',
   'job.sidePrivate': 'Aplanke {side} laikomi ArrowLoop nustatymai egzemplioriuje {name}, todėl užduotis negali jo naudoti iš čia.',

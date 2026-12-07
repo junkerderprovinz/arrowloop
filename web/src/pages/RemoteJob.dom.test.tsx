@@ -116,6 +116,14 @@ describe('a job of another instance', () => {
     expect(screen.getByRole('dialog', { name: 'Edit Photos on Cellar' })).toBeTruthy()
   })
 
+  it('asks for an update when an older instance does not know a setting', async () => {
+    saveInstanceJob.mockRejectedValue(new Error('parse /config/arrowloop.json.checking: json: unknown field "links"'))
+    const dialog = await openEditor()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText(/Cellar runs an older ArrowLoop/)).toBeTruthy()
+    expect(screen.queryByText(/arrowloop\.json\.checking/)).toBeNull()
+  })
+
   it('says in the reader\'s words why the instance refused a side', async () => {
     saveInstanceJob.mockRejectedValue(new ApiError('refused', 400, 'group-side-share', { side: '\\\\nas\\photos', name: 'Cellar' }))
     const dialog = await openEditor()

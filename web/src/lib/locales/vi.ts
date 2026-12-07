@@ -2154,6 +2154,7 @@ const vi: Translations = {
   'job.savedOn': 'Đã lưu trên {name}.',
   'job.elsewhere': 'Công việc này thuộc về {name}. Tệp, bản xem trước, các lần kiểm tra và thùng rác của nó nằm trên trang của nó ở đó.',
   'job.updateThere': '{name} đang chạy ArrowLoop cũ hơn, nên bạn có thể khởi động và dừng công việc này từ đây nhưng chưa sửa được. Hãy cập nhật ở đó, rồi bạn cũng sửa được từ đây.',
+  'job.updateToSave': '{name} đang chạy ArrowLoop cũ hơn, không biết hết các cài đặt này, nên công việc chưa được lưu. Hãy cập nhật ArrowLoop ở đó rồi lưu lại.',
   'job.sideOutside': '{name} không cho phiên bản khác chọn {side}. Hãy chọn một đích hoặc một ổ đĩa của {name}, một thư mục mà một công việc ở đó đã dùng, hoặc một thư mục bên dưới.',
   'job.sideShare': 'Chia sẻ mạng được chọn ngay trên {name}, nên không thể đặt {side} từ đây.',
   'job.sidePrivate': '{side} chứa cài đặt của ArrowLoop trên {name}, nên công việc không thể dùng nó từ đây.',

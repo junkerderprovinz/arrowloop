@@ -2154,6 +2154,7 @@ const sl: Translations = {
   'job.savedOn': 'Shranjeno na {name}.',
   'job.elsewhere': 'To opravilo pripada instanci {name}. Njegove datoteke, predogled, preverjanja in koš so na njegovi strani tam.',
   'job.updateThere': 'Na {name} teče starejši ArrowLoop, zato lahko to opravilo od tu zaženeš in ustaviš, urejati pa ga še ne moreš. Posodobi ga tam in urejanje bo delovalo tudi od tu.',
+  'job.updateToSave': 'Na {name} teče starejši ArrowLoop, ki ne pozna vseh teh nastavitev, zato opravilo ni bilo shranjeno. Posodobi ArrowLoop tam in shrani znova.',
   'job.sideOutside': '{name} ne dovoli drugi instanci izbrati {side}. Izberi enega od njenih ciljev, enega od njenih diskov ali mapo, ki jo že uporablja katero od njenih opravil, ali mapo pod njo.',
   'job.sideShare': 'Omrežne skupne rabe se izberejo kar na {name}, zato {side} ni mogoče nastaviti od tu.',
   'job.sidePrivate': 'V mapi {side} so nastavitve za ArrowLoop na {name}, zato je opravilo ne more uporabiti od tu.',

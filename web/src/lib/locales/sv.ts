@@ -2154,6 +2154,7 @@ const sv: Translations = {
   'job.savedOn': 'Sparat på {name}.',
   'job.elsewhere': 'Det här jobbet hör till {name}. Dess filer, förhandsgranskning, kontroller och papperskorg finns på jobbets sida där.',
   'job.updateThere': '{name} kör en äldre ArrowLoop, så du kan starta och stoppa jobbet härifrån men inte redigera det än. Uppdatera den där så fungerar redigeringen härifrån också.',
+  'job.updateToSave': '{name} kör en äldre ArrowLoop som inte känner till alla de här inställningarna, så jobbet sparades inte. Uppdatera ArrowLoop där och spara igen.',
   'job.sideOutside': '{name} låter inte en annan instans välja {side}. Välj ett av dess mål, en av dess diskar eller en mapp som ett av dess jobb redan använder, eller en mapp under den.',
   'job.sideShare': 'Nätverksutdelningar väljs direkt på {name}, så {side} kan inte ställas in härifrån.',
   'job.sidePrivate': '{side} innehåller inställningarna för ArrowLoop på {name}, så ett jobb kan inte använda den härifrån.',

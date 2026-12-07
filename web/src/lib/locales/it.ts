@@ -2154,6 +2154,7 @@ const it: Translations = {
   'job.savedOn': 'Salvato su {name}.',
   'job.elsewhere': 'Questo lavoro appartiene a {name}. I suoi file, l\'anteprima, i controlli e il cestino sono sulla sua pagina lì.',
   'job.updateThere': 'Su {name} gira una versione meno recente di ArrowLoop, quindi da qui puoi avviare e fermare questo lavoro ma non ancora modificarlo. Aggiorna ArrowLoop lì e la modifica funzionerà anche da qui.',
+  'job.updateToSave': 'Su {name} gira una versione meno recente di ArrowLoop che non conosce tutte queste impostazioni, quindi il lavoro non è stato salvato. Aggiorna ArrowLoop lì e salva di nuovo.',
   'job.sideOutside': '{name} non permette a un\'altra istanza di scegliere {side}. Scegli una delle sue destinazioni, uno dei suoi dischi o una cartella che un suo lavoro usa già, oppure una al suo interno.',
   'job.sideShare': 'Le condivisioni di rete si scelgono direttamente su {name}, quindi {side} non si può impostare da qui.',
   'job.sidePrivate': '{side} contiene le impostazioni di ArrowLoop su {name}, quindi un lavoro non può usarlo da qui.',

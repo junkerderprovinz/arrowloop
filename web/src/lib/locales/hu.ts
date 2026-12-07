@@ -2154,6 +2154,7 @@ const hu: Translations = {
   'job.savedOn': 'Mentve itt: {name}.',
   'job.elsewhere': 'Ez a feladat ehhez a példányhoz tartozik: {name}. A fájljai, az előnézete, az ellenőrzései és a kukája az ottani oldalán vannak.',
   'job.updateThere': 'Ezen a példányon régebbi ArrowLoop fut: {name}. Ezért innen elindíthatod és leállíthatod ezt a feladatot, de még nem szerkesztheted. Frissítsd ott, és a szerkesztés innen is működni fog.',
+  'job.updateToSave': 'Ezen a példányon régebbi ArrowLoop fut, amely nem ismeri az összes itteni beállítást, ezért a feladat nem lett mentve: {name}. Frissítsd ott az ArrowLoopot, és ments újra.',
   'job.sideOutside': 'Egy másik példány nem választhatja ki ezt: {side}, itt: {name}. Válassz a célok vagy a lemezek közül, egy olyan mappát, amelyet egy ottani feladat már használ, vagy egy alatta lévőt.',
   'job.sideShare': 'A hálózati megosztásokat magán a példányon választod ki, itt: {name}, ezért {side} innen nem állítható be.',
   'job.sidePrivate': '{side} az ArrowLoop beállításait tárolja, itt: {name}, ezért egy feladat innen nem használhatja.',

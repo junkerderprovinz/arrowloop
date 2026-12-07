@@ -2154,6 +2154,7 @@ const lv: Translations = {
   'job.savedOn': 'Saglabāts instancē {name}.',
   'job.elsewhere': 'Šis uzdevums pieder instancei {name}. Tā faili, priekšskatījums, pārbaudes un miskaste ir tā lapā tur.',
   'job.updateThere': 'Instancē {name} darbojas vecāks ArrowLoop, tāpēc no šejienes vari šo uzdevumu palaist un apturēt, bet vēl ne rediģēt. Atjaunini to tur, un rediģēšana darbosies arī no šejienes.',
+  'job.updateToSave': 'Instancē {name} darbojas vecāks ArrowLoop, kas nepazīst visus šos iestatījumus, tāpēc uzdevums netika saglabāts. Atjaunini tur ArrowLoop un saglabā vēlreiz.',
   'job.sideOutside': 'Instance {name} neļauj citai instancei izvēlēties {side}. Izvēlies kādu no tās galamērķiem, kādu no tās diskiem vai mapi, ko jau izmanto kāds tās uzdevums, vai mapi zem tās.',
   'job.sideShare': 'Tīkla koplietojumus izvēlas pašā instancē {name}, tāpēc {side} nevar iestatīt no šejienes.',
   'job.sidePrivate': 'Mapē {side} ir ArrowLoop iestatījumi instancē {name}, tāpēc uzdevums to nevar izmantot no šejienes.',

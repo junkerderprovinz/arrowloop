@@ -2154,6 +2154,7 @@ const ms: Translations = {
   'job.savedOn': 'Disimpan pada {name}.',
   'job.elsewhere': 'Tugas ini milik {name}. Fail, pratonton, semakan dan tong sampahnya ada pada halamannya di sana.',
   'job.updateThere': '{name} menjalankan ArrowLoop versi lama, jadi anda boleh memulakan dan menghentikan tugas ini dari sini tetapi belum boleh menyuntingnya. Kemas kini ArrowLoop di sana, dan anda boleh menyuntingnya dari sini juga.',
+  'job.updateToSave': '{name} menjalankan ArrowLoop versi lama yang tidak mengenali semua tetapan ini, jadi tugas tidak disimpan. Kemas kini ArrowLoop di sana dan simpan semula.',
   'job.sideOutside': '{name} tidak membenarkan instans lain memilih {side}. Pilih salah satu destinasinya, salah satu cakeranya, atau folder yang sudah digunakan oleh salah satu tugasnya, atau folder di bawahnya.',
   'job.sideShare': 'Perkongsian rangkaian dipilih terus pada {name}, jadi {side} tidak boleh ditetapkan dari sini.',
   'job.sidePrivate': '{side} menyimpan tetapan ArrowLoop pada {name}, jadi tugas tidak boleh menggunakannya dari sini.',

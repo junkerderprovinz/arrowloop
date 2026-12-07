@@ -2154,6 +2154,7 @@ const ro: Translations = {
   'job.savedOn': 'Salvat pe {name}.',
   'job.elsewhere': 'Această sarcină aparține instanței {name}. Fișierele, previzualizarea, verificările și coșul ei se află pe pagina ei de acolo.',
   'job.updateThere': 'Pe {name} rulează un ArrowLoop mai vechi, așa că de aici poți porni și opri această sarcină, dar încă nu o poți edita. Actualizează-l acolo și editarea va merge și de aici.',
+  'job.updateToSave': 'Pe {name} rulează un ArrowLoop mai vechi, care nu cunoaște toate aceste setări, așa că sarcina nu a fost salvată. Actualizează ArrowLoop acolo și salvează din nou.',
   'job.sideOutside': '{name} nu permite altei instanțe să aleagă {side}. Alege una dintre destinațiile ei, unul dintre discurile ei sau un dosar pe care îl folosește deja una dintre sarcinile ei, ori un dosar de sub el.',
   'job.sideShare': 'Partajările de rețea se aleg chiar pe {name}, așa că {side} nu poate fi setat de aici.',
   'job.sidePrivate': '{side} conține setările ArrowLoop de pe {name}, așa că o sarcină nu îl poate folosi de aici.',

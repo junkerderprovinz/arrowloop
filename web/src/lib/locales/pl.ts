@@ -2154,6 +2154,7 @@ const pl: Translations = {
   'job.savedOn': 'Zapisano na {name}.',
   'job.elsewhere': 'To zadanie należy do instancji {name}. Jego pliki, podgląd, sprawdzenia i kosz znajdziesz na jego stronie tam.',
   'job.updateThere': 'Na {name} działa starszy ArrowLoop, więc stąd możesz uruchomić i zatrzymać to zadanie, ale jeszcze nie edytować. Zaktualizuj go tam, a edycja zadziała też stąd.',
+  'job.updateToSave': 'Na {name} działa starszy ArrowLoop, który nie zna wszystkich tych ustawień, więc zadanie nie zostało zapisane. Zaktualizuj tam ArrowLoop i zapisz ponownie.',
   'job.sideOutside': 'Instancja {name} nie pozwala innej instancji wybrać {side}. Wybierz jeden z jej celów, jeden z jej dysków albo folder, którego używa już któreś z jej zadań, lub folder pod nim.',
   'job.sideShare': 'Udziały sieciowe wybiera się na samej instancji {name}, więc {side} nie da się ustawić stąd.',
   'job.sidePrivate': 'W folderze {side} są ustawienia ArrowLoop na {name}, więc zadanie nie może go używać stąd.',

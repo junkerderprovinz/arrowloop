@@ -2154,6 +2154,7 @@ const es: Translations = {
   'job.savedOn': 'Guardado en {name}.',
   'job.elsewhere': 'Esta tarea pertenece a {name}. Sus archivos, la vista previa, las comprobaciones y la papelera están en su página allí.',
   'job.updateThere': 'En {name} funciona un ArrowLoop más antiguo, así que desde aquí puedes iniciar y detener esta tarea, pero todavía no editarla. Actualízalo allí y la edición también funcionará desde aquí.',
+  'job.updateToSave': 'En {name} funciona un ArrowLoop más antiguo que no conoce todos estos ajustes, así que la tarea no se ha guardado. Actualiza ArrowLoop allí y vuelve a guardar.',
   'job.sideOutside': '{name} no deja que otra instancia elija {side}. Elige uno de sus destinos, uno de sus discos o una carpeta que ya use alguna de sus tareas, o una que esté dentro.',
   'job.sideShare': 'Los recursos compartidos de red se eligen directamente en {name}, así que {side} no se puede definir desde aquí.',
   'job.sidePrivate': '{side} contiene los ajustes de ArrowLoop en {name}, así que una tarea no puede usarlo desde aquí.',

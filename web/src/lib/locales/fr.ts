@@ -2154,6 +2154,7 @@ const fr: Translations = {
   'job.savedOn': 'Enregistré sur {name}.',
   'job.elsewhere': 'Cette tâche appartient à {name}. Ses fichiers, son aperçu, ses vérifications et sa corbeille se trouvent sur sa page là-bas.',
   'job.updateThere': '{name} utilise une version plus ancienne d\'ArrowLoop. Vous pouvez donc lancer et arrêter cette tâche d\'ici, mais pas encore la modifier. Mettez ArrowLoop à jour là-bas et la modification fonctionnera aussi d\'ici.',
+  'job.updateToSave': '{name} utilise une version plus ancienne d\'ArrowLoop qui ne connaît pas tous ces réglages, la tâche n\'a donc pas été enregistrée. Mettez ArrowLoop à jour là-bas, puis enregistrez de nouveau.',
   'job.sideOutside': '{name} ne permet pas à une autre instance de choisir {side}. Choisissez l\'une de ses cibles, l\'un de ses disques ou un dossier qu\'une de ses tâches utilise déjà, ou un dossier en dessous.',
   'job.sideShare': 'Les partages réseau se choisissent directement sur {name}, donc {side} ne peut pas être défini d\'ici.',
   'job.sidePrivate': '{side} contient les réglages d\'ArrowLoop sur {name}, donc une tâche ne peut pas l\'utiliser d\'ici.',

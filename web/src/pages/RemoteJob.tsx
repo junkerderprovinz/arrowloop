@@ -37,7 +37,7 @@ export function RemoteJob({ instance, name, back }: { instance: string; name: st
   const push = useToast()
   const other = useOtherInstance(instance)
   const owner = other?.name ?? ''
-  const edited = useInstanceJob(instance, name, (saved) => {
+  const edited = useInstanceJob(instance, owner, name, (saved) => {
     push(t('job.savedOn', { name: owner }), 'success')
     other?.reload()
     if (saved !== name) navigate(remoteJobPath(instance, saved), { replace: true })
@@ -196,11 +196,19 @@ function useOtherInstance(id: string): (OtherInstance & { reload: () => void }) 
 }
 
 /**
- * Job name of instance id, read and saved through the relay, in the shape the
- * job window edits. `stored` is the job as that instance last confirmed it,
- * which Pause writes from rather than from an edit nobody saved.
+ * Whether e is an instance's refusal of a job setting it does not know, which
+ * is how a version from before that setting answers a save.
  */
-function useInstanceJob(id: string, name: string, onSaved: (name: string) => void) {
+function unknownSetting(e: unknown): boolean {
+  return e instanceof Error && e.message.includes('json: unknown field "')
+}
+
+/**
+ * Job name of instance id, called owner, read and saved through the relay, in
+ * the shape the job window edits. `stored` is the job as that instance last
+ * confirmed it, which Pause writes from rather than from an edit nobody saved.
+ */
+function useInstanceJob(id: string, owner: string, name: string, onSaved: (name: string) => void) {
   const { t } = useT()
   const [jobs, setJobs] = useState<RawJob[] | null>(null)
   const [stored, setStored] = useState<RawJob | null>(null)
@@ -254,13 +262,13 @@ function useInstanceJob(id: string, name: string, onSaved: (name: string) => voi
         onSaved(saved.job.name ?? name)
         return true
       } catch (e) {
-        setError(errorText(t, e))
+        setError(unknownSetting(e) ? t('job.updateToSave', { name: owner }) : errorText(t, e))
         return false
       } finally {
         setBusy(false)
       }
     },
-    [id, name, onSaved, t],
+    [id, owner, name, onSaved, t],
   )
 
   const save = useCallback(async () => (jobs?.[0] ? write(jobs[0]) : false), [jobs, write])

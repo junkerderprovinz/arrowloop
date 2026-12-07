@@ -2154,6 +2154,7 @@ const is: Translations = {
   'job.savedOn': 'Vistað á {name}.',
   'job.elsewhere': 'Þetta verk tilheyrir {name}. Skrár þess, forskoðun, athuganir og rusl eru á síðu þess þar.',
   'job.updateThere': 'Á {name} keyrir eldri útgáfa af ArrowLoop, svo þú getur ræst og stöðvað þetta verk héðan en ekki breytt því enn. Uppfærðu það þar og þá virka breytingar líka héðan.',
+  'job.updateToSave': 'Á {name} keyrir eldri útgáfa af ArrowLoop sem þekkir ekki allar þessar stillingar, svo verkið var ekki vistað. Uppfærðu ArrowLoop þar og vistaðu aftur.',
   'job.sideOutside': '{name} leyfir ekki öðru tilviki að velja {side}. Veldu einn af áfangastöðum þess, einn af diskum þess eða möppu sem eitt af verkum þess notar þegar, eða möppu þar fyrir neðan.',
   'job.sideShare': 'Sameignir á netinu eru valdar beint á {name}, svo ekki er hægt að stilla {side} héðan.',
   'job.sidePrivate': 'Í {side} eru stillingar ArrowLoop á {name}, svo verk getur ekki notað það héðan.',

@@ -2154,6 +2154,7 @@ const fi: Translations = {
   'job.savedOn': 'Tallennettu instanssiin {name}.',
   'job.elsewhere': 'Tämä työ kuuluu instanssiin {name}. Sen tiedostot, esikatselu, tarkistukset ja roskakori ovat sen sivulla siellä.',
   'job.updateThere': 'Instanssissa {name} on vanhempi ArrowLoop, joten voit käynnistää ja pysäyttää tämän työn täältä, mutta et vielä muokata sitä. Päivitä se siellä, niin muokkaus toimii myös täältä.',
+  'job.updateToSave': 'Instanssissa {name} on vanhempi ArrowLoop, joka ei tunne kaikkia näitä asetuksia, joten työtä ei tallennettu. Päivitä ArrowLoop siellä ja tallenna uudelleen.',
   'job.sideOutside': 'Instanssi {name} ei anna toisen instanssin valita kohtaa {side}. Valitse jokin sen kohteista, jokin sen levyistä tai kansio, jota jokin sen töistä jo käyttää, tai kansio sen alta.',
   'job.sideShare': 'Verkkojaot valitaan itse instanssissa {name}, joten kohtaa {side} ei voi asettaa täältä.',
   'job.sidePrivate': 'Kohdassa {side} ovat instanssin {name} ArrowLoop-asetukset, joten työ ei voi käyttää sitä täältä.',

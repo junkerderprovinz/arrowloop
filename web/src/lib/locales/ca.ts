@@ -2154,6 +2154,7 @@ const ca: Translations = {
   'job.savedOn': 'Desat a {name}.',
   'job.elsewhere': 'Aquesta tasca pertany a {name}. Els seus fitxers, la previsualització, les comprovacions i la paperera són a la seva pàgina d\'allà.',
   'job.updateThere': 'A {name} hi ha un ArrowLoop més antic, així que des d\'aquí pots engegar i aturar aquesta tasca, però encara no editar-la. Actualitza\'l allà i l\'edició també funcionarà des d\'aquí.',
+  'job.updateToSave': 'A {name} hi ha un ArrowLoop més antic que no coneix tots aquests ajustos, així que la tasca no s\'ha desat. Actualitza ArrowLoop allà i torna a desar.',
   'job.sideOutside': '{name} no deixa que una altra instància triï {side}. Tria una de les seves destinacions, un dels seus discs o una carpeta que ja faci servir alguna de les seves tasques, o una de més avall.',
   'job.sideShare': 'Les comparticions de xarxa es trien directament a {name}, així que {side} no es pot definir des d\'aquí.',
   'job.sidePrivate': '{side} conté la configuració d\'ArrowLoop a {name}, així que una tasca no el pot fer servir des d\'aquí.',

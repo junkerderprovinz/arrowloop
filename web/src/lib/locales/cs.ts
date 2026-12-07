@@ -2154,6 +2154,7 @@ const cs: Translations = {
   'job.savedOn': 'Uloženo na {name}.',
   'job.elsewhere': 'Tato úloha patří instanci {name}. Její soubory, náhled, kontroly a koš najdeš na její stránce tam.',
   'job.updateThere': 'Na {name} běží starší ArrowLoop, takže odsud můžeš tuto úlohu spustit a zastavit, ale zatím ne upravit. Aktualizuj ho tam a úpravy budou fungovat i odsud.',
+  'job.updateToSave': 'Na {name} běží starší ArrowLoop, který nezná všechna tato nastavení, takže se úloha neuložila. Aktualizuj tam ArrowLoop a ulož znovu.',
   'job.sideOutside': '{name} nedovolí jiné instanci vybrat {side}. Vyber jeden z jejích cílů, jeden z jejích disků nebo složku, kterou už používá některá z jejích úloh, případně složku pod ní.',
   'job.sideShare': 'Síťová sdílení se vybírají přímo na {name}, takže {side} odsud nastavit nejde.',
   'job.sidePrivate': '{side} obsahuje nastavení ArrowLoop na {name}, takže tuto složku úloha odsud použít nemůže.',

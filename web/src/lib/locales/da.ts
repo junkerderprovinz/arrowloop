@@ -2154,6 +2154,7 @@ const da: Translations = {
   'job.savedOn': 'Gemt på {name}.',
   'job.elsewhere': 'Dette job hører til {name}. Dets filer, forhåndsvisning, tjek og papirkurv finder du på dets side der.',
   'job.updateThere': '{name} kører en ældre ArrowLoop, så du kan starte og stoppe jobbet herfra, men ikke redigere det endnu. Opdater den der, så virker redigeringen også herfra.',
+  'job.updateToSave': '{name} kører en ældre ArrowLoop, som ikke kender alle disse indstillinger, så jobbet blev ikke gemt. Opdater ArrowLoop der, og gem igen.',
   'job.sideOutside': '{name} lader ikke en anden instans vælge {side}. Vælg et af dens mål, en af dens diske eller en mappe, som et af dens job allerede bruger, eller en mappe under den.',
   'job.sideShare': 'Netværksdelinger vælges direkte på {name}, så {side} kan ikke indstilles herfra.',
   'job.sidePrivate': '{side} indeholder indstillingerne for ArrowLoop på {name}, så et job kan ikke bruge den herfra.',

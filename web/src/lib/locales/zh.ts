@@ -2154,6 +2154,7 @@ const zh: Translations = {
   'job.savedOn': '已保存到 {name}。',
   'job.elsewhere': '此任务属于 {name}。它的文件、预览、检查和回收站都在那边它自己的页面上。',
   'job.updateThere': '{name} 运行的是较旧的 ArrowLoop，因此你可以在这里启动和停止此任务，但暂时不能编辑。在那边更新后，这里也能编辑。',
+  'job.updateToSave': '{name} 运行的是较旧的 ArrowLoop，不认识这里的全部设置，因此任务没有保存。请在那边更新 ArrowLoop，然后再保存一次。',
   'job.sideOutside': '{name} 不允许其他实例选择 {side}。请选择它的某个目标、某个磁盘、它的任务已在使用的文件夹，或其下的文件夹。',
   'job.sideShare': '网络共享需要在 {name} 上直接选择，因此无法从这里设置 {side}。',
   'job.sidePrivate': '{side} 存放着 {name} 上 ArrowLoop 的设置，因此任务无法从这里使用它。',

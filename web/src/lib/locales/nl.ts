@@ -2154,6 +2154,7 @@ const nl: Translations = {
   'job.savedOn': 'Opgeslagen op {name}.',
   'job.elsewhere': 'Deze taak hoort bij {name}. De bestanden, het voorbeeld, de controles en de prullenbak vind je op de pagina van de taak daar.',
   'job.updateThere': 'Op {name} draait een oudere ArrowLoop, dus je kunt deze taak hier starten en stoppen, maar nog niet bewerken. Werk hem daar bij, dan lukt bewerken hier ook.',
+  'job.updateToSave': 'Op {name} draait een oudere ArrowLoop die niet al deze instellingen kent, dus de taak is niet opgeslagen. Werk ArrowLoop daar bij en sla opnieuw op.',
   'job.sideOutside': '{name} laat een andere instantie {side} niet kiezen. Kies een van de doelen of schijven daar, een map die een taak daar al gebruikt, of een map daaronder.',
   'job.sideShare': 'Netwerkshares kies je op {name} zelf, dus {side} kun je hier niet instellen.',
   'job.sidePrivate': 'In {side} staan de instellingen van ArrowLoop op {name}, dus een taak kan die map hier niet gebruiken.',

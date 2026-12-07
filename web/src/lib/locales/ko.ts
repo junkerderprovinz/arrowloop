@@ -2154,6 +2154,7 @@ const ko: Translations = {
   'job.savedOn': '{name}에 저장했습니다.',
   'job.elsewhere': '이 작업은 {name}에 속합니다. 파일, 미리 보기, 점검, 휴지통은 그곳의 작업 페이지에 있습니다.',
   'job.updateThere': '{name}에서 이전 버전의 ArrowLoop가 실행 중이어서 여기서 이 작업을 시작하고 멈출 수는 있지만 아직 편집할 수는 없습니다. 그곳에서 업데이트하면 여기서도 편집할 수 있습니다.',
+  'job.updateToSave': '{name}에서 이 설정을 모두 알지 못하는 이전 버전의 ArrowLoop가 실행 중이어서 작업이 저장되지 않았습니다. 그곳에서 ArrowLoop를 업데이트한 뒤 다시 저장하세요.',
   'job.sideOutside': '{name}에서는 다른 인스턴스가 {side}을(를) 선택할 수 없습니다. 그곳의 대상이나 디스크, 그곳의 작업이 이미 사용하는 폴더 또는 그 아래 폴더를 선택하세요.',
   'job.sideShare': '네트워크 공유는 {name}에서 직접 선택하므로 여기서 {side}을(를) 설정할 수 없습니다.',
   'job.sidePrivate': '{side}에는 {name}에 있는 ArrowLoop의 설정이 들어 있어서 여기서 작업이 사용할 수 없습니다.',
