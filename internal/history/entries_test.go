@@ -318,3 +318,33 @@ func TestAFileBothSidesAlreadyHadIsNotListed(t *testing.T) {
 		t.Errorf("the file log lists %+v, want only the copy", log)
 	}
 }
+
+func TestALineAboutTheConnectionStaysOutOfTheFileLog(t *testing.T) {
+	db := openTemp(t)
+	ctx := context.Background()
+	now := time.Date(2027, 3, 1, 12, 0, 0, 0, time.UTC)
+	lost := history.Entry{Kind: "connection", Side: "right", Note: "The connection was lost: i/o timeout.", Code: "connectionLost"}
+	copied := history.Entry{Kind: "copy", Side: "right", Path: "new.jpg", Size: 10}
+
+	if err := db.Record(ctx, history.Run{Job: "x", Started: now, Finished: now, Copied: 1}, []history.Entry{lost, copied}); err != nil {
+		t.Fatalf("record: %v", err)
+	}
+	live := db.Begin(history.Run{Job: "x", Started: now.Add(time.Hour)})
+	live.Add(lost)
+
+	runs, err := db.Recent(ctx, "x", history.ShowAll, 10)
+	if err != nil || len(runs) != 1 {
+		t.Fatalf("recent: %v, %d runs", err, len(runs))
+	}
+	got, err := db.Entries(ctx, runs[0].ID)
+	if err != nil || len(got) != 2 {
+		t.Errorf("the run lists %+v, %v, want the connection and the copy", got, err)
+	}
+	log, err := db.Log(ctx, history.Filter{Job: "x"})
+	if err != nil {
+		t.Fatalf("log: %v", err)
+	}
+	if len(log) != 1 || log[0].Path != "new.jpg" {
+		t.Errorf("the file log lists %+v, want only the copy", log)
+	}
+}
