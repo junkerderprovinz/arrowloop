@@ -57,14 +57,23 @@ export function reasonText(t: T, reason: Reason, spell: Spelling): string {
   const kind = given.kind ? KIND[given.kind] : undefined
   if (what) vars.what = t(what)
   if (kind) vars.kind = t(kind)
-  for (const name of ['runs', 'attempt', 'attempts']) {
+  for (const name of ['runs', 'attempt', 'attempts', 'files', 'checksums']) {
     if (given[name]) vars[name] = count(given[name])
   }
-  if (given.seconds) vars.period = amount('duration', Number(given.seconds), t)
+  if (given.seconds) vars.period = period(Number(given.seconds), t, spell.lang)
   if (reason.code === 'inFlux') vars.details = fluxDetails(t, given, spell, count) ?? given.details ?? ''
   const said = t(key, vars)
   // Both surfaces hand back the key itself for a sentence they do not have.
   return said === key ? reason.text : capitalized(said, spell.lang)
+}
+
+/**
+ * A stretch of time a reason names. Under two minutes it keeps a tenth of a
+ * second, since listing a small side takes less than one.
+ */
+function period(seconds: number, t: T, lang: string): string {
+  if (seconds >= 120) return amount('duration', seconds, t)
+  return t('anomaly.unit.seconds', { count: new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(seconds) })
 }
 
 /** A side named by the engine, in the reader's language. */

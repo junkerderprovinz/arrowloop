@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Badge } from '../lib/glimstone/Badge'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { api, type RunEntry } from '../lib/api'
-import { entryLabel, entryNote, unreadFolder } from '../lib/entryLabel'
+import { entryLabel, entryNote, runLine, unreadFolder } from '../lib/entryLabel'
 import { useGoTo } from '../lib/goTo'
 import { usePlaces } from '../lib/places'
 import { useSpelling, useT } from '../lib/i18n'
@@ -37,12 +37,15 @@ export function RunDetail({
   run,
   job,
   tick = 0,
+  running = false,
   onEntries,
 }: {
   run: number
   job: string
   /** Changes while the run is still going, to read its lines again. */
   tick?: number
+  /** Whether the run is still going, and may yet find something to do. */
+  running?: boolean
   /** Hears the lines once they are read, for a window that offers to save them. */
   onEntries?: (entries: RunEntry[]) => void
 }) {
@@ -80,7 +83,8 @@ export function RunDetail({
 
   if (error) return <p className="py-2 text-subline text-statusFail">{error}</p>
   if (entries === null) return <p className="py-2 text-subline text-stone-textMuted">{t('history.loading')}</p>
-  if (entries.length === 0) return <p className="py-2 text-subline text-stone-textMuted">{t('history.nothing')}</p>
+  const nothing = <p className="py-2 text-subline text-stone-textMuted">{t('history.nothing')}</p>
+  if (entries.length === 0) return nothing
 
   const keptBoth = entries.filter((e) => e.Kind === 'conflict' && e.Note === KEPT_BOTH).length
 
@@ -108,6 +112,7 @@ export function RunDetail({
           )
         })}
       </ul>
+      {!running && entries.every(runLine) && nothing}
 
       {/* Deciding happens in the conflicts tab, which knows which of these are
           still open; this run's record stays as it was. */}

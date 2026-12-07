@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Share, StyleSheet, Text, View } from "react-native";
-import { entryLabel, entryNote, groupWord, unreadFolder } from "../../web/src/lib/entryLabel";
+import { entryLabel, entryNote, groupWord, runLine, unreadFolder } from "../../web/src/lib/entryLabel";
 import { failureLine } from "../../web/src/lib/failure";
 import { runLength } from "../../web/src/lib/runLength";
 import { runLog } from "../../web/src/lib/runLog";
@@ -93,7 +93,7 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
     if (!run || !entries) return;
     const lines = entries.map((entry) => {
       const labelled = asLabelled(entry);
-      return { what: entryLabel(t, labelled, job, []), path: entry.Path, note: entryNote(t, labelled, spell) ?? "" };
+      return { what: entryLabel(t, labelled, job, []), path: entry.Path, note: entryNote(t, labelled, spell) ?? "", run: runLine(entry) };
     });
     void Share.share({ message: runLog(run, lines, t, lang), title: run.Job });
   };
@@ -124,8 +124,6 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
       ) : null}
       {error ? <Body>{error}</Body> : null}
       {!error && entries === null ? <Caption>{t("history.working")}</Caption> : null}
-      {/* A run that has only just started has touched nothing yet, which its badge says already. */}
-      {entries?.length === 0 && !run?.Running ? <Empty nested glyph="IconHistory" title={t("phone.runEmpty")} /> : null}
       {[...groups.entries()].map(([kind, list]) => (
         <View key={kind} style={styles.group}>
           <AxisLabel>{`${groupWord(t, kind, list)} · ${list.length}`}</AxisLabel>
@@ -135,7 +133,8 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
             const note = entryNote(t, labelled, spell);
             return (
               <View key={`${entry.Path}-${i}`}>
-                <Mono>{entry.Path}</Mono>
+                {/* A line about the run itself, such as how a side was listed, names no file. */}
+                {entry.Path ? <Mono>{entry.Path}</Mono> : null}
                 {way ? <FileWay way={way} /> : null}
                 {/* Among the paths left alone, a folder nobody could read is named as one. */}
                 {unreadFolder(labelled) ? <Caption>{entryLabel(t, labelled, undefined, [])}</Caption> : null}
@@ -146,6 +145,8 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
           {list.length > 50 ? <Caption>{t("trash.more", { total: list.length, shown: 50 })}</Caption> : null}
         </View>
       ))}
+      {/* A run that has only just started has touched nothing yet, which its badge says already. */}
+      {entries?.every(runLine) && !run?.Running ? <Empty nested glyph="IconHistory" title={t("phone.runEmpty")} /> : null}
     </Sheet>
   );
 }
