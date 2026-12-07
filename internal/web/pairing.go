@@ -644,11 +644,23 @@ func (s *Server) revealPhrase(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) leaveGroup(w http.ResponseWriter, _ *http.Request) {
+	s.tellLeaving()
 	if err := s.enterGroup(nil); err != nil {
 		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// tellLeaving tells the members in reach that this instance leaves, so they
+// drop it rather than list it as away. Closing the group waits until that
+// went out.
+func (s *Server) tellLeaving() {
+	if f := s.fortressNow(); f != nil {
+		f.Leave()
+	} else if g := s.joined(); g != nil {
+		g.Leave()
+	}
 }
 
 // pairingCode is the text of the QR code beside a phrase, naming this

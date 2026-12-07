@@ -372,6 +372,24 @@ func TestTakingAnInstanceOutRevokesItEverywhere(t *testing.T) {
 	eventually(t, "the overview forgetting it", func() bool { return len(a.instances(t)) == 0 })
 }
 
+func TestAnInstanceThatLeavesTheGroupIsGoneFromTheOthers(t *testing.T) {
+	url := testRelay(t)
+	a, b := newNode(t, url), newNode(t, url)
+	pair(t, a, b)
+	eventually(t, "the pair being served", func() bool {
+		rows := a.instances(t)
+		return len(rows) == 1 && rows[0].State == "ok"
+	})
+
+	if status, body := b.send(t, http.MethodDelete, "/api/connect", ""); status != http.StatusNoContent {
+		t.Fatalf("leave = %d %s", status, body)
+	}
+	eventually(t, "the other instance forgetting it", func() bool {
+		info := a.connect(t)
+		return len(info.Members) == 0 && len(info.Away) == 0 && len(a.instances(t)) == 0
+	})
+}
+
 func TestARenamedInstanceIsSeenUnderItsNewName(t *testing.T) {
 	url := testRelay(t)
 	a, b := newNode(t, url), newNode(t, url)

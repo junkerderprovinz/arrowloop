@@ -893,9 +893,7 @@ func (s *Server) leaveFortress(w http.ResponseWriter, _ *http.Request) {
 		writeFortressError(w, errNoFortress)
 		return
 	}
-	if f := s.fortressNow(); f != nil {
-		f.Leave()
-	}
+	s.tellLeaving()
 	if err := s.enterGroup(nil); err != nil {
 		writeError(w, http.StatusInternalServerError, err)
 		return
