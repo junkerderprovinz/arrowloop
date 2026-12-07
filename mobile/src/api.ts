@@ -67,7 +67,8 @@ export interface AutoBackups {
   /** Newest first. */
   files: { name: string; bytes: number; made: string }[];
   /** How the last try in this run of the engine went, null before the first. */
-  last: { at: string; file?: string; unchanged?: boolean; error?: string } | null;
+  /** targetsLeftOut says why the file written holds the jobs without the targets. */
+  last: { at: string; file?: string; unchanged?: boolean; error?: string; targetsLeftOut?: string } | null;
   /** A password locks the targets in each backup. The password never comes back. */
   locked: boolean;
 }

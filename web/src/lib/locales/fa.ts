@@ -2381,6 +2381,7 @@ const fa: Translations = {
   'autoBackup.latest': 'آخرین پشتیبان',
   'autoBackup.none': 'هنوز هیچ',
   'autoBackup.failed': 'آخرین پشتیبان نوشته نشد: {error}. ArrowLoop یک ساعت دیگر دوباره تلاش می‌کند.',
+  'autoBackup.noTargets': 'آخرین پشتیبان بدون مقصدهایت ذخیره شد: {error}.',
   'autoBackup.password': 'گذرواژه پشتیبان‌ها',
   'autoBackup.passwordHint': 'اختیاری. اطلاعات ورود مقصدهایت را در هر پشتیبانی که از این پس ساخته می‌شود قفل می‌کند. پشتیبان قفل‌شده فقط با همین گذرواژه بازگردانی می‌شود، پس آن را جای امنی نگه دار.',
   'autoBackup.passwordKept': 'گذرواژه تنظیم شده است',

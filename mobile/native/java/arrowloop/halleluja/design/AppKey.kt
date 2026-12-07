@@ -60,7 +60,7 @@ internal class SealingKeyGone(message: String) : GeneralSecurityException(messag
  * The engine's stores sealed with its key, security.keyedFiles in the engine,
  * which a lost key leaves unreadable.
  */
-private val KEYED = listOf("security.json", "signin.json", "pairing.json", "group.json", "vpn.json")
+private val KEYED = listOf("security.json", "signin.json", "pairing.json", "group.json", "vpn.json", "backup-lock.json")
 
 /** Where a lost key's stores go, beside the engine's files. */
 private const val LOST = "lost-key"

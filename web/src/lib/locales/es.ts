@@ -2381,6 +2381,7 @@ const es: Translations = {
   'autoBackup.latest': 'Última copia',
   'autoBackup.none': 'Ninguna todavía',
   'autoBackup.failed': 'No se pudo escribir la última copia: {error}. ArrowLoop lo intentará de nuevo dentro de una hora.',
+  'autoBackup.noTargets': 'La última copia se guardó sin tus destinos: {error}.',
   'autoBackup.password': 'Contraseña de las copias',
   'autoBackup.passwordHint': 'Opcional. Bloquea los datos de acceso de tus destinos en cada copia que se haga a partir de ahora. Una copia bloqueada solo se puede restaurar con esta contraseña, así que guárdala en un lugar seguro.',
   'autoBackup.passwordKept': 'Hay una contraseña puesta',

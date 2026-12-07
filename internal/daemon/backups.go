@@ -23,6 +23,8 @@ type BackupRun struct {
 	// Unchanged says the file matched the newest backup, so none was needed.
 	Unchanged bool   `json:"unchanged,omitempty"`
 	Error     string `json:"error,omitempty"`
+	// TargetsLeftOut says why the backup written holds the file alone.
+	TargetsLeftOut string `json:"targetsLeftOut,omitempty"`
 }
 
 // Backups is what the settings show about the automatic backups.
@@ -111,6 +113,7 @@ func (r *Runner) backUp(cfg *job.Config, now time.Time) error {
 	doc, err := r.backupDoc(cfg, dir)
 	if err != nil {
 		doc = cfg.Raw()
+		run.TargetsLeftOut = err.Error()
 		r.log("the automatic backup goes without the targets: %v", err)
 	}
 	f, wrote, err := autobackup.Save(dir, doc, now, cfg.AutoBackup.KeepCount())

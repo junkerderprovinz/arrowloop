@@ -2381,6 +2381,7 @@ const da: Translations = {
   'autoBackup.latest': 'Seneste kopi',
   'autoBackup.none': 'Ingen endnu',
   'autoBackup.failed': 'Den seneste sikkerhedskopi kunne ikke skrives: {error}. ArrowLoop prøver igen om en time.',
+  'autoBackup.noTargets': 'Den seneste sikkerhedskopi blev gemt uden dine mål: {error}.',
   'autoBackup.password': 'Adgangskode til sikkerhedskopier',
   'autoBackup.passwordHint': 'Valgfri. Den låser dine måls loginoplysninger i hver sikkerhedskopi, der laves fra nu af. En låst sikkerhedskopi kan kun gendannes med denne adgangskode, så gem den et sikkert sted.',
   'autoBackup.passwordKept': 'Der er sat en adgangskode',

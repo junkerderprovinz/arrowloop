@@ -2381,6 +2381,7 @@ const pl: Translations = {
   'autoBackup.latest': 'Ostatnia kopia',
   'autoBackup.none': 'Jeszcze brak',
   'autoBackup.failed': 'Nie udało się zapisać ostatniej kopii: {error}. ArrowLoop spróbuje ponownie za godzinę.',
+  'autoBackup.noTargets': 'Ostatnia kopia została zapisana bez twoich celów: {error}.',
   'autoBackup.password': 'Hasło kopii',
   'autoBackup.passwordHint': 'Opcjonalne. Blokuje dane logowania twoich celów w każdej kopii tworzonej od teraz. Zablokowaną kopię można przywrócić tylko tym hasłem, więc przechowuj je w bezpiecznym miejscu.',
   'autoBackup.passwordKept': 'Hasło jest ustawione',

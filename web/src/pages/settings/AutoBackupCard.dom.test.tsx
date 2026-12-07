@@ -121,6 +121,12 @@ describe('the automatic backups card', () => {
     expect(await screen.findByText(/the disk is full/)).toBeTruthy()
   })
 
+  it('tells when the last backup was saved without the targets', async () => {
+    state = { ...state, last: { at: latest.made, file: latest.name, targetsLeftOut: 'the password does not open' } }
+    render(<AutoBackupCard hueIndex={0} />)
+    expect(await screen.findByText('The last backup was saved without your targets: the password does not open.')).toBeTruthy()
+  })
+
   it('saves a backup password and never shows it again', async () => {
     render(<AutoBackupCard hueIndex={0} />)
     const field = (await screen.findByLabelText('Backup password')) as HTMLInputElement

@@ -2381,6 +2381,7 @@ const cs: Translations = {
   'autoBackup.latest': 'Poslední záloha',
   'autoBackup.none': 'Zatím žádná',
   'autoBackup.failed': 'Poslední zálohu se nepodařilo zapsat: {error}. ArrowLoop to zkusí znovu za hodinu.',
+  'autoBackup.noTargets': 'Poslední záloha se uložila bez tvých cílů: {error}.',
   'autoBackup.password': 'Heslo záloh',
   'autoBackup.passwordHint': 'Nepovinné. Zamkne přihlašovací údaje tvých cílů v každé záloze, která od teď vznikne. Zamčenou zálohu jde obnovit jen s tímto heslem, tak si ho dobře uschovej.',
   'autoBackup.passwordKept': 'Heslo je nastavené',

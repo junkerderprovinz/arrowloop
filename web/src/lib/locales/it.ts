@@ -2381,6 +2381,7 @@ const it: Translations = {
   'autoBackup.latest': 'Ultimo backup',
   'autoBackup.none': 'Ancora nessuno',
   'autoBackup.failed': 'Non è stato possibile scrivere l\'ultimo backup: {error}. ArrowLoop riprova tra un\'ora.',
+  'autoBackup.noTargets': 'L\'ultimo backup è stato salvato senza le tue destinazioni: {error}.',
   'autoBackup.password': 'Password dei backup',
   'autoBackup.passwordHint': 'Facoltativa. Blocca le credenziali delle tue destinazioni in ogni backup creato da adesso in poi. Un backup bloccato si può ripristinare solo con questa password, quindi conservala in un posto sicuro.',
   'autoBackup.passwordKept': 'È impostata una password',

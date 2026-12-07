@@ -2381,6 +2381,7 @@ const lv: Translations = {
   'autoBackup.latest': 'Jaunākais dublējums',
   'autoBackup.none': 'Vēl nav',
   'autoBackup.failed': 'Pēdējo dublējumu neizdevās ierakstīt: {error}. ArrowLoop mēģinās vēlreiz pēc stundas.',
+  'autoBackup.noTargets': 'Pēdējais dublējums saglabāts bez taviem galamērķiem: {error}.',
   'autoBackup.password': 'Dublējumu parole',
   'autoBackup.passwordHint': 'Neobligāti. Tā aizslēdz tavu galamērķu pieteikšanās datus katrā dublējumā, kas tiek veidots no šī brīža. Aizslēgtu dublējumu var atjaunot tikai ar šo paroli, tāpēc glabā to drošā vietā.',
   'autoBackup.passwordKept': 'Parole ir iestatīta',

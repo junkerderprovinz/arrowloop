@@ -2381,6 +2381,7 @@ const ko: Translations = {
   'autoBackup.latest': '최근 백업',
   'autoBackup.none': '아직 없음',
   'autoBackup.failed': '마지막 백업을 쓰지 못했습니다: {error}. ArrowLoop이 한 시간 뒤에 다시 시도합니다.',
+  'autoBackup.noTargets': '마지막 백업이 대상 없이 저장되었습니다: {error}.',
   'autoBackup.password': '백업 비밀번호',
   'autoBackup.passwordHint': '선택 사항입니다. 지금부터 만들어지는 모든 백업에서 대상의 로그인 정보를 잠급니다. 잠긴 백업은 이 비밀번호로만 복원할 수 있으니 안전한 곳에 보관하세요.',
   'autoBackup.passwordKept': '비밀번호가 설정되어 있습니다',

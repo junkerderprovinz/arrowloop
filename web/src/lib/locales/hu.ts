@@ -2381,6 +2381,7 @@ const hu: Translations = {
   'autoBackup.latest': 'Legutóbbi mentés',
   'autoBackup.none': 'Még nincs',
   'autoBackup.failed': 'A legutóbbi mentést nem sikerült kiírni: {error}. Az ArrowLoop egy óra múlva újra megpróbálja.',
+  'autoBackup.noTargets': 'A legutóbbi mentés a céljaid nélkül készült el: {error}.',
   'autoBackup.password': 'Mentések jelszava',
   'autoBackup.passwordHint': 'Nem kötelező. Mostantól minden mentésben lezárja a céljaid belépési adatait. Lezárt mentést csak ezzel a jelszóval lehet visszaállítani, ezért tartsd biztonságos helyen.',
   'autoBackup.passwordKept': 'Van beállított jelszó',

@@ -2381,6 +2381,7 @@ const ms: Translations = {
   'autoBackup.latest': 'Sandaran terkini',
   'autoBackup.none': 'Belum ada',
   'autoBackup.failed': 'Sandaran terakhir tidak dapat ditulis: {error}. ArrowLoop akan cuba lagi dalam masa sejam.',
+  'autoBackup.noTargets': 'Sandaran terakhir disimpan tanpa destinasi anda: {error}.',
   'autoBackup.password': 'Kata laluan sandaran',
   'autoBackup.passwordHint': 'Pilihan. Ia mengunci butiran log masuk destinasi anda dalam setiap sandaran yang dibuat mulai sekarang. Sandaran yang berkunci hanya boleh dipulihkan dengan kata laluan ini, jadi simpan di tempat yang selamat.',
   'autoBackup.passwordKept': 'Kata laluan telah ditetapkan',

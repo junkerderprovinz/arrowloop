@@ -2381,6 +2381,7 @@ const bg: Translations = {
   'autoBackup.latest': 'Последно копие',
   'autoBackup.none': 'Още няма',
   'autoBackup.failed': 'Последното копие не можа да бъде записано: {error}. ArrowLoop ще опита отново след час.',
+  'autoBackup.noTargets': 'Последното копие беше записано без целите ти: {error}.',
   'autoBackup.password': 'Парола за резервните копия',
   'autoBackup.passwordHint': 'По желание. Заключва данните за вход на целите ти във всяко резервно копие отсега нататък. Заключено копие се възстановява само с тази парола, затова я пази на сигурно място.',
   'autoBackup.passwordKept': 'Има зададена парола',

@@ -7,6 +7,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
 var lockKey = bytes.Repeat([]byte{7}, 32)
@@ -72,5 +74,31 @@ func TestABackupPasswordDoesNotOpenUnderAnotherKey(t *testing.T) {
 	}
 	if !other.On() {
 		t.Error("a password that does not open reads as none")
+	}
+}
+
+// A restored backup's key waits for a start that can take it, and the backup
+// password sealed with the key in use is one reason to wait.
+func TestARestoredKeyLeavesTheBackupPasswordOpen(t *testing.T) {
+	t.Setenv(security.KeyEnv, "")
+	dir := t.TempDir()
+	config := filepath.Join(dir, "arrowloop.json")
+	key, err := security.LoadKey(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := OpenLock(dir, key).Set("open sesame"); err != nil {
+		t.Fatal(err)
+	}
+	if err := security.StageKey(dir, bytes.Repeat([]byte{9}, 32)); err != nil {
+		t.Fatal(err)
+	}
+
+	next, err := security.LoadKey(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := OpenLock(dir, next).Password(); got != "open sesame" {
+		t.Errorf("after the next start the password reads %q, %v", got, err)
 	}
 }

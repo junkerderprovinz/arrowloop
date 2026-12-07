@@ -2381,6 +2381,7 @@ const nl: Translations = {
   'autoBackup.latest': 'Laatste back-up',
   'autoBackup.none': 'Nog geen',
   'autoBackup.failed': 'De laatste back-up kon niet worden geschreven: {error}. ArrowLoop probeert het over een uur opnieuw.',
+  'autoBackup.noTargets': 'De laatste back-up is zonder je doelen opgeslagen: {error}.',
   'autoBackup.password': 'Wachtwoord voor back-ups',
   'autoBackup.passwordHint': 'Optioneel. Het vergrendelt de inloggegevens van je doelen in elke back-up die vanaf nu wordt gemaakt. Een vergrendelde back-up kun je alleen met dit wachtwoord terugzetten, dus bewaar het op een veilige plek.',
   'autoBackup.passwordKept': 'Er is een wachtwoord ingesteld',

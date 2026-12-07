@@ -2381,6 +2381,7 @@ const ca: Translations = {
   'autoBackup.latest': 'Última còpia',
   'autoBackup.none': 'Encara cap',
   'autoBackup.failed': 'No s\'ha pogut escriure l\'última còpia: {error}. ArrowLoop ho tornarà a provar d\'aquí a una hora.',
+  'autoBackup.noTargets': 'L\'última còpia s\'ha desat sense les teves destinacions: {error}.',
   'autoBackup.password': 'Contrasenya de les còpies',
   'autoBackup.passwordHint': 'Opcional. Bloqueja les credencials de les teves destinacions a cada còpia que es faci a partir d\'ara. Una còpia bloquejada només es pot restaurar amb aquesta contrasenya, així que guarda-la en un lloc segur.',
   'autoBackup.passwordKept': 'Hi ha una contrasenya definida',

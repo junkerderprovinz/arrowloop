@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -411,5 +412,8 @@ func TestABackupPasswordThatDoesNotOpenKeepsTheTargetsOut(t *testing.T) {
 	}
 	if !h.said("does not open") {
 		t.Errorf("nothing said why the targets stayed out: %v", h.lines)
+	}
+	if last := r.Backups().Last; last == nil || last.File == "" || !strings.Contains(last.TargetsLeftOut, "does not open") {
+		t.Errorf("the settings do not tell that the backup holds no targets: %+v", last)
 	}
 }
