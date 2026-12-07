@@ -1,23 +1,22 @@
+import { copyText } from '@glimstone/core'
 import { useEffect, useState } from 'react'
 
 import { Dialog } from './Dialog'
 import { FailureText } from './FailureText'
-import { IconClose, IconExport } from './glyphs'
+import { IconCheck, IconClose, IconCopy, IconExport } from './glyphs'
 import { RunDetail } from './RunDetail'
 import { api, type Run, type RunEntry } from '../lib/api'
 import { bytes } from '../lib/bytes'
 import { dayTime } from '../lib/dayTime'
 import { download } from '../lib/download'
+import { entryLabel, entryNote } from '../lib/entryLabel'
 import { Button } from '../lib/glimstone/Button'
-import { useT } from '../lib/i18n'
+import { useSpelling, useT } from '../lib/i18n'
 import { useLiveTick } from '../lib/liveTick'
+import { usePlaces } from '../lib/places'
 import { runLength } from '../lib/runLength'
+import { runLog, runLogName } from '../lib/runLog'
 import { sameRun } from '../lib/sameRun'
-
-// Codepoints rather than escapes: a tab mangled into a space still looks right
-// but breaks the columns.
-const TAB = String.fromCharCode(9)
-const NEWLINE = String.fromCharCode(10)
 
 /** How many of a job's newest runs are read to find the open one again, past a run that started since. */
 const FOLLOWED = 5
@@ -62,8 +61,12 @@ export function NewestRunSheet({ job, onClose }: { job: string; onClose: () => v
  */
 export function RunSheet({ run, onClose }: { run: Run; onClose: () => void }) {
   const { t, lang, locale } = useT()
+  const spell = useSpelling()
+  const { jobs, drives } = usePlaces()
   const tick = useLiveTick(!!run.Running)
-  const [entries, setEntries] = useState<RunEntry[]>([])
+  // Null until the lines are read, so nothing is copied that claims the run did nothing.
+  const [entries, setEntries] = useState<RunEntry[] | null>(null)
+  const [copied, setCopied] = useState(false)
   const when = dayTime(run.Started, locale, (p) => t('list.when', p))
   const figures: [string, string | number][] = [
     [t('history.fig.copied'), run.Copied],
@@ -75,6 +78,15 @@ export function RunSheet({ run, onClose }: { run: Run; onClose: () => void }) {
   ]
   const length = runLength(run, t, Date.now())
   if (length) figures.unshift([t('overview.duration'), length])
+  // Worded as the window words them, so what is sent on reads like what was on screen.
+  const config = jobs.find((j) => j.name === run.Job)
+  const log = () =>
+    runLog(
+      run,
+      (entries ?? []).map((e) => ({ what: entryLabel(t, e, config, drives), path: e.Path, note: entryNote(t, e, spell) ?? '' })),
+      t,
+      lang,
+    )
   return (
     <Dialog
       title={`${run.Job}, ${when}`}
@@ -84,16 +96,25 @@ export function RunSheet({ run, onClose }: { run: Run; onClose: () => void }) {
       footer={
         <>
           <Button label={t('common.close')} labelKey="common.close" glyph={<IconClose />} onClick={onClose} />
-          {/* Tab-separated plain text, so a run that went wrong can be sent on. */}
+          <Button
+            label={copied ? t('common.copied') : t('common.copy')}
+            labelKey={copied ? 'common.copied' : 'common.copy'}
+            glyph={copied ? <IconCheck /> : <IconCopy />}
+            disabled={!entries}
+            onClick={() => {
+              void copyText(log()).then((done) => {
+                if (!done) return
+                setCopied(true)
+                setTimeout(() => setCopied(false), 1500)
+              })
+            }}
+          />
           <Button
             label={t('history.download')}
             labelKey="history.download"
             glyph={<IconExport />}
-            disabled={entries.length === 0}
-            onClick={() => {
-              const lines = entries.map((e) => [e.Kind, e.Side, e.Path, e.Note].join(TAB))
-              download(`arrowloop-${run.Job}-${run.ID}.txt`, lines.join(NEWLINE) + NEWLINE)
-            }}
+            disabled={!entries}
+            onClick={() => download(runLogName(run), log())}
           />
         </>
       }

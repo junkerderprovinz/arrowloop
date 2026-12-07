@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Share, StyleSheet, Text, View } from "react-native";
 import { entryLabel, entryNote, groupWord, unreadFolder } from "../../web/src/lib/entryLabel";
 import { failureLine } from "../../web/src/lib/failure";
 import { runLength } from "../../web/src/lib/runLength";
+import { runLog } from "../../web/src/lib/runLog";
 import { sameRun } from "../../web/src/lib/sameRun";
 import { api, failed, type Entry, type Job, type Run } from "./api";
 import { clock } from "./clock";
@@ -11,7 +12,7 @@ import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { counters } from "./runLine";
 import { space, text } from "./theme";
-import { AxisLabel, Badge, Body, Caption, Empty, Mono, Pair, Sheet, useTheme } from "./ui";
+import { AxisLabel, Badge, Body, Button, Caption, Empty, Mono, Pair, Sheet, useTheme } from "./ui";
 
 /**
  * The run a sheet shows: its job, and its id and the run itself where the
@@ -85,9 +86,31 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
   }
   const length = run ? runLength(run, t, Date.now()) : null;
   const line = !run ? "" : failed(run) ? failureLine(run.Err, run.Failure, t, lang) : counters(run, t, lang);
+  const job = jobs.find((j) => j.name === opened?.job);
+
+  // The share sheet covers copying, saving to a file and sending, so the phone needs no clipboard of its own.
+  const share = () => {
+    if (!run || !entries) return;
+    const lines = entries.map((entry) => {
+      const labelled = asLabelled(entry);
+      return { what: entryLabel(t, labelled, job, []), path: entry.Path, note: entryNote(t, labelled, spell) ?? "" };
+    });
+    void Share.share({ message: runLog(run, lines, t, lang), title: run.Job });
+  };
 
   return (
-    <Sheet open={opened !== null} title={opened?.job ?? ""} onClose={onClose} centred>
+    <Sheet
+      open={opened !== null}
+      title={opened?.job ?? ""}
+      onClose={onClose}
+      centred
+      foot={
+        <>
+          <Button label={t("common.close")} labelKey="common.close" wide={false} onPress={onClose} />
+          <Button label={t("history.share")} labelKey="history.share" wide={false} disabled={!run || !entries} onPress={share} />
+        </>
+      }
+    >
       {run ? (
         <>
           <View style={styles.head}>
@@ -107,7 +130,7 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
         <View key={kind} style={styles.group}>
           <AxisLabel>{`${groupWord(t, kind, list)} · ${list.length}`}</AxisLabel>
           {list.slice(0, 50).map((entry, i) => {
-            const labelled = { Kind: entry.Kind, Side: entry.Side ?? "", Note: entry.Note, Path: entry.Path, Code: entry.Code, Vars: entry.Vars };
+            const labelled = asLabelled(entry);
             const way = opened ? fileWay({ ...labelled, Job: opened.job }, jobs, t) : null;
             const note = entryNote(t, labelled, spell);
             return (
@@ -125,6 +148,11 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
       ))}
     </Sheet>
   );
+}
+
+/** An entry in the shape the shared labels read, whose side is never missing. */
+function asLabelled(entry: Entry) {
+  return { Kind: entry.Kind, Side: entry.Side ?? "", Note: entry.Note, Path: entry.Path, Code: entry.Code, Vars: entry.Vars };
 }
 
 /**
