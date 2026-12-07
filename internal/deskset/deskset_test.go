@@ -331,6 +331,16 @@ func TestAFindingIsSaidInTheInterfaceWordsOrInEnglish(t *testing.T) {
 	}
 }
 
+func TestAnUnusualRunNoteSaysWhatWasFound(t *testing.T) {
+	german := Words{Note: "Ein Hinweis zu „{job}“", KindUnusual: "Ungewöhnlicher Lauf"}
+	if got := german.Found("fotos", "unusual", false); got != "Ein Hinweis zu „fotos“: Ungewöhnlicher Lauf" {
+		t.Errorf("an unusual run reads %q", got)
+	}
+	if got := (Words{}).Found("fotos", "unusual", false); got != `A note about "fotos": Unusual run` {
+		t.Errorf("without words an unusual run reads %q, want it in English", got)
+	}
+}
+
 func TestAFailingJobIsToldWhyAsTheHistorySaysIt(t *testing.T) {
 	german := Words{
 		Failures: map[string]string{

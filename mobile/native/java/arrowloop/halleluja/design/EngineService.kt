@@ -253,13 +253,7 @@ class EngineService : Service() {
      * notification, so two held jobs do not hide each other.
      */
     private fun tellFound(found: Found) {
-        val what = when (found.kind) {
-            "delete" -> R.string.anomaly_delete
-            "change" -> R.string.anomaly_change
-            "empty" -> R.string.anomaly_empty
-            "failing" -> R.string.anomaly_failing
-            else -> R.string.anomaly_overdue
-        }
+        val what = foundSaid(found.kind)
         val title = getString(if (found.held) R.string.notify_held else R.string.notify_note, found.job)
         val detail = if (found.held) getString(R.string.notify_held_why, getString(what)) else getString(what)
         tell(CHANNEL_ANOMALY, ANOMALY_ID + (found.job.hashCode() and 0xffff), title, detail)
@@ -749,3 +743,13 @@ class EngineService : Service() {
  * that watch a folder as well as the due ones.
  */
 internal fun dueRequest(changed: Boolean): String = if (changed) """{"changed":true}""" else "{}"
+
+/** What the engine found, as the notification says it, by the finding's kind. */
+internal fun foundSaid(kind: String): Int = when (kind) {
+    "delete" -> R.string.anomaly_delete
+    "change" -> R.string.anomaly_change
+    "empty" -> R.string.anomaly_empty
+    "failing" -> R.string.anomaly_failing
+    "unusual" -> R.string.anomaly_unusual
+    else -> R.string.anomaly_overdue
+}

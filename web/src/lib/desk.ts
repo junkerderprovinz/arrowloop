@@ -25,6 +25,7 @@ export type TrayWords = {
   kindEmpty: string
   kindFailing: string
   kindOverdue: string
+  kindUnusual: string
   /** Why a failing job failed, as the history says it; see failureSentences. */
   failures: Record<string, string>
   engineSaid: string
@@ -233,6 +234,7 @@ export function trayWords(t: Translate): TrayWords {
     kindEmpty: t('anomaly.kind.empty'),
     kindFailing: t('anomaly.kind.failing'),
     kindOverdue: t('anomaly.kind.overdue'),
+    kindUnusual: t('anomaly.kind.unusual'),
     failures: failureSentences(t),
     engineSaid: t('failure.engineSaid'),
   }

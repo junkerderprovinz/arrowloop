@@ -67,13 +67,14 @@
 
     <string name="notify_held">%1$s is held</string>
     <string name="notify_note">A note about %1$s</string>
-    <!-- One placeholder: what was found, one of the five below. -->
+    <!-- One placeholder: what was found, one of the sentences below. -->
     <string name="notify_held_why">%1$s. Open ArrowLoop and decide under Anomalies.</string>
     <string name="anomaly_delete">A run would delete most of the files</string>
     <string name="anomaly_change">A run would overwrite most of the files</string>
     <string name="anomaly_empty">One side lists no files at all</string>
     <string name="anomaly_failing">The last runs failed</string>
     <string name="anomaly_overdue">The schedule has not been kept for days</string>
+    <string name="anomaly_unusual">A run was far outside the usual</string>
 
     <!--
       Why a scheduled run failed, for the kinds of failure the engine names in

@@ -38,6 +38,7 @@
     <string name="anomaly_empty">Eine Seite meldet keine einzige Datei</string>
     <string name="anomaly_failing">Die letzten Läufe sind gescheitert</string>
     <string name="anomaly_overdue">Der Zeitplan wird seit Tagen nicht eingehalten</string>
+    <string name="anomaly_unusual">Ein Lauf lag weit außerhalb des Üblichen</string>
 
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Meldung des Motors: %1$s</string>

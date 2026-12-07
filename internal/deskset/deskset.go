@@ -67,7 +67,7 @@ type Words struct {
 	Done    string `json:"done"`
 
 	// Held and Note are the notification about a finding. Both carry a {job}
-	// placeholder, and Held a {what} one, filled with one of the five kinds.
+	// placeholder, and Held a {what} one, filled with one of the kinds.
 	Held        string `json:"held"`
 	Note        string `json:"note"`
 	KindDelete  string `json:"kindDelete"`
@@ -75,6 +75,7 @@ type Words struct {
 	KindEmpty   string `json:"kindEmpty"`
 	KindFailing string `json:"kindFailing"`
 	KindOverdue string `json:"kindOverdue"`
+	KindUnusual string `json:"kindUnusual"`
 
 	// Failures are the history's sentences for the kinds of failure
 	// internal/failure names, keyed by kind, or by kind and side as in
@@ -124,6 +125,7 @@ func (w Words) Found(job, kind string, held bool) string {
 		"empty":   pick(w.KindEmpty, said.KindEmpty),
 		"failing": pick(w.KindFailing, said.KindFailing),
 		"overdue": pick(w.KindOverdue, said.KindOverdue),
+		"unusual": pick(w.KindUnusual, said.KindUnusual),
 	}[kind]
 	if !held {
 		return strings.ReplaceAll(pick(w.Note, said.Note), "{job}", job) + ": " + what
@@ -152,6 +154,7 @@ func DefaultWords() Words {
 		KindEmpty:   "Empty side",
 		KindFailing: "Failing repeatedly",
 		KindOverdue: "Overdue",
+		KindUnusual: "Unusual run",
 		EngineSaid:  "The engine reported:",
 	}
 }
