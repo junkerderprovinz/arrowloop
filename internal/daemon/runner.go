@@ -420,8 +420,7 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 	name := j.Name
 
 	// The engine's own writes must not come back as a change.
-	r.muteWatcher(key)
-	defer r.muteWatcher(key)
+	defer r.holdWatcher(key)()
 
 	rec := history.Run{JobID: j.ID, Job: name, Started: time.Now(), Answered: ans.outcome != passed.outcome, NoTrash: j.NoTrash}
 	// Begun before the start is announced, so a screen that looks at the log

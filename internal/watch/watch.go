@@ -36,8 +36,8 @@ type Options struct {
 	// so copying a folder is one change rather than one per file.
 	Settle time.Duration
 
-	// Cooldown is how long events are ignored after Mute, so a run's own
-	// writes do not start another run.
+	// Cooldown is how long the watcher stays muted after Release, since the
+	// last of a run's own writes can still be on their way.
 	Cooldown time.Duration
 
 	// Log receives warnings. Optional.
@@ -51,6 +51,7 @@ type Watcher struct {
 	onEvent func()
 
 	mu      sync.Mutex
+	holds   int
 	muted   time.Time
 	watched map[string]bool
 	lost    bool
@@ -119,25 +120,48 @@ type source struct {
 // Close releases the underlying watches.
 func (w *Watcher) Close() error { return w.src.close() }
 
-// Mute stops events being reported for the cooldown period, starting now. The
-// runner calls it around its own runs.
-func (w *Watcher) Mute() {
+// Hold mutes the watcher until the matching Release and for the cooldown
+// after it. The runner holds it through each run, so the run's own writes do
+// not start another run. A change made meanwhile may still be somebody's, and
+// is reported once the mute is over.
+func (w *Watcher) Hold() {
 	w.mu.Lock()
 	defer w.mu.Unlock()
+	w.holds++
+}
+
+// Release ends a Hold.
+func (w *Watcher) Release() {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.holds--
 	w.muted = time.Now().Add(w.opt.Cooldown)
 }
 
-func (w *Watcher) isMuted() bool {
+// mutedFor is how long the watcher stays muted from now, as far as it knows:
+// a held watcher waits a cooldown at a time for its release.
+func (w *Watcher) mutedFor() time.Duration {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	return time.Now().Before(w.muted)
+	if w.holds > 0 {
+		return w.opt.Cooldown
+	}
+	return max(0, time.Until(w.muted))
 }
 
 // Run reports changes until the context is cancelled. Events within the settle
 // window are reported once.
+//
+// A change that comes while the watcher is muted is reported when the mute
+// ends, unless the report before was for such changes alone: the run that
+// report started has made these changes itself, and answering them would
+// start runs for ever after a command that writes into the folder.
 func (w *Watcher) Run(ctx context.Context) error {
 	var timer *time.Timer
 	var fire <-chan time.Time
+	// outside is set by a change that came while the watcher was not muted,
+	// and echo when the last report was for none.
+	outside, echo := false, false
 
 	for {
 		select {
@@ -153,6 +177,9 @@ func (w *Watcher) Run(ctx context.Context) error {
 			}
 			if !w.interesting(ev) {
 				continue
+			}
+			if w.mutedFor() == 0 {
+				outside = true
 			}
 			// A folder created again under the same name needs a new watch.
 			// kqueue can report that Create before the Remove of the folder it
@@ -177,10 +204,16 @@ func (w *Watcher) Run(ctx context.Context) error {
 			}
 
 		case <-fire:
-			timer, fire = nil, nil
-			if w.isMuted() {
+			if echo && !outside {
+				timer, fire = nil, nil
 				continue
 			}
+			if wait := w.mutedFor(); wait > 0 {
+				timer.Reset(wait)
+				continue
+			}
+			timer, fire = nil, nil
+			echo, outside = !outside, false
 			w.onEvent()
 
 		case err, open := <-w.src.errors:

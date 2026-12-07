@@ -413,8 +413,10 @@ folder in produces one event per file and the interesting fact is that something
 changed. On Linux and macOS a new folder is watched as it appears, since the
 kernel reports on a directory's own entries rather than its whole subtree; on
 Windows one watch covers each side's whole tree. The tool's own trash and every
-excluded path are ignored, and a job's watcher is muted around its own runs, or
-the engine would spend its life answering its own writes.
+excluded path are ignored, and a job's watcher is muted while the job runs and
+for five seconds after, or the engine would spend its life answering its own
+writes. A change made while it is muted may still be somebody's, so the job runs
+once more when the mute ends. What that run writes starts no further run.
 
 A side whose folder is not there, because its drive is unplugged or the folder
 has not been made yet, is left out and the other side is watched meanwhile. The
