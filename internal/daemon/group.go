@@ -5,6 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"time"
+
+	"github.com/junkerderprovinz/arrowloop/internal/history"
 )
 
 // ErrNoSuchGroup is why RunGroup turns a group away.
@@ -12,9 +15,10 @@ var ErrNoSuchGroup = errors.New("there is no group by that id")
 
 // RunGroup runs the group's jobs one after another in the list's order, as
 // runs started by hand, and passes over the paused ones. A job one of them
-// hands on to joins the row, so it runs once and in its turn. The first run
-// that does not end well stops the rest, so a later job never works on what
-// an earlier one left half done.
+// hands on to joins the row, so it runs once and in its turn. A job already
+// running is waited for and then run in its turn. The first run that does not
+// end well stops the rest, so a later job never works on what an earlier one
+// left half done.
 func (r *Runner) RunGroup(ctx context.Context, id string) error {
 	cfg := r.config()
 	g, ok := cfg.FindGroup(id)
@@ -29,11 +33,17 @@ func (r *Runner) RunGroup(ctx context.Context, id string) error {
 	}
 	turn := context.WithValue(ctx, wakeUp{}, true)
 	for i := 0; i < len(row); i++ {
-		rec, err := r.Run(turn, row[i])
+		rec, err := r.runInTurn(turn, g.Name, row[i])
 		switch {
+		case errors.Is(err, ErrWithdrawn):
+			r.log("%s: passing over %s, which was paused or removed", g.Name, r.nameOf(row[i]))
+			continue
 		case rec.Stopped || rec.Offline:
 			r.log("%s: stopped after %s did not finish", g.Name, r.nameOf(row[i]))
 			return nil
+		case Outcome{Err: err}.Skipped():
+			r.log("%s: stopped, %s did not run: %v", g.Name, r.nameOf(row[i]), err)
+			return err
 		case err != nil:
 			r.log("%s: stopped after %s failed", g.Name, r.nameOf(row[i]))
 			return err
@@ -44,3 +54,32 @@ func (r *Runner) RunGroup(ctx context.Context, id string) error {
 	}
 	return nil
 }
+
+// runInTurn runs one job of a group. A run of it that is already going may
+// have read its sides before the job ahead of it in the group was done, so the
+// group waits for that run to end and then runs the job itself.
+func (r *Runner) runInTurn(ctx context.Context, group, key string) (history.Run, error) {
+	said := false
+	for {
+		rec, err := r.Run(ctx, key)
+		if !errors.Is(err, ErrAlreadyRunning) {
+			return rec, err
+		}
+		if !said {
+			r.log("%s: %s is running, waiting for it to end", group, r.nameOf(key))
+			said = true
+		}
+		wait := groupPoll
+		if errors.Is(err, ErrRunningElsewhere) {
+			wait = elsewhereRetry
+		}
+		select {
+		case <-ctx.Done():
+			return history.Run{}, ctx.Err()
+		case <-time.After(wait):
+		}
+	}
+}
+
+// groupPoll is how often a group looks whether a run it waits for has ended.
+const groupPoll = 100 * time.Millisecond
