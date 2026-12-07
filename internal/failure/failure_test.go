@@ -74,6 +74,10 @@ func TestTheEnginesOwnSentencesCarryTheirFigures(t *testing.T) {
 			(&apply.TrashRefusedError{Side: plan.Right, Err: errors.New(`mkdir "/.arrowloop" failed: permission denied`)}).Error(),
 			failure.Failure{Code: failure.TrashRefused, Params: map[string]string{"side": "right"}},
 		},
+		{
+			(&apply.LostError{Side: plan.Left, Tries: 6, Err: errors.New(`the connection stalled: nothing of "film.mkv" moved for 1m0s`)}).Error(),
+			failure.Failure{Code: failure.Unreachable, Params: map[string]string{"side": "left"}},
+		},
 	}
 	for _, c := range cases {
 		got := failure.Of(c.text)

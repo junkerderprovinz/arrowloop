@@ -18,6 +18,7 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/notify"
 	_ "github.com/rclone/rclone/backend/local"
 
+	"github.com/junkerderprovinz/arrowloop/internal/apply"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
@@ -812,5 +813,13 @@ func TestAReportOnlyJobPlansOnTheClockAndMovesNothing(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(right, "a.txt")); err != nil {
 		t.Fatalf("a hand-started run on a report-only job did not copy: %v", err)
+	}
+}
+
+// The file log leaves out the lines a run writes about its connection, by the
+// kind the engine gives them.
+func TestTheFileLogKnowsTheKindOfAConnectionLine(t *testing.T) {
+	if apply.KindConnection != history.ConnectionKind {
+		t.Errorf("the engine writes %q and the file log leaves out %q", apply.KindConnection, history.ConnectionKind)
 	}
 }

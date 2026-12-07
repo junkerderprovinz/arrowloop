@@ -87,6 +87,11 @@ func (r Run) Changed() bool {
 	return r.Copied+r.Moved+r.Trashed+r.Conflicts+r.DirsMade+r.DirsRemoved > 0
 }
 
+// ConnectionKind is the kind of a line about a run's connection to a side,
+// such as one that was lost and came back, which names no path; see
+// apply.KindConnection.
+const ConnectionKind = "connection"
+
 // Entry is one thing a run did to one path. The counts on a Run do not say
 // which file failed or how a conflict was decided; entries do.
 type Entry struct {
@@ -501,8 +506,9 @@ func (d *DB) Log(ctx context.Context, f Filter) ([]Touch, error) {
 		limit = 50
 	}
 	// A stored run can still hold a line for a file both sides already had,
-	// which is nothing done to it; Entries leaves those out too.
-	where, args := "e.kind <> 'record'", []any{}
+	// which is nothing done to it; Entries leaves those out too. A line about
+	// the run's connection belongs to its run and names no file.
+	where, args := "e.kind <> 'record' AND e.kind <> '"+ConnectionKind+"'", []any{}
 	if f.Job != "" {
 		where += " AND r.job_id = ?"
 		args = append(args, f.Job)

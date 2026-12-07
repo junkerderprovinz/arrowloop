@@ -16,15 +16,18 @@ import (
 
 	"github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/accounting"
+	"github.com/rclone/rclone/fs/fserrors"
 	"github.com/rclone/rclone/fs/operations"
 	"github.com/rclone/rclone/fs/sync"
 	"github.com/rclone/rclone/fstest/fstests"
 
 	_ "github.com/rclone/rclone/backend/local"
 
+	"github.com/coder/websocket"
 	"github.com/junkerderprovinz/parleyport/kit/group"
 	"github.com/junkerderprovinz/parleyport/kit/member"
 
+	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/shares"
 )
@@ -319,5 +322,59 @@ func TestABusyMemberIsAskedAgain(t *testing.T) {
 	defer rc.Close()
 	if got, err := io.ReadAll(rc); err != nil || string(got) != "later" {
 		t.Errorf("read %q, %v", got, err)
+	}
+}
+
+// refusing reaches cellar for calls and turns every upload away with err, as
+// the group does when no route carries a file while the relay still carries
+// calls.
+type refusing struct {
+	direct
+	err error
+}
+
+func (r refusing) Upload(context.Context, string, string, io.Reader, int64) (int, []byte, error) {
+	return 0, nil, r.err
+}
+
+func uploadThrough(t *testing.T, err error) error {
+	t.Helper()
+	peerfs.Use(func() peerfs.Peer { return refusing{direct: reached.(direct), err: err} })
+	defer peerfs.Use(func() peerfs.Peer { return reached })
+	f := newFs(t, ":arrowloop-peer,member="+cellar+",share=docs:refused")
+	_, put := operations.Rcat(context.Background(), f, "photo.jpg", io.NopCloser(strings.NewReader("pixels")), time.Now(), nil)
+	return put
+}
+
+// What the group returns once the relay closed a bridge with its limit, as
+// relay.Client.Bridge and group.Upload wrap it.
+func bridgeRefused(reason string) error {
+	closed := websocket.CloseError{Code: websocket.StatusPolicyViolation, Reason: reason}
+	return fmt.Errorf("%w: %w", group.ErrNotDirect, fmt.Errorf("relay: the bridge was not joined: %w", fmt.Errorf("failed to get reader: received close frame: %w", closed)))
+}
+
+func TestARelayPastItsDailyLimitStopsTheRunInPlainWords(t *testing.T) {
+	err := uploadThrough(t, bridgeRefused("this relay carries no more for this group today, or for anyone this month"))
+	if !errors.Is(err, peerfs.ErrRelayLimit) {
+		t.Fatalf("upload past the relay's limit = %v, want ErrRelayLimit", err)
+	}
+	var fatal fserrors.Fataler
+	if !errors.As(err, &fatal) || !fatal.Fatal() {
+		t.Errorf("%v does not stop the run, so every file would fail the same way", err)
+	}
+}
+
+func TestAMemberNoRouteCarriesFilesToReadsAsAConnectionThatDidNotGetThrough(t *testing.T) {
+	for name, cause := range map[string]error{
+		"no bridge":  bridgeRefused("this group has as many bridges open as a group may"),
+		"no address": fmt.Errorf("%w directly at http://192.168.1.20:8423: dial tcp: i/o timeout", group.ErrUnreachable),
+	} {
+		err := uploadThrough(t, cause)
+		if f := failure.OfError(err); f == nil || f.Code != failure.Unreachable {
+			t.Errorf("%s: %v reads as %+v, want a connection that did not get through", name, err, f)
+		}
+		if errors.Is(err, peerfs.ErrRelayLimit) {
+			t.Errorf("%s: %v blamed on the relay's limit", name, err)
+		}
 	}
 }

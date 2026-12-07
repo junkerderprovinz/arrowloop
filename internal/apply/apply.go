@@ -234,6 +234,8 @@ type tally struct {
 	logger   Logger
 	total    int
 	done     int
+
+	link link
 }
 
 // step reports one finished piece of work.
@@ -406,6 +408,7 @@ func RunWatched(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt 
 func RunVerified(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt plan.Options, watcher Progress, verify Verify) (Result, error) {
 	t := &tally{res: Result{Skipped: append([]plan.Skip(nil), p.Skipped...)}, progress: watcher, db: db}
 	t.logger, _ = watcher.(Logger)
+	t.link.log = t.logged
 	// The plan's own skips belong in the log, or the run counts them as left
 	// for later without naming a single path.
 	for _, s := range p.Skipped {
@@ -539,8 +542,11 @@ func RunVerified(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt
 
 // forEach runs the actions concurrently, up to workers at a time. A failure on
 // one file becomes a skip, unless the run was stopped, which says nothing about
-// the file; a disagreement or a side gone away cancels the context and stops
-// the run. The ends are only needed to classify a failure.
+// the file; a disagreement, a side gone away, a connection that stayed lost or
+// a failure the backend calls fatal cancels the context and stops the run. A
+// lost connection holds every worker until it is back, and the step that lost
+// it is made again then, except a conflict's, whose steps rename on both sides.
+// The ends are only needed to classify a failure.
 func (t *tally) forEach(ctx context.Context, ends Ends, acts []plan.Action, workers int, fn func(context.Context, plan.Action) error) error {
 	if len(acts) == 0 {
 		return nil
@@ -559,9 +565,21 @@ func (t *tally) forEach(ctx context.Context, ends Ends, acts []plan.Action, work
 		go func() {
 			defer wg.Done()
 			for act := range ch {
-				if err := fn(ctx, act); err != nil {
+				if err := t.link.hold(ctx); err != nil {
+					if ctx.Err() == nil {
+						t.setFatal(err)
+						cancel()
+					}
+					return
+				}
+				err := fn(ctx, act)
+				for act.Kind != plan.Conflict && cutOff(err) && ctx.Err() == nil {
+					err = t.link.recover(ctx, ends.remote(act), err, func(ctx context.Context) error { return fn(ctx, act) })
+				}
+				if err != nil {
 					var dis *DisagreementError
-					if errors.As(err, &dis) {
+					var lost *LostError
+					if errors.As(err, &dis) || errors.As(err, &lost) || fatal(err) {
 						t.setFatal(err)
 						cancel()
 						return
@@ -838,18 +856,25 @@ func worthRepeating(err error) bool {
 	return fserrors.ShouldRetry(err) || fserrors.IsRetryError(err)
 }
 
+// retryPause is the first gap retrying leaves, and each later one is wider.
+var retryPause = 2 * time.Second
+
 // retrying runs a transfer up to three times with a widening gap while the
 // error is worth repeating, so a network that drops for two seconds does not
-// fail the file. A cancelled run stops during the wait.
+// fail the file. A cancelled run stops during the wait. A step made again
+// once a lost connection is back tries once, since the link paces those.
 func retrying(ctx context.Context, what func() error) error {
-	const attempts = 3
+	attempts := 3
+	if tryingOnce(ctx) {
+		attempts = 1
+	}
 	var err error
 	for attempt := 1; ; attempt++ {
 		err = what()
 		if err == nil || attempt == attempts || !worthRepeating(err) {
 			return err
 		}
-		pause := time.Duration(attempt) * 2 * time.Second
+		pause := time.Duration(attempt) * retryPause
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
@@ -858,10 +883,12 @@ func retrying(ctx context.Context, what func() error) error {
 	}
 }
 
-// copyFile is operations.CopyFile that a stop does not wait out. Once the bytes
-// are across, rclone compares checksums, and an SFTP host reads the whole file
-// for its own. A copy left behind ends in rclone's partial name or in the real
-// one, and either is what the next run finds and compares.
+// copyFile is operations.CopyFile that neither a stop nor a dead connection
+// waits out. Once the bytes are across, rclone compares checksums, and an
+// SFTP host reads the whole file for its own. A copy left behind ends in
+// rclone's partial name or in the real one, and either is what the next run
+// finds and compares. A copy whose bytes stop moving is given up as stalled,
+// as watched describes.
 //
 // A job carrying metadata sets each file's owner where the destination lets it.
 // rclone leaves out an owner a user other than root may not set, but Flatpak's
@@ -870,10 +897,12 @@ func retrying(ctx context.Context, what func() error) error {
 // its owner rather than left behind.
 func copyFile(ctx context.Context, dst, src fs.Fs, dstPath, srcPath string) error {
 	send := func(ctx context.Context) error {
-		_, err := detach.Until(ctx, func() (struct{}, error) {
-			return struct{}{}, operations.CopyFile(ctx, dst, src, dstPath, srcPath)
+		return watched(ctx, dst, src, srcPath, func(ctx context.Context) error {
+			_, err := detach.Until(ctx, func() (struct{}, error) {
+				return struct{}{}, operations.CopyFile(ctx, dst, src, dstPath, srcPath)
+			})
+			return err
 		})
-		return err
 	}
 	err := send(ctx)
 	if ownerRefused(err) {

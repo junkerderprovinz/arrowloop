@@ -298,3 +298,28 @@ describe('which way a file went', () => {
     expect(entryWay(entry('copy', ''))).toBeNull()
   })
 })
+
+describe('a line about the connection', () => {
+  const line = (Code: string, Vars: Record<string, string>, Note: string): RunEntry => ({
+    Kind: 'connection',
+    Side: 'right',
+    Path: '',
+    Note,
+    Size: 0,
+    Code,
+    Vars,
+  })
+  const job = { name: 'fotos', left: '/data/fotos', right: 'OpenCloud-Test:Fotos' }
+
+  it('is named as one, whichever side it was about', () => {
+    expect(entryLabel(t, line('connectionBack', {}, 'The connection is back, and the run carries on.'), job, drives)).toBe('Verbindung')
+    expect(groupWord(t, 'connection', [])).toBe('Verbindung')
+  })
+
+  it('says what happened in the reader\'s language', () => {
+    const retry = line('connectionRetry', { period: '20s', seconds: '20', attempt: '3', attempts: '6' }, 'Trying again in 20s, attempt 3 of 6.')
+    expect(entryNote(t, retry, spell)).toMatch(/^Neuer Versuch in .+, Versuch 3 von 6\.$/)
+    const lost = line('connectionLost', { error: 'i/o timeout' }, 'The connection was lost: i/o timeout.')
+    expect(entryNote(t, lost, spell)).toBe('Die Verbindung ist abgerissen: i/o timeout.')
+  })
+})

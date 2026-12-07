@@ -1,0 +1,285 @@
+package apply
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/rclone/rclone/fs"
+	"github.com/rclone/rclone/fs/accounting"
+	"github.com/rclone/rclone/fs/fserrors"
+	"github.com/rclone/rclone/fs/operations"
+	"github.com/rclone/rclone/fs/rc"
+
+	"github.com/junkerderprovinz/arrowloop/internal/failure"
+	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
+	"github.com/junkerderprovinz/arrowloop/internal/plan"
+)
+
+// KindConnection is the kind of a line about the run's connection to a side
+// rather than about a file. Its Code says what happened: connectionLost,
+// connectionRetry, connectionBack or connectionGone.
+const KindConnection = "connection"
+
+// reconnectWaits are the pauses before each try at a connection that was
+// lost. Together they are long enough for a phone to walk from one network
+// into another, and short enough that a run does not hang on for long once
+// the network is gone for good.
+var reconnectWaits = []time.Duration{
+	5 * time.Second, 10 * time.Second, 20 * time.Second, 30 * time.Second, time.Minute, time.Minute,
+}
+
+// LostError means the connection to a side went and stayed away through every
+// try, so the run stopped rather than fail each file in turn.
+type LostError struct {
+	Side  plan.Side
+	Tries int
+	Err   error
+}
+
+func (e *LostError) Error() string {
+	return fmt.Sprintf("the %s side could not be reached: the connection was lost and did not come back after %d tries, so the run stopped: %v", e.Side, e.Tries, e.Err)
+}
+
+func (e *LostError) Unwrap() error { return e.Err }
+
+// cutOff reports whether err says a connection did not get through or broke
+// off, which says nothing about the file the step was on.
+func cutOff(err error) bool {
+	if err == nil || errors.As(err, new(*LostError)) || fatal(err) {
+		return false
+	}
+	if errors.As(err, new(*stalledError)) {
+		return true
+	}
+	f := failure.OfError(err)
+	return f != nil && f.Code == failure.Unreachable
+}
+
+// fatal reports whether a backend said that no other file would fare better,
+// such as a relay that carries nothing more today.
+func fatal(err error) bool {
+	var f fserrors.Fataler
+	return errors.As(err, &f) && f.Fatal()
+}
+
+// link waits out a lost connection for all the workers of a run. The worker
+// that loses it first tries its own step again after each pause, and the rest
+// hold until it knows, so a run whose network went does not fail every file
+// in turn while it is gone.
+type link struct {
+	mu   sync.Mutex
+	down chan struct{} // closed once the wait in progress is over; nil without one
+	gone *LostError
+	log  func(Entry)
+}
+
+// hold returns once no lost connection is being waited for, with the error
+// that ended the run if it never came back.
+func (l *link) hold(ctx context.Context) error {
+	l.mu.Lock()
+	down := l.down
+	l.mu.Unlock()
+	if down != nil {
+		select {
+		case <-down:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.gone != nil {
+		return l.gone
+	}
+	return nil
+}
+
+// recover takes a step that lost the connection to side with err, and returns
+// what the step comes to once the connection is back, or a *LostError once it
+// stayed away.
+func (l *link) recover(ctx context.Context, side plan.Side, err error, step func(context.Context) error) error {
+	ctx = once(ctx)
+	l.mu.Lock()
+	if l.gone != nil || l.down != nil {
+		l.mu.Unlock()
+		if err := l.hold(ctx); err != nil {
+			return err
+		}
+		return step(ctx)
+	}
+	down := make(chan struct{})
+	l.down = down
+	l.mu.Unlock()
+
+	var gone *LostError
+	defer func() {
+		l.mu.Lock()
+		l.down, l.gone = nil, gone
+		l.mu.Unlock()
+		close(down)
+	}()
+	tries := strconv.Itoa(len(reconnectWaits))
+	l.say(side, plan.Because("connectionLost", "error", err.Error()))
+	for i, wait := range reconnectWaits {
+		l.say(side, plan.Because("connectionRetry", "period", wait.String(), "seconds", strconv.Itoa(int(wait.Seconds())),
+			"attempt", strconv.Itoa(i+1), "attempts", tries))
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(wait):
+		}
+		err = step(ctx)
+		if ctx.Err() != nil {
+			return err
+		}
+		if !cutOff(err) {
+			l.say(side, plan.Because("connectionBack"))
+			return err
+		}
+	}
+	gone = &LostError{Side: side, Tries: len(reconnectWaits), Err: err}
+	l.say(side, plan.Because("connectionGone", "attempts", tries))
+	return gone
+}
+
+func (l *link) say(side plan.Side, r plan.Reason) {
+	if l.log != nil {
+		l.log(Entry{Kind: KindConnection, Side: side.String(), Note: r.String(), Code: r.Code, Vars: r.Vars})
+	}
+}
+
+// remote is the side of an action that is reached over a network: the
+// destination, unless that is a folder on this machine.
+func (e Ends) remote(act plan.Action) plan.Side {
+	if _, local := LocalPath(e.side(act.Dst), ""); local {
+		return act.Src
+	}
+	return act.Dst
+}
+
+// onceKey marks a step that is tried again after a lost connection, which the
+// link already paces, so retrying makes one attempt only.
+type onceKey struct{}
+
+func once(ctx context.Context) context.Context { return context.WithValue(ctx, onceKey{}, true) }
+
+func tryingOnce(ctx context.Context) bool {
+	v, _ := ctx.Value(onceKey{}).(bool)
+	return v
+}
+
+// stallAfter is how long a transfer may move no bytes before its connection is
+// taken for dead. A connection that died without a word, as when a phone's
+// network drops, otherwise holds the file for rclone's idle timeout of five
+// minutes, and for longer while the system keeps resending.
+var stallAfter = time.Minute
+
+// stalledError means a transfer moved nothing for stallAfter and was given up.
+type stalledError struct {
+	Path  string
+	After time.Duration
+}
+
+func (e *stalledError) Error() string {
+	return fmt.Sprintf("the connection stalled: nothing of %q moved for %s", e.Path, e.After)
+}
+
+// watched runs send with a watch on the transfer of remote: once rclone counts
+// no bytes of it for stallAfter, send's context is cancelled and the copy is
+// left behind, as detach.Until leaves work that does not hear a stop. Only a
+// transfer under way is watched, since rclone compares a file before and after
+// it moves and an SFTP host takes minutes over the checksum of a film. A copy
+// within one remote may run on the server and count no bytes, so it is not
+// watched, and neither is one to a destination that uploads in chunks.
+func watched(ctx context.Context, dst, src fs.Fs, remote string, send func(context.Context) error) error {
+	if operations.SameConfig(dst, src) || !streams(dst) {
+		return send(ctx)
+	}
+	ctx, cancel := context.WithCancelCause(ctx)
+	defer cancel(nil)
+	done := make(chan struct{})
+	defer close(done)
+	go func() {
+		tick := time.NewTicker(stallAfter / 6)
+		defer tick.Stop()
+		last, since := int64(-1), time.Now()
+		for {
+			select {
+			case <-done:
+				return
+			case now := <-tick.C:
+				bytes, size, moving := transferring(ctx, remote)
+				if !moving || bytes != last || size >= 0 && bytes >= size {
+					last, since = bytes, now
+					continue
+				}
+				if now.Sub(since) >= stallAfter {
+					cancel(&stalledError{Path: remote, After: stallAfter})
+					return
+				}
+			}
+		}
+	}()
+	err := send(ctx)
+	var stalled *stalledError
+	if err != nil && errors.As(context.Cause(ctx), &stalled) {
+		return stalled
+	}
+	return err
+}
+
+// streaming are the backends that send what they read as they read it, so a
+// count that stands still means nothing moves on the wire.
+var streaming = map[string]bool{"local": true, "sftp": true, "ftp": true, "smb": true, peerfs.Name: true}
+
+// streams reports whether a transfer to f may be watched. Backends that upload
+// in chunks, such as Drive, OneDrive, Dropbox, B2 and S3, count a chunk once
+// it is buffered and then send it for as long as a slow line takes, so they
+// are left to rclone's own idle timeout.
+func streams(f fs.Fs) bool {
+	name, _, _ := strings.Cut(f.Name(), "{")
+	if kind, ok := fs.ConfigMap("", nil, name, nil).Get("type"); ok {
+		name = kind
+	}
+	return streaming[name]
+}
+
+// transferring finds the transfer of remote among the run's, as rclone's
+// accounting names it after the source, and how far it got.
+func transferring(ctx context.Context, remote string) (bytes, size int64, ok bool) {
+	stats := accounting.Stats(ctx)
+	if stats == nil {
+		return 0, 0, false
+	}
+	raw, err := stats.RemoteStats(false)
+	if err != nil {
+		return 0, 0, false
+	}
+	list, _ := raw["transferring"].([]rc.Params)
+	for _, entry := range list {
+		if name, _ := entry["name"].(string); name != remote {
+			continue
+		}
+		return number(entry["bytes"]), number(entry["size"]), true
+	}
+	return 0, 0, false
+}
+
+// number reads a count out of rclone's accounting, whatever number type it
+// holds the count in.
+func number(v any) int64 {
+	switch n := v.(type) {
+	case int64:
+		return n
+	case int:
+		return int64(n)
+	case float64:
+		return int64(n)
+	}
+	return 0
+}

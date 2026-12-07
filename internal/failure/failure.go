@@ -74,7 +74,7 @@ const (
 var (
 	space  = regexp.MustCompile(`not enough room on the destination: the (left|right) side reports (\d+) bytes free and this job would write at least (\d+)`)
 	volume = regexp.MustCompile(`the volume this job points at is not attached: (?:the )?(left|right) side|the drive the (left|right) side lives on is not attached`)
-	side   = regexp.MustCompile(`(?:^|: )(?:the )?(left|right) side (?:"(?:[^"\\]|\\.)*"|could not be (?:opened|listed)): `)
+	side   = regexp.MustCompile(`(?:^|: )(?:the )?(left|right) side (?:"(?:[^"\\]|\\.)*"|could not be (?:opened|listed|reached)): `)
 	hook   = regexp.MustCompile(`(?:^|: )the command (before|after) the run failed(?:, so the run did not start)?: `)
 	twice  = regexp.MustCompile(`(?:^|: )left for later in two runs in a row: `)
 	vpn    = regexp.MustCompile(`(?:^|: )the VPN did not come up, so the run did not start: `)
@@ -139,6 +139,9 @@ var rules = []rule{
 		"host is unreachable", "no route to host", "i/o timeout", "connection timed out",
 		"connection reset", "did not properly respond", "couldn't connect", "could not connect",
 		"no answer within", unreached,
+		// internal/apply's words for a connection that was lost while a run
+		// went, and for a transfer whose bytes stopped moving.
+		"the connection was lost", "the connection stalled",
 	}},
 	// daemon.ErrNoFileAccess, which is about the app rather than an account.
 	{NoFileAccess, []string{"may not read the files on this phone"}},

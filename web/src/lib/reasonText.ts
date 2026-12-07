@@ -57,7 +57,9 @@ export function reasonText(t: T, reason: Reason, spell: Spelling): string {
   const kind = given.kind ? KIND[given.kind] : undefined
   if (what) vars.what = t(what)
   if (kind) vars.kind = t(kind)
-  if (given.runs) vars.runs = count(given.runs)
+  for (const name of ['runs', 'attempt', 'attempts']) {
+    if (given[name]) vars[name] = count(given[name])
+  }
   if (given.seconds) vars.period = amount('duration', Number(given.seconds), t)
   if (reason.code === 'inFlux') vars.details = fluxDetails(t, given, spell, count) ?? given.details ?? ''
   const said = t(key, vars)
