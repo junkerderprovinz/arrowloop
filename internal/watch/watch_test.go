@@ -244,6 +244,28 @@ func TestTheEngineDoesNotAnswerItself(t *testing.T) {
 	waitFor(t, fired, 2, "a change after the cooldown")
 }
 
+// Only the writes of the run that answered such a change are its own. A file
+// saved during a later run is somebody's again.
+func TestAChangeDuringALaterRunIsReported(t *testing.T) {
+	var root string
+	root, w, fired := held(t, 300*time.Millisecond, func(w *watch.Watcher) {
+		w.Hold()
+		defer w.Release()
+		write(t, filepath.Join(root, "copied-by-the-engine.txt"), "x")
+	})
+
+	w.Hold()
+	write(t, filepath.Join(root, "saved-during-a-run.txt"), "x")
+	w.Release()
+	waitFor(t, fired, 1, "the change made during the first run")
+	time.Sleep(time.Second)
+
+	w.Hold()
+	write(t, filepath.Join(root, "saved-during-the-next-run.txt"), "x")
+	w.Release()
+	waitFor(t, fired, 2, "the change made during the next run")
+}
+
 func TestNothingLocalIsRefused(t *testing.T) {
 	_, err := watch.New(watch.Options{Roots: nil}, func() {})
 	if err == nil {

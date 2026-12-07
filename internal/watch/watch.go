@@ -52,6 +52,7 @@ type Watcher struct {
 
 	mu      sync.Mutex
 	holds   int
+	started int
 	muted   time.Time
 	watched map[string]bool
 	lost    bool
@@ -128,6 +129,7 @@ func (w *Watcher) Hold() {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	w.holds++
+	w.started++
 }
 
 // Release ends a Hold.
@@ -149,19 +151,30 @@ func (w *Watcher) mutedFor() time.Duration {
 	return max(0, time.Until(w.muted))
 }
 
+// holdsStarted counts the holds so far, which tells the run a report started
+// apart from any that came after it.
+func (w *Watcher) holdsStarted() int {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.started
+}
+
 // Run reports changes until the context is cancelled. Events within the settle
 // window are reported once.
 //
 // A change that comes while the watcher is muted is reported when the mute
-// ends, unless the report before was for such changes alone: the run that
-// report started has made these changes itself, and answering them would
-// start runs for ever after a command that writes into the folder.
+// ends. The one exception is a change made during the run that answered a
+// report of muted changes alone: that run has most likely made it itself, and
+// answering it would start runs for ever after a command that writes into the
+// folder.
 func (w *Watcher) Run(ctx context.Context) error {
 	var timer *time.Timer
 	var fire <-chan time.Time
 	// outside is set by a change that came while the watcher was not muted,
-	// and echo when the last report was for none.
+	// echo after a report of muted changes alone that started a run, and
+	// echoed counts the holds up to the end of that run.
 	outside, echo := false, false
+	echoed := 0
 
 	for {
 		select {
@@ -204,17 +217,21 @@ func (w *Watcher) Run(ctx context.Context) error {
 			}
 
 		case <-fire:
-			if echo && !outside {
-				timer, fire = nil, nil
-				continue
-			}
 			if wait := w.mutedFor(); wait > 0 {
 				timer.Reset(wait)
 				continue
 			}
 			timer, fire = nil, nil
-			echo, outside = !outside, false
+			if echo && !outside && w.holdsStarted() == echoed {
+				echo = false
+				continue
+			}
+			muted := !outside
+			outside = false
+			before := w.holdsStarted()
 			w.onEvent()
+			echoed = w.holdsStarted()
+			echo = muted && echoed > before
 
 		case err, open := <-w.src.errors:
 			if !open {
