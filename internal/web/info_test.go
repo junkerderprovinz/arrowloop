@@ -311,6 +311,23 @@ func TestTheBugReportShowsAHomeFolderAsATilde(t *testing.T) {
 	}
 }
 
+func TestTheBugReportShowsTheHomeFolderOfASharedOrBackupFolderAsATilde(t *testing.T) {
+	h := engineFor(t, `{"shares":[{"id":"pics","path":"C:/Users/Anna Berger/Pictures"}],`+
+		`"jobs":[{"name":"photos","left":"%[1]s/left","right":"%[1]s/right","state":"%[1]s/photos.db"}]}`)
+	if resp, body := putJSON(t, h.srv, "/api/settings", `{"autoBackup":{"folder":"/home/anna/backups"}}`); resp.StatusCode != http.StatusOK {
+		t.Fatalf("save settings: %s %s", resp.Status, body)
+	}
+	text := bugReport(t, h)
+	if strings.Contains(text, "anna") || strings.Contains(text, "Anna Berger") {
+		t.Errorf("the report names the person:\n%s", text)
+	}
+	for _, want := range []string{`"~/Pictures"`, `"~/backups"`} {
+		if !strings.Contains(text, want) {
+			t.Errorf("the report lacks %s:\n%s", want, text)
+		}
+	}
+}
+
 // The report goes into a public issue, where a mail address, a mail server or
 // a Matrix room names the person as well as a password would.
 func TestTheBugReportNamesNoAddress(t *testing.T) {
