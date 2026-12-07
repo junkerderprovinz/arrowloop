@@ -241,6 +241,47 @@ func TestTheInterfaceCannotSetOrChangeACommand(t *testing.T) {
 	}
 }
 
+// The commands can only be written into the file, and the file is edited by
+// hand while the engine runs, so a save starts from what the file says then.
+func TestASaveKeepsWhatWasWrittenIntoTheFileByHand(t *testing.T) {
+	path := writeConfig(t, `{"jobs": [{"name": "photos", "left": "a", "right": "b", "state": "s.db"}]}`)
+	cfg, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	write(t, path, `{"parallelJobs": 3, "jobs": [{"id": "`+cfg.Jobs[0].ID+`", "name": "photos", "left": "a", "right": "b", "state": "s.db", "after": "echo done"}]}`)
+
+	next, err := cfg.SaveSettings(map[string]any{"language": "de"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if photos, _ := next.Find("photos"); photos.After != "echo done" {
+		t.Errorf("photos runs %q after, want the file's echo done", photos.After)
+	}
+	if next.ParallelJobs != 3 || next.Language != "de" {
+		t.Errorf("the save left parallelJobs %d and language %q", next.ParallelJobs, next.Language)
+	}
+}
+
+// A file left half edited is somebody's work in progress, which a save from
+// the interface would otherwise replace.
+func TestASaveLeavesAFileThatNoLongerLoadsAlone(t *testing.T) {
+	path := writeConfig(t, `{"jobs": [{"name": "photos", "left": "a", "right": "b", "state": "s.db"}]}`)
+	cfg, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	half := `{"jobs": [{"name": "photos", "left": "a", "right": "b", "state": "s.db", "after": "echo`
+	write(t, path, half)
+
+	if _, err := cfg.SaveSettings(map[string]any{"language": "de"}); err == nil {
+		t.Error("the save went through")
+	}
+	if data, _ := os.ReadFile(path); string(data) != half {
+		t.Errorf("the file reads:\n%s", data)
+	}
+}
+
 // encoding/json matches field names without regard to case, so "Before" and
 // "Jobs" reach the same fields as "before" and "jobs".
 func TestACommandSpelledInAnotherCaseIsStillRefused(t *testing.T) {
