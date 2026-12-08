@@ -139,6 +139,10 @@ Where the program and its configuration are:
 | Flatpak | `flatpak run io.github.junkerderprovinz.arrowloop` | `~/.var/app/io.github.junkerderprovinz.arrowloop/config/ArrowLoop/arrowloop.json` |
 | macOS | `/Applications/ArrowLoop.app/Contents/MacOS/ArrowLoop` | `~/Library/Application Support/ArrowLoop/arrowloop.json` |
 
+A job with a Paired device on one side runs only in the open app, the web
+interface or the container, which hold the group. Started by a command, it
+fails and says so.
+
 The Linux and macOS programs need the libraries their window uses even for a
 command. A server without a desktop is better served by the `arrowloop` binary
 or the container.

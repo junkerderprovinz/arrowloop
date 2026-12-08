@@ -55,6 +55,14 @@ describe('the paired-device target form', () => {
     expect(values()).toEqual({ member: 'alpha-id', share: '' })
   })
 
+  it('asks for an update on a device from before shared folders, which did answer', async () => {
+    vi.spyOn(api, 'connect').mockResolvedValue(group)
+    vi.spyOn(api, 'instanceShares').mockRejectedValue(new Error('no such address for the group: GET /api/peer/v1/shares'))
+    render(<Form start={{ member: 'bravo-id' }} />)
+    expect(await screen.findByText(/runs an older ArrowLoop/)).toBeTruthy()
+    expect(screen.queryByText(/cannot be reached right now/)).toBeNull()
+  })
+
   it('says how to pair when there is no other device', async () => {
     vi.spyOn(api, 'connect').mockResolvedValue({ ...group, members: [], away: [] })
     render(<Form />)

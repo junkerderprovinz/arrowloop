@@ -6,7 +6,7 @@ import { ChoiceRow } from "./choiceRow";
 import { Field, Refusal } from "./fields";
 import { FolderPicker } from "./FolderPicker";
 import { Glyph } from "./glyphs";
-import { useT } from "./i18n";
+import { useT, type TranslationKey } from "./i18n";
 import { settings } from "./settings";
 import { space } from "./theme";
 import { Body, Button, Caption, Choice, Empty, Row, Section, SubCard } from "./ui";
@@ -16,6 +16,7 @@ import {
   pairedDevices,
   shareChoice,
   shareName,
+  unlisted,
   withoutShare,
   withShare,
   type Shared,
@@ -40,7 +41,10 @@ export function PeerField({
   const member = values.member ?? "";
   const share = values.share ?? "";
   const [group, setGroup] = useState<ConnectInfo | null>(null);
-  const [listed, setListed] = useState<{ member: string; shares: Shared[] | null }>({ member: "", shares: null });
+  const [listed, setListed] = useState<{ member: string; shares: Shared[] | null; failed?: TranslationKey }>({
+    member: "",
+    shares: null,
+  });
 
   useEffect(() => {
     api.connect().then(setGroup, () => setGroup(null));
@@ -51,7 +55,7 @@ export function PeerField({
     let current = true;
     api.instanceShares(member).then(
       (shares) => current && setListed({ member, shares }),
-      () => current && setListed({ member, shares: null }),
+      (e) => current && setListed({ member, shares: null, failed: unlisted(e) }),
     );
     return () => {
       current = false;
@@ -91,7 +95,7 @@ export function PeerField({
             onChange={(next) => onChange({ member, share: next })}
             options={[{ value: "", label: t("targets.peer.pickShare") }, ...shareOptions]}
           />
-          {shares === null ? <Caption>{t("targets.peer.unreachable")}</Caption> : null}
+          {shares === null && listed.failed ? <Caption>{t(listed.failed)}</Caption> : null}
           {shares?.length === 0 ? <Caption>{t("targets.peer.noShares", { pairing })}</Caption> : null}
         </>
       ) : null}

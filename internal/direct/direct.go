@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"net/netip"
 	"strconv"
+	"sync"
+	"time"
 
 	"github.com/junkerderprovinz/parleyport/kit/group"
 	"github.com/junkerderprovinz/parleyport/kit/lan"
@@ -145,15 +147,14 @@ func localAddrs() []netip.Addr {
 // Route is an app's own way in for the group: a port on the network that
 // answers direct calls and nothing else, and the announcement of it there.
 type Route struct {
-	// URL is where the others reach the route, "" when the machine has no
-	// address to offer them.
-	URL string
-	// WideURL is where instances beyond this network reach it, "" without
-	// one.
-	WideURL string
-	// LAN announces the route on this network.
-	LAN    *lan.Service
-	server *http.Server
+	server   *http.Server
+	where    func() (url, wide string)
+	announce func() *lan.Service
+	done     chan struct{}
+
+	mu        sync.Mutex
+	url, wide string
+	network   *lan.Service
 }
 
 // Open listens on every address at Port, or at a free port while another
@@ -164,9 +165,8 @@ func Open(h http.Handler) (*Route, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := Serve(ln, URL(ln.Addr()), Announce(), h)
-	r.WideURL = WideURL(ln.Addr())
-	return r, nil
+	addr := ln.Addr()
+	return Serve(ln, func() (string, string) { return URL(addr), WideURL(addr) }, Announce, h), nil
 }
 
 func listen(port int) (net.Listener, error) {
@@ -176,17 +176,92 @@ func listen(port int) (net.Listener, error) {
 	return net.Listen("tcp", ":0")
 }
 
-// Serve answers the direct calls h takes at ln, which the others reach at url.
-// The route closes network with itself.
-func Serve(ln net.Listener, url string, network *lan.Service, h http.Handler) *Route {
-	return &Route{URL: url, LAN: network, server: group.ServeDirect(ln, h)}
+// Serve answers the direct calls h takes at ln. where tells where the others
+// reach it, on this network and beyond it, and is asked again while the route
+// follows the network. announce starts the route's announcement on the
+// network, nil where there is none. The route closes it with itself.
+func Serve(ln net.Listener, where func() (url, wide string), announce func() *lan.Service, h http.Handler) *Route {
+	r := &Route{server: group.ServeDirect(ln, h), where: where, announce: announce, done: make(chan struct{})}
+	r.url, r.wide = where()
+	if announce != nil {
+		r.network = announce()
+	}
+	return r
+}
+
+// LAN announces the route on this network, nil where nothing does.
+func (r *Route) LAN() *lan.Service {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.network
+}
+
+// Reannounce starts the announcement afresh. It joins the network only as it
+// is when it starts, and stops for good when there is none to join.
+func (r *Route) Reannounce() {
+	if r.announce == nil {
+		return
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	select {
+	case <-r.done:
+		return
+	default:
+	}
+	_ = r.network.Close()
+	r.network = r.announce()
+}
+
+// URLs are where the others reach the route, on this network and beyond it on
+// Yggdrasil, each "" where the machine has no address to offer.
+func (r *Route) URLs() (url, wide string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.url, r.wide
+}
+
+// Follow asks where the others reach the route every period until it closes,
+// and calls moved once that changed: a phone or laptop changes networks, and
+// an app started before the network was up has no address at first.
+func (r *Route) Follow(every time.Duration, moved func()) {
+	go func() {
+		tick := time.NewTicker(every)
+		defer tick.Stop()
+		for {
+			select {
+			case <-r.done:
+				return
+			case <-tick.C:
+			}
+			url, wide := r.where()
+			r.mu.Lock()
+			// The route may have closed while the network was asked.
+			select {
+			case <-r.done:
+				r.mu.Unlock()
+				return
+			default:
+			}
+			changed := url != r.url || wide != r.wide
+			r.url, r.wide = url, wide
+			r.mu.Unlock()
+			if changed {
+				moved()
+			}
+		}
+	}()
 }
 
 // Close stops the route and its announcement.
 func (r *Route) Close() error {
+	r.mu.Lock()
+	close(r.done)
+	network := r.network
+	r.mu.Unlock()
 	err := r.server.Close()
-	if r.LAN != nil {
-		err = errors.Join(err, r.LAN.Close())
+	if network != nil {
+		err = errors.Join(err, network.Close())
 	}
 	return err
 }

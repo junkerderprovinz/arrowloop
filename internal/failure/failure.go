@@ -68,6 +68,8 @@ const (
 	NoVPN                = "noVpn"
 	TrashRefused         = "trashRefused"
 	NoBridges            = "noBridges"
+	RelayLimit           = "relayLimit"
+	OlderPeer            = "olderPeer"
 )
 
 // The sentences the engine composes itself, in internal/daemon, internal/apply,
@@ -87,6 +89,8 @@ var (
 	novpn  = regexp.MustCompile(`(?:^|: )this job goes through the VPN, and ArrowLoop has no built-in VPN here`)
 	binned = regexp.MustCompile(`(?:^|: )the trash cannot be kept on the (left|right) side: `)
 	bridge = regexp.MustCompile(`(?:^|: )the relay of this group is too old to carry files`)
+	older  = regexp.MustCompile(`(?:^|: )the paired device runs an older ArrowLoop that shares no folders`)
+	relay  = regexp.MustCompile(`(?:^|: )the relay has carried all it allows for this group today or for everyone this month`)
 )
 
 // missing finds the path in the system's error for one that is not there, as
@@ -210,6 +214,12 @@ func of(text string, err error) *Failure {
 	}
 	if bridge.MatchString(text) {
 		return &Failure{Code: NoBridges}
+	}
+	if relay.MatchString(text) {
+		return &Failure{Code: RelayLimit}
+	}
+	if older.MatchString(text) {
+		return &Failure{Code: OlderPeer}
 	}
 	// Ahead of the rules, since the backend's reason after it is a refusal.
 	if m := binned.FindStringSubmatch(text); m != nil {

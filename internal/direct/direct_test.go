@@ -6,9 +6,12 @@ import (
 	"net/http"
 	"net/netip"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/parleyport/kit/group"
+	"github.com/junkerderprovinz/parleyport/kit/lan"
 )
 
 func addrs(list ...string) []netip.Addr {
@@ -133,11 +136,11 @@ func TestARouteAnswersTheGroupAndNothingElse(t *testing.T) {
 		t.Fatal(err)
 	}
 	base := "http://" + ln.Addr().String()
-	r := Serve(ln, base, nil, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	r := Serve(ln, func() (string, string) { return base, "" }, nil, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = io.WriteString(w, "group")
 	}))
-	if r.URL != base {
-		t.Errorf("URL = %q, want %q", r.URL, base)
+	if url, _ := r.URLs(); url != base {
+		t.Errorf("URL = %q, want %q", url, base)
 	}
 	resp, err := http.Post(base+group.DirectPath, "application/octet-stream", nil)
 	if err != nil {
@@ -161,5 +164,69 @@ func TestARouteAnswersTheGroupAndNothingElse(t *testing.T) {
 	}
 	if _, err := http.Get(base + "/api/jobs"); err == nil {
 		t.Error("the route still answers once closed")
+	}
+}
+
+func TestARouteFollowsItsAddressUntilItCloses(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var mu sync.Mutex
+	url := ""
+	r := Serve(ln, func() (string, string) {
+		mu.Lock()
+		defer mu.Unlock()
+		return url, ""
+	}, nil, http.NotFoundHandler())
+	moved := make(chan struct{}, 1)
+	r.Follow(5*time.Millisecond, func() { moved <- struct{}{} })
+
+	mu.Lock()
+	url = "http://192.168.1.20:8423"
+	mu.Unlock()
+	select {
+	case <-moved:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the route never noticed its new address")
+	}
+	if got, _ := r.URLs(); got != "http://192.168.1.20:8423" {
+		t.Errorf("URL = %q after the network changed", got)
+	}
+	if err := r.Close(); err != nil {
+		t.Fatal(err)
+	}
+	mu.Lock()
+	url = "http://10.0.0.9:8423"
+	mu.Unlock()
+	select {
+	case <-moved:
+		t.Error("a closed route still followed the network")
+	case <-time.After(50 * time.Millisecond):
+	}
+}
+
+func TestARouteAnnouncesItselfAfreshUntilItCloses(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var started []*lan.Service
+	r := Serve(ln, func() (string, string) { return "", "" }, func() *lan.Service {
+		s := lan.New(lan.Config{Group: Multicast})
+		started = append(started, s)
+		return s
+	}, http.NotFoundHandler())
+
+	r.Reannounce()
+	if len(started) != 2 || r.LAN() != started[1] {
+		t.Fatalf("the route announces itself on %d services, want the second of two", len(started))
+	}
+	if err := r.Close(); err != nil {
+		t.Fatal(err)
+	}
+	r.Reannounce()
+	if len(started) != 2 {
+		t.Error("a closed route started announcing again")
 	}
 }

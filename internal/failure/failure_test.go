@@ -80,6 +80,14 @@ func TestTheEnginesOwnSentencesCarryTheirFigures(t *testing.T) {
 			failure.Failure{Code: failure.NoBridges},
 		},
 		{
+			"failed to open source object: " + peerfs.ErrRelayLimit.Error(),
+			failure.Failure{Code: failure.RelayLimit},
+		},
+		{
+			`left side ":arrowloop-peer,member=cellar,share=docs:": ` + peerfs.ErrOlderPeer.Error(),
+			failure.Failure{Code: failure.OlderPeer},
+		},
+		{
 			(&apply.LostError{Side: plan.Left, Tries: 6, Err: errors.New(`the connection stalled: nothing of "film.mkv" moved for 1m0s`)}).Error(),
 			failure.Failure{Code: failure.Unreachable, Params: map[string]string{"side": "left"}},
 		},

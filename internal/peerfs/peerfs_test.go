@@ -275,6 +275,52 @@ func TestWithoutAGroupNothingIsReached(t *testing.T) {
 	}
 }
 
+// run, run-due and daemon hold no group of their own, whatever pairing.json
+// says, so they must not send the person to look at their pairing.
+func TestACommandWithoutTheGroupSaysWhereThePairedDeviceIsReached(t *testing.T) {
+	peerfs.Use(nil)
+	defer peerfs.Use(func() peerfs.Peer { return reached })
+	f := newFs(t, ":arrowloop-peer,member="+cellar+",share=docs:")
+	_, err := f.List(context.Background(), "")
+	if !errors.Is(err, peerfs.ErrNoPeerHere) {
+		t.Errorf("listing from a command = %v, want ErrNoPeerHere", err)
+	}
+}
+
+// beforeShares answers the way ArrowLoop 3.1 and older answer an address
+// their group does not know, which is every one of the shared folders.
+type beforeShares struct{}
+
+func (beforeShares) Call(_ context.Context, _, method, path string, _ []byte) (int, []byte, error) {
+	path, _, _ = strings.Cut(path, "?")
+	return http.StatusNotFound, []byte(`{"error":"no such address for the group: ` + method + ` ` + path + `"}`), nil
+}
+
+func (beforeShares) Stream(_ context.Context, _, path string) (int, io.ReadCloser, error) {
+	return http.StatusNotFound, io.NopCloser(strings.NewReader(`{"error":"no such address for the group: GET ` + path + `"}`)), nil
+}
+
+func (beforeShares) Upload(_ context.Context, _, path string, _ io.Reader, _ int64) (int, []byte, error) {
+	return http.StatusNotFound, []byte(`{"error":"no such address for the group: POST ` + path + `"}`), nil
+}
+
+func TestADeviceOnAVersionWithoutSharedFoldersAsksForAnUpdate(t *testing.T) {
+	peerfs.Use(func() peerfs.Peer { return beforeShares{} })
+	defer peerfs.Use(func() peerfs.Peer { return reached })
+	f := newFs(t, ":arrowloop-peer,member="+cellar+",share=docs:")
+	_, err := f.List(context.Background(), "")
+	if !errors.Is(err, peerfs.ErrOlderPeer) {
+		t.Fatalf("listing on a device without shared folders = %v, want ErrOlderPeer", err)
+	}
+	var fatal fserrors.Fataler
+	if !errors.As(err, &fatal) || !fatal.Fatal() {
+		t.Errorf("%v does not stop the run, so every file would fail the same way", err)
+	}
+	if fl := failure.OfError(err); fl == nil || fl.Code != failure.OlderPeer {
+		t.Errorf("%v reads as %+v, want a device to update", err, fl)
+	}
+}
+
 func TestTheOptionsAreRequired(t *testing.T) {
 	for _, remote := range []string{":arrowloop-peer,share=docs:", ":arrowloop-peer,member=" + cellar + ":"} {
 		if _, err := fs.NewFs(context.Background(), remote); err == nil {
@@ -363,6 +409,18 @@ func TestARelayPastItsDailyLimitStopsTheRunInPlainWords(t *testing.T) {
 	var fatal fserrors.Fataler
 	if !errors.As(err, &fatal) || !fatal.Fatal() {
 		t.Errorf("%v does not stop the run, so every file would fail the same way", err)
+	}
+	if f := failure.OfError(err); f == nil || f.Code != failure.RelayLimit {
+		t.Errorf("%v reads as %+v, want the relay's limit", err, f)
+	}
+}
+
+// The relay gives one reason for its daily limit per group and its monthly
+// limit for everyone, so the sentence cannot promise when files move again.
+func TestTheRelayLimitPromisesNoHourItCannotKeep(t *testing.T) {
+	text := peerfs.ErrRelayLimit.Error()
+	if strings.Contains(text, "midnight") || !strings.Contains(text, "month") {
+		t.Errorf("ErrRelayLimit = %q, want the day and the month named and no hour promised", text)
 	}
 }
 

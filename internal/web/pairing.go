@@ -51,7 +51,7 @@ func (s *Server) pairingRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/relay/config", s.readRelay)
 	mux.HandleFunc("PUT /api/relay/config", s.writeRelay)
 	// Open like a relay of its own: the relay key in the first frame is the
-	// credential, and nothing but this group's key gets in.
+	// credential, and nothing but the keys of this instance's groups get in.
 	mux.HandleFunc("GET "+servedRelayPath, s.serveRelay)
 	mux.HandleFunc("GET "+servedBridgePath, s.serveBridge)
 	mux.HandleFunc("GET /api/instances", s.listInstances)
@@ -90,6 +90,10 @@ func (s *Server) StopPairing() {
 	}
 }
 
+// routeCheck is how often an app looks whether its address on the network
+// changed.
+var routeCheck = 30 * time.Second
+
 // openRouteLocked opens the app's own port for the group, once.
 func (s *Server) openRouteLocked() {
 	if s.OpenRoute == nil || s.ownRoute() != nil {
@@ -103,6 +107,22 @@ func (s *Server) openRouteLocked() {
 	s.liveMu.Lock()
 	s.route = r
 	s.liveMu.Unlock()
+	r.Follow(routeCheck, s.routeMoved)
+}
+
+// routeMoved announces the route afresh on the network as it is now and opens
+// the group again on it, since the kit takes the network only when a group
+// opens.
+func (s *Server) routeMoved() {
+	s.groupMu.Lock()
+	defer s.groupMu.Unlock()
+	r := s.ownRoute()
+	if r == nil {
+		return
+	}
+	s.closeGroupLocked()
+	r.Reannounce()
+	s.openGroupLocked()
 }
 
 func (s *Server) ownRoute() *direct.Route {
@@ -115,7 +135,7 @@ func (s *Server) ownRoute() *direct.Route {
 // one, nil where they do not.
 func (s *Server) network() *lan.Service {
 	if r := s.ownRoute(); r != nil {
-		return r.LAN
+		return r.LAN()
 	}
 	return s.LAN
 }
@@ -124,7 +144,8 @@ func (s *Server) network() *lan.Service {
 // nothing does until a browser shows the address.
 func (s *Server) directURL() string {
 	if r := s.ownRoute(); r != nil {
-		return r.URL
+		url, _ := r.URLs()
+		return url
 	}
 	return s.DirectURL
 }
@@ -132,7 +153,8 @@ func (s *Server) directURL() string {
 // wideURL is where the others beyond this network reach this instance.
 func (s *Server) wideURL() string {
 	if r := s.ownRoute(); r != nil {
-		return r.WideURL
+		_, wide := r.URLs()
+		return wide
 	}
 	return s.WideURL
 }
@@ -644,11 +666,23 @@ func (s *Server) revealPhrase(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) leaveGroup(w http.ResponseWriter, _ *http.Request) {
+	s.tellLeaving()
 	if err := s.enterGroup(nil); err != nil {
 		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// tellLeaving tells the members in reach that this instance leaves, so they
+// drop it rather than list it as away. Closing the group waits until that
+// went out.
+func (s *Server) tellLeaving() {
+	if f := s.fortressNow(); f != nil {
+		f.Leave()
+	} else if g := s.joined(); g != nil {
+		g.Leave()
+	}
 }
 
 // pairingCode is the text of the QR code beside a phrase, naming this
@@ -941,13 +975,39 @@ func (s *Server) servedRelay() *relay.Server {
 		srv := relay.New()
 		srv.Admit = func(key string) bool {
 			st := s.Pairing.Get()
-			// Constant time, because the caller controls the guess.
-			return s.serving(st) && hmac.Equal([]byte(key), []byte(pairing.Domain.GroupKey(st.Secret)))
+			if !s.serving(st) {
+				return false
+			}
+			admitted := false
+			for _, k := range servedKeys(st) {
+				// Constant time, because the caller controls the guess.
+				admitted = hmac.Equal([]byte(key), []byte(k)) || admitted
+			}
+			return admitted
 		}
 		srv.TrustedProxies = s.trustedProxies
 		s.served = srv
 	})
 	return s.served
+}
+
+// servedKeys are the relay keys of every group this instance dials: in a
+// fortress the fortress itself beside the pairing, the pairing under the app's
+// own phrase while its instances move in, and the fortress on its phrase
+// before a change while the kit still answers there.
+func servedKeys(st pairing.State) []string {
+	keys := []string{pairing.Domain.GroupKey(st.Secret)}
+	if !st.Fortress {
+		return keys
+	}
+	keys = append(keys, kitfortress.Domain.GroupKey(st.Secret))
+	if st.MoveFrom != nil {
+		keys = append(keys, pairing.Domain.GroupKey(st.MoveFrom))
+	}
+	if st.FortressPrevious != nil {
+		keys = append(keys, kitfortress.Domain.GroupKey(st.FortressPrevious))
+	}
+	return keys
 }
 
 // serveRelay is the relay socket while this instance serves one. With the

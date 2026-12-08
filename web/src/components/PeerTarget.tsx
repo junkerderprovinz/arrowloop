@@ -2,15 +2,16 @@ import { useEffect, useState } from 'react'
 
 import { api, type Shared } from '../lib/api'
 import { useT } from '../lib/i18n'
+import type { TranslationKey } from '../lib/i18n.data'
 import { optionLabel } from '../lib/optionNames'
-import { pairedDevices, shareChoice, type PairedDevice } from '../lib/shares'
+import { pairedDevices, shareChoice, unlisted, type PairedDevice } from '../lib/shares'
 import { Choice, FieldRow } from './Field'
 
 /** The backend of a paired-device target (internal/peerfs). */
 export const PEER = 'arrowloop-peer'
 
 /** The folders of one device, or why there are none to show. */
-type Listing = { member: string; shares: Shared[] | null; failed: boolean }
+type Listing = { member: string; shares: Shared[] | null; failed?: TranslationKey }
 
 /**
  * The settings of a paired-device target: one of the devices of the group and
@@ -41,8 +42,8 @@ export function PeerPick({
     if (!member) return
     let current = true
     api.instanceShares(member).then(
-      (shares) => current && setListing({ member, shares, failed: false }),
-      () => current && setListing({ member, shares: null, failed: true }),
+      (shares) => current && setListing({ member, shares }),
+      (e) => current && setListing({ member, shares: null, failed: unlisted(e) }),
     )
     return () => {
       current = false
@@ -93,7 +94,7 @@ export function PeerPick({
           </span>
         </FieldRow>
       )}
-      {shown?.failed && <p className="text-subline text-stone-textSub">{t('targets.peer.unreachable')}</p>}
+      {shown?.failed && <p className="text-subline text-stone-textSub">{t(shown.failed)}</p>}
       {shown?.shares?.length === 0 && (
         <p className="text-subline text-stone-textSub">{t('targets.peer.noShares', { pairing })}</p>
       )}

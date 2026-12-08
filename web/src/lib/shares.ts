@@ -2,7 +2,7 @@
 // reaches another instance's, for the web interface and the phone app alike,
 // which cannot import api.ts.
 
-import type { Translate } from './i18n.data'
+import type { Translate, TranslationKey } from './i18n.data'
 
 /** A folder this instance shares with its group (internal/shares). */
 export type SharedFolder = { id: string; name?: string; path: string; write?: boolean }
@@ -53,4 +53,17 @@ export function shareName(share: Pick<Shared, 'id' | 'name'>): string {
 /** A share as the target form offers it, marked when it may only be read. */
 export function shareChoice(share: Shared, t: Translate): string {
   return share.write ? shareName(share) : t('targets.peer.readOnly', { name: shareName(share) })
+}
+
+/**
+ * Whether e is another instance's answer for an address its group does not
+ * serve, which is how a version from before that address answers it.
+ */
+export function olderInstance(e: unknown): boolean {
+  return e instanceof Error && e.message.startsWith('no such address for the group')
+}
+
+/** Why a device's folders could not be listed, as the target form says it. */
+export function unlisted(e: unknown): TranslationKey {
+  return olderInstance(e) ? 'targets.peer.older' : 'targets.peer.unreachable'
 }

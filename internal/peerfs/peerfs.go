@@ -71,9 +71,18 @@ type Peer interface {
 // instance is in no group.
 var ErrNoGroup = errors.New("this instance is in no group, so it reaches no paired device")
 
+// ErrNoPeerHere is what every remote of this type fails with in a process
+// that does not hold the group, such as the run, run-due and daemon commands.
+var ErrNoPeerHere = errors.New("a paired device's folder is reached only while ArrowLoop's app or web interface runs, not from a command on its own")
+
+// ErrOlderPeer is what every remote of this type fails with while the member
+// runs a version from before shared folders, ArrowLoop 3.1 or older.
+var ErrOlderPeer = errors.New("the paired device runs an older ArrowLoop that shares no folders, so update ArrowLoop there")
+
 // ErrRelayLimit is what a file to or from a paired device fails with once the
-// relay has carried all it allows for the group today.
-var ErrRelayLimit = errors.New("the relay has carried all it allows for this group today, so files to and from the paired device wait until midnight UTC or until the two devices reach each other directly")
+// relay has carried all it allows for the group today, or for everyone this
+// month: the relay names both limits in one reason.
+var ErrRelayLimit = errors.New("the relay has carried all it allows for this group today or for everyone this month, so files to and from the paired device wait until it carries again or until the two devices reach each other directly")
 
 // ErrNoBridges is what a file to or from a paired device fails with when the
 // relay of the group opens no bridges, which came with ParleyPort 1.4.0 and
@@ -87,7 +96,8 @@ var using struct {
 
 // Use makes current the way to the other instances. It is asked on every
 // call, so a group opened again after a change of settings is used at once;
-// nil from it means there is no group.
+// nil from it means there is no group. Only the process that holds the group
+// calls Use.
 func Use(current func() Peer) {
 	using.Lock()
 	defer using.Unlock()
@@ -99,7 +109,7 @@ func peer() (Peer, error) {
 	current := using.current
 	using.Unlock()
 	if current == nil {
-		return nil, ErrNoGroup
+		return nil, ErrNoPeerHere
 	}
 	p := current()
 	if p == nil {
@@ -255,6 +265,8 @@ func refusal(status int, body []byte) error {
 	_ = json.Unmarshal(body, &r)
 	err := &refused{status: status, code: r.Code, text: r.Error}
 	switch {
+	case status == http.StatusNotFound && r.Code == "" && strings.HasPrefix(r.Error, unknownAddress):
+		return fserrors.FatalError(ErrOlderPeer)
 	case busy(status):
 		return fserrors.RetryError(err)
 	case status == http.StatusForbidden:
@@ -262,6 +274,10 @@ func refusal(status int, body []byte) error {
 	}
 	return err
 }
+
+// unknownAddress is how an instance answers an address its group does not
+// serve, which every address of the shared folders is before 3.2.0.
+const unknownAddress = "no such address for the group"
 
 // busy reports whether status turns a call away for the moment only.
 func busy(status int) bool {
@@ -320,8 +336,8 @@ func CarriesFiles(ctx context.Context, remote string) error {
 // a direct route or a bridge across the relay, where a call also goes across
 // the relay itself, so the member can answer every call and still take no
 // file. The relay's limit and a relay without bridges are named plainly and
-// stop the run, since no file gets through until the day ends or the relay is
-// updated, and the rest reads as a connection that did not get through.
+// stop the run, since no file gets through until the relay carries again or
+// is updated, and the rest reads as a connection that did not get through.
 func carried(err error) error {
 	if relayLimited(err) {
 		return fserrors.FatalError(ErrRelayLimit)

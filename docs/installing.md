@@ -567,6 +567,11 @@ as a target. A server, the desktop app and the phone app all work both ways.
 3. Create a job with a folder on this device on one side and that target on
    the other.
 
+Such a job runs only in the open app, the web interface or the container,
+which hold the group. Started by a command such as `run`, `run-due` or
+`daemon`, it fails and says so. A service made from `arrowloop service` runs
+the daemon, so it is one of them.
+
 The device that shares decides what the others may do. It checks every
 request against its own list, a read-only folder refuses every change, and a
 path that leads out of the folder, by `..` or by a link, is refused.
