@@ -1205,6 +1205,7 @@ const fi: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Tiedostojen käyttöoikeus',
   'phone.permissionHint': 'Tämä kytkin kuuluu Androidille. Napautus avaa sivun, jolla lupa annetaan tai perutaan.',
+  'phone.permissionHintDialog': 'Tämä kytkin kuuluu Androidille. Napautus pyytää lupaa Androidin valintaikkunassa. Luvan voi perua sovelluksen sivulla Androidin asetuksissa.',
   'phone.everyFloor': 'Android herättää ArrowLoopin noin vartin välein, joten työtä ei ajeta tätä useammin.',
   'phone.accessNone': 'Tämä Android-versio ei tunne kyseistä lupaa, joten kansiot on luovutettava yksi kerrallaan.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const fi: Translations = {
   'phone.needSide': 'Valitse tälle puolelle kansio tai kohde.',
   'access.askTitle': 'Salli tiedostojen käyttö',
   'access.askRun': 'Tämä työ käyttää tämän puhelimen kansioita, mutta Android ei ole vielä antanut ArrowLoopille pääsyä niihin. Ilman sitä kansiot näyttävät tyhjiltä, eikä mitään synkronoida. Salli pääsy seuraavalla sivulla ja käynnistä työ sitten uudelleen.',
+  'access.askRunDialog': 'Tämä työ käyttää tämän puhelimen kansioita, mutta Android ei ole vielä antanut ArrowLoopille pääsyä niihin. Ilman sitä kansiot näyttävät tyhjiltä, eikä mitään synkronoida. Salli pääsy seuraavaksi avautuvassa valintaikkunassa ja käynnistä työ sitten uudelleen.',
   'access.askSaved': 'Työ on tallennettu. Se käyttää tämän puhelimen kansioita, mutta Android ei ole vielä antanut ArrowLoopille pääsyä niihin, joten se ei voi synkronoida niitä. Salli pääsy seuraavalla sivulla.',
+  'access.askSavedDialog': 'Työ on tallennettu. Se käyttää tämän puhelimen kansioita, mutta Android ei ole vielä antanut ArrowLoopille pääsyä niihin, joten se ei voi synkronoida niitä. Salli pääsy seuraavaksi avautuvassa valintaikkunassa.',
   'access.notNow': 'Ei nyt',
   'side.where': 'Missä kansio on',
   'side.whereHint': 'Valitse tämä puhelin tai jokin kohteistasi ja sitten kansio sen sisältä. Kansiot, jotka lisäät kohdassa Asetukset toiminnolla "Lisää kansio sovelluksesta", ovat kohteessa Apps ja toimivat myös ilman asetusta "Tiedostojen käyttöoikeus".',

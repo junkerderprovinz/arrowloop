@@ -1205,6 +1205,7 @@ const hu: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Fájlhozzáférés',
   'phone.permissionHint': 'Ez a kapcsoló az Androidé. Megérintve megnyílik az oldal, ahol az engedély megadható vagy visszavonható.',
+  'phone.permissionHintDialog': 'Ez a kapcsoló az Androidé. Megérintve az Android párbeszédablakban kéri az engedélyt. Visszavonni az alkalmazás oldalán lehet, az Android beállításaiban.',
   'phone.everyFloor': 'Az Android nagyjából negyedóránként ébreszti fel az ArrowLoopot, így a feladat ennél gyakrabban nem fut.',
   'phone.accessNone': 'Ez az Android-verzió nem ismeri ezt a jogosultságot, így a mappákat egyesével kell átadni.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const hu: Translations = {
   'phone.needSide': 'Válassz mappát vagy célt ehhez az oldalhoz.',
   'access.askTitle': 'Fájlhozzáférés engedélyezése',
   'access.askRun': 'Ez a feladat a telefon mappáit használja, de az Android még nem adott hozzáférést az ArrowLoopnak. Enélkül a mappák üresnek látszanak, és semmi sem szinkronizálódik. Engedélyezd a hozzáférést a következő oldalon, aztán indítsd újra a feladatot.',
+  'access.askRunDialog': 'Ez a feladat a telefon mappáit használja, de az Android még nem adott hozzáférést az ArrowLoopnak. Enélkül a mappák üresnek látszanak, és semmi sem szinkronizálódik. Engedélyezd a hozzáférést a megnyíló párbeszédablakban, aztán indítsd újra a feladatot.',
   'access.askSaved': 'A feladat elmentve. A telefon mappáit használja, de az Android még nem adott hozzáférést az ArrowLoopnak, így nem tudja szinkronizálni őket. Engedélyezd a hozzáférést a következő oldalon.',
+  'access.askSavedDialog': 'A feladat elmentve. A telefon mappáit használja, de az Android még nem adott hozzáférést az ArrowLoopnak, így nem tudja szinkronizálni őket. Engedélyezd a hozzáférést a megnyíló párbeszédablakban.',
   'access.notNow': 'Most nem',
   'side.where': 'Hol van a mappa',
   'side.whereHint': 'Válaszd ezt a telefont vagy az egyik célodat, aztán a benne lévő mappát. A Beállítások alatt a „Mappa hozzáadása egy alkalmazásból” gombbal hozzáadott mappák az Apps célban vannak, és „Fájlhozzáférés” nélkül is működnek.',

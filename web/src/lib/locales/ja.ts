@@ -1205,6 +1205,7 @@ const ja: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'ファイルへのアクセス',
   'phone.permissionHint': 'このスイッチは Android のものです。触れると、権限を与えたり取り消したりする画面が開きます。',
+  'phone.permissionHintDialog': 'このスイッチは Android のものです。触れると、Android のダイアログで権限を求めます。取り消すときは、Android の設定にあるアプリのページを開いてください。',
   'phone.everyFloor': 'Android が ArrowLoop を起こすのはおよそ15分ごとなので、ジョブはそれより頻繁には動きません。',
   'phone.accessNone': 'この Android のバージョンはその許可を知らないため、フォルダーは一つずつ渡す必要があります。',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const ja: Translations = {
   'phone.needSide': 'この側のフォルダーまたは接続先を選んでください。',
   'access.askTitle': 'ファイルへのアクセスを許可',
   'access.askRun': 'このジョブはこの端末のフォルダーを使いますが、Android はまだ ArrowLoop にアクセスを許可していません。許可がないとフォルダーは空に見え、何も同期されません。次の画面でアクセスを許可してから、もう一度ジョブを実行してください。',
+  'access.askRunDialog': 'このジョブはこの端末のフォルダーを使いますが、Android はまだ ArrowLoop にアクセスを許可していません。許可がないとフォルダーは空に見え、何も同期されません。次に開くダイアログでアクセスを許可してから、もう一度ジョブを実行してください。',
   'access.askSaved': 'ジョブを保存しました。このジョブはこの端末のフォルダーを使いますが、Android はまだ ArrowLoop にアクセスを許可していないため、同期できません。次の画面でアクセスを許可してください。',
+  'access.askSavedDialog': 'ジョブを保存しました。このジョブはこの端末のフォルダーを使いますが、Android はまだ ArrowLoop にアクセスを許可していないため、同期できません。次に開くダイアログでアクセスを許可してください。',
   'access.notNow': '後で',
   'side.where': 'フォルダーの場所',
   'side.whereHint': 'この端末か接続先のどれかを選び、その中のフォルダーを選んでください。設定の「アプリのフォルダーを追加」で追加したフォルダーは接続先 Apps にあり、「ファイルへのアクセス」がなくても使えます。',

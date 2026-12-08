@@ -1205,6 +1205,7 @@ const no: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Filtilgang',
   'phone.permissionHint': 'Denne bryteren tilhører Android. Et trykk åpner siden der tillatelsen gis eller fjernes.',
+  'phone.permissionHintDialog': 'Denne bryteren tilhører Android. Et trykk ber om tillatelsen i Androids dialog. Den fjernes igjen på appens side i Androids innstillinger.',
   'phone.everyFloor': 'Android vekker ArrowLoop omtrent hvert kvarter, så jobben kjører ikke oftere enn det.',
   'phone.accessNone': 'Denne Android-versjonen kjenner ikke den tillatelsen, så mapper må overleveres én om gangen.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const no: Translations = {
   'phone.needSide': 'Velg en mappe eller et mål for denne siden.',
   'access.askTitle': 'Tillat filtilgang',
   'access.askRun': 'Denne jobben bruker mapper på denne telefonen, men Android har ennå ikke gitt ArrowLoop tilgang til dem. Uten tilgang ser mappene tomme ut, og ingenting blir synkronisert. Tillat tilgang på neste side, og start jobben på nytt.',
+  'access.askRunDialog': 'Denne jobben bruker mapper på denne telefonen, men Android har ennå ikke gitt ArrowLoop tilgang til dem. Uten tilgang ser mappene tomme ut, og ingenting blir synkronisert. Tillat tilgang i dialogen som dukker opp, og start jobben på nytt.',
   'access.askSaved': 'Jobben er lagret. Den bruker mapper på denne telefonen, men Android har ennå ikke gitt ArrowLoop tilgang til dem, så den kan ikke synkronisere dem. Tillat tilgang på neste side.',
+  'access.askSavedDialog': 'Jobben er lagret. Den bruker mapper på denne telefonen, men Android har ennå ikke gitt ArrowLoop tilgang til dem, så den kan ikke synkronisere dem. Tillat tilgang i dialogen som dukker opp.',
   'access.notNow': 'Ikke nå',
   'side.where': 'Hvor mappen ligger',
   'side.whereHint': 'Velg denne telefonen eller et av målene dine, og deretter mappen i det. Mapper du legger til under Innstillinger med «Legg til en mappe fra en app», ligger i målet Apps og virker også uten «Filtilgang».',

@@ -1205,6 +1205,7 @@ const lv: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Piekļuve failiem',
   'phone.permissionHint': 'Šis slēdzis pieder Android. Pieskāriens atver lapu, kur atļauju piešķir vai atsauc.',
+  'phone.permissionHintDialog': 'Šis slēdzis pieder Android. Pieskāriens prasa atļauju Android dialoglodziņā. Atsaukt to var lietotnes lapā Android iestatījumos.',
   'phone.everyFloor': 'Android pamodina ArrowLoop aptuveni ik pēc piecpadsmit minūtēm, tāpēc uzdevums neizpildās biežāk.',
   'phone.accessNone': 'Šī Android versija tādu atļauju nepazīst, tāpēc mapes jānodod pa vienai.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const lv: Translations = {
   'phone.needSide': 'Izvēlies šai pusei mapi vai galamērķi.',
   'access.askTitle': 'Atļaut piekļuvi failiem',
   'access.askRun': 'Šis uzdevums izmanto šī tālruņa mapes, bet Android vēl nav devis ArrowLoop piekļuvi tām. Bez tās mapes izskatās tukšas, un nekas netiek sinhronizēts. Atļauj piekļuvi nākamajā lapā un tad palaid uzdevumu vēlreiz.',
+  'access.askRunDialog': 'Šis uzdevums izmanto šī tālruņa mapes, bet Android vēl nav devis ArrowLoop piekļuvi tām. Bez tās mapes izskatās tukšas, un nekas netiek sinhronizēts. Atļauj piekļuvi dialoglodziņā, kas atvērsies un tad palaid uzdevumu vēlreiz.',
   'access.askSaved': 'Uzdevums ir saglabāts. Tas izmanto šī tālruņa mapes, bet Android vēl nav devis ArrowLoop piekļuvi tām, tāpēc tas nevar tās sinhronizēt. Atļauj piekļuvi nākamajā lapā.',
+  'access.askSavedDialog': 'Uzdevums ir saglabāts. Tas izmanto šī tālruņa mapes, bet Android vēl nav devis ArrowLoop piekļuvi tām, tāpēc tas nevar tās sinhronizēt. Atļauj piekļuvi dialoglodziņā, kas atvērsies.',
   'access.notNow': 'Ne tagad',
   'side.where': 'Kur atrodas mape',
   'side.whereHint': 'Izvēlies šo tālruni vai kādu no saviem galamērķiem, tad mapi tajā. Mapes, ko pievieno sadaļā Iestatījumi ar “Pievienot mapi no lietotnes”, ir galamērķī Apps un darbojas arī bez “Piekļuve failiem”.',

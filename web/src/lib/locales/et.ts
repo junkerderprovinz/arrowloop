@@ -1205,6 +1205,7 @@ const et: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Juurdepääs failidele',
   'phone.permissionHint': 'See lüliti kuulub Androidile. Puudutus avab lehe, kus luba antakse või võetakse ära.',
+  'phone.permissionHintDialog': 'See lüliti kuulub Androidile. Puudutus küsib luba Androidi dialoogis. Tagasi võtta saad selle rakenduse lehel Androidi seadetes.',
   'phone.everyFloor': 'Android äratab ArrowLoopi umbes iga viieteistkümne minuti järel, nii et töö ei käivitu sagedamini.',
   'phone.accessNone': 'See Androidi versioon sellist luba ei tunne, seega tuleb kaustad üle anda ükshaaval.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const et: Translations = {
   'phone.needSide': 'Vali selle poole jaoks kaust või sihtkoht.',
   'access.askTitle': 'Luba juurdepääs failidele',
   'access.askRun': 'See töö kasutab selle telefoni kaustu, aga Android pole ArrowLoopile neile veel juurdepääsu andnud. Ilma selleta paistavad kaustad tühjad ja midagi ei sünkroonita. Luba juurdepääs järgmisel lehel ja käivita töö siis uuesti.',
+  'access.askRunDialog': 'See töö kasutab selle telefoni kaustu, aga Android pole ArrowLoopile neile veel juurdepääsu andnud. Ilma selleta paistavad kaustad tühjad ja midagi ei sünkroonita. Luba juurdepääs kohe avanevas dialoogis ja käivita töö siis uuesti.',
   'access.askSaved': 'Töö on salvestatud. See kasutab selle telefoni kaustu, aga Android pole ArrowLoopile neile veel juurdepääsu andnud, nii et ta ei saa neid sünkroonida. Luba juurdepääs järgmisel lehel.',
+  'access.askSavedDialog': 'Töö on salvestatud. See kasutab selle telefoni kaustu, aga Android pole ArrowLoopile neile veel juurdepääsu andnud, nii et ta ei saa neid sünkroonida. Luba juurdepääs kohe avanevas dialoogis.',
   'access.notNow': 'Mitte praegu',
   'side.where': 'Kus kaust asub',
   'side.whereHint': 'Vali see telefon või mõni oma sihtkohtadest ja siis kaust selle sees. Kaustad, mille lisad jaotises Seaded valikuga „Lisa kaust rakendusest“, on sihtkohas Apps ja töötavad ka ilma valikuta „Juurdepääs failidele“.',

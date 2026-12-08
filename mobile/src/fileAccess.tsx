@@ -5,7 +5,7 @@ import { api } from "./api";
 import { engine } from "./engine";
 import { useT, type T } from "./i18n";
 import { remoteOf } from "./sides";
-import { askStorage } from "./storageAsk";
+import { accessWords, askStorage } from "./storageAsk";
 import { softOn, space, text } from "./theme";
 import { Button, useTheme } from "./ui";
 
@@ -77,7 +77,7 @@ export function onPhone(side: string): boolean {
  */
 export async function mayRun(sides: string[], t: T): Promise<boolean> {
   if (!sides.some(onPhone) || (await granted())) return true;
-  return ask(t("access.askRun"), t("confirm.cancel"), t);
+  return ask(t(accessWords(Number(Platform.Version)).askRun), t("confirm.cancel"), t);
 }
 
 /** The jobs that may run now: all of them, or those that need no permission when it is refused. */
@@ -98,7 +98,7 @@ export async function mayRunJob(name: string, t: T): Promise<boolean> {
  */
 export async function tellAfterSaving(sides: string[], t: T): Promise<void> {
   if (!sides.some(onPhone) || (await granted())) return;
-  await ask(t("access.askSaved"), t("access.notNow"), t);
+  await ask(t(accessWords(Number(Platform.Version)).askSaved), t("access.notNow"), t);
 }
 
 async function granted(): Promise<boolean> {

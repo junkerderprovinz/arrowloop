@@ -1205,6 +1205,7 @@ const fr: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Accès aux fichiers',
   'phone.permissionHint': 'Cet interrupteur appartient à Android. Un appui ouvre la page où l\'autorisation se donne ou se retire.',
+  'phone.permissionHintDialog': 'Cet interrupteur appartient à Android. Un appui demande l\'autorisation dans la boîte de dialogue d\'Android. Pour la retirer, passez par la page de l\'appli dans les paramètres d\'Android.',
   'phone.everyFloor': 'Android réveille ArrowLoop environ toutes les quinze minutes, la tâche ne s’exécute donc pas plus souvent.',
   'phone.accessNone': 'Cette version d\'Android ne connaît pas cette autorisation, les dossiers doivent donc être confiés un par un.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const fr: Translations = {
   'phone.needSide': 'Choisissez un dossier ou une cible pour ce côté.',
   'access.askTitle': 'Autoriser l\'accès aux fichiers',
   'access.askRun': 'Cette tâche utilise des dossiers de ce téléphone, mais Android n\'a pas encore donné à ArrowLoop l\'accès à ces dossiers. Sans cet accès, ils paraissent vides et rien n\'est synchronisé. Autorisez l\'accès sur la page suivante, puis relancez la tâche.',
+  'access.askRunDialog': 'Cette tâche utilise des dossiers de ce téléphone, mais Android n\'a pas encore donné à ArrowLoop l\'accès à ces dossiers. Sans cet accès, ils paraissent vides et rien n\'est synchronisé. Autorisez l\'accès dans la boîte de dialogue qui s\'ouvre ensuite, puis relancez la tâche.',
   'access.askSaved': 'La tâche est enregistrée. Elle utilise des dossiers de ce téléphone, mais Android n\'a pas encore donné à ArrowLoop l\'accès à ces dossiers, elle ne peut donc pas les synchroniser. Autorisez l\'accès sur la page suivante.',
+  'access.askSavedDialog': 'La tâche est enregistrée. Elle utilise des dossiers de ce téléphone, mais Android n\'a pas encore donné à ArrowLoop l\'accès à ces dossiers, elle ne peut donc pas les synchroniser. Autorisez l\'accès dans la boîte de dialogue qui s\'ouvre ensuite.',
   'access.notNow': 'Pas maintenant',
   'side.where': 'Où se trouve le dossier',
   'side.whereHint': 'Choisissez ce téléphone ou l\'une de vos cibles, puis le dossier qu\'il contient. Les dossiers ajoutés dans Réglages avec « Ajouter un dossier d\'une application » se trouvent dans la cible Apps et fonctionnent sans « Accès aux fichiers ».',

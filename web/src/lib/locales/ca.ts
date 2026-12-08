@@ -1205,6 +1205,7 @@ const ca: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Accés als fitxers',
   'phone.permissionHint': 'Aquest interruptor és de l\'Android. En tocar-lo s\'obre la pàgina on es dona o es retira el permís.',
+  'phone.permissionHintDialog': 'Aquest interruptor és de l\'Android. En tocar-lo, l\'Android demana el permís en un diàleg. Per retirar-lo, fes servir la pàgina de l\'app a la configuració de l\'Android.',
   'phone.everyFloor': 'Android desperta ArrowLoop més o menys cada quinze minuts, així que la tasca no s’executa més sovint.',
   'phone.accessNone': 'Aquesta versió de l\'Android no coneix aquest permís, així que les carpetes s\'han de lliurar una a una.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const ca: Translations = {
   'phone.needSide': 'Tria una carpeta o una destinació per a aquest costat.',
   'access.askTitle': 'Permet l\'accés als fitxers',
   'access.askRun': 'Aquesta tasca fa servir carpetes d\'aquest telèfon, però Android encara no ha donat accés a ArrowLoop. Sense aquest accés les carpetes semblen buides i no es sincronitza res. Permet l\'accés a la pàgina següent i torna a executar la tasca.',
+  'access.askRunDialog': 'Aquesta tasca fa servir carpetes d\'aquest telèfon, però Android encara no ha donat accés a ArrowLoop. Sense aquest accés les carpetes semblen buides i no es sincronitza res. Permet l\'accés al diàleg que s\'obre tot seguit i torna a executar la tasca.',
   'access.askSaved': 'La tasca s\'ha desat. Fa servir carpetes d\'aquest telèfon, però Android encara no ha donat accés a ArrowLoop, així que no les pot sincronitzar. Permet l\'accés a la pàgina següent.',
+  'access.askSavedDialog': 'La tasca s\'ha desat. Fa servir carpetes d\'aquest telèfon, però Android encara no ha donat accés a ArrowLoop, així que no les pot sincronitzar. Permet l\'accés al diàleg que s\'obre tot seguit.',
   'access.notNow': 'Ara no',
   'side.where': 'On és la carpeta',
   'side.whereHint': 'Tria aquest telèfon o una de les teves destinacions, i després la carpeta. Les carpetes que afegeixes a Configuració amb «Afegeix una carpeta d\'una aplicació» són a la destinació Apps i funcionen sense «Accés als fitxers».',

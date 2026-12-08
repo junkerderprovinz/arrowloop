@@ -1205,6 +1205,7 @@ const zh: Translations = {
   // German and a second table would drift from the first.
   'phone.access': '文件访问',
   'phone.permissionHint': '这个开关归 Android 管。点一下会打开授予或收回权限的页面。',
+  'phone.permissionHintDialog': '这个开关归 Android 管。点一下会在 Android 的对话框中请求权限。要收回权限，请打开 Android 设置里的应用页面。',
   'phone.everyFloor': 'Android 大约每十五分钟唤醒一次 ArrowLoop，所以任务不会比这更频繁地运行。',
   'phone.accessNone': '这个 Android 版本不认识该权限，因此文件夹只能一个一个地交出来。',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const zh: Translations = {
   'phone.needSide': '为这一侧选择一个文件夹或目标。',
   'access.askTitle': '允许访问文件',
   'access.askRun': '这个任务使用这台手机上的文件夹，但 Android 还没有允许 ArrowLoop 访问它们。没有权限时，这些文件夹看起来是空的，什么都不会同步。请在下一页允许访问，然后再次运行任务。',
+  'access.askRunDialog': '这个任务使用这台手机上的文件夹，但 Android 还没有允许 ArrowLoop 访问它们。没有权限时，这些文件夹看起来是空的，什么都不会同步。请在接下来弹出的对话框中允许访问，然后再次运行任务。',
   'access.askSaved': '任务已保存。它使用这台手机上的文件夹，但 Android 还没有允许 ArrowLoop 访问它们，所以无法同步。请在下一页允许访问。',
+  'access.askSavedDialog': '任务已保存。它使用这台手机上的文件夹，但 Android 还没有允许 ArrowLoop 访问它们，所以无法同步。请在接下来弹出的对话框中允许访问。',
   'access.notNow': '以后再说',
   'side.where': '文件夹位置',
   'side.whereHint': '先选这台手机或你的某个目标，再选其中的文件夹。在设置中通过“添加应用中的文件夹”添加的文件夹位于目标 Apps 中，即使没有“文件访问”也能使用。',

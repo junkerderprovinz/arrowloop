@@ -1205,6 +1205,7 @@ const lt: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Prieiga prie failų',
   'phone.permissionHint': 'Šis jungiklis priklauso Android. Palietus atsidaro puslapis, kuriame leidimas suteikiamas arba atšaukiamas.',
+  'phone.permissionHintDialog': 'Šis jungiklis priklauso Android. Palietus Android dialogo lange prašoma leidimo. Atšaukti jį galite programos puslapyje Android nustatymuose.',
   'phone.everyFloor': 'Android pažadina ArrowLoop maždaug kas penkiolika minučių, todėl užduotis nevykdoma dažniau.',
   'phone.accessNone': 'Ši Android versija tokio leidimo nežino, todėl aplankus tenka perduoti po vieną.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const lt: Translations = {
   'phone.needSide': 'Pasirink šios pusės aplanką arba paskirtį.',
   'access.askTitle': 'Leisti prieigą prie failų',
   'access.askRun': 'Ši užduotis naudoja šio telefono aplankus, bet Android dar nesuteikė ArrowLoop prieigos prie jų. Be jos aplankai atrodo tušti ir niekas nesinchronizuojama. Leiskite prieigą kitame puslapyje, tada vėl paleiskite užduotį.',
+  'access.askRunDialog': 'Ši užduotis naudoja šio telefono aplankus, bet Android dar nesuteikė ArrowLoop prieigos prie jų. Be jos aplankai atrodo tušti ir niekas nesinchronizuojama. Leiskite prieigą dialogo lange, kuris atsidarys, tada vėl paleiskite užduotį.',
   'access.askSaved': 'Užduotis išsaugota. Ji naudoja šio telefono aplankus, bet Android dar nesuteikė ArrowLoop prieigos prie jų, todėl jų sinchronizuoti negali. Leiskite prieigą kitame puslapyje.',
+  'access.askSavedDialog': 'Užduotis išsaugota. Ji naudoja šio telefono aplankus, bet Android dar nesuteikė ArrowLoop prieigos prie jų, todėl jų sinchronizuoti negali. Leiskite prieigą dialogo lange, kuris atsidarys.',
   'access.notNow': 'Ne dabar',
   'side.where': 'Kur yra aplankas',
   'side.whereHint': 'Pasirinkite šį telefoną arba vieną iš savo paskirčių, tada aplanką joje. Aplankai, kuriuos pridedate skiltyje Nustatymai per „Pridėti aplanką iš programos“, yra paskirtyje Apps ir veikia ir be „Prieiga prie failų“.',

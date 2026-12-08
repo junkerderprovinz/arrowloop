@@ -1205,6 +1205,7 @@ const ms: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Akses fail',
   'phone.permissionHint': 'Suis ini milik Android. Sentuhan membuka halaman tempat kebenaran diberi atau ditarik balik.',
+  'phone.permissionHintDialog': 'Suis ini milik Android. Sentuhan meminta kebenaran dalam dialog Android. Untuk menarik balik kebenaran, gunakan halaman apl dalam tetapan Android.',
   'phone.everyFloor': 'Android membangunkan ArrowLoop kira-kira setiap lima belas minit, jadi tugas tidak berjalan lebih kerap daripada itu.',
   'phone.accessNone': 'Versi Android ini tidak mengenali kebenaran itu, jadi folder perlu diserahkan satu demi satu.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const ms: Translations = {
   'phone.needSide': 'Pilih folder atau destinasi untuk bahagian ini.',
   'access.askTitle': 'Benarkan akses fail',
   'access.askRun': 'Tugas ini menggunakan folder dalam telefon ini, tetapi Android belum memberi ArrowLoop akses kepadanya. Tanpa akses itu, folder kelihatan kosong dan tiada apa yang disegerakkan. Benarkan akses pada halaman seterusnya, kemudian jalankan tugas itu semula.',
+  'access.askRunDialog': 'Tugas ini menggunakan folder dalam telefon ini, tetapi Android belum memberi ArrowLoop akses kepadanya. Tanpa akses itu, folder kelihatan kosong dan tiada apa yang disegerakkan. Benarkan akses dalam dialog yang muncul seterusnya, kemudian jalankan tugas itu semula.',
   'access.askSaved': 'Tugas telah disimpan. Ia menggunakan folder dalam telefon ini, tetapi Android belum memberi ArrowLoop akses kepadanya, jadi ia tidak dapat menyegerakkannya. Benarkan akses pada halaman seterusnya.',
+  'access.askSavedDialog': 'Tugas telah disimpan. Ia menggunakan folder dalam telefon ini, tetapi Android belum memberi ArrowLoop akses kepadanya, jadi ia tidak dapat menyegerakkannya. Benarkan akses dalam dialog yang muncul seterusnya.',
   'access.notNow': 'Bukan sekarang',
   'side.where': 'Lokasi folder',
   'side.whereHint': 'Pilih telefon ini atau salah satu destinasi anda, kemudian folder di dalamnya. Folder yang anda tambah dalam Tetapan melalui "Tambah folder daripada apl" berada dalam destinasi Apps dan berfungsi tanpa "Akses fail".',

@@ -1205,6 +1205,7 @@ const is: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Aðgangur að skrám',
   'phone.permissionHint': 'Þessi rofi tilheyrir Android. Bank opnar síðuna þar sem heimildin er veitt eða tekin af.',
+  'phone.permissionHintDialog': 'Þessi rofi tilheyrir Android. Bank biður um heimildina í glugga frá Android. Til að taka hana af aftur skaltu nota síðu forritsins í stillingum Android.',
   'phone.everyFloor': 'Android vekur ArrowLoop um það bil á fimmtán mínútna fresti, svo verkið keyrir ekki oftar en það.',
   'phone.accessNone': 'Þessi Android-útgáfa þekkir ekki þá heimild, svo möppur þarf að afhenda eina í einu.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const is: Translations = {
   'phone.needSide': 'Veldu möppu eða áfangastað fyrir þessa hlið.',
   'access.askTitle': 'Leyfa aðgang að skrám',
   'access.askRun': 'Þetta verk notar möppur í þessum síma, en Android hefur ekki enn gefið ArrowLoop aðgang að þeim. Án hans virðast möppurnar tómar og ekkert er samstillt. Leyfðu aðganginn á næstu síðu og keyrðu verkið svo aftur.',
+  'access.askRunDialog': 'Þetta verk notar möppur í þessum síma, en Android hefur ekki enn gefið ArrowLoop aðgang að þeim. Án hans virðast möppurnar tómar og ekkert er samstillt. Leyfðu aðganginn í glugganum sem opnast næst og keyrðu verkið svo aftur.',
   'access.askSaved': 'Verkið er vistað. Það notar möppur í þessum síma, en Android hefur ekki enn gefið ArrowLoop aðgang að þeim, svo það getur ekki samstillt þær. Leyfðu aðganginn á næstu síðu.',
+  'access.askSavedDialog': 'Verkið er vistað. Það notar möppur í þessum síma, en Android hefur ekki enn gefið ArrowLoop aðgang að þeim, svo það getur ekki samstillt þær. Leyfðu aðganginn í glugganum sem opnast næst.',
   'access.notNow': 'Ekki núna',
   'side.where': 'Hvar mappan er',
   'side.whereHint': 'Veldu þennan síma eða einn af áfangastöðunum þínum og síðan möppuna þar. Möppur sem þú bætir við í Stillingar með „Bæta við möppu úr forriti“ eru í áfangastaðnum Apps og virka líka án „Aðgangur að skrám“.',

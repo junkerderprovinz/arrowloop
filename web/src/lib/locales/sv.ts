@@ -1205,6 +1205,7 @@ const sv: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Filåtkomst',
   'phone.permissionHint': 'Den här strömbrytaren ägs av Android. En tryckning öppnar sidan där behörigheten ges eller tas bort.',
+  'phone.permissionHintDialog': 'Den här strömbrytaren ägs av Android. En tryckning ber om behörigheten i Androids dialogruta. Den tas bort igen på appens sida i Androids inställningar.',
   'phone.everyFloor': 'Android väcker ArrowLoop ungefär var femtonde minut, så jobbet körs inte oftare än så.',
   'phone.accessNone': 'Den här Android-versionen känner inte till den behörigheten, så mappar måste lämnas över en i taget.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const sv: Translations = {
   'phone.needSide': 'Välj en mapp eller ett mål för den här sidan.',
   'access.askTitle': 'Tillåt filåtkomst',
   'access.askRun': 'Det här jobbet använder mappar på den här telefonen, men Android har inte gett ArrowLoop åtkomst till dem än. Utan åtkomst ser mapparna tomma ut och ingenting synkroniseras. Tillåt åtkomst på nästa sida och starta sedan jobbet igen.',
+  'access.askRunDialog': 'Det här jobbet använder mappar på den här telefonen, men Android har inte gett ArrowLoop åtkomst till dem än. Utan åtkomst ser mapparna tomma ut och ingenting synkroniseras. Tillåt åtkomst i dialogrutan som visas sedan och starta sedan jobbet igen.',
   'access.askSaved': 'Jobbet är sparat. Det använder mappar på den här telefonen, men Android har inte gett ArrowLoop åtkomst till dem än, så det kan inte synkronisera dem. Tillåt åtkomst på nästa sida.',
+  'access.askSavedDialog': 'Jobbet är sparat. Det använder mappar på den här telefonen, men Android har inte gett ArrowLoop åtkomst till dem än, så det kan inte synkronisera dem. Tillåt åtkomst i dialogrutan som visas sedan.',
   'access.notNow': 'Inte nu',
   'side.where': 'Var mappen ligger',
   'side.whereHint': 'Välj den här telefonen eller ett av dina mål, och sedan mappen i det. Mappar du lägger till under Inställningar med ”Lägg till en mapp från en app” ligger i målet Apps och fungerar även utan ”Filåtkomst”.',

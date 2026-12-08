@@ -1205,6 +1205,7 @@ const hr: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Pristup datotekama',
   'phone.permissionHint': 'Ovaj prekidač pripada Androidu. Dodir otvara stranicu na kojoj se dopuštenje daje ili oduzima.',
+  'phone.permissionHintDialog': 'Ovaj prekidač pripada Androidu. Dodir traži dopuštenje u Androidovu dijalogu. Za oduzimanje dopuštenja otvori stranicu aplikacije u postavkama Androida.',
   'phone.everyFloor': 'Android budi ArrowLoop otprilike svakih petnaest minuta, pa zadatak ne radi češće.',
   'phone.accessNone': 'Ova verzija Androida ne poznaje tu dozvolu, pa se mape moraju predavati jedna po jedna.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const hr: Translations = {
   'phone.needSide': 'Odaberi mapu ili odredište za ovu stranu.',
   'access.askTitle': 'Dopusti pristup datotekama',
   'access.askRun': 'Ovaj zadatak koristi mape na ovom telefonu, ali Android još nije dao ArrowLoopu pristup njima. Bez toga mape izgledaju prazno i ništa se ne sinkronizira. Dopusti pristup na sljedećoj stranici, a zatim ponovno pokreni zadatak.',
+  'access.askRunDialog': 'Ovaj zadatak koristi mape na ovom telefonu, ali Android još nije dao ArrowLoopu pristup njima. Bez toga mape izgledaju prazno i ništa se ne sinkronizira. Dopusti pristup u dijalogu koji se otvori, a zatim ponovno pokreni zadatak.',
   'access.askSaved': 'Zadatak je spremljen. Koristi mape na ovom telefonu, ali Android još nije dao ArrowLoopu pristup njima, pa ih ne može sinkronizirati. Dopusti pristup na sljedećoj stranici.',
+  'access.askSavedDialog': 'Zadatak je spremljen. Koristi mape na ovom telefonu, ali Android još nije dao ArrowLoopu pristup njima, pa ih ne može sinkronizirati. Dopusti pristup u dijalogu koji se otvori.',
   'access.notNow': 'Ne sada',
   'side.where': 'Gdje je mapa',
   'side.whereHint': 'Odaberi ovaj telefon ili jedno od svojih odredišta, a zatim mapu u njemu. Mape koje dodaš u Postavke preko „Dodaj mapu iz aplikacije” nalaze se u odredištu Apps i rade i bez „Pristup datotekama”.',

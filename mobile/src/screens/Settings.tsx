@@ -29,6 +29,7 @@ import {
   type SharedFolder,
 } from "../engine";
 import { askFileAccess } from "../fileAccess";
+import { accessWords } from "../storageAsk";
 import { useT, type T } from "../i18n";
 import type { MoreStack, Nav } from "../nav";
 import { FrameProvider, useFrame } from "../frame";
@@ -534,7 +535,7 @@ export function Settings() {
             label={t("phone.access")}
             // Where Android 10 withholds it whatever the app asks, the switch
             // cannot move, and the bubble says why.
-            hint={possible ? t("phone.permissionHint") : t("phone.accessNone")}
+            hint={possible ? t(accessWords(Number(Platform.Version)).hint) : t("phone.accessNone")}
             // Off until the answer arrives.
             value={granted === true}
             disabled={!possible}

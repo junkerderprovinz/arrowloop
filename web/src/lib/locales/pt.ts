@@ -1205,6 +1205,7 @@ const pt: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Acesso aos ficheiros',
   'phone.permissionHint': 'Este interruptor pertence ao Android. Tocar abre a página onde a permissão se dá ou se retira.',
+  'phone.permissionHintDialog': 'Este interruptor pertence ao Android. Tocar pede a permissão numa caixa de diálogo do Android. Para a retirar, usa a página da aplicação nas definições do Android.',
   'phone.everyFloor': 'O Android acorda o ArrowLoop mais ou menos de quinze em quinze minutos, por isso a tarefa não corre mais vezes.',
   'phone.accessNone': 'Esta versão do Android não conhece essa permissão, por isso as pastas têm de ser entregues uma a uma.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const pt: Translations = {
   'phone.needSide': 'Escolhe uma pasta ou um destino para este lado.',
   'access.askTitle': 'Permitir o acesso aos ficheiros',
   'access.askRun': 'Esta tarefa usa pastas deste telemóvel, mas o Android ainda não deu acesso ao ArrowLoop. Sem ele, as pastas parecem vazias e nada é sincronizado. Permite o acesso na página seguinte e volta a executar a tarefa.',
+  'access.askRunDialog': 'Esta tarefa usa pastas deste telemóvel, mas o Android ainda não deu acesso ao ArrowLoop. Sem ele, as pastas parecem vazias e nada é sincronizado. Permite o acesso na caixa de diálogo que aparece a seguir e volta a executar a tarefa.',
   'access.askSaved': 'A tarefa foi guardada. Usa pastas deste telemóvel, mas o Android ainda não deu acesso ao ArrowLoop, por isso não as consegue sincronizar. Permite o acesso na página seguinte.',
+  'access.askSavedDialog': 'A tarefa foi guardada. Usa pastas deste telemóvel, mas o Android ainda não deu acesso ao ArrowLoop, por isso não as consegue sincronizar. Permite o acesso na caixa de diálogo que aparece a seguir.',
   'access.notNow': 'Agora não',
   'side.where': 'Onde está a pasta',
   'side.whereHint': 'Escolhe este telemóvel ou um dos teus destinos, e depois a pasta. As pastas que adicionas em Definições com «Adicionar uma pasta de uma aplicação» estão no destino Apps e funcionam sem «Acesso aos ficheiros».',

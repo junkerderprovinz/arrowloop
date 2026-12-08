@@ -1205,6 +1205,7 @@ const ko: Translations = {
   // German and a second table would drift from the first.
   'phone.access': '파일 접근',
   'phone.permissionHint': '이 스위치는 Android의 것입니다. 누르면 권한을 주거나 거두는 화면이 열립니다.',
+  'phone.permissionHintDialog': '이 스위치는 Android의 것입니다. 누르면 Android 대화상자에서 권한을 요청합니다. 권한을 거두려면 Android 설정의 앱 화면을 여세요.',
   'phone.everyFloor': 'Android는 약 15분마다 ArrowLoop를 깨우므로 작업이 그보다 자주 실행되지 않습니다.',
   'phone.accessNone': '이 Android 버전은 그 권한을 모르므로 폴더를 하나씩 넘겨야 합니다.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const ko: Translations = {
   'phone.needSide': '이 쪽에 쓸 폴더나 대상을 선택하세요.',
   'access.askTitle': '파일 접근 허용',
   'access.askRun': '이 작업은 이 휴대폰의 폴더를 사용하지만, Android가 아직 ArrowLoop에 접근을 허용하지 않았습니다. 허용하지 않으면 폴더가 비어 보이고 아무것도 동기화되지 않습니다. 다음 화면에서 접근을 허용한 뒤 작업을 다시 실행하세요.',
+  'access.askRunDialog': '이 작업은 이 휴대폰의 폴더를 사용하지만, Android가 아직 ArrowLoop에 접근을 허용하지 않았습니다. 허용하지 않으면 폴더가 비어 보이고 아무것도 동기화되지 않습니다. 이어서 열리는 대화상자에서 접근을 허용한 뒤 작업을 다시 실행하세요.',
   'access.askSaved': '작업을 저장했습니다. 이 작업은 이 휴대폰의 폴더를 사용하지만, Android가 아직 ArrowLoop에 접근을 허용하지 않아서 동기화할 수 없습니다. 다음 화면에서 접근을 허용하세요.',
+  'access.askSavedDialog': '작업을 저장했습니다. 이 작업은 이 휴대폰의 폴더를 사용하지만, Android가 아직 ArrowLoop에 접근을 허용하지 않아서 동기화할 수 없습니다. 이어서 열리는 대화상자에서 접근을 허용하세요.',
   'access.notNow': '나중에',
   'side.where': '폴더 위치',
   'side.whereHint': '이 휴대폰이나 대상 중 하나를 고른 다음, 그 안의 폴더를 고르세요. 설정에서 "앱의 폴더 추가"로 추가한 폴더는 Apps 대상에 있으며 "파일 접근" 없이도 동작합니다.',

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { askStorage, type StorageWays } from "./storageAsk.ts";
+import { en } from "../../web/src/lib/i18n.data.ts";
+import { accessWords, askStorage, type StorageWays } from "./storageAsk.ts";
 
 function phone(sdk: number, answers: string[] = []) {
   const did: string[] = [];
@@ -44,4 +45,26 @@ test("once Android stops showing the dialog, the app's settings page opens", asy
   const { ways, did } = phone(28, ["never_ask_again", "never_ask_again"]);
   await askStorage(ways);
   assert.deepEqual(did, ["dialog", "app page"]);
+});
+
+test("before Android 11 the words speak of the dialog", () => {
+  assert.deepEqual(accessWords(29), {
+    hint: "phone.permissionHintDialog",
+    askRun: "access.askRunDialog",
+    askSaved: "access.askSavedDialog",
+  });
+});
+
+test("from Android 11 the words speak of the settings page", () => {
+  assert.deepEqual(accessWords(30), {
+    hint: "phone.permissionHint",
+    askRun: "access.askRun",
+    askSaved: "access.askSaved",
+  });
+});
+
+test("every word the app picks is in the English table", () => {
+  for (const sdk of [26, 36]) {
+    for (const key of Object.values(accessWords(sdk))) assert.ok(key in en, key);
+  }
 });

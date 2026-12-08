@@ -1205,6 +1205,7 @@ const cs: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Přístup k souborům',
   'phone.permissionHint': 'Tento přepínač patří Androidu. Klepnutí otevře stránku, kde se oprávnění uděluje nebo odebírá.',
+  'phone.permissionHintDialog': 'Tento přepínač patří Androidu. Klepnutí si o oprávnění řekne v dialogu Androidu. Odebrat ho můžete na stránce aplikace v nastavení Androidu.',
   'phone.everyFloor': 'Android probouzí ArrowLoop zhruba každých patnáct minut, takže úloha neběží častěji.',
   'phone.accessNone': 'Tato verze Androidu takové oprávnění nezná, složky je proto nutné předávat po jedné.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const cs: Translations = {
   'phone.needSide': 'Vyber složku nebo cíl pro tuto stranu.',
   'access.askTitle': 'Povolit přístup k souborům',
   'access.askRun': 'Tato úloha používá složky v tomto telefonu, ale Android zatím ArrowLoopu nedal přístup k nim. Bez něj vypadají složky prázdné a nic se nesynchronizuje. Povolte přístup na další stránce a pak úlohu spusťte znovu.',
+  'access.askRunDialog': 'Tato úloha používá složky v tomto telefonu, ale Android zatím ArrowLoopu nedal přístup k nim. Bez něj vypadají složky prázdné a nic se nesynchronizuje. Povolte přístup v dialogu, který se hned otevře a pak úlohu spusťte znovu.',
   'access.askSaved': 'Úloha je uložená. Používá složky v tomto telefonu, ale Android zatím ArrowLoopu nedal přístup k nim, takže je nemůže synchronizovat. Povolte přístup na další stránce.',
+  'access.askSavedDialog': 'Úloha je uložená. Používá složky v tomto telefonu, ale Android zatím ArrowLoopu nedal přístup k nim, takže je nemůže synchronizovat. Povolte přístup v dialogu, který se hned otevře.',
   'access.notNow': 'Teď ne',
   'side.where': 'Kde je složka',
   'side.whereHint': 'Vyberte tento telefon nebo jeden ze svých cílů a pak složku v něm. Složky přidané v části Nastavení přes „Přidat složku z aplikace“ jsou v cíli Apps a fungují i bez „Přístup k souborům“.',

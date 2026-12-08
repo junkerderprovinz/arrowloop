@@ -1205,6 +1205,7 @@ const nl: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Bestandstoegang',
   'phone.permissionHint': 'Deze schakelaar is van Android. Tikken opent de pagina waar de toestemming wordt gegeven of ingetrokken.',
+  'phone.permissionHintDialog': 'Deze schakelaar is van Android. Tikken vraagt de toestemming in het dialoogvenster van Android. Intrekken kan op de pagina van de app in de instellingen van Android.',
   'phone.everyFloor': 'Android wekt ArrowLoop ongeveer elk kwartier, dus de taak loopt niet vaker dan dat.',
   'phone.accessNone': 'Deze Android-versie kent die toestemming niet, dus mappen moeten een voor een worden overgedragen.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const nl: Translations = {
   'phone.needSide': 'Kies een map of een doel voor deze kant.',
   'access.askTitle': 'Bestandstoegang toestaan',
   'access.askRun': 'Deze taak gebruikt mappen op deze telefoon, maar Android heeft ArrowLoop nog geen toegang tot die mappen gegeven. Zonder toegang lijken de mappen leeg en wordt er niets gesynchroniseerd. Sta de toegang toe op de volgende pagina en start de taak daarna opnieuw.',
+  'access.askRunDialog': 'Deze taak gebruikt mappen op deze telefoon, maar Android heeft ArrowLoop nog geen toegang tot die mappen gegeven. Zonder toegang lijken de mappen leeg en wordt er niets gesynchroniseerd. Sta de toegang toe in het dialoogvenster dat daarna verschijnt en start de taak daarna opnieuw.',
   'access.askSaved': 'De taak is opgeslagen. Hij gebruikt mappen op deze telefoon, maar Android heeft ArrowLoop nog geen toegang tot die mappen gegeven, dus hij kan ze niet synchroniseren. Sta de toegang toe op de volgende pagina.',
+  'access.askSavedDialog': 'De taak is opgeslagen. Hij gebruikt mappen op deze telefoon, maar Android heeft ArrowLoop nog geen toegang tot die mappen gegeven, dus hij kan ze niet synchroniseren. Sta de toegang toe in het dialoogvenster dat daarna verschijnt.',
   'access.notNow': 'Niet nu',
   'side.where': 'Waar de map staat',
   'side.whereHint': 'Kies deze telefoon of een van je doelen, en daarna de map daarin. Mappen die je in Instellingen toevoegt met "Map uit een app toevoegen" staan in het doel Apps en werken ook zonder "Bestandstoegang".',

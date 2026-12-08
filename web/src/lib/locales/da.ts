@@ -1205,6 +1205,7 @@ const da: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Filadgang',
   'phone.permissionHint': 'Denne kontakt tilhører Android. Et tryk åbner siden, hvor tilladelsen gives eller fjernes.',
+  'phone.permissionHintDialog': 'Denne kontakt tilhører Android. Et tryk beder om tilladelsen i Androids dialog. Den fjernes igen på appens side i Androids indstillinger.',
   'phone.everyFloor': 'Android vækker ArrowLoop cirka hvert kvarter, så jobbet kører ikke oftere end det.',
   'phone.accessNone': 'Denne Android-version kender ikke den tilladelse, så mapper skal overdrages en ad gangen.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const da: Translations = {
   'phone.needSide': 'Vælg en mappe eller et mål til denne side.',
   'access.askTitle': 'Tillad filadgang',
   'access.askRun': 'Dette job bruger mapper på denne telefon, men Android har endnu ikke givet ArrowLoop adgang til dem. Uden den ser mapperne tomme ud, og intet bliver synkroniseret. Tillad adgangen på næste side, og start så jobbet igen.',
+  'access.askRunDialog': 'Dette job bruger mapper på denne telefon, men Android har endnu ikke givet ArrowLoop adgang til dem. Uden den ser mapperne tomme ud, og intet bliver synkroniseret. Tillad adgangen i dialogen, der kommer frem, og start så jobbet igen.',
   'access.askSaved': 'Jobbet er gemt. Det bruger mapper på denne telefon, men Android har endnu ikke givet ArrowLoop adgang til dem, så det kan ikke synkronisere dem. Tillad adgangen på næste side.',
+  'access.askSavedDialog': 'Jobbet er gemt. Det bruger mapper på denne telefon, men Android har endnu ikke givet ArrowLoop adgang til dem, så det kan ikke synkronisere dem. Tillad adgangen i dialogen, der kommer frem.',
   'access.notNow': 'Ikke nu',
   'side.where': 'Hvor mappen ligger',
   'side.whereHint': 'Vælg denne telefon eller et af dine mål, og derefter mappen i det. Mapper, du tilføjer under Indstillinger med "Tilføj en mappe fra en app", ligger i målet Apps og virker også uden "Filadgang".',

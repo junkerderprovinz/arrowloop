@@ -1205,6 +1205,7 @@ const it: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Accesso ai file',
   'phone.permissionHint': 'Questo interruttore appartiene ad Android. Toccarlo apre la pagina dove il permesso si concede o si revoca.',
+  'phone.permissionHintDialog': 'Questo interruttore appartiene ad Android. Toccarlo chiede il permesso nella finestra di dialogo di Android. Per revocarlo, usa la pagina dell\'app nelle impostazioni di Android.',
   'phone.everyFloor': 'Android sveglia ArrowLoop circa ogni quindici minuti, quindi il lavoro non parte più spesso.',
   'phone.accessNone': 'Questa versione di Android non conosce quel permesso, quindi le cartelle vanno consegnate una alla volta.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const it: Translations = {
   'phone.needSide': 'Scegli una cartella o una destinazione per questo lato.',
   'access.askTitle': 'Consenti l\'accesso ai file',
   'access.askRun': 'Questo lavoro usa cartelle di questo telefono, ma Android non ha ancora dato ad ArrowLoop l\'accesso. Senza, le cartelle sembrano vuote e non viene sincronizzato niente. Consenti l\'accesso nella pagina successiva, poi avvia di nuovo il lavoro.',
+  'access.askRunDialog': 'Questo lavoro usa cartelle di questo telefono, ma Android non ha ancora dato ad ArrowLoop l\'accesso. Senza, le cartelle sembrano vuote e non viene sincronizzato niente. Consenti l\'accesso nella finestra di dialogo che si apre subito dopo, poi avvia di nuovo il lavoro.',
   'access.askSaved': 'Il lavoro è salvato. Usa cartelle di questo telefono, ma Android non ha ancora dato ad ArrowLoop l\'accesso, quindi non può sincronizzarle. Consenti l\'accesso nella pagina successiva.',
+  'access.askSavedDialog': 'Il lavoro è salvato. Usa cartelle di questo telefono, ma Android non ha ancora dato ad ArrowLoop l\'accesso, quindi non può sincronizzarle. Consenti l\'accesso nella finestra di dialogo che si apre subito dopo.',
   'access.notNow': 'Non ora',
   'side.where': 'Dove si trova la cartella',
   'side.whereHint': 'Scegli questo telefono o una delle tue destinazioni, poi la cartella al suo interno. Le cartelle che aggiungi in Impostazioni con «Aggiungi una cartella da un\'app» si trovano nella destinazione Apps e funzionano anche senza «Accesso ai file».',

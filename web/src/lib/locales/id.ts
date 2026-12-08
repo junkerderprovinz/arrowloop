@@ -1205,6 +1205,7 @@ const id: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Akses berkas',
   'phone.permissionHint': 'Sakelar ini milik Android. Ketukan membuka halaman tempat izin diberikan atau dicabut.',
+  'phone.permissionHintDialog': 'Sakelar ini milik Android. Ketukan meminta izin lewat dialog Android. Untuk mencabutnya lagi, buka halaman aplikasi di setelan Android.',
   'phone.everyFloor': 'Android membangunkan ArrowLoop kira-kira setiap lima belas menit, jadi tugas tidak berjalan lebih sering dari itu.',
   'phone.accessNone': 'Versi Android ini tidak mengenal izin tersebut, jadi folder harus diserahkan satu per satu.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const id: Translations = {
   'phone.needSide': 'Pilih folder atau tujuan untuk sisi ini.',
   'access.askTitle': 'Izinkan akses berkas',
   'access.askRun': 'Tugas ini memakai folder di ponsel ini, tetapi Android belum memberi ArrowLoop akses ke folder itu. Tanpa akses, folder terlihat kosong dan tidak ada yang disinkronkan. Izinkan akses di halaman berikutnya, lalu jalankan tugas lagi.',
+  'access.askRunDialog': 'Tugas ini memakai folder di ponsel ini, tetapi Android belum memberi ArrowLoop akses ke folder itu. Tanpa akses, folder terlihat kosong dan tidak ada yang disinkronkan. Izinkan akses di dialog yang muncul berikutnya, lalu jalankan tugas lagi.',
   'access.askSaved': 'Tugas sudah disimpan. Tugas ini memakai folder di ponsel ini, tetapi Android belum memberi ArrowLoop akses ke folder itu, jadi tugas ini belum bisa menyinkronkannya. Izinkan akses di halaman berikutnya.',
+  'access.askSavedDialog': 'Tugas sudah disimpan. Tugas ini memakai folder di ponsel ini, tetapi Android belum memberi ArrowLoop akses ke folder itu, jadi tugas ini belum bisa menyinkronkannya. Izinkan akses di dialog yang muncul berikutnya.',
   'access.notNow': 'Nanti saja',
   'side.where': 'Lokasi folder',
   'side.whereHint': 'Pilih ponsel ini atau salah satu tujuanmu, lalu folder di dalamnya. Folder yang kamu tambahkan di Pengaturan lewat "Tambah folder dari aplikasi" ada di tujuan Apps dan tetap jalan tanpa "Akses berkas".',

@@ -1205,6 +1205,7 @@ const tr: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Dosya erişimi',
   'phone.permissionHint': 'Bu anahtar Android\'e aittir. Dokunmak, iznin verildiği ya da geri alındığı sayfayı açar.',
+  'phone.permissionHintDialog': 'Bu anahtar Android\'e aittir. Dokunmak, Android\'in iletişim kutusunda izni ister. İzni geri almak için Android ayarlarındaki uygulama sayfasını kullan.',
   'phone.everyFloor': 'Android, ArrowLoop’u yaklaşık on beş dakikada bir uyandırır, bu yüzden iş bundan daha sık çalışmaz.',
   'phone.accessNone': 'Bu Android sürümü böyle bir izni tanımıyor, bu yüzden klasörlerin teker teker verilmesi gerekiyor.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const tr: Translations = {
   'phone.needSide': 'Bu taraf için bir klasör ya da hedef seç.',
   'access.askTitle': 'Dosya erişimine izin ver',
   'access.askRun': 'Bu iş bu telefondaki klasörleri kullanıyor, ama Android henüz ArrowLoop\'a bu klasörlere erişim vermedi. Erişim olmadan klasörler boş görünür ve hiçbir şey eşitlenmez. Sonraki sayfada erişime izin ver, sonra işi yeniden başlat.',
+  'access.askRunDialog': 'Bu iş bu telefondaki klasörleri kullanıyor, ama Android henüz ArrowLoop\'a bu klasörlere erişim vermedi. Erişim olmadan klasörler boş görünür ve hiçbir şey eşitlenmez. Açılacak iletişim kutusunda erişime izin ver, sonra işi yeniden başlat.',
   'access.askSaved': 'İş kaydedildi. Bu telefondaki klasörleri kullanıyor, ama Android henüz ArrowLoop\'a bu klasörlere erişim vermedi, bu yüzden onları eşitleyemiyor. Sonraki sayfada erişime izin ver.',
+  'access.askSavedDialog': 'İş kaydedildi. Bu telefondaki klasörleri kullanıyor, ama Android henüz ArrowLoop\'a bu klasörlere erişim vermedi, bu yüzden onları eşitleyemiyor. Açılacak iletişim kutusunda erişime izin ver.',
   'access.notNow': 'Şimdi değil',
   'side.where': 'Klasörün yeri',
   'side.whereHint': 'Bu telefonu ya da hedeflerinden birini seç, sonra içindeki klasörü. Ayarlar bölümünde "Uygulamadan klasör ekle" ile eklediğin klasörler Apps hedefindedir ve "Dosya erişimi" olmadan da çalışır.',

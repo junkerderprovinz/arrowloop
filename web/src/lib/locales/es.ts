@@ -1205,6 +1205,7 @@ const es: Translations = {
   // German and a second table would drift from the first.
   'phone.access': 'Acceso a los archivos',
   'phone.permissionHint': 'Este interruptor lo controla Android. Al tocarlo se abre la página donde se concede o se retira el permiso.',
+  'phone.permissionHintDialog': 'Este interruptor lo controla Android. Al tocarlo, Android pide el permiso en un diálogo. Para retirarlo, usa la página de la app en los ajustes de Android.',
   'phone.everyFloor': 'Android despierta ArrowLoop más o menos cada quince minutos, así que la tarea no se ejecuta más a menudo.',
   'phone.accessNone': 'Esta versión de Android no conoce ese permiso, así que las carpetas hay que entregarlas de una en una.',
   'phone.appData': 'Android/data',
@@ -1312,7 +1313,9 @@ const es: Translations = {
   'phone.needSide': 'Elige una carpeta o un destino para este lado.',
   'access.askTitle': 'Permitir el acceso a los archivos',
   'access.askRun': 'Esta tarea usa carpetas de este teléfono, pero Android todavía no le ha dado acceso a ArrowLoop. Sin él, las carpetas parecen vacías y no se sincroniza nada. Permite el acceso en la página siguiente y vuelve a ejecutar la tarea.',
+  'access.askRunDialog': 'Esta tarea usa carpetas de este teléfono, pero Android todavía no le ha dado acceso a ArrowLoop. Sin él, las carpetas parecen vacías y no se sincroniza nada. Permite el acceso en el diálogo que aparece a continuación y vuelve a ejecutar la tarea.',
   'access.askSaved': 'La tarea se ha guardado. Usa carpetas de este teléfono, pero Android todavía no le ha dado acceso a ArrowLoop, así que no puede sincronizarlas. Permite el acceso en la página siguiente.',
+  'access.askSavedDialog': 'La tarea se ha guardado. Usa carpetas de este teléfono, pero Android todavía no le ha dado acceso a ArrowLoop, así que no puede sincronizarlas. Permite el acceso en el diálogo que aparece a continuación.',
   'access.notNow': 'Ahora no',
   'side.where': 'Dónde está la carpeta',
   'side.whereHint': 'Elige este teléfono o uno de tus destinos, y luego la carpeta. Las carpetas que añades en Ajustes con «Añadir una carpeta de una aplicación» están en el destino Apps y funcionan sin «Acceso a los archivos».',

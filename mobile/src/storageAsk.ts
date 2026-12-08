@@ -1,3 +1,6 @@
+/** Whether Android asks for file access in a dialog, which it does before Android 11. */
+const asksInDialog = (sdk: number) => sdk < 30;
+
 /** What asking for file access needs from Android, kept apart so the order can be tested. */
 export type StorageWays = {
   /** Android's API level. */
@@ -15,7 +18,14 @@ export type StorageWays = {
  * app's own settings page is the only place left to grant it.
  */
 export async function askStorage(ways: StorageWays): Promise<void> {
-  if (ways.sdk >= 30) return ways.openStorageSettings();
+  if (!asksInDialog(ways.sdk)) return ways.openStorageSettings();
   const answers = await ways.request();
   if (answers.includes("never_ask_again")) await ways.openAppSettings();
+}
+
+/** The keys that tell the user where Android grants file access on this version of it. */
+export function accessWords(sdk: number) {
+  return asksInDialog(sdk)
+    ? ({ hint: "phone.permissionHintDialog", askRun: "access.askRunDialog", askSaved: "access.askSavedDialog" } as const)
+    : ({ hint: "phone.permissionHint", askRun: "access.askRun", askSaved: "access.askSaved" } as const);
 }
