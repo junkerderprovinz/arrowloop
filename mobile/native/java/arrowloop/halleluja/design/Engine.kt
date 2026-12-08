@@ -50,6 +50,9 @@ object Engine {
      */
     private val asked: MutableSet<Process> = Collections.synchronizedSet(HashSet())
 
+    /** Counts the stops, so a restart that waited through one does not bring the engine back. */
+    private var stops = 0
+
     @Volatile
     private var token: String? = null
 
@@ -225,8 +228,21 @@ object Engine {
      * call started it. The screens and the wake-up service both start it, and
      * only the caller that started it may stop it.
      */
-    @Synchronized
     fun start(context: Context): Boolean {
+        awaitStopped()
+        return launch(context)
+    }
+
+    /**
+     * Waits for the engines sent SIGTERM. One stopped a moment ago answers
+     * until its runs have wound down, and would be taken for one that goes on
+     * running. Waited for outside the lock, so stop stays quick on the main
+     * thread.
+     */
+    private fun awaitStopped() = synchronized(asked) { asked.toList() }.forEach(::awaitExit)
+
+    @Synchronized
+    private fun launch(context: Context): Boolean {
         // Before the checks below, since an engine an earlier process of this
         // app left running reads the same files.
         followNameservers(context)
@@ -341,6 +357,7 @@ object Engine {
             it.destroy()
         }
         process = null
+        stops++
         AppData.stop()
     }
 
@@ -349,19 +366,16 @@ object Engine {
      * engine this process started can be; any other picks the change up when
      * it next starts.
      */
-    @Synchronized
     fun restart(context: Context) {
-        val old = process ?: return
-        asked.add(old)
-        old.destroy()
-        // An engine still running would answer the probe in start, which
-        // would then leave it be and start nothing.
-        if (!old.waitFor(10, TimeUnit.SECONDS)) {
-            old.destroyForcibly()
-            old.waitFor()
+        val since = synchronized(this) {
+            val old = process ?: return
+            asked.add(old)
+            old.destroy()
+            process = null
+            stops
         }
-        process = null
-        start(context)
+        awaitStopped()
+        synchronized(this) { if (stops == since) launch(context) }
     }
 
     /**
@@ -380,4 +394,15 @@ object Engine {
 internal fun engineCommand(binary: String, config: String, forScreens: Boolean): List<String> {
     val command = listOf(binary, "web", "-config", config)
     return if (forScreens) command else command + "-no-start-runs"
+}
+
+/**
+ * Waits for an engine sent SIGTERM to exit, and kills one that takes longer
+ * than its runs get to wind down (shutdownGrace in internal/cli/cmd_web.go).
+ */
+internal fun awaitExit(engine: Process) {
+    if (!engine.waitFor(10, TimeUnit.SECONDS)) {
+        engine.destroyForcibly()
+        engine.waitFor()
+    }
 }

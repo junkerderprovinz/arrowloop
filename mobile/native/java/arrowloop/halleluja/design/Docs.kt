@@ -17,6 +17,7 @@ import org.json.JSONObject
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
+import java.io.Closeable
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.FileNotFoundException
@@ -42,6 +43,7 @@ object Docs {
 
     private const val TAG = "ArrowLoop"
     private const val TIMES = "docTimes"
+    private const val NAMES = "docNames"
     private const val CHUNK = 64 * 1024
 
     private val COLUMNS = arrayOf(
@@ -57,30 +59,37 @@ object Docs {
     private var server: LocalServerSocket? = null
 
     /** The folders granted so far, in the order they were added, named apart. */
+    @Synchronized
     fun folders(context: Context): List<Folder> {
-        val taken = HashSet<String>()
-        return context.contentResolver.persistedUriPermissions
+        val grants = context.contentResolver.persistedUriPermissions
             .filter { it.isReadPermission && DocumentsContract.isTreeUri(it.uri) }
             .sortedBy { it.persistedTime }
-            .map { grant ->
-                val base = folderName(context, grant.uri)
-                var name = base
-                var n = 2
-                while (!taken.add(name)) name = "$base ${n++}"
-                Folder(name, grant.uri, appLabel(context, grant.uri))
-            }
+            .map { it.uri }
+        val names = context.getSharedPreferences(NAMES, Context.MODE_PRIVATE)
+        val kept = names.all.mapNotNull { (uri, name) -> (name as? String)?.let { uri to it } }.toMap()
+        val given = folderNames(
+            grants.map { it.toString() },
+            kept,
+            treeId = { usable(DocumentsContract.getTreeDocumentId(Uri.parse(it))) },
+        ) { displayName(context, Uri.parse(it))?.let(::usable) }
+        if (given.keep.isNotEmpty()) {
+            names.edit().apply { given.keep.forEach { (uri, name) -> putString(uri, name) } }.apply()
+        }
+        return grants.map { Folder(given.names.getValue(it.toString()), it, appLabel(context, it)) }
     }
 
-    private fun folderName(context: Context, tree: Uri): String {
+    /** The folder's name from its app, or null while the app does not answer, as while its SD card is out. */
+    private fun displayName(context: Context, tree: Uri): String? {
         val root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-        val name = try {
+        return try {
             context.contentResolver.query(root, arrayOf(Document.COLUMN_DISPLAY_NAME), null, null, null)
                 ?.use { if (it.moveToFirst()) it.getString(0) else null }
         } catch (e: Exception) {
             null
         }
-        return (name ?: DocumentsContract.getTreeDocumentId(tree)).replace('/', '_').ifBlank { "folder" }
     }
+
+    private fun usable(name: String) = name.replace('/', '_').ifBlank { "folder" }
 
     private fun appLabel(context: Context, tree: Uri): String {
         val pm = context.packageManager
@@ -96,6 +105,7 @@ object Docs {
         Engine.restart(context)
     }
 
+    /** Gives the grant back. Its name stays taken, so no other folder inherits the jobs that used it. */
     fun remove(context: Context, uri: Uri) {
         val all = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         try {
@@ -134,7 +144,11 @@ object Docs {
                     Log.w(TAG, "shared folders: ${e.message}")
                     break
                 }
-                Thread { conn.use { answer(context, it) } }.apply { isDaemon = true }.start()
+                Thread {
+                    exchange(conn) { answer(context, conn) }?.let {
+                        Log.w(TAG, "shared folders: a request broke off: ${it.javaClass.simpleName} ${it.message}")
+                    }
+                }.apply { isDaemon = true }.start()
             }
         }.apply { isDaemon = true }.start()
         return socket
@@ -465,4 +479,52 @@ object Docs {
     /** Whether some app on the phone answers the folder picker. */
     fun canPick(context: Context): Boolean =
         context.packageManager.queryIntentActivities(pickIntent(), PackageManager.MATCH_DEFAULT_ONLY).isNotEmpty()
+}
+
+/** The names the granted folders go by, by tree URI, and the new ones among them to keep from now on. */
+internal class FolderNames(val names: Map<String, String>, val keep: Map<String, String>)
+
+/**
+ * Names the granted folders, given in the order they were added. A folder
+ * keeps the name it was first given, kept says which, and no other folder
+ * ever takes it: jobs find their folder by that name, and a name passed on
+ * would point them at another app's files. A new folder goes by the name its
+ * app gives it, numbered when that is taken. One whose app does not answer
+ * goes by treeId until it does, and so do the new folders after it, whose
+ * numbers its name may still change.
+ */
+internal fun folderNames(
+    grants: List<String>,
+    kept: Map<String, String>,
+    treeId: (String) -> String,
+    named: (String) -> String?,
+): FolderNames {
+    val taken = HashSet(kept.values)
+    val keep = HashMap<String, String>()
+    var sure = true
+    val names = grants.associateWith { uri ->
+        kept[uri] ?: run {
+            val given = named(uri)
+            if (given == null) sure = false
+            val first = given ?: treeId(uri)
+            var name = first
+            var n = 2
+            while (!taken.add(name)) name = "$first ${n++}"
+            if (sure) keep[uri] = name
+            name
+        }
+    }
+    return FolderNames(names, keep)
+}
+
+/**
+ * Runs one request on conn and closes it, returning what broke it off. The
+ * engine hangs up mid-file whenever it is stopped or its spool fails, and an
+ * exception left to a connection's thread would end the whole app.
+ */
+internal fun exchange(conn: Closeable, work: () -> Unit): Exception? = try {
+    conn.use { work() }
+    null
+} catch (e: Exception) {
+    e
 }

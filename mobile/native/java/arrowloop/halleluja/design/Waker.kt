@@ -8,6 +8,8 @@ import android.os.Build
 import android.os.PersistableBundle
 import android.provider.MediaStore
 import android.util.Log
+import java.io.File
+import java.io.IOException
 
 /**
  * Registers the Android jobs that wake the app, so no foreground service and
@@ -26,6 +28,9 @@ object Waker {
 
     /** The first of a range of ids, one per job an automation app asked to start. */
     private const val START = 0x1000
+
+    /** The id each job's deferred start is scheduled under, by job. */
+    private const val START_IDS = "startIds"
 
     /** The extra naming the job to start, by id or StartJob.ALL. */
     const val START_JOB = "job"
@@ -91,11 +96,15 @@ object Waker {
      * foreground service. Expedited from Android 12 on, so it goes as soon as
      * Android allows, and one id per job, so asking twice starts it once.
      */
+    @Synchronized
     fun startJob(context: Context, job: String) {
         val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
         val service = ComponentName(context, SyncJobService::class.java)
         val extras = PersistableBundle().apply { putString(START_JOB, job) }
-        val id = START + (job.hashCode() and 0xfff)
+        val ids = context.getSharedPreferences(START_IDS, Context.MODE_PRIVATE)
+        val known = ids.all.mapNotNull { (asked, id) -> (id as? Int)?.let { asked to it } }.toMap()
+        val id = startId(known, job)
+        if (job !in known) ids.edit().putInt(job, id).apply()
         fun builder() = JobInfo.Builder(id, service).setExtras(extras)
         // Android refuses an expedited job once the app's quota for them is
         // spent, and some versions one without any condition. The plain job
@@ -114,6 +123,35 @@ object Waker {
         }
     }
 
+    /**
+     * Arms the wake-ups while the configuration has a job, and disarms them
+     * once it has none: every wake-up starts the engine in the foreground,
+     * which without a job is battery spent on nothing. A timer already armed
+     * is left as it is, since scheduling it again starts its period over; the
+     * content trigger does not survive a reboot.
+     */
+    fun follow(context: Context) {
+        val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
+        val jobs = try {
+            hasJobs(File(Engine.home(context), "arrowloop.json").readText())
+        } catch (_: IOException) {
+            false
+        }
+        when {
+            !jobs -> disarm(context)
+            scheduler.getPendingJob(TIMER) == null -> arm(context)
+            scheduler.getPendingJob(WATCH) == null -> watch(context)
+        }
+    }
+
+    /**
+     * The id job's deferred start goes under: the one it had before, else the
+     * next free one. Scheduling under an id in use replaces that job, so no
+     * two jobs may share one.
+     */
+    internal fun startId(known: Map<String, Int>, job: String): Int =
+        known[job] ?: ((known.values.maxOrNull() ?: (START - 1)) + 1)
+
     fun disarm(context: Context) {
         val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
         scheduler.cancel(TIMER)
@@ -121,3 +159,10 @@ object Waker {
         Log.i(TAG, "waking disarmed")
     }
 }
+
+/**
+ * Reports whether the engine's configuration holds a job: a jobs list that
+ * starts with an object. A text search rather than a parse, since a broadcast
+ * receiver has only seconds to run; a group lists its jobs by id, as strings.
+ */
+internal fun hasJobs(config: String): Boolean = Regex(""""jobs"\s*:\s*\[\s*\{""").containsMatchIn(config)

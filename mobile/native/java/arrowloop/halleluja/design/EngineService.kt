@@ -10,7 +10,9 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Binder
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.util.Log
@@ -38,18 +40,24 @@ class EngineService : Service() {
     @Volatile
     private var ours = false
 
-    /** Whether a run is under way. Only the thread doing it clears this. */
+    /** Whether a run is under way. Only its wrap-up clears this. */
     private val running = AtomicBoolean(false)
 
     /** Whether Android stopped the job this run was going on in. */
     @Volatile
     private var cut = false
 
+    /** Whether the person stopped the run, on the notification or in Settings. */
+    @Volatile
+    private var stopped = false
+
     /** Whether the service is up to keep a run the screens started on the network. */
     private val guarding = AtomicBoolean(false)
 
     /** What automation apps asked to start, by job id or StartJob.ALL, for the run to take on. */
     private val asked = ConcurrentLinkedQueue<String>()
+
+    private val main = Handler(Looper.getMainLooper())
 
     override fun onBind(intent: Intent?): IBinder = Run()
 
@@ -61,6 +69,8 @@ class EngineService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
+                stopped = true
+                asked.clear()
                 guarding.set(false)
                 finish()
                 return START_NOT_STICKY
@@ -118,6 +128,14 @@ class EngineService : Service() {
      */
     private fun begin(wake: Boolean, changed: Boolean = false, then: () -> Unit = {}): Boolean {
         if (!running.compareAndSet(false, true)) return false
+        go(wake, changed, then)
+        return true
+    }
+
+    /** Does the run under way on a thread of its own, starting the engine again if a stop took it. */
+    private fun go(wake: Boolean, changed: Boolean, then: () -> Unit) {
+        cut = false
+        stopped = false
 
         // The run conditions matter most when no screen is open.
         Device.watch(this)
@@ -128,10 +146,12 @@ class EngineService : Service() {
             // open the engine belongs to the screens, and stopping it would
             // blank them.
             if (Engine.start(this)) ours = true
-            work(wake, changed)
-            then()
+            val failed = !work(wake, changed)
+            // On the main thread, where the starts arrive: one asked for
+            // after the run last looked is either taken on there, or finds
+            // no run under way and begins its own.
+            main.post { wrapUp(then, failed) }
         }.start()
-        return true
     }
 
     /**
@@ -177,6 +197,7 @@ class EngineService : Service() {
         /** Ends the run because Android is stopping the job. */
         fun stop() {
             cut = true
+            asked.clear()
             release()
         }
     }
@@ -184,9 +205,9 @@ class EngineService : Service() {
     /**
      * Asks the engine to run whatever its cron expressions say is due after a
      * wake-up, then starts what automation apps asked for. Both block until the
-     * copying is done, hence the thread.
+     * copying is done, hence the thread. Reports whether the run got through.
      */
-    private fun work(wake: Boolean, changed: Boolean) {
+    private fun work(wake: Boolean, changed: Boolean): Boolean {
         try {
             waitForEngine()
             Device.awaitUnblocked(this)
@@ -205,22 +226,26 @@ class EngineService : Service() {
                 Log.i(TAG, "started on request, ran ${it.ran} job(s), ${it.failed} failed")
                 report(it)
             }
+            return true
         } catch (e: Exception) {
             Log.w(TAG, "woke and could not run: ${e.javaClass.simpleName} ${e.message}")
             // A reason this app authored is shown translated, anything else as
             // the raw message.
-            val why = when {
-                cut -> getString(R.string.notify_failed_cut)
-                e is Silent -> getString(e.said, *e.args)
-                else -> e.message ?: ""
-            }
-            tell(CHANNEL_FAILED, FAILED_ID, getString(R.string.notify_failed), why)
-        } finally {
-            finish()
-            // After stopSelf, so a wake-up arriving in between cannot start a
-            // run in a service that is about to stop.
-            running.set(false)
+            tellFailed { if (e is Silent) getString(e.said, *e.args) else e.message ?: "" }
+            return false
         }
+    }
+
+    /** Ends the run and calls then, unless starts were asked for meanwhile, which the run goes on with. */
+    private fun wrapUp(then: () -> Unit, failed: Boolean) {
+        if (carriesOn(asked.isNotEmpty(), failed, stopped)) {
+            go(wake = false, changed = false, then)
+            return
+        }
+        asked.clear()
+        finish()
+        running.set(false)
+        then()
     }
 
     /**
@@ -233,11 +258,24 @@ class EngineService : Service() {
         due.found.forEach(::tellFound)
         due.gone.forEach(::tellGone)
         if (due.failed > 0) {
-            tell(CHANNEL_FAILED, FAILED_ID, getString(R.string.notify_failed), whyFailed(due))
+            tellFailed { whyFailed(due) }
             return
         }
         if (!due.changed()) return
         tell(CHANNEL_DONE, DONE_ID, getString(R.string.notify_done), doneWhat(due))
+    }
+
+    /**
+     * Posts that the run failed. The engine answers a run it was stopped in
+     * the middle of like any other failure, so how it ended is decided here.
+     */
+    private fun tellFailed(why: () -> String) {
+        val detail = when (failedNote(cut, stopped)) {
+            FailedNote.NONE -> return
+            FailedNote.CUT -> getString(R.string.notify_failed_cut)
+            FailedNote.REASON -> why()
+        }
+        tell(CHANNEL_FAILED, FAILED_ID, getString(R.string.notify_failed), detail)
     }
 
     /**
@@ -313,34 +351,6 @@ class EngineService : Service() {
      * log.
      */
     private class Silent(val said: Int, log: String, vararg val args: Any) : IllegalStateException(log)
-
-    /** The summary of one wake-up, as the engine reports it. */
-    private data class Due(
-        val ran: Int = 0,
-        val failed: Int = 0,
-        val copied: Int = 0,
-        val moved: Int = 0,
-        val trashed: Int = 0,
-        val deleted: Int = 0,
-        val conflicts: Int = 0,
-        val reason: String = "",
-        val failedJob: String = "",
-        /** The kind of failure the engine named in reason, and its figures; internal/failure. */
-        val failure: String = "",
-        val params: Map<String, String> = emptyMap(),
-        val found: List<Found> = emptyList(),
-        val gone: List<Gone> = emptyList(),
-        /** The HTTP status of a start the engine turned down, counted in failed. */
-        val refused: Int = 0,
-    ) {
-        fun changed() = copied + moved + trashed + deleted + conflicts > 0
-    }
-
-    /** A new finding the engine thinks somebody should hear of. */
-    private data class Found(val job: String, val kind: String, val held: Boolean)
-
-    /** A job whose server has been out of reach for longer than it may be overdue, and when it last synced. */
-    private data class Gone(val job: String, val since: Long)
 
     private fun runDueNow(changed: Boolean): Due {
         val call = Engine.connect(this, "/api/run-due")
@@ -466,35 +476,22 @@ class EngineService : Service() {
         for (seen in jobs) {
             val since = before[seen.job.id] ?: continue
             for (run in seen.runs.filter { it.optLong("ID") > since && !it.optBoolean("Running") }) {
-                val err = run.optString("Err")
-                if (err.isNotEmpty()) {
-                    due = if (due.failed > 0) {
-                        due.copy(ran = due.ran + 1, failed = due.failed + 1)
-                    } else {
-                        val failure = run.optJSONObject("Failure")
-                        due.copy(
-                            ran = due.ran + 1,
-                            failed = 1,
-                            reason = "${seen.name}: $err",
-                            failedJob = seen.name,
-                            failure = failure?.optString("code") ?: "",
-                            params = failure?.optJSONObject("params")?.let { p ->
-                                p.keys().asSequence().associateWith { p.optString(it) }
-                            } ?: emptyMap(),
-                        )
-                    }
-                    continue
-                }
-                // What a job without a trash counts as trashed is gone for good.
-                val gone = run.optInt("Trashed")
-                val noTrash = run.optBoolean("NoTrash")
-                due = due.copy(
-                    ran = due.ran + 1,
-                    copied = due.copied + run.optInt("Copied"),
-                    moved = due.moved + run.optInt("Moved"),
-                    trashed = due.trashed + if (noTrash) 0 else gone,
-                    deleted = due.deleted + if (noTrash) gone else 0,
-                    conflicts = due.conflicts + run.optInt("Conflicts"),
+                val failure = run.optJSONObject("Failure")
+                due = due.with(
+                    Ran(
+                        job = seen.name,
+                        err = run.optString("Err"),
+                        stopped = run.optBoolean("Stopped"),
+                        failure = failure?.optString("code") ?: "",
+                        params = failure?.optJSONObject("params")?.let { p ->
+                            p.keys().asSequence().associateWith { p.optString(it) }
+                        } ?: emptyMap(),
+                        copied = run.optInt("Copied"),
+                        moved = run.optInt("Moved"),
+                        trashed = run.optInt("Trashed"),
+                        noTrash = run.optBoolean("NoTrash"),
+                        conflicts = run.optInt("Conflicts"),
+                    ),
                 )
             }
         }
@@ -564,6 +561,7 @@ class EngineService : Service() {
     override fun onTimeout(startId: Int, fgsType: Int) {
         Log.w(TAG, "Android ended the run: the day's time for background sync is used up")
         guarding.set(false)
+        asked.clear()
         finish()
     }
 
@@ -737,6 +735,101 @@ class EngineService : Service() {
             false
         }
     }
+}
+
+/** The summary of one wake-up, as the engine reports it. */
+internal data class Due(
+    val ran: Int = 0,
+    val failed: Int = 0,
+    val copied: Int = 0,
+    val moved: Int = 0,
+    val trashed: Int = 0,
+    val deleted: Int = 0,
+    val conflicts: Int = 0,
+    val reason: String = "",
+    val failedJob: String = "",
+    /** The kind of failure the engine named in reason, and its figures; internal/failure. */
+    val failure: String = "",
+    val params: Map<String, String> = emptyMap(),
+    val found: List<Found> = emptyList(),
+    val gone: List<Gone> = emptyList(),
+    /** The HTTP status of a start the engine turned down, counted in failed. */
+    val refused: Int = 0,
+) {
+    fun changed() = copied + moved + trashed + deleted + conflicts > 0
+}
+
+/** A new finding the engine thinks somebody should hear of. */
+internal data class Found(val job: String, val kind: String, val held: Boolean)
+
+/** A job whose server has been out of reach for longer than it may be overdue, and when it last synced. */
+internal data class Gone(val job: String, val since: Long)
+
+/** A finished run of a job, as /api/jobs lists it among the job's recent runs. */
+internal data class Ran(
+    val job: String,
+    val err: String = "",
+    /** Somebody stopped it, or it ended with the engine; history.Run.Stopped. */
+    val stopped: Boolean = false,
+    val failure: String = "",
+    val params: Map<String, String> = emptyMap(),
+    val copied: Int = 0,
+    val moved: Int = 0,
+    val trashed: Int = 0,
+    val noTrash: Boolean = false,
+    val conflicts: Int = 0,
+)
+
+/**
+ * The summary with run added. A stopped run has no error, yet what it left
+ * undone is still owed, so it counts as failed, as RunDue in
+ * internal/daemon/due.go counts it. What a job without a trash trashed is
+ * gone for good.
+ */
+internal fun Due.with(run: Ran): Due {
+    val failure = when {
+        run.err.isNotEmpty() -> run.failure
+        run.stopped -> "stopped"
+        else -> return copy(
+            ran = ran + 1,
+            copied = copied + run.copied,
+            moved = moved + run.moved,
+            trashed = trashed + if (run.noTrash) 0 else run.trashed,
+            deleted = deleted + if (run.noTrash) run.trashed else 0,
+            conflicts = conflicts + run.conflicts,
+        )
+    }
+    if (failed > 0) return copy(ran = ran + 1, failed = failed + 1)
+    return copy(
+        ran = ran + 1,
+        failed = 1,
+        reason = "${run.job}: ${run.err.ifEmpty { "stopped" }}",
+        failedJob = run.job,
+        failure = failure,
+        params = run.params,
+    )
+}
+
+/**
+ * Whether a run that ended goes on with the starts asked for meanwhile. One
+ * that failed has told the failure, and its starts would fail the same way
+ * again. One the person stopped failed for the stop alone, and a start asked
+ * for after it has not been tried yet.
+ */
+internal fun carriesOn(waiting: Boolean, failed: Boolean, stopped: Boolean): Boolean =
+    waiting && (!failed || stopped)
+
+/** How a failed run is told. */
+internal enum class FailedNote { REASON, CUT, NONE }
+
+/**
+ * A run Android cut short is told with the way to give runs more time, and
+ * one the person stopped is not told at all, since they asked for it.
+ */
+internal fun failedNote(cut: Boolean, stopped: Boolean): FailedNote = when {
+    stopped -> FailedNote.NONE
+    cut -> FailedNote.CUT
+    else -> FailedNote.REASON
 }
 
 /**
