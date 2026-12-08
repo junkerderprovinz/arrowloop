@@ -54,6 +54,19 @@ function wrap(node: ReactNode) {
   render(<ToastProvider>{node}</ToastProvider>)
 }
 
+/** The card a node stands on, and whether that card carries a heading badge. */
+function cardOf(node: Element) {
+  const card = node.closest('[data-glim="Card"]')
+  return { card, headed: !!card?.querySelector(':scope > .glim-panel-heading') }
+}
+
+/** Whether any card around a node carries a heading badge. */
+function underHeading(node: Element): boolean {
+  const { card, headed } = cardOf(node)
+  if (!card) return false
+  return headed || (!!card.parentElement && underHeading(card.parentElement))
+}
+
 describe('the trash', () => {
   const side: TrashSide = {
     job: 'docs', side: 'left', store: '', dir: '', total: 1, bytes: 10, mark: 'm',
@@ -226,12 +239,6 @@ describe('the anomalies', () => {
     expect(screen.queryByText('Nothing open')).toBeNull()
   })
 
-  /** The card a node stands on, and whether that card carries a heading badge. */
-  const cardOf = (node: Element) => {
-    const card = node.closest('[data-glim="Card"]')
-    return { card, headed: !!card?.querySelector(':scope > .glim-panel-heading') }
-  }
-
   it('gives every finding a card of its own, with no heading badge', () => {
     page()
     for (const id of ['c', 'w']) {
@@ -327,6 +334,30 @@ describe('the history', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Findings' }))
     expect(document.getElementById('finding-z')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Filter by Severity' })).toBeTruthy()
+    localStorage.clear()
+  })
+
+  it('gives every closed finding a card of its own, as Anomalies does', () => {
+    const closed = (id: string): Finding => ({
+      id, job: 'docs', kind: 'overdue', severity: 'warning', held: false, since: '2027-03-01T03:00:00Z', seen: '', open: false, closed: '2027-03-02T03:00:00Z',
+    })
+    wrap(<History runs={[]} jobs={[]} closed={[closed('y'), closed('z')]} onFindingChanged={() => undefined} />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Findings' }))
+    for (const id of ['y', 'z']) {
+      const said = document.getElementById(`finding-${id}`)!.querySelector('p')!
+      expect(cardOf(said).card?.closest('[id^="finding-"]')?.id).toBe(`finding-${id}`)
+      expect(underHeading(said)).toBe(false)
+    }
+    expect(underHeading(screen.getByRole('columnheader', { name: /Severity/ }))).toBe(false)
+    localStorage.clear()
+  })
+
+  it('says so on a card without a heading badge when no finding was closed', () => {
+    wrap(<History runs={[]} jobs={[]} closed={[]} onFindingChanged={() => undefined} />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Findings' }))
+    const said = document.querySelector('.glim-empty')!
+    expect(cardOf(said).card).toBeTruthy()
+    expect(underHeading(said)).toBe(false)
     localStorage.clear()
   })
 

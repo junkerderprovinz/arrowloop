@@ -282,72 +282,91 @@ export function History({
         },
       ]
 
+  const bar = (
+    <div data-new="list-bar" className="flex flex-wrap items-center gap-2">
+      <div data-new="closed-findings" className="min-w-0 flex-1 basis-48 sm:max-w-sm">
+        <ViewSwitch value={view} onChange={setView} findings={closed !== null} />
+      </div>
+      <div className="ms-auto">
+        <Narrowed what={narrowing} onClear={showAll} />
+      </div>
+    </div>
+  )
+  const hold = (el: HTMLDivElement | null) => {
+    area.current = el
+    fileColumns.host.current = el
+    runColumns.host.current = el
+  }
+  const search = (
+    <ListSearch value={typed} onChange={setTyped} placeholder={files ? t('history.pathHint') : t('history.runSearch')} area={area} />
+  )
+
+  // The closed findings stand on cards of their own under the view switch, as
+  // the open ones do on Anomalies, so a finding looks the same on both pages.
+  if (findings) {
+    return (
+      <div className="flex flex-col gap-8">
+        <Card title={t('history.title')} hueIndex={0}>
+          {bar}
+        </Card>
+        <div ref={hold} tabIndex={-1} data-new="list-heads" className="relative flex flex-col gap-3 outline-none">
+          {search}
+          <ListHead heads={heads} sort={order} onSort={setOrder} page="history" search className="px-5" />
+          <ClosedFindings
+            findings={(closed ?? [])
+              .filter((f) => (!job || f.job === job) && (!level || f.severity === level))
+              .filter((f) => !query || matchesQuery(query, [f.job, f.detail ?? '', ...(f.paths ?? [])]))
+              .sort(findingOrder(order))}
+            narrowed={narrowing.length > 0}
+            onChanged={onFindingChanged}
+          />
+        </div>
+      </div>
+    )
+  }
+
   return (
     // The card reaches the bottom of the window however short its list.
     <div className="flex flex-1 flex-col *:flex-1">
       <Card title={t('history.title')} hueIndex={0}>
-        <div data-new="list-bar" className="flex flex-wrap items-center gap-2">
-          <div data-new="closed-findings" className="min-w-0 flex-1 basis-48 sm:max-w-sm">
-            <ViewSwitch value={view} onChange={setView} findings={closed !== null} />
-          </div>
-          <div className="ms-auto">
-            <Narrowed what={narrowing} onClear={showAll} />
-          </div>
-        </div>
+        {bar}
         {runsView && <Stats job={job || undefined} />}
         <div
-          ref={(el) => {
-            area.current = el
-            fileColumns.host.current = el
-            runColumns.host.current = el
-          }}
+          ref={hold}
           tabIndex={-1}
           data-new="list-heads"
-          style={files ? fileColumns.style : runsView ? runColumns.style : undefined}
+          style={files ? fileColumns.style : runColumns.style}
           className="relative flex flex-col gap-2 outline-none"
         >
-          <ListSearch
-            value={typed}
-            onChange={setTyped}
-            placeholder={files ? t('history.pathHint') : t('history.runSearch')}
-            area={area}
-          />
-          {findings ? (
-            <>
-              <ListHead heads={heads} sort={order} onSort={setOrder} page="history" search />
-              <ClosedFindings
-                findings={(closed ?? [])
-                  .filter((f) => (!job || f.job === job) && (!level || f.severity === level))
-                  .filter((f) => !query || matchesQuery(query, [f.job, f.detail ?? '', ...(f.paths ?? [])]))
-                  .sort(findingOrder(order))}
-                narrowed={narrowing.length > 0}
-                onChanged={onFindingChanged}
-              />
-            </>
-          ) : (
-            <ColumnScroll>
-              <ListHead heads={heads} page="history" search columns={files ? fileColumns : runColumns} />
-              {files ? (
-                <Touches job={job} kinds={TOUCH_KINDS[kind]} query={query} tick={tick} columns={fileColumns} />
-              ) : (
-                <RunList runs={runs} job={job} show={show} since={since} until={until} query={query} tick={tick} columns={runColumns} />
-              )}
-            </ColumnScroll>
-          )}
+          {search}
+          <ColumnScroll>
+            <ListHead heads={heads} page="history" search columns={files ? fileColumns : runColumns} />
+            {files ? (
+              <Touches job={job} kinds={TOUCH_KINDS[kind]} query={query} tick={tick} columns={fileColumns} />
+            ) : (
+              <RunList runs={runs} job={job} show={show} since={since} until={until} query={query} tick={tick} columns={runColumns} />
+            )}
+          </ColumnScroll>
         </div>
       </Card>
     </div>
   )
 }
 
-/** The findings closed in the last thirty days, each as the card Anomalies draws, with how it ended. */
+/** The findings closed in the last thirty days, each on the card Anomalies draws, with how it ended. */
 function ClosedFindings({ findings, narrowed, onChanged }: { findings: Finding[]; narrowed: boolean; onChanged: () => void }) {
   const { t } = useT()
-  if (findings.length === 0) return <Empty glyph={<IconHistory />}>{narrowed ? t('list.noneShown') : t('anomaly.noneClosed')}</Empty>
+  if (findings.length === 0) {
+    return (
+      <Card hueIndex={0}>
+        <Empty glyph={<IconHistory />}>{narrowed ? t('list.noneShown') : t('anomaly.noneClosed')}</Empty>
+      </Card>
+    )
+  }
   return (
-    <ul className="flex flex-col gap-8">
+    <ul className="flex flex-col gap-4">
       {findings.map((f) => (
-        <FindingCard key={f.id} finding={f} lead={false} onChanged={onChanged} onAllowed={() => undefined} />
+        <FindingCard key={f.id} finding={f} card onChanged={onChanged} />
       ))}
     </ul>
   )
