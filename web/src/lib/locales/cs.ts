@@ -934,6 +934,7 @@ const cs: Translations = {
   'overview.manySmall': 'Mnoho malých souborů, asi {count} za sekundu',
   'phone.permissionDenied': 'Oprávnění neuděleno',
   'phone.openSettings': 'Otevřít nastavení',
+  'phone.allowAccess': 'Povolit přístup',
   'phone.targetsNone': 'Zatím není nic připojeno. Připoj úložiště nebo cloud tlačítkem v rohu.',
   'overview.jobsHint': 'Tvoje úlohy v tvém vlastním pořadí, s posledním a dalším během. Kliknutím úlohu otevřeš.',
   'overview.head.allGood': 'Vše je v pořádku',

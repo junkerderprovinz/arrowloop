@@ -934,6 +934,7 @@ const zh: Translations = {
   'overview.manySmall': '大量小文件，每秒约 {count} 个',
   'phone.permissionDenied': '未授予权限',
   'phone.openSettings': '打开设置',
+  'phone.allowAccess': '允许访问',
   'phone.targetsNone': '还没有连接任何存储。用角落里的按钮连接存储或云。',
   'overview.jobsHint': '按你自己的顺序列出你的任务，附上次运行和下次运行。点击即可打开任务。',
   'overview.head.allGood': '一切正常',

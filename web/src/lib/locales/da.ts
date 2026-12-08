@@ -934,6 +934,7 @@ const da: Translations = {
   'overview.manySmall': 'Mange små filer, omkring {count} i sekundet',
   'phone.permissionDenied': 'Tilladelse ikke givet',
   'phone.openSettings': 'Åbn indstillinger',
+  'phone.allowAccess': 'Giv adgang',
   'phone.targetsNone': 'Der er intet forbundet endnu. Forbind lager eller en sky med knappen i hjørnet.',
   'overview.jobsHint': 'Dine job i din egen rækkefølge, med seneste og næste kørsel. Et klik åbner et job.',
   'overview.head.allGood': 'Alt er i orden',

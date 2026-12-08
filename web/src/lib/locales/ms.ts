@@ -934,6 +934,7 @@ const ms: Translations = {
   'overview.manySmall': 'Banyak fail kecil, kira-kira {count} sesaat',
   'phone.permissionDenied': 'Kebenaran tidak diberikan',
   'phone.openSettings': 'Buka tetapan',
+  'phone.allowAccess': 'Benarkan akses',
   'phone.targetsNone': 'Belum ada yang disambung. Sambung storan atau awan dengan butang di sudut.',
   'overview.jobsHint': 'Tugas anda mengikut susunan anda sendiri, dengan larian terakhir dan seterusnya. Klik untuk membuka tugas.',
   'overview.head.allGood': 'Semuanya baik',

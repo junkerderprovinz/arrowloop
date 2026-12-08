@@ -934,6 +934,7 @@ const vi: Translations = {
   'overview.manySmall': 'Nhiều tệp nhỏ, khoảng {count} mỗi giây',
   'phone.permissionDenied': 'Chưa cấp quyền',
   'phone.openSettings': 'Mở cài đặt',
+  'phone.allowAccess': 'Cho phép truy cập',
   'phone.targetsNone': 'Chưa kết nối gì. Kết nối lưu trữ hoặc đám mây bằng nút ở góc.',
   'overview.jobsHint': 'Công việc của bạn theo thứ tự bạn tự sắp, kèm lần chạy gần nhất và lần chạy tiếp theo. Bấm vào để mở một công việc.',
   'overview.head.allGood': 'Mọi thứ đều ổn',

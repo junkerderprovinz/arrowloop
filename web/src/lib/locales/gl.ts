@@ -934,6 +934,7 @@ const gl: Translations = {
   'overview.manySmall': 'Moitos ficheiros pequenos, uns {count} por segundo',
   'phone.permissionDenied': 'Permiso non concedido',
   'phone.openSettings': 'Abrir os axustes',
+  'phone.allowAccess': 'Permitir o acceso',
   'phone.targetsNone': 'Aínda non hai nada conectado. Conecta un almacenamento ou unha nube co botón da esquina.',
   'overview.jobsHint': 'As túas tarefas na túa propia orde, coa súa última e seguinte execución. Un clic abre unha tarefa.',
   'overview.head.allGood': 'Todo en orde',

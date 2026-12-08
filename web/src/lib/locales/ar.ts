@@ -934,6 +934,7 @@ const ar: Translations = {
   'overview.manySmall': 'ملفات صغيرة كثيرة، نحو {count} في الثانية',
   'phone.permissionDenied': 'الإذن غير ممنوح',
   'phone.openSettings': 'فتح الإعدادات',
+  'phone.allowAccess': 'السماح بالوصول',
   'phone.targetsNone': 'لم يُربط شيء بعد. اربط تخزينًا أو سحابة بالزر في الزاوية.',
   'overview.jobsHint': 'مهامك بترتيبك أنت، مع آخر تشغيل والتشغيل التالي لكل منها. انقر على مهمة لفتحها.',
   'overview.head.allGood': 'كل شيء على ما يرام',

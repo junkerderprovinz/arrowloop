@@ -934,6 +934,7 @@ const nl: Translations = {
   'overview.manySmall': 'Veel kleine bestanden, ongeveer {count} per seconde',
   'phone.permissionDenied': 'Toestemming niet verleend',
   'phone.openSettings': 'Instellingen openen',
+  'phone.allowAccess': 'Toegang geven',
   'phone.targetsNone': 'Nog niets verbonden. Verbind opslag of een cloud met de knop in de hoek.',
   'overview.jobsHint': 'Je taken in je eigen volgorde, met hun laatste en volgende run. Een klik opent een taak.',
   'overview.head.allGood': 'Alles in orde',

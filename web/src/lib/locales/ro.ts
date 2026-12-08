@@ -934,6 +934,7 @@ const ro: Translations = {
   'overview.manySmall': 'Multe fișiere mici, aproximativ {count} pe secundă',
   'phone.permissionDenied': 'Permisiune neacordată',
   'phone.openSettings': 'Deschide setările',
+  'phone.allowAccess': 'Permite accesul',
   'phone.targetsNone': 'Nimic conectat încă. Conectează o stocare sau un cloud cu butonul din colț.',
   'overview.jobsHint': 'Sarcinile tale în ordinea ta, cu ultima și următoarea rulare. Un clic deschide o sarcină.',
   'overview.head.allGood': 'Totul e în regulă',

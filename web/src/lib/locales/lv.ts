@@ -934,6 +934,7 @@ const lv: Translations = {
   'overview.manySmall': 'Daudz mazu failu, aptuveni {count} sekundē',
   'phone.permissionDenied': 'Atļauja nav piešķirta',
   'phone.openSettings': 'Atvērt iestatījumus',
+  'phone.allowAccess': 'Atļaut piekļuvi',
   'phone.targetsNone': 'Vēl nekas nav savienots. Savienojiet krātuvi vai mākoni ar pogu stūrī.',
   'overview.jobsHint': 'Tavi uzdevumi tavā secībā, ar pēdējo un nākamo palaišanu. Klikšķis atver uzdevumu.',
   'overview.head.allGood': 'Viss kārtībā',

@@ -934,6 +934,7 @@ const sv: Translations = {
   'overview.manySmall': 'Många små filer, ungefär {count} i sekunden',
   'phone.permissionDenied': 'Behörighet inte beviljad',
   'phone.openSettings': 'Öppna inställningar',
+  'phone.allowAccess': 'Ge åtkomst',
   'phone.targetsNone': 'Inget är anslutet än. Anslut lagring eller ett moln med knappen i hörnet.',
   'overview.jobsHint': 'Dina jobb i din egen ordning, med senaste och nästa körning. Ett klick öppnar ett jobb.',
   'overview.head.allGood': 'Allt är i sin ordning',

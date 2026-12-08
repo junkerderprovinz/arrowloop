@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { glyphNameFor } from "../../web/src/lib/glyphName.ts";
 import { en } from "../../web/src/lib/i18n.data.ts";
 import { accessWords, askStorage, type StorageWays } from "./storageAsk.ts";
 
@@ -52,6 +53,7 @@ test("before Android 11 the words speak of the dialog", () => {
     hint: "phone.permissionHintDialog",
     askRun: "access.askRunDialog",
     askSaved: "access.askSavedDialog",
+    button: "phone.allowAccess",
   });
 });
 
@@ -60,6 +62,7 @@ test("from Android 11 the words speak of the settings page", () => {
     hint: "phone.permissionHint",
     askRun: "access.askRun",
     askSaved: "access.askSaved",
+    button: "phone.openSettings",
   });
 });
 
@@ -67,4 +70,8 @@ test("every word the app picks is in the English table", () => {
   for (const sdk of [26, 36]) {
     for (const key of Object.values(accessWords(sdk))) assert.ok(key in en, key);
   }
+});
+
+test("the button that brings up the dialog wears the mark of allowing access", () => {
+  assert.equal(glyphNameFor(accessWords(29).button), glyphNameFor("vpn.wifi.grant"));
 });

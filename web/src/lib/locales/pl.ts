@@ -934,6 +934,7 @@ const pl: Translations = {
   'overview.manySmall': 'Dużo małych plików, około {count} na sekundę',
   'phone.permissionDenied': 'Uprawnienie nieudzielone',
   'phone.openSettings': 'Otwórz ustawienia',
+  'phone.allowAccess': 'Zezwól na dostęp',
   'phone.targetsNone': 'Nic jeszcze nie jest połączone. Połącz magazyn lub chmurę przyciskiem w rogu.',
   'overview.jobsHint': 'Twoje zadania w twojej kolejności, z ostatnim i następnym przebiegiem. Kliknięcie otwiera zadanie.',
   'overview.head.allGood': 'Wszystko w porządku',

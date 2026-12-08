@@ -934,6 +934,7 @@ const fa: Translations = {
   'overview.manySmall': 'پرونده‌های کوچک زیاد، حدود {count} در ثانیه',
   'phone.permissionDenied': 'اجازه داده نشده',
   'phone.openSettings': 'باز کردن تنظیمات',
+  'phone.allowAccess': 'اجازهٔ دسترسی',
   'phone.targetsNone': 'هنوز چیزی وصل نیست. با دکمهٔ گوشه یک فضای ذخیره یا ابر وصل کن.',
   'overview.jobsHint': 'کارهایت به ترتیب خودت، با آخرین اجرا و اجرای بعدی‌شان. با یک کلیک هر کار باز می‌شود.',
   'overview.head.allGood': 'همه‌چیز رو به راه است',

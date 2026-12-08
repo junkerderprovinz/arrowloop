@@ -934,6 +934,7 @@ const it: Translations = {
   'overview.manySmall': 'Molti file piccoli, circa {count} al secondo',
   'phone.permissionDenied': 'Autorizzazione non concessa',
   'phone.openSettings': 'Apri impostazioni',
+  'phone.allowAccess': 'Consenti l\'accesso',
   'phone.targetsNone': 'Ancora nulla di collegato. Collega un archivio o un cloud con il pulsante nell\'angolo.',
   'overview.jobsHint': 'I tuoi lavori nel tuo ordine, con l\'ultima e la prossima esecuzione. Un clic apre un lavoro.',
   'overview.head.allGood': 'Tutto a posto',

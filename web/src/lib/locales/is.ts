@@ -934,6 +934,7 @@ const is: Translations = {
   'overview.manySmall': 'Margar litlar skrár, um {count} á sekúndu',
   'phone.permissionDenied': 'Heimild ekki veitt',
   'phone.openSettings': 'Opna stillingar',
+  'phone.allowAccess': 'Leyfa aðgang',
   'phone.targetsNone': 'Ekkert er tengt enn. Tengdu geymslu eða ský með hnappinum í horninu.',
   'overview.jobsHint': 'Verkin þín í þinni eigin röð, með síðustu og næstu keyrslu. Smellur opnar verk.',
   'overview.head.allGood': 'Allt í lagi',

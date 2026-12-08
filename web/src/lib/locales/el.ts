@@ -934,6 +934,7 @@ const el: Translations = {
   'overview.manySmall': 'Πολλά μικρά αρχεία, περίπου {count} ανά δευτερόλεπτο',
   'phone.permissionDenied': 'Η άδεια δεν δόθηκε',
   'phone.openSettings': 'Άνοιγμα ρυθμίσεων',
+  'phone.allowAccess': 'Να επιτρέπεται η πρόσβαση',
   'phone.targetsNone': 'Δεν έχει συνδεθεί τίποτα ακόμη. Συνδέστε αποθήκευση ή cloud με το κουμπί στη γωνία.',
   'overview.jobsHint': 'Οι εργασίες σου με τη δική σου σειρά, με την τελευταία και την επόμενη εκτέλεσή τους. Ένα κλικ ανοίγει μια εργασία.',
   'overview.head.allGood': 'Όλα καλά',

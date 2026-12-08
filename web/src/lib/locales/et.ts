@@ -934,6 +934,7 @@ const et: Translations = {
   'overview.manySmall': 'Palju väikeseid faile, umbes {count} sekundis',
   'phone.permissionDenied': 'Luba pole antud',
   'phone.openSettings': 'Ava seaded',
+  'phone.allowAccess': 'Luba juurdepääs',
   'phone.targetsNone': 'Midagi pole veel ühendatud. Ühenda hoidla või pilv nurgas oleva nupuga.',
   'overview.jobsHint': 'Sinu tööd sinu enda järjekorras, koos viimase ja järgmise käivitusega. Klõps avab töö.',
   'overview.head.allGood': 'Kõik on korras',

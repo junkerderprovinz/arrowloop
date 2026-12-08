@@ -934,6 +934,7 @@ const uk: Translations = {
   'overview.manySmall': 'Багато дрібних файлів, близько {count} за секунду',
   'phone.permissionDenied': 'Дозвіл не надано',
   'phone.openSettings': 'Відкрити налаштування',
+  'phone.allowAccess': 'Дозволити доступ',
   'phone.targetsNone': 'Поки нічого не підключено. Підключіть сховище чи хмару кнопкою в кутку.',
   'overview.jobsHint': 'Твої завдання у твоєму порядку, з останнім і наступним запуском. Клацання відкриває завдання.',
   'overview.head.allGood': 'Усе гаразд',

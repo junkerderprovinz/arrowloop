@@ -934,6 +934,7 @@ const eu: Translations = {
   'overview.manySmall': 'Fitxategi txiki asko, {count} inguru segundoko',
   'phone.permissionDenied': 'Baimena eman gabe',
   'phone.openSettings': 'Ireki ezarpenak',
+  'phone.allowAccess': 'Eman sarbidea',
   'phone.targetsNone': 'Ez dago ezer konektatuta oraindik. Konektatu biltegi bat edo hodei bat izkinako botoiarekin.',
   'overview.jobsHint': 'Zure lanak zure ordenan, azken exekuzioarekin eta hurrengoarekin. Klik eginda lana irekitzen da.',
   'overview.head.allGood': 'Dena ondo dago',

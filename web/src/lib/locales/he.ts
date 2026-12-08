@@ -934,6 +934,7 @@ const he: Translations = {
   'overview.manySmall': 'הרבה קבצים קטנים, בערך {count} בשנייה',
   'phone.permissionDenied': 'ההרשאה לא ניתנה',
   'phone.openSettings': 'פתח את ההגדרות',
+  'phone.allowAccess': 'מתן גישה',
   'phone.targetsNone': 'עדיין לא חובר דבר. אפשר לחבר אחסון או ענן בכפתור שבפינה.',
   'overview.jobsHint': 'המשימות שלך בסדר שבחרת, עם ההרצה האחרונה וההרצה הבאה שלהן. לחיצה פותחת משימה.',
   'overview.head.allGood': 'הכול תקין',

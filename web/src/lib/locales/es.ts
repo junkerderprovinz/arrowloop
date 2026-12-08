@@ -934,6 +934,7 @@ const es: Translations = {
   'overview.manySmall': 'Muchos archivos pequeños, unos {count} por segundo',
   'phone.permissionDenied': 'Permiso no concedido',
   'phone.openSettings': 'Abrir ajustes',
+  'phone.allowAccess': 'Permitir acceso',
   'phone.targetsNone': 'Todavía no hay nada conectado. Conecta un almacenamiento o una nube con el botón de la esquina.',
   'overview.jobsHint': 'Tus tareas en tu propio orden, con su última y su próxima ejecución. Un clic abre una tarea.',
   'overview.head.allGood': 'Todo en orden',

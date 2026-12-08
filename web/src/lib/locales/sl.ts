@@ -934,6 +934,7 @@ const sl: Translations = {
   'overview.manySmall': 'Veliko majhnih datotek, približno {count} na sekundo',
   'phone.permissionDenied': 'Dovoljenje ni dodeljeno',
   'phone.openSettings': 'Odpri nastavitve',
+  'phone.allowAccess': 'Dovoli dostop',
   'phone.targetsNone': 'Še nič ni povezano. Poveži shrambo ali oblak z gumbom v kotu.',
   'overview.jobsHint': 'Tvoja opravila v tvojem vrstnem redu, z zadnjim in naslednjim zagonom. Klik odpre opravilo.',
   'overview.head.allGood': 'Vse je v redu',

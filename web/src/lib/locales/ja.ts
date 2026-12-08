@@ -934,6 +934,7 @@ const ja: Translations = {
   'overview.manySmall': '小さなファイルが大量、毎秒およそ {count} 件',
   'phone.permissionDenied': '未許可',
   'phone.openSettings': '設定を開く',
+  'phone.allowAccess': 'アクセスを許可',
   'phone.targetsNone': 'まだ何も接続されていません。隅のボタンからストレージやクラウドを接続してください。',
   'overview.jobsHint': 'ジョブを自分で決めた順に、前回と次回の実行とあわせて表示します。クリックするとジョブが開きます。',
   'overview.head.allGood': 'すべて順調です',

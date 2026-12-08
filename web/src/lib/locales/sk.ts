@@ -934,6 +934,7 @@ const sk: Translations = {
   'overview.manySmall': 'Veľa malých súborov, asi {count} za sekundu',
   'phone.permissionDenied': 'Oprávnenie neudelené',
   'phone.openSettings': 'Otvoriť nastavenia',
+  'phone.allowAccess': 'Povoliť prístup',
   'phone.targetsNone': 'Zatiaľ nie je nič pripojené. Pripoj úložisko alebo cloud tlačidlom v rohu.',
   'overview.jobsHint': 'Tvoje úlohy v tvojom vlastnom poradí, s posledným a ďalším behom. Kliknutím úlohu otvoríš.',
   'overview.head.allGood': 'Všetko je v poriadku',

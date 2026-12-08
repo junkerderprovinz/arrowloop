@@ -934,6 +934,7 @@ const ko: Translations = {
   'overview.manySmall': '작은 파일이 많음, 초당 약 {count}개',
   'phone.permissionDenied': '권한 허용되지 않음',
   'phone.openSettings': '설정 열기',
+  'phone.allowAccess': '접근 허용',
   'phone.targetsNone': '아직 연결된 곳이 없습니다. 모서리의 버튼으로 저장소나 클라우드를 연결하세요.',
   'overview.jobsHint': '직접 정한 순서대로 작업을 마지막 실행, 다음 실행과 함께 보여 줍니다. 클릭하면 작업이 열립니다.',
   'overview.head.allGood': '모두 정상입니다',

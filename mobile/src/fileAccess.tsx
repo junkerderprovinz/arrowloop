@@ -48,14 +48,15 @@ export function askFileAccess(): Promise<void> {
 export function AccessNotice() {
   const { t } = useT();
   const { p, corners } = useTheme();
+  const button = accessWords(Number(Platform.Version)).button;
   return (
     <View style={[styles.notice, { backgroundColor: softOn(p.warnInk, 0.15), ...corners.card }]}>
       <Text style={[styles.noticeText, { color: p.warnInk }]}>
         {`${t("phone.access")} · ${t("phone.permissionDenied")}`}
       </Text>
       <Button
-        label={t("phone.openSettings")}
-        labelKey="phone.openSettings"
+        label={t(button)}
+        labelKey={button}
         wide={false}
         onPress={() => void askFileAccess()}
       />
@@ -120,7 +121,7 @@ function ask(message: string, decline: string, t: T): Promise<boolean> {
       [
         { text: decline, style: "cancel", onPress: () => resolve(false) },
         {
-          text: t("phone.openSettings"),
+          text: t(accessWords(Number(Platform.Version)).button),
           onPress: () => {
             void askFileAccess();
             resolve(false);

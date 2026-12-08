@@ -26,6 +26,16 @@ export async function askStorage(ways: StorageWays): Promise<void> {
 /** The keys that tell the user where Android grants file access on this version of it. */
 export function accessWords(sdk: number) {
   return asksInDialog(sdk)
-    ? ({ hint: "phone.permissionHintDialog", askRun: "access.askRunDialog", askSaved: "access.askSavedDialog" } as const)
-    : ({ hint: "phone.permissionHint", askRun: "access.askRun", askSaved: "access.askSaved" } as const);
+    ? ({
+        hint: "phone.permissionHintDialog",
+        askRun: "access.askRunDialog",
+        askSaved: "access.askSavedDialog",
+        button: "phone.allowAccess",
+      } as const)
+    : ({
+        hint: "phone.permissionHint",
+        askRun: "access.askRun",
+        askSaved: "access.askSaved",
+        button: "phone.openSettings",
+      } as const);
 }

@@ -934,6 +934,7 @@ const hu: Translations = {
   'overview.manySmall': 'Sok kis fájl, körülbelül {count} másodpercenként',
   'phone.permissionDenied': 'Engedély nincs megadva',
   'phone.openSettings': 'Beállítások megnyitása',
+  'phone.allowAccess': 'Hozzáférés engedélyezése',
   'phone.targetsNone': 'Még nincs semmi csatlakoztatva. Csatlakoztass tárhelyet vagy felhőt a sarokban lévő gombbal.',
   'overview.jobsHint': 'A feladataid a saját sorrendedben, a legutóbbi és a következő futásukkal. Egy kattintás megnyitja a feladatot.',
   'overview.head.allGood': 'Minden rendben',

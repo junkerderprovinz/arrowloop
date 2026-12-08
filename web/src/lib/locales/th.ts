@@ -934,6 +934,7 @@ const th: Translations = {
   'overview.manySmall': 'ไฟล์เล็กจำนวนมาก ประมาณ {count} ต่อวินาที',
   'phone.permissionDenied': 'ยังไม่ได้ให้สิทธิ์',
   'phone.openSettings': 'เปิดการตั้งค่า',
+  'phone.allowAccess': 'อนุญาตการเข้าถึง',
   'phone.targetsNone': 'ยังไม่ได้เชื่อมต่ออะไร เชื่อมต่อที่เก็บหรือคลาวด์ได้ด้วยปุ่มที่มุม',
   'overview.jobsHint': 'งานของคุณตามลำดับที่คุณจัดเอง พร้อมการทำงานล่าสุดและครั้งถัดไป คลิกเพื่อเปิดงาน',
   'overview.head.allGood': 'ทุกอย่างเรียบร้อย',

@@ -934,6 +934,7 @@ const ru: Translations = {
   'overview.manySmall': 'Много мелких файлов, примерно {count} в секунду',
   'phone.permissionDenied': 'Разрешение не выдано',
   'phone.openSettings': 'Открыть настройки',
+  'phone.allowAccess': 'Разрешить доступ',
   'phone.targetsNone': 'Пока ничего не подключено. Подключите хранилище или облако кнопкой в углу.',
   'overview.jobsHint': 'Твои задания в твоём порядке, с последним и следующим запуском. Щелчок открывает задание.',
   'overview.head.allGood': 'Всё в порядке',

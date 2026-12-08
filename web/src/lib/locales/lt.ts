@@ -934,6 +934,7 @@ const lt: Translations = {
   'overview.manySmall': 'Daug mažų failų, apie {count} per sekundę',
   'phone.permissionDenied': 'Leidimas nesuteiktas',
   'phone.openSettings': 'Atidaryti nustatymus',
+  'phone.allowAccess': 'Leisti prieigą',
   'phone.targetsNone': 'Dar niekas neprijungta. Prijunkite saugyklą ar debesį mygtuku kampe.',
   'overview.jobsHint': 'Tavo užduotys tavo nustatyta tvarka, su paskutiniu ir kitu paleidimu. Spustelėjus atsiveria užduotis.',
   'overview.head.allGood': 'Viskas gerai',

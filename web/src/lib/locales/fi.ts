@@ -934,6 +934,7 @@ const fi: Translations = {
   'overview.manySmall': 'Paljon pieniä tiedostoja, noin {count} sekunnissa',
   'phone.permissionDenied': 'Käyttöoikeutta ei myönnetty',
   'phone.openSettings': 'Avaa asetukset',
+  'phone.allowAccess': 'Salli pääsy',
   'phone.targetsNone': 'Mitään ei ole vielä yhdistetty. Yhdistä tallennustila tai pilvi kulman painikkeella.',
   'overview.jobsHint': 'Työsi omassa järjestyksessäsi, viimeisen ja seuraavan ajon kanssa. Napsautus avaa työn.',
   'overview.head.allGood': 'Kaikki kunnossa',

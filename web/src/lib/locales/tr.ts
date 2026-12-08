@@ -934,6 +934,7 @@ const tr: Translations = {
   'overview.manySmall': 'Çok sayıda küçük dosya, saniyede yaklaşık {count}',
   'phone.permissionDenied': 'İzin verilmedi',
   'phone.openSettings': 'Ayarları aç',
+  'phone.allowAccess': 'Erişime izin ver',
   'phone.targetsNone': 'Henüz bağlı bir şey yok. Köşedeki düğmeyle bir depolama ya da bulut bağla.',
   'overview.jobsHint': 'İşlerin kendi sıranda, son ve sonraki çalıştırmalarıyla. Bir tıklama işi açar.',
   'overview.head.allGood': 'Her şey yolunda',

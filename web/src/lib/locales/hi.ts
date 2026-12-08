@@ -934,6 +934,7 @@ const hi: Translations = {
   'overview.manySmall': 'बहुत सी छोटी फ़ाइलें, लगभग {count} प्रति सेकंड',
   'phone.permissionDenied': 'अनुमति नहीं दी गई',
   'phone.openSettings': 'सेटिंग्स खोलें',
+  'phone.allowAccess': 'अनुमति दें',
   'phone.targetsNone': 'अभी कुछ भी कनेक्ट नहीं है। कोने के बटन से स्टोरेज या क्लाउड कनेक्ट करें।',
   'overview.jobsHint': 'आपके काम आपके अपने क्रम में, उनके पिछले और अगले चक्र के साथ। किसी काम पर क्लिक करने से वह खुल जाता है।',
   'overview.head.allGood': 'सब ठीक है',

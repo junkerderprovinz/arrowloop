@@ -934,6 +934,7 @@ const fr: Translations = {
   'overview.manySmall': 'Beaucoup de petits fichiers, environ {count} par seconde',
   'phone.permissionDenied': 'Autorisation non accordée',
   'phone.openSettings': 'Ouvrir les réglages',
+  'phone.allowAccess': 'Autoriser l\'accès',
   'phone.targetsNone': 'Rien n\'est encore connecté. Connectez un stockage ou un cloud avec le bouton dans le coin.',
   'overview.jobsHint': 'Vos tâches dans votre propre ordre, avec leur dernière et leur prochaine exécution. Un clic ouvre une tâche.',
   'overview.head.allGood': 'Tout va bien',

@@ -934,6 +934,7 @@ const ca: Translations = {
   'overview.manySmall': 'Molts fitxers petits, uns {count} per segon',
   'phone.permissionDenied': 'Permís no concedit',
   'phone.openSettings': 'Obre la configuració',
+  'phone.allowAccess': 'Permet l\'accés',
   'phone.targetsNone': 'Encara no hi ha res connectat. Connecta un emmagatzematge o un núvol amb el botó de la cantonada.',
   'overview.jobsHint': 'Les teves tasques en el teu propi ordre, amb l\'última execució i la propera. Un clic obre una tasca.',
   'overview.head.allGood': 'Tot va bé',

@@ -934,6 +934,7 @@ const hr: Translations = {
   'overview.manySmall': 'Mnogo malih datoteka, oko {count} u sekundi',
   'phone.permissionDenied': 'Dozvola nije dodijeljena',
   'phone.openSettings': 'Otvori postavke',
+  'phone.allowAccess': 'Dopusti pristup',
   'phone.targetsNone': 'Još ništa nije povezano. Poveži pohranu ili oblak gumbom u kutu.',
   'overview.jobsHint': 'Tvoji zadaci tvojim redoslijedom, s posljednjim i sljedećim izvođenjem. Klik otvara zadatak.',
   'overview.head.allGood': 'Sve je u redu',

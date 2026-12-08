@@ -934,6 +934,7 @@ const id: Translations = {
   'overview.manySmall': 'Banyak berkas kecil, sekitar {count} per detik',
   'phone.permissionDenied': 'Izin belum diberikan',
   'phone.openSettings': 'Buka pengaturan',
+  'phone.allowAccess': 'Izinkan akses',
   'phone.targetsNone': 'Belum ada yang terhubung. Hubungkan penyimpanan atau awan dengan tombol di pojok.',
   'overview.jobsHint': 'Tugas Anda dalam urutan Anda sendiri, dengan proses terakhir dan berikutnya. Klik untuk membuka tugas.',
   'overview.head.allGood': 'Semua baik-baik saja',

@@ -934,6 +934,7 @@ const bg: Translations = {
   'overview.manySmall': 'Много малки файлове, около {count} в секунда',
   'phone.permissionDenied': 'Разрешението не е дадено',
   'phone.openSettings': 'Отвори настройките',
+  'phone.allowAccess': 'Разреши достъпа',
   'phone.targetsNone': 'Още нищо не е свързано. Свържи хранилище или облак с бутона в ъгъла.',
   'overview.jobsHint': 'Задачите ти в твоя ред, с последното и следващото им изпълнение. С щракване отваряш задача.',
   'overview.head.allGood': 'Всичко е наред',
