@@ -25,14 +25,20 @@ func TestEveryStoreSealedWithTheKeyKeepsAnUnfinishedKeyFile(t *testing.T) {
 }
 
 // The phone app moves these aside itself when the Android Keystore lost the
-// key, before the engine runs, so its list has to name every one of them.
+// key, before the engine runs, so its list has to name every one of them. The
+// backup password stays, since moved aside it would let the targets go out in
+// the backups unlocked.
 func TestThePhoneMovesAsideEveryStoreSealedWithALostKey(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join("..", "..", "mobile", "native", "java", "arrowloop", "halleluja", "design", "AppKey.kt"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, name := range security.KeyedFiles {
-		if !strings.Contains(string(raw), strconv.Quote(name)) {
+		moved := strings.Contains(string(raw), strconv.Quote(name))
+		if name == autobackup.LockFile && moved {
+			t.Errorf("AppKey.kt moves %s aside", name)
+		}
+		if name != autobackup.LockFile && !moved {
 			t.Errorf("AppKey.kt does not move %s aside", name)
 		}
 	}
