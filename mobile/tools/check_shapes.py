@@ -68,6 +68,9 @@ SOMETIMES = {
     # Only a skip carries its reason's code and values, and the check's runs
     # skip nothing.
     "Entry": {"Code", "Vars"},
+    # Only an own relay with a daily limit reports what it carried, and the
+    # check's engine has no relay.
+    "RelayConfig": {"usage"},
 }
 
 # Every entry is (interface, path, into) with an optional fourth element: a
