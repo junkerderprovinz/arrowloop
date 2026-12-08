@@ -258,6 +258,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/groups", s.writeGroups)
 	mux.HandleFunc("GET /api/settings", s.readSettings)
 	mux.HandleFunc("PUT /api/settings", s.writeSettings)
+	mux.HandleFunc("GET /api/lists/{name}", s.readList)
+	mux.HandleFunc("PUT /api/lists/{name}", s.writeList)
 	mux.HandleFunc("POST /api/notify/test", s.testNotify)
 	mux.HandleFunc("POST /api/key/backup", s.downloadBackup)
 	if s.VPN != nil {
@@ -1322,6 +1324,72 @@ func (s *Server) writeSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, settingsView(settings, next))
+}
+
+// readList hands back one list from the lists folder as its file reads, so a
+// page edits the comments and blank lines along with the patterns.
+func (s *Server) readList(w http.ResponseWriter, r *http.Request) {
+	cfg, err := s.Runner.FreshConfig()
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	name := r.PathValue("name")
+	text, err := cfg.ListText(name)
+	if err != nil {
+		refuseList(w, err)
+		return
+	}
+	file, _ := cfg.ListFile(name)
+	writeJSON(w, http.StatusOK, map[string]string{"name": name, "text": text, "file": file})
+}
+
+// listLine is the code of a refused list, with the line it stopped at among
+// its values, so a page can point at that line.
+const listLine = "list-line"
+
+// writeList writes a list file and reads the configuration again, so the jobs
+// that use the list run by it from their next run on. The answer carries the
+// patterns the text became.
+func (s *Server) writeList(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Text string `json:"text"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); err != nil {
+		writeError(w, http.StatusBadRequest, fmt.Errorf("send the list as {\"text\": \"...\"}: %w", err))
+		return
+	}
+
+	s.saving.Lock()
+	defer s.saving.Unlock()
+	cfg := s.Runner.Config()
+	name := r.PathValue("name")
+	if err := cfg.SaveList(name, body.Text); err != nil {
+		refuseList(w, err)
+		return
+	}
+	next, err := job.Load(cfg.Path())
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	s.Runner.Reload(next)
+	file, _ := next.ListFile(name)
+	writeJSON(w, http.StatusOK, map[string]any{"name": name, "text": body.Text, "file": file, "patterns": next.FileLists()[name]})
+}
+
+func refuseList(w http.ResponseWriter, err error) {
+	var line *job.LineError
+	switch {
+	case errors.Is(err, job.ErrNoList):
+		writeError(w, http.StatusNotFound, err)
+	case errors.As(err, &line):
+		writeJSON(w, http.StatusBadRequest, map[string]any{
+			"error": err.Error(), "code": listLine, "values": map[string]string{"line": strconv.Itoa(line.Line)},
+		})
+	default:
+		writeError(w, http.StatusInternalServerError, err)
+	}
 }
 
 // writeJobOrder puts the jobs in the order a list shows after somebody moved

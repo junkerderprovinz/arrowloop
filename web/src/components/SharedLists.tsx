@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { componentText } from '@glimstone/core'
 import { MultiSelect } from '@glimstone/react/MultiSelect'
 
@@ -13,7 +13,8 @@ import { Button } from '../lib/glimstone/Button'
 import { errorText } from '../lib/errorText'
 import { listNames, useHost, type SharedLists } from '../lib/host'
 import { useT } from '../lib/i18n'
-import { addList, handOver, jobsUsing, offered, setSide, stranded, type SetChoice, type Way } from '../lib/sharedLists'
+import { useToast } from '../lib/toast'
+import { addList, handOver, jobsUsing, offered, refusedLine, setSide, stranded, type SetChoice, type Way } from '../lib/sharedLists'
 
 /**
  * Shared lists, written once in the settings and named by jobs, each of which
@@ -35,6 +36,7 @@ export function SharedListEditor({
   onChange,
   editing,
   onRemoved,
+  editFiles = false,
 }: {
   sets: Sets
   /** The lists read from files, shown to read beside the ones edited here. */
@@ -46,6 +48,8 @@ export function SharedListEditor({
   editing?: Choice & { name: string }
   /** Told each list that went, with the patterns its jobs took over. */
   onRemoved?: (name: string, patterns: string[]) => void
+  /** Lets the lists read from files be edited, which writes their files at once. */
+  editFiles?: boolean
 }) {
   const { t } = useT()
   const [adding, setAdding] = useState('')
@@ -113,7 +117,7 @@ export function SharedListEditor({
       {Object.keys(files)
         .sort()
         .map((name) => (
-          <FileList key={name} name={name} patterns={files[name]!} folder={folder} />
+          <FileList key={name} name={name} patterns={files[name]!} folder={folder} editable={editFiles} />
         ))}
 
       <div className="flex items-center gap-2">
@@ -325,25 +329,155 @@ export function SharedListField({
 const CONTAINER_CONFIG = '/config/'
 const UNRAID_APPDATA = '/mnt/user/appdata/arrowloop/'
 
-/** A list read from a file in the lists folder, which only that file changes. */
-function FileList({ name, patterns, folder = 'lists' }: { name: string; patterns: string[]; folder?: string }) {
+/**
+ * A list read from a file in the lists folder. Where it may be edited, the
+ * file opens as it is written, comments and blank lines too, and a save
+ * writes it back at once.
+ */
+function FileList({
+  name,
+  patterns,
+  folder = 'lists',
+  editable = false,
+}: {
+  name: string
+  patterns: string[]
+  folder?: string
+  editable?: boolean
+}) {
   const { t } = useT()
+  const push = useToast()
+  const [shown, setShown] = useState(patterns)
+  const [draft, setDraft] = useState<string | null>(null)
+  const [refused, setRefused] = useState<{ text: string; line?: number } | null>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => setShown(patterns), [patterns])
   const file = `${folder}${folder.includes('\\') ? '\\' : '/'}${name}.txt`
+
+  const open = async () => {
+    try {
+      setDraft((await api.listText(name)).text)
+      setRefused(null)
+    } catch (e) {
+      setRefused({ text: errorText(t, e) })
+    }
+  }
+  const save = async () => {
+    if (draft === null) return
+    setBusy(true)
+    try {
+      const saved = await api.saveList(name, draft)
+      setShown(saved.patterns ?? [])
+      setDraft(null)
+      setRefused(null)
+      push(t('sets.fileSaved', { name }), 'success')
+    } catch (e) {
+      setRefused({ text: errorText(t, e), line: refusedLine(e) })
+    } finally {
+      setBusy(false)
+    }
+  }
+  const cancel = () => {
+    setDraft(null)
+    setRefused(null)
+  }
+
   return (
     <div data-new="list-files" className="flex flex-col gap-1.5">
-      <label className="flex flex-col gap-1.5">
-        <span className="min-w-0 truncate font-mono text-subline font-medium">{name}</span>
+      <div className="flex items-center gap-2">
+        <span className="min-w-0 flex-1 truncate font-mono text-subline font-medium">{name}</span>
+        {editable && draft === null && (
+          <Button label={t('action.edit')} labelKey="action.edit" tone="subtle" onClick={() => void open()} />
+        )}
+      </div>
+      {draft === null ? (
         <textarea
           readOnly
-          value={patterns.join('\n')}
+          aria-label={name}
+          value={shown.join('\n')}
           rows={3}
           className="glim-input glim-input--area glim-input--mono resize-y"
         />
-      </label>
+      ) : (
+        <NumberedText label={name} value={draft} refusedAt={refused?.line} onChange={setDraft} />
+      )}
+      {refused && <p className="text-subline text-statusFail">{refused.text}</p>}
+      {draft !== null && (
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button label={t('confirm.cancel')} labelKey="confirm.cancel" tone="subtle" onClick={cancel} />
+          <Button label={t('edit.save')} labelKey="edit.save" busy={busy} onClick={() => void save()} />
+        </div>
+      )}
       <p className="text-subline text-stone-textSub">
         {t('sets.fromFile', { file })}
         {file.startsWith(CONTAINER_CONFIG) && ` ${t('sets.fromFileHost', { file: UNRAID_APPDATA + file.slice(CONTAINER_CONFIG.length) })}`}
       </p>
+    </div>
+  )
+}
+
+/**
+ * A text box with its line numbers beside it, so a refusal that names a line
+ * can be found in a long list. Lines do not wrap, or a number would stand
+ * beside the wrong one.
+ */
+function NumberedText({
+  label,
+  value,
+  refusedAt,
+  onChange,
+}: {
+  label: string
+  value: string
+  refusedAt?: number
+  onChange: (next: string) => void
+}) {
+  const box = useRef<HTMLTextAreaElement>(null)
+  const gutter = useRef<HTMLDivElement>(null)
+  const lines = value.split('\n').length
+
+  // The refused line is selected, so the caret is already where the fix goes.
+  useEffect(() => {
+    const el = box.current
+    if (!el || !refusedAt) return
+    const rows = el.value.split('\n')
+    const start = rows.slice(0, refusedAt - 1).reduce((n, row) => n + row.length + 1, 0)
+    el.focus()
+    el.setSelectionRange(start, start + (rows[refusedAt - 1]?.length ?? 0))
+  }, [refusedAt])
+
+  return (
+    <div className="flex items-stretch gap-2">
+      <div
+        ref={gutter}
+        aria-hidden
+        className="select-none overflow-hidden text-right font-mono text-subline leading-5 text-stone-textMuted"
+        style={{ paddingBlock: 'var(--space-4)' }}
+      >
+        {Array.from({ length: lines }, (_, i) =>
+          i + 1 === refusedAt ? (
+            <div key={i} data-refused className="font-semibold text-statusFail">
+              {i + 1}
+            </div>
+          ) : (
+            <div key={i}>{i + 1}</div>
+          ),
+        )}
+      </div>
+      <textarea
+        ref={box}
+        aria-label={label}
+        aria-invalid={refusedAt ? true : undefined}
+        value={value}
+        rows={Math.min(Math.max(lines, 4), 16)}
+        wrap="off"
+        spellCheck={false}
+        onChange={(e) => onChange(e.target.value)}
+        onScroll={(e) => {
+          if (gutter.current) gutter.current.scrollTop = e.currentTarget.scrollTop
+        }}
+        className="glim-input glim-input--area glim-input--mono min-w-0 flex-1"
+      />
     </div>
   )
 }

@@ -10,7 +10,7 @@ import { useWaiting } from "../waiting";
 import { Field, LinesField, NumberField, Refusal } from "../fields";
 import { api } from "../api";
 import { space } from "../theme";
-import { Body, Button, Empty, Page, Section, Toggle } from "../ui";
+import { AxisLabel, Body, Button, Empty, Mono, Page, Section, Toggle } from "../ui";
 import { addList, handOver, jobsUsing, stranded } from "../../../web/src/lib/sharedLists";
 
 /** What concerns every job: the anomaly notes, the phone's run conditions, retries and the shared lists. */
@@ -172,13 +172,17 @@ type Sets = Record<string, string[]>;
 function SharedListsSection({ hue }: { hue: number }) {
   const { t } = useT();
   const [sets, setSets] = useState<Sets | null>(null);
+  const [files, setFiles] = useState<{ lists: Sets; folder?: string }>({ lists: {} });
   const [drafts, setDrafts] = useState<Sets>({});
   const [adding, setAdding] = useState("");
   const [refused, setRefused] = useState<string | null>(null);
 
   const read = useCallback(() => {
     api.readSettings().then(
-      (s) => setSets((s.excludeSets as Sets | undefined) ?? {}),
+      (s) => {
+        setSets((s.excludeSets as Sets | undefined) ?? {});
+        setFiles({ lists: (s.listFiles as Sets | undefined) ?? {}, folder: s.listsFolder as string | undefined });
+      },
       () => setSets({}),
     );
   }, []);
@@ -232,7 +236,9 @@ function SharedListsSection({ hue }: { hue: number }) {
 
   return (
     <Section title={t("engine.sets")} hint={t("engine.setsHint")} hue={hue}>
-      {names.length === 0 ? <Empty nested glyph="IconFilter" title={t("sets.none")} /> : null}
+      {names.length === 0 && Object.keys(files.lists).length === 0 ? (
+        <Empty nested glyph="IconFilter" title={t("sets.none")} />
+      ) : null}
       {names.map((name) => (
         <View key={name} style={styles.list}>
           <LinesField
@@ -257,6 +263,11 @@ function SharedListsSection({ hue }: { hue: number }) {
           </View>
         </View>
       ))}
+      {Object.keys(files.lists)
+        .sort()
+        .map((name) => (
+          <FileList key={name} name={name} patterns={files.lists[name]!} folder={files.folder} />
+        ))}
       {refused ? <Refusal text={refused} /> : null}
       <Field label={t("sets.newName")} value={adding} onChange={setAdding} hidePlaceholderOnFocus />
       <View style={styles.end}>
@@ -270,6 +281,77 @@ function SharedListsSection({ hue }: { hue: number }) {
         />
       </View>
     </Section>
+  );
+}
+
+/**
+ * A list read from a file in the lists folder. Edit opens the file as it is
+ * written, comments and blank lines too, and Save writes it back at once.
+ */
+function FileList({ name, patterns, folder = "lists" }: { name: string; patterns: string[]; folder?: string }) {
+  const { t } = useT();
+  const [shown, setShown] = useState(patterns);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [refused, setRefused] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => setShown(patterns), [patterns]);
+
+  const open = () => {
+    setSaved(false);
+    api.listText(name).then(
+      (list) => {
+        setDraft(list.text);
+        setRefused(null);
+      },
+      (e: Error) => setRefused(e.message),
+    );
+  };
+  const save = async () => {
+    if (draft === null) return;
+    setBusy(true);
+    try {
+      const answer = await api.saveList(name, draft);
+      setShown(answer.patterns ?? []);
+      setDraft(null);
+      setRefused(null);
+      setSaved(true);
+    } catch (e) {
+      // The engine names the refused line in its message.
+      setRefused((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const cancel = () => {
+    setDraft(null);
+    setRefused(null);
+  };
+
+  return (
+    <View style={styles.list}>
+      {draft === null ? (
+        <>
+          <AxisLabel>{name}</AxisLabel>
+          <Mono>{shown.join("\n")}</Mono>
+        </>
+      ) : (
+        <Field label={name} value={draft} onChange={setDraft} multiline error={refused ?? undefined} />
+      )}
+      {draft === null && refused ? <Refusal text={refused} /> : null}
+      {saved ? <Body muted>{t("sets.fileSaved", { name })}</Body> : null}
+      <Body muted>{t("sets.fromFile", { file: `${folder}/${name}.txt` })}</Body>
+      <View style={styles.end}>
+        {draft === null ? (
+          <Button label={t("action.edit")} labelKey="action.edit" wide={false} onPress={open} />
+        ) : (
+          <>
+            <Button label={t("confirm.cancel")} labelKey="confirm.cancel" wide={false} onPress={cancel} />
+            <Button label={t("edit.save")} labelKey="edit.save" tone="accent" wide={false} busy={busy} onPress={() => void save()} />
+          </>
+        )}
+      </View>
+    </View>
   );
 }
 
@@ -296,5 +378,5 @@ function clamp(text: string, low: number, high: number): number | undefined {
 
 const styles = StyleSheet.create({
   list: { gap: space.xs },
-  end: { flexDirection: "row", justifyContent: "flex-end" },
+  end: { flexDirection: "row", justifyContent: "flex-end", gap: space.sm },
 });
