@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { percent, progressShare } from "../../web/src/lib/progressShare";
 import { speed as perSecond } from "../../web/src/lib/speed";
 import { api, type Job, type Moving, type RunEvent } from "./api";
 import { useT, type T } from "./i18n";
@@ -133,7 +134,7 @@ function stepped(steps: Step[], event: RunEvent): Step[] {
  * the run is reading both sides, or waiting for another job's run to finish,
  * and the line says which.
  */
-export function RunProgress({ job, at, hue }: { job: Job; at?: Progress; hue: string }) {
+export function RunProgress({ job, at, hue }: { job: Job; at?: Progress; hue?: string }) {
   const { t, lang } = useT();
   if (!at) return <Caption>{t(job.queued ? "progress.queued" : "progress.opening")}</Caption>;
   if (at.joined) return at.speed > 0 ? <Caption>{perSecond(at.speed, lang)}</Caption> : null;
@@ -143,22 +144,25 @@ export function RunProgress({ job, at, hue }: { job: Job; at?: Progress; hue: st
       {at.stage ? <Caption>{stageLine(at.stage, at.side, job, t)}</Caption> : null}
       {at.kind === "record" ? <Caption>{t("progress.record")}</Caption> : null}
       {at.comparing ? <Mono lines={1}>{at.comparing}</Mono> : null}
-      <Meter done={at.guess ? Math.min(at.done, at.total * 0.99) : at.done} total={at.total} hue={hue} />
+      <Meter done={(progressShare(at.done, at.total, at.guess) ?? 0) * at.total} total={at.total} hue={hue} />
       <Caption>{at.speed > 0 ? `${line} · ${perSecond(at.speed, lang)}` : line}</Caption>
     </>
   );
 }
 
 /**
- * How far a run has got, in words. A listing measured against the last run
- * reads "of about", and one with nothing to measure against only counts.
+ * How far a run has got, in words and as a share. A listing measured against
+ * the last run reads "of about", and one with nothing to measure against only
+ * counts.
  */
 function counted(at: Progress, t: T, lang: string): string {
   const format = new Intl.NumberFormat(lang);
   const done = format.format(at.done);
   const total = format.format(at.total);
-  if (at.total > 0) return at.guess ? t("progress.about", { done, total }) : t("progress.of", { done, total });
-  return at.stage ? t("progress.found", { done }) : t("progress.starting");
+  const share = progressShare(at.done, at.total, at.guess);
+  if (share === null) return at.stage ? t("progress.found", { done }) : t("progress.starting");
+  const counts = at.guess ? t("progress.about", { done, total }) : t("progress.of", { done, total });
+  return `${counts} · ${percent(share, lang)}`;
 }
 
 /**

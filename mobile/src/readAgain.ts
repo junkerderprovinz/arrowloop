@@ -15,6 +15,8 @@ export interface Cues {
   after?: (ms: number, run: () => void) => Off;
 }
 
+const QUIET = new Set(["moving", "group", "previewing", "previewed"]);
+
 /** A run sends an event per file, so its events read again at most this often. */
 const EVENT_GAP_MS = 1000;
 
@@ -33,8 +35,9 @@ export function follow(cues: Cues, read: () => void, phases?: readonly string[])
   let last = -Infinity;
   let pending: Off | null = null;
   const onEvent = (event: { phase?: string }) => {
-    // Transfer frames come twice a second and change no list.
-    const heard = phases ? phases.includes(event.phase ?? "") : event.phase !== "moving" && event.phase !== "group";
+    // Transfer frames come twice a second and change no list, and neither
+    // does a preview.
+    const heard = phases ? phases.includes(event.phase ?? "") : !QUIET.has(event.phase ?? "");
     if (!heard) return;
     if (now() - last >= EVENT_GAP_MS) {
       last = now();

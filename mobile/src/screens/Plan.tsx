@@ -3,12 +3,15 @@ import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { actionName } from "../../../web/src/lib/actionName";
 import { failureLine } from "../../../web/src/lib/failure";
-import { api, EngineError, type Action, type Plan as PlanType } from "../api";
+import { api, EngineError, type Action, type Job, type Plan as PlanType } from "../api";
 import { mayRunJob } from "../fileAccess";
 import { useT } from "../i18n";
 import type { JobsStack, Nav } from "../nav";
 import { kindKey } from "../planKind";
+import { readingAfter, type Reading } from "../previewReading";
+import { RunProgress } from "../progress";
 import { space } from "../theme";
+import { useEngineStream } from "../useEngine";
 import { Badge, Body, Button, Caption, Card, Empty, InfoBubble, Mono, Page, Title } from "../ui";
 
 /**
@@ -28,16 +31,39 @@ export function Plan() {
   // failure is the engine explaining why it could not plan.
   const [away, setAway] = useState(false);
   const [running, setRunning] = useState(false);
+  const [reading, setReading] = useState<Reading>();
+  // The sides' names, which the reading's stage goes by.
+  const [listed, setListed] = useState<Job>();
 
   useEffect(() => {
-    api.plan(job).then(setPlan, (e: Error) => {
-      setAway(e instanceof EngineError && e.status === 0);
-      setError(failureLine(e.message, e instanceof EngineError ? e.failure : undefined, t, lang));
-    });
+    const leaving = new AbortController();
+    api.plan(job, leaving.signal).then(
+      (p) => !leaving.signal.aborted && setPlan(p),
+      (e: Error) => {
+        if (leaving.signal.aborted) return;
+        setAway(e instanceof EngineError && e.status === 0);
+        setError(failureLine(e.message, e instanceof EngineError ? e.failure : undefined, t, lang));
+      },
+    );
+    api.jobs().then((all) => setListed(all.find((j) => j.name === job)), () => {});
+    return () => leaving.abort();
   }, [job]);
 
+  useEngineStream(!plan && !error, (event) => setReading((was) => readingAfter(was, job, event)));
+
   if (error) return <Empty title={away ? t("error.unreachable") : t("preview.for", { job })} detail={error} />;
-  if (!plan) return <Empty title={t("preview.working")} detail={t("preview.for", { job })} />;
+  if (!plan) {
+    return (
+      <Page>
+        <Empty title={t("preview.working")} detail={t("preview.for", { job })} />
+        {reading?.stage && listed ? (
+          <Card>
+            <RunProgress job={listed} at={{ ...reading, speed: 0, moving: [], rate: 0, steps: [] }} />
+          </Card>
+        ) : null}
+      </Page>
+    );
+  }
 
   const actions = plan.actions ?? [];
   const conflicts = actions.filter((a) => a.kind === "conflict");
