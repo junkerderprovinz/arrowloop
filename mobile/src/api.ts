@@ -722,6 +722,11 @@ export const api = {
     call<void>("/api/settings", { method: "PUT", body: JSON.stringify(patch) }),
   writeConfig: (config: Config) =>
     call<void>("/api/config", { method: "PUT", body: JSON.stringify(config) }),
+  /** A list from the lists folder as its file reads, comments and blank lines too. */
+  listText: (list: string) => call<{ name: string; text: string; file: string }>(`/api/lists/${name(list)}`),
+  /** Writes a list file, or names the first line the engine cannot read. */
+  saveList: (list: string, text: string) =>
+    call<{ patterns: string[] }>(`/api/lists/${name(list)}`, { method: "PUT", body: JSON.stringify({ text }) }),
   /** Puts a whole saved configuration back, with the password its key is locked with. */
   restoreConfig: (doc: string, password: string) =>
     call<{ jobs: number }>("/api/config/restore", { method: "POST", body: JSON.stringify({ doc, password }) }),
