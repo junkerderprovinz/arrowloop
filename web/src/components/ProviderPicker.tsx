@@ -36,6 +36,7 @@ const UNLISTED = 'unlisted'
  * and by rclone's own, which is what a guide online calls it.
  */
 export function ProviderPicker({
+  title,
   providers,
   unlisted,
   onPick,
@@ -44,6 +45,8 @@ export function ProviderPicker({
   onBack,
   onClose,
 }: {
+  /** The window's name, the words of the button that opened it. */
+  title?: string
   providers: Provider[]
   /** Compiled-in backends no provider entry covers, offered after the list. */
   unlisted: Backend[]
@@ -89,7 +92,7 @@ export function ProviderPicker({
 
   return (
     <PickerWindow
-      title={t('targets.addStorage')}
+      title={title ?? t('targets.addStorage')}
       hint={t('targets.addStorageHint')}
       items={items}
       groups={groups}

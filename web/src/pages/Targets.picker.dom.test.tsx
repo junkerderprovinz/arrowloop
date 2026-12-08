@@ -65,14 +65,14 @@ afterEach(() => {
   saveRemote.mockClear()
 })
 
-async function openPicker() {
+async function openPicker(add = 'Connect a cloud') {
   render(
     <ToastProvider>
       <Targets />
     </ToastProvider>,
   )
   await screen.findByText('nas')
-  fireEvent.click(screen.getByRole('button', { name: 'Connect storage and clouds' }))
+  fireEvent.click(screen.getByRole('button', { name: add }))
   const dialog = await screen.findByRole('dialog')
   return { dialog, search: within(dialog).getByRole('searchbox', { name: 'Search storage and clouds' }) }
 }
@@ -80,17 +80,37 @@ async function openPicker() {
 const tiles = (dialog: HTMLElement) =>
   Array.from(dialog.querySelectorAll('.glim-provider-pick button')).map((b) => b.getAttribute('aria-label'))
 
+/** The card a heading titles. */
+const cardOf = (title: string) => screen.getByRole('heading', { name: title }).closest<HTMLElement>('.glim-panel')!
+
 describe('the storage picker', () => {
-  it('opens with its search already in place and every group shown', async () => {
-    const { dialog } = await openPicker()
-    expect(tiles(dialog)).toEqual(['Google Drive', 'Ulož.to', 'S3 compatible', 'WebDAV'])
+  it('stands in every card, each opening on the services of its own kind', async () => {
+    const clouds = await openPicker('Connect a cloud')
+    expect(screen.getByRole('dialog', { name: 'Connect a cloud' })).toBe(clouds.dialog)
+    expect(tiles(clouds.dialog)).toEqual(['Google Drive', 'Ulož.to'])
+    cleanup()
+    expect(tiles((await openPicker('Connect object storage')).dialog)).toEqual(['S3 compatible'])
+    cleanup()
+    expect(tiles((await openPicker('Connect a server or share')).dialog)).toEqual(['WebDAV'])
   })
 
-  it('narrows every group at once, ignoring accents', async () => {
+  it('puts each add button in the card it adds to, and none below all of them', async () => {
+    render(
+      <ToastProvider>
+        <Targets />
+      </ToastProvider>,
+    )
+    await screen.findByText('nas')
+    expect(within(cardOf('Clouds')).getByRole('button', { name: 'Connect a cloud' })).toBeTruthy()
+    expect(within(cardOf('Object storage')).getByRole('button', { name: 'Connect object storage' })).toBeTruthy()
+    expect(within(cardOf('Servers & shares')).getByRole('button', { name: 'Connect a server or share' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Connect storage and clouds' })).toBeNull()
+  })
+
+  it('narrows the tiles as you type, ignoring accents', async () => {
     const { dialog, search } = await openPicker()
     fireEvent.change(search, { target: { value: 'uloz' } })
     expect(tiles(dialog)).toEqual(['Ulož.to'])
-    expect(within(dialog).queryByText('Object storage')).toBeNull()
   })
 
   it('finds a service by its rclone name', async () => {
@@ -100,7 +120,7 @@ describe('the storage picker', () => {
   })
 
   it('says so when nothing matches and names the tiles that take most others', async () => {
-    const { dialog, search } = await openPicker()
+    const { dialog, search } = await openPicker('Connect object storage')
     fireEvent.change(search, { target: { value: 'zzz' } })
     expect(tiles(dialog)).toEqual([])
     expect(within(dialog).getByText('Nothing matches "zzz". Most other services work with S3 compatible or WebDAV.')).toBeTruthy()
@@ -120,7 +140,7 @@ describe('the storage picker', () => {
 
 describe('the form after a pick', () => {
   it("takes the tiles' place in the same window, and Back brings them back with the search as it was", async () => {
-    const { dialog, search } = await openPicker()
+    const { dialog, search } = await openPicker('Connect a server or share')
     fireEvent.change(search, { target: { value: 'dav' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'WebDAV' }))
     expect(screen.getByRole('dialog')).toBe(dialog)
@@ -135,15 +155,15 @@ describe('the form after a pick', () => {
 
   it('suggests the name of the product picked, and of the next one picked after Back', async () => {
     const { dialog } = await openPicker()
-    fireEvent.click(within(dialog).getByRole('button', { name: 'WebDAV' }))
-    expect((within(dialog).getByLabelText('Name') as HTMLInputElement).value).toBe('WebDAV')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Ulož.to' }))
+    expect((within(dialog).getByLabelText('Name') as HTMLInputElement).value).toBe('Ulož.to')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Back' }))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Google Drive' }))
     expect((within(dialog).getByLabelText('Name') as HTMLInputElement).value).toBe('Google Drive')
   })
 
   it('saves the new target from the foot and closes', async () => {
-    const { dialog } = await openPicker()
+    const { dialog } = await openPicker('Connect a server or share')
     fireEvent.click(within(dialog).getByRole('button', { name: 'WebDAV' }))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(saveRemote).toHaveBeenCalled())
@@ -154,7 +174,7 @@ describe('the form after a pick', () => {
 
 describe('the foot of the form after a pick', () => {
   async function form() {
-    const { dialog } = await openPicker()
+    const { dialog } = await openPicker('Connect a server or share')
     fireEvent.click(within(dialog).getByRole('button', { name: 'WebDAV' }))
     return dialog
   }

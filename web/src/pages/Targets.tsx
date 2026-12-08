@@ -7,7 +7,6 @@ import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { Empty, Rows, Stack } from '../components/Shell'
 import { Dialog } from '../components/Dialog'
 import { IconAction } from '../components/IconAction'
-import { PageAction, PageActions } from '../components/PageActions'
 import { ProviderPicker } from '../components/ProviderPicker'
 import { Since } from '../components/Since'
 import { Card } from '../lib/glimstone/Card'
@@ -69,8 +68,7 @@ import { withTargetIds } from '../lib/wrappedTarget'
 
 /**
  * The storage targets and registered drives a job's sides can point at, one
- * card per kind. Adding a target is what the page is for, so it is the
- * corner's filled action, with registering a drive beside it.
+ * card per kind, each with its own button to add one of that kind.
  */
 export function Targets() {
   const { t } = useT()
@@ -81,7 +79,6 @@ export function Targets() {
   const [volumes, setVolumes] = useState<Volume[]>([])
   const [drives, setDrives] = useState({ registering: false, letters: false })
   const [error, setError] = useState<string | null>(null)
-  const [adding, setAdding] = useState(false)
   const [registering, setRegistering] = useState(false)
 
   const refresh = useCallback(() => {
@@ -140,27 +137,22 @@ export function Targets() {
           marked={group === GROUPS.find((g) => rows[g].length > 0)}
           backends={backends}
           providers={providers.filter((p) => p.group === group || (group === 'protocol' && p.group === 'layered'))}
+          // The backends no provider covers are protocols, by their rclone names.
+          unlisted={group === 'protocol' ? unlisted : []}
           onChanged={refresh}
         />
       ))}
       {/* A drive registered before stays in sight where no new one can be
           registered, so it can still be deleted. */}
       {(drives.registering || volumes.length > 0) && (
-        <Drives volumes={volumes} letters={drives.letters} onChanged={refresh} />
-      )}
-
-      {adding && (
-        <AddTarget
-          backends={backends}
-          providers={providers}
-          unlisted={unlisted}
-          targets={remotes}
-          onDone={(saved) => {
-            setAdding(false)
-            if (saved) refresh()
-          }}
+        <Drives
+          volumes={volumes}
+          letters={drives.letters}
+          onRegister={drives.registering ? () => setRegistering(true) : undefined}
+          onChanged={refresh}
         />
       )}
+
       {registering && (
         <DriveForm
           letters={drives.letters}
@@ -170,26 +162,6 @@ export function Targets() {
           }}
         />
       )}
-
-      <PageActions>
-        {drives.registering && (
-          <PageAction
-            label={t('targets.registerDrive')}
-            labelKey="targets.registerDrive"
-            glyph={<IconAdd />}
-            onClick={() => setRegistering(true)}
-          />
-        )}
-        <span data-new="provider-names" data-new-way="connect" className="flex">
-          <PageAction
-            primary
-            label={t('targets.addStorage')}
-            labelKey="targets.addStorage"
-            glyph={<IconAdd />}
-            onClick={() => setAdding(true)}
-          />
-        </span>
-      </PageActions>
     </Stack>
   )
 }
@@ -199,10 +171,21 @@ const GROUPS = ['cloud', 'storage', 'protocol'] as const
 type Group = (typeof GROUPS)[number]
 
 const TEXT = {
-  cloud: { title: 'targets.cloud', empty: 'targets.cloudEmpty' },
-  storage: { title: 'targets.storage', empty: 'targets.bucketEmpty' },
-  protocol: { title: 'targets.connections', empty: 'targets.serverEmpty' },
+  cloud: { title: 'targets.cloud', empty: 'targets.cloudEmpty', add: 'targets.addCloud' },
+  storage: { title: 'targets.storage', empty: 'targets.bucketEmpty', add: 'targets.addBucket' },
+  protocol: { title: 'targets.connections', empty: 'targets.serverEmpty', add: 'targets.addServer' },
 } as const
+
+/**
+ * The What's new marks the picker's changes wait on while it is closed: the
+ * names of the services, which start with the clouds, and the protocols' own
+ * forms, whose tiles stand behind the servers' button.
+ */
+const ADD_MARKS: Record<Group, { 'data-new'?: string; 'data-new-way'?: string }> = {
+  cloud: { 'data-new': 'provider-names' },
+  storage: {},
+  protocol: { 'data-new-way': 'connect' },
+}
 
 function Storage({
   group,
@@ -212,6 +195,7 @@ function Storage({
   marked,
   backends,
   providers,
+  unlisted,
   onChanged,
 }: {
   group: Group
@@ -222,12 +206,15 @@ function Storage({
   /** Carries the What's new mark on its first row, being the first card with any. */
   marked: boolean
   backends: Backend[]
-  /** The providers of this card's group, which name a target's product. */
+  /** The providers of this card's group, which name a target's product and fill its picker. */
   providers: Provider[]
+  /** The compiled-in backends its picker offers after the providers. */
+  unlisted: Backend[]
   onChanged: () => void
 }) {
   const { t } = useT()
   const [editing, setEditing] = useState<Remote | null>(null)
+  const [adding, setAdding] = useState(false)
 
   return (
     <Card title={t(TEXT[group].title)} hueIndex={hueIndex}>
@@ -243,6 +230,24 @@ function Storage({
             onChanged={onChanged}
           />
         ))
+      )}
+      <div className="glim-empty-foot">
+        <span {...ADD_MARKS[group]} className="flex">
+          <Button label={t(TEXT[group].add)} labelKey={TEXT[group].add} glyph={<IconAdd />} onClick={() => setAdding(true)} />
+        </span>
+      </div>
+      {adding && (
+        <AddTarget
+          title={t(TEXT[group].add)}
+          backends={backends}
+          providers={providers}
+          unlisted={unlisted}
+          targets={targets}
+          onDone={(saved) => {
+            setAdding(false)
+            if (saved) onChanged()
+          }}
+        />
       )}
       {editing && (
         <RemoteForm
@@ -269,12 +274,14 @@ function Storage({
  * products with the search as it was.
  */
 function AddTarget({
+  title,
   backends,
   providers,
   unlisted,
   targets,
   onDone,
 }: {
+  title: string
   backends: Backend[]
   providers: Provider[]
   unlisted: Backend[]
@@ -288,6 +295,7 @@ function AddTarget({
 
   return (
     <ProviderPicker
+      title={title}
       providers={providers}
       unlisted={unlisted}
       onPick={(choice) =>
@@ -1162,7 +1170,18 @@ function ShareHost({
   )
 }
 
-function Drives({ volumes, letters, onChanged }: { volumes: Volume[]; letters: boolean; onChanged: () => void }) {
+function Drives({
+  volumes,
+  letters,
+  onRegister,
+  onChanged,
+}: {
+  volumes: Volume[]
+  letters: boolean
+  /** Left out where no new drive can be registered. */
+  onRegister?: () => void
+  onChanged: () => void
+}) {
   const { t } = useT()
   return (
     <Card title={t('targets.drives')} hint={t(letters ? 'targets.driveExplain' : 'targets.driveExplainMount')} hueIndex={3}>
@@ -1174,6 +1193,11 @@ function Drives({ volumes, letters, onChanged }: { volumes: Volume[]; letters: b
             <DriveRow key={v.id} volume={v} onChanged={onChanged} />
           ))}
         </Rows>
+      )}
+      {onRegister && (
+        <div className="glim-empty-foot">
+          <Button label={t('targets.registerDrive')} labelKey="targets.registerDrive" glyph={<IconAdd />} onClick={onRegister} />
+        </div>
       )}
     </Card>
   )
