@@ -1120,7 +1120,6 @@ const he: Translations = {
   'pick.roots': 'כוננים ושורשים',
   'pick.empty': 'אין כאן תיקיות.',
   'pick.hidden': 'הצגת תיקיות מוסתרות',
-  'look.accentReset': 'חזרה לברירת המחדל',
   'pick.cancel': 'ביטול',
   'look.paletteReset': 'חזרה לצבעי ברירת המחדל',
   'preview.back': 'חזרה',

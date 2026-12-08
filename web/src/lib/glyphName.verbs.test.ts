@@ -51,7 +51,7 @@ describe('the glyph rule table', () => {
 
 describe('a meaning with a glyph of its own in GlimStone', () => {
   it.each([
-    ['look.accentReset', 'IconRefresh'],
+    ['look.paletteReset', 'IconRefresh'],
     ['backup.import', 'IconImport'],
     ['backup.export', 'IconExport'],
     ['reset.done', 'IconConfirm'],

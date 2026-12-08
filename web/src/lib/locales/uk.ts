@@ -1120,7 +1120,6 @@ const uk: Translations = {
   'pick.roots': 'Диски й корені',
   'pick.empty': 'Тут немає тек.',
   'pick.hidden': 'Показувати приховані теки',
-  'look.accentReset': 'Повернути типове',
   'pick.cancel': 'Скасувати',
   'look.paletteReset': 'Повернути типові кольори',
   'preview.back': 'Назад',

@@ -1120,7 +1120,6 @@ const pl: Translations = {
   'pick.roots': 'Dyski i korzenie',
   'pick.empty': 'Tu nie ma folderów.',
   'pick.hidden': 'Pokazuj ukryte foldery',
-  'look.accentReset': 'Wróć do domyślnego',
   'pick.cancel': 'Anuluj',
   'look.paletteReset': 'Wróć do domyślnych kolorów',
   'preview.back': 'Wstecz',

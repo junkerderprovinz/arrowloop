@@ -1120,7 +1120,6 @@ const sv: Translations = {
   'pick.roots': 'Diskar och rötter',
   'pick.empty': 'Inga mappar här.',
   'pick.hidden': 'Visa dolda mappar',
-  'look.accentReset': 'Tillbaka till standard',
   'pick.cancel': 'Avbryt',
   'look.paletteReset': 'Tillbaka till standardfärgerna',
   'preview.back': 'Tillbaka',

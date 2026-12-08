@@ -1120,7 +1120,6 @@ const ms: Translations = {
   'pick.roots': 'Cakera dan akar',
   'pick.empty': 'Tiada folder di sini.',
   'pick.hidden': 'Tunjukkan folder tersembunyi',
-  'look.accentReset': 'Kembali ke lalai',
   'pick.cancel': 'Batal',
   'look.paletteReset': 'Kembali ke warna lalai',
   'preview.back': 'Kembali',

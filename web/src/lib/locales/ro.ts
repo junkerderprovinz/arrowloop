@@ -1120,7 +1120,6 @@ const ro: Translations = {
   'pick.roots': 'Discuri și rădăcini',
   'pick.empty': 'Aici nu sunt dosare.',
   'pick.hidden': 'Arată dosarele ascunse',
-  'look.accentReset': 'Înapoi la implicit',
   'pick.cancel': 'Anulează',
   'look.paletteReset': 'Înapoi la culorile implicite',
   'preview.back': 'Înapoi',

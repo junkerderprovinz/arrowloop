@@ -222,6 +222,7 @@ export function EditableSwatch({
   label,
   hint,
   glyph,
+  colors,
   selected,
   onPress,
 }: {
@@ -231,6 +232,8 @@ export function EditableSwatch({
   hint?: string;
   /** A glyph on the fill, such as the wand on the system colour. */
   glyph?: string;
+  /** Stripes drawn in place of the fill, such as the rainbow on the own swatch before a colour is mixed. */
+  colors?: string[];
   selected: boolean;
   onPress: () => void;
 }) {
@@ -255,7 +258,8 @@ export function EditableSwatch({
       >
         {/* The first press selects the colour; a press on the selected one
             opens the picker. */}
-        <View style={[styles.fill, { ...corners.pill, backgroundColor: hex }]}>
+        <View style={[styles.fill, colors ? styles.stripes : null, { ...corners.pill, backgroundColor: hex }]}>
+          {colors?.map((c, i) => <View key={i} style={[styles.stripe, { backgroundColor: c }]} />)}
           {glyph ? <Glyph name={glyph} color={contrastOn(hex)} size={14} /> : null}
         </View>
       </View>
@@ -337,4 +341,6 @@ const styles = StyleSheet.create({
   ring: { flex: 1, maxWidth: 32, aspectRatio: 1, alignItems: "center", justifyContent: "center" },
   gap: { width: "88%", height: "88%", alignItems: "center", justifyContent: "center" },
   fill: { width: "86%", height: "86%", alignItems: "center", justifyContent: "center" },
+  stripes: { flexDirection: "row", overflow: "hidden" },
+  stripe: { flex: 1, alignSelf: "stretch" },
 });

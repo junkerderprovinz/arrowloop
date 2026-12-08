@@ -1120,7 +1120,6 @@ const sl: Translations = {
   'pick.roots': 'Diski in koreni',
   'pick.empty': 'Tukaj ni map.',
   'pick.hidden': 'Pokaži skrite mape',
-  'look.accentReset': 'Nazaj na privzeto',
   'pick.cancel': 'Prekliči',
   'look.paletteReset': 'Nazaj na privzete barve',
   'preview.back': 'Nazaj',

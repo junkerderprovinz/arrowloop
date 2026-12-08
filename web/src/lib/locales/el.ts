@@ -1120,7 +1120,6 @@ const el: Translations = {
   'pick.roots': 'Δίσκοι και ρίζες',
   'pick.empty': 'Δεν υπάρχουν φάκελοι εδώ.',
   'pick.hidden': 'Εμφάνιση κρυφών φακέλων',
-  'look.accentReset': 'Πίσω στο προεπιλεγμένο',
   'pick.cancel': 'Άκυρο',
   'look.paletteReset': 'Πίσω στα προεπιλεγμένα χρώματα',
   'preview.back': 'Πίσω',

@@ -1120,7 +1120,6 @@ const cs: Translations = {
   'pick.roots': 'Disky a kořeny',
   'pick.empty': 'Tady nejsou složky.',
   'pick.hidden': 'Zobrazit skryté složky',
-  'look.accentReset': 'Zpět na výchozí',
   'pick.cancel': 'Zrušit',
   'look.paletteReset': 'Zpět na výchozí barvy',
   'preview.back': 'Zpět',

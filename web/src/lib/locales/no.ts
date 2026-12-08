@@ -1120,7 +1120,6 @@ const no: Translations = {
   'pick.roots': 'Disker og røtter',
   'pick.empty': 'Ingen mapper her.',
   'pick.hidden': 'Vis skjulte mapper',
-  'look.accentReset': 'Tilbake til standard',
   'pick.cancel': 'Avbryt',
   'look.paletteReset': 'Tilbake til standardfargene',
   'preview.back': 'Tilbake',

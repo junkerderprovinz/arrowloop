@@ -1120,7 +1120,6 @@ const hu: Translations = {
   'pick.roots': 'Lemezek és gyökerek',
   'pick.empty': 'Itt nincsenek mappák.',
   'pick.hidden': 'Rejtett mappák megjelenítése',
-  'look.accentReset': 'Vissza az alapértelmezettre',
   'pick.cancel': 'Mégse',
   'look.paletteReset': 'Vissza az alapszínekhez',
   'preview.back': 'Vissza',
