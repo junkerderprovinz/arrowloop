@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s fail/s</string>
     <string name="notify_starting">Memulakan</string>
     <string name="notify_more">+%1$d lagi</string>
+
+    <string name="notify_syncing">Menyegerakkan %1$s</string>
+    <string name="notify_queued">Menunggu tugas lain selesai.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

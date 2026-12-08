@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s súborov/s</string>
     <string name="notify_starting">Spúšťanie</string>
     <string name="notify_more">a %1$d ďalšie</string>
+
+    <string name="notify_syncing">Synchronizácia: %1$s</string>
+    <string name="notify_queued">Čaká, kým skončí iná úloha.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s failų/s</string>
     <string name="notify_starting">Paleidžiama</string>
     <string name="notify_more">dar %1$d</string>
+
+    <string name="notify_syncing">Sinchronizuojama: %1$s</string>
+    <string name="notify_queued">Laukia, kol baigsis kita užduotis.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

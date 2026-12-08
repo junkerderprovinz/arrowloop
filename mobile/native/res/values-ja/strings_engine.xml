@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s ファイル/秒</string>
     <string name="notify_starting">開始中</string>
     <string name="notify_more">ほか %1$d 件</string>
+
+    <string name="notify_syncing">%1$s を同期中</string>
+    <string name="notify_queued">別のジョブが終わるのを待っています。</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

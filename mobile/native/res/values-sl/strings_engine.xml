@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s datotek/s</string>
     <string name="notify_starting">Zaganjam</string>
     <string name="notify_more">še %1$d</string>
+
+    <string name="notify_syncing">Sinhronizacija: %1$s</string>
+    <string name="notify_queued">Čaka, da se konča drugo opravilo.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

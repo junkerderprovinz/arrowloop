@@ -55,6 +55,9 @@ class EngineService : Service() {
     /** Whether the service is up to keep a run the screens started on the network. */
     private val guarding = AtomicBoolean(false)
 
+    /** Whether a thread keeps the notification of a wake-up's run in step with it. */
+    private val ticking = AtomicBoolean(false)
+
     /** What automation apps asked to start, by job id or StartJob.ALL, for the run to take on. */
     private val asked = ConcurrentLinkedQueue<String>()
 
@@ -130,7 +133,28 @@ class EngineService : Service() {
     private fun begin(wake: Boolean, changed: Boolean = false, then: () -> Unit = {}): Boolean {
         if (!running.compareAndSet(false, true)) return false
         go(wake, changed, then)
+        tick()
         return true
+    }
+
+    /**
+     * Keeps the notification in step with the run once a second, for as long
+     * as one is under way. A guard does the same for the runs the screens
+     * started, so this one rests while a guard is up.
+     */
+    private fun tick() {
+        if (!ticking.compareAndSet(false, true)) return
+        Thread {
+            val pace = Pace()
+            do {
+                while (running.get()) {
+                    if (!guarding.get()) working(this)?.let { show(it, pace) }
+                    Thread.sleep(TICK_MS)
+                }
+                ticking.set(false)
+                // A run that began while this loop ended started no thread of its own.
+            } while (running.get() && ticking.compareAndSet(false, true))
+        }.start()
     }
 
     /** Does the run under way on a thread of its own, starting the engine again if a stop took it. */
@@ -178,7 +202,7 @@ class EngineService : Service() {
         }.start()
     }
 
-    /** Replaces the foreground notification with one about what is under way. */
+    /** Replaces the foreground notification with one about what is under way, if anything is. */
     private fun show(work: List<Work>, pace: Pace) {
         val first = shown(work) ?: return
         // Once work moves the side changes with every file, so it marks a
@@ -626,9 +650,9 @@ class EngineService : Service() {
 
     /**
      * The notification the foreground service has to show, about the first of
-     * the work under way where it is a preview. rate is its files a second. A
-     * guard gets no Stop action: stopping the service would not stop a run the
-     * screens started, only take its network.
+     * the work under way, with how many more there are. rate is its files a
+     * second. A guard gets no Stop action: stopping the service would not stop
+     * a run the screens started, only take its network.
      */
     private fun notification(stoppable: Boolean, work: List<Work> = emptyList(), rate: Double? = null): Notification {
         val open = PendingIntent.getActivity(
@@ -645,13 +669,15 @@ class EngineService : Service() {
             .setSilent(true)
             .setOnlyAlertOnce(true)
         val first = shown(work)
-        if (first != null && first.preview) {
-            val line = progressLine(first, rate)
-            note.setContentTitle(getString(R.string.notify_preview, first.job))
+        if (first != null) {
+            val line = if (first.queued) getString(R.string.notify_queued) else progressLine(first, rate)
+            note.setContentTitle(getString(if (first.preview) R.string.notify_preview else R.string.notify_syncing, first.job))
                 .setContentText(line)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(line))
-            val done = share(first.done, first.total, first.guess)
-            if (done == null) note.setProgress(0, 0, true) else note.setProgress(PROGRESS_MAX, (done * PROGRESS_MAX).toInt(), false)
+            if (!first.queued) {
+                val done = share(first.done, first.total, first.guess)
+                if (done == null) note.setProgress(0, 0, true) else note.setProgress(PROGRESS_MAX, (done * PROGRESS_MAX).toInt(), false)
+            }
             if (work.size > 1) note.setSubText(getString(R.string.notify_more, work.size - 1))
         }
         if (stoppable) {
@@ -667,8 +693,8 @@ class EngineService : Service() {
 
     /**
      * How far the work has got, in the words of the progress lines on the
-     * screens: the stage while the sides are read, the count, the share and
-     * the files a second.
+     * screens: the stage while the sides are read, the count, the share, the
+     * bytes and the files a second.
      */
     private fun progressLine(work: Work, rate: Double?): String {
         val parts = mutableListOf<String>()
@@ -686,6 +712,7 @@ class EngineService : Service() {
             work.stage.isNotEmpty() -> parts += getString(R.string.notify_found, count.format(work.done))
             else -> parts += getString(R.string.notify_starting)
         }
+        if (work.speed > 0) parts += getString(R.string.notify_speed, Formatter.formatShortFileSize(this, work.speed))
         if (rate != null) {
             val files = NumberFormat.getNumberInstance().apply {
                 minimumFractionDigits = 1
@@ -720,7 +747,7 @@ class EngineService : Service() {
         /** How often a run started on request is asked whether it is over. */
         private const val GUARD_EVERY_MS = 3000L
 
-        /** How often a guard asks the engine how far it has got. Android drops faster updates. */
+        /** How often the notification asks the engine how far it has got. Android drops faster updates. */
         private const val TICK_MS = 1000L
 
         /** The steps of the notification's bar. */
@@ -817,6 +844,7 @@ class EngineService : Service() {
                     done = one.optInt("done"),
                     total = one.optInt("total"),
                     guess = one.optBoolean("guess"),
+                    speed = one.optLong("speed"),
                 )
             }
         } catch (_: Exception) {

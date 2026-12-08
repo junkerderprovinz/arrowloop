@@ -133,4 +133,10 @@
     <string name="notify_rate">%1$s files/s</string>
     <string name="notify_starting">Starting</string>
     <string name="notify_more">+%1$d more</string>
+
+    <!-- One placeholder: the job's name. -->
+    <string name="notify_syncing">Syncing %1$s</string>
+    <string name="notify_queued">Waiting for another job to finish.</string>
+    <!-- One placeholder: a size, such as 3.2 MB. -->
+    <string name="notify_speed">%1$s/s</string>
 </resources>

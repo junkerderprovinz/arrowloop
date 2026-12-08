@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s αρχεία/δευτ.</string>
     <string name="notify_starting">Εκκίνηση</string>
     <string name="notify_more">+%1$d ακόμη</string>
+
+    <string name="notify_syncing">Συγχρονισμός %1$s</string>
+    <string name="notify_queued">Περιμένει να τελειώσει μια άλλη εργασία.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

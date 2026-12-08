@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s ملف/ثانية</string>
     <string name="notify_starting">جارٍ البدء</string>
     <string name="notify_more">و%1$d أخرى</string>
+
+    <string name="notify_syncing">مزامنة %1$s</string>
+    <string name="notify_queued">بانتظار أن تنتهي مهمة أخرى.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

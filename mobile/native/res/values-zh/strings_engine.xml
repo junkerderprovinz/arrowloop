@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s 个文件/秒</string>
     <string name="notify_starting">正在开始</string>
     <string name="notify_more">另外 %1$d 个</string>
+
+    <string name="notify_syncing">正在同步 %1$s</string>
+    <string name="notify_queued">正在等待另一个任务完成。</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

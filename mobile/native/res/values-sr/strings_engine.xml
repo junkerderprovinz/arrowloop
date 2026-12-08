@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s датотека/с</string>
     <string name="notify_starting">Покретање</string>
     <string name="notify_more">још %1$d</string>
+
+    <string name="notify_syncing">Синхронизација: %1$s</string>
+    <string name="notify_queued">Чека да се други задатак заврши.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

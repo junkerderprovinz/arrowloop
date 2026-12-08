@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s faili/s</string>
     <string name="notify_starting">Palaiž</string>
     <string name="notify_more">vēl %1$d</string>
+
+    <string name="notify_syncing">Sinhronizē: %1$s</string>
+    <string name="notify_queued">Gaida, kamēr beigsies cits uzdevums.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

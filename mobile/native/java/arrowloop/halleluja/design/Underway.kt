@@ -13,6 +13,8 @@ internal data class Work(
     val total: Int = 0,
     /** The total is the last run's count, which this one may pass. */
     val guess: Boolean = false,
+    /** The bytes a second a run moves. */
+    val speed: Long = 0,
 )
 
 /**

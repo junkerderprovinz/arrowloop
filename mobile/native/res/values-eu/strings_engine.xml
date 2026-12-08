@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s fitxategi/s</string>
     <string name="notify_starting">Abiarazten</string>
     <string name="notify_more">+%1$d gehiago</string>
+
+    <string name="notify_syncing">%1$s sinkronizatzen</string>
+    <string name="notify_queued">Beste lan bat amaitu arte zain.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

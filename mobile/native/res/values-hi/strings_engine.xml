@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s फ़ाइल/सेकंड</string>
     <string name="notify_starting">शुरू हो रहा है</string>
     <string name="notify_more">+%1$d और</string>
+
+    <string name="notify_syncing">%1$s सिंक हो रहा है</string>
+    <string name="notify_queued">दूसरे जॉब के पूरा होने का इंतज़ार कर रहा है।</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

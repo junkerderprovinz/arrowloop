@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s skrár/sek</string>
     <string name="notify_starting">Ræsi</string>
     <string name="notify_more">+%1$d í viðbót</string>
+
+    <string name="notify_syncing">Samstilli %1$s</string>
+    <string name="notify_queued">Bíður eftir að annað verk klárist.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s filer/s</string>
     <string name="notify_starting">Startar</string>
     <string name="notify_more">+%1$d till</string>
+
+    <string name="notify_syncing">Synkroniserar %1$s</string>
+    <string name="notify_queued">Väntar på att ett annat jobb ska bli klart.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

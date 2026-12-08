@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s файлов/с</string>
     <string name="notify_starting">Запуск</string>
     <string name="notify_more">ещё %1$d</string>
+
+    <string name="notify_syncing">Синхронизация: %1$s</string>
+    <string name="notify_queued">Ждёт, пока завершится другое задание.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

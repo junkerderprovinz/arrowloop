@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s tiedostoa/s</string>
     <string name="notify_starting">Käynnistetään</string>
     <string name="notify_more">+%1$d muuta</string>
+
+    <string name="notify_syncing">Synkronoidaan: %1$s</string>
+    <string name="notify_queued">Odottaa, että toinen tehtävä valmistuu.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

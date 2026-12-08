@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s개/초</string>
     <string name="notify_starting">시작 중</string>
     <string name="notify_more">외 %1$d개</string>
+
+    <string name="notify_syncing">%1$s 동기화 중</string>
+    <string name="notify_queued">다른 작업이 끝나기를 기다리는 중입니다.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

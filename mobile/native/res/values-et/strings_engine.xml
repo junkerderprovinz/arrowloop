@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s faili/s</string>
     <string name="notify_starting">Käivitan</string>
     <string name="notify_more">+%1$d veel</string>
+
+    <string name="notify_syncing">%1$s sünkroonimine</string>
+    <string name="notify_queued">Ootab, kuni teine töö lõpeb.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

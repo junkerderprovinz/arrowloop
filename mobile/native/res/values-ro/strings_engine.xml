@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s fișiere/s</string>
     <string name="notify_starting">Pornire</string>
     <string name="notify_more">încă %1$d</string>
+
+    <string name="notify_syncing">Se sincronizează %1$s</string>
+    <string name="notify_queued">Așteaptă să se termine altă sarcină.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

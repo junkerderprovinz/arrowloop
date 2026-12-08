@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s tệp/giây</string>
     <string name="notify_starting">Đang bắt đầu</string>
     <string name="notify_more">+%1$d mục khác</string>
+
+    <string name="notify_syncing">Đang đồng bộ %1$s</string>
+    <string name="notify_queued">Đang chờ một tác vụ khác xong.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s ficheiros/s</string>
     <string name="notify_starting">A iniciar</string>
     <string name="notify_more">+%1$d mais</string>
+
+    <string name="notify_syncing">Sincronização de %1$s</string>
+    <string name="notify_queued">À espera que outra tarefa termine.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

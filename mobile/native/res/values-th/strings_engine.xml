@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s ไฟล์/วิ</string>
     <string name="notify_starting">กำลังเริ่ม</string>
     <string name="notify_more">อีก %1$d รายการ</string>
+
+    <string name="notify_syncing">กำลังซิงค์ %1$s</string>
+    <string name="notify_queued">กำลังรอให้งานอื่นเสร็จ</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

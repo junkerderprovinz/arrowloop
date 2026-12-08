@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s fitxers/s</string>
     <string name="notify_starting">Iniciant</string>
     <string name="notify_more">+%1$d més</string>
+
+    <string name="notify_syncing">Sincronitzant %1$s</string>
+    <string name="notify_queued">Esperant que acabi una altra tasca.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

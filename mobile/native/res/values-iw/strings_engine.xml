@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s קבצים/שנ׳</string>
     <string name="notify_starting">מתחיל</string>
     <string name="notify_more">ועוד %1$d</string>
+
+    <string name="notify_syncing">מסנכרן את %1$s</string>
+    <string name="notify_queued">ממתינה שמשימה אחרת תסתיים.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

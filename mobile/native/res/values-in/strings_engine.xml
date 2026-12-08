@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s berkas/dtk</string>
     <string name="notify_starting">Memulai</string>
     <string name="notify_more">+%1$d lainnya</string>
+
+    <string name="notify_syncing">Menyinkronkan %1$s</string>
+    <string name="notify_queued">Menunggu tugas lain selesai.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s bestanden/s</string>
     <string name="notify_starting">Starten</string>
     <string name="notify_more">+%1$d meer</string>
+
+    <string name="notify_syncing">%1$s wordt gesynchroniseerd</string>
+    <string name="notify_queued">Wacht tot een andere taak klaar is.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

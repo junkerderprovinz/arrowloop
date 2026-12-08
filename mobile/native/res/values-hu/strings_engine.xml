@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s fájl/s</string>
     <string name="notify_starting">Indítás</string>
     <string name="notify_more">+%1$d további</string>
+
+    <string name="notify_syncing">Szinkronizálás: %1$s</string>
+    <string name="notify_queued">Arra vár, hogy egy másik feladat befejeződjön.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

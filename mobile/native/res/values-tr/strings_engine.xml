@@ -69,4 +69,8 @@
     <string name="notify_rate">%1$s dosya/sn</string>
     <string name="notify_starting">Başlatılıyor</string>
     <string name="notify_more">+%1$d tane daha</string>
+
+    <string name="notify_syncing">%1$s eşitleniyor</string>
+    <string name="notify_queued">Başka bir işin bitmesini bekliyor.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>
