@@ -63,6 +63,18 @@ const JOBS: TranslationKey[] = ['nav.jobs']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '3.2.3',
+    changes: [
+      {
+        id: 'fortress-pairing',
+        at: ['/settings/pairing'],
+        where: ['nav.settings', 'settings.pairing'],
+        text: 'new.change.fortressPairing',
+        names: { fortress: 'fortress.title', pairing: 'settings.pairing' },
+      },
+    ],
+  },
+  {
     after: '3.2.2',
     changes: [
       {
@@ -104,8 +116,8 @@ export const RELEASES: Release[] = [
       },
       {
         id: 'fortress-card',
-        at: ['/settings/integrations'],
-        where: ['nav.settings', 'settings.integrations'],
+        at: ['/settings/pairing'],
+        where: ['nav.settings', 'settings.pairing'],
         text: 'new.change.fortressCard',
         names: { fortress: 'fortress.title', pairing: 'settings.pairing', integrations: 'settings.integrations' },
       },

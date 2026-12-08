@@ -1,18 +1,16 @@
 // @vitest-environment jsdom
-// Integrations holds what this engine is linked with: the VPNs where it has
-// them, and the fortress where it pairs.
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { ConnectInfo } from '../../lib/api'
-import type { FortressInfo } from '../../lib/fortress'
+// Integrations holds the VPNs this engine's jobs can go through. The fortress
+// stands with the pairing it extends.
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const fortress = vi.fn()
 vi.mock('../../lib/api', async (original) => ({
   ...(await original<typeof import('../../lib/api')>()),
   api: {
-    capabilities: () => Promise.resolve({ window: false, pairing: true, vpn: false, version: 'test' }),
-    connect: () => Promise.resolve(group),
+    capabilities: () => Promise.resolve({ window: false, pairing: true, vpn: true, version: 'test' }),
+    vpn: () => Promise.resolve({ tunnels: [], providers: [] }),
+    jobs: () => Promise.resolve([]),
     fortress: () => fortress(),
   },
 }))
@@ -26,57 +24,13 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
 } as unknown as typeof ResizeObserver
 
-const group = {
-  active: true,
-  connected: true,
-  name: 'nas',
-  members: [{ id: 'b'.repeat(40), name: 'attic', deployment: 'container' }],
-  away: [],
-} as unknown as ConnectInfo
-
-const outside: FortressInfo = {
-  joined: false,
-  phrase: false,
-  device: 'nas',
-  defaultDevice: 'nas',
-  passwordSet: true,
-  members: [],
-  permissions: [],
-  removed: [],
-  removedHere: false,
-  phraseChanged: false,
-}
-
-/** The card a heading titles. */
-const cardOf = (inside: HTMLElement) => inside.closest<HTMLElement>('.glim-panel')!
-
-beforeEach(() => {
-  localStorage.clear()
-  fortress.mockReset()
-})
 afterEach(cleanup)
 
 describe('the Integrations tile', () => {
-  it('gives the fortress a card titled Fortress that says where ArrowLoop stands and joins one', async () => {
-    fortress.mockResolvedValue(outside)
+  it('leaves the fortress to the Pairing tile', async () => {
     render(<IntegrationsPage />)
-    const card = cardOf(await screen.findByText('Not in a fortress yet'))
-    expect(card.getAttribute('data-glim-title')).toBe(en['fortress.title'])
-    expect(within(card).getByRole('button', { name: 'Join a fortress' })).toBeTruthy()
-  })
-
-  it('shows the phrase, its change and leaving once ArrowLoop is in a fortress', async () => {
-    fortress.mockResolvedValue({ ...outside, joined: true, phrase: true })
-    render(<IntegrationsPage />)
-    const card = cardOf(await screen.findByRole('heading', { name: en['fortress.title'] }))
-    expect(within(card).getByRole('button', { name: 'Show phrase' })).toBeTruthy()
-    expect(screen.queryByText('Not in a fortress yet')).toBeNull()
-  })
-
-  it('draws no fortress where the engine cannot read one', async () => {
-    fortress.mockRejectedValue(new Error('offline'))
-    render(<IntegrationsPage />)
-    await waitFor(() => expect(fortress).toHaveBeenCalled())
+    await screen.findByRole('heading', { name: new RegExp(`^${en['vpn.title']}`) })
     expect(screen.queryByRole('heading', { name: en['fortress.title'] })).toBeNull()
+    expect(fortress).not.toHaveBeenCalled()
   })
 })

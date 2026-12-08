@@ -166,7 +166,6 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
       rows: [{ key: 'vpn.jobs', hint: 'vpn.jobsHint' }],
       body: ['vpn.setUp', 'vpn.customHint', 'vpn.test'],
     },
-    { title: 'fortress.title', rows: [], body: ['fortress.outBody', 'fortress.phraseWhere', 'fortress.changePhraseAbout'] },
   ],
   security: [
     { title: 'login.password', hint: 'password.hint', rows: [] },
@@ -180,6 +179,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
     { title: 'nav.instances', hint: 'pairing.groupHint', rows: [{ key: 'pairing.pendingTitle', hint: 'pairing.pendingTip' }] },
     { title: 'pairing.thisInstance', rows: [{ key: 'pairing.nameLabel', hint: 'pairing.nameHint' }] },
     { title: 'relay.title', hint: 'relay.hint', rows: [{ key: 'relay.project' }, { key: 'relay.own' }, { key: 'relay.off' }, { key: 'relay.address' }] },
+    { title: 'fortress.title', rows: [], body: ['fortress.outBody', 'fortress.phraseWhere', 'fortress.changePhraseAbout'] },
   ],
   apps: [
     { title: 'apps.serverTitle', hint: 'apps.serverHint', rows: [] },

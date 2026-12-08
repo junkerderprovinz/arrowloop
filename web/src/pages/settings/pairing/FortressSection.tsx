@@ -67,7 +67,7 @@ async function changePhrase(t: Translate, text: FortressText): Promise<NewPhrase
 }
 
 /**
- * ArrowLoop's place in the fortress, on the Integrations tile. Inside one, the
+ * ArrowLoop's place in the fortress, on the Pairing tile. Inside one, the
  * Fortress card comes first, the one place where the phrase shows behind a
  * fresh sign-in and changes, and where ArrowLoop leaves. Once a member says
  * the phrase changed and nobody in reach hands the new one over, it asks for
@@ -208,8 +208,10 @@ export function FortressSection({
     }
   }
 
+  // GlimStone's grid puts a lone card in half the row, where every other card
+  // on Pairing takes the whole width.
   return (
-    <div id="fortress" data-new="fortress-card" className="flex scroll-mt-6 flex-col gap-8">
+    <div id="fortress" data-new="fortress-card" className="flex scroll-mt-6 flex-col gap-8 [&_.glim-fortress-grid]:grid-cols-1">
       {fortress.joined && (
         <FortressPairing
           text={{ ...text, pairing: t('fortress.title') }}
