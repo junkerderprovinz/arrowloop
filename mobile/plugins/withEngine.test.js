@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const app = require("../app.json");
-const { addOptionalHardware, addRotation, addStartJob } = require("./withEngine.js");
+const { addLegacyStorage, addOptionalHardware, addRotation, addStartJob } = require("./withEngine.js");
 
 // The part of Expo's MainActivity template the plugin edits.
 const TEMPLATE = `package arrowloop.halleluja.design
@@ -110,4 +110,44 @@ test("a feature something else declared as required becomes optional", () => {
   addOptionalHardware(manifest);
   assert.equal(manifest["uses-feature"].filter((f) => f.$["android:name"] === "android.hardware.wifi").length, 1);
   assert.equal(requiredOf(manifest)["android.hardware.wifi"], "false");
+});
+
+const STORAGE = ["android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"];
+
+function storageOf(manifest) {
+  return manifest["uses-permission"].filter((p) => STORAGE.includes(p.$["android:name"]));
+}
+
+test("Android 10 and earlier get the storage permission and the legacy view", () => {
+  const manifest = addLegacyStorage({ application: [{ $: {} }] });
+  assert.deepEqual(
+    storageOf(manifest).map((p) => p.$["android:name"]),
+    STORAGE,
+  );
+  for (const p of storageOf(manifest)) {
+    assert.equal(p.$["android:maxSdkVersion"], "29", p.$["android:name"]);
+  }
+  assert.equal(manifest.application[0].$["android:requestLegacyExternalStorage"], "true");
+});
+
+test("the storage permission a library declares up to Android 12 ends at Android 10", () => {
+  const manifest = {
+    application: [{ $: {} }],
+    "uses-permission": STORAGE.map((name) => ({
+      $: { "android:name": name, "android:maxSdkVersion": "32", "tools:replace": "android:maxSdkVersion" },
+    })),
+  };
+  addLegacyStorage(manifest);
+  addLegacyStorage(manifest);
+  assert.equal(storageOf(manifest).length, 2);
+  for (const p of storageOf(manifest)) {
+    assert.equal(p.$["android:maxSdkVersion"], "29");
+    assert.equal(p.$["tools:replace"], "android:maxSdkVersion");
+  }
+});
+
+test("no blocked permission takes the storage permission away again", () => {
+  for (const name of STORAGE) {
+    assert.ok(!app.expo.android.blockedPermissions.includes(name), name);
+  }
 });

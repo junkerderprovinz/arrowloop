@@ -254,7 +254,7 @@ class EngineModule(private val context: ReactApplicationContext) :
     fun storageGranted(promise: Promise) = promise.resolve(Storage.check(context))
 
     @ReactMethod
-    fun storagePossible(promise: Promise) = promise.resolve(Storage.possible)
+    fun storagePossible(promise: Promise) = promise.resolve(Storage.possible(context))
 
     /**
      * Returns the run conditions together with the live readings, so a screen

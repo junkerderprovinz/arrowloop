@@ -202,8 +202,8 @@ function withRotation(config) {
 }
 
 /**
- * Adds the services, the boot receiver and Shizuku's provider, and allows
- * cleartext to loopback only.
+ * Adds the services, the boot receiver and Shizuku's provider, file access
+ * for Android 10 and earlier, and allows cleartext to loopback only.
  */
 function withEngineManifest(config) {
   return withAndroidManifest(config, (cfg) => {
@@ -243,6 +243,8 @@ function withEngineManifest(config) {
 
     addStartJob(app);
     addOptionalHardware(cfg.modResults.manifest);
+    AndroidConfig.Manifest.ensureToolsAvailable(cfg.modResults);
+    addLegacyStorage(cfg.modResults.manifest);
 
     // Shizuku hands the app its binder through this provider. The permission
     // is one the shell holds and apps do not, so only Shizuku can call it.
@@ -333,6 +335,30 @@ function addOptionalHardware(manifest) {
       manifest["uses-feature"].push({ $: { "android:name": name, "android:required": "false" } });
     }
   }
+  return manifest;
+}
+
+const STORAGE_PERMISSIONS = ["android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"];
+
+/**
+ * Lets Android 10 and earlier grant file access, which there is the storage
+ * permission. Android 10 also has to give the app the legacy view of the
+ * storage, and still does for an app that targets a later Android. Expo's
+ * template and expo-file-system declare the permission up to Android 12, where
+ * this app has all-files access instead, so tools:replace ends it at 10.
+ */
+function addLegacyStorage(manifest) {
+  manifest["uses-permission"] = manifest["uses-permission"] ?? [];
+  for (const name of STORAGE_PERMISSIONS) {
+    let declared = manifest["uses-permission"].find((p) => p.$["android:name"] === name);
+    if (!declared) {
+      declared = { $: { "android:name": name } };
+      manifest["uses-permission"].push(declared);
+    }
+    declared.$["android:maxSdkVersion"] = "29";
+    declared.$["tools:replace"] = "android:maxSdkVersion";
+  }
+  manifest.application[0].$["android:requestLegacyExternalStorage"] = "true";
   return manifest;
 }
 
@@ -681,3 +707,4 @@ module.exports = function withEngine(config) {
 module.exports.addRotation = addRotation;
 module.exports.addStartJob = addStartJob;
 module.exports.addOptionalHardware = addOptionalHardware;
+module.exports.addLegacyStorage = addLegacyStorage;

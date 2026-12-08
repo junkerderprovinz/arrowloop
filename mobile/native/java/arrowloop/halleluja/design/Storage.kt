@@ -27,20 +27,21 @@ import java.io.File
 object Storage {
 
     /**
-     * False on Android 10, where scoped storage is enforced,
-     * MANAGE_EXTERNAL_STORAGE does not exist yet, and
-     * `requestLegacyExternalStorage` is ignored for this app's target SDK.
+     * False only on an Android 10 that keeps the app in scoped storage even
+     * with the permission. MANAGE_EXTERNAL_STORAGE does not exist there yet.
      */
-    val possible: Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ||
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+    fun possible(context: Context): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || older(context) != StorageAccess.WITHHELD
 
-    fun granted(context: Context): Boolean = when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> Environment.isExternalStorageManager()
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> false
-        else -> ContextCompat.checkSelfPermission(
-            context, Manifest.permission.WRITE_EXTERNAL_STORAGE,
-        ) == PackageManager.PERMISSION_GRANTED
+    fun granted(context: Context): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Environment.isExternalStorageManager()
+        else older(context) == StorageAccess.GRANTED
+
+    private fun older(context: Context): StorageAccess {
+        val held = listOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            .all { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+        val legacyView = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && Environment.isExternalStorageLegacy()
+        return olderAccess(Build.VERSION.SDK_INT, held, legacyView)
     }
 
     /**
@@ -105,4 +106,18 @@ object Storage {
     /** The app list, for builds that refuse the targeted page. */
     fun manageIntentFallback(): Intent =
         Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+}
+
+internal enum class StorageAccess { GRANTED, ASK, WITHHELD }
+
+/**
+ * File access before Android 11, where it is the ordinary storage permission.
+ * Android 10 grants the permission but shows the files only to an app it
+ * gave the legacy view, which `requestLegacyExternalStorage` asks for and an
+ * installer that restricts the permission can still refuse.
+ */
+internal fun olderAccess(sdk: Int, held: Boolean, legacyView: Boolean): StorageAccess = when {
+    !held -> StorageAccess.ASK
+    sdk < Build.VERSION_CODES.Q || legacyView -> StorageAccess.GRANTED
+    else -> StorageAccess.WITHHELD
 }
