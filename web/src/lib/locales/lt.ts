@@ -2510,6 +2510,7 @@ const lt: Translations = {
   'relay.serve': 'Veikti kaip relė',
   'relay.serveHint': 'Įjunk tai egzemplioriuje, kuris pasiekiamas iš išorės. Tada jis atsakys kitiems tavo grupės egzemplioriams adresu /relay/connect savo pačiame adrese.',
   'relay.serveClients': 'Šiuo metu prisijungę: {count}',
+  'relay.usedToday': 'Šiandien {used} iš {daily}',
   'relay.instanceCert': 'Tada relė veikia adresu /relay/connect jo adrese, už to paties atvirkštinio tarpinio serverio ir sertifikato.',
   'relay.instanceCertTip': 'Tam nereikia atskiro sertifikato. Kas daro tavo egzempliorių pasiekiamą iš išorės, pakanka ir relei.',
   'relay.plaintextWarning': 'Šis adresas neturi TLS, todėl relės raktas tinklu keliauja atviru tekstu. Bet kas pakeliui gali jį perskaityti ir prisijungti prie tavo grupės relėje. Jis negali perskaityti, ką tavo egzemplioriai siunčia vienas kitam, bet mato, kurie egzemplioriai ir kada bendrauja. Naudok tai tik tinkle, kuriuo pasitiki.',

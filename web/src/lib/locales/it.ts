@@ -2510,6 +2510,7 @@ const it: Translations = {
   'relay.serve': 'Funge da relay',
   'relay.serveHint': 'Attivalo sull\'istanza raggiungibile dall\'esterno. Da quel momento risponde alle altre istanze del tuo gruppo su /relay/connect al proprio indirizzo.',
   'relay.serveClients': 'Connesse ora: {count}',
+  'relay.usedToday': 'Oggi {used} su {daily}',
   'relay.instanceCert': 'Il relay gira poi su /relay/connect al suo indirizzo, dietro lo stesso reverse proxy e certificato.',
   'relay.instanceCertTip': 'Non serve un certificato proprio per questo. Tutto ciò che rende la tua istanza raggiungibile dall\'esterno basta anche per il relay.',
   'relay.plaintextWarning': 'Questo indirizzo non ha TLS, quindi la chiave del relay attraversa la rete in chiaro. Chiunque lungo il percorso può leggerla e unirsi al tuo gruppo sul relay. Non può leggere ciò che le tue istanze si scambiano, ma vede quali istanze comunicano e quando. Usalo solo su una rete di cui ti fidi.',

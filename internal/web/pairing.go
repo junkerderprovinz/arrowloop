@@ -809,6 +809,14 @@ type relayView struct {
 	Serve        bool `json:"serve"`
 	ServeClients int  `json:"serveClients"`
 	CanServe     bool `json:"canServe"`
+	// Usage is how much the relay carried for the group today, left out
+	// when the relay names no daily limit.
+	Usage *relayUsage `json:"usage,omitempty"`
+}
+
+type relayUsage struct {
+	Used  int64 `json:"used"`
+	Daily int64 `json:"daily"`
 }
 
 func (s *Server) relayView() relayView {
@@ -821,6 +829,11 @@ func (s *Server) relayView() relayView {
 	// opens again, so the count only means something while it is on.
 	if s.serving(st) {
 		v.ServeClients = s.servedRelay().Len()
+	}
+	if g := s.joined(); g != nil {
+		if use, ok := g.RelayUsage(); ok {
+			v.Usage = &relayUsage{Used: use.Used, Daily: use.Daily}
+		}
 	}
 	return v
 }

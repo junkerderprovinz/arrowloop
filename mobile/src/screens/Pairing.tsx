@@ -16,6 +16,7 @@ import type { MoreStack, Nav } from "../nav";
 import { useEngineStream } from "../useEngine";
 import { FORMS, kindName, modeOf, pairStage, refusalText, relayForm, seenAt, type PairStage, type RelayForm } from "../pairing";
 import { checkPhrase, PHRASE_WORDS } from "../phraseWords";
+import { usageLine } from "../../../web/src/lib/relayUsage";
 import {
   fortressApps,
   fortressPermissions,
@@ -1179,7 +1180,7 @@ function RelayCard({
   onRelay: (r: RelayConfig) => void;
   onRefresh: () => void;
 }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { p, corners } = useTheme();
   const [mode, setMode] = useState<RelayMode>(relay.mode);
   // Which of the two own routes was picked here; the engine stores one mode for both.
@@ -1257,6 +1258,7 @@ function RelayCard({
         <Badge label={state.label} tone={state.tone} />
       </View>
       <Body>{mode === "project" ? t(copy.sentence, { host }) : t(copy.sentence)}</Body>
+      {mode !== "off" && relay.usage ? <Body muted>{usageLine(relay.usage, t, lang)}</Body> : null}
       <Body>
         <Text style={[styles.strong, { color: p.text }]}>{t("relay.needLabel")} </Text>
         {t(copy.need)}

@@ -2510,6 +2510,7 @@ const hu: Translations = {
   'relay.serve': 'Szolgáljon relayként',
   'relay.serveHint': 'Kapcsold be azon a példányon, amelyik kívülről elérhető. Ez ezután a saját címén, a /relay/connect alatt válaszol a csoportod többi példányának.',
   'relay.serveClients': 'Most kapcsolódva: {count}',
+  'relay.usedToday': 'Ma {used} a napi {daily} keretből',
   'relay.instanceCert': 'A relay ezután a címén, a /relay/connect alatt fut, ugyanazon fordított proxy és tanúsítvány mögött.',
   'relay.instanceCertTip': 'Nincs szüksége saját tanúsítványra. Amitől a példányod kívülről elérhető, az elég a relaynek is.',
   'relay.plaintextWarning': 'Ennek a címnek nincs TLS-e, így a relay kulcsa titkosítatlan szövegként halad át a hálózaton. Bárki útközben elolvashatja, és csatlakozhat vele a csoportodhoz a relayen. Azt nem olvashatja el, amit a példányaid egymásnak küldenek, de látja, mely példányok és mikor beszélnek egymással. Csak megbízható hálózaton használd.',
