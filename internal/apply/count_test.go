@@ -25,6 +25,11 @@ func TestAMoveCountsAsTheTwoStepsItReports(t *testing.T) {
 			want: 2,
 		},
 		{
+			name: "a relocate the destination already holds is one: the source going",
+			p:    plan.Plan{Actions: []plan.Action{{Kind: plan.Relocate, Arrived: true}}},
+			want: 1,
+		},
+		{
 			name: "a delete is one",
 			p:    plan.Plan{Actions: []plan.Action{{Kind: plan.Delete}}},
 			want: 1,

@@ -762,6 +762,7 @@ const sv: Translations = {
   'reason.goneBoth': 'Filen är borta på båda sidor, så anteckningen utgår.',
   'reason.appearedSame': 'Filen har dykt upp på båda sidor med samma innehåll.',
   'reason.appearedDiffer': 'Filen har dykt upp på båda sidor med olika innehåll.',
+  'reason.fileBoth': 'Filen finns på båda sidor.',
   'reason.dirBoth': 'Mappen finns på båda sidor.',
   'reason.dirNewOnSide': 'Mappen är ny på {side} sida.',
   'reason.dirRemovedOnSide': 'Mappen är borttagen på {side} sida.',

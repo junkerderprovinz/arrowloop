@@ -762,6 +762,7 @@ const sl: Translations = {
   'reason.goneBoth': 'Datoteka je izginila na obeh straneh, zato njen zapis odpade.',
   'reason.appearedSame': 'Datoteka se je pojavila na obeh straneh z enako vsebino.',
   'reason.appearedDiffer': 'Datoteka se je pojavila na obeh straneh z različno vsebino.',
+  'reason.fileBoth': 'Datoteka je na obeh straneh.',
   'reason.dirBoth': 'Mapa je na obeh straneh.',
   'reason.dirNewOnSide': 'Mapa je {side} nova.',
   'reason.dirRemovedOnSide': 'Mapa je bila {side} odstranjena.',

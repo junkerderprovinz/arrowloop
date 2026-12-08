@@ -343,7 +343,9 @@ func wouldWrite(p *plan.Plan) map[plan.Side]int64 {
 	for _, a := range p.Actions {
 		switch a.Kind {
 		case plan.Copy, plan.Relocate:
-			out[a.Dst] += sizeOn(a, a.Src)
+			if !a.Arrived {
+				out[a.Dst] += sizeOn(a, a.Src)
+			}
 		case plan.Conflict:
 			switch a.Resolve {
 			// Only the losing side gains the winner's bytes; its own copy

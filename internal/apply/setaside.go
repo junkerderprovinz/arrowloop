@@ -43,7 +43,7 @@ func settingAside(ctx context.Context, p *plan.Plan) map[plan.Side]bool {
 				sent = act.LeftNow
 			}
 			on[act.Src] = on[act.Src] || trash && sent != nil
-			on[act.Dst] = on[act.Dst] || versions && there != nil && !act.Aside
+			on[act.Dst] = on[act.Dst] || versions && there != nil && !act.Aside && !act.Arrived
 		case plan.Conflict:
 			loser := plan.Right
 			if act.Resolve == plan.KeepRight {

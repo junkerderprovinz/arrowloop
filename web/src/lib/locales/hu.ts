@@ -762,6 +762,7 @@ const hu: Translations = {
   'reason.goneBoth': 'A fájl mindkét oldalon eltűnt, ezért a bejegyzése törlődik.',
   'reason.appearedSame': 'A fájl mindkét oldalon azonos tartalommal jelent meg.',
   'reason.appearedDiffer': 'A fájl mindkét oldalon eltérő tartalommal jelent meg.',
+  'reason.fileBoth': 'A fájl mindkét oldalon megvan.',
   'reason.dirBoth': 'A mappa mindkét oldalon megvan.',
   'reason.dirNewOnSide': 'A mappa új a {side} oldalon.',
   'reason.dirRemovedOnSide': 'A mappát eltávolították a {side} oldalon.',

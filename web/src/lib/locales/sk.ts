@@ -762,6 +762,7 @@ const sk: Translations = {
   'reason.goneBoth': 'Súbor zmizol na oboch stranách, preto sa jeho záznam ruší.',
   'reason.appearedSame': 'Súbor sa objavil na oboch stranách s rovnakým obsahom.',
   'reason.appearedDiffer': 'Súbor sa objavil na oboch stranách s odlišným obsahom.',
+  'reason.fileBoth': 'Súbor je na oboch stranách.',
   'reason.dirBoth': 'Priečinok je na oboch stranách.',
   'reason.dirNewOnSide': 'Priečinok je {side} nový.',
   'reason.dirRemovedOnSide': 'Priečinok bol {side} odobratý.',

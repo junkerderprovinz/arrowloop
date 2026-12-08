@@ -762,6 +762,7 @@ const gl: Translations = {
   'reason.goneBoth': 'O ficheiro desapareceu dos dous lados, así que se retira o seu rexistro.',
   'reason.appearedSame': 'O ficheiro apareceu nos dous lados co mesmo contido.',
   'reason.appearedDiffer': 'O ficheiro apareceu nos dous lados con contido diferente.',
+  'reason.fileBoth': 'O ficheiro está nos dous lados.',
   'reason.dirBoth': 'O cartafol está nos dous lados.',
   'reason.dirNewOnSide': 'O cartafol é novo na {side}.',
   'reason.dirRemovedOnSide': 'O cartafol quitouse na {side}.',

@@ -762,6 +762,7 @@ const ko: Translations = {
   'reason.goneBoth': '이 파일은 양쪽에서 사라졌으므로 기록을 지웁니다.',
   'reason.appearedSame': '이 파일은 양쪽에 같은 내용으로 나타났습니다.',
   'reason.appearedDiffer': '이 파일은 양쪽에 다른 내용으로 나타났습니다.',
+  'reason.fileBoth': '이 파일은 양쪽에 있습니다.',
   'reason.dirBoth': '이 폴더는 양쪽에 있습니다.',
   'reason.dirNewOnSide': '이 폴더는 {side}에 새로 생겼습니다.',
   'reason.dirRemovedOnSide': '이 폴더는 {side}에서 지워졌습니다.',

@@ -459,6 +459,38 @@ func TestMoveTakesAFileTheDestinationAlreadyHolds(t *testing.T) {
 	}
 }
 
+// A job that copied for a while before it was switched to Move holds a record
+// of every file it copied, and those files still leave the source.
+func TestSwitchingToMoveTakesWhatWasCopiedOffTheSource(t *testing.T) {
+	j := oneWay(t, plan.LeftToRight)
+	write(t, j.left, "a.jpg", "photo a")
+	write(t, j.left, "b.jpg", "photo b")
+	j.run(t)
+
+	j.opt.Compare.Mode = plan.ModeMove
+	_, res, err := engine.Once(apply.WithVersions(context.Background(), 3), j.ends, j.db, j.opt)
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if res.Moved != 2 || res.Copied != 0 {
+		t.Errorf("%d files moved and %d copied, want 2 moved and none copied", res.Moved, res.Copied)
+	}
+	for _, name := range []string{"a.jpg", "b.jpg"} {
+		if _, err := os.Stat(filepath.Join(j.left, name)); err == nil {
+			t.Errorf("%s stayed on the source", name)
+		}
+		if got := readFile(t, j.right, name); got != "photo "+name[:1] {
+			t.Errorf("the destination holds %q as %s", got, name)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(j.right, ".arrowloop")); err == nil {
+		t.Error("the destination kept a version of a file it already held")
+	}
+	if p, _ := j.run(t); len(p.Actions) != 0 {
+		t.Fatalf("the job did not settle: %+v", p.Actions)
+	}
+}
+
 // Outside a mirror a one-way job removes nothing from its destination, and a
 // folder that goes from the source is no exception: neither an empty one nor
 // one whose files were only forgotten.

@@ -762,6 +762,7 @@ const pl: Translations = {
   'reason.goneBoth': 'Plik zniknął po obu stronach, więc jego wpis znika.',
   'reason.appearedSame': 'Plik pojawił się po obu stronach z tą samą treścią.',
   'reason.appearedDiffer': 'Plik pojawił się po obu stronach z inną treścią.',
+  'reason.fileBoth': 'Plik jest po obu stronach.',
   'reason.dirBoth': 'Folder jest po obu stronach.',
   'reason.dirNewOnSide': 'Folder jest nowy (strona {side}).',
   'reason.dirRemovedOnSide': 'Folder został usunięty (strona {side}).',

@@ -116,6 +116,40 @@ func TestExcludingDoesNotDelete(t *testing.T) {
 	}
 }
 
+// A folder renamed only in case is still one folder to a job that ignores
+// case, and its old spelling lives on in the record and on the other side.
+// Excluding it under its new name must hide all of them.
+func TestExcludingAFolderRenamedInCaseDeletesNothing(t *testing.T) {
+	fold := true
+	opt := quick()
+	opt.ForceFoldCase = &fold
+	j := newJob(t, opt)
+	write(t, j.left, "photos/a.jpg", "a")
+	write(t, j.left, "photos/b.jpg", "b")
+	write(t, j.left, "notes.txt", "n")
+	j.sync(t)
+
+	if err := os.Rename(filepath.Join(j.left, "photos"), filepath.Join(j.left, "Photos")); err != nil {
+		t.Fatalf("rename: %v", err)
+	}
+	j.sync(t)
+
+	excl, err := filter.New([]string{"Photos"})
+	if err != nil {
+		t.Fatalf("filter: %v", err)
+	}
+	j.opt.Exclude = excl
+	p, res := j.sync(t)
+	if res.Trashed != 0 || len(p.Actions) != 0 {
+		t.Fatalf("excluding the folder produced work: %d trashed, %d actions", res.Trashed, len(p.Actions))
+	}
+	for _, name := range []string{"a.jpg", "b.jpg"} {
+		if _, err := os.Stat(filepath.Join(j.right, "photos", name)); err != nil {
+			t.Errorf("the excluded %s is gone on the right: %v", name, err)
+		}
+	}
+}
+
 func TestDefaultExcludesSkipHalfWrittenFiles(t *testing.T) {
 	excl, err := filter.New(filter.InProgress)
 	if err != nil {
@@ -633,5 +667,45 @@ func TestANarrowedJobCarriesOnlyTheFoldersItsPatternsName(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(j.right, "keep", "inside")); err != nil {
 		t.Errorf("the folder a pattern names was not carried: %v", err)
+	}
+}
+
+// With empty folders carried, a folder no include pattern names still hands
+// over the files inside it that a pattern does match.
+func TestANarrowedJobCarriesMatchingFilesInFoldersItDoesNotName(t *testing.T) {
+	opt := quick()
+	opt.EmptyDirs = true
+	j := newJob(t, opt)
+	j.opt.Exclude = only(t, "*.jpg")
+	write(t, j.left, "top.jpg", "a")
+	write(t, j.left, "Photos/a.jpg", "b")
+
+	j.sync(t)
+
+	got := tree(t, j.right)
+	if _, ok := got["Photos/a.jpg"]; !ok || len(got) != 2 {
+		t.Fatalf("the right side holds %v, want both pictures", keys(got))
+	}
+}
+
+// A pattern with a wildcard describes files, so a folder whose name it
+// matches is still synced.
+func TestAFolderNamedLikeAnExcludedFileIsSynced(t *testing.T) {
+	opt := quick()
+	opt.EmptyDirs = true
+	j := newJob(t, opt)
+	excl, err := filter.New([]string{"*.tmp"})
+	if err != nil {
+		t.Fatalf("filter: %v", err)
+	}
+	j.opt.Exclude = excl
+	write(t, j.left, "cache.tmp/keep.txt", "kept")
+	write(t, j.left, "scratch.tmp", "left out")
+
+	j.sync(t)
+
+	got := tree(t, j.right)
+	if _, ok := got["cache.tmp/keep.txt"]; !ok || len(got) != 1 {
+		t.Fatalf("the right side holds %v, want only cache.tmp/keep.txt", keys(got))
 	}
 }

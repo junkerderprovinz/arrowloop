@@ -192,6 +192,12 @@ func Prepare(ctx context.Context, ends apply.Ends, db *state.DB, opt Options) (*
 	if err := away(plan.Right, ends.Right, right, len(visible)); err != nil {
 		return nil, compare, err
 	}
+	excluded := scan.LeaveOutExcluded(compare.FoldCase, left, right)
+	for key, entry := range visible {
+		if excluded(entry.LeftPath) || excluded(entry.RightPath) {
+			delete(visible, key)
+		}
+	}
 	sealed, err := passOverSealed(left, right, visible, compare.FoldCase)
 	if err != nil {
 		return nil, compare, err
@@ -215,6 +221,9 @@ func Prepare(ctx context.Context, ends apply.Ends, db *state.DB, opt Options) (*
 		visibleDirs := make(map[string]state.Dir, len(prevDirs))
 		for key, entry := range prevDirs {
 			if opt.Exclude.Excluded(entry.LeftPath) || opt.Exclude.Excluded(entry.RightPath) {
+				continue
+			}
+			if excluded(entry.LeftPath) || excluded(entry.RightPath) {
 				continue
 			}
 			if within(entry.LeftPath) || within(entry.RightPath) {

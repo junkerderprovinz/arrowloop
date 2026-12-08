@@ -737,6 +737,12 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 	}
 	opt.Compare.Approved = how.approved
 	opt.Compare.Unbraked = how.back != ""
+	if how.back != "" {
+		// Taking back puts the side that changed back as it was. On a one-way
+		// job that may be either side, and the job's direction would turn the
+		// change into a copy the other way or forget it.
+		opt.Compare.Direction = plan.Both
+	}
 	versions := j.KeepVersions
 	if how.keepOne {
 		versions = max(versions, 1)

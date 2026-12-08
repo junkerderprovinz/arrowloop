@@ -762,6 +762,7 @@ const id: Translations = {
   'reason.goneBoth': 'Berkas ini hilang di kedua sisi, jadi catatannya dilepas.',
   'reason.appearedSame': 'Berkas ini muncul di kedua sisi dengan isi yang sama.',
   'reason.appearedDiffer': 'Berkas ini muncul di kedua sisi dengan isi yang berbeda.',
+  'reason.fileBoth': 'Berkas ini ada di kedua sisi.',
   'reason.dirBoth': 'Folder ini ada di kedua sisi.',
   'reason.dirNewOnSide': 'Folder ini baru di sisi {side}.',
   'reason.dirRemovedOnSide': 'Folder ini dibuang di sisi {side}.',

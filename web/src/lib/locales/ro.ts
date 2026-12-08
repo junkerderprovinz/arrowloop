@@ -762,6 +762,7 @@ const ro: Translations = {
   'reason.goneBoth': 'Fișierul a dispărut de pe ambele părți, așa că însemnarea lui se elimină.',
   'reason.appearedSame': 'Fișierul a apărut pe ambele părți cu conținut identic.',
   'reason.appearedDiffer': 'Fișierul a apărut pe ambele părți cu conținut diferit.',
+  'reason.fileBoth': 'Fișierul există pe ambele părți.',
   'reason.dirBoth': 'Dosarul există pe ambele părți.',
   'reason.dirNewOnSide': 'Dosarul este nou în {side}.',
   'reason.dirRemovedOnSide': 'Dosarul a fost eliminat din {side}.',

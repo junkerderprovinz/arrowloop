@@ -762,6 +762,7 @@ const nl: Translations = {
   'reason.goneBoth': 'Het bestand is aan beide kanten verdwenen, dus de aantekening vervalt.',
   'reason.appearedSame': 'Het bestand is aan beide kanten opgedoken met dezelfde inhoud.',
   'reason.appearedDiffer': 'Het bestand is aan beide kanten opgedoken met verschillende inhoud.',
+  'reason.fileBoth': 'Het bestand staat aan beide kanten.',
   'reason.dirBoth': 'De map staat aan beide kanten.',
   'reason.dirNewOnSide': 'De map is {side} nieuw.',
   'reason.dirRemovedOnSide': 'De map is {side} weggehaald.',

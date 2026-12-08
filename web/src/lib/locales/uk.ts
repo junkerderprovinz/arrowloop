@@ -762,6 +762,7 @@ const uk: Translations = {
   'reason.goneBoth': 'Файл зник з обох боків, тому запис про нього прибирається.',
   'reason.appearedSame': 'Файл з\'явився з обох боків з однаковим вмістом.',
   'reason.appearedDiffer': 'Файл з\'явився з обох боків з різним вмістом.',
+  'reason.fileBoth': 'Файл є з обох боків.',
   'reason.dirBoth': 'Тека є з обох боків.',
   'reason.dirNewOnSide': 'Тека {side} нова.',
   'reason.dirRemovedOnSide': 'Теку прибрано {side}.',

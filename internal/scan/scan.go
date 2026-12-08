@@ -68,7 +68,9 @@ type Listing struct {
 	// directories, which the files do not imply.
 	Dirs       map[string]string
 	Collisions []Collision
-	Excluded   int
+	// Excluded lists what the exclude patterns hid: files, and folders the
+	// walk did not open.
+	Excluded []string
 	// Sealed lists the folders the backend shows but never lets an app open,
 	// such as OneDrive's Personal Vault. What they hold is unknown, not
 	// absent.
@@ -166,7 +168,7 @@ func List(ctx context.Context, f fs.Fs, opt Options) (*Listing, error) {
 	defer dropStats(group)
 	ctx = accounting.WithStatsGroup(ctx, group)
 	stats := accounting.Stats(ctx)
-	side := pruned{Fs: f, exclude: opt.Exclude, mu: &sync.Mutex{}, sealed: &out.Sealed, hidden: &out.Hidden, kept: &out.Kept, unreadable: &out.Unreadable, unsupported: &out.Unsupported}
+	side := pruned{Fs: f, exclude: opt.Exclude, mu: &sync.Mutex{}, excluded: &out.Excluded, sealed: &out.Sealed, hidden: &out.Hidden, kept: &out.Kept, unreadable: &out.Unreadable, unsupported: &out.Unsupported}
 	side.local, _ = localRoot(f)
 	err := walk.ListR(ctx, side, "", true, -1, listType, func(entries fs.DirEntries) error {
 		defer func() { Report(ctx, Reading{Stage: StageList, Done: found}) }()
@@ -176,7 +178,16 @@ func List(ctx context.Context, f fs.Fs, opt Options) (*Listing, error) {
 					continue
 				}
 				rel := path.Clean(dir.Remote())
-				if IsReserved(rel) || opt.Exclude.Excluded(rel) {
+				if IsReserved(rel) {
+					continue
+				}
+				if opt.Exclude.ExcludesTree(rel) {
+					side.hid(rel)
+					continue
+				}
+				// A folder matching a file pattern is not carried empty, but
+				// what it holds is still synced.
+				if opt.Exclude.Excluded(rel) {
 					continue
 				}
 				out.Dirs[pathid.Key(rel, opt.FoldCase)] = rel
@@ -191,7 +202,7 @@ func List(ctx context.Context, f fs.Fs, opt Options) (*Listing, error) {
 				continue
 			}
 			if opt.Exclude.Excluded(rel) {
-				out.Excluded++
+				side.hid(rel)
 				continue
 			}
 			found++
@@ -277,12 +288,21 @@ type pruned struct {
 	fs.Fs
 	exclude     *filter.Set
 	mu          *sync.Mutex
+	excluded    *[]string
 	sealed      *[]string
 	hidden      *[]string
 	kept        *[]string
 	unreadable  *[]Unreadable
 	unsupported *[]Unsupported
 	local       string
+}
+
+// hid notes a path the exclude patterns hid. Folders are listed while the
+// entries already listed are handed over, so it takes the lock.
+func (p pruned) hid(rel string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	*p.excluded = append(*p.excluded, rel)
 }
 
 func (p pruned) List(ctx context.Context, dir string) (fs.DirEntries, error) {
@@ -293,7 +313,11 @@ func (p pruned) List(ctx context.Context, dir string) (fs.DirEntries, error) {
 		}
 		return entries, err
 	}
-	if IsReserved(dir) || p.exclude.ExcludesTree(dir) {
+	if IsReserved(dir) {
+		return nil, nil
+	}
+	if p.exclude.ExcludesTree(dir) {
+		p.hid(dir)
 		return nil, nil
 	}
 	if p.local != "" && keptByAndroid(filepath.Join(p.local, filepath.FromSlash(dir))) {
@@ -377,6 +401,45 @@ func listCounted(ctx context.Context, f fs.Fs, dir string) (fs.DirEntries, error
 func isSealed(err error) bool {
 	var od *api.Error
 	return errors.As(err, &od) && od.ErrorInfo.InnerError.Code == "invalidResourceId"
+}
+
+// LeaveOutExcluded takes a key out of every listing once the exclude patterns
+// hid it on one of them, and returns a test for a recorded path under such a
+// key. Patterns match names as each side spells them, and on a job that
+// ignores case a folder renamed only in case keeps its old spelling in the
+// record and on the other side, where its files would read as deleted.
+func LeaveOutExcluded(fold bool, listings ...*Listing) func(string) bool {
+	hidden := map[string]bool{}
+	for _, l := range listings {
+		for _, p := range l.Excluded {
+			hidden[pathid.Key(p, fold)] = true
+		}
+	}
+	under := func(p string) bool {
+		for key := pathid.Key(p, fold); ; {
+			if hidden[key] {
+				return true
+			}
+			i := strings.LastIndex(key, "/")
+			if i < 0 {
+				return false
+			}
+			key = key[:i]
+		}
+	}
+	for _, l := range listings {
+		for k, e := range l.Files {
+			if under(e.Path) {
+				delete(l.Files, k)
+			}
+		}
+		for k, name := range l.Dirs {
+			if under(name) {
+				delete(l.Dirs, k)
+			}
+		}
+	}
+	return under
 }
 
 // exists reports whether a side's root is there. Any answer other than "not

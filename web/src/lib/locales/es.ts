@@ -762,6 +762,7 @@ const es: Translations = {
   'reason.goneBoth': 'El archivo ha desaparecido de ambos lados, así que se abandona su registro.',
   'reason.appearedSame': 'El archivo ha aparecido en ambos lados con el mismo contenido.',
   'reason.appearedDiffer': 'El archivo ha aparecido en ambos lados con contenido distinto.',
+  'reason.fileBoth': 'El archivo está en ambos lados.',
   'reason.dirBoth': 'La carpeta está en ambos lados.',
   'reason.dirNewOnSide': 'La carpeta es nueva a la {side}.',
   'reason.dirRemovedOnSide': 'La carpeta se ha quitado a la {side}.',

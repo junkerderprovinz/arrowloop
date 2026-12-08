@@ -762,6 +762,7 @@ const fi: Translations = {
   'reason.goneBoth': 'Tiedosto on kadonnut molemmilta puolilta, joten sen merkintä poistetaan.',
   'reason.appearedSame': 'Tiedosto on ilmestynyt molemmille puolille samanlaisena.',
   'reason.appearedDiffer': 'Tiedosto on ilmestynyt molemmille puolille erilaisena.',
+  'reason.fileBoth': 'Tiedosto on molemmilla puolilla.',
   'reason.dirBoth': 'Kansio on molemmilla puolilla.',
   'reason.dirNewOnSide': 'Kansio on uusi ({side} puoli).',
   'reason.dirRemovedOnSide': 'Kansio on poistettu ({side} puoli).',

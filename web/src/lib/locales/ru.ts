@@ -762,6 +762,7 @@ const ru: Translations = {
   'reason.goneBoth': 'Файл исчез с обеих сторон, поэтому запись о нём убирается.',
   'reason.appearedSame': 'Файл появился с обеих сторон с одинаковым содержимым.',
   'reason.appearedDiffer': 'Файл появился с обеих сторон с разным содержимым.',
+  'reason.fileBoth': 'Файл есть с обеих сторон.',
   'reason.dirBoth': 'Папка есть с обеих сторон.',
   'reason.dirNewOnSide': 'Папка {side} новая.',
   'reason.dirRemovedOnSide': 'Папка убрана {side}.',

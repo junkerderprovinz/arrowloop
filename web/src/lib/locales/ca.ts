@@ -762,6 +762,7 @@ const ca: Translations = {
   'reason.goneBoth': 'El fitxer ha desaparegut de totes dues bandes, així que se n\'abandona el registre.',
   'reason.appearedSame': 'El fitxer ha aparegut a totes dues bandes amb el mateix contingut.',
   'reason.appearedDiffer': 'El fitxer ha aparegut a totes dues bandes amb un contingut diferent.',
+  'reason.fileBoth': 'El fitxer és a totes dues bandes.',
   'reason.dirBoth': 'La carpeta és a totes dues bandes.',
   'reason.dirNewOnSide': 'La carpeta és nova a la banda {side}.',
   'reason.dirRemovedOnSide': 'La carpeta s\'ha tret a la banda {side}.',

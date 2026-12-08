@@ -762,6 +762,7 @@ const ar: Translations = {
   'reason.goneBoth': 'اختفى الملف من الجانبين، لذلك يسقط قيده.',
   'reason.appearedSame': 'ظهر الملف على الجانبين بمحتوى متطابق.',
   'reason.appearedDiffer': 'ظهر الملف على الجانبين بمحتوى مختلف.',
+  'reason.fileBoth': 'الملف موجود على الجانبين.',
   'reason.dirBoth': 'المجلد موجود على الجانبين.',
   'reason.dirNewOnSide': 'المجلد جديد على {side}.',
   'reason.dirRemovedOnSide': 'أُزيل المجلد على {side}.',

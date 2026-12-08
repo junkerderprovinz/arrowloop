@@ -762,6 +762,7 @@ const tr: Translations = {
   'reason.goneBoth': 'Dosya iki taraftan da kayboldu, bu yüzden kaydı siliniyor.',
   'reason.appearedSame': 'Dosya iki tarafta da aynı içerikle ortaya çıktı.',
   'reason.appearedDiffer': 'Dosya iki tarafta da farklı içerikle ortaya çıktı.',
+  'reason.fileBoth': 'Dosya iki tarafta da var.',
   'reason.dirBoth': 'Klasör iki tarafta da var.',
   'reason.dirNewOnSide': 'Klasör {side} tarafta yeni.',
   'reason.dirRemovedOnSide': 'Klasör {side} tarafta kaldırıldı.',

@@ -60,6 +60,7 @@ var reasonText = map[string]string{
 	"goneBoth":         "The file is gone on both sides, so its record is dropped.",
 	"appearedSame":     "The file appeared on both sides with the same content.",
 	"appearedDiffer":   "The file appeared on both sides with different content.",
+	"fileBoth":         "The file is on both sides.",
 	"dirBoth":          "The folder is on both sides.",
 	"dirNewOnSide":     "The folder is new on the {side}.",
 	"dirRemovedOnSide": "The folder was removed on the {side}.",
@@ -222,6 +223,10 @@ type Action struct {
 	// Aside applies only to a Relocate: the destination's version is moved to
 	// a conflict name before the copy lands, because it lives nowhere else.
 	Aside bool
+
+	// Arrived applies only to a Relocate: the destination already holds the
+	// source's content, so nothing is sent and only the source's file goes.
+	Arrived bool
 }
 
 // Resolution is what to do with the two versions of a file that disagree.
@@ -299,6 +304,10 @@ type Plan struct {
 	// reach MinAge. They are not skips: waiting is what the job was told to
 	// do, so a run does not report them as left for later.
 	Young int
+
+	// held lists the pairs neither side changed since they were recorded,
+	// which Move mode still takes off the source.
+	held []Action
 }
 
 // Options is the per-job settings shared by the comparison and the apply stage.
@@ -592,6 +601,10 @@ func Build(ctx context.Context, left, right *scan.Listing, prev map[string]state
 		base := Action{Path: p, LeftNow: l, RightNow: r, Prev: prevPtr}
 
 		if lState == unchanged && rState == unchanged {
+			if opt.Mode == ModeMove && opt.Direction != Both {
+				out.held = append(out.held, alike(base, l, r, because("fileBoth")))
+				continue
+			}
 			out.Unchanged++
 			continue
 		}
@@ -860,7 +873,7 @@ func newer(l, r *scan.Entry, window time.Duration) Resolution {
 
 // detectRenames folds a delete plus a copy of identical content into a single
 // move, so a renamed folder is renamed on the far side instead of uploaded
-// again. It needs a hash on both the record and the new file, since equal
+// again. It needs a hash of the old content and of the new file, since equal
 // sizes alone would pair up unrelated files.
 //
 // A rename on the destination of a one-way job is not folded: Enforce restores
@@ -870,6 +883,12 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 	type key struct {
 		size int64
 		hash string
+	}
+	copied := map[int64]bool{}
+	for _, a := range p.Actions {
+		if src := a.from(); a.Kind == Copy && a.there() == nil && src != nil {
+			copied[src.Size] = true
+		}
 	}
 	deletions := map[key]int{}
 	for i, a := range p.Actions {
@@ -887,6 +906,12 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 		if a.Dst == Right {
 			h, size = a.Prev.LeftHash, a.Prev.LeftSize
 		}
+		// A row settled without a copy, after a move or for two sides that
+		// already agreed, holds no checksum that means reading a local file.
+		// The file the deletion would remove still holds the agreed content.
+		if h == "" && copied[size] {
+			h = a.there().Hash(ctx)
+		}
 		if h == "" {
 			continue
 		}
@@ -899,13 +924,12 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 	removed := map[int]bool{}
 	for i := range p.Actions {
 		a := p.Actions[i]
-		if a.Kind != Copy {
+		// A copy onto a file the far side holds replaces that file, which a
+		// move would do without keeping a version or meeting the change brake.
+		if a.Kind != Copy || a.there() != nil {
 			continue
 		}
-		src := a.LeftNow
-		if a.Src == Right {
-			src = a.RightNow
-		}
+		src := a.from()
 		if src == nil {
 			continue
 		}
@@ -991,6 +1015,14 @@ func (a Action) there() *scan.Entry {
 	return a.RightNow
 }
 
+// from is what the side an action reads from holds right now.
+func (a Action) from() *scan.Entry {
+	if a.Src == Left {
+		return a.LeftNow
+	}
+	return a.RightNow
+}
+
 // weigh collects what one brake counts in a plan.
 func weigh(p *Plan, kind Brake) *BrakeError {
 	e := &BrakeError{Kind: kind}
@@ -1020,7 +1052,9 @@ func weigh(p *Plan, kind Brake) *BrakeError {
 // TakeBack turns what a brake refused into its opposite and drops everything
 // else: a file one side lost is copied back from the other, and a file one side
 // changed gets the other side's version again. The rest of the run is left to
-// the next one, which finds nothing of this left to do.
+// the next one, which finds nothing of this left to do. The plan has to be
+// built both ways, since only then does each action start from the side that
+// changed.
 func TakeBack(p *Plan, kind Brake) *Plan {
 	if kind == BrakeEmpty {
 		// An emptied side reads as every file deleted there.
