@@ -426,6 +426,16 @@ once that a folder is missing and once that it is watched. A watcher that will
 not start for any other reason is tried again after a minute, then after twice
 as long each time, up to an hour.
 
+On Windows a watch is an open handle on the side's folder, and Windows will not
+remove a drive while a handle on it is open. When it asks whether the drive may
+go, as **Safely Remove Hardware** does, the engine closes the watch on every
+folder on that drive. If the removal is called off, those folders are watched
+again at once. Once the drive is plugged back in, the look every minute finds
+them and watches them again. While a folder is watched, no folder above it can
+be renamed or moved, and Explorer says it is open in another program. To rename
+one, switch watching off for that job first by picking a schedule other than
+**Real time**, or close ArrowLoop.
+
 ## Running at start
 
 `"runAtStart": true` runs the job once as soon as the program starts, before its
