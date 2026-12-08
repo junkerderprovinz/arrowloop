@@ -7,6 +7,7 @@ import { Since } from '../../components/Since'
 import { TimePicker } from '../../components/TimePicker'
 import { ToggleRow } from '../../components/ToggleRow'
 import { api, type AutoBackups, type Settings } from '../../lib/api'
+import { passwordButton } from '../../lib/backupKey'
 import { errorText } from '../../lib/errorText'
 import { Button } from '../../lib/glimstone/Button'
 import { Card } from '../../lib/glimstone/Card'
@@ -104,8 +105,11 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
                 }}
               />
             </FieldRow>
-            <FieldRow label={t('autoBackup.password')} hint={t('autoBackup.passwordHint')} width="w-[31rem]">
-              <span className="flex w-full flex-wrap items-center gap-2 [&>.glim-secret]:min-w-[12rem] [&>.glim-secret]:flex-1">
+            <FieldRow label={t('autoBackup.password')} hint={t('autoBackup.passwordHint')} width="w-[40rem]">
+              <span
+                data-row="backup-password"
+                className="flex w-full flex-wrap items-center gap-2 sm:flex-nowrap [&>.glim-secret]:min-w-[12rem] [&>.glim-secret]:flex-1"
+              >
                 <PasswordField
                   value={password}
                   autoComplete="new-password"
@@ -114,8 +118,8 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
                   onChange={(e) => setPassword(e.target.value)}
                 />
                 <Button
-                  label={t('autoBackup.passwordSave')}
-                  labelKey="autoBackup.passwordSave"
+                  label={t(passwordButton(!!state?.locked))}
+                  labelKey={passwordButton(!!state?.locked)}
                   busy={locking}
                   disabled={!password || locking}
                   onClick={() => lock(password)}

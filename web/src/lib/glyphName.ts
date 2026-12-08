@@ -33,7 +33,7 @@ const RULES: Rule[] = [
   [/^reset\.done$/i, 'IconConfirm'],
   [/^password\.saveFirst$/i, 'IconKey'],
   [/^password\.remove$/i, 'IconKeyRevoke'],
-  [/^autoBackup\.passwordSave$/i, 'IconKey'],
+  [/^autoBackup\.password(Save|Replace)$/i, 'IconKey'],
   [/^autoBackup\.passwordRemove$/i, 'IconKeyRevoke'],
   // The buttons of GlimStone's sign-in, by the keys Security.tsx and
   // SignIn.tsx hand them. A passkey and a token are keys, whatever the

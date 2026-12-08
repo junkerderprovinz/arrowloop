@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { backupLocked } from './backupKey'
+import { backupLocked, passwordButton } from './backupKey'
 
 describe('a backup with a password', () => {
   it('is told apart from one with the key in the clear and from an older one', () => {
@@ -17,5 +17,12 @@ describe('a backup with a password', () => {
   it('is never guessed from a file that is not JSON', () => {
     expect(backupLocked('***** luckyBackup *****')).toBe(false)
     expect(backupLocked('null')).toBe(false)
+  })
+})
+
+describe('the backup password button', () => {
+  it('saves a first password and replaces one that is set', () => {
+    expect(passwordButton(false)).toBe('autoBackup.passwordSave')
+    expect(passwordButton(true)).toBe('autoBackup.passwordReplace')
   })
 })

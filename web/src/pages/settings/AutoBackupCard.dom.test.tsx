@@ -157,6 +157,29 @@ describe('the automatic backups card', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Remove password' })).toBeNull())
   })
 
+  it('offers to replace a password that is set', async () => {
+    state = { ...state, locked: true }
+    render(<AutoBackupCard hueIndex={0} />)
+    const field = await screen.findByLabelText('Backup password')
+    fireEvent.change(field, { target: { value: 'new sesame' } })
+    expect(screen.queryByRole('button', { name: 'Save password' })).toBeNull()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Replace password' }))
+    })
+    expect(setBackupPassword).toHaveBeenCalledWith('new sesame')
+  })
+
+  it('keeps the field, the save and the removal on one row', async () => {
+    state = { ...state, locked: true }
+    render(<AutoBackupCard hueIndex={0} />)
+    const field = await screen.findByLabelText('Backup password')
+    const row = field.closest('[data-row="backup-password"]')!
+    expect(row).toBeTruthy()
+    expect(row.className).toContain('sm:flex-nowrap')
+    expect(within(row as HTMLElement).getByRole('button', { name: 'Replace password' })).toBeTruthy()
+    expect(within(row as HTMLElement).getByRole('button', { name: 'Remove password' })).toBeTruthy()
+  })
+
   it('saves no empty password', async () => {
     render(<AutoBackupCard hueIndex={0} />)
     await screen.findByLabelText('Backup password')

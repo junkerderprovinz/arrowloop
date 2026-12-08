@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import { StyleSheet, View } from "react-native";
 
+import { passwordButton } from "../../web/src/lib/backupKey";
 import { errorText } from "../../web/src/lib/errorText";
 import { api, type AutoBackups } from "./api";
 import { dated } from "./clock";
@@ -8,6 +10,7 @@ import { FolderPicker } from "./FolderPicker";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { useEngineSettings } from "./settings";
+import { space } from "./theme";
 import { Body, Button, Pair, Section, Toggle } from "./ui";
 
 /** The engine's autoBackup setting. An undefined field keeps the engine's own value. */
@@ -122,21 +125,23 @@ export function AutoBackupSection({ hue }: { hue: number }) {
             placeholder={state?.locked ? t("autoBackup.passwordKept") : undefined}
             error={lockError || undefined}
           />
-          <Button
-            label={t("autoBackup.passwordSave")}
-            labelKey="autoBackup.passwordSave"
-            busy={locking}
-            disabled={!password || locking}
-            onPress={() => lock(password)}
-          />
-          {state?.locked ? (
+          <View style={styles.buttons}>
             <Button
-              label={t("autoBackup.passwordRemove")}
-              labelKey="autoBackup.passwordRemove"
-              disabled={locking}
-              onPress={() => lock("")}
+              label={t(passwordButton(!!state?.locked))}
+              labelKey={passwordButton(!!state?.locked)}
+              busy={locking}
+              disabled={!password || locking}
+              onPress={() => lock(password)}
             />
-          ) : null}
+            {state?.locked ? (
+              <Button
+                label={t("autoBackup.passwordRemove")}
+                labelKey="autoBackup.passwordRemove"
+                disabled={locking}
+                onPress={() => lock("")}
+              />
+            ) : null}
+          </View>
         </>
       )}
       <Pair
@@ -151,3 +156,7 @@ export function AutoBackupSection({ hue }: { hue: number }) {
     </Section>
   );
 }
+
+const styles = StyleSheet.create({
+  buttons: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+});
