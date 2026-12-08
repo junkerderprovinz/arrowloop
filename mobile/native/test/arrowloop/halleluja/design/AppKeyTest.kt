@@ -150,7 +150,16 @@ class AppKeyTest {
         assertFalse(keyFile.exists())
     }
 
-    private val keyed = listOf("security.json", "signin.json", "pairing.json", "group.json", "vpn.json", "backup-lock.json")
+    private val keyed = listOf("security.json", "signin.json", "pairing.json", "group.json", "vpn.json")
+
+    @Test
+    fun `a lost key leaves the backup password where it is`() {
+        sealed.writeBytes(ByteArray(60) { 3 })
+        val lock = File(folder.root, "backup-lock.json").apply { writeText("{}") }
+        assertNotNull(load(ForgetfulSealer()))
+        assertTrue(keyLost(folder.root))
+        assertEquals("{}", lock.readText())
+    }
 
     @Test
     fun `a key the Keystore lost starts the engine over with a new key`() {

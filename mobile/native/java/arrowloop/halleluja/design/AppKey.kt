@@ -57,10 +57,12 @@ internal interface KeySealer {
 internal class SealingKeyGone(message: String) : GeneralSecurityException(message)
 
 /**
- * The engine's stores sealed with its key, security.keyedFiles in the engine,
- * which a lost key leaves unreadable.
+ * The engine's stores sealed with its key, which a lost key leaves unreadable:
+ * security.keyedFiles in the engine apart from backup-lock.json. A backup
+ * password that does not open keeps the targets out of the backups, and moved
+ * aside it would let them go out unlocked.
  */
-private val KEYED = listOf("security.json", "signin.json", "pairing.json", "group.json", "vpn.json", "backup-lock.json")
+private val KEYED = listOf("security.json", "signin.json", "pairing.json", "group.json", "vpn.json")
 
 /** Where a lost key's stores go, beside the engine's files. */
 private const val LOST = "lost-key"
