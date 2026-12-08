@@ -125,15 +125,15 @@ func rsyncPatterns(data []byte) ([]string, error) {
 		}
 		line = strings.TrimPrefix(line, "- ")
 		if strings.Trim(line, "/") == "" {
-			return nil, fmt.Errorf("line %d is %q, which would match the whole job", n, line)
+			return nil, lineError(n, "line %d is %q, which would match the whole job", n, line)
 		}
 		switch {
 		case strings.HasPrefix(line, "+ "):
-			return nil, fmt.Errorf("line %d includes %q, which rsync applies before the exclusions below it and a shared list cannot, so put it in a list of its own and include that", n, strings.TrimPrefix(line, "+ "))
+			return nil, lineError(n, "line %d includes %q, which rsync applies before the exclusions below it and a shared list cannot, so put it in a list of its own and include that", n, strings.TrimPrefix(line, "+ "))
 		case line == "!":
-			return nil, fmt.Errorf("line %d clears the rules above it, which a shared list cannot do", n)
+			return nil, lineError(n, "line %d clears the rules above it, which a shared list cannot do", n)
 		case strings.ContainsAny(line, `[\`):
-			return nil, fmt.Errorf("line %d is %q, and ArrowLoop's patterns know * ? and ** but no [ ] sets or backslash escapes", n, line)
+			return nil, lineError(n, "line %d is %q, and ArrowLoop's patterns know * ? and ** but no [ ] sets or backslash escapes", n, line)
 		}
 		out = append(out, rsyncPattern(line)...)
 	}
