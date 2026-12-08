@@ -65,13 +65,14 @@ export function srgbOf([L, a, b]: Oklab): string {
 }
 
 /**
- * A stone step as tokens.css paints it for the accent `hex`: `lightness` in
- * OKLab, in the accent's hue, with `share` of its chroma and at most `cap`.
+ * A stone step as tokens.css paints it for the tone `hex`: `lightness` in
+ * OKLab, in the tone's hue, with `share` of its chroma and at most `cap`, both
+ * times the tone's `strength`.
  */
-export function stoneOf(hex: string, lightness: number, share: number, cap: number): string {
+export function stoneOf(hex: string, lightness: number, share: number, cap: number, strength = 1): string {
   const [, a, b] = oklabOf(hex);
   const c = Math.hypot(a, b);
-  const k = c === 0 ? 0 : Math.min(c * share, cap) / c;
+  const k = c === 0 ? 0 : (Math.min(c * share, cap) * strength) / c;
   return srgbOf([lightness, a * k, b * k]);
 }
 

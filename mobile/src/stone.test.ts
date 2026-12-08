@@ -29,9 +29,9 @@ function on(token: Token, look: keyof typeof RAMPS): string {
   return own!.dark!;
 }
 
-/** A stone step out of `oklch(from accent L min(calc(c * S), C) h)`, or the plain colour. */
+/** A stone step out of `oklch(from tone L calc(min(calc(c * S), C) * strength) h)`, or the plain colour. */
 function step(value: string): Step | string {
-  const m = /^oklch\(from \{colour\.accent\} ([\d.]+) min\(calc\(c \* ([\d.]+)\), ([\d.]+)\) h\)$/.exec(value);
+  const m = /^oklch\(from \{tone\.tone\} ([\d.]+) calc\(min\(calc\(c \* ([\d.]+)\), ([\d.]+)\) \* \{tone\.tone-strength\}\) h\)$/.exec(value);
   return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : value;
 }
 
@@ -69,7 +69,7 @@ function flatSurface2(oled: boolean): { light: Step; dark: Step } {
   const selector = oled ? ':where(:root[data-layout="flat"][data-oled]) :is(.glim-card, .glim-panel) {' : ':where(:root[data-layout="flat"]) :is(.glim-card, .glim-panel) {';
   const blocks = css.split(selector).slice(1).map((rest) => rest.slice(0, rest.indexOf("}")));
   const rule = blocks.find((block) => block.includes("--stone-surface2:"));
-  const steps = [...(rule ?? "").matchAll(/oklch\(from var\(--accent\) ([\d.]+) min\(calc\(c \* ([\d.]+)\), ([\d.]+)\) h\)/g)];
+  const steps = [...(rule ?? "").matchAll(/oklch\(from var\(--tone\) ([\d.]+) calc\(min\(calc\(c \* ([\d.]+)\), ([\d.]+)\) \* var\(--tone-strength\)\) h\)/g)];
   assert.equal(steps.length, 2, "no surface2 for cards without cards in tokens.css");
   const [light, dark] = steps.map((m): Step => [Number(m[1]), Number(m[2]), Number(m[3])]);
   return { light: light!, dark: dark! };

@@ -223,6 +223,34 @@ export function applyLayout(layout: Layout | string | undefined): void {
   document.documentElement.setAttribute('data-layout', l);
 }
 
+/**
+ * How far the stone leans toward the ground tone: `neutral` leaves it grey,
+ * `soft` is the usual lean and `strong` triples it. The strings go into
+ * `data-tone` and storage like the other axes.
+ */
+export type ToneStrength = 'neutral' | 'soft' | 'strong';
+
+export const TONE_STRENGTHS: ToneStrength[] = ['neutral', 'soft', 'strong'];
+
+/** Soft, so a page warms or cools with its colour without looking coloured. */
+export const DEFAULT_TONE_STRENGTH: ToneStrength = 'soft';
+
+/** Sets the attribute the stone's strength keys off. */
+export function applyToneStrength(strength: ToneStrength | string | undefined): void {
+  const s: ToneStrength = TONE_STRENGTHS.includes(strength as ToneStrength) ? (strength as ToneStrength) : DEFAULT_TONE_STRENGTH;
+  document.documentElement.setAttribute('data-tone', s);
+}
+
+/**
+ * Gives the stone a hue of its own. Without one, or with anything but a hex
+ * colour, it follows the accent.
+ */
+export function applyTone(tone: string | undefined): void {
+  const style = document.documentElement.style;
+  if (valid(tone)) style.setProperty('--tone', tone);
+  else style.removeProperty('--tone');
+}
+
 /** How many taps on `glow`, once it is chosen, reveal the stone. */
 export const STONE_TAPS = 5;
 
@@ -540,10 +568,22 @@ interface Cached {
   light?: string;
   glyphs?: string;
   layout?: string;
+  tone?: string;
+  toneStrength?: string;
 }
 
 /** `accent` is the setting, so the system mode is cached as SYSTEM_ACCENT. */
-export function cacheAppearance(shape: string, accent: string, rainbow?: RainbowState, density?: string, light?: string, glyphs?: string, layout?: string): void {
+export function cacheAppearance(
+  shape: string,
+  accent: string,
+  rainbow?: RainbowState,
+  density?: string,
+  light?: string,
+  glyphs?: string,
+  layout?: string,
+  tone?: string,
+  toneStrength?: string,
+): void {
   try {
     // The conditional spreads omit a key under exactOptionalPropertyTypes
     // instead of storing it as undefined.
@@ -555,6 +595,8 @@ export function cacheAppearance(shape: string, accent: string, rainbow?: Rainbow
       ...(light !== undefined ? { light } : {}),
       ...(glyphs !== undefined ? { glyphs } : {}),
       ...(layout !== undefined ? { layout } : {}),
+      ...(tone !== undefined ? { tone } : {}),
+      ...(toneStrength !== undefined ? { toneStrength } : {}),
     };
     localStorage.setItem(storageKey('appearance'), JSON.stringify(payload));
   } catch {
@@ -579,16 +621,20 @@ export function applyCachedAppearance(): void {
       applyLight(DEFAULT_LIGHT);
       applyGlyphs(DEFAULT_GLYPHS);
       applyLayout(DEFAULT_LAYOUT);
+      applyToneStrength(DEFAULT_TONE_STRENGTH);
+      applyTone(undefined);
       applyAccent(undefined);
       applyRainbow(undefined);
       return;
     }
-    const { shape, accent, rainbow, density, light, glyphs, layout } = JSON.parse(raw) as Cached;
+    const { shape, accent, rainbow, density, light, glyphs, layout, tone, toneStrength } = JSON.parse(raw) as Cached;
     applyShape(shape);
     applyDensity(density);
     applyLight(light);
     applyGlyphs(glyphs);
     applyLayout(layout);
+    applyToneStrength(toneStrength);
+    applyTone(tone);
     applyAccent(accent);
     applyRainbow(rainbow);
   } catch {
@@ -597,6 +643,8 @@ export function applyCachedAppearance(): void {
     applyLight(DEFAULT_LIGHT);
     applyGlyphs(DEFAULT_GLYPHS);
     applyLayout(DEFAULT_LAYOUT);
+    applyToneStrength(DEFAULT_TONE_STRENGTH);
+    applyTone(undefined);
     applyRainbow(undefined);
   }
 }

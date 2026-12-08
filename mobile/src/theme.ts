@@ -67,7 +67,7 @@ const STATES: Record<Scheme, Omit<Palette, keyof Ramp | "scrim" | "tileRest" | "
     failSolid: "#be2e31",
     warnInk: "#904607",
     warnSolid: "#b2580b",
-    neutralInk: "#6f6f6f",
+    neutralInk: "#6e6e6e",
     neutralSolid: "#8d8d8d",
   },
 };
