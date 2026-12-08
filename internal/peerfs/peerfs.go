@@ -81,6 +81,10 @@ var ErrOlderPeer = errors.New("the paired device runs an older ArrowLoop that sh
 // month: the relay names both limits in one reason.
 var ErrRelayLimit = errors.New("the relay has carried all it allows for this group today or for everyone this month, so files to and from the paired device wait until it carries again or until the two devices reach each other directly")
 
+// ErrBrokeOff is what a file to or from a paired device fails with when the
+// connection it was crossing closed under it while the run went on.
+var ErrBrokeOff = errors.New("the connection was lost while a file was on its way to or from the paired device")
+
 var using struct {
 	sync.Mutex
 	current func() Peer
@@ -274,10 +278,18 @@ func hasCode(err error, code string) bool {
 // relay's limit is named plainly and stops the run, since no file gets
 // through before the relay carries again, and the rest reads as a connection
 // that did not get through.
-func carried(err error) error {
+//
+// A bridge the relay closes under an upload loses its reason: the HTTP client
+// across it reports its own write, which the closing cancelled. That is no
+// stop of the run's, so it reads as a lost connection, the run asks again, and
+// the relay names its limit when it refuses the next bridge.
+func carried(ctx context.Context, err error) error {
 	var closed websocket.CloseError
 	if errors.As(err, &closed) && closed.Code == websocket.StatusPolicyViolation && strings.Contains(closed.Reason, bridgeLimitReason) {
 		return fserrors.FatalError(ErrRelayLimit)
+	}
+	if ctx.Err() == nil && errors.Is(err, group.ErrUnreachable) && errors.Is(err, context.Canceled) {
+		return ErrBrokeOff
 	}
 	if errors.Is(err, group.ErrNotDirect) || errors.Is(err, group.ErrUnreachable) {
 		return fmt.Errorf("could not connect to the paired device: %w", err)

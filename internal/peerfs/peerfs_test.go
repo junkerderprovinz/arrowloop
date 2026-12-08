@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -419,6 +420,48 @@ func TestTheRelayLimitPromisesNoHourItCannotKeep(t *testing.T) {
 	text := peerfs.ErrRelayLimit.Error()
 	if strings.Contains(text, "midnight") || !strings.Contains(text, "month") {
 		t.Errorf("ErrRelayLimit = %q, want the day and the month named and no hour promised", text)
+	}
+}
+
+// What the group returns once the relay closed a bridge under an upload: the
+// HTTP client across it ends the bridge itself and reports its own write,
+// which lost the relay's reason.
+func bridgeClosedUnderUpload() error {
+	write := &url.Error{Op: "Post", URL: "http://bridge/api/group/call", Err: fmt.Errorf("failed to write msg: %w", fmt.Errorf("failed to acquire lock: %w", context.Canceled))}
+	return fmt.Errorf("%w directly at http://bridge: %w", group.ErrUnreachable, write)
+}
+
+func TestABridgeClosedUnderAnUploadReadsAsALostConnection(t *testing.T) {
+	err := uploadThrough(t, bridgeClosedUnderUpload())
+	if f := failure.OfError(err); f == nil || f.Code != failure.Unreachable {
+		t.Errorf("%v reads as %+v, want a connection that was lost, which the run asks again", err, f)
+	}
+	if errors.Is(err, context.Canceled) {
+		t.Errorf("%v reads as a run that was stopped", err)
+	}
+}
+
+// stopping is a member whose upload the run stops on its way, which ends the
+// bridge under it as well.
+type stopping struct {
+	direct
+	stop context.CancelFunc
+}
+
+func (s stopping) Upload(context.Context, string, string, io.Reader, int64) (int, []byte, error) {
+	s.stop()
+	return 0, nil, bridgeClosedUnderUpload()
+}
+
+func TestAnUploadStoppedWithTheRunStaysStopped(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	peerfs.Use(func() peerfs.Peer { return stopping{direct: reached.(direct), stop: cancel} })
+	defer peerfs.Use(func() peerfs.Peer { return reached })
+	f := newFs(t, ":arrowloop-peer,member="+cellar+",share=docs:refused")
+	_, err := operations.Rcat(ctx, f, "photo.jpg", io.NopCloser(strings.NewReader("pixels")), time.Now(), nil)
+	if got := failure.OfError(err); got == nil || got.Code != failure.Stopped {
+		t.Errorf("%v reads as %+v, want a stopped run", err, got)
 	}
 }
 
