@@ -793,11 +793,11 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 		}
 		how.passed()
 		res, err := engine.ExecuteWatched(ctx, ends, db, p, compare, watcher)
-		return res, p, err
+		return checked(ctx, j, ends, db, opt, watcher, res, p, err)
 	}
 	if only == nil && len(resolve) == 0 {
 		p, res, err := engine.OnceWatched(ctx, ends, db, opt, watcher)
-		return res, p, err
+		return checked(ctx, j, ends, db, opt, watcher, res, p, err)
 	}
 
 	p, compare, err := engine.Prepare(ctx, ends, db, opt)
@@ -814,6 +814,17 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 	applyResolutions(p, resolve, r.log, j.Name)
 
 	res, err := engine.ExecuteWatched(ctx, ends, db, p, compare, watcher)
+	return res, p, err
+}
+
+// checked follows a full run that went well with the check after it, on a
+// job that asks for one. A run of chosen paths leaves the rest on purpose, so
+// it is not checked.
+func checked(ctx context.Context, j job.Job, ends apply.Ends, db *state.DB, opt engine.Options, watcher progressFor, res apply.Result, p *plan.Plan, err error) (apply.Result, *plan.Plan, error) {
+	if err != nil || !j.CheckAfterRun {
+		return res, p, err
+	}
+	res, err = engine.CheckAfter(ctx, ends, db, opt, watcher, res)
 	return res, p, err
 }
 

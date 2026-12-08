@@ -541,6 +541,11 @@ type Job struct {
 	// alone and listed with its reason.
 	IgnoreDenied bool `json:"ignoreDenied,omitempty"`
 
+	// CheckAfterRun lists both sides again once a run is done, carries what
+	// is still to do in one more pass and leaves what still differs for later
+	// by name. See engine.CheckAfter.
+	CheckAfterRun bool `json:"checkAfterRun,omitempty"`
+
 	Exclude           []string `json:"exclude,omitempty"`
 	NoDefaultExcludes bool     `json:"noDefaultExcludes,omitempty"`
 

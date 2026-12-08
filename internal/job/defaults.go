@@ -28,6 +28,7 @@ type Starting struct {
 	NoTrash           bool   `json:"noTrash"`
 	NewerWins         bool   `json:"newerWins"`
 	IgnoreDenied      bool   `json:"ignoreDenied"`
+	CheckAfterRun     bool   `json:"checkAfterRun"`
 	NoDefaultExcludes bool   `json:"noDefaultExcludes"`
 	BrakePercent      int    `json:"brakePercent"`
 	ChangePercent     int    `json:"changePercent"`

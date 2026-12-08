@@ -185,7 +185,7 @@ func (d *DB) liveTouches(stored []Touch, f Filter, limit int) []Touch {
 		taken := 0
 		for i := len(c.entries) - 1; i >= 0 && taken < limit; i-- {
 			e := c.entries[i]
-			if e.Kind == ConnectionKind || len(kinds) > 0 && !kinds[e.Kind] {
+			if e.Kind == ConnectionKind || e.Kind == CheckKind || len(kinds) > 0 && !kinds[e.Kind] {
 				continue
 			}
 			if needle != "" && !strings.Contains(foldASCII(e.Path), needle) {

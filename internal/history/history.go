@@ -92,6 +92,10 @@ func (r Run) Changed() bool {
 // apply.KindConnection.
 const ConnectionKind = "connection"
 
+// CheckKind is the kind of the line a run writes about the check after it,
+// which names no path; see engine.KindCheck.
+const CheckKind = "check"
+
 // Entry is one thing a run did to one path. The counts on a Run do not say
 // which file failed or how a conflict was decided; entries do.
 type Entry struct {
@@ -507,8 +511,9 @@ func (d *DB) Log(ctx context.Context, f Filter) ([]Touch, error) {
 	}
 	// A stored run can still hold a line for a file both sides already had,
 	// which is nothing done to it; Entries leaves those out too. A line about
-	// the run's connection belongs to its run and names no file.
-	where, args := "e.kind <> 'record' AND e.kind <> '"+ConnectionKind+"'", []any{}
+	// the run's connection or the check after it belongs to its run and names
+	// no file.
+	where, args := "e.kind NOT IN ('record', '"+ConnectionKind+"', '"+CheckKind+"')", []any{}
 	if f.Job != "" {
 		where += " AND r.job_id = ?"
 		args = append(args, f.Job)
