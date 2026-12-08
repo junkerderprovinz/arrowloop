@@ -62,7 +62,9 @@ export function groupHeading(t: T, group: RunGroup, run: Pick<Run, "NoTrash"> | 
 /** How many of a group's lines are shown, said as the trash's own count where the files went there. */
 export function groupMore(t: T, group: RunGroup, run: Pick<Run, "NoTrash"> | null): string | null {
   if (group.total <= group.lines.length) return null;
-  const vars = { total: group.total, shown: group.lines.length };
-  const trash = plainKey(group.kind) === "entry.trash" && binned(group.lines, run);
-  return t(trash ? "trash.more" : "common.shownOf", vars);
+  const shown = group.lines.length;
+  if (plainKey(group.kind) === "entry.trash" && binned(group.lines, run)) {
+    return t("trash.more", { total: group.total, shown });
+  }
+  return t("common.shownOf", { total: group.total, shown });
 }
