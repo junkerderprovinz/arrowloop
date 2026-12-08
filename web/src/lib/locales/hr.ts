@@ -1120,7 +1120,6 @@ const hr: Translations = {
   'pick.roots': 'Diskovi i korijeni',
   'pick.empty': 'Ovdje nema mapa.',
   'pick.hidden': 'Prikaži skrivene mape',
-  'look.accentReset': 'Natrag na zadano',
   'pick.cancel': 'Odustani',
   'look.paletteReset': 'Natrag na zadane boje',
   'preview.back': 'Natrag',

@@ -40,7 +40,7 @@ import { SECTION_TILE, paneWidth, settingsGroups, settingsTiles, shownTile, tile
 import { FortressSection, Pairing } from "./Pairing";
 import { SyncSettings } from "./SyncSettings";
 import { Targets } from "./Targets";
-import { ACCENTS, BRAND, DEFAULT_ACCENT, PLATFORM, RAINBOW, space, SYSTEM_ACCENT, text, TILE, TOUCH } from "../theme";
+import { ACCENTS, BRAND, PLATFORM, RAINBOW, space, SYSTEM_ACCENT, text, TILE, TOUCH } from "../theme";
 import {
   setAppearance,
   useAppearance,
@@ -61,7 +61,6 @@ import { ComponentsSection, VersionSection } from "../infoCards";
 import { updatesFrom } from "../store";
 import { MANUAL, PRIVACY } from "../../../web/src/lib/handbook";
 import { reopenNotices } from "../notice";
-import { nearestPreset } from "../../../web/src/lib/colorMath";
 import { accentName } from "../../../web/src/lib/accentName";
 import { stopEvery } from "../../../web/src/lib/stopEvery";
 import { flagEmoji } from "../../../web/src/lib/flagEmoji";
@@ -80,6 +79,7 @@ import { useWaiting } from "../waiting";
 import { listOffered, shownJobView } from "../jobView";
 import { useOtherInstances } from "../otherInstances";
 import { useSystemAccent } from "../systemAccent";
+import { accentChoice } from "../accentRow";
 import { AppMark, BrandMark, CoffeeArt, DonateMark, ManualMark } from "../glyphs";
 import { APPLE_SVG, DOCKER_SVG, FLATPAK_SVG, LINUX_SVG, UNRAID_SVG, WINDOWS_SVG, ZIP_SVG } from "../../../web/src/lib/appMarks";
 import { DOCKER_RUN, DOWNLOADS, UNRAID_CA, sourceZip } from "../../../web/src/lib/downloads";
@@ -199,28 +199,15 @@ export function Settings() {
     return () => clearTimeout(id);
   }, [reportCopied]);
 
-  // The swatch a second press would open. One slot for both rows, so only one
-  // ring shows at a time.
-  const [armed, setArmed] = useState<{ kind: "accent" | "palette"; index: number } | null>(null);
+  // The palette swatch a second press would open.
+  const [armed, setArmed] = useState<number | null>(null);
   // The swatch the picker is open on.
   const [editing, setEditing] = useState<{ kind: "accent" | "palette"; index: number; hex: string } | null>(
     null,
   );
 
-  // The preset slot that holds the live accent. It is kept in state rather than
-  // recomputed, or dragging in the picker could hop the colour to another slot;
-  // the nearest preset is used only when the accent changes from elsewhere.
-  // The system mode belongs to no preset, even where the phone has no colour
-  // and the default shows. nearestPreset finds none for it.
-  const [accentSlot, setAccentSlot] = useState(() => nearestPreset(ACCENTS.map((a) => a.hex), look.accent));
   const system = useSystemAccent(scheme);
-  const seenAccent = useRef(look.accent);
-  useEffect(() => {
-    if (seenAccent.current !== look.accent) {
-      seenAccent.current = look.accent;
-      setAccentSlot(nearestPreset(ACCENTS.map((a) => a.hex), look.accent));
-    }
-  }, [look.accent]);
+  const accent = accentChoice(look.accent, ACCENTS.map((a) => a.hex), SYSTEM_ACCENT);
 
   const palette = look.palette.length ? look.palette : RAINBOW;
   const themeNames = { dark: t("look.dark"), system: t("phone.system"), light: t("look.light") };
@@ -847,9 +834,10 @@ export function Settings() {
             ]}
           />
 
-          {/* Every swatch chooses on the first press and opens the picker on a
-              second. The web's reactive switch is left out, since a phone has
-              no pointer. */}
+          {/* An accent preset chooses on a press and the own swatch at the end
+              opens the picker. A palette swatch chooses on the first press and
+              opens the picker on a second. The web's reactive switch is left
+              out, since a phone has no pointer. */}
           <AxisLabel>{t("look.colors")}</AxisLabel>
           {/* Dimmed rather than hidden while the rainbow is on, so it still shows
               which accent returns when the rainbow is switched off. */}
@@ -865,43 +853,40 @@ export function Settings() {
                     glyph="IconAccentSystem"
                     selected={look.accent === SYSTEM_ACCENT}
                     onPress={() => {
-                      setAccentSlot(-1);
                       setArmed(null);
                       setAppearance({ accent: SYSTEM_ACCENT });
                     }}
                   />
                 ) : null}
-                {ACCENTS.map((a, i) => {
-                  // The slot holding the live accent shows it, edited or not, so
-                  // the applied colour always has a circle to reopen.
-                  const mine = i === accentSlot;
-                  const hex = mine ? look.accent : a.hex;
-                  return (
-                    <EditableSwatch
-                      key={a.hex}
-                      hex={hex}
-                      // An edited slot is labelled with its hex, not the preset's name.
-                      label={mine && hex.toLowerCase() !== a.hex.toLowerCase() ? hex.toUpperCase() : accentName(t, a)}
-                      selected={mine}
-                      onPress={() => {
-                        setAccentSlot(i);
-                        setAppearance({ accent: hex });
-                        if (armed?.kind === "accent" && armed.index === i) {
-                          setEditing({ kind: "accent", index: i, hex });
-                          setArmed(null);
-                        } else {
-                          setArmed({ kind: "accent", index: i });
-                        }
-                      }}
-                    />
-                  );
-                })}
+                {ACCENTS.map((a, i) => (
+                  <EditableSwatch
+                    key={a.hex}
+                    hex={a.hex}
+                    label={accentName(t, a)}
+                    selected={i === accent.preset}
+                    onPress={() => {
+                      setArmed(null);
+                      setAppearance({ accent: a.hex });
+                    }}
+                  />
+                ))}
+                {/* Wears the rainbow until a colour is mixed, then that one. */}
+                <EditableSwatch
+                  hex={accent.mixed ?? ACCENTS[0]!.hex}
+                  colors={accent.mixed ? undefined : RAINBOW}
+                  label={accent.mixed ? accent.mixed.toUpperCase() : words.hueChoice.own}
+                  hint={words.hueChoice.ownHint}
+                  selected={!!accent.mixed}
+                  onPress={() => {
+                    setArmed(null);
+                    setEditing({
+                      kind: "accent",
+                      index: -1,
+                      hex: accent.mixed ?? (look.accent === SYSTEM_ACCENT ? (system ?? ACCENTS[0]!.hex) : look.accent),
+                    });
+                  }}
+                />
               </View>
-              <ResetMark
-                label={t("look.accentReset")}
-                disabled={look.accent.toLowerCase() === DEFAULT_ACCENT.toLowerCase()}
-                onPress={() => setAppearance({ accent: DEFAULT_ACCENT })}
-              />
             </View>
           </View>
 
@@ -956,13 +941,13 @@ export function Settings() {
                       label={hex.toUpperCase()}
                       // All palette colours are in force, so the ring marks the
                       // swatch a second press would open.
-                      selected={armed?.kind === "palette" && armed.index === i}
+                      selected={armed === i}
                       onPress={() => {
-                        if (armed?.kind === "palette" && armed.index === i) {
+                        if (armed === i) {
                           setEditing({ kind: "palette", index: i, hex });
                           setArmed(null);
                         } else {
-                          setArmed({ kind: "palette", index: i });
+                          setArmed(i);
                         }
                       }}
                     />
@@ -1412,7 +1397,6 @@ export function Settings() {
           initial={editing.hex}
           onPick={(hex) => {
             if (editing.kind === "accent") {
-              seenAccent.current = hex;
               setAppearance({ accent: hex });
             } else {
               const next = [...palette];

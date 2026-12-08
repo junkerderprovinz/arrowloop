@@ -1120,7 +1120,6 @@ const is: Translations = {
   'pick.roots': 'Diskar og rætur',
   'pick.empty': 'Engar möppur hér.',
   'pick.hidden': 'Sýna faldar möppur',
-  'look.accentReset': 'Aftur í sjálfgefið',
   'pick.cancel': 'Hætta við',
   'look.paletteReset': 'Aftur í sjálfgefnu litina',
   'preview.back': 'Til baka',
