@@ -51,16 +51,28 @@ type subtrees struct {
 	wg     sync.WaitGroup
 }
 
-// subtree is one watched root. The buffer and the overlapped structure are
-// written by the system while a read is pending, so they live on the heap,
-// which the collector does not move.
+// subtree is one watched root. Its reader is nil while the drive under it is
+// being removed.
 type subtree struct {
+	t      *subtrees
+	dir    string
+	r      *reader
+	notify windows.Handle
+}
+
+// reader is the open handle on a root and the read pending on it. The buffer
+// and the overlapped structure are written by the system while a read is
+// pending, so they live on the heap, which the collector does not move.
+type reader struct {
 	dir   string
 	dirH  windows.Handle
 	ready windows.Handle
 	stop  windows.Handle
 	ov    windows.Overlapped
 	buf   []byte
+	// quit is closed with stop, for a reader waiting to hand on an event.
+	quit  chan struct{}
+	ended chan struct{}
 }
 
 func (t *subtrees) add(dir string) error {
@@ -72,40 +84,69 @@ func (t *subtrees) add(dir string) error {
 	if _, ok := t.roots[dir]; ok {
 		return nil
 	}
-	p, err := windows.UTF16PtrFromString(dir)
+	r, err := open(dir)
 	if err != nil {
 		return err
+	}
+	s := &subtree{t: t, dir: dir}
+	t.roots[dir] = s
+	t.start(s, r)
+	return nil
+}
+
+// start reads a root through r. A drive that cannot tell about its removal,
+// such as a network share, is watched all the same.
+func (t *subtrees) start(s *subtree, r *reader) {
+	s.r = r
+	s.notify, _ = removals.watch(r.dirH, s)
+	t.wg.Add(1)
+	go t.read(s, r)
+}
+
+func open(dir string) (*reader, error) {
+	p, err := windows.UTF16PtrFromString(dir)
+	if err != nil {
+		return nil, err
 	}
 	dirH, err := windows.CreateFile(p, windows.FILE_LIST_DIRECTORY,
 		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
 		nil, windows.OPEN_EXISTING, windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OVERLAPPED, 0)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	ready, err := windows.CreateEvent(nil, 1, 0, nil)
 	if err != nil {
 		windows.CloseHandle(dirH)
-		return err
+		return nil, err
 	}
 	stop, err := windows.CreateEvent(nil, 1, 0, nil)
 	if err != nil {
 		windows.CloseHandle(dirH)
 		windows.CloseHandle(ready)
-		return err
+		return nil, err
 	}
-	s := &subtree{dir: dir, dirH: dirH, ready: ready, stop: stop, buf: make([]byte, 64<<10)}
+	r := &reader{dir: dir, dirH: dirH, ready: ready, stop: stop, buf: make([]byte, 64<<10),
+		quit: make(chan struct{}), ended: make(chan struct{})}
 	// The system only starts recording changes with the first read, so it is
 	// asked for here: a change made as soon as this returns is not lost.
-	if err := s.listen(); err != nil {
-		windows.CloseHandle(dirH)
-		windows.CloseHandle(ready)
-		windows.CloseHandle(stop)
-		return err
+	if err := r.listen(); err != nil {
+		r.closeHandles()
+		return nil, err
 	}
-	t.roots[dir] = s
-	t.wg.Add(1)
-	go t.read(s)
-	return nil
+	return r, nil
+}
+
+// halt ends a reader. It is only called under the lock while the reader is
+// its root's, so its handles are still open.
+func (r *reader) halt() {
+	windows.SetEvent(r.stop)
+	close(r.quit)
+}
+
+func (r *reader) closeHandles() {
+	windows.CloseHandle(r.dirH)
+	windows.CloseHandle(r.ready)
+	windows.CloseHandle(r.stop)
 }
 
 // remove stops watching a root. Folders below a root have no watch of their
@@ -117,8 +158,19 @@ func (t *subtrees) remove(dir string) error {
 	if !ok {
 		return fmt.Errorf("%s is not a watched root", dir)
 	}
-	delete(t.roots, dir)
-	return windows.SetEvent(s.stop)
+	t.forget(s)
+	return nil
+}
+
+// forget drops a root and ends its reader, under the lock.
+func (t *subtrees) forget(s *subtree) {
+	delete(t.roots, s.dir)
+	removals.unwatch(s.notify)
+	s.notify = 0
+	if s.r != nil {
+		s.r.halt()
+		s.r = nil
+	}
 }
 
 func (t *subtrees) close() error {
@@ -129,9 +181,8 @@ func (t *subtrees) close() error {
 	}
 	t.closed = true
 	close(t.done)
-	for dir, s := range t.roots {
-		windows.SetEvent(s.stop)
-		delete(t.roots, dir)
+	for _, s := range t.roots {
+		t.forget(s)
 	}
 	t.mu.Unlock()
 
@@ -141,73 +192,134 @@ func (t *subtrees) close() error {
 	return nil
 }
 
+// release closes the root's handle and waits until it is closed, since
+// Windows goes on with the removal once the answer is given.
+func (s *subtree) release() {
+	t := s.t
+	t.mu.Lock()
+	r := s.r
+	if r == nil || t.roots[s.dir] != s {
+		t.mu.Unlock()
+		return
+	}
+	s.r = nil
+	r.halt()
+	t.mu.Unlock()
+	<-r.ended
+}
+
+// rewatch opens a released root again. The registration ended with the
+// handle it was made for, so the new handle gets one of its own.
+func (s *subtree) rewatch() {
+	t := s.t
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.closed || t.roots[s.dir] != s || s.r != nil {
+		return
+	}
+	removals.unwatch(s.notify)
+	s.notify = 0
+	r, err := open(s.dir)
+	if err != nil {
+		t.forget(s)
+		t.lost(fmt.Errorf("watch %s again: %w", s.dir, err))
+		return
+	}
+	t.start(s, r)
+}
+
+// gone forgets a root whose drive was removed. A drive pulled out without
+// asking leaves the handle open, so it is closed here as well.
+func (s *subtree) gone() {
+	s.release()
+	t := s.t
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.roots[s.dir] != s {
+		return
+	}
+	t.forget(s)
+	t.lost(fmt.Errorf("%s: its drive was removed", s.dir))
+}
+
+// lost reports an ended watch without waiting, under the lock, so the
+// channel is not closed meanwhile. A full channel already says the watch
+// ended.
+func (t *subtrees) lost(err error) {
+	if t.closed {
+		return
+	}
+	select {
+	case t.errors <- err:
+	default:
+	}
+}
+
 // read reports the changes under one root until it is stopped or the root
 // can no longer be read, as when it was deleted.
-func (t *subtrees) read(s *subtree) {
+func (t *subtrees) read(s *subtree, r *reader) {
 	defer t.wg.Done()
-	defer t.drop(s)
+	defer t.drop(s, r)
 
 	for {
-		which, err := windows.WaitForMultipleObjects([]windows.Handle{s.ready, s.stop}, false, windows.INFINITE)
+		which, err := windows.WaitForMultipleObjects([]windows.Handle{r.ready, r.stop}, false, windows.INFINITE)
 		if err != nil || which != windows.WAIT_OBJECT_0 {
 			var n uint32
-			windows.CancelIoEx(s.dirH, &s.ov)
-			windows.GetOverlappedResult(s.dirH, &s.ov, &n, true)
+			windows.CancelIoEx(r.dirH, &r.ov)
+			windows.GetOverlappedResult(r.dirH, &r.ov, &n, true)
 			return
 		}
 		var n uint32
-		err = windows.GetOverlappedResult(s.dirH, &s.ov, &n, false)
+		err = windows.GetOverlappedResult(r.dirH, &r.ov, &n, false)
 		switch {
 		case err == windows.ERROR_NOTIFY_ENUM_DIR || (err == nil && n == 0):
 			// More changed than the buffer holds. The run lists the whole
 			// tree anyway, so one change at the root says enough.
-			if !t.send(fsnotify.Event{Name: s.dir, Op: fsnotify.Write}) {
+			if !t.send(r, fsnotify.Event{Name: r.dir, Op: fsnotify.Write}) {
 				return
 			}
 		case err != nil:
-			t.fail(fmt.Errorf("watch %s: %w", s.dir, err))
+			t.fail(r, fmt.Errorf("watch %s: %w", r.dir, err))
 			return
 		default:
-			if !t.report(s, n) {
+			if !t.report(r, n) {
 				return
 			}
 		}
-		if err := s.listen(); err != nil {
-			t.fail(err)
+		if err := r.listen(); err != nil {
+			t.fail(r, err)
 			return
 		}
 	}
 }
 
 // listen asks for the next batch of changes under the root.
-func (s *subtree) listen() error {
-	s.ov = windows.Overlapped{HEvent: s.ready}
-	if err := windows.ReadDirectoryChanges(s.dirH, &s.buf[0], uint32(len(s.buf)), true, changes, nil, &s.ov, 0); err != nil {
-		return fmt.Errorf("watch %s: %w", s.dir, err)
+func (r *reader) listen() error {
+	r.ov = windows.Overlapped{HEvent: r.ready}
+	if err := windows.ReadDirectoryChanges(r.dirH, &r.buf[0], uint32(len(r.buf)), true, changes, nil, &r.ov, 0); err != nil {
+		return fmt.Errorf("watch %s: %w", r.dir, err)
 	}
 	return nil
 }
 
-// drop forgets a root whose reading has ended and closes its handles. The
-// stop event is only ever signalled under the lock while the root is listed,
-// so it cannot be signalled once closed.
-func (t *subtrees) drop(s *subtree) {
+// drop closes a reader whose reading has ended, and forgets its root when the
+// reader ended on its own.
+func (t *subtrees) drop(s *subtree, r *reader) {
 	t.mu.Lock()
-	if t.roots[s.dir] == s {
-		delete(t.roots, s.dir)
+	if s.r == r && t.roots[s.dir] == s {
+		t.forget(s)
 	}
 	t.mu.Unlock()
-	windows.CloseHandle(s.dirH)
-	windows.CloseHandle(s.ready)
-	windows.CloseHandle(s.stop)
+	r.closeHandles()
+	close(r.ended)
 }
 
 // report turns the records the system wrote into events.
-func (t *subtrees) report(s *subtree, n uint32) bool {
+func (t *subtrees) report(r *reader, n uint32) bool {
 	for off := uint32(0); off < n; {
-		info := (*windows.FileNotifyInformation)(unsafe.Pointer(&s.buf[off]))
+		info := (*windows.FileNotifyInformation)(unsafe.Pointer(&r.buf[off]))
 		name := windows.UTF16ToString(unsafe.Slice(&info.FileName, info.FileNameLength/2))
-		ev := fsnotify.Event{Name: filepath.Join(s.dir, name)}
+		ev := fsnotify.Event{Name: filepath.Join(r.dir, name)}
 		switch info.Action {
 		case windows.FILE_ACTION_ADDED, windows.FILE_ACTION_RENAMED_NEW_NAME:
 			ev.Op = fsnotify.Create
@@ -218,7 +330,7 @@ func (t *subtrees) report(s *subtree, n uint32) bool {
 		default:
 			ev.Op = fsnotify.Write
 		}
-		if !t.send(ev) {
+		if !t.send(r, ev) {
 			return false
 		}
 		if info.NextEntryOffset == 0 {
@@ -229,19 +341,23 @@ func (t *subtrees) report(s *subtree, n uint32) bool {
 	return true
 }
 
-// send hands one event on, and reports false once the watcher is closing.
-func (t *subtrees) send(ev fsnotify.Event) bool {
+// send hands one event on, and reports false once the watcher is closing or
+// the reader is stopped.
+func (t *subtrees) send(r *reader, ev fsnotify.Event) bool {
 	select {
 	case t.events <- ev:
 		return true
 	case <-t.done:
 		return false
+	case <-r.quit:
+		return false
 	}
 }
 
-func (t *subtrees) fail(err error) {
+func (t *subtrees) fail(r *reader, err error) {
 	select {
 	case t.errors <- err:
 	case <-t.done:
+	case <-r.quit:
 	}
 }
