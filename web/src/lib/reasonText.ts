@@ -57,7 +57,7 @@ export function reasonText(t: T, reason: Reason, spell: Spelling): string {
   const kind = given.kind ? KIND[given.kind] : undefined
   if (what) vars.what = t(what)
   if (kind) vars.kind = t(kind)
-  for (const name of ['runs', 'attempt', 'attempts']) {
+  for (const name of ['runs', 'attempt', 'attempts', 'count']) {
     if (given[name]) vars[name] = count(given[name])
   }
   if (given.seconds) vars.period = amount('duration', Number(given.seconds), t)

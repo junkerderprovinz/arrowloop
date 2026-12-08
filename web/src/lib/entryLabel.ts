@@ -100,6 +100,9 @@ const PLAIN: Record<string, TranslationKey> = {
   // A line about the run's connection to a side, which names no file
   // (internal/apply's KindConnection); its note says what happened.
   connection: 'entry.connection',
+  // The line about the check after the run (internal/engine's KindCheck),
+  // which names no file either.
+  check: 'entry.check',
 }
 
 /**

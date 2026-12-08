@@ -362,6 +362,8 @@ export type RawJob = {
   newerWins?: boolean
   /** Keeps a file the job may not read or write from failing a run when it is left twice in a row. */
   ignoreDenied?: boolean
+  /** Lists both sides again after a run and carries what is still to do in one more pass. */
+  checkAfterRun?: boolean
   exclude?: string[]
   /** Narrows the job to the files these patterns match; empty takes every file. */
   include?: string[]

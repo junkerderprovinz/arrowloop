@@ -573,6 +573,9 @@ export function JobForm({
                     <Toggle checked={!!job.ignoreDenied} onChange={(v) => patch({ ignoreDenied: v })} label={t('edit.ignoreDenied')} hideLabel />
                   </SettingRow>
                 </div>
+                <SettingRow label={t('edit.checkAfterRun')} hint={t('edit.checkAfterRunHint')}>
+                  <Toggle checked={!!job.checkAfterRun} onChange={(v) => patch({ checkAfterRun: v })} label={t('edit.checkAfterRun')} hideLabel />
+                </SettingRow>
                 {/* Three answers rather than a switch, since asking the two sides
                     differs from never folding. */}
                 <SettingRow label={t('engine.foldCase')} hint={t('engine.foldCaseHint')}>

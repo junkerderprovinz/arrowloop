@@ -323,3 +323,30 @@ describe('a line about the connection', () => {
     expect(entryNote(t, lost, spell)).toBe('Die Verbindung ist abgerissen: i/o timeout.')
   })
 })
+
+describe('the line about the check after a run', () => {
+  const line = (Code: string, Vars: Record<string, string>, Note: string): RunEntry => ({
+    Kind: 'check',
+    Side: '',
+    Path: '',
+    Note,
+    Size: 0,
+    Code,
+    Vars,
+  })
+  const job = { name: 'fotos', left: '/data/fotos', right: 'OpenCloud-Test:Fotos' }
+
+  it('is named as one', () => {
+    expect(entryLabel(t, line('afterCheckSame', {}, 'Checked both sides after the run: they match.'), job, drives)).toBe(
+      'Prüfung nach dem Lauf',
+    )
+    expect(groupWord(t, 'check', [])).toBe('Prüfung nach dem Lauf')
+  })
+
+  it('says what it found in the reader\'s language, with the number written out', () => {
+    const carried = line('afterCheckCarried', { count: '1200' }, 'Checked both sides after the run: one more pass carried what was still to do (1200), and they match now.')
+    expect(entryNote(t, carried, spell)).toBe(
+      'Beide Seiten nach dem Lauf geprüft: Ein weiterer Durchgang hat erledigt, was noch offen war (1.200), jetzt stimmen sie überein.',
+    )
+  })
+})
