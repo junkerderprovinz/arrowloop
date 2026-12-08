@@ -166,7 +166,7 @@ require (
 	github.com/jlaffaye/ftp v0.2.4 // indirect
 	github.com/jtolio/noiseconn v0.0.0-20231127013910-f6d9ecbf1de7 // indirect
 	github.com/junkerderprovinz/ironwood v0.0.0-20261205173028-d719156ed138 // indirect
-	github.com/junkerderprovinz/parleyport v1.4.9 // indirect
+	github.com/junkerderprovinz/parleyport v1.5.1-0.20261207192222-899653af6e6c // indirect
 	github.com/junkerderprovinz/yggdrasil-go v0.5.16-0.20261205173846-3dd8905ccb0d // indirect
 	github.com/junkerderprovinz/yggstack v0.0.0-20261205174214-d93c1f39d1b9 // indirect
 	github.com/jzelinskie/whirlpool v0.0.0-20201016144138-0675e54bb004 // indirect
