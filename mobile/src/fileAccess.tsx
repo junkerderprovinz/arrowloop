@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
-import { Alert, AppState, StyleSheet, Text, View } from "react-native";
+import { Alert, AppState, PermissionsAndroid, Platform, StyleSheet, Text, View } from "react-native";
 
 import { api } from "./api";
 import { engine } from "./engine";
 import { useT, type T } from "./i18n";
 import { remoteOf } from "./sides";
+import { askStorage } from "./storageAsk";
 import { softOn, space, text } from "./theme";
 import { Button, useTheme } from "./ui";
 
 /**
- * Whether Android lets the app read the phone's folders. It is granted on a
- * settings page rather than in a dialog, so it is read again whenever the app
- * comes back to the front. Null until known, and true where Android has no
- * such permission.
+ * Whether Android lets the app read the phone's folders. From Android 11 it
+ * is granted on a settings page that tells the app nothing, so it is read
+ * again whenever the app comes back to the front. Null until known, and true
+ * where Android withholds it whatever the app asks.
  */
 export function useFileAccess(): boolean | null {
   const [access, setAccess] = useState<boolean | null>(null);
@@ -29,10 +30,21 @@ export function useFileAccess(): boolean | null {
   return access;
 }
 
-/**
- * Says that the app may not read the phone's folders, with the way to the
- * settings page where Android grants it; there is no dialog for it.
- */
+/** Asks Android for file access in the way this version of it grants it. */
+export function askFileAccess(): Promise<void> {
+  const wanted = [
+    PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
+    PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+  ];
+  return askStorage({
+    sdk: Number(Platform.Version),
+    request: async () => Object.values(await PermissionsAndroid.requestMultiple(wanted)),
+    openStorageSettings: engine.openStorageSettings,
+    openAppSettings: engine.openAppSettings,
+  }).catch(() => {});
+}
+
+/** Says that the app may not read the phone's folders, with the way to where Android grants it. */
 export function AccessNotice() {
   const { t } = useT();
   const { p, corners } = useTheme();
@@ -45,7 +57,7 @@ export function AccessNotice() {
         label={t("phone.openSettings")}
         labelKey="phone.openSettings"
         wide={false}
-        onPress={() => void engine.openStorageSettings().catch(() => {})}
+        onPress={() => void askFileAccess()}
       />
     </View>
   );
@@ -60,8 +72,8 @@ export function onPhone(side: string): boolean {
  * Asks for file access before a job on the phone's folders runs, and reports
  * whether it may. Without the permission Android shows the engine those
  * folders with every other app's files left out, so the run would find
- * nothing and say it was done. Android 10 cannot grant it, and there the
- * engine's own refusal says why.
+ * nothing and say it was done. Where Android 10 withholds it whatever the app
+ * asks, the engine's own refusal says why.
  */
 export async function mayRun(sides: string[], t: T): Promise<boolean> {
   if (!sides.some(onPhone) || (await granted())) return true;
@@ -110,7 +122,7 @@ function ask(message: string, decline: string, t: T): Promise<boolean> {
         {
           text: t("phone.openSettings"),
           onPress: () => {
-            void engine.openStorageSettings().catch(() => {});
+            void askFileAccess();
             resolve(false);
           },
         },

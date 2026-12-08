@@ -28,6 +28,7 @@ import {
   type RootTargetState,
   type SharedFolder,
 } from "../engine";
+import { askFileAccess } from "../fileAccess";
 import { useT, type T } from "../i18n";
 import type { MoreStack, Nav } from "../nav";
 import { FrameProvider, useFrame } from "../frame";
@@ -531,12 +532,13 @@ export function Settings() {
         <Section title={t("phone.thisPhone")} hue={4}>
           <Toggle
             label={t("phone.access")}
-            // On Android 10 the switch cannot move, and the bubble says why.
+            // Where Android 10 withholds it whatever the app asks, the switch
+            // cannot move, and the bubble says why.
             hint={possible ? t("phone.permissionHint") : t("phone.accessNone")}
             // Off until the answer arrives.
             value={granted === true}
             disabled={!possible}
-            onChange={() => engine.openStorageSettings()}
+            onChange={() => void askFileAccess().then(refresh)}
           />
           {/* What an app offers in Android's file picker needs neither root
               nor Shizuku, so it stands apart from Android/data. */}
