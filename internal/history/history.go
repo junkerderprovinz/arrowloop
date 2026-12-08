@@ -457,8 +457,31 @@ func (d *DB) Entries(ctx context.Context, run int64) ([]Entry, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read entries for run %d: %w", run, err)
 	}
-	defer rows.Close()
+	return scanEntries(rows)
+}
 
+// Newest returns the last n lines a run wrote about files, with every line
+// about the run itself, in the order it wrote them. A screen following a big
+// run reads this rather than everything, and Summarise for the counts.
+func (d *DB) Newest(ctx context.Context, run int64, n int) ([]Entry, error) {
+	if run < 0 {
+		return d.liveNewest(run, n), nil
+	}
+	rows, err := d.sql.QueryContext(ctx,
+		`SELECT kind, side, path, note, size, code, vars FROM (
+			SELECT seq, kind, side, path, note, size, code, vars FROM entries WHERE run = ? AND kind IN (`+runKinds+`)
+			UNION ALL
+			SELECT * FROM (SELECT seq, kind, side, path, note, size, code, vars FROM entries
+				WHERE run = ? AND kind <> 'record' AND kind NOT IN (`+runKinds+`) ORDER BY seq DESC LIMIT ?)
+		) ORDER BY seq`, run, run, n)
+	if err != nil {
+		return nil, fmt.Errorf("read the newest entries for run %d: %w", run, err)
+	}
+	return scanEntries(rows)
+}
+
+func scanEntries(rows *sql.Rows) ([]Entry, error) {
+	defer rows.Close()
 	var out []Entry
 	for rows.Next() {
 		var e Entry

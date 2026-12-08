@@ -2,6 +2,7 @@ package history_test
 
 import (
 	"context"
+	"reflect"
 	"testing"
 	"time"
 
@@ -48,8 +49,11 @@ func TestTheSummaryCountsEveryLineAndSplitsBySide(t *testing.T) {
 	if err != nil {
 		t.Fatalf("summarise: %v", err)
 	}
-	want := history.Tally{Up: 250, Down: 7, Trashed: 2, Conflicts: 1, TrashedLeft: 1, TrashedRight: 1}
-	if got != want {
+	want := history.Tally{
+		Up: 250, Down: 7, Trashed: 2, Conflicts: 1, TrashedLeft: 1, TrashedRight: 1,
+		Kinds: map[string]int{"copy": 257, "trash": 2, "conflict": 1, "move": 1, "skip": 1},
+	}
+	if !reflect.DeepEqual(got, want) {
 		t.Errorf("summary = %+v, want %+v", got, want)
 	}
 	// A one-way job shows only the total, so the halves have to add up to it.
@@ -100,7 +104,7 @@ func TestARunWithNoLinesSummarisesToZero(t *testing.T) {
 	if err != nil {
 		t.Fatalf("summarise: %v", err)
 	}
-	if (got != history.Tally{}) {
+	if !reflect.DeepEqual(got, history.Tally{Kinds: map[string]int{}}) {
 		t.Errorf("summary = %+v, want an empty one", got)
 	}
 }

@@ -815,8 +815,9 @@ func (s *Server) fileLog(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, touches)
 }
 
-// runSummary is what one run did, split by the side each file landed on. It is
-// counted in the database, since runEntries answers with a page.
+// runSummary is what one run did, split by the side each file landed on and
+// counted by kind. It is counted where the run is kept, since runEntries may
+// answer with only the newest lines.
 func (s *Server) runSummary(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
@@ -832,14 +833,21 @@ func (s *Server) runSummary(w http.ResponseWriter, r *http.Request) {
 }
 
 // runEntries lists what one run did, path by path. It is fetched when a run is
-// opened rather than sent with every run in the list.
+// opened rather than sent with every run in the list. A limit keeps it to the
+// newest files and the lines about the run, for a phone following a big run.
+// Without one it is the whole run.
 func (s *Server) runEntries(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, fmt.Errorf("not a run id: %s", r.PathValue("id")))
 		return
 	}
-	entries, err := s.History.Entries(r.Context(), id)
+	var entries []history.Entry
+	if limit, _ := strconv.Atoi(r.URL.Query().Get("limit")); limit > 0 {
+		entries, err = s.History.Newest(r.Context(), id, limit)
+	} else {
+		entries, err = s.History.Entries(r.Context(), id)
+	}
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, err)
 		return
