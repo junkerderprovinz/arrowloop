@@ -11,6 +11,7 @@ import { fileWay } from "./fileWay";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { counters } from "./runLine";
+import { readPage, runGroups, sharedLines } from "./runPage";
 import { space, text } from "./theme";
 import { AxisLabel, Badge, Body, Button, Caption, Empty, Mono, Pair, Sheet, useTheme } from "./ui";
 
@@ -22,7 +23,7 @@ export type Opened = { job: string; id?: number; run?: Run };
 
 /**
  * How often a run still going is read again. Less often than the web's run
- * window, since every read brings the whole list and a phone pays for it.
+ * window, since a phone pays for every read.
  */
 const FOLLOW_MS = 2000;
 
@@ -31,19 +32,22 @@ const FOLLOWED = 5;
 
 /**
  * What one run did, path by path, in a sheet over the list. The entries are
- * fetched only when it opens, since the lists need nothing but the summaries.
- * A run still going is read again while it goes, and once it ends the sheet
- * takes up its stored record.
+ * fetched only when it opens, since the lists need nothing but the summaries,
+ * and only the newest of them with the count of each kind, which keeps a big
+ * run cheap to follow. A run still going is read again while it goes, and
+ * once it ends the sheet takes up its stored record.
  */
 export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; jobs: Job[]; onClose: () => void }) {
   const { t, lang, spell } = useT();
   const [run, setRun] = useState<Run | null>(null);
   const [entries, setEntries] = useState<Entry[] | null>(null);
+  const [kinds, setKinds] = useState<Record<string, number> | undefined>(undefined);
   const [error, setError] = useState("");
 
   useEffect(() => {
     setRun(opened?.run ?? null);
     setEntries(null);
+    setKinds(undefined);
     setError("");
     if (!opened) return;
     let shown = opened.run;
@@ -62,10 +66,11 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
           }
         }
         const id = shown?.ID ?? opened.id;
-        const got = id === undefined ? [] : await api.runEntries(id);
+        const got = id === undefined ? { entries: [] } : await readPage(api, id);
         if (gone) return;
         setRun(shown ?? null);
-        setEntries(got);
+        setEntries(got.entries);
+        setKinds(got.kinds);
         if (shown?.Running) timer = setTimeout(read, FOLLOW_MS);
       } catch (e) {
         if (!gone) setError((e as Error).message);
@@ -78,24 +83,23 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
     };
   }, [opened]);
 
-  const groups = new Map<string, Entry[]>();
-  for (const entry of entries ?? []) {
-    const list = groups.get(entry.Kind) ?? [];
-    list.push(entry);
-    groups.set(entry.Kind, list);
-  }
+  const groups = runGroups(entries ?? [], kinds);
   const length = run ? runLength(run, t, Date.now()) : null;
   const line = !run ? "" : failed(run) ? failureLine(run.Err, run.Failure, t, lang) : counters(run, t, lang);
   const job = jobs.find((j) => j.name === opened?.job);
 
   // The share sheet covers copying, saving to a file and sending, so the phone needs no clipboard of its own.
-  const share = () => {
-    if (!run || !entries) return;
-    const lines = entries.map((entry) => {
-      const labelled = asLabelled(entry);
-      return { what: entryLabel(t, labelled, job, []), path: entry.Path, note: entryNote(t, labelled, spell) ?? "", run: runLine(entry) };
-    });
-    void Share.share({ message: runLog(run, lines, t, lang), title: run.Job });
+  const share = async () => {
+    if (!run) return;
+    try {
+      const lines = await sharedLines(api, run.ID, (entry) => {
+        const labelled = asLabelled(entry);
+        return { what: entryLabel(t, labelled, job, []), path: entry.Path, note: entryNote(t, labelled, spell) ?? "", run: runLine(entry) };
+      });
+      await Share.share({ message: runLog(run, lines, t, lang), title: run.Job });
+    } catch (e) {
+      setError((e as Error).message);
+    }
   };
 
   return (
@@ -107,7 +111,7 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
       foot={
         <>
           <Button label={t("common.close")} labelKey="common.close" wide={false} onPress={onClose} />
-          <Button label={t("history.share")} labelKey="history.share" wide={false} disabled={!run || !entries} onPress={share} />
+          <Button label={t("history.share")} labelKey="history.share" wide={false} disabled={!run || !entries} onPress={() => void share()} />
         </>
       }
     >
@@ -124,10 +128,10 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
       ) : null}
       {error ? <Body>{error}</Body> : null}
       {!error && entries === null ? <Caption>{t("history.working")}</Caption> : null}
-      {[...groups.entries()].map(([kind, list]) => (
+      {groups.map(({ kind, lines, total }) => (
         <View key={kind} style={styles.group}>
-          <AxisLabel>{`${groupWord(t, kind, list)} · ${list.length}`}</AxisLabel>
-          {list.slice(0, 50).map((entry, i) => {
+          <AxisLabel>{`${groupWord(t, kind, lines)} · ${total}`}</AxisLabel>
+          {lines.map((entry, i) => {
             const labelled = asLabelled(entry);
             const way = opened ? fileWay({ ...labelled, Job: opened.job }, jobs, t) : null;
             const note = entryNote(t, labelled, spell);
@@ -142,7 +146,7 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
               </View>
             );
           })}
-          {list.length > 50 ? <Caption>{t("trash.more", { total: list.length, shown: 50 })}</Caption> : null}
+          {total > lines.length ? <Caption>{t("trash.more", { total, shown: lines.length })}</Caption> : null}
         </View>
       ))}
       {/* A run that has only just started has touched nothing yet, which its badge says already. */}

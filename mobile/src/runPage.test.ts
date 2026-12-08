@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Entry, Tally } from "./api";
+import { PAGE, readPage, runGroups, sharedLines } from "./runPage.ts";
+
+const copy = (i: number): Entry => ({ Kind: "copy", Side: "right", Path: `foto-${i}.jpg`, Note: "" });
+
+const tally = (kinds?: Record<string, number>): Tally => ({
+  up: 0,
+  down: 0,
+  trashed: 0,
+  conflicts: 0,
+  trashedLeft: 0,
+  trashedRight: 0,
+  kinds,
+});
+
+test("a group is headed with its count from the summary, which covers lines the page left out", () => {
+  const page = Array.from({ length: 200 }, (_, i) => copy(9800 + i));
+  const [group] = runGroups(page, { copy: 10000 });
+  assert.equal(group.kind, "copy");
+  assert.equal(group.total, 10000);
+});
+
+test("a group shows its newest lines, in the order the run wrote them", () => {
+  const page = Array.from({ length: 200 }, (_, i) => copy(i));
+  const [group] = runGroups(page, { copy: 200 }, 50);
+  assert.equal(group.lines.length, 50);
+  assert.equal(group.lines[0].Path, "foto-150.jpg");
+  assert.equal(group.lines[49].Path, "foto-199.jpg");
+});
+
+test("without counts from the engine, a group counts the lines it has", () => {
+  const page = [copy(1), copy(2), { Kind: "trash", Side: "left", Path: "weg.jpg", Note: "bin" }];
+  assert.deepEqual(
+    runGroups(page, undefined).map((g) => [g.kind, g.total]),
+    [
+      ["copy", 2],
+      ["trash", 1],
+    ],
+  );
+});
+
+test("a run still going counts at least the lines the page already shows", () => {
+  assert.equal(runGroups([copy(1), copy(2), copy(3)], { copy: 2 })[0].total, 3);
+});
+
+test("a kind the newest lines no longer reach keeps its group and its count", () => {
+  const page = [copy(1)];
+  const groups = runGroups(page, { mkdir: 500, copy: 9000 });
+  assert.deepEqual(
+    groups.map((g) => [g.kind, g.total, g.lines.length]),
+    [
+      ["copy", 9000, 1],
+      ["mkdir", 500, 0],
+    ],
+  );
+});
+
+/** An engine that records what the sheet asks it for. */
+function engine(entries: Entry[], kinds?: Record<string, number>) {
+  const asked: { id: number; limit?: number }[] = [];
+  return {
+    asked,
+    api: {
+      runEntries: async (id: number, limit?: number) => {
+        asked.push({ id, limit });
+        return limit ? entries.slice(-limit) : entries;
+      },
+      runSummary: async () => tally(kinds),
+    },
+  };
+}
+
+test("the sheet reads a page of the newest lines and the counts of every kind", async () => {
+  const all = Array.from({ length: 5000 }, (_, i) => copy(i));
+  const { api, asked } = engine(all, { copy: 5000 });
+  const got = await readPage(api, -3);
+  assert.deepEqual(asked, [{ id: -3, limit: PAGE }]);
+  assert.equal(got.entries.length, PAGE);
+  assert.deepEqual(got.kinds, { copy: 5000 });
+});
+
+test("an engine that cannot count still shows the page", async () => {
+  const { api } = engine([copy(1)]);
+  api.runSummary = async () => {
+    throw new Error("404");
+  };
+  const got = await readPage(api, 7);
+  assert.equal(got.entries.length, 1);
+  assert.equal(got.kinds, undefined);
+});
+
+test("sharing reads the whole run, not the page the sheet holds", async () => {
+  const all = Array.from({ length: 5000 }, (_, i) => copy(i));
+  const { api, asked } = engine(all);
+  const lines = await sharedLines(api, 12, (e) => ({ what: e.Kind, path: e.Path, note: "" }));
+  assert.deepEqual(asked, [{ id: 12, limit: undefined }]);
+  assert.equal(lines.length, 5000);
+  assert.equal(lines[0].path, "foto-0.jpg");
+});

@@ -1,0 +1,53 @@
+import type { LogLine } from "../../web/src/lib/runLog";
+import type { Entry, Tally } from "./api";
+
+/** How many of a run's newest lines the sheet reads, however big the run is. */
+export const PAGE = 200;
+
+/** How many lines of one kind the sheet shows. */
+export const SHOWN = 50;
+
+type Reader = {
+  runEntries: (id: number, limit?: number) => Promise<Entry[]>;
+  runSummary: (id: number) => Promise<Tally>;
+};
+
+/**
+ * One look at a run: its newest lines and how many of each kind it wrote.
+ * An engine too old to count by kind sends the whole list instead, which the
+ * groups then count themselves.
+ */
+export async function readPage(api: Reader, id: number): Promise<{ entries: Entry[]; kinds?: Record<string, number> }> {
+  const [entries, tally] = await Promise.all([api.runEntries(id, PAGE), api.runSummary(id).catch(() => undefined)]);
+  return { entries, kinds: tally?.kinds };
+}
+
+export type RunGroup = { kind: string; lines: Entry[]; total: number };
+
+/**
+ * The page's lines by kind, each group with its newest lines and its total.
+ * The total comes from the counts, and on a run still going it is never less
+ * than the lines already shown, since the two are read a moment apart. A kind
+ * the page no longer reaches keeps its group.
+ */
+export function runGroups(entries: Entry[], kinds: Record<string, number> | undefined, shown = SHOWN): RunGroup[] {
+  const lists = new Map<string, Entry[]>();
+  for (const entry of entries) {
+    const list = lists.get(entry.Kind) ?? [];
+    list.push(entry);
+    lists.set(entry.Kind, list);
+  }
+  for (const kind of Object.keys(kinds ?? {})) {
+    if (!lists.has(kind)) lists.set(kind, []);
+  }
+  return [...lists].map(([kind, list]) => ({
+    kind,
+    lines: list.slice(-shown),
+    total: Math.max(kinds?.[kind] ?? 0, list.length),
+  }));
+}
+
+/** Every line of a run for sharing. The sheet holds only the newest, so the rest is read once somebody shares. */
+export async function sharedLines(api: Pick<Reader, "runEntries">, id: number, line: (entry: Entry) => LogLine): Promise<LogLine[]> {
+  return (await api.runEntries(id)).map(line);
+}
