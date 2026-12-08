@@ -215,7 +215,8 @@ function Skips({ title, skips }: { title: string; skips: Skip[] }) {
 
 /**
  * A proposed change is waiting, so it takes the neutral hue; the accent is
- * for the Run button alone. Kinds that take something away wear the fault hue.
+ * for the Run button alone. Kinds that can cost a file or a version wear the
+ * fault hue. A relocate lands its file on the other side, so it stays neutral.
  */
 const tone = {
   copy: 'neutral',
