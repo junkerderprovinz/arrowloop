@@ -293,7 +293,7 @@ class EngineService : Service() {
      * notification, so two held jobs do not hide each other.
      */
     private fun tellFound(found: Found) {
-        val what = foundSaid(found.kind)
+        val what = foundSaid(found.kind) ?: return
         val title = getString(if (found.held) R.string.notify_held else R.string.notify_note, found.job)
         val detail = if (found.held) getString(R.string.notify_held_why, getString(what)) else getString(what)
         tell(CHANNEL_ANOMALY, ANOMALY_ID + (found.job.hashCode() and 0xffff), title, detail)
@@ -839,12 +839,18 @@ internal fun failedNote(cut: Boolean, stopped: Boolean): FailedNote = when {
  */
 internal fun dueRequest(changed: Boolean): String = if (changed) """{"changed":true}""" else "{}"
 
-/** What the engine found, as the notification says it, by the finding's kind. */
-internal fun foundSaid(kind: String): Int = when (kind) {
+/**
+ * What the engine found, as the notification says it, by the finding's kind.
+ * A kind without words of its own is left to the app's Anomalies screen
+ * rather than told as another kind.
+ */
+internal fun foundSaid(kind: String): Int? = when (kind) {
     "delete" -> R.string.anomaly_delete
     "change" -> R.string.anomaly_change
     "empty" -> R.string.anomaly_empty
     "failing" -> R.string.anomaly_failing
+    "overdue" -> R.string.anomaly_overdue
     "unusual" -> R.string.anomaly_unusual
-    else -> R.string.anomaly_overdue
+    "differs" -> R.string.anomaly_differs
+    else -> null
 }

@@ -14,4 +14,9 @@ class FoundTest {
     fun `an overdue job is told as overdue`() {
         assertEquals(R.string.anomaly_overdue, foundSaid("overdue"))
     }
+
+    @Test
+    fun `sides that still differ after a run are told as such`() {
+        assertEquals(R.string.anomaly_differs, foundSaid("differs"))
+    }
 }

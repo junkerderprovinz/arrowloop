@@ -30,6 +30,7 @@
     <string name="anomaly_failing">Οι τελευταίες εκτελέσεις απέτυχαν</string>
     <string name="anomaly_overdue">Το πρόγραμμα δεν τηρείται εδώ και μέρες</string>
     <string name="anomaly_unusual">Μια εκτέλεση ήταν πολύ έξω από τα συνηθισμένα</string>
+    <string name="anomaly_differs">Οι δύο πλευρές εξακολουθούν να διαφέρουν μετά την εκτέλεση και ένα ακόμη πέρασμα, και η επόμενη εκτέλεση θα προσπαθήσει ξανά</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Ο κινητήρας ανέφερε: %1$s</string>
     <string name="failure_space_left">Ο προορισμός (αριστερά) έχει %1$s ελεύθερα, και αυτή η εργασία θα έγραφε τουλάχιστον %2$s.</string>
