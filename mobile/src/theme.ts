@@ -4,10 +4,10 @@
 
 import { I18nManager } from "react-native";
 
-import { DEFAULT_SHAPE, type Shape } from "../../web/src/lib/appearance";
+import { DEFAULT_SHAPE, DEFAULT_TONE_STRENGTH, type Shape, type ToneStrength } from "../../web/src/lib/appearance";
 import { accentInks } from "../../web/src/lib/contrast";
 import { darkenTo, INK_LIGHTNESS, lightenTo, stoneOf } from "../../web/src/lib/oklab";
-import { DEEP_FIELD, FLAT_SURFACE2, HOVER_CHROMA, RAMPS, type Ramp, type Step } from "./stone";
+import { DEEP_FIELD, FLAT_SURFACE2, HOVER_CHROMA, RAMPS, stoneStep, type Ramp, type Step } from "./stone";
 
 export { ACCENTS, DEFAULT_ACCENT, RAINBOW, SYSTEM_ACCENT, contrastOn, rainbowAt, resolveAccent } from "../../web/src/lib/appearance";
 
@@ -73,17 +73,24 @@ const STATES: Record<Scheme, Omit<Palette, keyof Ramp | "scrim" | "tileRest" | "
 };
 
 /**
- * The palette on the stone of `accent`: each step takes a faint share of the
- * accent's hue, so a saturated accent warms or cools the ground and a grey one
- * leaves it grey, as the browser draws it.
+ * The palette on the stone of the ground tone, which is `accent` until `tone`
+ * is set: each step takes a faint share of the tone's hue, as much as
+ * `strength` allows, so a saturated tone warms or cools the ground and a grey
+ * one leaves it grey, as the browser draws it. The hover stays with the accent.
  *
  * `flat` is the palette inside a card without cards, which lies on the
  * ground: surface2 takes its step there, and a field the deeper wash on the
  * ground rather than surface2.
  */
-export function paletteFor(kind: Scheme | "oled", accent: string, flat = false): Palette {
+export function paletteFor(
+  kind: Scheme | "oled",
+  accent: string,
+  flat = false,
+  tone?: string,
+  strength: ToneStrength = DEFAULT_TONE_STRENGTH,
+): Palette {
   const ramp = RAMPS[kind];
-  const at = (step: Step | string) => (typeof step === "string" ? step : stoneOf(accent, ...step));
+  const at = (step: Step | string) => (typeof step === "string" ? step : stoneStep(step, accent, tone, strength));
   const background = at(ramp.background);
   const surface2 = at(flat ? FLAT_SURFACE2[kind] : ramp.surface2);
   return {

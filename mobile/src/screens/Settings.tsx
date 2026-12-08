@@ -40,7 +40,7 @@ import { SECTION_TILE, paneWidth, settingsGroups, settingsTiles, shownTile, tile
 import { FortressSection, Pairing } from "./Pairing";
 import { SyncSettings } from "./SyncSettings";
 import { Targets } from "./Targets";
-import { ACCENTS, BRAND, PLATFORM, RAINBOW, space, SYSTEM_ACCENT, text, TILE, TOUCH } from "../theme";
+import { ACCENTS, BRAND, DEFAULT_ACCENT, PLATFORM, RAINBOW, resolveAccent, space, SYSTEM_ACCENT, text, TILE, TOUCH } from "../theme";
 import {
   setAppearance,
   useAppearance,
@@ -57,6 +57,8 @@ import { GLIMSTONE_VERSION } from "../glimstone/version";
 import { toolRows, type Built } from "../toolRows";
 import { COFFEE, DISCORD, PAYPAL, REPO } from "../../../web/src/lib/donate";
 import { componentText } from "@glimstone/core/componentTexts";
+import { toneChecked, toneChoices, toneOwn } from "@glimstone/core/toneChoice";
+import { TONE_STRENGTHS, type ToneStrength } from "../../../web/src/lib/appearance";
 import { ComponentsSection, VersionSection } from "../infoCards";
 import { updatesFrom } from "../store";
 import { MANUAL, PRIVACY } from "../../../web/src/lib/handbook";
@@ -74,7 +76,7 @@ import { ColorPicker, EditableSwatch, ResetMark } from "../ColorPicker";
 import { CryptoDonate } from "../donate";
 import { Field } from "../fields";
 import { FolderPicker } from "../FolderPicker";
-import { DropButton } from "../choiceRow";
+import { ChoiceRow, DropButton } from "../choiceRow";
 import { useWaiting } from "../waiting";
 import { listOffered, shownJobView } from "../jobView";
 import { useOtherInstances } from "../otherInstances";
@@ -202,12 +204,15 @@ export function Settings() {
   // The palette swatch a second press would open.
   const [armed, setArmed] = useState<number | null>(null);
   // The swatch the picker is open on.
-  const [editing, setEditing] = useState<{ kind: "accent" | "palette"; index: number; hex: string } | null>(
+  const [editing, setEditing] = useState<{ kind: "accent" | "tone" | "palette"; index: number; hex: string } | null>(
     null,
   );
 
   const system = useSystemAccent(scheme);
   const accent = accentChoice(look.accent, ACCENTS.map((a) => a.hex), SYSTEM_ACCENT);
+  // The stone follows this colour while the ground tone is untouched.
+  const shownAccent = resolveAccent(look.accent, system) ?? DEFAULT_ACCENT;
+  const ownTone = toneOwn(look.tone);
 
   const palette = look.palette.length ? look.palette : RAINBOW;
   const themeNames = { dark: t("look.dark"), system: t("phone.system"), light: t("look.light") };
@@ -890,6 +895,48 @@ export function Settings() {
             </View>
           </View>
 
+          {/* The stone keeps its tone under the rainbow too, so this row stays live. */}
+          <View style={styles.axisRow}>
+            <View style={styles.axisRowInner}>
+              <View style={styles.axisName}>
+                <Body>{t("look.tone")}</Body>
+                <InfoBubble tip={t("look.toneHint")} />
+              </View>
+              <View style={styles.swatches}>
+                {toneChoices().map((choice, i) => (
+                  <EditableSwatch
+                    key={choice || "accent"}
+                    hex={choice || shownAccent}
+                    label={choice ? accentName(t, ACCENTS[i - 1]!) : t("look.toneFollow")}
+                    selected={i === toneChecked(look.tone)}
+                    onPress={() => {
+                      setArmed(null);
+                      setAppearance({ tone: choice || undefined });
+                    }}
+                  />
+                ))}
+                <EditableSwatch
+                  hex={ownTone ?? shownAccent}
+                  colors={ownTone ? undefined : RAINBOW}
+                  label={ownTone ? ownTone.toUpperCase() : words.hueChoice.own}
+                  hint={words.hueChoice.ownHint}
+                  selected={!!ownTone}
+                  onPress={() => {
+                    setArmed(null);
+                    setEditing({ kind: "tone", index: -1, hex: ownTone ?? shownAccent });
+                  }}
+                />
+              </View>
+            </View>
+          </View>
+          <ChoiceRow<ToneStrength>
+            label={t("look.toneStrength")}
+            hue={1}
+            value={look.toneStrength}
+            onChange={(toneStrength) => setAppearance({ toneStrength })}
+            options={TONE_STRENGTHS.map((s) => ({ value: s, label: t(TONE_KEY[s]), glyph: TONE_GLYPH[s] }))}
+          />
+
           <Toggle
             label={t("look.rainbowOn")}
             hint={t("look.rainbowHint")}
@@ -1390,7 +1437,7 @@ export function Settings() {
 
       {crypto ? <CryptoDonate onClose={() => setCrypto(false)} /> : null}
 
-      {/* One picker for both rows, applying the colour live during the drag. */}
+      {/* One picker for every colour row, applying the colour live during the drag. */}
       {editing ? (
         <ColorPicker
           visible
@@ -1398,6 +1445,8 @@ export function Settings() {
           onPick={(hex) => {
             if (editing.kind === "accent") {
               setAppearance({ accent: hex });
+            } else if (editing.kind === "tone") {
+              setAppearance({ tone: hex });
             } else {
               const next = [...palette];
               next[editing.index] = hex;
@@ -1598,3 +1647,7 @@ const styles = StyleSheet.create({
   // one line at any width.
   swatches: { flex: 1, flexDirection: "row", alignItems: "center", gap: 2, justifyContent: "flex-end" },
 });
+
+const TONE_KEY = { neutral: "look.toneNeutral", soft: "look.toneSoft", strong: "look.toneStrong" } as const;
+
+const TONE_GLYPH = { neutral: "IconToneNeutral", soft: "IconToneSoft", strong: "IconToneStrong" } as const;
