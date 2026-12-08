@@ -46,23 +46,18 @@ func (c *Config) SaveGroups(groups []Group, placed []Placed) (*Config, error) {
 	}
 	return c.save(func(doc map[string]any) {
 		if len(groups) == 0 {
-			delete(doc, "groups")
+			drop(doc, "groups")
 		} else {
-			doc["groups"] = groups
+			put(doc, "groups", groups)
 		}
-		jobs, _ := doc[jobsKey(doc)].([]any)
-		for _, raw := range jobs {
-			m, ok := raw.(map[string]any)
-			if !ok {
-				continue
-			}
+		for _, m := range docJobs(doc) {
 			g, ok := into[c.idIn(m)]
 			switch {
 			case !ok:
 			case g == "":
-				delete(m, "group")
+				drop(m, "group")
 			default:
-				m["group"] = g
+				put(m, "group", g)
 			}
 		}
 		if len(refs) > 0 {
@@ -145,20 +140,21 @@ func groupID(name string) string {
 
 // settleGroupIDs writes into the file the ids checkGroups gives.
 func settleGroupIDs(doc map[string]any) {
-	groups, _ := doc["groups"].([]any)
 	taken := map[string]bool{}
-	for _, raw := range groups {
-		g, ok := raw.(map[string]any)
-		if !ok {
-			continue
+	for _, groups := range listsIn(doc, "groups") {
+		for _, raw := range groups {
+			g, ok := raw.(map[string]any)
+			if !ok {
+				continue
+			}
+			id, _ := lookup(g, "id").(string)
+			if id == "" || taken[id] {
+				name, _ := lookup(g, "name").(string)
+				id = groupID(name)
+				put(g, "id", id)
+			}
+			taken[id] = true
 		}
-		id, _ := g["id"].(string)
-		if id == "" || taken[id] {
-			name, _ := g["name"].(string)
-			id = groupID(name)
-			g["id"] = id
-		}
-		taken[id] = true
 	}
 }
 

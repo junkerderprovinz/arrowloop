@@ -259,7 +259,10 @@ func TestTheFortressAnswersTheRequestsOfAnOpenedPage(t *testing.T) {
 func TestThePhoneStartsAJobAsItsPluginDoes(t *testing.T) {
 	t.Setenv(web.PasswordHashEnv, "")
 	t.Setenv(web.AppTokenEnv, "the-apps-secret")
-	srv := newGuardedServer(t)
+	h := engineFor(t, `{"jobs":[{"id":"e617ca282194","name":"photos","left":"%[1]s/left","right":"%[1]s/right","state":"%[1]s/photos.db"}]}`)
+	s := &web.Server{History: h.history, Runner: h.runner, Key: testKey, SignIn: web.OpenSignIn(t, h.dir, testKey, "")}
+	srv := httptest.NewServer(s.Guard(s.Handler()))
+	t.Cleanup(srv.Close)
 
 	start := func(kind string) int {
 		req, err := http.NewRequest(http.MethodPost, srv.URL+"/api/jobs/e617ca282194/run", strings.NewReader("{}"))
@@ -279,6 +282,8 @@ func TestThePhoneStartsAJobAsItsPluginDoes(t *testing.T) {
 	}
 	if code := start("application/json"); code != http.StatusAccepted {
 		t.Errorf("the plug-in's start answered %d, want %d", code, http.StatusAccepted)
+	} else {
+		waitForRun(t, h, 1)
 	}
 	if code := start(""); code != http.StatusUnsupportedMediaType {
 		t.Errorf("a start without a type answered %d, want %d", code, http.StatusUnsupportedMediaType)

@@ -19,7 +19,6 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/direct"
-	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/hold"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
@@ -86,14 +85,11 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 		return err
 	}
 	defer signIn.Close()
-	hist, err := history.Open(ctx, cfg.History)
+	cfg, hist, err := openHistory(ctx, cfg, logf)
 	if err != nil {
 		return err
 	}
 	defer hist.Close()
-	if first, err := hist.FirstRuns(ctx); err == nil {
-		cfg = cfg.Backdate(first, logf)
-	}
 	// Closed ahead of the history, so the lines still waiting are written.
 	system := systemlog.New(hist)
 	defer system.Close()

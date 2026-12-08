@@ -135,10 +135,15 @@ func lookup(m map[string]any, key string) any {
 
 // put writes v under the one spelling of key.
 func put(m map[string]any, key string, v any) {
+	drop(m, key)
+	m[key] = v
+}
+
+// drop deletes key from m in every spelling Load would read.
+func drop(m map[string]any, key string) {
 	for k := range m {
 		if strings.EqualFold(k, key) {
 			delete(m, k)
 		}
 	}
-	m[key] = v
 }

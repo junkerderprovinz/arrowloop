@@ -10,7 +10,6 @@ import (
 	"syscall"
 
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
-	"github.com/junkerderprovinz/arrowloop/internal/history"
 )
 
 // cmdRunDue runs every job whose schedule is due, one after another, and
@@ -46,7 +45,7 @@ func (o Options) runDue(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	hist, err := history.Open(ctx, cfg.History)
+	cfg, hist, err := openHistory(ctx, cfg, o.progress)
 	if err != nil {
 		return err
 	}

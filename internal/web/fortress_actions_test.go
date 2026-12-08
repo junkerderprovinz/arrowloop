@@ -13,7 +13,9 @@ import (
 	"net/http/httptest"
 	"net/netip"
 	"os"
+	"path"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -427,6 +429,46 @@ func TestAnotherAppCreatesAJobFromItsCategoryFolder(t *testing.T) {
 			t.Errorf("jobs.targets went with jobs.create: %v", err)
 		}
 	})
+}
+
+// A job from the engine's own folder, or from one that holds it, would carry
+// the configuration, the key and the records off, and a move would delete them.
+func TestAnotherAppCannotMakeAJobFromTheEnginesOwnFolder(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("a mount table holds no Windows paths")
+	}
+	h := newHarness(t)
+	own := filepath.ToSlash(h.runner.Config().Dir())
+	mounts := "1203 1012 0:345 / / rw,relatime - overlay overlay rw,lowerdir=/a:/b\n" +
+		"1209 1203 0:46 /appdata " + path.Dir(own) + " rw,noatime - fuse.shfs shfs rw\n" +
+		"1210 1203 0:46 /appdata/arrowloop " + own + " rw,noatime - fuse.shfs shfs rw\n" +
+		"1212 1203 0:46 /media /media rw,noatime - fuse.shfs shfs rw\n"
+	tab, err := hostpath.Parse(strings.NewReader(mounts))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rel := httptest.NewServer(relay.New())
+	t.Cleanup(rel.Close)
+	t.Cleanup(rel.CloseClientConnections)
+	s := &web.Server{History: h.history, Runner: h.runner, Mounts: func() (hostpath.Table, error) { return tab, nil }}
+	engine, engineID := openFortress(t, rel.URL, nil, "arrowloop", "Tower", func(c *fortress.Config) { c.Actions = s.FortressActions() })
+	loader, loaderID := openFortress(t, rel.URL, nil, "knightloader", "Attic", func(c *fortress.Config) { c.Uses = []string{"jobs.create"} })
+	knows(t, loader, engineID, "arrowloop")
+	knows(t, engine, loaderID, "knightloader")
+
+	for _, source := range []string{"/mnt/user/appdata/arrowloop", "/mnt/user/appdata/arrowloop/state", "/mnt/user/appdata"} {
+		body := map[string]string{"name": "Grab", "source": source, "target": "share:/media", "mode": "move"}
+		if got := refusal(act(t, loader, engineID, "jobs.create", body, nil)); got != "source_private" {
+			t.Errorf("jobs.create from %s: %q, want source_private", source, got)
+		}
+	}
+	if _, ok := h.runner.Config().Find("Grab"); ok {
+		t.Error("a job from the engine's own folder was saved")
+	}
+	body := map[string]string{"name": "Others", "source": "/mnt/user/appdata/knightloader", "target": "share:/media", "mode": "move"}
+	if err := act(t, loader, engineID, "jobs.create", body, nil); err != nil {
+		t.Errorf("jobs.create from another app's folder: %v", err)
+	}
 }
 
 func TestABackupToolOnTheSameNetworkHandsTheBackupBack(t *testing.T) {

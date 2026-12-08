@@ -663,37 +663,25 @@ var retiredFields = map[string]bool{
 	"firstRun": true,
 }
 
-// withoutRetired removes retired field names anywhere in a raw configuration
-// and reports which ones it found. An unparseable document comes back
-// untouched, so the decoder reports the real error.
+// withoutRetired removes retired field names from the top level of a raw
+// configuration and from its jobs, and reports which ones it found. Deeper
+// keys are left alone, since some of them are names somebody chose. An
+// unparseable document comes back untouched, so the decoder reports the real
+// error.
 func withoutRetired(data []byte) ([]byte, []string) {
-	var doc any
+	var doc map[string]any
 	if err := json.Unmarshal(data, &doc); err != nil {
 		return data, nil
 	}
 	var found []string
-	var walk func(any) any
-	walk = func(node any) any {
-		switch v := node.(type) {
-		case map[string]any:
-			for key := range v {
-				if retiredFields[key] {
-					delete(v, key)
-					found = append(found, key)
-					continue
-				}
-				v[key] = walk(v[key])
+	for _, m := range append(docJobs(doc), doc) {
+		for key := range m {
+			if retiredFields[key] {
+				delete(m, key)
+				found = append(found, key)
 			}
-			return v
-		case []any:
-			for i := range v {
-				v[i] = walk(v[i])
-			}
-			return v
 		}
-		return node
 	}
-	walk(doc)
 	if len(found) == 0 {
 		return data, nil
 	}
@@ -1353,7 +1341,12 @@ func (c *Config) replace(doc []byte, settle func(map[string]any)) (*Config, erro
 	if err := json.Unmarshal(doc, &probe); err != nil {
 		return nil, fmt.Errorf("this is not a configuration file: %w", err)
 	}
-	return c.save(func(into map[string]any) {
+	base, err := c.onDisk()
+	if err != nil {
+		// A restore is how a file that does not load is put right.
+		base = c
+	}
+	return c.write(base, func(into map[string]any) {
 		for k := range into {
 			delete(into, k)
 		}
@@ -1382,23 +1375,32 @@ func (c *Config) SettingsAsMap() (map[string]any, error) {
 	return doc, nil
 }
 
-// save applies one edit to the document, writes the result beside the real
-// file, validates it with Load and only then renames it into place, so a crash
-// or a refused edit leaves the old file intact.
+// save applies one edit to the document as the file reads now.
 func (c *Config) save(edit func(map[string]any)) (*Config, error) {
+	base, err := c.onDisk()
+	if err != nil {
+		return nil, err
+	}
+	return c.write(base, edit)
+}
+
+// write applies one edit to base, writes the result beside the real file,
+// validates it with Load and only then renames it into place, so a crash or a
+// refused edit leaves the old file intact.
+func (c *Config) write(base *Config, edit func(map[string]any)) (*Config, error) {
 	var doc map[string]any
-	if err := json.Unmarshal(c.raw, &doc); err != nil {
+	if err := json.Unmarshal(base.raw, &doc); err != nil {
 		return nil, fmt.Errorf("re-read the configuration: %w", err)
 	}
 	if doc == nil {
 		doc = map[string]any{}
 	}
 	edit(doc)
-	c.settleIDs(doc)
-	c.settleCreated(doc, time.Now())
+	base.settleIDs(doc)
+	c.settleCreated(doc, base, time.Now())
 	settleGroupIDs(doc)
-	c.followRenames(doc)
-	keepCommands(c, doc)
+	base.followRenames(doc)
+	keepCommands(base, doc)
 
 	next, err := json.MarshalIndent(doc, "", "  ")
 	if err != nil {
@@ -1422,7 +1424,7 @@ func (c *Config) save(edit func(map[string]any)) (*Config, error) {
 		if j.refused == nil {
 			continue
 		}
-		if was, ok := c.Find(j.Name); !ok || was.refused == nil || was.refused.Error() != j.refused.Error() {
+		if was, ok := base.Find(j.Name); !ok || was.refused == nil || was.refused.Error() != j.refused.Error() {
 			return nil, j.refused
 		}
 	}
@@ -1436,6 +1438,24 @@ func (c *Config) save(edit func(map[string]any)) (*Config, error) {
 	}
 	saved.guessed = c.guessed
 	return saved, nil
+}
+
+// onDisk is the configuration as its file reads now. The file is edited by
+// hand while the engine runs, and commands are set nowhere else. A file that
+// no longer loads is somebody's unfinished edit and is not saved over.
+func (c *Config) onDisk() (*Config, error) {
+	data, err := os.ReadFile(c.path)
+	if err != nil {
+		return nil, fmt.Errorf("read config: %w", err)
+	}
+	if bytes.Equal(data, c.raw) {
+		return c, nil
+	}
+	fresh, err := load(c.path)
+	if err != nil {
+		return nil, fmt.Errorf("%s was changed outside ArrowLoop and does not load, so nothing is saved over it: %w", c.path, err)
+	}
+	return fresh, nil
 }
 
 // JobsAsMaps returns the jobs as they stand in the file, for editing.

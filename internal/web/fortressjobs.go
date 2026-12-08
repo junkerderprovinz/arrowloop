@@ -122,6 +122,11 @@ func (s *Server) fortressCreate(_ context.Context, from kitfortress.Caller, body
 	case err != nil:
 		return nil, err
 	}
+	// A move from there would take the configuration, the key and the
+	// records off this machine.
+	if s.groupReach(nil).holdsPrivate(left) {
+		return nil, &kitfortress.Refusal{Code: "source_private"}
+	}
 	var to *fortressTarget
 	for _, t := range s.targets(tab) {
 		if t.ID == req.Target {

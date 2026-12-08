@@ -120,3 +120,19 @@ func TestAJobFromTheGroupNamesEachSideOnce(t *testing.T) {
 		t.Error("a job that names its left side twice was taken")
 	}
 }
+
+func TestAFolderHoldingTheOwnFoldersCountsAsThem(t *testing.T) {
+	dir := t.TempDir()
+	config := filepath.Join(dir, "appdata", "arrowloop")
+	reach := groupReach{private: []string{config}}
+	for _, held := range []string{config, filepath.Join(config, "state"), filepath.Join(dir, "appdata"), dir} {
+		if !reach.holdsPrivate(held) {
+			t.Errorf("%s is taken as clear of %s", held, config)
+		}
+	}
+	for _, clear := range []string{filepath.Join(dir, "appdata", "knightloader"), filepath.Join(dir, "appdata", "arrowloop2")} {
+		if reach.holdsPrivate(clear) {
+			t.Errorf("%s is taken as holding %s", clear, config)
+		}
+	}
+}

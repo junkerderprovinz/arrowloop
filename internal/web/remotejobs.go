@@ -487,6 +487,17 @@ func (g groupReach) isPrivate(dir string) bool {
 	return false
 }
 
+// holdsPrivate reports whether dir is one of the private folders, inside one
+// or above one, so that a job from it would carry them along.
+func (g groupReach) holdsPrivate(dir string) bool {
+	for _, p := range g.private {
+		if within(dir, p) || within(realPath(dir), realPath(p)) {
+			return true
+		}
+	}
+	return g.isPrivate(dir)
+}
+
 func private(side string) error {
 	return &refusedSide{code: sidePrivate, side: side, why: fmt.Sprintf(
 		"%s holds this instance's own settings, which no job may take from another instance", side)}

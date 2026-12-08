@@ -618,6 +618,18 @@ func (s *Server) stopJob(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) runJob(w http.ResponseWriter, r *http.Request) {
+	name := r.PathValue("name")
+	// The run starts after the answer, so what stops it at once is told here.
+	j, ok := s.Runner.Config().Find(name)
+	if !ok {
+		writeError(w, http.StatusNotFound, fmt.Errorf("no job called %q", name))
+		return
+	}
+	if j.Left == "" || j.Right == "" {
+		writeError(w, http.StatusConflict, fmt.Errorf("%w: %s", daemon.ErrHalfWritten, j.Name))
+		return
+	}
+
 	var req runRequest
 	if r.ContentLength > 0 {
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -643,7 +655,6 @@ func (s *Server) runJob(w http.ResponseWriter, r *http.Request) {
 
 	// The run gets a context of its own, so navigating away does not cancel
 	// a transfer in flight.
-	name := r.PathValue("name")
 	go func() {
 		// A failure is already in the run log and goes to the notifier.
 		_, _ = s.Runner.RunChosen(context.Background(), name, only, req.Shown, resolve)
