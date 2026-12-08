@@ -9,10 +9,10 @@ import { IconAction } from '../components/IconAction'
 import { IconBack, IconPreview, IconSync } from '../components/glyphs'
 import { BrakesCard } from '../components/JobBrakes'
 import { JobEditor, RemoveJobDialog, useConfigErrors } from '../components/JobEditor'
+import { JobProgress } from '../components/JobProgress'
 import { JobStatusLine } from '../components/JobStatusLine'
 import { ColumnScroll, ListHead, ListSearch, type Head } from '../components/ListHead'
 import { Menu } from '../components/Menu'
-import { Pace } from '../components/Pace'
 import { NewestRunSheet, RunSheet } from '../components/RunSheet'
 import { Empty, Rows, Stack } from '../components/Shell'
 import { TOUCH_KINDS, TouchKindChoice, type TouchKind } from '../components/TouchKinds'
@@ -28,13 +28,12 @@ import { describeCadence, readCadence } from '../lib/cadence'
 import { dayTime } from '../lib/dayTime'
 import { sideName } from '../lib/entryLabel'
 import { useGoTo } from '../lib/goTo'
-import { translateSide, useT } from '../lib/i18n'
+import { useT } from '../lib/i18n'
 import { jobStatus } from '../lib/jobList'
 import { jobMenu } from '../lib/jobMenu'
 import { useLive } from '../lib/live'
 import { useLiveTick } from '../lib/liveTick'
 import { usePlaces } from '../lib/places'
-import { stageKey } from '../lib/readingStage'
 import { sameRun } from '../lib/sameRun'
 import { JOB_CARDS, readJobCard, type JobPageCard } from '../lib/jobCards'
 import { navigate, useLocation } from '../lib/router'
@@ -403,7 +402,9 @@ function RunsCard({ job, event, speed }: { job: Job; event?: RunEvent; speed?: n
 
   return (
     <Card title={t('job.runs')} hueIndex={0}>
-      {job.running && <Now event={event} speed={speed} queued={job.queued} />}
+      {job.running && (
+        <JobProgress event={event} speed={speed} waiting={t(job.queued ? 'progress.queued' : 'progress.opening')} />
+      )}
       {!job.running && last && last.Err !== '' && (
         <FailureText
           raw={last.Err}
@@ -450,57 +451,6 @@ function RunsCard({ job, event, speed }: { job: Job; event?: RunEvent; speed?: n
       )}
       {shown && <RunSheet run={shown} onClose={() => setOpen(null)} />}
     </Card>
-  )
-}
-
-/**
- * What a running job is doing: the stage while it reads, the file it is on,
- * a bar in the accent, and its pace. A listing measured against the last run
- * stops short of full, since this run may hold more; with nothing to measure
- * against the bar is indeterminate.
- */
-function Now({ event, speed, queued }: { event?: RunEvent; speed?: number; queued?: boolean }) {
-  const { t, lang } = useT()
-  const total = event?.total ?? 0
-  const done = event?.done ?? 0
-  const known = total > 0
-  const share = known ? Math.min(event?.guess ? 0.99 : 1, done / total) : 0
-  const format = new Intl.NumberFormat(lang)
-  const counts = { done: format.format(done), total: format.format(total) }
-
-  let words = t(event ? 'progress.starting' : queued ? 'progress.queued' : 'progress.opening')
-  if (known) words = t(event?.guess ? 'progress.about' : 'progress.of', counts)
-  else if (event?.stage) words = t('progress.found', counts)
-
-  return (
-    <section className="glim-well flex flex-col gap-1.5 rounded-card p-4" aria-live="polite">
-      {event?.stage && <p className="text-subline text-stone-textSub">{t(stageKey(event.stage, event.side))}</p>}
-      {event?.kind === 'record' && <p className="text-subline text-stone-textSub">{t('progress.record')}</p>}
-      {event?.path && (
-        <p className="flex min-w-0 items-center gap-1.5 text-subline text-stone-textMuted">
-          <span className="truncate font-mono" title={event.path}>
-            {event.path}
-          </span>
-          {event.side && <span className="shrink-0">{translateSide(t, event.side as 'left' | 'right')}</span>}
-        </p>
-      )}
-      <div className="flex items-center gap-2">
-        <div
-          className="glim-meter h-1 min-w-0 flex-1 overflow-hidden rounded-[var(--radius-pill)] bg-stone-surface3"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={known ? total : undefined}
-          aria-valuenow={known ? done : undefined}
-        >
-          <div
-            className={`h-full bg-accent transition-[width] ${known ? '' : 'glim-indeterminate'}`}
-            style={{ width: known ? `${share * 100}%` : '35%' }}
-          />
-        </div>
-        <span className="shrink-0 text-meta tabular-nums text-stone-textMuted">{words}</span>
-      </div>
-      <Pace event={event} speed={speed} />
-    </section>
   )
 }
 
