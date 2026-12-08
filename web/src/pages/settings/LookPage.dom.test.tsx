@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setSystemAccent } from '@glimstone/core/appearance'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -29,6 +30,10 @@ function props(over: Partial<LookProps> = {}): LookProps {
     onShape: vi.fn(),
     accent: PRESET_HEXES[0]!,
     onAccent: vi.fn(),
+    tone: undefined,
+    onTone: vi.fn(),
+    toneStrength: 'soft',
+    onToneStrength: vi.fn(),
     light: 'edge',
     onLight: vi.fn(),
     glyphs: 'filled',
@@ -63,13 +68,84 @@ afterEach(() => {
   document.documentElement.removeAttribute('data-layout')
 })
 
+const glimLabels = () => [...document.querySelectorAll('[data-glim-label]')].map((el) => el.getAttribute('data-glim-label'))
+
 describe('the accent row', () => {
-  it('ends in the colour picker rather than a reset', () => {
+  it('holds the eight presets and ends in the colour picker rather than a reset', () => {
     render(<LookPage {...props()} />)
     const row = document.querySelector('[data-new="system-accent"]') as HTMLElement
+    expect(within(row).getAllByRole('radio')).toHaveLength(8)
+    expect(within(row).getByRole('radio', { name: 'Sunflower' }).getAttribute('aria-checked')).toBe('true')
     const buttons = within(row).getAllByRole('button')
     expect(buttons[buttons.length - 1]!.getAttribute('aria-label')).toBe('Own colour')
     expect(within(row).queryByRole('button', { name: 'Back to the default' })).toBeNull()
+  })
+
+  it('chooses a preset with a click', () => {
+    const onAccent = vi.fn()
+    render(<LookPage {...props({ onAccent })} />)
+    const row = screen.getByRole('radiogroup', { name: 'Accent color' })
+    fireEvent.click(within(row).getByRole('radio', { name: 'Blue' }))
+    expect(onAccent).toHaveBeenCalledWith('#1D99F3')
+  })
+
+  it('puts the device colour first behind the wand, and stores the word for it', () => {
+    setSystemAccent('#1E9AF0')
+    const onAccent = vi.fn()
+    render(<LookPage {...props({ onAccent })} />)
+    const row = screen.getByRole('radiogroup', { name: 'Accent color' })
+    const radios = within(row).getAllByRole('radio')
+    expect(radios).toHaveLength(9)
+    expect(radios[0]!.getAttribute('aria-label')).toBe('System colour')
+    fireEvent.click(radios[0]!)
+    expect(onAccent).toHaveBeenCalledWith('system')
+    act(() => setSystemAccent(undefined))
+  })
+
+  it('rests while the rainbow hands out the colours', () => {
+    render(<LookPage {...props({ rainbow: { ...rainbowState(), on: true, palette: [...RAINBOW] } })} />)
+    const row = document.querySelector('[data-new="system-accent"]') as HTMLElement
+    expect(row.hasAttribute('inert')).toBe(true)
+  })
+})
+
+describe('the ground tone', () => {
+  it('stands right under the accent and follows it until a colour is picked', () => {
+    render(<LookPage {...props()} />)
+    const labels = glimLabels()
+    expect(labels.indexOf('Ground tone')).toBe(labels.indexOf('Accent color') + 1)
+    const row = screen.getByRole('radiogroup', { name: 'Ground tone' })
+    const radios = within(row).getAllByRole('radio')
+    expect(radios).toHaveLength(9)
+    expect(radios[0]!.getAttribute('aria-label')).toBe('Like the accent')
+    expect(radios[0]!.getAttribute('aria-checked')).toBe('true')
+  })
+
+  it('hands a picked tone on, and none once it follows the accent again', () => {
+    const onTone = vi.fn()
+    render(<LookPage {...props({ tone: '#1D99F3', onTone })} />)
+    const row = screen.getByRole('radiogroup', { name: 'Ground tone' })
+    expect(within(row).getByRole('radio', { name: 'Blue' }).getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(within(row).getByRole('radio', { name: 'Green' }))
+    expect(onTone).toHaveBeenLastCalledWith('#6FDC8C')
+    fireEvent.click(within(row).getByRole('radio', { name: 'Like the accent' }))
+    expect(onTone).toHaveBeenLastCalledWith(undefined)
+  })
+
+  it('stays in reach while the rainbow is on', () => {
+    render(<LookPage {...props({ rainbow: { ...rainbowState(), on: true, palette: [...RAINBOW] } })} />)
+    const row = document.querySelector('[data-new="ground-tone"]') as HTMLElement
+    expect(row.closest('[inert]')).toBeNull()
+  })
+
+  it('offers neutral, soft and strong beside the row, soft until changed', () => {
+    const onToneStrength = vi.fn()
+    render(<LookPage {...props({ onToneStrength })} />)
+    const strip = screen.getByRole('tablist', { name: 'Strength' })
+    expect([...strip.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)).toEqual(['Neutral', 'Soft', 'Strong'])
+    expect(within(strip).getByRole('tab', { name: 'Soft' }).getAttribute('aria-selected')).toBe('true')
+    fireEvent.click(within(strip).getByRole('tab', { name: 'Strong' }))
+    expect(onToneStrength).toHaveBeenCalledWith('strong')
   })
 })
 
@@ -104,7 +180,7 @@ describe('the icons', () => {
 describe('the layout', () => {
   it('stands right after the icons, with cards and without', () => {
     render(<LookPage {...props()} />)
-    const labels = [...document.querySelectorAll('[data-glim-label]')].map((el) => el.getAttribute('data-glim-label'))
+    const labels = glimLabels()
     expect(labels.indexOf('Layout')).toBe(labels.indexOf('Icons') + 1)
     const strip = screen.getByRole('tablist', { name: 'Layout' })
     expect([...strip.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)).toEqual(['With cards', 'Without cards'])

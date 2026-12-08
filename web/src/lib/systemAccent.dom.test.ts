@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { setSystemAccent as setPackageSystemAccent, systemAccent as packageSystemAccent } from '@glimstone/core/appearance'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { setSystemAccent, systemAccent } from './appearance'
@@ -11,6 +12,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 afterEach(() => {
   vi.unstubAllGlobals()
   setSystemAccent(undefined)
+  setPackageSystemAccent(undefined)
   localStorage.clear()
 })
 
@@ -45,6 +47,14 @@ describe('the desktop as a source', () => {
     window.dispatchEvent(new Event('focus'))
     await settle()
     expect(systemAccent()).toBe('#0078D7')
+    stop()
+  })
+
+  it('hands the colour to the accent row of the package as well', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => answer({ accent: '#0078D7' })))
+    const stop = watchSystemAccent(true)
+    await settle()
+    expect(packageSystemAccent()).toBe('#0078D7')
     stop()
   })
 

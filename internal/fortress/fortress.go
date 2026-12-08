@@ -48,8 +48,8 @@ func Report(s Snapshot, lang string) status.Report {
 		r.State = status.StateOK
 	}
 
-	// A note that the sides still differ names the files the run left, so the
-	// run itself need not say so again.
+	// The differs notice already names the files the run left, so the run
+	// itself need not say so again.
 	found, differ := map[string]bool{}, map[string]bool{}
 	for _, f := range s.Findings {
 		found[f.Key()] = true

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { contrastRatio } from "@glimstone/core/contrast";
 import { stoneOf } from "@glimstone/core/oklab";
 import { ACCENTS } from "../../web/src/lib/appearance.ts";
-import { DEEP_FIELD, FLAT_SURFACE2, RAMPS, type Ramp, type Step } from "./stone.ts";
+import { DEEP_FIELD, FLAT_SURFACE2, RAMPS, stoneStep, TONE_STRENGTH, type Ramp, type Step } from "./stone.ts";
 
 const require = createRequire(import.meta.url);
 
@@ -29,9 +29,9 @@ function on(token: Token, look: keyof typeof RAMPS): string {
   return own!.dark!;
 }
 
-/** A stone step out of `oklch(from accent L min(calc(c * S), C) h)`, or the plain colour. */
+/** A stone step out of `oklch(from tone L calc(min(calc(c * S), C) * strength) h)`, or the plain colour. */
 function step(value: string): Step | string {
-  const m = /^oklch\(from \{colour\.accent\} ([\d.]+) min\(calc\(c \* ([\d.]+)\), ([\d.]+)\) h\)$/.exec(value);
+  const m = /^oklch\(from \{tone\.tone\} ([\d.]+) calc\(min\(calc\(c \* ([\d.]+)\), ([\d.]+)\) \* \{tone\.tone-strength\}\) h\)$/.exec(value);
   return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : value;
 }
 
@@ -69,7 +69,7 @@ function flatSurface2(oled: boolean): { light: Step; dark: Step } {
   const selector = oled ? ':where(:root[data-layout="flat"][data-oled]) :is(.glim-card, .glim-panel) {' : ':where(:root[data-layout="flat"]) :is(.glim-card, .glim-panel) {';
   const blocks = css.split(selector).slice(1).map((rest) => rest.slice(0, rest.indexOf("}")));
   const rule = blocks.find((block) => block.includes("--stone-surface2:"));
-  const steps = [...(rule ?? "").matchAll(/oklch\(from var\(--accent\) ([\d.]+) min\(calc\(c \* ([\d.]+)\), ([\d.]+)\) h\)/g)];
+  const steps = [...(rule ?? "").matchAll(/oklch\(from var\(--tone\) ([\d.]+) calc\(min\(calc\(c \* ([\d.]+)\), ([\d.]+)\) \* var\(--tone-strength\)\) h\)/g)];
   assert.equal(steps.length, 2, "no surface2 for cards without cards in tokens.css");
   const [light, dark] = steps.map((m): Step => [Number(m[1]), Number(m[2]), Number(m[3])]);
   return { light: light!, dark: dark! };
@@ -96,4 +96,38 @@ test("a field there takes the deeper wash a well's fields take", () => {
     $extensions: { "org.glimstone": { modes: { nested: { light: string; dark: string } } } };
   };
   assert.deepEqual(DEEP_FIELD, rest.$extensions["org.glimstone"].modes.nested);
+});
+test("each strength leans the stone as far as GlimStone's tone tokens say", () => {
+  const strength = (tokens("tone.tokens.json").tone!["tone-strength"] as unknown as {
+    $value: number;
+    $extensions: { "org.glimstone": { modes: { neutral: number; strong: number } } };
+  });
+  assert.deepEqual(TONE_STRENGTH, { neutral: 0, soft: strength.$value, ...strength.$extensions["org.glimstone"].modes });
+});
+
+test("the stone follows the accent until it has a tone of its own", () => {
+  const card = RAMPS.dark.surface;
+  assert.equal(stoneStep(card, "#FCC419", undefined, "soft"), stoneOf("#FCC419", ...card));
+  assert.equal(stoneStep(card, "#FCC419", "#1D99F3", "soft"), stoneOf("#1D99F3", ...card));
+});
+
+test("neutral leaves the stone grey and strong leans it further than soft", () => {
+  const ground = RAMPS.light.background as Step;
+  const grey = stoneStep(ground, "#1D99F3", undefined, "neutral");
+  assert.equal(grey.slice(1, 3), grey.slice(3, 5));
+  assert.equal(grey.slice(3, 5), grey.slice(5, 7));
+  const lean = (hex: string) => Math.abs(parseInt(hex.slice(1, 3), 16) - parseInt(hex.slice(5, 7), 16));
+  assert.ok(lean(stoneStep(ground, "#1D99F3", undefined, "strong")) > lean(stoneStep(ground, "#1D99F3", undefined, "soft")));
+});
+
+test("text keeps 4.5:1 on the card under every tone at full strength", () => {
+  for (const look of ["light", "dark"] as const) {
+    for (const { hex } of ACCENTS) {
+      const card = stoneStep(RAMPS[look].surface, "#FCC419", hex, "strong");
+      for (const key of ["text", "textSub", "textMuted"] as const) {
+        const ink = stoneStep(RAMPS[look][key], "#FCC419", hex, "strong");
+        assert.ok(contrastRatio(ink, card) >= 4.5, `${look} ${key} on ${hex}: ${contrastRatio(ink, card).toFixed(2)}`);
+      }
+    }
+  }
 });

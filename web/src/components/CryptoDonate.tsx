@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { copyText, qrCode, type TileMark } from '@glimstone/core'
+import { copyText, type TileMark } from '@glimstone/core'
 import { CRYPTO_MARKS } from '@glimstone/core/cryptoMarks'
 
 import { CryptoDonateDialog } from '../lib/glimstone/CryptoDonateDialog'
@@ -12,26 +12,6 @@ const MARKS: Record<string, TileMark | undefined> = CRYPTO_MARKS
 function coinTile(id: string): { color: string; ink: string } | undefined {
   const mark = MARKS[id]
   return mark?.tile && mark.ink ? { color: mark.tile, ink: mark.ink } : undefined
-}
-
-/**
- * GlimStone's QR code at almost twice its size, so a phone held up to the
- * screen reads it at once. It still shrinks with a narrow window.
- */
-function AddressQr({ value }: { value: string }) {
-  const code = qrCode(value)
-  const side = code.size + 8
-  return (
-    <svg
-      className="glim-give-qr h-auto w-60 max-w-full"
-      aria-hidden="true"
-      viewBox={`-4 -4 ${side} ${side}`}
-      shapeRendering="crispEdges"
-    >
-      <rect x={-4} y={-4} width={side} height={side} fill="#ffffff" />
-      <path d={code.path} fill="#161616" />
-    </svg>
-  )
 }
 
 /**
@@ -88,7 +68,6 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
       onCopy={(_, n) => {
         void copyText(n.address).then(setCopied)
       }}
-      renderQr={(address) => <AddressQr value={address} />}
       onClose={onClose}
       ref={cardRef}
     />

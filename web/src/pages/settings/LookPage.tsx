@@ -1,4 +1,6 @@
 import { componentText, settingsNavReordered } from '@glimstone/core'
+import { AccentChoice } from '@glimstone/react/AccentChoice'
+import { ToneChoice } from '@glimstone/react/ToneChoice'
 import { useRef, useState, useSyncExternalStore } from 'react'
 
 import { Choice } from '../../components/Field'
@@ -30,15 +32,18 @@ import {
   IconServer,
   IconSun,
   IconThemeSystem,
+  IconToneNeutral,
+  IconToneSoft,
+  IconToneStrong,
 } from '../../components/glyphs'
+import { useHueText } from '../../components/JobGroupWindow'
 import { useOtherInstances } from '../../components/OtherInstances'
 import { Selector } from '../../components/Selector'
 import { Stack } from '../../components/Shell'
-import { AccentSwatches, PaletteSwatches } from '../../components/Swatches'
-import { accentName } from '../../lib/accentName'
+import { PaletteSwatches } from '../../components/Swatches'
 import { ToggleRow } from '../../components/ToggleRow'
 import { wipeColours } from '../../lib/animate'
-import { ACCENTS, leafTap, LIGHT_LEVELS, RAINBOW, stoneTap, subscribeSystemAccent, systemAccent, type Layout, type Light, type RainbowState, type Shape } from '../../lib/appearance'
+import { ACCENTS, leafTap, LIGHT_LEVELS, RAINBOW, stoneTap, TONE_STRENGTHS, type Layout, type Light, type RainbowState, type Shape, type ToneStrength } from '../../lib/appearance'
 import { BOTTOM_BAR_AXIS, CONTROL_AXES, LABEL_MODES, type LabelAxis, type LabelMode } from '../../lib/controls'
 import { discoTap } from '../../lib/disco'
 import { Button } from '../../lib/glimstone/Button'
@@ -55,7 +60,7 @@ import type { ThemeChoice } from '../../lib/themeSetting'
 import { counter, SettingsRow } from './rows'
 import { setTileOrder, useTileOrder } from './tiles'
 
-/** The house accent a reset returns to, the first preset. */
+/** The house accent, the first preset. */
 export const DEFAULT_ACCENT = ACCENTS[0]?.hex ?? '#FCC419'
 export const PRESET_HEXES = ACCENTS.map((a) => a.hex)
 
@@ -66,6 +71,11 @@ export interface LookProps {
   onShape: (next: Shape) => void
   accent: string
   onAccent: (next: string) => void
+  /** The ground tone, or none while the stone follows the accent. */
+  tone: string | undefined
+  onTone: (next: string | undefined) => void
+  toneStrength: ToneStrength
+  onToneStrength: (next: ToneStrength) => void
   light: Light
   onLight: (next: Light) => void
   glyphs: GlyphStyle
@@ -178,6 +188,10 @@ export function LookPage({
   onShape,
   accent,
   onAccent,
+  tone,
+  onTone,
+  toneStrength,
+  onToneStrength,
   light,
   onLight,
   glyphs,
@@ -204,7 +218,8 @@ export function LookPage({
   pages?: readonly { id: string }[]
 }) {
   const { t } = useT()
-  const ownWords = componentText(lang).hueChoice
+  const words = componentText(lang)
+  const hues = useHueText()
   const hiddenNotices = useClosedNoticeCount()
   const pins = useNavPins()
   const storm = useStormUnlock(motion, onMotion)
@@ -216,7 +231,6 @@ export function LookPage({
   const [jobView, setJobView] = useJobView(byInstance)
   const reordered = settingsNavReordered([{ items: pages }], useTileOrder())
   const selectorHue = counter()
-  const system = useSyncExternalStore(subscribeSystemAccent, systemAccent)
   // A switch that changes the rainbow wipes across the page. A colour dragged
   // in the picker does not, since it has to follow the pointer.
   const switchRainbow = (next: RainbowState) => {
@@ -449,15 +463,39 @@ export function LookPage({
           <span data-glim-label={t('look.accent')} className={`text-body ${rainbow.on ? 'text-off' : 'text-stone-text'}`}>
             {t('look.accent')}
           </span>
-          <div data-new="system-accent" className="ms-auto flex flex-wrap items-center gap-2">
-            {/* Inert while the rainbow hands out the colours. */}
-            <AccentSwatches
-              presets={ACCENTS.map((a) => ({ ...a, name: accentName(t, a) }))}
+          {/* Inert while the rainbow hands out the colours. */}
+          <div data-new="system-accent" inert={rainbow.on} className={`ms-auto ${rainbow.on ? 'opacity-50' : ''}`}>
+            <AccentChoice
               value={accent}
-              system={system ? { hex: system, name: t('look.systemAccent'), tip: t('look.systemAccentTip') } : undefined}
-              text={ownWords}
               onChange={onAccent}
-              disabled={rainbow.on}
+              label={t('look.accent')}
+              text={{ ...words.accentChoice, ...hues, system: t('look.systemAccent') }}
+            />
+          </div>
+        </div>
+
+        {/* The stone keeps its tone under the rainbow too, so this row stays live. */}
+        <div data-new="ground-tone" className="flex flex-wrap items-center gap-3">
+          <span data-glim-label={t('look.tone')} className="flex items-center gap-1.5 text-body text-stone-text">
+            {t('look.tone')}
+            <InfoBubble tip={t('look.toneHint')} />
+          </span>
+          <div className="ms-auto flex flex-wrap items-center justify-end gap-3">
+            <ToneChoice
+              value={tone}
+              onChange={onTone}
+              label={t('look.tone')}
+              text={{ ...words.toneChoice, ...hues, follow: t('look.toneFollow') }}
+            />
+            <Selector<ToneStrength>
+              scale="small"
+              low
+              hug
+              label={t('look.toneStrength')}
+              hue={selectorHue()}
+              value={toneStrength}
+              onChange={onToneStrength}
+              options={TONE_STRENGTHS.map((s) => ({ value: s, label: t(toneKey[s]), icon: toneGlyph[s] }))}
             />
           </div>
         </div>
@@ -600,6 +638,18 @@ const lightKey = {
   glow: 'look.lightGlow',
   stone: 'look.lightStone',
 } as const
+
+const toneKey = {
+  neutral: 'look.toneNeutral',
+  soft: 'look.toneSoft',
+  strong: 'look.toneStrong',
+} as const
+
+const toneGlyph = {
+  neutral: <IconToneNeutral />,
+  soft: <IconToneSoft />,
+  strong: <IconToneStrong />,
+}
 
 const glyphsKey = {
   filled: 'look.glyphsFilled',

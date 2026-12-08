@@ -125,8 +125,8 @@ export function useTheme(): Theme {
   const flat = a.layout === "flat";
   const inCard = useContext(InCard) && flat;
   const base = useMemo(
-    () => paletteFor(scheme === "dark" && a.oled ? "oled" : scheme, accent, inCard),
-    [scheme, a.oled, accent, inCard],
+    () => paletteFor(scheme === "dark" && a.oled ? "oled" : scheme, accent, inCard, a.tone, a.toneStrength),
+    [scheme, a.oled, accent, inCard, a.tone, a.toneStrength],
   );
   const hueAt = (index: number) => {
     if (!a.rainbow) return undefined;
