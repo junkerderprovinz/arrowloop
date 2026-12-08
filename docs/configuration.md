@@ -382,8 +382,14 @@ A list is defined either in `arrowloop.json` or in a file. The same name in
 both places is refused. The files are read when the engine starts and
 again before every run and preview once one of them changed, so an edit counts
 from the next run on without a restart. A run whose list file no longer reads
-fails and says why. The interface shows these lists with their patterns but
-does not edit them: the file stays the one place they are written.
+fails and says why.
+
+On the **Sync** tile under **Settings** each of these lists has an **Edit**
+button, on the desktop, in the browser and on the phone. It opens the file as
+it is written, comments and blank lines included. Saving reads every line the
+way the engine does and refuses the file with the number of the first line it
+cannot use, so the file on disk always loads. A saved list counts from the next
+run on.
 
 The settings backup holds `arrowloop.json` and the targets, not the lists, so copy the `lists` folder
 along when moving to another machine. A restore whose jobs name a list the new

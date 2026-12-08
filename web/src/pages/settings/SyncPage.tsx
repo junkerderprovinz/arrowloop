@@ -63,6 +63,7 @@ export function SyncPage() {
           files={draft.listFiles}
           folder={draft.listsFolder}
           onChange={(next) => patch({ excludeSets: next })}
+          editFiles
         />
       </Card>
     </Stack>

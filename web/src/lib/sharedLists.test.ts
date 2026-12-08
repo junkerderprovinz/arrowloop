@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { addList, handOver, jobsUsing, offered, pickSet, setSide, stranded, takesNothing } from './sharedLists'
+import { addList, handOver, jobsUsing, offered, pickSet, refusedLine, setSide, stranded, takesNothing } from './sharedLists'
 
 describe('pickSet', () => {
   it('adds a list to the side it was picked on', () => {
@@ -114,5 +114,17 @@ describe('stranded', () => {
 
   it('names nobody when the list brings patterns along', () => {
     expect(stranded([{ name: 'videos', includeSets: ['Videos'] }], 'Videos', ['*.mp4'])).toEqual([])
+  })
+})
+
+describe('refusedLine', () => {
+  it('reads the line the engine refused a list file at', () => {
+    expect(refusedLine({ code: 'list-line', values: { line: '3' } })).toBe(3)
+  })
+
+  it('names no line for any other failure', () => {
+    expect(refusedLine({ code: 'target-in-use', values: { line: '3' } })).toBeUndefined()
+    expect(refusedLine(new Error('the engine is not answering'))).toBeUndefined()
+    expect(refusedLine(undefined)).toBeUndefined()
   })
 })

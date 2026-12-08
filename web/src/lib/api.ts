@@ -710,6 +710,9 @@ export class ApiError extends Error {
   }
 }
 
+/** One list file, with the path the engine reads it from. */
+export type ListText = { name: string; text: string; file: string }
+
 /** Why the sign-in page comes back: the session ended, or a change wants a fresh sign-in. */
 export type SignedOutWhy = 'ended' | 'again'
 
@@ -1069,6 +1072,19 @@ export const api = {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(settings),
+    }),
+
+  /** A list from the lists folder as its file reads, comments and blank lines too. */
+  listText: (name: string) => request<ListText>(`/api/lists/${encodeURIComponent(name)}`),
+
+  /**
+   * Writes a list file. A line the engine cannot read as a pattern is refused
+   * with the code list-line and its number under values.line.
+   */
+  saveList: (name: string, text: string) =>
+    request<ListText & { patterns: string[] }>(`/api/lists/${encodeURIComponent(name)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ text }),
     }),
 
   /** Can this job even work: both sides there, writable, room, record readable. */

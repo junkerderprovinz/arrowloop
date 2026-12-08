@@ -108,3 +108,10 @@ export function stranded(jobs: (Patterns & { name: string })[], list: string, pa
     .filter((j) => j.includeSets?.includes(list) && (j.include ?? []).length === 0 && j.includeSets.every((name) => name === list))
     .map((j) => j.name)
 }
+
+/** The line the engine refused a list file at, or undefined for any other failure. */
+export function refusedLine(e: unknown): number | undefined {
+  const { code, values } = (e ?? {}) as { code?: string; values?: Record<string, string> }
+  const line = Number(values?.line)
+  return code === 'list-line' && line > 0 ? line : undefined
+}
