@@ -12,8 +12,14 @@ export type Failure = { code: string; params?: Record<string, string>; twice?: T
 /**
  * The first files a run left for later in two runs in a row, each with its
  * reason as a code and values beside the English, and how many more there were.
+ * `denied` says some were left because ArrowLoop may not access them, which the
+ * job's option to ignore such files lets pass.
  */
-export type Twice = { files: { path: string; code: string; vars?: Record<string, string>; text: string }[]; more?: number }
+export type Twice = {
+  files: { path: string; code: string; vars?: Record<string, string>; text: string }[]
+  more?: number
+  denied?: boolean
+}
 
 type Side = 'left' | 'right'
 
@@ -75,7 +81,8 @@ const SAID: Record<string, Partial<Record<Side | 'either' | 'path', TranslationK
  * it did not name keeps its English text under a lead saying whose words
  * they are. Files left for later twice are named with their reasons in the
  * reader's language where the engine sent their codes, and `spell` writes
- * the numbers and moments those reasons hold.
+ * the numbers and moments those reasons hold. Where the job's option to ignore
+ * files ArrowLoop may not access would let them pass, the sentence names it.
  */
 export function sayFailure(
   raw: string,
@@ -93,7 +100,10 @@ export function sayFailure(
       (side === 'left' || side === 'right' ? (sentences[side] ?? sentences.either) : sentences.either))
   if (!failure || !key) return { said: t('failure.engineSaid'), engine: raw }
   const said = t(key, { free: bytes(Number(p.free), lang), needed: bytes(Number(p.needed), lang), path: p.path ?? '' })
-  if (failure.twice) return { said, files: leftFiles(failure.twice, t, spell) }
+  if (failure.twice) {
+    const hint = failure.twice.denied ? ` ${t('failure.leftTwice.ignoreDenied', { option: t('edit.ignoreDenied') })}` : ''
+    return { said: said + hint, files: leftFiles(failure.twice, t, spell) }
+  }
   return { said, engine: p.output || undefined }
 }
 

@@ -386,6 +386,7 @@ const tr: Translations = {
   'failure.leftTwice': 'Bazı dosyalar art arda iki çalışmada aktarılamadı. Çalışmanın listesi hangileri olduğunu ve nedenini gösterir.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Sonraya bırakılan başka dosyalar: {count}.',
+  'failure.leftTwice.ignoreDenied': 'İşte “{option}” açıkken ArrowLoop\'un erişemediği dosyalar artık çalışmayı başarısız kılmaz.',
   'anomaly.say.overdue': 'Son çalışma {count} gün önceydi ve ondan sonraki planlı çalışma gecikti.',
   'anomaly.where.delete': 'Silinen: {from}. Kaldırılacak olan: {to}.',
   'anomaly.where.change': 'Değişen: {from}. Üzerine yazılacak olan: {to}.',

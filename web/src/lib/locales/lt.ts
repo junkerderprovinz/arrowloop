@@ -386,6 +386,7 @@ const lt: Translations = {
   'failure.leftTwice': 'Kai kurių failų nepavyko perkelti per du paleidimus iš eilės. Paleidimo sąraše nurodyta, kurių ir kodėl.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Daugiau vėlesniam laikui paliktų failų: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Užduotyje įjungus „{option}“, failai, prie kurių ArrowLoop neturi prieigos, nebesužlugdo paleidimo.',
   'anomaly.say.overdue': 'Paskutinis paleidimas buvo prieš {count} d., o po jo suplanuotas paleidimas vėluoja.',
   'anomaly.where.delete': 'Ištrinta: {from}. Būtų pašalinta: {to}.',
   'anomaly.where.change': 'Pakeista: {from}. Būtų perrašyta: {to}.',

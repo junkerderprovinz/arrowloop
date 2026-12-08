@@ -386,6 +386,7 @@ const hi: Translations = {
   'failure.leftTwice': 'कुछ फ़ाइलें लगातार दो बार नहीं भेजी जा सकीं। इस बारी की सूची बताती है कि कौन-सी और क्यों।',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'बाद के लिए छोड़ी गई और फ़ाइलें: {count}।',
+  'failure.leftTwice.ignoreDenied': 'काम में "{option}" चालू होने पर, जिन फ़ाइलों तक ArrowLoop की पहुँच नहीं है, वे अब किसी बारी को विफल नहीं करतीं।',
   'anomaly.say.overdue': 'आख़िरी रन {count} दिन पहले हुआ था, और उसके बाद का निर्धारित रन देर से है।',
   'anomaly.where.delete': 'हटाया गया: {from}। हटाया जाता: {to}।',
   'anomaly.where.change': 'बदला गया: {from}। ओवरराइट होता: {to}।',

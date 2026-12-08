@@ -386,6 +386,7 @@ const uk: Translations = {
   'failure.leftTwice': 'Деякі файли не вдалося перенести два запуски поспіль. У списку запуску сказано, які саме й чому.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Ще файли, відкладені на потім: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Якщо в завданні ввімкнено «{option}», файли, до яких ArrowLoop не має доступу, більше не зривають запуск.',
   'anomaly.say.overdue': 'Останній запуск був {count} дн. тому, а наступний запуск за розкладом прострочений.',
   'anomaly.where.delete': 'Видалено: {from}. Було б прибрано: {to}.',
   'anomaly.where.change': 'Змінено: {from}. Було б перезаписано: {to}.',

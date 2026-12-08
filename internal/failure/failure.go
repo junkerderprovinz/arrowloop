@@ -27,6 +27,9 @@ type Failure struct {
 type Twice struct {
 	Files []Left `json:"files"`
 	More  int    `json:"more,omitempty"`
+	// Denied says some of them were left because ArrowLoop may not access
+	// them, which the job's option to ignore such files lets pass.
+	Denied bool `json:"denied,omitempty"`
 }
 
 // Left is one file left for later, with its reason as a code and values for

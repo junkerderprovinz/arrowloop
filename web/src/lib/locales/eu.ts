@@ -386,6 +386,7 @@ const eu: Translations = {
   'failure.leftTwice': 'Fitxategi batzuk ezin izan dira eraman jarraian bi exekuziotan. Exekuzioaren zerrendak dio zeintzuk eta zergatik.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Gerorako utzitako fitxategi gehiago: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Lanean «{option}» aktibatuta, ArrowLoopek atzitu ezin dituen fitxategiek ez dute exekuziorik gehiago huts eginaraziko.',
   'anomaly.say.overdue': 'Azken exekuzioa duela {count} egun izan zen, eta haren ondorengo exekuzio programatua atzeratuta dago.',
   'anomaly.where.delete': 'Ezabatua: {from}. Kenduko litzateke: {to}.',
   'anomaly.where.change': 'Aldatua: {from}. Gainidatziko litzateke: {to}.',

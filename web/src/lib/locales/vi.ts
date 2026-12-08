@@ -386,6 +386,7 @@ const vi: Translations = {
   'failure.leftTwice': 'Một số tệp không chuyển được trong hai lần chạy liên tiếp. Danh sách của lần chạy cho biết tệp nào và vì sao.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Các tệp khác để lại sau: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Khi bật “{option}” trong công việc, các tệp mà ArrowLoop không có quyền truy cập sẽ không còn làm lần chạy thất bại.',
   'anomaly.say.overdue': 'Lần chạy gần nhất là {count} ngày trước, và lần chạy theo lịch sau đó đã quá hạn.',
   'anomaly.where.delete': 'Bị xóa: {from}. Sẽ bị gỡ bỏ: {to}.',
   'anomaly.where.change': 'Bị thay đổi: {from}. Sẽ bị ghi đè: {to}.',

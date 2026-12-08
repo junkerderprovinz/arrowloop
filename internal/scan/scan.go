@@ -77,6 +77,12 @@ type Listing struct {
 	// process, such as other apps' folders under Android/data and
 	// Android/obb on Android 11 and later, even with all-files access.
 	Hidden []string
+	// Kept lists Android/data and Android/obb at the top of a phone's storage,
+	// which are passed over without being opened. Android keeps each app's
+	// files there from all the others: internal storage refuses both folders,
+	// and a card lists them, with the files directly inside, and then refuses
+	// to open what it listed.
+	Kept []string
 	// Unreadable lists the folders below the root that could not be read.
 	// What they hold is unknown, not absent, so a run leaves each one alone
 	// on both sides.
@@ -160,7 +166,7 @@ func List(ctx context.Context, f fs.Fs, opt Options) (*Listing, error) {
 	defer dropStats(group)
 	ctx = accounting.WithStatsGroup(ctx, group)
 	stats := accounting.Stats(ctx)
-	side := pruned{Fs: f, exclude: opt.Exclude, mu: &sync.Mutex{}, sealed: &out.Sealed, hidden: &out.Hidden, unreadable: &out.Unreadable, unsupported: &out.Unsupported}
+	side := pruned{Fs: f, exclude: opt.Exclude, mu: &sync.Mutex{}, sealed: &out.Sealed, hidden: &out.Hidden, kept: &out.Kept, unreadable: &out.Unreadable, unsupported: &out.Unsupported}
 	side.local, _ = localRoot(f)
 	err := walk.ListR(ctx, side, "", true, -1, listType, func(entries fs.DirEntries) error {
 		defer func() { Report(ctx, Reading{Stage: StageList, Done: found}) }()
@@ -242,6 +248,7 @@ func List(ctx context.Context, f fs.Fs, opt Options) (*Listing, error) {
 	sort.Slice(out.Collisions, func(i, j int) bool { return out.Collisions[i].Key < out.Collisions[j].Key })
 	sort.Strings(out.Sealed)
 	sort.Strings(out.Hidden)
+	sort.Strings(out.Kept)
 	sort.Slice(out.Unreadable, func(i, j int) bool { return out.Unreadable[i].Path < out.Unreadable[j].Path })
 	sort.Slice(out.Unsupported, func(i, j int) bool { return out.Unsupported[i].Path < out.Unsupported[j].Path })
 	Report(ctx, Reading{Stage: StageList, Done: found, Listed: true})
@@ -263,7 +270,8 @@ func dropStats(group string) {
 // The local backend opens every folder the walk reaches, and a drive root holds
 // several, such as System Volume Information, that the process may not open;
 // each would fail the scan. A sealed, hidden or unreadable folder is listed as
-// empty too, and noted. On a local side every folder listed is also searched
+// empty too, and noted, as is a folder Android keeps, which is not even opened
+// (see keptByAndroid). On a local side every folder listed is also searched
 // for the entries the backend leaves out (see noteUnsupported).
 type pruned struct {
 	fs.Fs
@@ -271,6 +279,7 @@ type pruned struct {
 	mu          *sync.Mutex
 	sealed      *[]string
 	hidden      *[]string
+	kept        *[]string
 	unreadable  *[]Unreadable
 	unsupported *[]Unsupported
 	local       string
@@ -285,6 +294,12 @@ func (p pruned) List(ctx context.Context, dir string) (fs.DirEntries, error) {
 		return entries, err
 	}
 	if IsReserved(dir) || p.exclude.ExcludesTree(dir) {
+		return nil, nil
+	}
+	if p.local != "" && keptByAndroid(filepath.Join(p.local, filepath.FromSlash(dir))) {
+		p.mu.Lock()
+		*p.kept = append(*p.kept, dir)
+		p.mu.Unlock()
 		return nil, nil
 	}
 	entries, err := listCounted(ctx, p.Fs, dir)
@@ -303,9 +318,6 @@ func (p pruned) List(ctx context.Context, dir string) (fs.DirEntries, error) {
 		hidden = statErr == nil && info.IsDir()
 		gone = !hidden
 	}
-	if p.local != "" && errors.Is(err, iofs.ErrPermission) {
-		hidden = androidKeeps(filepath.Join(p.local, filepath.FromSlash(dir)))
-	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	switch {
@@ -321,12 +333,23 @@ func (p pruned) List(ctx context.Context, dir string) (fs.DirEntries, error) {
 	return nil, nil
 }
 
-// androidKeeps reports whether a folder is Android/data or Android/obb, which
-// a phone's own storage refuses outright where a memory card lists them and
-// hides each app's folder inside.
-func androidKeeps(path string) bool {
-	path = filepath.ToSlash(path)
-	return strings.HasSuffix(path, "/Android/data") || strings.HasSuffix(path, "/Android/obb")
+// keptByAndroid reports whether a local folder is Android/data or Android/obb
+// at the top of one of a phone's storage volumes: internal storage under
+// /storage/emulated, or a card or USB drive under /storage.
+func keptByAndroid(dir string) bool {
+	dir = filepath.ToSlash(dir)
+	volume, ok := strings.CutSuffix(dir, "/Android/data")
+	if !ok {
+		volume, ok = strings.CutSuffix(dir, "/Android/obb")
+	}
+	if !ok {
+		return false
+	}
+	switch path.Dir(volume) {
+	case "/storage", "/storage/emulated":
+		return true
+	}
+	return volume == "/sdcard" || volume == "/storage/self/primary"
 }
 
 // listCounted lists one folder and returns the error the backend counted

@@ -386,6 +386,7 @@ const pt: Translations = {
   'failure.leftTwice': 'Alguns ficheiros não puderam ser passados em duas execuções seguidas. A lista da execução diz quais e porquê.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Mais ficheiros deixados para depois: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Com «{option}» ativado na tarefa, os ficheiros a que o ArrowLoop não pode aceder deixam de fazer falhar a execução.',
   'anomaly.say.overdue': 'A última execução foi há {count} dias, e a execução agendada a seguir está em atraso.',
   'anomaly.where.delete': 'Eliminados: {from}. Seriam removidos: {to}.',
   'anomaly.where.change': 'Alterados: {from}. Seriam substituídos: {to}.',

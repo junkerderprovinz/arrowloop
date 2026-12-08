@@ -386,6 +386,7 @@ const cs: Translations = {
   'failure.leftTwice': 'Některé soubory se nepodařilo přenést ve dvou bězích po sobě. Seznam běhu uvádí které a proč.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Další soubory odložené na později: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Se zapnutou volbou „{option}“ v úloze už soubory, ke kterým ArrowLoop nemá přístup, žádný běh neshodí.',
   'anomaly.say.overdue': 'Poslední běh proběhl před {count} dny a plánovaný běh po něm je po termínu.',
   'anomaly.where.delete': 'Smazáno: {from}. Odstraněno by bylo: {to}.',
   'anomaly.where.change': 'Změněno: {from}. Přepsáno by bylo: {to}.',

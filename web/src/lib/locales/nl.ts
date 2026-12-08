@@ -386,6 +386,7 @@ const nl: Translations = {
   'failure.leftTwice': 'Sommige bestanden konden twee uitvoeringen op rij niet worden overgezet. De lijst van de uitvoering zegt welke en waarom.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Meer bestanden die blijven liggen: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Met “{option}” aan in de taak laten bestanden waar ArrowLoop geen toegang toe heeft geen uitvoering meer mislukken.',
   'anomaly.say.overdue': 'De laatste run was {count} dagen geleden, en de geplande run daarna is te laat.',
   'anomaly.where.delete': 'Verwijderd: {from}. Zou worden weggehaald: {to}.',
   'anomaly.where.change': 'Gewijzigd: {from}. Zou worden overschreven: {to}.',

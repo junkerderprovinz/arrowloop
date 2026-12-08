@@ -386,6 +386,7 @@ const is: Translations = {
   'failure.leftTwice': 'Ekki tókst að flytja sumar skrár í tveimur keyrslum í röð. Listi keyrslunnar segir hverjar og af hverju.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Fleiri skrár sem bíða síðari tíma: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Þegar „{option}“ er virkt í verkinu láta skrár sem ArrowLoop hefur ekki aðgang að keyrslu ekki lengur mistakast.',
   'anomaly.say.overdue': 'Síðasta keyrsla var fyrir {count} dögum og áætlaða keyrslan á eftir henni er á eftir áætlun.',
   'anomaly.where.delete': 'Eytt: {from}. Yrði fjarlægt: {to}.',
   'anomaly.where.change': 'Breytt: {from}. Yrði skrifað yfir: {to}.',

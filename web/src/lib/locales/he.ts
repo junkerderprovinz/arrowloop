@@ -386,6 +386,7 @@ const he: Translations = {
   'failure.leftTwice': 'חלק מהקבצים לא הועברו בשתי הרצות ברצף. הרשימה של ההרצה מציינת אילו ולמה.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'עוד קבצים שנשארו למועד מאוחר יותר: {count}.',
+  'failure.leftTwice.ignoreDenied': 'כש"{option}" מופעל במשימה, קבצים ש־ArrowLoop אינו רשאי לגשת אליהם כבר לא מכשילים הרצה.',
   'anomaly.say.overdue': 'ההרצה האחרונה הייתה לפני {count} ימים, וההרצה המתוזמנת שאחריה באיחור.',
   'anomaly.where.delete': 'נמחק: {from}. היה מוסר: {to}.',
   'anomaly.where.change': 'השתנה: {from}. היה נדרס: {to}.',

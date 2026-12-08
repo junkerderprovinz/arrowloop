@@ -386,6 +386,7 @@ const pl: Translations = {
   'failure.leftTwice': 'Niektórych plików nie udało się przenieść w dwóch kolejnych uruchomieniach. Lista uruchomienia podaje, których i dlaczego.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Więcej plików odłożonych na później: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Gdy w zadaniu włączone jest „{option}”, pliki, do których ArrowLoop nie ma dostępu, nie powodują już niepowodzenia uruchomienia.',
   'anomaly.say.overdue': 'Ostatni przebieg był {count} dni temu, a zaplanowany przebieg po nim jest zaległy.',
   'anomaly.where.delete': 'Usunięto: {from}. Zostałoby usunięte: {to}.',
   'anomaly.where.change': 'Zmieniono: {from}. Zostałoby nadpisane: {to}.',

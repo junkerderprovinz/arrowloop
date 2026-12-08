@@ -386,6 +386,7 @@ const sr: Translations = {
   'failure.leftTwice': 'Неке датотеке нису могле да се пренесу у два покретања заредом. Списак покретања наводи које и зашто.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Још датотека остављених за касније: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Кад је у послу укључено „{option}“, датотеке којима ArrowLoop нема приступ више не обарају покретање.',
   'anomaly.say.overdue': 'Последње извршавање било је пре {count} дана, а заказано извршавање после њега касни.',
   'anomaly.where.delete': 'Обрисано: {from}. Било би уклоњено: {to}.',
   'anomaly.where.change': 'Измењено: {from}. Било би преписано: {to}.',

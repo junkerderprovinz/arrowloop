@@ -386,6 +386,7 @@ const da: Translations = {
   'failure.leftTwice': 'Nogle filer kunne ikke overføres i to kørsler i træk. Kørslens liste viser hvilke og hvorfor.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Flere filer, der venter til senere: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Med »{option}« slået til i jobbet får filer, som ArrowLoop ikke har adgang til, ikke længere en kørsel til at fejle.',
   'anomaly.say.overdue': 'Den seneste kørsel var for {count} dage siden, og den planlagte kørsel efter den er forsinket.',
   'anomaly.where.delete': 'Slettet: {from}. Ville blive fjernet: {to}.',
   'anomaly.where.change': 'Ændret: {from}. Ville blive overskrevet: {to}.',

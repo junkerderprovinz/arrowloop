@@ -386,6 +386,7 @@ const sv: Translations = {
   'failure.leftTwice': 'Vissa filer kunde inte föras över i två körningar i rad. Körningens lista visar vilka och varför.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Fler filer som väntar till senare: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Med ”{option}” påslaget i jobbet får filer som ArrowLoop inte har åtkomst till inte längre en körning att misslyckas.',
   'anomaly.say.overdue': 'Den senaste körningen var för {count} dagar sedan, och den schemalagda körningen efter den är försenad.',
   'anomaly.where.delete': 'Raderat: {from}. Skulle tas bort: {to}.',
   'anomaly.where.change': 'Ändrat: {from}. Skulle skrivas över: {to}.',

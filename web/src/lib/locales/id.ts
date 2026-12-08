@@ -386,6 +386,7 @@ const id: Translations = {
   'failure.leftTwice': 'Beberapa berkas tidak dapat dipindahkan dalam dua jalannya berturut-turut. Daftar jalannya menyebut yang mana dan mengapa.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Berkas lain yang ditunda: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Dengan “{option}” dinyalakan pada tugas, berkas yang tidak boleh diakses ArrowLoop tidak lagi membuat jalannya gagal.',
   'anomaly.say.overdue': 'Proses terakhir terjadi {count} hari lalu, dan proses terjadwal sesudahnya terlambat.',
   'anomaly.where.delete': 'Dihapus: {from}. Akan dihapus: {to}.',
   'anomaly.where.change': 'Diubah: {from}. Akan ditimpa: {to}.',

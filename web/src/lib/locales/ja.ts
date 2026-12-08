@@ -386,6 +386,7 @@ const ja: Translations = {
   'failure.leftTwice': '一部のファイルを 2 回続けて移せませんでした。どのファイルか、その理由は実行の一覧にあります。',
   'failure.leftFile': '{path}：{reason}',
   'failure.leftMore': '後回しにしたその他のファイル：{count}件。',
+  'failure.leftTwice.ignoreDenied': 'ジョブで「{option}」をオンにすると、ArrowLoop がアクセスできないファイルで実行が失敗しなくなります。',
   'anomaly.say.overdue': '最後の実行は {count} 日前で、その次に予定されていた実行が遅れています。',
   'anomaly.where.delete': '削除: {from}。削除される側: {to}。',
   'anomaly.where.change': '変更: {from}。上書きされる側: {to}。',

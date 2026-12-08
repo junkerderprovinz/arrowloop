@@ -386,6 +386,7 @@ const ro: Translations = {
   'failure.leftTwice': 'Unele fișiere nu au putut fi transferate în două rulări la rând. Lista rulării arată care și de ce.',
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Alte fișiere lăsate pentru mai târziu: {count}.',
+  'failure.leftTwice.ignoreDenied': 'Cu „{option}” activat în sarcină, fișierele la care ArrowLoop nu are acces nu mai fac rularea să eșueze.',
   'anomaly.say.overdue': 'Ultima rulare a fost acum {count} zile, iar rularea programată de după ea este întârziată.',
   'anomaly.where.delete': 'Șterse: {from}. Ar fi eliminate: {to}.',
   'anomaly.where.change': 'Modificate: {from}. Ar fi suprascrise: {to}.',

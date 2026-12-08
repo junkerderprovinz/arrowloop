@@ -192,3 +192,45 @@ func TestOnlyTheFilesWithAnotherReasonAreNamed(t *testing.T) {
 		t.Fatalf("the run names %+v, want big.iso alone", twice)
 	}
 }
+
+const hiddenRead = `failed to open source object: open /storage/1234-ABCD/Android/data/.nomedia: no such file or directory`
+
+// A card lists the files directly inside Android/data and Android/obb and then
+// reports them missing when they are opened.
+func TestAJobIgnoringDeniedFilesDoesNotFailOverFilesTheSourceListsButWillNotOpen(t *testing.T) {
+	r, j := afterARunThatLeft(t, true, "Android/data/.nomedia", "Android/obb/.nomedia")
+	skipped := []plan.Skip{
+		copyFailed("Android/data/.nomedia", hiddenRead),
+		copyFailed("Android/obb/.nomedia", `failed to open source object: open /storage/1234-ABCD/Android/obb/.nomedia: no such file or directory`),
+	}
+	if again, twice := r.leftAgain(context.Background(), j, skipped); again != "" || twice != nil {
+		t.Fatalf("got %q with %+v, want no failure", again, twice)
+	}
+}
+
+func TestTheRunSaysWhenIgnoringDeniedFilesWouldLetThemPass(t *testing.T) {
+	for _, reason := range []string{deniedRead, hiddenRead} {
+		r, j := afterARunThatLeft(t, false, "tor")
+		_, twice := r.leftAgain(context.Background(), j, []plan.Skip{copyFailed("tor", reason)})
+		if twice == nil || !twice.Denied {
+			t.Fatalf("the run names %+v for %q, want it to say the option would help", twice, reason)
+		}
+	}
+}
+
+func TestTheRunDoesNotPointToIgnoringDeniedFilesForAnotherReason(t *testing.T) {
+	r, j := afterARunThatLeft(t, false, "big.iso")
+	_, twice := r.leftAgain(context.Background(), j, []plan.Skip{copyFailed("big.iso", "write /mnt/backup/big.iso: no space left on device")})
+	if twice == nil || twice.Denied {
+		t.Fatalf("the run names %+v, want no word of the option", twice)
+	}
+}
+
+func TestAJobIgnoringDeniedFilesIsNotToldToSwitchItOn(t *testing.T) {
+	r, j := afterARunThatLeft(t, true, "tor", "big.iso")
+	skipped := []plan.Skip{copyFailed("tor", deniedRead), copyFailed("big.iso", "no space left on device")}
+	_, twice := r.leftAgain(context.Background(), j, skipped)
+	if twice == nil || twice.Denied {
+		t.Fatalf("the run names %+v, want big.iso without a word of the option", twice)
+	}
+}

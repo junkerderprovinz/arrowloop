@@ -386,6 +386,7 @@ const zh: Translations = {
   'failure.leftTwice': '有些文件连续两次运行都未能传过去。运行的列表里写着是哪些以及原因。',
   'failure.leftFile': '{path}：{reason}',
   'failure.leftMore': '其他留待以后的文件：{count}个。',
+  'failure.leftTwice.ignoreDenied': '在任务中打开“{option}”后，ArrowLoop 无权访问的文件就不会再导致运行失败。',
   'anomaly.say.overdue': '上一次运行在 {count} 天前，之后计划的运行已逾期。',
   'anomaly.where.delete': '已删除：{from}。将被移除：{to}。',
   'anomaly.where.change': '已更改：{from}。将被覆盖：{to}。',

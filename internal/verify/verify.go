@@ -17,6 +17,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -219,22 +220,7 @@ func Check(ctx context.Context, j job.Job, opt Opts) (Report, error) {
 	}
 	rep.Collisions = len(blocked)
 
-	// A folder a side could not read says nothing about what it holds, so
-	// its paths are left out as a run leaves them alone.
-	var unread []string
-	for _, side := range sides {
-		for _, u := range listings[side].Unreadable {
-			unread = append(unread, pathid.Key(u.Path, scanOpt.FoldCase))
-		}
-	}
-	inUnread := func(key string) bool {
-		for _, tree := range unread {
-			if key == tree || strings.HasPrefix(key, tree+"/") {
-				return true
-			}
-		}
-		return false
-	}
+	skip := leftOut(listings, scanOpt.FoldCase)
 
 	keys := make(map[string]struct{}, len(left.Files)+len(right.Files)+len(visible))
 	for _, side := range sides {
@@ -249,7 +235,7 @@ func Check(ctx context.Context, j job.Job, opt Opts) (Report, error) {
 	// Sorted, so a bounded list holds the same findings on every check.
 	ordered := make([]string, 0, len(keys))
 	for k := range keys {
-		if blocked[k] || inUnread(k) {
+		if blocked[k] || skip(k) {
 			continue
 		}
 		ordered = append(ordered, k)
@@ -274,6 +260,30 @@ func Check(ctx context.Context, j job.Job, opt Opts) (Report, error) {
 	rep.Returned = len(rep.Findings)
 	rep.Truncated = rep.Found > rep.Returned
 	return rep, nil
+}
+
+// leftOut returns whether a path lies in a folder a side could not read or
+// keeps from ArrowLoop. Such a folder says nothing about what it holds, so its
+// paths are left out as a run leaves them alone.
+func leftOut(listings map[plan.Side]*scan.Listing, fold bool) func(key string) bool {
+	var trees []string
+	for _, side := range sides {
+		l := listings[side]
+		for _, u := range l.Unreadable {
+			trees = append(trees, pathid.Key(u.Path, fold))
+		}
+		for _, dir := range slices.Concat(l.Sealed, l.Hidden, l.Kept) {
+			trees = append(trees, pathid.Key(dir, fold))
+		}
+	}
+	return func(key string) bool {
+		for _, tree := range trees {
+			if key == tree || strings.HasPrefix(key, tree+"/") {
+				return true
+			}
+		}
+		return false
+	}
 }
 
 // judge decides what one path has to say. It returns at most one finding, so
