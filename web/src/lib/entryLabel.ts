@@ -97,6 +97,9 @@ const PLAIN: Record<string, TranslationKey> = {
   error: 'entry.failed',
   // A file the source lost between the scan and the copy (internal/apply's NoteVanished).
   vanished: 'entry.fileVanished',
+  // A file written to while it was copied, before it counts as left
+  // (internal/apply's KindChanging).
+  changing: 'entry.changing',
   // A line about the run's connection to a side, which names no file
   // (internal/apply's KindConnection); its note says what happened.
   connection: 'entry.connection',

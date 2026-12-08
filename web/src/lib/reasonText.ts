@@ -61,7 +61,7 @@ export function reasonText(t: T, reason: Reason, spell: Spelling): string {
     if (given[name]) vars[name] = count(given[name])
   }
   if (given.seconds) vars.period = amount('duration', Number(given.seconds), t)
-  if (reason.code === 'inFlux') vars.details = fluxDetails(t, given, spell, count) ?? given.details ?? ''
+  if (reason.code === 'inFlux' || reason.code === 'writtenWhileCopied') vars.details = fluxDetails(t, given, spell, count) ?? given.details ?? ''
   const said = t(key, vars)
   // Both surfaces hand back the key itself for a sentence they do not have.
   return said === key ? reason.text : capitalized(said, spell.lang)

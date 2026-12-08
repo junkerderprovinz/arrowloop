@@ -64,6 +64,15 @@ describe('a reason in the reader\'s language', () => {
   })
 })
 
+describe('a file written to while it was copied', () => {
+  it('says how it grew and that the next run tries again, before it counts as left', () => {
+    const written = { ...grew, code: 'writtenWhileCopied' }
+    expect(reasonText(german, written, spell('de'))).toBe(
+      'Die Datei wurde links während des Kopierens beschrieben. Der nächste Lauf versucht es wieder. Beim Lesen änderte sich die Größe von 4 auf 9 Byte.',
+    )
+  })
+})
+
 describe('a reason with a word put into it', () => {
   const japanese = translator(ja)
   const chinese = translator(zh)

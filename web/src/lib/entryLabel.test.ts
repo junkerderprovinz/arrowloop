@@ -350,3 +350,21 @@ describe('the line about the check after a run', () => {
     )
   })
 })
+
+describe('the line about a file written to while it was copied', () => {
+  const line: RunEntry = {
+    Kind: 'changing',
+    Side: 'left',
+    Path: 'logs/app.log',
+    Note: 'The file was being written on the left while it was copied. The next run tries again.',
+    Size: 0,
+    Code: 'writtenWhileCopied',
+    Vars: { side: 'left', runs: '1', details: '' },
+  }
+  const job = { name: 'fotos', left: '/data/fotos', right: 'OpenCloud-Test:Fotos' }
+
+  it('is named for what happened to the file', () => {
+    expect(entryLabel(t, line, job, drives)).toBe('Beim Kopieren beschrieben')
+    expect(groupWord(t, 'changing', [])).toBe('Beim Kopieren beschrieben')
+  })
+})

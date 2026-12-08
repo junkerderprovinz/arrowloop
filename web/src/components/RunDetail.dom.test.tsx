@@ -60,3 +60,28 @@ describe('the line about the check after a run', () => {
     expect(badges.map((b) => b.closest('.glim-badge')?.className.match(/glim-badge--(ok|warn|neutral)/)?.[1])).toEqual(['ok', 'warn'])
   })
 })
+
+describe('the line about a file written to while it was copied', () => {
+  it('is a warning, since the file waits for the next run', async () => {
+    entries.mockResolvedValueOnce([
+      {
+        Kind: 'changing',
+        Side: 'left',
+        Path: 'logs/app.log',
+        Note: 'The file was being written on the left while it was copied. The next run tries again.',
+        Size: 0,
+        Code: 'writtenWhileCopied',
+        Vars: { side: 'left', runs: '1', details: '' },
+      },
+    ])
+    render(
+      <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
+        <RunDetail run={8} job="code" />
+      </Places.Provider>,
+    )
+
+    const badge = await screen.findByText('Written to while copied')
+    expect(badge.closest('.glim-badge')?.className).toContain('glim-badge--warn')
+    expect(screen.getByText('logs/app.log')).toBeTruthy()
+  })
+})

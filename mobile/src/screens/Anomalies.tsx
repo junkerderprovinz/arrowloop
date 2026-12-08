@@ -15,6 +15,7 @@ import {
   SEVERITIES,
   countBySeverity,
   figures,
+  filesHint,
   leadingAnswer,
   sentence,
   type Finding,
@@ -317,7 +318,7 @@ function FindingCard({
           {failed && f.detail ? <Failed raw={f.detail} failure={f.failure} /> : null}
           {paths.length > 0 ? (
             <View style={styles.files}>
-              <AxisLabel hint={t("anomaly.filesHint")}>{t("anomaly.files")}</AxisLabel>
+              <AxisLabel hint={t(filesHint(f))}>{t("anomaly.files")}</AxisLabel>
               {paths.map((path) => (
                 <Mono key={path}>{path}</Mono>
               ))}

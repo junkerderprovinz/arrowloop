@@ -33,6 +33,20 @@ test("a file written to while it was copied says how it grew, in the app's langu
   );
 });
 
+test("a file written to while it was copied, before it counts as left, says the next run tries again", () => {
+  const line = {
+    Kind: "changing",
+    Side: "left",
+    Note: "The file was being written on the left while it was copied. The next run tries again. While it was read its size changed from 2048 to 4096 bytes.",
+    Code: "writtenWhileCopied",
+    Vars: { side: "left", runs: "1", details: "While it was read its size changed from 2048 to 4096 bytes.", sizeFrom: "2048", sizeTo: "4096" },
+  };
+  assert.equal(
+    entryNote(t, line, spell),
+    "Die Datei wurde links während des Kopierens beschrieben. Der nächste Lauf versucht es wieder. Beim Lesen änderte sich die Größe von 2.048 auf 4.096 Byte.",
+  );
+});
+
 test("a skip from an older engine shows the note it was recorded with", () => {
   const line = { Kind: "skip", Side: "", Note: "copy failed, leaving it for the next run: permission denied" };
   assert.equal(entryNote(t, line, spell), "copy failed, leaving it for the next run: permission denied");
