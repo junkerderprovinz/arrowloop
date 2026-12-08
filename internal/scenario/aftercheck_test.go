@@ -2,11 +2,16 @@ package scenario
 
 import (
 	"context"
+	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"sync"
 	"testing"
+	"testing/iotest"
 	"time"
+
+	rclonefs "github.com/rclone/rclone/fs"
 
 	"github.com/junkerderprovinz/arrowloop/internal/apply"
 	"github.com/junkerderprovinz/arrowloop/internal/engine"
@@ -41,15 +46,22 @@ func aMirror(t *testing.T) *directed {
 
 func (d *directed) runChecked(t *testing.T, s *savedDuring) apply.Result {
 	t.Helper()
+	res, _ := d.runCheckedFound(t, s)
+	return res
+}
+
+func (d *directed) runCheckedFound(t *testing.T, s *savedDuring) (apply.Result, engine.Found) {
+	t.Helper()
 	ctx := context.Background()
 	_, res, err := engine.OnceWatched(ctx, d.ends, d.db, d.opt, s)
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
-	if res, err = engine.CheckAfter(ctx, d.ends, d.db, d.opt, s, res); err != nil {
+	res, found, err := engine.CheckAfter(ctx, d.ends, d.db, d.opt, s, res)
+	if err != nil {
 		t.Fatalf("check: %v", err)
 	}
-	return res
+	return res, found
 }
 
 func checkLine(t *testing.T, res apply.Result) apply.Entry {
@@ -131,7 +143,10 @@ func TestWhatStillDiffersAfterTheSecondPassIsLeftForLaterByName(t *testing.T) {
 		func() { write(t, j.left, "later.txt", "saved while the second pass went") },
 	}}
 
-	res := j.runChecked(t, s)
+	res, found := j.runCheckedFound(t, s)
+	if !found.Compared || len(found.Differ) != 1 || found.Differ[0] != "later.txt" {
+		t.Errorf("the check returns %+v, want later.txt as the one path that differs", found)
+	}
 	if !onRight(j, "late.txt") || onRight(j, "later.txt") {
 		t.Fatal("the check did not stop after one more pass")
 	}
@@ -180,11 +195,69 @@ func TestACheckTheBrakeRefusesCarriesNothingAndSaysWhy(t *testing.T) {
 		}
 	}}}
 
-	res := j.runChecked(t, s)
+	res, found := j.runCheckedFound(t, s)
+	if found.Compared {
+		t.Error("a check the brake refused says it compared the sides")
+	}
 	if res.Trashed != 0 || !onRight(j, "a.txt") {
 		t.Fatalf("the check removed files a brake refused: %d trashed", res.Trashed)
 	}
 	if line := checkLine(t, res); line.Code != "afterCheckFailed" || line.Vars["error"] == "" {
 		t.Errorf("the check says %q with %v, want why it could not check", line.Code, line.Vars)
+	}
+}
+
+// growing is a source whose one file grows under every copy of it.
+type growing struct {
+	rclonefs.Fs
+	path string
+}
+
+func (f growing) NewObject(ctx context.Context, remote string) (rclonefs.Object, error) {
+	o, err := f.Fs.NewObject(ctx, remote)
+	if err != nil || remote != f.path {
+		return o, err
+	}
+	return growingObject{o}, nil
+}
+
+type growingObject struct{ rclonefs.Object }
+
+func (growingObject) Open(context.Context, ...rclonefs.OpenOption) (io.ReadCloser, error) {
+	return io.NopCloser(iotest.ErrReader(errors.New("can't copy - source file is being updated (size changed from 4 to 9)"))), nil
+}
+
+// A file written to while it is copied counts once a run, however many passes
+// the run makes, so with the check on it still counts as left only from the
+// third run in a row. Until then the check names it as differing and the run
+// does not count it.
+func TestWithTheCheckOnAFileBeingWrittenCountsAsLeftOnlyFromTheThirdRun(t *testing.T) {
+	j := aMirror(t)
+	write(t, j.left, "app.log", "AAAA")
+	j.ends.Left = growing{Fs: j.ends.Left, path: "app.log"}
+
+	for run := 1; run <= 3; run++ {
+		res, found := j.runCheckedFound(t, &savedDuring{})
+		var lines []apply.Entry
+		for _, e := range res.Entries {
+			if e.Path == "app.log" {
+				lines = append(lines, e)
+			}
+		}
+		if len(found.Differ) != 1 || found.Differ[0] != "app.log" {
+			t.Errorf("run %d: the check found %+v, want app.log still differing", run, found)
+		}
+		if len(lines) != 1 {
+			t.Fatalf("run %d has %d lines about the file, want one: %+v", run, len(lines), lines)
+		}
+		if run < 3 {
+			if lines[0].Kind != apply.KindChanging || len(res.Skipped) != 0 {
+				t.Errorf("run %d says %+v and leaves %+v, want the file named and nothing left", run, lines[0], res.Skipped)
+			}
+			continue
+		}
+		if lines[0].Code != "inFlux" || len(res.Skipped) != 1 {
+			t.Errorf("run %d says %+v and leaves %+v, want the file left for later", run, lines[0], res.Skipped)
+		}
 	}
 }

@@ -2,6 +2,7 @@ package engine
 
 import (
 	"context"
+	"slices"
 	"strconv"
 
 	"github.com/junkerderprovinz/arrowloop/internal/apply"
@@ -14,12 +15,20 @@ import (
 // afterCheckDiffer or afterCheckFailed.
 const KindCheck = "check"
 
+// Found is what the check after a run found: whether it could compare the
+// sides at all, and the paths that still differ.
+type Found struct {
+	Compared bool
+	Differ   []string
+}
+
 // CheckAfter lists both sides again once a run is done and plans as a run
 // would. A file saved while the run copied is still to do, since the run
 // planned from its first listing; that work is carried in one more pass, and
-// what still differs after it is left for later by name. A check that cannot
-// plan, such as one a safety brake refuses, changes nothing and says why.
-func CheckAfter(ctx context.Context, ends apply.Ends, db *state.DB, opt Options, watcher apply.Progress, done apply.Result) (apply.Result, error) {
+// what still differs after it is left for later by name, apart from a file
+// being written, which keeps its own line and count. A check that cannot plan,
+// such as one a safety brake refuses, changes nothing and says why.
+func CheckAfter(ctx context.Context, ends apply.Ends, db *state.DB, opt Options, watcher apply.Progress, done apply.Result) (apply.Result, Found, error) {
 	logger, _ := watcher.(apply.Logger)
 	say := func(e apply.Entry) {
 		done.Entries = append(done.Entries, e)
@@ -35,28 +44,32 @@ func CheckAfter(ctx context.Context, ends apply.Ends, db *state.DB, opt Options,
 	p, compare, err := Prepare(ctx, ends, db, opt)
 	if err != nil {
 		if ctx.Err() != nil {
-			return done, ctx.Err()
+			return done, Found{}, ctx.Err()
 		}
 		line("afterCheckFailed", "error", err.Error())
-		return done, nil
+		return done, Found{}, nil
 	}
+	// A file written to while the run copied it has its line and has been
+	// counted for this run. Copying it again at once would count it twice.
+	writing := inFlux(done)
 	todo := pending(p)
+	p.Actions = slices.DeleteFunc(p.Actions, func(a plan.Action) bool { return writing[a.Path] })
 	ran := 0
-	if len(todo) > 0 {
+	if len(pending(p)) > 0 {
 		// The plan's own skips were the first pass's too, and it named them.
 		p.Skipped = nil
 		again, err := ExecuteWatched(ctx, ends, db, p, compare, watcher)
 		done = merged(done, again, carried(again, p))
 		if err != nil {
-			return done, err
+			return done, Found{}, err
 		}
-		ran = len(todo)
+		ran = len(pending(p))
 		if p, _, err = Prepare(ctx, ends, db, opt); err != nil {
 			if ctx.Err() != nil {
-				return done, ctx.Err()
+				return done, Found{}, ctx.Err()
 			}
 			line("afterCheckFailed", "error", err.Error())
-			return done, nil
+			return done, Found{}, nil
 		}
 		todo = pending(p)
 	}
@@ -67,10 +80,11 @@ func CheckAfter(ctx context.Context, ends apply.Ends, db *state.DB, opt Options,
 		} else {
 			line("afterCheckSame")
 		}
-		return done, nil
+		return done, Found{Compared: true}, nil
 	}
 
-	left := map[string]bool{}
+	// A file being written is named by its own line.
+	left := writing
 	for _, s := range done.Skipped {
 		left[s.Path] = true
 	}
@@ -84,7 +98,18 @@ func CheckAfter(ctx context.Context, ends apply.Ends, db *state.DB, opt Options,
 		say(apply.Entry{Kind: "skip", Path: path, Note: r.String(), Code: r.Code, Vars: r.Vars})
 	}
 	line("afterCheckDiffer", "count", strconv.Itoa(len(differ)))
-	return done, nil
+	return done, Found{Compared: true, Differ: differ}, nil
+}
+
+// inFlux names the files a run found being written while it copied them.
+func inFlux(res apply.Result) map[string]bool {
+	out := map[string]bool{}
+	for _, e := range res.Entries {
+		if e.Kind == apply.KindChanging || e.Code == "inFlux" {
+			out[e.Path] = true
+		}
+	}
+	return out
 }
 
 // pending names the paths a plan would change on either side. A row to write

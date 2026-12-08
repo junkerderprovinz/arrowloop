@@ -148,15 +148,19 @@ A run plans from the listing it takes at its start. A file saved into a side
 while the run copies, by a person or by another job that writes into the
 folder, is not in that plan, so the run ends without it and the next run picks
 it up. A file that was still being written while it was copied waits for the
-next run the same way, and says nothing about it for the first two runs in a
+next run the same way. The run's list names it every time, with the side it
+was written on, but it counts as left for later only from the third run in a
 row.
 
 `checkAfterRun`, **Check both sides after each run** in the job form, lists
 both sides again once a run is done and compares them as a run would. If
 anything is still to do, the run does it at once in one more pass, never more
 than one. What still differs after that pass is left for later with its path
-in the run's list, and the run counts it as left, so the job needs a look.
-Every run of such a job ends its list with one line about the check: that the
+in the run's list, and the run counts it as left. A file still being written
+is not copied a second time and keeps its own line and count. The job then
+shows **Needs a look** in the job list and on the overview, with a note that
+names the files, until a later check finds the sides matching or the note is
+acknowledged. Every run of such a job ends its list with one line about the check: that the
 sides match, that one more pass carried what was left, how many files still
 differ, or why the check could not be made, such as a safety brake that
 refused what it found.

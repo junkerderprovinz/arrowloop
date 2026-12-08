@@ -141,6 +141,11 @@ const (
 	NoteVanished   = "vanished"
 )
 
+// KindChanging is the kind of the line about a file that was written to while
+// it was copied, in too few runs in a row yet to count as left. Its side is the
+// one it was written on.
+const KindChanging = "changing"
+
 // DisagreementError means an operation reported success and the two sides still
 // do not hold the same file. It is fatal for the run, unlike an ordinary
 // transfer failure, because it says the engine's picture of the world is wrong
@@ -619,8 +624,9 @@ feed:
 
 // leftForNext handles the two failures that belong to the file rather than to
 // the run, and reports whether err was one of them. A file the source lost is
-// noted and dropped. A file in flux stays quiet until it has been in flux for
-// fluxPatience runs in a row, and is reported from then on.
+// noted and dropped. A file in flux is named in the log and not counted as
+// left until it has been in flux for fluxPatience runs in a row, and is
+// reported from then on.
 func (t *tally) leftForNext(ctx context.Context, act plan.Action, err error) bool {
 	var gone *vanishedError
 	if errors.As(err, &gone) {
@@ -644,13 +650,15 @@ func (t *tally) leftForNext(ctx context.Context, act plan.Action, err error) boo
 		t.skip(act.Path, "", whyFailed(Ends{}, nil, "record", "recordFailed", dbErr))
 		return true
 	}
+	said := append([]string{"side", act.Src.String(), "runs", strconv.Itoa(runs), "details", flux.Details}, flux.Facts...)
 	if runs < fluxPatience {
 		if !flux.Sent {
 			t.passed(spelled(act))
 		}
+		r := plan.Because("writtenWhileCopied", said...)
+		t.logged(Entry{Kind: KindChanging, Side: act.Src.String(), Path: act.Path, Note: r.String(), Code: r.Code, Vars: r.Vars})
 		return true
 	}
-	said := append([]string{"side", act.Src.String(), "runs", strconv.Itoa(runs), "details", flux.Details}, flux.Facts...)
 	t.skip(act.Path, "", plan.Because("inFlux", said...))
 	return true
 }
