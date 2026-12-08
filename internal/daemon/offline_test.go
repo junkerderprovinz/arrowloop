@@ -54,8 +54,8 @@ func TestARunThatLeftAFileWithTheNetworkThereWaitsForItsTurn(t *testing.T) {
 	}
 }
 
-// A run the network left is no success, so the note that the job keeps failing
-// stays open through it.
+// A run the network left is no success, so the failing note on the job stays
+// open through it.
 func TestARunTheNetworkLeftKeepsTheFailingNote(t *testing.T) {
 	r := runnerWithASettlingFile(t)
 	ctx := context.Background()
