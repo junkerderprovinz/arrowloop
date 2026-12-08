@@ -41,7 +41,11 @@ func Run(ctx context.Context, command string, env map[string]string) error {
 	ctx, cancel := context.WithTimeout(ctx, Timeout)
 	defer cancel()
 
-	cmd := shell(ctx, command)
+	cmd, done, err := shell(ctx, command)
+	if err != nil {
+		return err
+	}
+	defer done()
 	cmd.Env = os.Environ()
 	for k, v := range env {
 		cmd.Env = append(cmd.Env, k+"="+v)
@@ -51,7 +55,7 @@ func Run(ctx context.Context, command string, env map[string]string) error {
 	cmd.Stderr = &out
 	cmd.WaitDelay = outputGrace
 
-	err := run(cmd)
+	err = run(cmd)
 	if errors.Is(err, exec.ErrWaitDelay) && ctx.Err() == nil {
 		// The shell succeeded and left something running that still holds
 		// its output, such as a tunnel the before command opened.

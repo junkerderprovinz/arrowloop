@@ -5,7 +5,6 @@ import (
 
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
-	"github.com/junkerderprovinz/arrowloop/internal/security"
 	"github.com/junkerderprovinz/arrowloop/internal/vpnconn"
 )
 
@@ -13,8 +12,8 @@ import (
 // VPNs, so a job that goes through one runs from the command line as it does
 // in the app, and the password the automatic backups are locked with. Nothing
 // connects until a run asks. The returned func closes the tunnels.
-func withSealed(runner *daemon.Runner, configPath string, logf func(string, ...any)) (func(), error) {
-	key, err := security.LoadKey(configPath)
+func (o Options) withSealed(runner *daemon.Runner, configPath string, logf func(string, ...any)) (func(), error) {
+	key, err := o.key(configPath)
 	if err != nil {
 		return nil, err
 	}

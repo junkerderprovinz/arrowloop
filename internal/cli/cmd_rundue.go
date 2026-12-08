@@ -52,7 +52,7 @@ func (o Options) runDue(ctx context.Context, args []string) error {
 	defer hist.Close()
 
 	runner := daemon.New(cfg, hist, o.progress)
-	closeVPN, err := withSealed(runner, *configPath, o.progress)
+	closeVPN, err := o.withSealed(runner, *configPath, o.progress)
 	if err != nil {
 		return err
 	}

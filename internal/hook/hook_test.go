@@ -39,6 +39,32 @@ func TestRunReportsWhatAFailingCommandSaid(t *testing.T) {
 	}
 }
 
+// A command in the file can span lines, as a short script does, and runs
+// every one of them on each system.
+func TestEveryLineOfACommandRuns(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "seen")
+	cmd := `echo one > "` + out + "\"\n\necho two >> \"" + out + `"`
+	if runtime.GOOS == "windows" {
+		cmd = `echo one> "` + out + "\"\r\n\r\necho two>> \"" + out + `"`
+	}
+	if err := Run(context.Background(), cmd, nil); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if lines := strings.Fields(string(got)); strings.Join(lines, " ") != "one two" {
+		t.Errorf("the file holds %q, want one line from each", got)
+	}
+}
+
+func TestACommandFailsWithItsLastLine(t *testing.T) {
+	if err := Run(context.Background(), "echo one\nexit 3", nil); err == nil {
+		t.Error("a command whose last line exits 3 passed")
+	}
+}
+
 func TestAnEmptyCommandDoesNothing(t *testing.T) {
 	if err := Run(context.Background(), "  ", nil); err != nil {
 		t.Errorf("an empty command failed: %v", err)

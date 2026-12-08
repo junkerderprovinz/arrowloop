@@ -6,6 +6,7 @@ package failure
 
 import (
 	"errors"
+	"io/fs"
 	"regexp"
 	"slices"
 	"strings"
@@ -93,13 +94,29 @@ var (
 	relay  = regexp.MustCompile(`(?:^|: )the relay has carried all it allows for this group today or for everyone this month`)
 )
 
-// missing finds the path in the system's error for one that is not there, as
-// Go words it on Linux, Android and Windows.
-var missing = regexp.MustCompile(`(?:^|: )(?:open|stat|lstat|opendir|readdirent|mkdir|CreateFile|GetFileAttributesEx|FindFirstFile) (.+?): (?i:no such file or directory|the system cannot find the (?:path|file) specified)`)
+// fileOp finds the path in Go's error for a file operation.
+const fileOp = `(?:^|: )(?:open|stat|lstat|opendir|readdirent|mkdir|CreateFile|GetFileAttributesEx|FindFirstFile) (.+?): `
 
-// unreached is the engine's sentence for a server out of reach, which Reason
-// puts in front of a system's words that do not say so in English.
+var (
+	// missing finds the path in the system's error for one that is not
+	// there, as Go words it on Linux, Android and Windows.
+	missing = regexp.MustCompile(fileOp + `(?i:no such file or directory|the system cannot find the (?:path|file) specified)`)
+	// opened finds it after the English words Reason puts in front of an
+	// error the system worded in another language.
+	opened = regexp.MustCompile(fileOp)
+)
+
+// unreached is the engine's sentence for a server out of reach.
 const unreached = "the server could not be reached"
+
+// inEnglish are the words Reason puts in front of a system's own for a kind
+// of failure that only its error number told.
+var inEnglish = map[string]string{
+	Unreachable:      unreached,
+	SignInFailed:     "the user name or password is incorrect",
+	PermissionDenied: "access is denied",
+	NotFound:         "the system cannot find the path specified",
+}
 
 // rule is a family of messages from rclone, the network or the system, matched
 // on lower-cased text. Each names the same trouble on every platform: Windows
@@ -139,7 +156,7 @@ var rules = []rule{
 		"unable to authenticate", "authentication failed", "auth failed", "invalid credentials",
 		"ssh-agent", "permission denied (publickey", "logon failure", "401 unauthorized",
 		"invalid_grant", "token expired", "signaturedoesnotmatch", "invalidaccesskeyid",
-		"wrong login credentials",
+		"wrong login credentials", "the user name or password is incorrect",
 	}},
 	{QuotaExceeded, []string{"quota exceeded", "over quota", "storage quota", "insufficient storage", "quotaexceeded"}},
 	{RateLimited, []string{"rate limit", "too many requests", "slowdown", "ratelimitexceeded"}},
@@ -161,23 +178,23 @@ var rules = []rule{
 	}},
 }
 
-// OfError is Of for an error at hand. It also finds a connection that did not
-// get through in the system's error underneath, whatever language the system
-// words it in.
+// OfError is Of for an error at hand. It also finds the kind of failure in the
+// system's error underneath, whatever language the system words it in.
 func OfError(err error) *Failure { return of(err.Error(), err) }
 
 // Reason is the text a run keeps for err. Where only the system's error
-// underneath tells of a server out of reach, the engine's sentence for it goes
-// first, so Of names the run from its text when it is read back.
+// underneath tells the kind of failure, English words for it go first, so Of
+// names the run from its text when it is read back.
 func Reason(err error) string {
 	text := err.Error()
-	if f := OfError(err); f == nil || f.Code != Unreachable {
+	f := OfError(err)
+	if f == nil {
 		return text
 	}
-	if f := Of(text); f != nil && f.Code == Unreachable {
+	if g := Of(text); g != nil && g.Code == f.Code {
 		return text
 	}
-	return unreached + ": " + text
+	return inEnglish[f.Code] + ": " + text
 }
 
 // Of names the failure in a run's error text, or returns nil for one the
@@ -240,22 +257,35 @@ func of(text string, err error) *Failure {
 	}
 	lower := strings.ToLower(text)
 	for _, r := range rules {
-		if r.code == Unreachable && slices.ContainsFunc(cutOff, func(e error) bool { return errors.Is(err, e) }) {
-			return &Failure{Code: r.code, Params: params}
+		if !slices.ContainsFunc(errnos[r.code], func(e error) bool { return errors.Is(err, e) }) &&
+			!slices.ContainsFunc(r.marks, func(mark string) bool { return strings.Contains(lower, mark) }) {
+			continue
 		}
-		for _, mark := range r.marks {
-			if !strings.Contains(lower, mark) {
-				continue
+		// "A folder does not exist" alone leaves the reader guessing which.
+		if path := missingPath(text, err); r.code == NotFound && path != "" {
+			if params == nil {
+				params = map[string]string{}
 			}
-			// "A folder does not exist" alone leaves the reader guessing which.
-			if m := missing.FindStringSubmatch(text); r.code == NotFound && m != nil {
-				if params == nil {
-					params = map[string]string{}
-				}
-				params["path"] = strings.TrimPrefix(m[1], `\\?\`)
-			}
-			return &Failure{Code: r.code, Params: params}
+			params["path"] = strings.TrimPrefix(path, `\\?\`)
 		}
+		return &Failure{Code: r.code, Params: params}
 	}
 	return nil
+}
+
+// missingPath is the path the system's error names as not being there.
+func missingPath(text string, err error) string {
+	if m := missing.FindStringSubmatch(text); m != nil {
+		return m[1]
+	}
+	if _, rest, ok := strings.Cut(text, inEnglish[NotFound]+": "); ok {
+		if m := opened.FindStringSubmatch(rest); m != nil {
+			return m[1]
+		}
+	}
+	var pathErr *fs.PathError
+	if errors.As(err, &pathErr) {
+		return pathErr.Path
+	}
+	return ""
 }

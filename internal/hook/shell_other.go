@@ -8,8 +8,8 @@ import (
 	"syscall"
 )
 
-func shell(ctx context.Context, command string) *exec.Cmd {
-	return exec.CommandContext(ctx, "sh", "-c", command)
+func shell(ctx context.Context, command string) (*exec.Cmd, func(), error) {
+	return exec.CommandContext(ctx, "sh", "-c", command), func() {}, nil
 }
 
 // run starts the shell in a process group of its own, so stopping it stops

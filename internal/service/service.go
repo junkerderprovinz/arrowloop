@@ -8,6 +8,7 @@ package service
 
 import (
 	"fmt"
+	"html"
 	"runtime"
 	"strings"
 )
@@ -66,7 +67,7 @@ NoNewPrivileges=true
 
 [Install]
 WantedBy=default.target
-`, exe, config)
+`, systemdWord(exe), systemdWord(config))
 
 	return Definition{
 		Path:    "~/.config/systemd/user/arrowloop.service",
@@ -78,6 +79,12 @@ WantedBy=default.target
 			"Follow it with: journalctl --user -u arrowloop -f",
 		},
 	}
+}
+
+// systemdWord quotes s as one word of a unit's command line, where systemd
+// would split it at a space and expand a % specifier.
+func systemdWord(s string) string {
+	return `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`, "%", "%%").Replace(s) + `"`
 }
 
 func darwin(exe, config string) Definition {
@@ -107,7 +114,7 @@ func darwin(exe, config string) Definition {
 	<string>/tmp/arrowloop.log</string>
 </dict>
 </plist>
-`, exe, config)
+`, html.EscapeString(exe), html.EscapeString(config))
 
 	return Definition{
 		Path:    "~/Library/LaunchAgents/com.junkerderprovinz.arrowloop.plist",

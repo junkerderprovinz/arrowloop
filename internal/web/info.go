@@ -343,7 +343,7 @@ func (s *Server) diagnostics(w http.ResponseWriter, r *http.Request) {
 		Versions: currentVersions(),
 		System:   runtime.GOOS + "/" + runtime.GOARCH,
 		Desktop:  s.Window != nil,
-		Settings: withoutAddresses(withoutHomeInSettings(withChannels(settings, cfg.Notify))),
+		Settings: withoutAddresses(withChannels(withoutHome(settings).(map[string]any), cfg.Notify)),
 		Jobs:     make([]reportJob, 0, len(cfg.Jobs)),
 		Runs:     make([]history.Run, 0, len(runs)),
 		Findings: make([]reportFinding, 0, len(open)),
@@ -378,28 +378,23 @@ func (s *Server) diagnostics(w http.ResponseWriter, r *http.Request) {
 	_ = enc.Encode(out)
 }
 
-// withoutHomeInSettings takes the home folder out of the settings that hold
-// paths: where the run log is kept and the shared lists.
-func withoutHomeInSettings(settings map[string]any) map[string]any {
-	for key, value := range settings {
-		switch {
-		case strings.EqualFold(key, "history"):
-			if p, ok := value.(string); ok {
-				settings[key] = scrub.Home(p)
-			}
-		case strings.EqualFold(key, "excludeSets"):
-			sets, _ := value.(map[string]any)
-			for _, patterns := range sets {
-				list, _ := patterns.([]any)
-				for i, p := range list {
-					if p, ok := p.(string); ok {
-						list[i] = scrub.Home(p)
-					}
-				}
-			}
+// withoutHome writes every home folder in the strings of a settings value as
+// "~". Many settings hold a path, such as the run log, the shared folders, the
+// backup folder and the shared lists, so every string is scrubbed.
+func withoutHome(value any) any {
+	switch v := value.(type) {
+	case string:
+		return scrub.Home(v)
+	case map[string]any:
+		for k, e := range v {
+			v[k] = withoutHome(e)
+		}
+	case []any:
+		for i, e := range v {
+			v[i] = withoutHome(e)
 		}
 	}
-	return settings
+	return value
 }
 
 // withoutAddresses writes every notification address that names a person
