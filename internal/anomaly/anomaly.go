@@ -34,6 +34,8 @@ const (
 	Failing Kind = "failing"
 	Overdue Kind = "overdue"
 	Unusual Kind = "unusual"
+	// Differs is a job whose check after a run still found the sides apart.
+	Differs Kind = "differs"
 )
 
 // Holds reports whether a finding of this kind stops its job.

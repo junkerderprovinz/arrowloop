@@ -793,11 +793,11 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 		}
 		how.passed()
 		res, err := engine.ExecuteWatched(ctx, ends, db, p, compare, watcher)
-		return checked(ctx, j, ends, db, opt, watcher, res, p, err)
+		return r.checked(ctx, j, ends, db, opt, watcher, res, p, err)
 	}
 	if only == nil && len(resolve) == 0 {
 		p, res, err := engine.OnceWatched(ctx, ends, db, opt, watcher)
-		return checked(ctx, j, ends, db, opt, watcher, res, p, err)
+		return r.checked(ctx, j, ends, db, opt, watcher, res, p, err)
 	}
 
 	p, compare, err := engine.Prepare(ctx, ends, db, opt)
@@ -819,12 +819,26 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 
 // checked follows a full run that went well with the check after it, on a
 // job that asks for one. A run of chosen paths leaves the rest on purpose, so
-// it is not checked.
-func checked(ctx context.Context, j job.Job, ends apply.Ends, db *state.DB, opt engine.Options, watcher progressFor, res apply.Result, p *plan.Plan, err error) (apply.Result, *plan.Plan, error) {
+// it is not checked. What still differs is a note on the job until a check
+// finds the sides matching.
+func (r *Runner) checked(ctx context.Context, j job.Job, ends apply.Ends, db *state.DB, opt engine.Options, watcher progressFor, res apply.Result, p *plan.Plan, err error) (apply.Result, *plan.Plan, error) {
 	if err != nil || !j.CheckAfterRun {
 		return res, p, err
 	}
-	res, err = engine.CheckAfter(ctx, ends, db, opt, watcher, res)
+	res, found, err := engine.CheckAfter(ctx, ends, db, opt, watcher, res)
+	differ := found.Differ
+	switch {
+	case err != nil || !found.Compared:
+	case len(differ) == 0:
+		r.settle(j.Key(), anomaly.Resolved, anomaly.Differs)
+	default:
+		stored, change := r.anomalies.Raise(anomaly.Finding{
+			JobID: j.Key(), Job: j.Name, Kind: anomaly.Differs, Count: len(differ),
+			Paths:  differ[:min(len(differ), anomaly.PathLimit)],
+			Detail: fmt.Sprintf("the two sides still differ after the run and one more pass: %d files", len(differ)),
+		})
+		r.noted(ctx, stored, change)
+	}
 	return res, p, err
 }
 

@@ -48,9 +48,12 @@ func Report(s Snapshot, lang string) status.Report {
 		r.State = status.StateOK
 	}
 
-	found := map[string]bool{}
+	// A note that the sides still differ names the files the run left, so the
+	// run itself need not say so again.
+	found, differ := map[string]bool{}, map[string]bool{}
 	for _, f := range s.Findings {
 		found[f.Key()] = true
+		differ[f.Key()] = differ[f.Key()] || f.Kind == anomaly.Differs
 		r.NeedsYou = append(r.NeedsYou, findingNeed(f, tr))
 		if f.Kind == anomaly.Overdue {
 			r.State = status.Worst(r.State, status.StateOverdue)
@@ -66,7 +69,7 @@ func Report(s Snapshot, lang string) status.Report {
 				ID: "failed-" + run.Job, Severity: status.SeverityError, Code: "job.failed",
 				Text: tr("need.failed", run.Job, 0), Since: run.Finished.UTC(), Link: "/history",
 			})
-		case !run.Failed() && !run.Stopped && run.Skipped > 0:
+		case !run.Failed() && !run.Stopped && run.Skipped > 0 && !differ[run.Key()]:
 			r.NeedsYou = append(r.NeedsYou, status.Need{
 				ID: "left-" + run.Job, Severity: status.SeverityWarn, Code: "job.left",
 				Text: tr("need.left", run.Job, run.Skipped), Since: run.Finished.UTC(), Link: "/history",

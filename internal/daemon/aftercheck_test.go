@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/junkerderprovinz/arrowloop/internal/anomaly"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/engine"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
@@ -59,5 +60,37 @@ func TestAJobThatDoesNotCheckWritesNoLineAboutIt(t *testing.T) {
 func TestTheFileLogKnowsTheKindOfACheckLine(t *testing.T) {
 	if engine.KindCheck != history.CheckKind {
 		t.Errorf("the engine writes %q and the file log leaves out %q", engine.KindCheck, history.CheckKind)
+	}
+}
+
+// A file that still differs after the check leaves a note on the job, which
+// the job list shows, and a later run whose check finds the sides matching
+// closes it.
+func TestSidesThatStillDifferAfterTheCheckLeaveANoteUntilTheyMatch(t *testing.T) {
+	cfg, hist, left, _ := fixture(t, func(dir, left, right string) string {
+		return fmt.Sprintf(`{"jobs":[{"name":"photos","left":"%s","right":"%s","state":"%s","quietPeriod":"8760h","checkAfterRun":true}]}`,
+			jsonPath(left), jsonPath(right), jsonPath(filepath.Join(dir, "photos.db")))
+	})
+	busy := filepath.Join(left, "busy.txt")
+	if err := os.WriteFile(busy, []byte("still being written"), 0o644); err != nil {
+		t.Fatalf("write: %v", err)
+	}
+	r := daemon.New(cfg, hist, nil)
+	if _, err := r.Run(context.Background(), "photos"); err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	open, _ := r.Findings(context.Background())
+	if len(open) != 1 || open[0].Kind != anomaly.Differs || open[0].Held || open[0].Count != 1 || len(open[0].Paths) != 1 || open[0].Paths[0] != "busy.txt" {
+		t.Fatalf("the open findings are %+v, want one note naming busy.txt", open)
+	}
+
+	if err := os.Remove(busy); err != nil {
+		t.Fatalf("remove: %v", err)
+	}
+	if _, err := r.Run(context.Background(), "photos"); err != nil {
+		t.Fatalf("second run: %v", err)
+	}
+	if open, closed := r.Findings(context.Background()); len(open) != 0 || len(closed) != 1 || closed[0].Outcome != anomaly.Resolved {
+		t.Errorf("after the sides matched the findings are open %+v, closed %+v; want the note resolved", open, closed)
 	}
 }
