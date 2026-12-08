@@ -132,7 +132,9 @@ type Runner struct {
 	// Request.
 	requested map[string]bool
 	// going is how far each run has got, read off the events it publishes.
-	going    map[string]Working
+	going map[string]Working
+	// previews holds the preview each job is working out; see Preview.
+	previews map[string]*preview
 	subs     map[chan Event]struct{}
 	watchers map[string]*watched
 	// groups holds the ids of the groups RunGroup is working through.
@@ -223,54 +225,6 @@ func (r *Runner) keyOf(ref string) string {
 		return j.Key()
 	}
 	return ref
-}
-
-// Preview works out what a job would do and changes nothing. It plans afresh,
-// so the preview describes the tree as it is now. Like every method here that
-// takes a job, it takes the job's id or its name.
-func (r *Runner) Preview(ctx context.Context, name string) (*plan.Plan, error) {
-	cfg, err := r.FreshConfig()
-	if err != nil {
-		return nil, err
-	}
-	j, ok := cfg.Find(name)
-	if !ok {
-		return nil, fmt.Errorf("no job called %q", name)
-	}
-	if j.Left == "" || j.Right == "" {
-		return nil, fmt.Errorf("%w: %s", ErrHalfWritten, j.Name)
-	}
-	if err := j.Refused(); err != nil {
-		return nil, err
-	}
-	for {
-		p, err := r.preview(ctx, j)
-		if !r.fewerLogins(j, err) {
-			return p, err
-		}
-	}
-}
-
-func (r *Runner) preview(ctx context.Context, j job.Job) (*plan.Plan, error) {
-	opt, err := j.Options()
-	if err != nil {
-		return nil, err
-	}
-	ctx, done, err := r.ThroughVPN(engine.Configure(ctx, opt), j)
-	if err != nil {
-		return nil, err
-	}
-	defer done()
-
-	ends, db, err := r.open(ctx, j)
-	if err != nil {
-		return nil, err
-	}
-	defer ends.Close(context.WithoutCancel(ctx))
-	defer db.Close()
-
-	p, _, err := engine.Prepare(ctx, ends, db, opt)
-	return p, awayFrom(err)
 }
 
 // fewerLogins steps down the connections to an FTP or SMB server that turned
@@ -1507,7 +1461,7 @@ type Event struct {
 	// id it keeps; a screen that follows a run across a rename goes by the id.
 	Job   string       `json:"job"`
 	JobID string       `json:"jobId,omitempty"`
-	Phase string       `json:"phase"` // "started", "progress", "moving", "finished" or "anomaly"
+	Phase string       `json:"phase"` // "started", "progress", "moving", "finished", "anomaly", "previewing" or "previewed"
 	Run   *history.Run `json:"run,omitempty"`
 	Error string       `json:"error,omitempty"`
 
@@ -1533,7 +1487,8 @@ type Event struct {
 
 	// Stage is set on progress while the job is still being read and no plan
 	// exists; a client that does not know it shows the counts alone. Guess
-	// says Total is the last run's count rather than this run's.
+	// says Total is the last run's count rather than this run's. A preview
+	// reads the job the same way and sends its stages as "previewing".
 	Stage string `json:"stage,omitempty"`
 	Guess bool   `json:"guess,omitempty"`
 
@@ -1600,6 +1555,9 @@ type readingFor struct {
 	// live takes the run's own lines about its listing and comparison. It may
 	// be nil.
 	live *history.Live
+	// preview is set when the reading is for a preview, which no screen may
+	// take for a run and which leaves the logs alone.
+	preview bool
 
 	mu    sync.Mutex
 	last  time.Time
@@ -1628,8 +1586,11 @@ func (w *readingFor) report(r scan.Reading) {
 	if w.stopped {
 		return
 	}
-	w.logList(r)
-	end := w.logCompare(r)
+	end := r.Stage == scan.StageCompare && r.Done == r.Total && r.Path == ""
+	if !w.preview {
+		w.logList(r)
+		w.logCompare(r, end)
+	}
 	now := time.Now()
 	same := r.Stage == w.stage.Stage && r.Side == w.stage.Side
 	if same && !end && now.Sub(w.last) < readingEvery {
@@ -1664,14 +1625,13 @@ func (w *readingFor) logList(r scan.Reading) {
 }
 
 // logCompare logs the start and end of the comparison, with the first file it
-// reads for a checksum in the engine's log and every such file in the run's,
-// and reports whether r ends it.
-func (w *readingFor) logCompare(r scan.Reading) bool {
+// reads for a checksum in the engine's log and every such file in the run's.
+// end is whether r ends it.
+func (w *readingFor) logCompare(r scan.Reading, end bool) {
 	if r.Stage != scan.StageCompare {
-		return false
+		return
 	}
 	name := w.job.Name
-	end := r.Done == r.Total && r.Path == ""
 	now := time.Now()
 	if w.began.IsZero() {
 		w.began = now
@@ -1704,7 +1664,6 @@ func (w *readingFor) logCompare(r scan.Reading) bool {
 		}
 		w.note(history.CompareKind, "", "", plan.Because("compared", "checksums", strconv.Itoa(w.read), "period", period(took), "seconds", seconds(took)))
 	}
-	return end
 }
 
 // note writes a line about the run itself into its log.
@@ -1733,7 +1692,11 @@ func (w *readingFor) sendHeld() {
 // overtake a newer one.
 func (w *readingFor) send(r scan.Reading, now time.Time) {
 	w.last, w.stage, w.held = now, r, nil
-	w.runner.publish(Event{Job: w.job.Name, JobID: w.job.Key(), Phase: "progress", Stage: string(r.Stage), Side: r.Side, Done: r.Done, Total: r.Total, Guess: r.Guess, Path: r.Path})
+	phase := "progress"
+	if w.preview {
+		phase = "previewing"
+	}
+	w.runner.publish(Event{Job: w.job.Name, JobID: w.job.Key(), Phase: phase, Stage: string(r.Stage), Side: r.Side, Done: r.Done, Total: r.Total, Guess: r.Guess, Path: r.Path})
 }
 
 // stop drops what is held back, since once the run is over a late reading
@@ -1824,6 +1787,10 @@ func (r *Runner) track(ev Event) {
 		}
 	case "finished":
 		delete(r.going, ev.Key())
+	case "previewing":
+		if p := r.previews[ev.Key()]; p != nil {
+			p.at = ev
+		}
 	}
 }
 
