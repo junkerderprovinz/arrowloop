@@ -1264,7 +1264,10 @@ function RelayCard({
         <Badge label={state.label} tone={state.tone} />
       </View>
       <Body>{mode === "project" ? t(copy.sentence, { host }) : t(copy.sentence)}</Body>
-      {mode !== "off" && relay.usage ? <Body muted>{usageLine(relay.usage, t, lang)}</Body> : null}
+      {/* The project relay's own limits, which an own relay still dialled
+          through the project's must not show as its own. */}
+      {form === "project" ? <Body>{t("relay.projectLimit")}</Body> : null}
+      {form === "project" && relay.usage ? <Body muted>{usageLine(relay.usage, t, lang)}</Body> : null}
       <Body>
         <Text style={[styles.strong, { color: p.text }]}>{t("relay.needLabel")} </Text>
         {t(copy.need)}

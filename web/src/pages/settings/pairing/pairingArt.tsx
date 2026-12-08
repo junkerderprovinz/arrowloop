@@ -420,7 +420,7 @@ export function RouteGlyph({ kind }: { kind: RelayForm | 'relay' }) {
 }
 
 /** The glyph at the start of a fact line on the relay card. */
-export function FactGlyph({ kind }: { kind: 'need' | 'sees' | 'hidden' | 'lock' | 'shield' }) {
+export function FactGlyph({ kind }: { kind: 'need' | 'limit' | 'sees' | 'hidden' | 'lock' | 'shield' }) {
   const common = {
     viewBox: '0 0 16 16',
     width: 16,
@@ -439,6 +439,14 @@ export function FactGlyph({ kind }: { kind: 'need' | 'sees' | 'hidden' | 'lock' 
         <svg {...common}>
           <path d="M5 2.5h6M5 2.5a1 1 0 0 0-1 1V14h8V3.5a1 1 0 0 0-1-1" />
           <path d="M6.2 7.3l1.3 1.3 2.4-2.6M6.2 11h3.6" />
+        </svg>
+      )
+    case 'limit':
+      return (
+        <svg {...common}>
+          <path d="M2.2 11.8a5.8 5.8 0 1 1 11.6 0" />
+          <path d="M8 11.8l2.7-3.4" />
+          <circle cx="8" cy="11.8" r="1" fill="currentColor" stroke="none" />
         </svg>
       )
     case 'sees':
