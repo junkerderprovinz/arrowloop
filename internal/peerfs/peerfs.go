@@ -89,6 +89,10 @@ var ErrRelayLimit = errors.New("the relay has carried all it allows for this gro
 // ArrowLoop 3.2.0.
 var ErrNoBridges = errors.New("the relay of this group is too old to carry files, so files to and from the paired device wait until ParleyPort or ArrowLoop is updated where the relay runs, or until the two devices reach each other directly")
 
+// ErrBrokeOff is what a file to or from a paired device fails with when the
+// connection it was crossing closed under it while the run went on.
+var ErrBrokeOff = errors.New("the connection was lost while a file was on its way to or from the paired device")
+
 var using struct {
 	sync.Mutex
 	current func() Peer
@@ -338,12 +342,20 @@ func CarriesFiles(ctx context.Context, remote string) error {
 // file. The relay's limit and a relay without bridges are named plainly and
 // stop the run, since no file gets through until the relay carries again or
 // is updated, and the rest reads as a connection that did not get through.
-func carried(err error) error {
+//
+// A bridge the relay closes under an upload loses its reason: the HTTP client
+// across it reports its own write, which the closing cancelled. That is no
+// stop of the run's, so it reads as a lost connection, the run asks again, and
+// the relay names its limit when it refuses the next bridge.
+func carried(ctx context.Context, err error) error {
 	if relayLimited(err) {
 		return fserrors.FatalError(ErrRelayLimit)
 	}
 	if errors.Is(err, group.ErrNotDirect) && noBridges.MatchString(err.Error()) {
 		return fserrors.FatalError(ErrNoBridges)
+	}
+	if ctx.Err() == nil && errors.Is(err, group.ErrUnreachable) && errors.Is(err, context.Canceled) {
+		return ErrBrokeOff
 	}
 	for _, lost := range []error{group.ErrNotDirect, group.ErrUnreachable, relay.ErrAway, relay.ErrCutOff} {
 		if errors.Is(err, lost) {
@@ -408,7 +420,7 @@ func (f *Fs) call(ctx context.Context, method, name string, query url.Values, bo
 	err = again(ctx, func() error {
 		status, b, err := p.Call(ctx, f.opt.Member, method, target, raw)
 		if err != nil {
-			return carried(err)
+			return carried(ctx, err)
 		}
 		answer = b
 		if status < 200 || status > 299 {

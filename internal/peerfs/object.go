@@ -89,7 +89,7 @@ func (o *Object) Open(ctx context.Context, options ...fs.OpenOption) (io.ReadClo
 	err = again(ctx, func() error {
 		status, b, err := p.Stream(ctx, o.fs.opt.Member, target)
 		if err != nil {
-			return carried(err)
+			return carried(ctx, err)
 		}
 		if status == http.StatusOK {
 			body = b
@@ -147,7 +147,7 @@ func (o *Object) Update(ctx context.Context, in io.Reader, src fs.ObjectInfo, op
 	// again.
 	status, answer, err := p.Upload(ctx, o.fs.opt.Member, target, in, size)
 	if err != nil {
-		return carried(err)
+		return carried(ctx, err)
 	}
 	if status != http.StatusOK {
 		return refusal(status, answer)

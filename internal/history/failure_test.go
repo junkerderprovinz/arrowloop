@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/junkerderprovinz/arrowloop/internal/history"
+	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 )
 
 func TestARunSaysWhatKindOfFailureItEndedWith(t *testing.T) {
@@ -30,5 +31,15 @@ func TestARunThatWorkedNamesNoFailure(t *testing.T) {
 	}
 	if strings.Contains(string(out), "Failure") {
 		t.Errorf("a run without an error carries a failure: %s", out)
+	}
+}
+
+func TestARunTheRelayRefusedNamesItsLimit(t *testing.T) {
+	out, err := json.Marshal(history.Run{Job: "exchange", Err: peerfs.ErrRelayLimit.Error()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(out), `"Failure":{"code":"relayLimit"}`) {
+		t.Errorf("the run's JSON names no relay limit: %s", out)
 	}
 }

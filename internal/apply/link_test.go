@@ -301,6 +301,46 @@ func TestAFailureTheBackendCallsFatalStopsTheRunAtTheFirstFile(t *testing.T) {
 	}
 }
 
+// bridged is a paired device across the relay, which closes the bridge under
+// the first upload and opens none after it.
+type bridged struct{ flaky }
+
+func (b *bridged) Put(_ context.Context, in io.Reader, _ rclonefs.ObjectInfo, _ ...rclonefs.OpenOption) (rclonefs.Object, error) {
+	if b.puts.Add(1) == 1 {
+		_, _ = io.CopyN(io.Discard, in, 4)
+		return nil, peerfs.ErrBrokeOff
+	}
+	return nil, fserrors.FatalError(peerfs.ErrRelayLimit)
+}
+
+func TestARelayThatStopsCarryingDuringAnUploadEndsTheRunWithItsLimit(t *testing.T) {
+	quickly(t)
+	j := newCopyJob(t)
+	j.ends.Right = &bridged{flaky{Fs: j.ends.Right}}
+
+	res, err := Run(context.Background(), j.ends, j.db, j.films(t, 3), plan.Options{ModWindow: 2 * time.Second, Transfers: 1})
+	if !errors.Is(err, peerfs.ErrRelayLimit) {
+		t.Fatalf("run = %v, want the relay's limit", err)
+	}
+	if f := failure.Of(failure.Reason(err)); f == nil || f.Code != failure.RelayLimit {
+		t.Errorf("the run records %q, which reads as %+v", failure.Reason(err), f)
+	}
+	if n := skips(res); n != 0 {
+		t.Errorf("the run left %d files for later rather than name the relay's limit", n)
+	}
+}
+
+func TestARunRefusedByTheRelayAtTheStartNamesItsLimit(t *testing.T) {
+	quickly(t)
+	j := newCopyJob(t)
+	j.ends.Right = &flaky{Fs: j.ends.Right, refuse: fserrors.FatalError(peerfs.ErrRelayLimit)}
+
+	_, err := Run(context.Background(), j.ends, j.db, j.films(t, 3), plan.Options{ModWindow: 2 * time.Second, Transfers: 1})
+	if f := failure.Of(failure.Reason(err)); f == nil || f.Code != failure.RelayLimit {
+		t.Errorf("the run records %q, which reads as %+v", failure.Reason(err), f)
+	}
+}
+
 func TestAFileTheServerRefusesIsStillLeftForLater(t *testing.T) {
 	quickly(t)
 	j := newCopyJob(t)

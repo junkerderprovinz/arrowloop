@@ -97,6 +97,12 @@ describe('a failed run in words', () => {
     expect(sayFailure(raw, { code: 'relayLimit' }, tIn(de), 'de')).toEqual({ said: de['failure.relayLimit'] })
   })
 
+  it('says a run the relay refused at the start in German, as the run records it', () => {
+    const raw =
+      'the relay has carried all it allows for this group today or for everyone this month, so files to and from the paired device wait until it carries again or until the two devices reach each other directly'
+    expect(sayFailure(raw, { code: 'relayLimit' }, tIn(de), 'de')).toEqual({ said: de['failure.relayLimit'] })
+  })
+
   it('names the files left for later twice under its sentence', () => {
     const failure = { code: 'leftTwice', params: { output: 'photo.jpg (copy failed)' } }
     expect(sayFailure('left for later in two runs in a row: photo.jpg (copy failed)', failure, tIn(de), 'de')).toEqual({
