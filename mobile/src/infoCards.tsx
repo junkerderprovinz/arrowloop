@@ -2,7 +2,6 @@ import type { ComponentText } from "@glimstone/core/componentTexts";
 import { componentRows, numberLink, updateLine, whatsNewLabel, withApp, type ComponentRow, type UpdateState } from "@glimstone/core/versionCards";
 import { Linking, StyleSheet, Text, View } from "react-native";
 
-import { componentOrder } from "../../web/src/lib/componentOrder";
 import { GLIMSTONE_REPO, REPO } from "../../web/src/lib/donate";
 import { GLIMSTONE_VERSION } from "./glimstone/version";
 import { Glyph } from "./glyphs";
@@ -58,7 +57,7 @@ export function ComponentsSection({ words, rows, hue }: { words: ComponentText; 
   return (
     <Section title={w.title} hint={withApp(w.hint, "ArrowLoop")} hue={hue}>
       <View style={styles.rows}>
-        {componentOrder(componentRows([...rows, design])).map((row) => (
+        {componentRows([...rows, design]).map((row) => (
           <View key={row.name} style={styles.row}>
             <View style={styles.name}>
               <Text style={[styles.part, { color: p.text }]}>{row.name}</Text>

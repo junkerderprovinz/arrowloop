@@ -208,10 +208,8 @@ export function FortressSection({
     }
   }
 
-  // GlimStone's grid puts a lone card in half the row, where every other card
-  // on Pairing takes the whole width.
   return (
-    <div id="fortress" data-new="fortress-card" className="flex scroll-mt-6 flex-col gap-8 [&_.glim-fortress-grid]:grid-cols-1">
+    <div id="fortress" data-new="fortress-card" className="flex scroll-mt-6 flex-col gap-8">
       {fortress.joined && (
         <FortressPairing
           text={{ ...text, pairing: t('fortress.title') }}

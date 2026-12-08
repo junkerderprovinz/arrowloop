@@ -676,6 +676,33 @@ export function IconLayoutFlat(props: SVGProps<SVGSVGElement>) {
   )
 }
 
+/** Ground tone, neutral. Drawn for GlimStone. */
+export function IconToneNeutral(props: SVGProps<SVGSVGElement>) {
+  return (
+    <G box="0 0 14 14" line="IconToneNeutral" {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M2.6 0H11.4A2.6 2.6 0 0 1 14 2.6V11.4A2.6 2.6 0 0 1 11.4 14H2.6A2.6 2.6 0 0 1 0 11.4V2.6A2.6 2.6 0 0 1 2.6 0ZM2.9 1.6H11.1A1.3 1.3 0 0 1 12.4 2.9V11.1A1.3 1.3 0 0 1 11.1 12.4H2.9A1.3 1.3 0 0 1 1.6 11.1V2.9A1.3 1.3 0 0 1 2.9 1.6Z" />
+    </G>
+  )
+}
+
+/** Ground tone, soft. Drawn for GlimStone. */
+export function IconToneSoft(props: SVGProps<SVGSVGElement>) {
+  return (
+    <G box="0 0 14 14" line="IconToneSoft" {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M2.6 0H11.4A2.6 2.6 0 0 1 14 2.6V11.4A2.6 2.6 0 0 1 11.4 14H2.6A2.6 2.6 0 0 1 0 11.4V2.6A2.6 2.6 0 0 1 2.6 0ZM2.9 1.6H11.1A1.3 1.3 0 0 1 12.4 2.9V11.1A1.3 1.3 0 0 1 11.1 12.4H2.9A1.3 1.3 0 0 1 1.6 11.1V2.9A1.3 1.3 0 0 1 2.9 1.6ZM5.4 7A1.6 1.6 0 1 0 8.6 7A1.6 1.6 0 1 0 5.4 7Z" />
+    </G>
+  )
+}
+
+/** Ground tone, strong. Drawn for GlimStone. */
+export function IconToneStrong(props: SVGProps<SVGSVGElement>) {
+  return (
+    <G box="0 0 14 14" line="IconToneStrong" {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M2.6 0H11.4A2.6 2.6 0 0 1 14 2.6V11.4A2.6 2.6 0 0 1 11.4 14H2.6A2.6 2.6 0 0 1 0 11.4V2.6A2.6 2.6 0 0 1 2.6 0ZM2.9 1.6H11.1A1.3 1.3 0 0 1 12.4 2.9V11.1A1.3 1.3 0 0 1 11.1 12.4H2.9A1.3 1.3 0 0 1 1.6 11.1V2.9A1.3 1.3 0 0 1 2.9 1.6ZM4.9 4H9.1A0.9 0.9 0 0 1 10 4.9V9.1A0.9 0.9 0 0 1 9.1 10H4.9A0.9 0.9 0 0 1 4 9.1V4.9A0.9 0.9 0 0 1 4.9 4Z" />
+    </G>
+  )
+}
+
 /** Light off, the plain shadows. Drawn for GlimStone. */
 export function IconLightOff(props: SVGProps<SVGSVGElement>) {
   return (
@@ -1205,6 +1232,9 @@ const LINE: Record<string, string> = {
   IconRowComfortable: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M3 12h18\" />",
   IconLayoutCards: "<path d=\"M7 2h10\" /><path d=\"M5 6h14\" /><rect width=\"18\" height=\"12\" x=\"3\" y=\"10\" rx=\"2\" />",
   IconLayoutFlat: "<path d=\"M21 5H3\" /><path d=\"M15 12H3\" /><path d=\"M17 19H3\" />",
+  IconToneNeutral: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />",
+  IconToneSoft: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><circle cx=\"12\" cy=\"12\" r=\"1\" />",
+  IconToneStrong: "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /><rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" rx=\"1\" />",
   IconLightOff: "<path d=\"M16.8 11.2c.8-.9 1.2-2 1.2-3.2a6 6 0 0 0-9.3-5\" /><path d=\"m2 2 20 20\" /><path d=\"M6.3 6.3a4.67 4.67 0 0 0 1.2 5.2c.7.7 1.3 1.5 1.5 2.5\" /><path d=\"M9 18h6\" /><path d=\"M10 22h4\" />",
   IconLightEdge: "<path d=\"M14 21h1\" /><path d=\"M21 14v1\" /><path d=\"M21 19a2 2 0 0 1-2 2\" /><path d=\"M21 9v1\" /><path d=\"M3 14v1\" /><path d=\"M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2\" /><path d=\"M3 9v1\" /><path d=\"M5 21a2 2 0 0 1-2-2\" /><path d=\"M9 21h1\" />",
   IconLightGlow: "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" />",

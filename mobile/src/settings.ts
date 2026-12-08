@@ -1,6 +1,17 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useState } from "react";
-import { DEFAULT_LIGHT, DEFAULT_SHAPE, LIGHT_STORED, SHAPES_STORED, type Light, type Shape } from "../../web/src/lib/appearance";
+import {
+  DEFAULT_LIGHT,
+  DEFAULT_SHAPE,
+  DEFAULT_TONE_STRENGTH,
+  LIGHT_STORED,
+  SHAPES_STORED,
+  TONE_STRENGTHS,
+  type Light,
+  type Shape,
+  type ToneStrength,
+} from "../../web/src/lib/appearance";
+import { validHex } from "../../web/src/lib/contrast";
 import { DEFAULT_LAYOUT, LAYOUTS, type Layout } from "@glimstone/core/appearance";
 import { DEFAULT_GLYPHS, GLYPH_STYLES, type GlyphStyle } from "../../web/src/lib/glyphStyle";
 import { api } from "./api";
@@ -40,6 +51,9 @@ export interface Appearance {
   /** True black under the dark look, for OLED and AMOLED screens. */
   oled: boolean;
   accent: string;
+  /** The ground tone the stone leans toward, or none while it follows the accent. */
+  tone: string | undefined;
+  toneStrength: ToneStrength;
   rainbow: boolean;
   /**
    * The rainbow's colours. Empty means the shipped defaults, so an untouched
@@ -97,6 +111,8 @@ export const DEFAULT_APPEARANCE: Appearance = {
   theme: "system",
   oled: false,
   accent: "#FCC419",
+  tone: undefined,
+  toneStrength: DEFAULT_TONE_STRENGTH,
   rainbow: false,
   palette: [],
   rainbowRotate: false,
@@ -138,6 +154,8 @@ export async function loadAppearance(): Promise<Appearance> {
       if (!LIGHT_STORED.includes(stored.light as Light)) delete stored.light;
       if (!GLYPH_STYLES.includes(stored.glyphs as GlyphStyle)) delete stored.glyphs;
       if (!LAYOUTS.includes(stored.layout as Layout)) delete stored.layout;
+      if (!validHex(stored.tone)) delete stored.tone;
+      if (!TONE_STRENGTHS.includes(stored.toneStrength as ToneStrength)) delete stored.toneStrength;
       if (!Array.isArray(stored.settingsOrder)) delete stored.settingsOrder;
       if (!Array.isArray(stored.closedNotices)) delete stored.closedNotices;
       stored.pickedJobView = storedJobView(stored);

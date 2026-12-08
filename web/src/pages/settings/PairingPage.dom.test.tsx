@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 // The Pairing tile walks one instance through making the twelve words and
 // another through entering them, then lists who waits for approval.
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -297,7 +300,12 @@ describe('the Pairing tile', () => {
     expect(within(card).getByRole('button', { name: 'Join a fortress' })).toBeTruthy()
     const section = document.getElementById('fortress')!
     expect(section.getAttribute('data-new')).toBe('fortress-card')
-    expect(section.className).toContain('[&_.glim-fortress-grid]:grid-cols-1')
+    // jsdom lays nothing out, so the width rests on the card standing alone in
+    // GlimStone's grid, whose auto-fit columns give a lone card the whole row.
+    expect(card.parentElement?.classList.contains('glim-fortress-grid')).toBe(true)
+    expect(card.parentElement?.children).toHaveLength(1)
+    const tokens = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'tokens.css'), 'utf8')
+    expect(tokens).toMatch(/\.glim-fortress-grid\s*\{[^}]*grid-template-columns:\s*repeat\(auto-fit,/)
   })
 
   it('points to the fortress card further down for the phrase once this instance is in one', async () => {

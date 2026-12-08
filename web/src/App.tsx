@@ -43,9 +43,9 @@ import { GoTo, type Place } from './lib/goTo'
 import { LiveJobs } from './lib/live'
 import { OpenJob } from './lib/openJob'
 import { Places } from './lib/places'
-import { applyAccent, applyLayout, applyLight, applyRainbow, applyShape, cacheAppearance, DEFAULT_LAYOUT, DEFAULT_LIGHT, DEFAULT_SHAPE, rainbowState, type Layout, type Light, type RainbowState, type Shape } from './lib/appearance'
-import { applyGlyphs, DEFAULT_GLYPHS, type GlyphStyle } from './lib/glyphStyle'
-import { storedLook } from './lib/look'
+import { applyRainbow, DEFAULT_LAYOUT, DEFAULT_LIGHT, DEFAULT_SHAPE, DEFAULT_TONE_STRENGTH, rainbowState, type Layout, type Light, type RainbowState, type Shape, type ToneStrength } from './lib/appearance'
+import { DEFAULT_GLYPHS, type GlyphStyle } from './lib/glyphStyle'
+import { applyLook, storedLook } from './lib/look'
 import { applyDisco } from './lib/disco'
 import { getDisco, setDisco } from './lib/discoSetting'
 import { BOTTOM_BAR_AXIS, CONTROL_AXES, getLabelMode, labelModeChanged, setLabelMode, type LabelAxis, type LabelMode } from './lib/controls'
@@ -175,6 +175,8 @@ export function App({ signOut = false }: { signOut?: boolean }) {
   const [light, setLight] = useState<Light>(() => storedLook().light ?? DEFAULT_LIGHT)
   const [glyphs, setGlyphs] = useState<GlyphStyle>(() => storedLook().glyphs ?? DEFAULT_GLYPHS)
   const [layout, setLayout] = useState<Layout>(() => storedLook().layout ?? DEFAULT_LAYOUT)
+  const [tone, setTone] = useState<string | undefined>(() => storedLook().tone)
+  const [toneStrength, setToneStrength] = useState<ToneStrength>(() => storedLook().toneStrength ?? DEFAULT_TONE_STRENGTH)
   const [rainbow, setRainbow] = useState<RainbowState>(rainbowState)
   const [motion, setMotionState] = useState<MotionIntensity>(getMotion)
   const [disco, setDiscoState] = useState(getDisco)
@@ -395,13 +397,8 @@ export function App({ signOut = false }: { signOut?: boolean }) {
     return followDevice(theme)
   }, [theme])
   useEffect(() => {
-    applyShape(shape)
-    applyAccent(accent)
-    applyLight(light)
-    applyGlyphs(glyphs)
-    applyLayout(layout)
-    cacheAppearance(shape, accent, rainbow, undefined, light, glyphs, layout)
-  }, [shape, accent, rainbow, light, glyphs, layout])
+    applyLook({ shape, accent, rainbow, light, glyphs, layout, tone, toneStrength })
+  }, [shape, accent, rainbow, light, glyphs, layout, tone, toneStrength])
 
   useEffect(() => {
     applyRainbow(rainbow)
@@ -463,6 +460,10 @@ export function App({ signOut = false }: { signOut?: boolean }) {
     onShape: setShape,
     accent,
     onAccent: setAccent,
+    tone,
+    onTone: setTone,
+    toneStrength,
+    onToneStrength: setToneStrength,
     light,
     onLight: setLight,
     glyphs,

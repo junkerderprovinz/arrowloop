@@ -1,7 +1,10 @@
 // GlimStone's stone ramps as tokens.css writes them, one per look the phone
 // draws. stone.test.ts holds them to @glimstone/core's colour tokens.
 
-/** A stone step as tokens.css writes it: the OKLab lightness, and the share of the accent's chroma with its cap. */
+import type { ToneStrength } from "../../web/src/lib/appearance.ts";
+import { stoneOf } from "../../web/src/lib/oklab.ts";
+
+/** A stone step as tokens.css writes it: the OKLab lightness, and the share of the tone's chroma with its cap. */
 export type Step = [lightness: number, share: number, cap: number];
 
 /** The share and cap most steps take. */
@@ -75,3 +78,11 @@ export const DEEP_FIELD = { light: "rgba(0, 0, 0, 0.06)", dark: "rgba(255, 255, 
 
 /** How much of the accent's chroma the hover takes. */
 export const HOVER_CHROMA = 0.22;
+
+/** How far each strength takes the stone's share of the tone and its cap. */
+export const TONE_STRENGTH: Record<ToneStrength, number> = { neutral: 0, soft: 1, strong: 3 };
+
+/** A stone step in the ground tone's hue, which is the accent's until the tone is set. */
+export function stoneStep(step: Step, accent: string, tone: string | undefined, strength: ToneStrength): string {
+  return stoneOf(tone ?? accent, ...step, TONE_STRENGTH[strength]);
+}
