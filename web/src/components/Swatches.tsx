@@ -29,7 +29,8 @@ function Disc({
   /** Whether this swatch's own colour is the one currently in force. */
   active?: boolean
   onSelect?: () => void
-  onEdit: (anchor: HTMLButtonElement, hex: string) => void
+  /** Opens the picker on the swatch. A preset has none, since nobody paints over it. */
+  onEdit?: (anchor: HTMLButtonElement, hex: string) => void
 }) {
   const button = useRef<HTMLButtonElement>(null)
   return (
@@ -48,7 +49,7 @@ function Disc({
         data-tip={label}
         aria-label={label}
         aria-pressed={active}
-        onClick={() => button.current && onEdit(button.current, hex)}
+        onClick={() => button.current && onEdit?.(button.current, hex)}
         className="h-7 w-7"
         style={{ background: hex, borderRadius: 'var(--radius-pill)' }}
       />
@@ -98,39 +99,35 @@ function SystemDisc({
 }
 
 /**
- * The accent row. One click selects a swatch and opens the picker on it: the
- * inner button opens the picker and the click bubbles to the wrapper, which
- * selects. Each swatch holds its own colour, so an edited one keeps it after
- * another is chosen.
+ * The accent row, as GlimStone's AccentChoice draws it: the device's own
+ * colour behind the wand where it gives one, the presets as fixed examples
+ * that a click chooses, and last a swatch of one's own that opens the picker.
+ * Presets stay fixed, so Blue is the same blue on every device.
  */
 export function AccentSwatches({
   presets,
-  slots,
   value,
   system,
+  text,
   onChange,
-  onSlots,
   disabled,
 }: {
   presets: { name: string; hex: string }[]
-  /** The colour each swatch holds, edited or not. */
-  slots: string[]
   /** A hex, or SYSTEM_ACCENT while the device's colour is chosen. */
   value: string
   /** The device's colour, where it has one, which puts the wand swatch first. */
   system?: { hex: string; name: string; tip: string }
+  /** GlimStone's words for the own swatch, in the reader's language. */
+  text: { own: string; ownHint: string }
   onChange: (hex: string) => void
-  onSlots: (next: string[]) => void
   /** Set while the rainbow is on, when the palette decides the colours. */
   disabled?: boolean
 }) {
-  // A value no swatch holds came from outside (an older setting), and belongs
-  // to the swatch nearest to it. The system mode belongs to no preset, even
-  // where the device has none and the default shows.
   const systemChosen = value === SYSTEM_ACCENT
-  const same = slots.findIndex((hex) => hex.toUpperCase() === value.toUpperCase())
-  const owner = systemChosen ? -1 : same >= 0 ? same : nearest(slots, value)
-  const text = usePickerText()
+  const preset = systemChosen ? -1 : presets.findIndex((p) => p.hex.toUpperCase() === value.toUpperCase())
+  const mixed = systemChosen || preset >= 0 ? undefined : value
+  const picker = usePickerText()
+  const own = useRef<HTMLButtonElement>(null)
 
   return (
     <div
@@ -145,29 +142,39 @@ export function AccentSwatches({
           onSelect={() => onChange(SYSTEM_ACCENT)}
         />
       )}
-      {slots.map((hex, i) => (
-        <Disc
-          key={i}
-          hex={hex}
-          // An edited swatch no longer shows its preset, so it is named by its hex.
-          label={
-            hex.toUpperCase() === presets[i]?.hex.toUpperCase() ? (presets[i]?.name ?? hex) : hex.toUpperCase()
-          }
-          active={i === owner}
-          onSelect={() => onChange(hex)}
-          onEdit={(anchor, current) =>
-            openColorPickerPopover(
-              anchor,
-              current,
-              (next) => {
-                onSlots(slots.map((h, j) => (j === i ? next : h)))
-                onChange(next)
-              },
-              { text },
-            )
-          }
-        />
+      {presets.map((p, i) => (
+        <Disc key={p.hex} hex={p.hex} label={p.name} active={i === preset} onSelect={() => onChange(p.hex)} />
       ))}
+      <span
+        className="inline-flex transition-transform hover:scale-110"
+        style={{
+          borderRadius: 'var(--radius-pill)',
+          border: '2px solid',
+          borderColor: mixed ? 'var(--stone-text)' : 'var(--stone-border)',
+        }}
+      >
+        {/* Wears the rainbow's colours until a colour is mixed, then that one. */}
+        <button
+          ref={own}
+          type="button"
+          data-tip={mixed ? mixed.toUpperCase() : text.ownHint}
+          aria-label={mixed ? mixed.toUpperCase() : text.own}
+          aria-pressed={!!mixed}
+          onClick={() =>
+            own.current &&
+            openColorPickerPopover(own.current, mixed ?? (systemChosen ? (system?.hex ?? presets[0]!.hex) : value), onChange, {
+              text: picker,
+            })
+          }
+          className="h-7 w-7"
+          style={{
+            background:
+              mixed ??
+              'conic-gradient(var(--rb-0), var(--rb-1), var(--rb-2), var(--rb-3), var(--rb-4), var(--rb-5), var(--rb-6), var(--rb-7), var(--rb-0))',
+            borderRadius: 'var(--radius-pill)',
+          }}
+        />
+      </span>
     </div>
   )
 }
@@ -212,31 +219,4 @@ export function PaletteSwatches({
       ))}
     </div>
   )
-}
-
-/**
- * Which preset a live colour belongs to, by squared distance in RGB. The
- * presets are widely separated hues, so a perceptual space would gain nothing.
- */
-function nearest(presets: string[], value: string): number {
-  const target = rgb(value)
-  let best = 0
-  let bestDistance = Number.POSITIVE_INFINITY
-  presets.forEach((hex, i) => {
-    const c = rgb(hex)
-    const d = (c.r - target.r) ** 2 + (c.g - target.g) ** 2 + (c.b - target.b) ** 2
-    if (d < bestDistance) {
-      bestDistance = d
-      best = i
-    }
-  })
-  return best
-}
-
-function rgb(hex: string): { r: number; g: number; b: number } {
-  const clean = hex.replace('#', '')
-  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean
-  const n = Number.parseInt(full, 16)
-  if (Number.isNaN(n)) return { r: 0, g: 0, b: 0 }
-  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 }
 }

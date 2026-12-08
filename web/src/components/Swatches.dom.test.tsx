@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '../lib/i18n'
-import { storedLook, storedSlots, storeSlots } from '../lib/look'
+import { storedLook } from '../lib/look'
 import { AccentSwatches, PaletteSwatches } from './Swatches'
 
 const presets = [
@@ -18,32 +18,35 @@ afterEach(() => {
   localStorage.clear()
 })
 
-describe('the accent swatches', () => {
-  it('keep an edited colour after another swatch is chosen', () => {
-    const onChange = vi.fn()
-    const slots = ['#FCC419', '#123456', '#6FDC8C']
-    render(
-      <AccentSwatches presets={presets} slots={slots} value="#6FDC8C" onChange={onChange} onSlots={vi.fn()} />,
-    )
-    const edited = screen.getByRole('button', { name: '#123456' })
-    expect(edited.style.background).toBe('rgb(18, 52, 86)')
-    expect(screen.getByRole('button', { name: 'Green' }).getAttribute('aria-pressed')).toBe('true')
+const own = { own: 'Own colour', ownHint: 'Mix a colour of your own' }
 
-    fireEvent.click(edited.parentElement as HTMLElement)
-    expect(onChange).toHaveBeenLastCalledWith('#123456')
+describe('the accent swatches', () => {
+  it('hold the presets as fixed examples that a click only chooses', () => {
+    const onChange = vi.fn()
+    render(<AccentSwatches presets={presets} value="#FCC419" text={own} onChange={onChange} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Blue' }).parentElement as HTMLElement)
+    expect(onChange).toHaveBeenLastCalledWith('#1D99F3')
+    expect(document.querySelector('.glim-picker-popover')).toBeNull()
   })
 
-  it('give a colour no swatch holds to the nearest one', () => {
-    render(
-      <AccentSwatches
-        presets={presets}
-        slots={presets.map((p) => p.hex)}
-        value="#1E9AF0"
-        onChange={vi.fn()}
-        onSlots={vi.fn()}
-      />,
-    )
-    expect(screen.getByRole('button', { name: 'Blue' }).getAttribute('aria-pressed')).toBe('true')
+  it('end with a swatch of your own that opens the picker on the colour in force', () => {
+    const onChange = vi.fn()
+    render(<AccentSwatches presets={presets} value="#1D99F3" text={own} onChange={onChange} />)
+    const buttons = screen.getAllByRole('button')
+    const mine = screen.getByRole('button', { name: 'Own colour' })
+    expect(buttons[buttons.length - 1]).toBe(mine)
+    expect(mine.getAttribute('data-tip')).toBe('Mix a colour of your own')
+    fireEvent.click(mine)
+    expect(document.querySelector('.glim-picker-popover')).toBeTruthy()
+    expect((screen.getByRole('textbox', { name: 'Hex code' }) as HTMLInputElement).value).toBe('#1D99F3')
+  })
+
+  it('wear a mixed colour on the own swatch, named by its hex, with no preset marked', () => {
+    render(<AccentSwatches presets={presets} value="#123456" text={own} onChange={vi.fn()} />)
+    const mine = screen.getByRole('button', { name: '#123456' })
+    expect(mine.getAttribute('aria-pressed')).toBe('true')
+    expect(mine.style.background).toBe('rgb(18, 52, 86)')
+    for (const p of presets) expect(screen.getByRole('button', { name: p.name }).getAttribute('aria-pressed')).toBe('false')
   })
 })
 
@@ -55,11 +58,10 @@ describe('the system colour swatch', () => {
     render(
       <AccentSwatches
         presets={presets}
-        slots={presets.map((p) => p.hex)}
         value="#FCC419"
         system={system}
         onChange={onChange}
-        onSlots={vi.fn()}
+        text={own}
       />,
     )
     const swatch = screen.getByRole('button', { name: 'System colour' })
@@ -75,11 +77,10 @@ describe('the system colour swatch', () => {
     render(
       <AccentSwatches
         presets={presets}
-        slots={presets.map((p) => p.hex)}
         value="system"
         system={system}
         onChange={vi.fn()}
-        onSlots={vi.fn()}
+        text={own}
       />,
     )
     expect(screen.getByRole('button', { name: 'System colour' }).getAttribute('aria-pressed')).toBe('true')
@@ -90,10 +91,9 @@ describe('the system colour swatch', () => {
     render(
       <AccentSwatches
         presets={presets}
-        slots={presets.map((p) => p.hex)}
         value="system"
         onChange={vi.fn()}
-        onSlots={vi.fn()}
+        text={own}
       />,
     )
     expect(screen.queryByRole('button', { name: 'System colour' })).toBeNull()
@@ -115,11 +115,6 @@ describe('the stored look', () => {
   it('drops a shape it does not know, so the default applies', () => {
     localStorage.setItem('glim-appearance', JSON.stringify({ shape: 'blob', accent: '#123456' }))
     expect(storedLook()).toEqual({ accent: '#123456' })
-  })
-
-  it('keeps each swatch colour and falls back to the preset for anything unreadable', () => {
-    storeSlots(['#123456', 'not a colour'])
-    expect(storedSlots(presets.map((p) => p.hex))).toEqual(['#123456', '#1D99F3', '#6FDC8C'])
   })
 })
 

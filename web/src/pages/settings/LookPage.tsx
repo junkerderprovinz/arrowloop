@@ -1,4 +1,4 @@
-import { settingsNavReordered } from '@glimstone/core'
+import { componentText, settingsNavReordered } from '@glimstone/core'
 import { useRef, useState, useSyncExternalStore } from 'react'
 
 import { Choice } from '../../components/Field'
@@ -72,9 +72,6 @@ export interface LookProps {
   onGlyphs: (next: GlyphStyle) => void
   layout: Layout
   onLayout: (next: Layout) => void
-  /** The colour each accent swatch holds. */
-  slots: string[]
-  onSlots: (next: string[]) => void
   rainbow: RainbowState
   onRainbow: (next: RainbowState) => void
   disco: boolean
@@ -187,8 +184,6 @@ export function LookPage({
   onGlyphs,
   layout,
   onLayout,
-  slots,
-  onSlots,
   rainbow,
   onRainbow,
   disco,
@@ -209,6 +204,7 @@ export function LookPage({
   pages?: readonly { id: string }[]
 }) {
   const { t } = useT()
+  const ownWords = componentText(lang).hueChoice
   const hiddenNotices = useClosedNoticeCount()
   const pins = useNavPins()
   const storm = useStormUnlock(motion, onMotion)
@@ -449,8 +445,6 @@ export function LookPage({
       {/* Accent and rainbow share one card, last, as in BombVault: the accent
           is the rainbow's position zero. */}
       <Card title={t('look.colors')} hueIndex={3}>
-        {/* The reset belongs to this row rather than to the card's action
-            slot: it resets only the accent. */}
         <div className="flex flex-wrap items-center gap-3">
           <span data-glim-label={t('look.accent')} className={`text-body ${rainbow.on ? 'text-off' : 'text-stone-text'}`}>
             {t('look.accent')}
@@ -459,20 +453,11 @@ export function LookPage({
             {/* Inert while the rainbow hands out the colours. */}
             <AccentSwatches
               presets={ACCENTS.map((a) => ({ ...a, name: accentName(t, a) }))}
-              slots={slots}
               value={accent}
               system={system ? { hex: system, name: t('look.systemAccent'), tip: t('look.systemAccentTip') } : undefined}
+              text={ownWords}
               onChange={onAccent}
-              onSlots={onSlots}
               disabled={rainbow.on}
-            />
-            <ResetBadge
-              tip={t('look.accentReset')}
-              disabled={rainbow.on || (accent === DEFAULT_ACCENT && slots.join() === PRESET_HEXES.join())}
-              onClick={() => {
-                onAccent(DEFAULT_ACCENT)
-                onSlots(PRESET_HEXES)
-              }}
             />
           </div>
         </div>
@@ -569,7 +554,7 @@ function OledRow({ theme }: { theme: ThemeChoice }) {
 }
 
 /**
- * The reset at the end of a row of colour swatches. Always rendered and
+ * The rainbow palette's reset, at the end of its row. Always rendered and
  * disabled when there is nothing to undo, so the row never changes length.
  *
  * The one control outside the colour engine, as in BombVault: in a row of
