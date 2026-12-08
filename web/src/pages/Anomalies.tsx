@@ -113,42 +113,45 @@ export function Anomalies({
         <Narrowed what={narrowing} onClear={() => setQuery('')} />
       </SeverityTiles>
 
-      <div data-new="finding-cards">
-        <Card title={tile === 'all' ? t('anomalies.all') : t(TILE_LABEL[tile])} hueIndex={0}>
-          <div ref={area} tabIndex={-1} className="relative flex flex-col gap-2.5 outline-none">
-            <ListSearch value={query} onChange={setQuery} placeholder={t('history.runSearch')} area={area} />
-            <ListHead heads={heads} sort={sort} onSort={setSort} page="anomalies" search />
-            {listing === null ? (
-              <Empty>{t('history.working')}</Empty>
-            ) : shown.length === 0 ? (
-              <Empty glyph={<IconAnomalies />}>{pool.length === 0 ? t('anomaly.none') : t('anomaly.noneShown')}</Empty>
-            ) : (
-              <ul className="flex flex-col gap-8">
-                {shown.map((f, i) => (
-                  <FindingCard
-                    key={f.id}
-                    finding={f}
-                    lead={i === 0}
-                    onChanged={onChanged}
-                    onAllowed={(name) => allowed.current.set(name, refused[name] ?? 0)}
-                  />
-                ))}
-              </ul>
-            )}
-          </div>
-          {/* What was closed lives in History, which logs what happened. */}
-          {closed.some((f) => !job || f.job === job) && (
-            <div className="flex justify-end">
-              <Button
-                label={t('anomalies.closedInHistory')}
-                labelKey="anomalies.closedInHistory"
-                glyph={<IconHistory />}
-                tone="subtle"
-                onClick={() => openHistory('findings')}
+      {/* The sort row stands over the cards with the cards' inset, so each
+          head lines up with what it sorts. */}
+      <div data-new="finding-cards" ref={area} tabIndex={-1} className="relative flex flex-col gap-3 outline-none">
+        <ListSearch value={query} onChange={setQuery} placeholder={t('history.runSearch')} area={area} />
+        <ListHead heads={heads} sort={sort} onSort={setSort} page="anomalies" search className="px-5" />
+        {listing === null ? (
+          <Card hueIndex={0}>
+            <Empty>{t('history.working')}</Empty>
+          </Card>
+        ) : shown.length === 0 ? (
+          <Card hueIndex={0}>
+            <Empty glyph={<IconAnomalies />}>{pool.length === 0 ? t('anomaly.none') : t('anomaly.noneShown')}</Empty>
+          </Card>
+        ) : (
+          <ul className="flex flex-col gap-4">
+            {shown.map((f, i) => (
+              <FindingCard
+                key={f.id}
+                finding={f}
+                lead={i === 0}
+                card
+                onChanged={onChanged}
+                onAllowed={(name) => allowed.current.set(name, refused[name] ?? 0)}
               />
-            </div>
-          )}
-        </Card>
+            ))}
+          </ul>
+        )}
+        {/* What was closed lives in History, which logs what happened. */}
+        {closed.some((f) => !job || f.job === job) && (
+          <div className="flex justify-end">
+            <Button
+              label={t('anomalies.closedInHistory')}
+              labelKey="anomalies.closedInHistory"
+              glyph={<IconHistory />}
+              tone="subtle"
+              onClick={() => openHistory('findings')}
+            />
+          </div>
+        )}
       </div>
 
 

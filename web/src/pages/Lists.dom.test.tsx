@@ -225,6 +225,46 @@ describe('the anomalies', () => {
     page()
     expect(screen.queryByText('Nothing open')).toBeNull()
   })
+
+  /** The card a node stands on, and whether that card carries a heading badge. */
+  const cardOf = (node: Element) => {
+    const card = node.closest('[data-glim="Card"]')
+    return { card, headed: !!card?.querySelector(':scope > .glim-panel-heading') }
+  }
+
+  it('gives every finding a card of its own, with no heading badge', () => {
+    page()
+    for (const id of ['c', 'w']) {
+      const { card, headed } = cardOf(document.getElementById(`finding-${id}`)!.querySelector('p')!)
+      expect(card).toBeTruthy()
+      expect(headed).toBe(false)
+      expect(card!.closest('[id^="finding-"]')?.id).toBe(`finding-${id}`)
+    }
+  })
+
+  it('keeps the sort row over the cards and outside them', () => {
+    page()
+    const head = screen.getByRole('columnheader', { name: 'Severity' })
+    expect(cardOf(head).card).toBeNull()
+    fireEvent.click(within(head).getByRole('button'))
+    expect([...document.querySelectorAll('[id^="finding-"]')].map((el) => el.id)).toEqual(['finding-w', 'finding-c'])
+  })
+
+  it('searches the cards from the keyboard', () => {
+    const photos = { ...finding('w', 'warning'), job: 'photos' }
+    wrap(<Anomalies listing={{ open: [finding('c', 'critical'), photos], closed: [] }} job="" refused={{}} onJob={() => undefined} onChanged={() => undefined} />)
+    fireEvent.keyDown(screen.getByRole('columnheader', { name: 'Severity' }), { key: 'p' })
+    expect(screen.getByRole('searchbox')).toBeTruthy()
+    expect(document.getElementById('finding-c')).toBeNull()
+    expect(document.getElementById('finding-w')).toBeTruthy()
+  })
+
+  it('says so on a card without a heading badge when nothing is open', () => {
+    wrap(<Anomalies listing={{ open: [], closed: [] }} job="" refused={{}} onJob={() => undefined} onChanged={() => undefined} />)
+    const { card, headed } = cardOf(screen.getByText('No open anomalies.'))
+    expect(card).toBeTruthy()
+    expect(headed).toBe(false)
+  })
 })
 
 describe('what the engine learned', () => {

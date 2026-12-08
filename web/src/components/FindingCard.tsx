@@ -4,6 +4,7 @@ import { FailureText } from './FailureText'
 import { Since } from './Since'
 import { Badge } from '../lib/glimstone/Badge'
 import { Button } from '../lib/glimstone/Button'
+import { Card } from '../lib/glimstone/Card'
 import { ConfirmWindow } from './ConfirmWindow'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { figures, filesHint, leadingAnswer, sentence, type Finding, type Severity } from '../lib/anomalies'
@@ -35,6 +36,7 @@ const BADGE_TONE: Record<Severity, 'fail' | 'warn' | 'neutral'> = {
 export function FindingCard({
   finding: f,
   lead = false,
+  card = false,
   onJobPage = false,
   onChanged,
   onAllowed,
@@ -42,6 +44,8 @@ export function FindingCard({
   finding: Finding
   /** The first card on the page, whose answer is the view's one filled button. */
   lead?: boolean
+  /** The finding stands on a card of its own rather than on the card of a list. */
+  card?: boolean
   /** The card stands on its job's own page, which needs no way to open it. */
   onJobPage?: boolean
   /** Asks for the findings again once an answer went out. */
@@ -171,8 +175,8 @@ export function FindingCard({
     ]
   }
 
-  return (
-    <li id={`finding-${f.id}`} className="flex min-w-0 scroll-mt-10 flex-col gap-2">
+  const body = (
+    <>
       <div className="flex flex-wrap items-center gap-2">
         {!f.open && f.outcome && <Badge tone="neutral">{t(`anomaly.outcome.${f.outcome}`)}</Badge>}
         <Badge tone={BADGE_TONE[f.severity]}>{t(`anomaly.severity.${f.severity}`)}</Badge>
@@ -270,6 +274,22 @@ export function FindingCard({
           }}
         />
       )}
+    </>
+  )
+
+  const column = 'flex min-w-0 flex-col gap-2'
+  if (!card) {
+    return (
+      <li id={`finding-${f.id}`} className={`${column} scroll-mt-10`}>
+        {body}
+      </li>
+    )
+  }
+  return (
+    <li id={`finding-${f.id}`} className="min-w-0 scroll-mt-10">
+      <Card hueIndex={0}>
+        <div className={column}>{body}</div>
+      </Card>
     </li>
   )
 }
