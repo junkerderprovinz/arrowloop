@@ -791,7 +791,7 @@ const ja: Translations = {
   'reason.afterCheckSame': '実行後に両側を確認しました: 一致しています。',
   'reason.afterCheckCarried': '実行後に両側を確認しました: もう一度の実行で残りを済ませ ({count})、今は一致しています。',
   'reason.afterCheckDiffer': '実行後に両側を確認しました: まだ違いがあります ({count})。実行の一覧に各ファイルが載っています。',
-  'reason.afterCheckFailed': '実行後に両側を確認できませんでした: {error}。',
+  'reason.afterCheckFailed': '実行後に両側を確認できませんでした：{error}。',
   'reason.stillDiffers': '実行ともう一度の実行のあとも、ここでは両側が異なります。次回の実行でもう一度試します。',
   'reason.writtenWhileCopied': 'このファイルはコピー中に{side}側で書き込まれていました。次回の実行でもう一度試します。{details}',
   'reason.connectionLost': '接続が切れました：{error}。',
