@@ -320,6 +320,96 @@ func TestADisagreementOnAPairNothingTouchedStillStopsTheRun(t *testing.T) {
 	}
 }
 
+// A person who goes on working during a long run can edit a file both sides
+// already agreed on. That says nothing about the engine, so the pair is left
+// for the next run and the rest of the run goes on.
+func TestAnAgreedPairEditedDuringTheRunIsLeftForTheNextRun(t *testing.T) {
+	j := newCopyJob(t)
+	p := &plan.Plan{}
+	for _, name := range []string{"notes.txt", "todo.txt"} {
+		writeAt(t, filepath.Join(j.left, name), "same words", j.stamp)
+		writeAt(t, filepath.Join(j.right, name), "same words", j.stamp)
+		seen := &scan.Entry{Path: name, Size: 10, Mod: j.stamp}
+		p.Agreed = append(p.Agreed, plan.Action{
+			Kind: plan.Copy, Path: name, Src: plan.Left, Dst: plan.Right, SrcPath: name, DstPath: name,
+			LeftNow: seen, RightNow: seen,
+		})
+	}
+	writeAt(t, filepath.Join(j.right, "notes.txt"), "other words, and more", time.Now())
+
+	res, err := j.run(context.Background(), p)
+	if err != nil {
+		t.Fatalf("an edit during the run stopped it: %v", err)
+	}
+	if len(res.Skipped) != 1 || res.Skipped[0].Reason.Code != "changedDuring" || res.Skipped[0].Reason.Vars["side"] != "right" {
+		t.Errorf("the edited pair was recorded as %+v, wanted it changed on the right", res.Skipped)
+	}
+	if j.recorded(t, "notes.txt") {
+		t.Error("a row was written for a pair that no longer agrees")
+	}
+	if !j.recorded(t, "todo.txt") {
+		t.Error("the pair after the edited one was not recorded")
+	}
+}
+
+// A pair that disagrees while both sides still hold what the scan saw was
+// misjudged by the engine, and that stays fatal.
+func TestAnAgreedPairThatDisagreesAsScannedStillStopsTheRun(t *testing.T) {
+	j := newCopyJob(t)
+	writeAt(t, filepath.Join(j.left, "notes.txt"), "AAAA", j.stamp)
+	writeAt(t, filepath.Join(j.right, "notes.txt"), "BBBB", j.stamp)
+	seen := &scan.Entry{Path: "notes.txt", Size: 4, Mod: j.stamp}
+	p := &plan.Plan{Agreed: []plan.Action{{
+		Kind: plan.Copy, Path: "notes.txt", Src: plan.Left, Dst: plan.Right, SrcPath: "notes.txt", DstPath: "notes.txt",
+		LeftNow: seen, RightNow: seen,
+	}}}
+
+	opt := plan.Options{ModWindow: 2 * time.Second, Transfers: 1}
+	_, err := RunVerified(context.Background(), j.ends, j.db, p, opt, nil, Verify{RequireChecksum: true})
+	var dis *DisagreementError
+	if !errors.As(err, &dis) {
+		t.Fatalf("a pair the engine misjudged was let through: %v", err)
+	}
+}
+
+// A file renamed on one side and edited during the run on either side is left
+// for the next run once the rename is carried across.
+func TestARenamedFileEditedDuringTheRunIsLeftForTheNextRun(t *testing.T) {
+	for _, edited := range []plan.Side{plan.Left, plan.Right} {
+		t.Run(edited.String(), func(t *testing.T) {
+			j := newCopyJob(t)
+			writeAt(t, filepath.Join(j.left, "new.txt"), "same words", j.stamp)
+			writeAt(t, filepath.Join(j.right, "old.txt"), "same words", j.stamp)
+			p := &plan.Plan{Actions: []plan.Action{{
+				Kind: plan.Move, Path: "new.txt", Src: plan.Left, Dst: plan.Right,
+				SrcPath: "new.txt", DstPath: "new.txt", OldDstPath: "old.txt",
+				LeftNow:   &scan.Entry{Path: "new.txt", Size: 10, Mod: j.stamp},
+				OldDstNow: &scan.Entry{Path: "old.txt", Size: 10, Mod: j.stamp},
+				Prev: &state.Entry{
+					Path: "old.txt", LeftPath: "old.txt", RightPath: "old.txt",
+					LeftSize: 10, LeftMod: j.stamp, RightSize: 10, RightMod: j.stamp,
+				},
+			}}}
+			file := filepath.Join(j.left, "new.txt")
+			if edited == plan.Right {
+				file = filepath.Join(j.right, "old.txt")
+			}
+			writeAt(t, file, "other words, and more", time.Now())
+
+			res, err := j.run(context.Background(), p)
+			if err != nil {
+				t.Fatalf("an edit during the run stopped it: %v", err)
+			}
+			if len(res.Skipped) != 1 || res.Skipped[0].Reason.Code != "changedDuring" || res.Skipped[0].Reason.Vars["side"] != edited.String() {
+				t.Errorf("the renamed file was recorded as %+v, wanted it changed on the %s", res.Skipped, edited)
+			}
+			if j.recorded(t, "new.txt") {
+				t.Error("a row was written for a pair that no longer agrees")
+			}
+		})
+	}
+}
+
 // A copy that lands ends the count, so a file that settles starts from nothing
 // the next time it is caught being written.
 func TestAFinishedCopyEndsTheCount(t *testing.T) {

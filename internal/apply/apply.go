@@ -498,7 +498,7 @@ func RunVerified(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt
 		left, right := act.Names()
 		t.passed(spelled(act))
 		if err := t.steady(ctx, ends, []plan.Side{plan.Left, plan.Right}, func(ctx context.Context) error {
-			return rec.settle(ctx, act.Path, left, right, false)
+			return rec.settleSeen(ctx, act.Path, left, right, [2]*scan.Entry{act.LeftNow, act.RightNow})
 		}); err != nil {
 			var dis *DisagreementError
 			if errors.As(err, &dis) || errors.As(err, new(*LostError)) {
@@ -1121,20 +1121,24 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 		if err := rec.db.Forget(ctx, pathid.Key(act.OldDstPath, opt.FoldCase)); err != nil {
 			return err
 		}
+		seen := [2]*scan.Entry{act.LeftNow, act.RightNow}
+		seen[act.Dst] = act.OldDstNow
 		left, right := act.Names()
-		return rec.settle(ctx, act.Path, left, right, false)
+		return rec.settleSeen(ctx, act.Path, left, right, seen)
 
 	case plan.Delete:
-		// A path gone from both sides destroys nothing; only the record goes.
-		if act.LeftNow == nil && act.RightNow == nil {
-			return rec.db.Forget(ctx, act.Path)
-		}
+		// With no file on the destination nothing is destroyed; only the
+		// record goes.
 		live := act.LeftNow
 		if act.Dst == plan.Right {
 			live = act.RightNow
 		}
 		if live == nil {
-			return rec.db.Forget(ctx, act.Path)
+			if err := rec.db.Forget(ctx, act.Path); err != nil {
+				return err
+			}
+			t.passed(spelled(act))
+			return nil
 		}
 		dst, done := ends.side(act.Dst), progressOf(ctx)
 		if !done.clear.made(ctx, dst, live.Path) {
@@ -1419,6 +1423,29 @@ func (r recorder) say(kind, path, side, note string) {
 	if r.observe != nil {
 		r.observe(kind, path, side, note)
 	}
+}
+
+// settleSeen is settle for a pair the step did not send, given what the scan saw
+// on each side (nil leaves a side unchecked). A disagreement where a side no
+// longer holds what the scan saw is an edit made during the run, not a fault of
+// the engine, so the pair is left for the next run instead of stopping this one.
+func (r recorder) settleSeen(ctx context.Context, key, leftPath, rightPath string, seen [2]*scan.Entry) error {
+	err := r.settle(ctx, key, leftPath, rightPath, false)
+	var dis *DisagreementError
+	if !errors.As(err, &dis) {
+		return err
+	}
+	paths := [2]string{leftPath, rightPath}
+	for _, side := range []plan.Side{plan.Left, plan.Right} {
+		if seen[side] == nil {
+			continue
+		}
+		var changed *changedError
+		if _, why := asScanned(ctx, r.ends.side(side), side, paths[side], seen[side], r.window); errors.As(why, &changed) {
+			return changed
+		}
+	}
+	return err
 }
 
 // settle re-reads a path on both sides and stores it as the new agreement.

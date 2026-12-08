@@ -612,3 +612,34 @@ func TestAFileThatTakesARenamedNameDuringTheRunIsKept(t *testing.T) {
 		t.Fatalf("the file still waiting for its rename holds %q", got)
 	}
 }
+
+// A rename is carried onto a file that was only touched since the last run, so
+// the scan still takes it for the recorded one. An edit to the renamed file
+// during the run is blamed on the side that was edited.
+func TestAnEditToARenamedFileIsBlamedOnTheSideThatWasEdited(t *testing.T) {
+	j := newJob(t, quick())
+	write(t, j.left, "draft.txt", "the report")
+	write(t, j.left, "other.txt", "keeps the side populated")
+	j.sync(t)
+
+	touched := time.Now().Add(time.Hour).Truncate(time.Second)
+	if err := os.Chtimes(filepath.Join(j.left, "draft.txt"), touched, touched); err != nil {
+		t.Fatalf("touch: %v", err)
+	}
+	if err := os.Rename(filepath.Join(j.right, "draft.txt"), filepath.Join(j.right, "final.txt")); err != nil {
+		t.Fatalf("rename: %v", err)
+	}
+	p, compare := j.planned(t)
+	if len(p.Actions) != 1 || p.Actions[0].Kind != plan.Move || p.Actions[0].Dst != plan.Left {
+		t.Fatalf("expected the rename to be planned as one move to the left, got %+v", p.Actions)
+	}
+	write(t, j.right, "final.txt", "edited on the right while the run was going")
+
+	res, err := engine.Execute(context.Background(), j.ends, j.db, p, compare)
+	if err != nil {
+		t.Fatalf("execute: %v", err)
+	}
+	if len(res.Skipped) != 1 || res.Skipped[0].Reason.Code != "changedDuring" || res.Skipped[0].Reason.Vars["side"] != "right" {
+		t.Errorf("the renamed file was recorded as %+v, wanted it changed on the right", res.Skipped)
+	}
+}

@@ -1,6 +1,8 @@
 package apply
 
 import (
+	"context"
+	"errors"
 	"testing"
 
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
@@ -44,5 +46,25 @@ func TestAnOrdinaryNameIsNoSetAsideCopy(t *testing.T) {
 		if got, ok := ParseSetAside(name); ok {
 			t.Errorf("%q was taken for a set-aside copy: %+v", name, got)
 		}
+	}
+}
+
+// Choices still waiting when somebody stops the run are not failures of their
+// own, so the run ends as stopped, the way Run does.
+func TestAStoppedDecisionRunEndsAsStopped(t *testing.T) {
+	j := newCopyJob(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	decisions := []Decision{
+		{Copy: "a.conflict-left-20261201-120000.txt", Keep: plan.KeepLeft},
+		{Copy: "b.conflict-right-20261201-120000.txt", Keep: plan.KeepBoth},
+	}
+	res, err := Decide(ctx, j.ends, j.db, decisions, plan.Options{}, nil)
+	if !errors.Is(err, context.Canceled) {
+		t.Errorf("Decide = %v, want the stop", err)
+	}
+	if n := skips(res); n != 0 {
+		t.Errorf("%d choices were reported as failed: %+v", n, res.Entries)
 	}
 }
