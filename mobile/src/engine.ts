@@ -1,4 +1,5 @@
 import { NativeModules, Platform } from "react-native";
+import type { Exit } from "./exits";
 import type { RootAnswer, ShizukuState } from "./rootCard";
 
 // Starts and stops the engine process through the native module; api.ts talks
@@ -10,6 +11,10 @@ interface EngineNativeModule {
   stop(): Promise<void>;
   /** The engine's log for this run, newest last. */
   log(): Promise<string>;
+  /** The ends of the engine's log and of the one from its start before. */
+  logs(): Promise<EngineLogs>;
+  /** Why Android ended the app the last few times, newest first, and none before Android 11. */
+  exits(): Promise<Exit[]>;
   /** Whether the started process is alive, which an empty log cannot tell. */
   alive(): Promise<boolean>;
   storageGranted(): Promise<boolean>;
@@ -78,6 +83,12 @@ interface EngineNativeModule {
   addSharedFolder(): Promise<SharedFolder[]>;
   /** Gives a folder back and starts the engine over. */
   removeSharedFolder(uri: string): Promise<SharedFolder[]>;
+}
+
+export interface EngineLogs {
+  current: string;
+  /** The log the engine wrote before its last start, which is the one a killed run left. */
+  previous: string;
 }
 
 /** A file chosen in Android's picker, which has a name to show but no path. */
@@ -234,6 +245,8 @@ export const engine = {
   start: () => (native ? native.start() : missing()),
   stop: () => (native ? native.stop() : missing()),
   log: () => (native ? native.log() : Promise.resolve("")),
+  logs: (): Promise<EngineLogs> => (native ? native.logs() : Promise.resolve({ current: "", previous: "" })),
+  exits: (): Promise<Exit[]> => (native ? native.exits() : Promise.resolve([])),
   alive: () => (native ? native.alive() : Promise.resolve(false)),
   storageGranted: () => (native ? native.storageGranted() : Promise.resolve(false)),
   storagePossible: () => (native ? native.storagePossible() : Promise.resolve(false)),

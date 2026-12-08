@@ -246,8 +246,12 @@ object Engine {
             Log.i(TAG, "engine already answering on $ADDRESS")
             return false
         }
+        // The log of the start before stays, since an engine Android killed
+        // along with the app wrote its last lines there.
         try {
-            File(home(context), "engine.log").writeText("")
+            val last = File(home(context), "engine.log")
+            if (last.length() > 0) last.renameTo(File(home(context), "engine.previous.log"))
+            last.writeText("")
         } catch (_: Exception) {
         }
         val binary = binary(context)
