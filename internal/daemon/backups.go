@@ -110,11 +110,10 @@ func (r *Runner) backUp(cfg *job.Config, now time.Time) error {
 	b := &r.backups
 	dir := cfg.BackupDir()
 	run := BackupRun{At: now}
-	doc, err := r.backupDoc(cfg, dir)
-	if err != nil {
+	doc, leftOut := r.backupDoc(cfg, dir)
+	if leftOut != nil {
 		doc = cfg.Raw()
-		run.TargetsLeftOut = err.Error()
-		r.log("the automatic backup goes without the targets: %v", err)
+		r.log("the automatic backup goes without the targets: %v", leftOut)
 	}
 	f, wrote, err := autobackup.Save(dir, doc, now, cfg.AutoBackup.KeepCount())
 	b.last = &run
@@ -123,6 +122,9 @@ func (r *Runner) backUp(cfg *job.Config, now time.Time) error {
 		b.retryAt = now.Add(backupRetry)
 		r.log("the automatic backup failed and is tried again in an hour: %v", err)
 		return err
+	}
+	if leftOut != nil {
+		run.TargetsLeftOut = leftOut.Error()
 	}
 	b.retryAt = time.Time{}
 	switch {
