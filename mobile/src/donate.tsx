@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Svg, { Path, Rect, SvgXml } from "react-native-svg";
 
 import { CRYPTO_COINS, type CryptoCoin, type CryptoNetwork } from "../../web/src/lib/donate";
@@ -33,6 +33,10 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
     return () => clearTimeout(id);
   }, [copied]);
 
+  const { width } = useWindowDimensions();
+  // As large as a phone held up to this one reads at a glance, less the room
+  // the window and its two wells take on either side.
+  const qr = Math.min(QR_MAX, width - 6 * space.lg);
   const picked = CRYPTO_COINS.findIndex((c) => c.id === coin.id);
   // The mark stands at half the tile's height, as on the web.
   const [tile, setTile] = useState(0);
@@ -66,7 +70,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
             <Text style={[styles.intro, { color: p.textSub }]}>{t("about.cryptoIntro")}</Text>
 
             <View style={[styles.answer, { backgroundColor: p.surface2, ...corners.control }]}>
-              <QR value={network.address} size={168} />
+              <QR value={network.address} size={qr} />
 
               {/* Never shortened: an address is checked by eye before sending. */}
               <Text selectable style={[styles.address, { color: p.text }]}>
@@ -221,6 +225,9 @@ export function QR({ value, size }: { value: string; size: number }) {
     </Svg>
   );
 }
+
+/** The largest the QR code grows, which the window's widest card still holds. */
+const QR_MAX = 260;
 
 // The donation window keeps its own two small sizes outside the type scale, so
 // a change to the scale leaves it as it is.
