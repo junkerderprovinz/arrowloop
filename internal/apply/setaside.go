@@ -2,6 +2,7 @@ package apply
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
@@ -58,19 +59,26 @@ func settingAside(ctx context.Context, p *plan.Plan) map[plan.Side]bool {
 // roomToSetAside makes sure the reserved folder is on every side in on, so a
 // side that refuses it stops the run before the first change instead of
 // failing each deletion on it. The folder is looked for before it is made,
-// since every run but the first finds it there.
-func roomToSetAside(ctx context.Context, ends Ends, on map[plan.Side]bool) error {
+// since every run but the first finds it there. A connection lost on the way
+// is waited for like any other.
+func (t *tally) roomToSetAside(ctx context.Context, ends Ends, on map[plan.Side]bool) error {
 	for _, side := range []plan.Side{plan.Left, plan.Right} {
 		if !on[side] {
 			continue
 		}
 		f := ends.side(side)
-		// Both callers have just reached the side, so a folder that cannot be
-		// listed is one that is not there.
-		if _, err := f.List(ctx, scan.MetaDir); err == nil {
-			continue
-		}
-		if err := f.Mkdir(ctx, scan.MetaDir); err != nil {
+		err := t.steady(ctx, ends, []plan.Side{side}, func(ctx context.Context) error {
+			_, err := f.List(ctx, scan.MetaDir)
+			if err == nil || cutOff(err) {
+				return err
+			}
+			return f.Mkdir(ctx, scan.MetaDir)
+		})
+		switch {
+		case err == nil:
+		case ctx.Err() != nil, errors.As(err, new(*LostError)):
+			return err
+		default:
 			return &TrashRefusedError{Side: side, Err: err}
 		}
 	}

@@ -13,12 +13,14 @@ import (
 	"net/http"
 	"net/url"
 	"path"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/coder/websocket"
 	"github.com/junkerderprovinz/parleyport/kit/group"
+	"github.com/junkerderprovinz/parleyport/kit/relay"
 	"github.com/rclone/rclone/backend/overview"
 	"github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/config"
@@ -72,6 +74,11 @@ var ErrNoGroup = errors.New("this instance is in no group, so it reaches no pair
 // ErrRelayLimit is what a file to or from a paired device fails with once the
 // relay has carried all it allows for the group today.
 var ErrRelayLimit = errors.New("the relay has carried all it allows for this group today, so files to and from the paired device wait until midnight UTC or until the two devices reach each other directly")
+
+// ErrNoBridges is what a file to or from a paired device fails with when the
+// relay of the group opens no bridges, which came with ParleyPort 1.4.0 and
+// ArrowLoop 3.2.0.
+var ErrNoBridges = errors.New("the relay of this group is too old to carry files, so files to and from the paired device wait until ParleyPort or ArrowLoop is updated where the relay runs, or until the two devices reach each other directly")
 
 var using struct {
 	sync.Mutex
@@ -132,9 +139,27 @@ func slot(ctx context.Context, upload bool, member string) (func(), error) {
 	select {
 	case ch <- struct{}{}:
 		return func() { <-ch }, nil
+	default:
+	}
+	if waiting, ok := ctx.Value(turnKey{}).(func(bool)); ok {
+		waiting(true)
+		defer waiting(false)
+	}
+	select {
+	case ch <- struct{}{}:
+		return func() { <-ch }, nil
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
+}
+
+type turnKey struct{}
+
+// WithTurns has every stream and upload under ctx tell waiting when it starts
+// to wait for its turn at the member and when the turn came, so a watch on the
+// transfer does not take the wait for a connection that died.
+func WithTurns(ctx context.Context, waiting func(bool)) context.Context {
+	return context.WithValue(ctx, turnKey{}, waiting)
 }
 
 // Fs is a folder in a share of another instance.
@@ -291,18 +316,23 @@ func CarriesFiles(ctx context.Context, remote string) error {
 	return body.Close()
 }
 
-// carried says why a file found no way to the member. A file needs a direct
-// route or a bridge across the relay, where a call also goes across the relay
-// itself, so the member can answer every call and still take no file. The
-// relay's limit is named plainly and stops the run, since no file gets
-// through before the day ends, and the rest reads as a connection that did
-// not get through.
+// carried says why a call or a file found no way to the member. A file needs
+// a direct route or a bridge across the relay, where a call also goes across
+// the relay itself, so the member can answer every call and still take no
+// file. The relay's limit and a relay without bridges are named plainly and
+// stop the run, since no file gets through until the day ends or the relay is
+// updated, and the rest reads as a connection that did not get through.
 func carried(err error) error {
 	if relayLimited(err) {
 		return fserrors.FatalError(ErrRelayLimit)
 	}
-	if errors.Is(err, group.ErrNotDirect) || errors.Is(err, group.ErrUnreachable) {
-		return fmt.Errorf("could not connect to the paired device: %w", err)
+	if errors.Is(err, group.ErrNotDirect) && noBridges.MatchString(err.Error()) {
+		return fserrors.FatalError(ErrNoBridges)
+	}
+	for _, lost := range []error{group.ErrNotDirect, group.ErrUnreachable, relay.ErrAway, relay.ErrCutOff} {
+		if errors.Is(err, lost) {
+			return fmt.Errorf("could not connect to the paired device: %w", err)
+		}
 	}
 	return err
 }
@@ -315,6 +345,10 @@ func relayLimited(err error) bool {
 	var closed websocket.CloseError
 	return errors.As(err, &closed) && closed.Code == websocket.StatusPolicyViolation && strings.Contains(closed.Reason, bridgeLimitReason)
 }
+
+// noBridges is how the handshake for a bridge fails at a relay that has none:
+// the address is not found or not taken, or a page comes back.
+var noBridges = regexp.MustCompile(`expected handshake response status code 101 but got (?:2\d\d|404|405)\b`)
 
 // waits are the pauses before a call that found the member busy is made
 // again.
@@ -357,11 +391,14 @@ func (f *Fs) call(ctx context.Context, method, name string, query url.Values, bo
 	var answer []byte
 	err = again(ctx, func() error {
 		status, b, err := p.Call(ctx, f.opt.Member, method, target, raw)
-		if err == nil && (status < 200 || status > 299) {
-			err = refusal(status, b)
+		if err != nil {
+			return carried(err)
 		}
 		answer = b
-		return err
+		if status < 200 || status > 299 {
+			return refusal(status, b)
+		}
+		return nil
 	})
 	if err != nil || out == nil {
 		return err

@@ -189,6 +189,7 @@ type Decision struct {
 func Decide(ctx context.Context, ends Ends, db *state.DB, decisions []Decision, opt plan.Options, watcher Progress) (Result, error) {
 	t := &tally{progress: watcher}
 	t.logger, _ = watcher.(Logger)
+	t.link.log = t.logged
 	t.total = len(decisions)
 	if watcher != nil {
 		watcher.Starting(t.total)
@@ -200,7 +201,7 @@ func Decide(ctx context.Context, ends Ends, db *state.DB, decisions []Decision, 
 			on[plan.Left], on[plan.Right] = true, true
 		}
 	}
-	if err := roomToSetAside(ctx, ends, on); err != nil {
+	if err := t.roomToSetAside(ctx, ends, on); err != nil {
 		return t.res, err
 	}
 	runID := time.Now().UTC().Format(runIDLayout)

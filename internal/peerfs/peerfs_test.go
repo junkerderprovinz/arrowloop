@@ -27,6 +27,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/junkerderprovinz/parleyport/kit/group"
 	"github.com/junkerderprovinz/parleyport/kit/member"
+	"github.com/junkerderprovinz/parleyport/kit/relay"
 
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
@@ -365,6 +366,45 @@ func TestARelayPastItsDailyLimitStopsTheRunInPlainWords(t *testing.T) {
 	}
 }
 
+// What the group returns once a relay without bridges answered the handshake
+// with status.
+func bridgeMissing(t *testing.T, status int) error {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(status) }))
+	defer srv.Close()
+	_, _, err := websocket.Dial(context.Background(), srv.URL+"/relay/bridge", nil)
+	if err == nil {
+		t.Fatal("a server without bridges opened one")
+	}
+	return fmt.Errorf("%w: %w", group.ErrNotDirect, fmt.Errorf("relay: open a bridge: %w", err))
+}
+
+func TestARelayWithoutBridgesStopsTheRunInPlainWords(t *testing.T) {
+	for _, status := range []int{http.StatusNotFound, http.StatusOK} {
+		err := uploadThrough(t, bridgeMissing(t, status))
+		if !errors.Is(err, peerfs.ErrNoBridges) {
+			t.Errorf("upload through a relay that answers a bridge with %d = %v, want ErrNoBridges", status, err)
+		}
+		var fatal fserrors.Fataler
+		if !errors.As(err, &fatal) || !fatal.Fatal() {
+			t.Errorf("%v does not stop the run, so every file would wait for a connection that is there", err)
+		}
+		if f := failure.OfError(err); f == nil || f.Code != failure.NoBridges {
+			t.Errorf("%v reads as %+v, want a relay without bridges", err, f)
+		}
+	}
+}
+
+func TestARelayThatCannotOpenABridgeForNowIsAConnectionThatDidNotGetThrough(t *testing.T) {
+	err := uploadThrough(t, bridgeMissing(t, http.StatusBadGateway))
+	if errors.Is(err, peerfs.ErrNoBridges) {
+		t.Errorf("%v blamed on a relay without bridges", err)
+	}
+	if f := failure.OfError(err); f == nil || f.Code != failure.Unreachable {
+		t.Errorf("%v reads as %+v, want a connection that did not get through", err, f)
+	}
+}
+
 func TestAMemberNoRouteCarriesFilesToReadsAsAConnectionThatDidNotGetThrough(t *testing.T) {
 	for name, cause := range map[string]error{
 		"no bridge":  bridgeRefused("this group has as many bridges open as a group may"),
@@ -437,5 +477,44 @@ func TestATargetOfAnotherKindIsNotAskedAboutFiles(t *testing.T) {
 	defer peerfs.Use(func() peerfs.Peer { return reached })
 	if err := peerfs.CarriesFiles(context.Background(), "elsewhere"); err != nil {
 		t.Errorf("a local target was asked about files: %v", err)
+	}
+}
+
+// away fails every call, stream and upload with err, as the group does once
+// the member has left the network and the relay.
+type away struct{ err error }
+
+func (a away) Call(context.Context, string, string, string, []byte) (int, []byte, error) {
+	return 0, nil, a.err
+}
+
+func (a away) Stream(context.Context, string, string) (int, io.ReadCloser, error) {
+	return 0, nil, a.err
+}
+
+func (a away) Upload(context.Context, string, string, io.Reader, int64) (int, []byte, error) {
+	return 0, nil, a.err
+}
+
+func TestEveryCallToAMemberThatIsAwayReadsAsAConnectionThatDidNotGetThrough(t *testing.T) {
+	ctx := context.Background()
+	for name, cause := range map[string]error{
+		"no route":         fmt.Errorf("%w", group.ErrUnreachable),
+		"relay lost it":    relay.ErrAway,
+		"relay cut it off": relay.ErrCutOff,
+	} {
+		peerfs.Use(func() peerfs.Peer { return away{cause} })
+		f := newFs(t, ":arrowloop-peer,member="+cellar+",share=docs:")
+		_, listed := f.List(ctx, "")
+		_, found := f.NewObject(ctx, "note.txt")
+		made := f.Mkdir(ctx, "new")
+		_, put := operations.Rcat(ctx, f, "photo.jpg", io.NopCloser(strings.NewReader("pixels")), time.Now(), nil)
+		peerfs.Use(func() peerfs.Peer { return reached })
+
+		for what, err := range map[string]error{"listing": listed, "stat": found, "mkdir": made, "upload": put} {
+			if f := failure.OfError(err); f == nil || f.Code != failure.Unreachable {
+				t.Errorf("%s, %s: %v reads as %+v, want a connection that did not get through", name, what, err, f)
+			}
+		}
 	}
 }

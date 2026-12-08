@@ -67,13 +67,14 @@ const (
 	VPNRefused           = "vpnRefused"
 	NoVPN                = "noVpn"
 	TrashRefused         = "trashRefused"
+	NoBridges            = "noBridges"
 )
 
 // The sentences the engine composes itself, in internal/daemon, internal/apply,
-// internal/precheck and the trash listing of internal/web. Their tests build
-// them from there, so a change to one of them fails a test instead of turning
-// its failures back into English. Each may follow a job's name or a finding's
-// own words, as in a notification.
+// internal/precheck, internal/peerfs and the trash listing of internal/web.
+// Their tests build them from there, so a change to one of them fails a test
+// instead of turning its failures back into English. Each may follow a job's
+// name or a finding's own words, as in a notification.
 var (
 	space  = regexp.MustCompile(`not enough room on the destination: the (left|right) side reports (\d+) bytes free and this job would write at least (\d+)`)
 	volume = regexp.MustCompile(`the volume this job points at is not attached: (?:the )?(left|right) side|the drive the (left|right) side lives on is not attached`)
@@ -85,6 +86,7 @@ var (
 	unfit  = regexp.MustCompile(`(?:^|: )this job goes through the VPN, but one of its sides cannot: the (left|right) side: `)
 	novpn  = regexp.MustCompile(`(?:^|: )this job goes through the VPN, and ArrowLoop has no built-in VPN here`)
 	binned = regexp.MustCompile(`(?:^|: )the trash cannot be kept on the (left|right) side: `)
+	bridge = regexp.MustCompile(`(?:^|: )the relay of this group is too old to carry files`)
 )
 
 // missing finds the path in the system's error for one that is not there, as
@@ -205,6 +207,9 @@ func of(text string, err error) *Failure {
 	}
 	if novpn.MatchString(text) {
 		return &Failure{Code: NoVPN}
+	}
+	if bridge.MatchString(text) {
+		return &Failure{Code: NoBridges}
 	}
 	// Ahead of the rules, since the backend's reason after it is a refusal.
 	if m := binned.FindStringSubmatch(text); m != nil {

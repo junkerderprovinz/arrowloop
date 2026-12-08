@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/rclone/rclone/fs"
@@ -18,6 +19,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
+	"github.com/junkerderprovinz/arrowloop/internal/scan"
 )
 
 // KindConnection is the kind of a line about the run's connection to a side
@@ -153,13 +155,81 @@ func (l *link) say(side plan.Side, r plan.Reason) {
 	}
 }
 
-// remote is the side of an action that is reached over a network: the
-// destination, unless that is a folder on this machine.
-func (e Ends) remote(act plan.Action) plan.Side {
-	if _, local := LocalPath(e.side(act.Dst), ""); local {
-		return act.Src
+// cutFrom names the side, of those a step talks to, whose connection it
+// lost. A folder on this machine is never the one. Of two sides across a
+// network it is the first that no longer answers, since the error of a copy
+// does not say whether the reading or the writing end broke.
+func (e Ends) cutFrom(ctx context.Context, sides ...plan.Side) plan.Side {
+	var across []plan.Side
+	for _, s := range sides {
+		if _, local := LocalPath(e.side(s), ""); !local {
+			across = append(across, s)
+		}
 	}
-	return act.Dst
+	if len(across) == 0 {
+		return sides[len(sides)-1]
+	}
+	for _, s := range across[:len(across)-1] {
+		if _, err := e.side(s).NewObject(ctx, scan.MetaDir); cutOff(err) {
+			return s
+		}
+	}
+	return across[len(across)-1]
+}
+
+// reaches lists the sides an action talks to, its source before its
+// destination.
+func reaches(act plan.Action) []plan.Side {
+	if act.Kind == plan.Copy || act.Kind == plan.Relocate {
+		return []plan.Side{act.Src, act.Dst}
+	}
+	return []plan.Side{act.Dst}
+}
+
+// steady runs step, and while it lost the connection to one of the sides it
+// talks to, makes it again after each of the link's waits. The step's progress
+// goes along from try to try.
+func (t *tally) steady(ctx context.Context, ends Ends, sides []plan.Side, step func(context.Context) error) error {
+	ctx = context.WithValue(ctx, progressKey{}, &progress{})
+	err := step(ctx)
+	for cutOff(err) && ctx.Err() == nil {
+		err = t.link.recover(ctx, ends.cutFrom(ctx, sides...), err, step)
+	}
+	return err
+}
+
+// progress is how far a step got over its tries, so a try made once the
+// connection is back takes up where the last one broke off instead of meeting
+// its own work as a change somebody else made.
+type progress struct {
+	clear       change // the destination's file going aside, into the trash or to its new name
+	asideLogged bool   // the run log says where the destination's file went
+	landed      bool   // the step's copy or rename went through and was counted
+	discard     change // a moved file leaving its source
+	discarded   bool
+}
+
+type progressKey struct{}
+
+func progressOf(ctx context.Context) *progress {
+	if p, ok := ctx.Value(progressKey{}).(*progress); ok {
+		return p
+	}
+	return &progress{}
+}
+
+// change is a change that takes a file away from where it was. A lost
+// connection can take its answer after the change went through.
+type change struct{ tried bool }
+
+// made reports whether an earlier try of the change went through: it was
+// tried, and the file is no longer at remote.
+func (c *change) made(ctx context.Context, f fs.Fs, remote string) bool {
+	if !c.tried {
+		return false
+	}
+	_, err := f.NewObject(ctx, remote)
+	return errors.Is(err, fs.ErrorObjectNotFound)
 }
 
 // onceKey marks a step that is tried again after a lost connection, which the
@@ -193,15 +263,24 @@ func (e *stalledError) Error() string {
 // no bytes of it for stallAfter, send's context is cancelled and the copy is
 // left behind, as detach.Until leaves work that does not hear a stop. Only a
 // transfer under way is watched, since rclone compares a file before and after
-// it moves and an SFTP host takes minutes over the checksum of a film. A copy
-// within one remote may run on the server and count no bytes, so it is not
-// watched, and neither is one to a destination that uploads in chunks.
+// it moves and an SFTP host takes minutes over the checksum of a film, and
+// neither is one waiting for its turn at a paired device. A copy within one
+// remote may run on the server and count no bytes, so it is not watched, and
+// neither is one to a destination that uploads in chunks.
 func watched(ctx context.Context, dst, src fs.Fs, remote string, send func(context.Context) error) error {
 	if operations.SameConfig(dst, src) || !streams(dst) {
 		return send(ctx)
 	}
 	ctx, cancel := context.WithCancelCause(ctx)
 	defer cancel(nil)
+	var waiting atomic.Int32
+	ctx = peerfs.WithTurns(ctx, func(on bool) {
+		if on {
+			waiting.Add(1)
+		} else {
+			waiting.Add(-1)
+		}
+	})
 	done := make(chan struct{})
 	defer close(done)
 	go func() {
@@ -214,7 +293,7 @@ func watched(ctx context.Context, dst, src fs.Fs, remote string, send func(conte
 				return
 			case now := <-tick.C:
 				bytes, size, moving := transferring(ctx, remote)
-				if !moving || bytes != last || size >= 0 && bytes >= size {
+				if !moving || waiting.Load() > 0 || bytes != last || size >= 0 && bytes >= size {
 					last, since = bytes, now
 					continue
 				}
