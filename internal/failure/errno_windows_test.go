@@ -54,6 +54,10 @@ func TestTheReasonForAFileErrorIsNamedFromItsTextAlone(t *testing.T) {
 		if !strings.HasSuffix(reason, c.err.Error()) {
 			t.Errorf("%s: reason %q, want the system's own words %q at its end", name, reason, c.err.Error())
 		}
+		quoted := "the last 3 runs failed: " + reason
+		if got := failure.Of(quoted); !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: Of(%q) = %+v, want %+v", name, quoted, got, c.want)
+		}
 	}
 	text := `open D:\Fotos\a.jpg: Access is denied.`
 	if got := failure.Reason(errors.New(text)); got != text {

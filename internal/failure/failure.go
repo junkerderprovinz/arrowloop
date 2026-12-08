@@ -260,7 +260,7 @@ func missingPath(text string, err error) string {
 	if m := missing.FindStringSubmatch(text); m != nil {
 		return m[1]
 	}
-	if rest, ok := strings.CutPrefix(text, inEnglish[NotFound]+": "); ok {
+	if _, rest, ok := strings.Cut(text, inEnglish[NotFound]+": "); ok {
 		if m := opened.FindStringSubmatch(rest); m != nil {
 			return m[1]
 		}
