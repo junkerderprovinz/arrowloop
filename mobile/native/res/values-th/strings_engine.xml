@@ -58,4 +58,15 @@
     <string name="plugin_blurb_all">เรียกใช้งานทั้งหมด</string>
     <string name="notify_start_refused">เอนจินปฏิเสธการเริ่มที่ระบบอัตโนมัติของคุณขอ (HTTP %1$d) เริ่มงานใน ArrowLoop เพื่อดูสาเหตุ</string>
     <string name="notify_start_unreachable">เอนจินไม่ตอบเมื่อระบบอัตโนมัติของคุณขอให้เริ่ม เปิด ArrowLoop หนึ่งครั้งแล้วดูการ์ดเอนจินซิงก์</string>
+
+    <string name="notify_preview">ตัวอย่างของ %1$s</string>
+    <string name="notify_list_left">กำลังอ่านฝั่งซ้าย</string>
+    <string name="notify_list_right">กำลังอ่านฝั่งขวา</string>
+    <string name="notify_compare">กำลังเปรียบเทียบทั้งสองฝั่ง</string>
+    <string name="notify_of">%1$s จาก %2$s</string>
+    <string name="notify_about">%1$s จากประมาณ %2$s</string>
+    <string name="notify_found">พบ %1$s</string>
+    <string name="notify_rate">%1$s ไฟล์/วิ</string>
+    <string name="notify_starting">กำลังเริ่ม</string>
+    <string name="notify_more">อีก %1$d รายการ</string>
 </resources>

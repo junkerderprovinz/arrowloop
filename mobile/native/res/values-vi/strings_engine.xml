@@ -58,4 +58,15 @@
     <string name="plugin_blurb_all">Chạy tất cả công việc</string>
     <string name="notify_start_refused">Bộ máy đã từ chối lần bắt đầu mà quy trình tự động của bạn yêu cầu (HTTP %1$d). Hãy bắt đầu công việc trong ArrowLoop để xem lý do.</string>
     <string name="notify_start_unreachable">Bộ máy không trả lời khi quy trình tự động của bạn yêu cầu bắt đầu. Hãy mở ArrowLoop một lần và xem thẻ Bộ máy đồng bộ.</string>
+
+    <string name="notify_preview">Xem trước %1$s</string>
+    <string name="notify_list_left">Đang đọc bên trái</string>
+    <string name="notify_list_right">Đang đọc bên phải</string>
+    <string name="notify_compare">Đang so sánh hai bên</string>
+    <string name="notify_of">%1$s trong số %2$s</string>
+    <string name="notify_about">%1$s trên khoảng %2$s</string>
+    <string name="notify_found">Đã tìm thấy %1$s</string>
+    <string name="notify_rate">%1$s tệp/giây</string>
+    <string name="notify_starting">Đang bắt đầu</string>
+    <string name="notify_more">+%1$d mục khác</string>
 </resources>

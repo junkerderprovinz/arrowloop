@@ -58,4 +58,15 @@
     <string name="plugin_blurb_all">Запустити всі завдання</string>
     <string name="notify_start_refused">Рушій відхилив запуск, який запросила ваша автоматизація (HTTP %1$d). Запустіть завдання в ArrowLoop, щоб побачити причину.</string>
     <string name="notify_start_unreachable">Рушій не відповів, коли ваша автоматизація запросила запуск. Відкрийте ArrowLoop один раз і перегляньте картку «Рушій синхронізації».</string>
+
+    <string name="notify_preview">Перегляд: %1$s</string>
+    <string name="notify_list_left">Читання лівої сторони</string>
+    <string name="notify_list_right">Читання правої сторони</string>
+    <string name="notify_compare">Порівняння обох сторін</string>
+    <string name="notify_of">%1$s з %2$s</string>
+    <string name="notify_about">%1$s з приблизно %2$s</string>
+    <string name="notify_found">Знайдено: %1$s</string>
+    <string name="notify_rate">%1$s файлів/с</string>
+    <string name="notify_starting">Запуск</string>
+    <string name="notify_more">ще %1$d</string>
 </resources>

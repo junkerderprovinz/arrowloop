@@ -58,4 +58,15 @@
     <string name="plugin_blurb_all">Käivita kõik tööd</string>
     <string name="notify_start_refused">Mootor keeldus käivitusest, mida su automatiseering palus (HTTP %1$d). Käivita töö ArrowLoopis, siis näed, miks.</string>
     <string name="notify_start_unreachable">Mootor ei vastanud, kui su automatiseering käivitust palus. Ava ArrowLoop korra ja vaata sünkroonimismootori kaarti.</string>
+
+    <string name="notify_preview">%1$s eelvaade</string>
+    <string name="notify_list_left">Vasaku poole lugemine</string>
+    <string name="notify_list_right">Parema poole lugemine</string>
+    <string name="notify_compare">Mõlema poole võrdlemine</string>
+    <string name="notify_of">%1$s / %2$s</string>
+    <string name="notify_about">%1$s umbes %2$s-st</string>
+    <string name="notify_found">Leitud: %1$s</string>
+    <string name="notify_rate">%1$s faili/s</string>
+    <string name="notify_starting">Käivitan</string>
+    <string name="notify_more">+%1$d veel</string>
 </resources>

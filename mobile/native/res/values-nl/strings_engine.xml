@@ -58,4 +58,15 @@
     <string name="plugin_blurb_all">Alle taken uitvoeren</string>
     <string name="notify_start_refused">De motor weigerde de start die je automatisering vroeg (HTTP %1$d). Start de taak in ArrowLoop om te zien waarom.</string>
     <string name="notify_start_unreachable">De motor antwoordde niet toen je automatisering om een start vroeg. Open ArrowLoop één keer en kijk op de kaart Synchronisatiemotor.</string>
+
+    <string name="notify_preview">Voorbeeld van %1$s</string>
+    <string name="notify_list_left">Linkerkant wordt ingelezen</string>
+    <string name="notify_list_right">Rechterkant wordt ingelezen</string>
+    <string name="notify_compare">Beide kanten worden vergeleken</string>
+    <string name="notify_of">%1$s van %2$s</string>
+    <string name="notify_about">%1$s van ongeveer %2$s</string>
+    <string name="notify_found">%1$s gevonden</string>
+    <string name="notify_rate">%1$s bestanden/s</string>
+    <string name="notify_starting">Starten</string>
+    <string name="notify_more">+%1$d meer</string>
 </resources>

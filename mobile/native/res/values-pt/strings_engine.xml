@@ -58,4 +58,15 @@
     <string name="plugin_blurb_all">Executar todas as tarefas</string>
     <string name="notify_start_refused">O motor recusou o início que a tua automatização pediu (HTTP %1$d). Inicia a tarefa no ArrowLoop para veres porquê.</string>
     <string name="notify_start_unreachable">O motor não respondeu quando a tua automatização pediu um início. Abre o ArrowLoop uma vez e vê o cartão Motor de sincronização.</string>
+
+    <string name="notify_preview">Pré-visualização de %1$s</string>
+    <string name="notify_list_left">Lendo o lado esquerdo</string>
+    <string name="notify_list_right">Lendo o lado direito</string>
+    <string name="notify_compare">Comparando os dois lados</string>
+    <string name="notify_of">%1$s de %2$s</string>
+    <string name="notify_about">%1$s de cerca de %2$s</string>
+    <string name="notify_found">%1$s encontrados</string>
+    <string name="notify_rate">%1$s ficheiros/s</string>
+    <string name="notify_starting">A iniciar</string>
+    <string name="notify_more">+%1$d mais</string>
 </resources>

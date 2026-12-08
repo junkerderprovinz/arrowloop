@@ -58,4 +58,15 @@
     <string name="plugin_blurb_all">모든 작업 실행</string>
     <string name="notify_start_refused">자동화가 요청한 시작을 엔진이 거부했습니다 (HTTP %1$d). 이유를 보려면 ArrowLoop에서 작업을 시작하세요.</string>
     <string name="notify_start_unreachable">자동화가 시작을 요청했을 때 엔진이 응답하지 않았습니다. ArrowLoop를 한 번 열고 동기화 엔진 카드를 확인하세요.</string>
+
+    <string name="notify_preview">%1$s 미리 보기</string>
+    <string name="notify_list_left">왼쪽을 읽는 중</string>
+    <string name="notify_list_right">오른쪽을 읽는 중</string>
+    <string name="notify_compare">양쪽을 비교하는 중</string>
+    <string name="notify_of">%2$s개 중 %1$s개</string>
+    <string name="notify_about">약 %2$s개 중 %1$s개</string>
+    <string name="notify_found">%1$s개 찾음</string>
+    <string name="notify_rate">%1$s개/초</string>
+    <string name="notify_starting">시작 중</string>
+    <string name="notify_more">외 %1$d개</string>
 </resources>

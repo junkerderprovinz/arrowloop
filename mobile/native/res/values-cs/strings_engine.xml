@@ -58,4 +58,15 @@
     <string name="plugin_blurb_all">Spustit všechny úlohy</string>
     <string name="notify_start_refused">Jádro odmítlo spuštění, o které tvoje automatizace požádala (HTTP %1$d). Spusť úlohu v ArrowLoopu a uvidíš proč.</string>
     <string name="notify_start_unreachable">Jádro neodpovědělo, když tvoje automatizace žádala o spuštění. Otevři jednou ArrowLoop a podívej se na kartu Synchronizační jádro.</string>
+
+    <string name="notify_preview">Náhled pro %1$s</string>
+    <string name="notify_list_left">Načítá se levá strana</string>
+    <string name="notify_list_right">Načítá se pravá strana</string>
+    <string name="notify_compare">Porovnávají se obě strany</string>
+    <string name="notify_of">%1$s z %2$s</string>
+    <string name="notify_about">%1$s z přibližně %2$s</string>
+    <string name="notify_found">Nalezeno: %1$s</string>
+    <string name="notify_rate">%1$s souborů/s</string>
+    <string name="notify_starting">Spouštění</string>
+    <string name="notify_more">a %1$d další</string>
 </resources>

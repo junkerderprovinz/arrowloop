@@ -58,4 +58,15 @@
     <string name="plugin_blurb_all">Εκτέλεση όλων των εργασιών</string>
     <string name="notify_start_refused">Η μηχανή απέρριψε την εκκίνηση που ζήτησε ο αυτοματισμός σας (HTTP %1$d). Ξεκινήστε την εργασία στο ArrowLoop για να δείτε γιατί.</string>
     <string name="notify_start_unreachable">Η μηχανή δεν απάντησε όταν ο αυτοματισμός σας ζήτησε εκκίνηση. Ανοίξτε μία φορά το ArrowLoop και ελέγξτε την κάρτα Μηχανή συγχρονισμού.</string>
+
+    <string name="notify_preview">Προεπισκόπηση για %1$s</string>
+    <string name="notify_list_left">Ανάγνωση αριστερής πλευράς</string>
+    <string name="notify_list_right">Ανάγνωση δεξιάς πλευράς</string>
+    <string name="notify_compare">Σύγκριση των δύο πλευρών</string>
+    <string name="notify_of">%1$s από %2$s</string>
+    <string name="notify_about">%1$s από περίπου %2$s</string>
+    <string name="notify_found">Βρέθηκαν %1$s</string>
+    <string name="notify_rate">%1$s αρχεία/δευτ.</string>
+    <string name="notify_starting">Εκκίνηση</string>
+    <string name="notify_more">+%1$d ακόμη</string>
 </resources>

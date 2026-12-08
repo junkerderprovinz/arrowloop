@@ -71,4 +71,15 @@
     <string name="plugin_blurb_all">Alle Aufträge starten</string>
     <string name="notify_start_refused">Der Motor hat den Start abgelehnt, den deine Automatisierung wollte (HTTP %1$d). Starte den Auftrag in ArrowLoop, dann siehst du, warum.</string>
     <string name="notify_start_unreachable">Der Motor hat nicht geantwortet, als deine Automatisierung einen Start wollte. Öffne ArrowLoop einmal und sieh auf der Motor-Karte nach.</string>
+
+    <string name="notify_preview">Vorschau für %1$s</string>
+    <string name="notify_list_left">Linke Seite wird eingelesen</string>
+    <string name="notify_list_right">Rechte Seite wird eingelesen</string>
+    <string name="notify_compare">Beide Seiten werden verglichen</string>
+    <string name="notify_of">%1$s von %2$s</string>
+    <string name="notify_about">%1$s von etwa %2$s</string>
+    <string name="notify_found">%1$s gefunden</string>
+    <string name="notify_rate">%1$s Dateien/s</string>
+    <string name="notify_starting">Startet</string>
+    <string name="notify_more">+%1$d weitere</string>
 </resources>

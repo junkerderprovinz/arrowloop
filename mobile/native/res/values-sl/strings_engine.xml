@@ -58,4 +58,15 @@
     <string name="plugin_blurb_all">Zaženi vsa opravila</string>
     <string name="notify_start_refused">Pogon je zavrnil zagon, ki ga je zahtevala tvoja avtomatizacija (HTTP %1$d). Zaženi opravilo v ArrowLoopu, da vidiš, zakaj.</string>
     <string name="notify_start_unreachable">Pogon ni odgovoril, ko je tvoja avtomatizacija zahtevala zagon. Enkrat odpri ArrowLoop in poglej kartico Pogon za usklajevanje.</string>
+
+    <string name="notify_preview">Predogled za %1$s</string>
+    <string name="notify_list_left">Branje leve strani</string>
+    <string name="notify_list_right">Branje desne strani</string>
+    <string name="notify_compare">Primerjava obeh strani</string>
+    <string name="notify_of">%1$s od %2$s</string>
+    <string name="notify_about">%1$s od približno %2$s</string>
+    <string name="notify_found">Najdeno: %1$s</string>
+    <string name="notify_rate">%1$s datotek/s</string>
+    <string name="notify_starting">Zaganjam</string>
+    <string name="notify_more">še %1$d</string>
 </resources>

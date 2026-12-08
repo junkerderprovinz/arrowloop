@@ -58,4 +58,15 @@
     <string name="plugin_blurb_all">شغّل كل المهام</string>
     <string name="notify_start_refused">رفض المحرك التشغيل الذي طلبته أتمتتك (HTTP %1$d). شغّل المهمة في ArrowLoop لترى السبب.</string>
     <string name="notify_start_unreachable">لم يستجب المحرك عندما طلبت أتمتتك تشغيلًا. افتح ArrowLoop مرة وتحقق من بطاقة محرك المزامنة.</string>
+
+    <string name="notify_preview">معاينة %1$s</string>
+    <string name="notify_list_left">جارٍ قراءة الجانب الأيسر</string>
+    <string name="notify_list_right">جارٍ قراءة الجانب الأيمن</string>
+    <string name="notify_compare">جارٍ مقارنة الجانبين</string>
+    <string name="notify_of">%1$s من %2$s</string>
+    <string name="notify_about">%1$s من حوالي %2$s</string>
+    <string name="notify_found">تم العثور على %1$s</string>
+    <string name="notify_rate">%1$s ملف/ثانية</string>
+    <string name="notify_starting">جارٍ البدء</string>
+    <string name="notify_more">و%1$d أخرى</string>
 </resources>
