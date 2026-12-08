@@ -250,7 +250,7 @@ func TestARestoredBackupFromBeforeTheMoveKeepsTheJobsRecord(t *testing.T) {
 	}
 	cfg = cfg.StateByID(quiet)
 
-	restored, err := cfg.Replace([]byte(older))
+	restored, err := cfg.Restore([]byte(older))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -268,7 +268,7 @@ func TestARestoredJobKeepsADatabaseThatIsThere(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := cfg.Replace([]byte(`{"jobs":[{"id":"` + photosID + `","name":"photos","left":"/a","right":"/b","state":"state/other.db"}]}`))
+	restored, err := cfg.Restore([]byte(`{"jobs":[{"id":"` + photosID + `","name":"photos","left":"/a","right":"/b","state":"state/other.db"}]}`))
 	if err != nil {
 		t.Fatal(err)
 	}

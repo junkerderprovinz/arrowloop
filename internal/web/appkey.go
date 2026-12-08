@@ -120,7 +120,7 @@ func (s *Server) restore(w http.ResponseWriter, doc []byte, password string) {
 		return
 	}
 	s.backUpFirst()
-	next, err := s.Runner.Config().Replace(doc)
+	next, err := s.Runner.Config().Restore(doc)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err)
 		return
