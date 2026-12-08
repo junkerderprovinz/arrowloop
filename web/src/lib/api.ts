@@ -10,6 +10,7 @@ import type { ImportPlan } from './importPlan'
 import type { JobGroup } from './jobGroups'
 import type { RelayUsage } from './relayUsage'
 import type { Shared, SharedFolder } from './shares'
+import type { RelayOnly } from './targetCheck'
 import type { Channel, Notify } from './notify'
 import type { VpnField, VpnState } from './vpn'
 
@@ -118,6 +119,8 @@ export type CheckAnswer = {
   ok: boolean
   /** A target a job reaches through its VPN, left unchecked while that VPN is off. */
   unchecked?: boolean
+  /** A paired device that answers through the relay while no route carries its files. */
+  relayOnly?: RelayOnly
   reason?: string
   failure?: Failure
   question?: SetupQuestion

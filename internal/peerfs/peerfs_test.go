@@ -16,6 +16,7 @@ import (
 
 	"github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/accounting"
+	"github.com/rclone/rclone/fs/config"
 	"github.com/rclone/rclone/fs/fserrors"
 	"github.com/rclone/rclone/fs/operations"
 	"github.com/rclone/rclone/fs/sync"
@@ -376,5 +377,65 @@ func TestAMemberNoRouteCarriesFilesToReadsAsAConnectionThatDidNotGetThrough(t *t
 		if errors.Is(err, peerfs.ErrRelayLimit) {
 			t.Errorf("%s: %v blamed on the relay's limit", name, err)
 		}
+	}
+}
+
+func (r refusing) Stream(context.Context, string, string) (int, io.ReadCloser, error) {
+	return 0, nil, r.err
+}
+
+// pairedTarget saves a target on cellar's docs and returns its name.
+func pairedTarget(t *testing.T) string {
+	t.Helper()
+	name := "paired-" + strings.ToLower(t.Name())
+	config.FileSetValue(name, "type", peerfs.Name)
+	config.FileSetValue(name, "member", cellar)
+	config.FileSetValue(name, "share", "docs")
+	t.Cleanup(func() { config.DeleteRemote(name) })
+	return name
+}
+
+func carriesThrough(t *testing.T, err error) error {
+	t.Helper()
+	peerfs.Use(func() peerfs.Peer { return refusing{direct: reached.(direct), err: err} })
+	defer peerfs.Use(func() peerfs.Peer { return reached })
+	return peerfs.CarriesFiles(context.Background(), pairedTarget(t))
+}
+
+func TestAPairedDeviceThatTakesStreamsCarriesFiles(t *testing.T) {
+	if err := peerfs.CarriesFiles(context.Background(), pairedTarget(t)); err != nil {
+		t.Errorf("a device reached directly carries no files: %v", err)
+	}
+}
+
+func TestAPairedDeviceBehindASpentRelayCarriesNoFiles(t *testing.T) {
+	err := carriesThrough(t, bridgeRefused("this relay carries no more for this group today, or for anyone this month"))
+	if !errors.Is(err, peerfs.ErrRelayLimit) {
+		t.Errorf("a device behind a spent relay = %v, want ErrRelayLimit", err)
+	}
+}
+
+func TestAPairedDeviceWithoutAFileRouteIsOnlyOnTheRelay(t *testing.T) {
+	for name, cause := range map[string]error{
+		"no bridge":    bridgeRefused("this group has as many bridges open as a group may"),
+		"bridge never": fmt.Errorf("%w: %w", group.ErrNotDirect, context.DeadlineExceeded),
+	} {
+		err := carriesThrough(t, cause)
+		if !errors.Is(err, peerfs.ErrRelayOnly) {
+			t.Errorf("%s: %v, want ErrRelayOnly", name, err)
+		}
+		if errors.Is(err, peerfs.ErrRelayLimit) {
+			t.Errorf("%s: %v blamed on the relay's limit", name, err)
+		}
+	}
+}
+
+func TestATargetOfAnotherKindIsNotAskedAboutFiles(t *testing.T) {
+	config.FileSetValue("elsewhere", "type", "local")
+	t.Cleanup(func() { config.DeleteRemote("elsewhere") })
+	peerfs.Use(func() peerfs.Peer { return refusing{direct: reached.(direct), err: group.ErrNotDirect} })
+	defer peerfs.Use(func() peerfs.Peer { return reached })
+	if err := peerfs.CarriesFiles(context.Background(), "elsewhere"); err != nil {
+		t.Errorf("a local target was asked about files: %v", err)
 	}
 }

@@ -903,6 +903,9 @@ export const en = {
   'targets.spaceFree': '{free} of {total} free',
   'targets.checkFailed': 'Not connected',
   'targets.throughVpn': 'Through the VPN, checked when a job runs',
+  'targets.relayOnly': 'Only through the relay',
+  'targets.relayOnlyLimit': 'The relay\'s daily limit is used up, so files wait until midnight UTC or until both devices reach each other directly.',
+  'targets.relayOnlyNoRoute': 'No direct path to the device could be made, and the relay opened no bridge for files.',
   'targets.checkHint':
     'Saving a credential proves nothing. This opens the target and lists it, which is the only way to know the settings are right.',
   'action.delete': 'Delete',
@@ -3634,6 +3637,9 @@ export const de: Translations = {
   'targets.spaceFree': '{free} von {total} frei',
   'targets.checkFailed': 'Nicht verbunden',
   'targets.throughVpn': 'Über das VPN, wird beim Lauf geprüft',
+  'targets.relayOnly': 'Nur über das Relay',
+  'targets.relayOnlyLimit': 'Das Tageslimit des Relays ist aufgebraucht, daher warten Dateien bis Mitternacht UTC oder bis sich beide Geräte direkt erreichen.',
+  'targets.relayOnlyNoRoute': 'Es kam kein direkter Weg zum Gerät zustande, und das Relay hat keine Brücke für Dateien geöffnet.',
   'targets.checkHint':
     'Ein gespeichertes Kennwort beweist nichts. Hier wird das Ziel geöffnet und aufgelistet, und nur das zeigt, ob die Angaben stimmen.',
   'action.delete': 'Löschen',
