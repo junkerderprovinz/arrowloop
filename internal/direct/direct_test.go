@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/parleyport/kit/group"
+	"github.com/junkerderprovinz/parleyport/kit/lan"
 )
 
 func addrs(list ...string) []netip.Addr {
@@ -202,5 +203,30 @@ func TestARouteFollowsItsAddressUntilItCloses(t *testing.T) {
 	case <-moved:
 		t.Error("a closed route still followed the network")
 	case <-time.After(50 * time.Millisecond):
+	}
+}
+
+func TestARouteAnnouncesItselfAfreshUntilItCloses(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var started []*lan.Service
+	r := Serve(ln, func() (string, string) { return "", "" }, func() *lan.Service {
+		s := lan.New(lan.Config{Group: Multicast})
+		started = append(started, s)
+		return s
+	}, http.NotFoundHandler())
+
+	r.Reannounce()
+	if len(started) != 2 || r.LAN() != started[1] {
+		t.Fatalf("the route announces itself on %d services, want the second of two", len(started))
+	}
+	if err := r.Close(); err != nil {
+		t.Fatal(err)
+	}
+	r.Reannounce()
+	if len(started) != 2 {
+		t.Error("a closed route started announcing again")
 	}
 }

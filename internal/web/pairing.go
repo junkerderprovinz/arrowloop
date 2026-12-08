@@ -110,14 +110,19 @@ func (s *Server) openRouteLocked() {
 	r.Follow(routeCheck, s.routeMoved)
 }
 
-// routeMoved tells the others where this instance is reached now.
+// routeMoved announces the route afresh on the network as it is now and opens
+// the group again on it, since the kit takes the network only when a group
+// opens.
 func (s *Server) routeMoved() {
-	self := s.self(s.Pairing.Get())
-	if f := s.fortressNow(); f != nil {
-		f.SetSelf(self)
-	} else if g := s.joined(); g != nil {
-		g.SetSelf(self)
+	s.groupMu.Lock()
+	defer s.groupMu.Unlock()
+	r := s.ownRoute()
+	if r == nil {
+		return
 	}
+	s.closeGroupLocked()
+	r.Reannounce()
+	s.openGroupLocked()
 }
 
 func (s *Server) ownRoute() *direct.Route {
@@ -130,7 +135,7 @@ func (s *Server) ownRoute() *direct.Route {
 // one, nil where they do not.
 func (s *Server) network() *lan.Service {
 	if r := s.ownRoute(); r != nil {
-		return r.LAN
+		return r.LAN()
 	}
 	return s.LAN
 }
