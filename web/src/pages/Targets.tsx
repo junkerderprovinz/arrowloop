@@ -972,6 +972,7 @@ function RemoteForm({
   return (
     <Dialog
       title={title}
+      width="wide"
       onClose={() => onDone(false)}
       closeOnBackdrop={false}
       footer={

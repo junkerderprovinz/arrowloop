@@ -98,6 +98,13 @@ describe('the name of a target', () => {
     expect(addRemote).not.toHaveBeenCalled()
   })
 
+  it('opens the edit window wide, so a long setting name keeps its line beside the field', async () => {
+    savedTargets = [{ name: 'SFTP-1', type: 'sftp', settings: [{ key: 'host', value: 'lab.example', secret: false }] }]
+    page()
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Edit' }))[0]!)
+    expect((await screen.findByRole('dialog')).className).toContain('max-w-3xl')
+  })
+
   it('lists a target that is a folder on this device and renames it like any other', async () => {
     savedTargets = [{ name: 'Phone-Store', type: 'alias', settings: [{ key: 'remote', value: '/storage/emulated/0/ALTest', secret: false }] }]
     page()
