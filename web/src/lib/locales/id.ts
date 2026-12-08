@@ -932,6 +932,7 @@ const id: Translations = {
   'common.copy': 'Salin',
   'common.copied': 'Disalin',
   'common.close': 'Tutup',
+  'common.shownOf': 'Menampilkan {shown} dari {total}.',
   'about.coffee': 'Kalau ArrowLoop sudah pantas mendapat tempat di server atau komputermu, lemparkan koin untuk ksatriamu: itu membantu menutup biaya dan menjaga proyek tetap hidup. Dan itu membuat jantung ksatria ini berdetak sedikit lebih cepat. Di bawah ada tiga jalan, ambil yang cocok untukmu.',
   'about.body': 'Satu ksatria, satu perjalanan: perkakas sumber terbuka yang rapi, yang tidak ada dalam bentuk yang saya inginkan, dibangun sampai tidak ada yang kurang. Semuanya gratis, tanpa akun, tanpa telemetri, tanpa iklan dan tanpa tingkatan berbayar. Tidak ada tanda bintang di mana pun. Tidak ada yang terbaca pernah meninggalkan tembokmu sendiri. Ditempa pada malam hari dan akhir pekan, dengan hati dan kekeraskepalaan.',
   'about.version': 'Versi',

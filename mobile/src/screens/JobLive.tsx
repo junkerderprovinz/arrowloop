@@ -169,7 +169,7 @@ export function JobLive({
             </View>
           </View>
         ))}
-        {found && found.length > 30 ? <Caption>{t("trash.more", { total: found.length, shown: 30 })}</Caption> : null}
+        {found && found.length > 30 ? <Caption>{t("common.shownOf", { total: found.length, shown: 30 })}</Caption> : null}
       </Section>
 
       <Section title={t("jobs.history")}>

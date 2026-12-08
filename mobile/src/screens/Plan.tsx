@@ -90,7 +90,7 @@ export function Plan() {
           {list.slice(0, 30).map((action) => (
             <Mono key={action.path}>{actionName(action)}</Mono>
           ))}
-          {list.length > 30 ? <Caption>{t("trash.more", { total: list.length, shown: 30 })}</Caption> : null}
+          {list.length > 30 ? <Caption>{t("common.shownOf", { total: list.length, shown: 30 })}</Caption> : null}
         </Card>
       ))}
       {young ? <Caption>{young}</Caption> : null}

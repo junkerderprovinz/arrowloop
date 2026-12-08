@@ -932,6 +932,7 @@ const et: Translations = {
   'common.copy': 'Kopeeri',
   'common.copied': 'Kopeeritud',
   'common.close': 'Sulge',
+  'common.shownOf': 'Näidatakse {shown} {total}-st.',
   'about.coffee': 'Kui ArrowLoop on oma koha sinu serveris või arvutis välja teeninud, viska rüütlile münt: see aitab kulusid katta ja hoiab projekti elus. Ja see paneb selle rüütli südame veidi kiiremini põksuma. Allpool on kolm teed, vali endale sobiv.',
   'about.body': 'Üks rüütel, üks ristisõda: korralikud avatud lähtekoodiga tööriistad, mida sellisel kujul, nagu tahtsin, ei olnud, ehitatud seni, kuni midagi puudu ei ole. Kõik tasuta, ilma kontodeta, ilma telemeetriata, ilma reklaamideta ja ilma tasuliste tasemeteta. Mitte kusagil tärnikest. Miski loetav ei lahku kunagi sinu enda müüride vahelt. Sepistatud õhtuti ja nädalavahetustel, südame ja kangekaelsusega.',
   'about.version': 'Versioon',

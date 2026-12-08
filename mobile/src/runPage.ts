@@ -1,5 +1,7 @@
+import { binned, groupWord, plainKey } from "../../web/src/lib/entryLabel.ts";
 import type { LogLine } from "../../web/src/lib/runLog";
-import type { Entry, Tally } from "./api";
+import type { Entry, Run, Tally } from "./api";
+import type { T } from "./i18n";
 
 /** How many of a run's newest lines the sheet reads, however big the run is. */
 export const PAGE = 200;
@@ -50,4 +52,17 @@ export function runGroups(entries: Entry[], kinds: Record<string, number> | unde
 /** Every line of a run for sharing. The sheet holds only the newest, so the rest is read once somebody shares. */
 export async function sharedLines(api: Pick<Reader, "runEntries">, id: number, line: (entry: Entry) => LogLine): Promise<LogLine[]> {
   return (await api.runEntries(id)).map(line);
+}
+
+/** A group's heading with its total. A group without lines on the page asks the run whether its files went to the trash. */
+export function groupHeading(t: T, group: RunGroup, run: Pick<Run, "NoTrash"> | null): string {
+  return `${groupWord(t, group.kind, group.lines, run)} · ${group.total}`;
+}
+
+/** How many of a group's lines are shown, said as the trash's own count where the files went there. */
+export function groupMore(t: T, group: RunGroup, run: Pick<Run, "NoTrash"> | null): string | null {
+  if (group.total <= group.lines.length) return null;
+  const vars = { total: group.total, shown: group.lines.length };
+  const trash = plainKey(group.kind) === "entry.trash" && binned(group.lines, run);
+  return t(trash ? "trash.more" : "common.shownOf", vars);
 }

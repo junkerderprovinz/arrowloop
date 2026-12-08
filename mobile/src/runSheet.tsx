@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Share, StyleSheet, Text, View } from "react-native";
-import { entryLabel, entryNote, groupWord, runLine, unreadFolder } from "../../web/src/lib/entryLabel";
+import { entryLabel, entryNote, runLine, unreadFolder } from "../../web/src/lib/entryLabel";
 import { failureLine } from "../../web/src/lib/failure";
 import { runLength } from "../../web/src/lib/runLength";
 import { runLog } from "../../web/src/lib/runLog";
@@ -11,7 +11,7 @@ import { fileWay } from "./fileWay";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { counters } from "./runLine";
-import { readPage, runGroups, sharedLines } from "./runPage";
+import { groupHeading, groupMore, readPage, runGroups, sharedLines } from "./runPage";
 import { space, text } from "./theme";
 import { AxisLabel, Badge, Body, Button, Caption, Empty, Mono, Pair, Sheet, useTheme } from "./ui";
 
@@ -128,27 +128,30 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
       ) : null}
       {error ? <Body>{error}</Body> : null}
       {!error && entries === null ? <Caption>{t("history.working")}</Caption> : null}
-      {groups.map(({ kind, lines, total }) => (
-        <View key={kind} style={styles.group}>
-          <AxisLabel>{`${groupWord(t, kind, lines)} · ${total}`}</AxisLabel>
-          {lines.map((entry, i) => {
-            const labelled = asLabelled(entry);
-            const way = opened ? fileWay({ ...labelled, Job: opened.job }, jobs, t) : null;
-            const note = entryNote(t, labelled, spell);
-            return (
-              <View key={`${entry.Path}-${i}`}>
-                {/* A line about the run itself, such as how a side was listed, names no file. */}
-                {entry.Path ? <Mono>{entry.Path}</Mono> : null}
-                {way ? <FileWay way={way} /> : null}
-                {/* Among the paths left alone, a folder nobody could read is named as one. */}
-                {unreadFolder(labelled) ? <Caption>{entryLabel(t, labelled, undefined, [])}</Caption> : null}
-                {note ? <Caption>{note}</Caption> : null}
-              </View>
-            );
-          })}
-          {total > lines.length ? <Caption>{t("trash.more", { total, shown: lines.length })}</Caption> : null}
-        </View>
-      ))}
+      {groups.map((group) => {
+        const more = groupMore(t, group, run);
+        return (
+          <View key={group.kind} style={styles.group}>
+            <AxisLabel>{groupHeading(t, group, run)}</AxisLabel>
+            {group.lines.map((entry, i) => {
+              const labelled = asLabelled(entry);
+              const way = opened ? fileWay({ ...labelled, Job: opened.job }, jobs, t) : null;
+              const note = entryNote(t, labelled, spell);
+              return (
+                <View key={`${entry.Path}-${i}`}>
+                  {/* A line about the run itself, such as how a side was listed, names no file. */}
+                  {entry.Path ? <Mono>{entry.Path}</Mono> : null}
+                  {way ? <FileWay way={way} /> : null}
+                  {/* Among the paths left alone, a folder nobody could read is named as one. */}
+                  {unreadFolder(labelled) ? <Caption>{entryLabel(t, labelled, undefined, [])}</Caption> : null}
+                  {note ? <Caption>{note}</Caption> : null}
+                </View>
+              );
+            })}
+            {more ? <Caption>{more}</Caption> : null}
+          </View>
+        );
+      })}
       {/* A run that has only just started has touched nothing yet, which its badge says already. */}
       {entries?.every(runLine) && !run?.Running ? <Empty nested glyph="IconHistory" title={t("phone.runEmpty")} /> : null}
     </Sheet>

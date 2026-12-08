@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Entry, Tally } from "./api";
-import { PAGE, readPage, runGroups, sharedLines } from "./runPage.ts";
+import { groupHeading, groupMore, PAGE, readPage, runGroups, sharedLines, type RunGroup } from "./runPage.ts";
 
 const copy = (i: number): Entry => ({ Kind: "copy", Side: "right", Path: `foto-${i}.jpg`, Note: "" });
 
@@ -98,4 +98,34 @@ test("sharing reads the whole run, not the page the sheet holds", async () => {
   assert.deepEqual(asked, [{ id: 12, limit: undefined }]);
   assert.equal(lines.length, 5000);
   assert.equal(lines[0].path, "foto-0.jpg");
+});
+
+const said = (key: string, vars?: Record<string, string | number>) => (vars ? `${key} ${JSON.stringify(vars)}` : key);
+
+const trash = (lines: Entry[], total: number): RunGroup => ({ kind: "trash", lines, total });
+
+test("a group other than the trash says how many of its lines it shows", () => {
+  assert.equal(
+    groupMore(said, { kind: "copy", lines: [copy(1)], total: 300 }, { NoTrash: false }),
+    'common.shownOf {"total":300,"shown":1}',
+  );
+});
+
+test("files that went to the trash say how many of them the trash holds", () => {
+  const binned = { Kind: "trash", Side: "left", Path: "weg.jpg", Note: "bin" };
+  assert.equal(groupMore(said, trash([binned], 80), { NoTrash: false }), 'trash.more {"total":80,"shown":1}');
+});
+
+test("files deleted outright say nothing about a trash", () => {
+  const deleted = { Kind: "trash", Side: "left", Path: "weg.jpg", Note: "" };
+  assert.equal(groupMore(said, trash([deleted], 80), { NoTrash: true }), 'common.shownOf {"total":80,"shown":1}');
+});
+
+test("a group that shows every line has no caption", () => {
+  assert.equal(groupMore(said, { kind: "copy", lines: [copy(1)], total: 1 }, null), null);
+});
+
+test("a group the page no longer reaches still tells the trash from a deletion", () => {
+  assert.equal(groupHeading(said, trash([], 500), { NoTrash: false }), "entry.binned · 500");
+  assert.equal(groupHeading(said, trash([], 500), { NoTrash: true }), "entry.deleted · 500");
 });

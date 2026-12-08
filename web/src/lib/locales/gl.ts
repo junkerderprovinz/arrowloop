@@ -932,6 +932,7 @@ const gl: Translations = {
   'common.copy': 'Copiar',
   'common.copied': 'Copiado',
   'common.close': 'Pechar',
+  'common.shownOf': 'Móstranse {shown} de {total}.',
   'about.coffee': 'Se ArrowLoop gañou un sitio no teu servidor ou computador, bótalle unha moeda ao teu cabaleiro: axuda a cubrir os custos e mantén vivo o proxecto. E fai que o corazón deste cabaleiro bata un pouco máis rápido. Abaixo hai tres camiños, colle o que che acaia.',
   'about.body': 'Un só cabaleiro, unha cruzada: ferramentas de código aberto ben feitas que non existían na forma que eu quería, construídas ata que non falte nada. Todo de balde, sen contas, sen telemetría, sen anuncios e sen plans de pago. Ningún asterisco en ningures. Nada lexible sae nunca das túas propias murallas. Forxado polas noites e as fins de semana, con corazón e teimosía.',
   'about.version': 'Versión',
