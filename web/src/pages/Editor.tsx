@@ -1,5 +1,6 @@
-import { Children, Fragment, isValidElement, useCallback, useEffect, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
+import { Children, Fragment, isValidElement, useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { jobCopy, uniqueName } from '../lib/jobCopy.data'
+import { mergeJobs } from '../lib/jobMerge'
 import { byJobOrder } from '../lib/jobOrder'
 
 import { Collapsible } from '@glimstone/react/Collapsible'
@@ -70,11 +71,15 @@ export function useJobConfig(onSaved: () => void) {
   const [known, setKnown] = useState<Known[]>([])
   const [remotes, setRemotes] = useState<Remote[]>([])
   const [newJob, setNewJob] = useState<Partial<RawJob>>({})
+  // The file as this page last read or wrote it, which tells the edits made
+  // here from changes made elsewhere since.
+  const base = useRef<RawJob[]>([])
 
   useEffect(() => {
     api
       .config()
       .then((c) => {
+        base.current = c.jobs
         setJobs(c.jobs)
         setGroups(c.groups ?? [])
       })
@@ -111,13 +116,19 @@ export function useJobConfig(onSaved: () => void) {
     setJobs((prev) => prev && prev.map((j, i) => (i === at ? job : j)))
   }, [])
 
-  /** Writes this tab's whole list and takes back what the server made of it. */
+  /**
+   * Writes the edits on this tab into the file as it stands now, read again
+   * first, so a job added or changed elsewhere since the page loaded stays,
+   * and takes back what the server made of it.
+   */
   const save = useCallback(async () => {
     if (!jobs) return false
     setBusy(true)
     setError(null)
     try {
-      const result = await api.saveConfig(jobs)
+      const { jobs: file } = await api.config()
+      const result = await api.saveConfig(mergeJobs(base.current, jobs, file))
+      base.current = result.jobs
       setJobs(result.jobs)
       setSaved(true)
       onSaved()
@@ -142,6 +153,7 @@ export function useJobConfig(onSaved: () => void) {
       try {
         const { jobs: file } = await api.config()
         await api.saveConfig(change(file))
+        base.current = change(base.current)
         setSaved(true)
         onSaved()
         return true
@@ -274,6 +286,7 @@ export function useJobConfig(onSaved: () => void) {
         const saved = await api.saveGroups(next, placed)
         setGroups(saved.groups ?? [])
         const { jobs: file } = await api.config()
+        base.current = file
         setJobs(file)
         onSaved()
         return true

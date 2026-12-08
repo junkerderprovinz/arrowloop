@@ -70,6 +70,8 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
   const [addressError, setAddressError] = useState<string | null>(null)
   const [seesOpen, setSeesOpen] = useState(false)
   const typing = useRef(false)
+  // Counts keystrokes, so only the save of the last one ends the typing.
+  const edits = useRef(0)
   const timer = useRef<number | undefined>(undefined)
 
   // The page reads the relay again whenever the group changes, which must not undo what is being typed or picked.
@@ -109,6 +111,7 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
   }
 
   function type(next: string) {
+    const edit = ++edits.current
     typing.current = true
     setAddress(next)
     setAddressError(null)
@@ -119,7 +122,7 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
         .then(onRelay)
         .catch((e: unknown) => setAddressError(refusalText(t, e)))
         .finally(() => {
-          typing.current = false
+          if (edit === edits.current) typing.current = false
         })
     }, SETTLE_MS)
   }

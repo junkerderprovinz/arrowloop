@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // The relay card offers four routes on one row, and each says what it is,
 // what it needs and how a message travels on it.
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ConnectInfo, RelayConfig } from '../../../lib/api'
@@ -67,7 +68,10 @@ beforeEach(() => {
   saveRelay.mockReset()
   saveRelay.mockImplementation((change: Partial<RelayConfig>) => Promise.resolve({ ...relay, ...change }))
 })
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
 describe('the relay card', () => {
   it('offers the four routes in one row, as BombVault does', () => {
@@ -158,6 +162,30 @@ describe('the relay card', () => {
     const check = screen.getByTestId('relay-check')
     expect(check.textContent).toContain(en['pairing.relayCheckOwn'])
     expect(screen.getByTestId('relay-state').textContent).toBe(en['relay.notConnected'])
+  })
+
+  it('keeps the address being typed when an earlier one comes back saved', async () => {
+    const answers: ((r: RelayConfig) => void)[] = []
+    saveRelay.mockImplementation(() => new Promise<RelayConfig>((resolve) => answers.push(resolve)))
+    function Page() {
+      const [r, setR] = useState<RelayConfig>({ ...relay, mode: 'own', relayUrl: 'wss://relay.example.org' })
+      return <RelayCard group={group} relay={r} stage="paired" hueIndex={6} onRelay={setR} onRefresh={() => {}} />
+    }
+    vi.useFakeTimers()
+    render(<Page />)
+    const box = screen.getByRole('textbox', { name: en['relay.address'] }) as HTMLInputElement
+
+    fireEvent.change(box, { target: { value: 'wss://relay.example.net' } })
+    await act(async () => {
+      vi.advanceTimersByTime(1000)
+    })
+    fireEvent.change(box, { target: { value: 'wss://relay.example.net:8443' } })
+    await act(async () => {
+      answers[0]({ ...relay, mode: 'own', relayUrl: 'wss://relay.example.net' })
+      await vi.runOnlyPendingTimersAsync()
+    })
+
+    expect(box.value).toBe('wss://relay.example.net:8443')
   })
 
   it('says only that there is no relay when none is chosen', () => {

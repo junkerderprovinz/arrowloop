@@ -910,8 +910,10 @@ func keep(p *plan.Plan, only []string, shown map[string]plan.Shown) (changed []s
 	return changed
 }
 
-// applyResolutions marks the conflicts a person decided. A resolution for a
-// path that is no longer a conflict is ignored.
+// applyResolutions marks the conflicts a person decided. Keeping both counts
+// as a decision too, since a job that lets the newer version win has already
+// planned a winner. A resolution for a path that is no longer a conflict is
+// ignored.
 func applyResolutions(p *plan.Plan, resolve map[string]plan.Resolution, log func(string, ...any), name string) {
 	if len(resolve) == 0 {
 		return
@@ -921,7 +923,7 @@ func applyResolutions(p *plan.Plan, resolve map[string]plan.Resolution, log func
 		if p.Actions[i].Kind != plan.Conflict {
 			continue
 		}
-		if choice, ok := resolve[p.Actions[i].Path]; ok && choice != plan.KeepBoth {
+		if choice, ok := resolve[p.Actions[i].Path]; ok {
 			p.Actions[i].Resolve = choice
 			decided++
 		}

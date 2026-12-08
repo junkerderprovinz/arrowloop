@@ -65,7 +65,8 @@ import { learnTargets } from './targetLabels'
 /** What one side holds: its name there, its size and when it changed. */
 export type SideVersion = { path: string; size: number; mod: string }
 
-export type ActionKind = 'copy' | 'move' | 'delete' | 'conflict' | 'mkdir' | 'rmdir'
+/** `relocate` copies a file to the other side and then removes it where it was, as a job in move mode does. */
+export type ActionKind = 'copy' | 'relocate' | 'move' | 'delete' | 'conflict' | 'mkdir' | 'rmdir'
 
 export type Action = {
   path: string
@@ -75,6 +76,8 @@ export type Action = {
   reason: Reason
   left?: SideVersion
   right?: SideVersion
+  /** The side a conflict goes to unless somebody picks, for a job that lets the newer version win. */
+  resolve?: Resolution
 }
 
 /** A row as the preview listed it, which a run of ticked rows holds the fresh plan to. */

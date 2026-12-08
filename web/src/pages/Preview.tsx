@@ -177,7 +177,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
                   action={a}
                   ticked={!unticked.has(a.path)}
                   onToggle={() => toggle(a.path)}
-                  resolution={resolutions[a.path] ?? 'both'}
+                  resolution={resolutions[a.path] ?? a.resolve ?? 'both'}
                   onResolve={(next) => setResolutions((prev) => ({ ...prev, [a.path]: next }))}
                 />
               </li>
@@ -215,10 +215,12 @@ function Skips({ title, skips }: { title: string; skips: Skip[] }) {
 
 /**
  * A proposed change is waiting, so it takes the neutral hue; the accent is
- * for the Run button alone. Kinds that take something away wear the fault hue.
+ * for the Run button alone. Kinds that can cost a file or a version wear the
+ * fault hue. A relocate lands its file on the other side, so it stays neutral.
  */
 const tone = {
   copy: 'neutral',
+  relocate: 'neutral',
   move: 'neutral',
   mkdir: 'neutral',
   conflict: 'fail',
@@ -228,6 +230,7 @@ const tone = {
 
 const kindKey: Record<ActionKind, TranslationKey> = {
   copy: 'kind.copy',
+  relocate: 'kind.move',
   move: 'kind.move',
   delete: 'kind.delete',
   conflict: 'kind.conflict',
@@ -252,7 +255,7 @@ function Row({
   const reason = useReason()
   // A copy names two sides, which are translated; a move names two paths.
   const label =
-    action.kind === 'copy'
+    action.kind === 'copy' || action.kind === 'relocate'
       ? `${translateSide(t, action.from ?? '')} → ${translateSide(t, action.to ?? '')}`
       : action.kind === 'move'
         ? `${action.from} → ${action.to}`

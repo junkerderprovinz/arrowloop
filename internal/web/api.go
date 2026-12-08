@@ -508,6 +508,10 @@ type actionView struct {
 	// two versions to choose from, for a copy what is about to be replaced.
 	Left  *sideView `json:"left,omitempty"`
 	Right *sideView `json:"right,omitempty"`
+
+	// Resolve names the side a conflict goes to without anybody choosing,
+	// which a job that lets the newer version win plans for itself.
+	Resolve string `json:"resolve,omitempty"`
 }
 
 type planView struct {
@@ -566,6 +570,12 @@ func viewOf(p *plan.Plan) planView {
 		shown := a.Show()
 		v := actionView{Path: a.Path, Kind: shown.Kind, From: shown.From, To: shown.To, Reason: a.Reason}
 		v.Left, v.Right = sideOf(a.LeftNow), sideOf(a.RightNow)
+		switch a.Resolve {
+		case plan.KeepLeft:
+			v.Resolve = "left"
+		case plan.KeepRight:
+			v.Resolve = "right"
+		}
 		out.Actions = append(out.Actions, v)
 	}
 	for _, d := range p.Dirs {
@@ -596,7 +606,7 @@ type runRequest struct {
 	Shown map[string]plan.Shown `json:"shown"`
 
 	// Resolve carries the decisions somebody made on the conflict rows, keyed
-	// by path. An absent entry means the default, which keeps both versions.
+	// by path. An absent entry leaves the conflict as the plan has it.
 	Resolve map[string]string `json:"resolve"`
 }
 
