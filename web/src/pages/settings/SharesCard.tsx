@@ -145,6 +145,7 @@ function ShareForm({
   return (
     <Dialog
       title={isNew ? t('shares.add') : shareName(share)}
+      width="wide"
       hint={t('shares.hint')}
       hueIndex={hueIndex}
       closeOnBackdrop={false}
