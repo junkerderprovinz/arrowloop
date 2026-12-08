@@ -193,7 +193,9 @@ class EngineService : Service() {
             // An engine this wake-up started holds nothing yet, and every
             // report sent while it was starting found nobody listening. Only
             // what is due needs them: a start asked for is not held.
-            check(Device.reportNow(this) || !wake) { "the engine did not take the run conditions" }
+            if (!Device.reportNow(this) && wake) {
+                throw Silent(R.string.notify_failed_conditions, "the engine did not take the run conditions")
+            }
             if (wake) {
                 val due = runDueNow(changed)
                 Log.i(TAG, "woke, ran ${due.ran} job(s), ${due.failed} failed")
@@ -253,13 +255,7 @@ class EngineService : Service() {
      * notification, so two held jobs do not hide each other.
      */
     private fun tellFound(found: Found) {
-        val what = when (found.kind) {
-            "delete" -> R.string.anomaly_delete
-            "change" -> R.string.anomaly_change
-            "empty" -> R.string.anomaly_empty
-            "failing" -> R.string.anomaly_failing
-            else -> R.string.anomaly_overdue
-        }
+        val what = foundSaid(found.kind)
         val title = getString(if (found.held) R.string.notify_held else R.string.notify_note, found.job)
         val detail = if (found.held) getString(R.string.notify_held_why, getString(what)) else getString(what)
         tell(CHANNEL_ANOMALY, ANOMALY_ID + (found.job.hashCode() and 0xffff), title, detail)
@@ -749,3 +745,13 @@ class EngineService : Service() {
  * that watch a folder as well as the due ones.
  */
 internal fun dueRequest(changed: Boolean): String = if (changed) """{"changed":true}""" else "{}"
+
+/** What the engine found, as the notification says it, by the finding's kind. */
+internal fun foundSaid(kind: String): Int = when (kind) {
+    "delete" -> R.string.anomaly_delete
+    "change" -> R.string.anomaly_change
+    "empty" -> R.string.anomaly_empty
+    "failing" -> R.string.anomaly_failing
+    "unusual" -> R.string.anomaly_unusual
+    else -> R.string.anomaly_overdue
+}

@@ -66,4 +66,14 @@ describe.each(Object.entries(locales))('locale %s', (code, table) => {
       `locale "${code}" repeats English for ${same.length} of ${EN_KEYS.length} keys`,
     ).toBeLessThan(0.5)
   })
+
+  it('carries no English sentence over unchanged', () => {
+    if (code === 'en') return
+    // A short label such as "Port" or "Hex" may be the same word; a sentence cannot.
+    const copied = EN_KEYS.filter((k) => {
+      const english = en[k as keyof typeof en]
+      return english.split(/\s+/).length >= 4 && table[k as keyof typeof en] === english
+    })
+    expect(copied, `locale "${code}" shows these in English`).toEqual([])
+  })
 })

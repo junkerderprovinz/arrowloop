@@ -539,7 +539,7 @@ export function RunRow({
   const { t, lang, locale } = useT()
   // Only a run with nothing to report wears the green dot; the others say what went otherwise.
   const fine = !r.Running && !r.Err && !r.Stopped && r.Conflicts === 0
-  const length = runLength(r, t)
+  const length = runLength(r, t, lang)
   return (
     <li
       onClick={onOpen}

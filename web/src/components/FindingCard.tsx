@@ -49,7 +49,7 @@ export function FindingCard({
   /** Called when a held change is let run, so a refusal after it can say so. */
   onAllowed?: (job: string) => void
 }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const push = useToast()
   const openJob = useOpenJob()
   const [asking, setAsking] = useState<'run' | 'back' | null>(null)
@@ -62,7 +62,7 @@ export function FindingCard({
   const places: [string, string] = [t('side.left'), t('side.right')]
   const paths = (f.paths ?? []).slice(0, SHOWN_FILES)
   const unnamed = (f.count ?? 0) - paths.length
-  const shown = figures(f, t)
+  const shown = figures(f, t, lang)
   const failure = f.kind === 'failing' && !!f.detail
   const files = f.open && paths.length > 0
 
@@ -195,7 +195,7 @@ export function FindingCard({
         ref={said}
         className={`text-body text-stone-text [overflow-wrap:anywhere] ${expanded ? '' : 'line-clamp-1 max-sm:line-clamp-2 max-sm:min-h-[2lh]'}`}
       >
-        {sentence(f, t, places)}
+        {sentence(f, t, places, lang)}
       </p>
 
       {expanded && (
@@ -255,7 +255,7 @@ export function FindingCard({
           title={t(asking === 'run' ? 'anomaly.runAsk' : 'anomaly.restoreAsk', { job: f.job })}
           message={
             asking === 'run'
-              ? sentence(f, t, places) + ' ' + t('anomaly.runHint')
+              ? sentence(f, t, places, lang) + ' ' + t('anomaly.runHint')
               : f.kind === 'empty'
                 ? t('anomaly.restoreEmpty', { place: places[f.side === 'right' ? 1 : 0] }) + ' ' + t('anomaly.restoreHint')
                 : t('anomaly.restoreHint')

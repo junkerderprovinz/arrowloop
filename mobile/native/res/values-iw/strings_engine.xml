@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">מנוע</string>
+    <string name="channel_engine_why">מוצגת בזמן ש-ArrowLoop מסנכרן ברקע. שקטה.</string>
+    <string name="channel_done">הרצות שהסתיימו</string>
+    <string name="channel_done_why">מה שהרצה מתוזמנת העתיקה, העבירה או שמה בסל האשפה. רק כשמשהו השתנה.</string>
+    <string name="channel_failed">הרצות שנכשלו</string>
+    <string name="channel_failed_why">הרצה מתוזמנת שלא הסתיימה, ולמה. סנכרון שנכשל בשקט גרוע מסנכרון שנכשל ברעש.</string>
+    <string name="channel_anomaly">חריגות</string>
+    <string name="channel_anomaly_why">משימה שבלם בטיחות עוצר עד שתחליט, וההערות על משימה שנכשלת שוב ושוב, באיחור או שרצה באופן חריג.</string>
+    <string name="notify_running">ArrowLoop פועל</string>
+    <string name="notify_running_why">מוכן לסנכרון, ויכול להמשיך גם כשהמסך כבוי.</string>
+    <string name="notify_stop">עצור</string>
+    <string name="notify_done">הסנכרון הסתיים</string>
+    <string name="notify_done_what">הועתקו: %1$d · הועברו: %2$d · לסל האשפה: %3$d · התנגשויות: %4$d</string>
+    <string name="notify_done_what_deleted">הועתקו: %1$d · הועברו: %2$d · נמחקו: %3$d · התנגשויות: %4$d</string>
+    <string name="notify_done_what_both">הועתקו: %1$d · הועברו: %2$d · לסל האשפה: %3$d · נמחקו: %4$d · התנגשויות: %5$d</string>
+    <string name="notify_failed">הסנכרון נכשל</string>
+    <string name="notify_failed_no_engine">המנוע לא הופעל. אפשר לפתוח את ArrowLoop פעם אחת ולבדוק את כרטיס מנוע הסנכרון.</string>
+    <string name="notify_failed_conditions">המנוע לא קיבל בזמן את תנאי הסוללה והרשת. ההתעוררות הבאה תנסה שוב.</string>
+    <string name="notify_failed_cut">Android עצר את ההרצה לפני שהסתיימה. כבה את אופטימיזציית הסוללה עבור ArrowLoop כדי שהרצות ברקע יקבלו יותר זמן.</string>
+    <string name="notify_gone">\"%1$s\" לא מגיעה לשרת שלה</string>
+    <string name="notify_gone_why">הסנכרון האחרון היה ב-%1$s, ומאז השרת לא עונה. בדוק שהוא דולק ושהכתובת במשימה עדיין נכונה. אם הטלפון פשוט רחוק מהרשת של השרת, אין צורך לעשות דבר: המשימה תסתנכרן שוב ברגע שהשרת יענה.</string>
+    <string name="notify_held">\"%1$s\" עצורה</string>
+    <string name="notify_note">הערה על \"%1$s\"</string>
+    <string name="notify_held_why">%1$s. פתח את ArrowLoop והחלט תחת חריגות.</string>
+    <string name="anomaly_delete">הרצה הייתה מוחקת את רוב הקבצים</string>
+    <string name="anomaly_change">הרצה הייתה דורסת את רוב הקבצים</string>
+    <string name="anomaly_empty">צד אחד לא מציג אף קובץ</string>
+    <string name="anomaly_failing">ההרצות האחרונות נכשלו</string>
+    <string name="anomaly_overdue">לוח הזמנים לא נשמר כבר כמה ימים</string>
+    <string name="anomaly_unusual">הרצה חרגה בהרבה מהרגיל</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">המנוע דיווח: %1$s</string>
+    <string name="failure_space_left">ביעד (שמאל) פנויים %1$s, והמשימה הזו תכתוב לפחות %2$s.</string>
+    <string name="failure_space_right">ביעד (ימין) פנויים %1$s, והמשימה הזו תכתוב לפחות %2$s.</string>
+    <string name="failure_volume_left">הכונן של צד שמאל לא מחובר.</string>
+    <string name="failure_volume_right">הכונן של צד ימין לא מחובר.</string>
+    <string name="failure_unreachable">אי אפשר היה להגיע לשרת.</string>
+    <string name="failure_sign_in">ההתחברות נכשלה. בדוק את שם המשתמש, הסיסמה או המפתח.</string>
+    <string name="failure_permission">הגישה נדחתה: לחשבון אין הרשאה לקרוא או לכתוב שם.</string>
+    <string name="failure_no_file_access">ל־ArrowLoop אין הרשאה לקרוא את התיקיות בטלפון הזה. הפעל את \"גישה לקבצים\" בהגדרות.</string>
+    <string name="failure_not_found">תיקייה שהמשימה צריכה לא קיימת.</string>
+    <string name="failure_not_found_path">התיקייה %1$s לא קיימת.</string>
+    <string name="failure_quota">האחסון מלא: המכסה שלו נוצלה עד הסוף.</string>
+    <string name="failure_rate_limited">השירות ביקש הפסקה אחרי יותר מדי בקשות. ההרצה הבאה תנסה שוב.</string>
+    <string name="failure_stopped">ההרצה נעצרה לפני שהסתיימה.</string>
+    <string name="failure_before">הפקודה שלפני ההרצה נכשלה, ולכן ההרצה לא התחילה.</string>
+    <string name="failure_after">הפקודה שאחרי ההרצה נכשלה.</string>
     <string name="plugin_title">הפעלת משימה</string>
     <string name="plugin_intro">אפשר לבחור מה האוטומציה תפעיל. זה נחשב להרצה שהפעלת בעצמך, ולכן תנאי הסוללה והרשת בהגדרות לא מעכבים אותה.</string>
     <string name="plugin_empty">אין עדיין משימות להפעלה. אפשר ליצור משימה ב־ArrowLoop ולחזור לכאן.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">מושהית, אבל מופעלת בכל זאת</string>
     <string name="plugin_blurb_one">הרצת %1$s</string>
     <string name="plugin_blurb_all">הרצת כל המשימות</string>
-    <string name="notify_failed">הסנכרון נכשל</string>
-    <string name="notify_failed_no_engine">המנוע לא הופעל. אפשר לפתוח את ArrowLoop פעם אחת ולבדוק את כרטיס מנוע הסנכרון.</string>
     <string name="notify_start_refused">המנוע דחה את ההפעלה שהאוטומציה ביקשה (HTTP %1$d). אפשר להפעיל את המשימה ב־ArrowLoop כדי לראות למה.</string>
     <string name="notify_start_unreachable">המנוע לא ענה כשהאוטומציה ביקשה הפעלה. אפשר לפתוח את ArrowLoop פעם אחת ולבדוק את כרטיס מנוע הסנכרון.</string>
 </resources>

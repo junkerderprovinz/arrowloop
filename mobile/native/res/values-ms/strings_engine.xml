@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Enjin</string>
+    <string name="channel_engine_why">Dipaparkan semasa ArrowLoop menyegerak di latar belakang. Senyap.</string>
+    <string name="channel_done">Larian yang selesai</string>
+    <string name="channel_done_why">Apa yang disalin, dialihkan atau dibuang ke tong sampah oleh larian berjadual. Hanya apabila sesuatu berubah.</string>
+    <string name="channel_failed">Larian yang gagal</string>
+    <string name="channel_failed_why">Larian berjadual yang tidak selesai, dan sebabnya. Penyegerakan yang gagal secara senyap lebih teruk daripada yang gagal secara terang.</string>
+    <string name="channel_anomaly">Anomali</string>
+    <string name="channel_anomaly_why">Tugas yang ditahan oleh brek keselamatan sehingga anda membuat keputusan, dan nota tentang tugas yang terus gagal, terlewat atau berjalan luar biasa.</string>
+    <string name="notify_running">ArrowLoop sedang berjalan</string>
+    <string name="notify_running_why">Sedia untuk menyegerak, dan boleh terus berjalan semasa skrin dimatikan.</string>
+    <string name="notify_stop">Hentikan</string>
+    <string name="notify_done">Penyegerakan selesai</string>
+    <string name="notify_done_what">Disalin: %1$d · Dialihkan: %2$d · Ke tong sampah: %3$d · Percanggahan: %4$d</string>
+    <string name="notify_done_what_deleted">Disalin: %1$d · Dialihkan: %2$d · Dipadam: %3$d · Percanggahan: %4$d</string>
+    <string name="notify_done_what_both">Disalin: %1$d · Dialihkan: %2$d · Ke tong sampah: %3$d · Dipadam: %4$d · Percanggahan: %5$d</string>
+    <string name="notify_failed">Penyegerakan gagal</string>
+    <string name="notify_failed_no_engine">Enjin tidak bermula. Buka ArrowLoop sekali dan semak kad Enjin penyegerakan.</string>
+    <string name="notify_failed_conditions">Enjin tidak menerima syarat bateri dan rangkaian tepat pada masanya. Bangun seterusnya akan mencuba lagi.</string>
+    <string name="notify_failed_cut">Android menghentikan larian sebelum ia selesai. Matikan pengoptimuman bateri untuk ArrowLoop supaya larian di latar belakang mendapat lebih banyak masa.</string>
+    <string name="notify_gone">\"%1$s\" tidak dapat mencapai pelayannya</string>
+    <string name="notify_gone_why">Penyegerakan terakhir pada %1$s, dan pelayan tidak menjawab sejak itu. Semak bahawa ia dihidupkan dan alamat dalam tugas masih betul. Jika telefon hanya jauh dari rangkaian pelayan, tiada apa yang perlu dibuat: tugas akan menyegerak semula sebaik pelayan menjawab.</string>
+    <string name="notify_held">\"%1$s\" ditahan</string>
+    <string name="notify_note">Nota tentang \"%1$s\"</string>
+    <string name="notify_held_why">%1$s. Buka ArrowLoop dan buat keputusan di bawah Anomali.</string>
+    <string name="anomaly_delete">Satu larian akan memadam kebanyakan fail</string>
+    <string name="anomaly_change">Satu larian akan menulis ganti kebanyakan fail</string>
+    <string name="anomaly_empty">Satu pihak tidak menunjukkan sebarang fail</string>
+    <string name="anomaly_failing">Larian terakhir gagal</string>
+    <string name="anomaly_overdue">Jadual tidak dipatuhi sejak beberapa hari</string>
+    <string name="anomaly_unusual">Satu larian jauh di luar kebiasaan</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Enjin melaporkan: %1$s</string>
+    <string name="failure_space_left">Destinasi (kiri) ada %1$s ruang kosong, dan tugas ini akan menulis sekurang-kurangnya %2$s.</string>
+    <string name="failure_space_right">Destinasi (kanan) ada %1$s ruang kosong, dan tugas ini akan menulis sekurang-kurangnya %2$s.</string>
+    <string name="failure_volume_left">Cakera di sebelah kiri tidak dipasang.</string>
+    <string name="failure_volume_right">Cakera di sebelah kanan tidak dipasang.</string>
+    <string name="failure_unreachable">Pelayan tidak dapat dihubungi.</string>
+    <string name="failure_sign_in">Log masuk gagal. Semak nama pengguna, kata laluan atau kunci.</string>
+    <string name="failure_permission">Akses ditolak: akaun ini tidak dibenarkan membaca atau menulis di situ.</string>
+    <string name="failure_no_file_access">ArrowLoop tidak dibenarkan membaca folder dalam telefon ini. Hidupkan \"Akses fail\" dalam Tetapan.</string>
+    <string name="failure_not_found">Folder yang diperlukan oleh tugas ini tidak wujud.</string>
+    <string name="failure_not_found_path">Folder %1$s tidak wujud.</string>
+    <string name="failure_quota">Storan sudah penuh: kuotanya sudah habis digunakan.</string>
+    <string name="failure_rate_limited">Perkhidmatan meminta rehat selepas terlalu banyak permintaan. Larian seterusnya akan mencuba lagi.</string>
+    <string name="failure_stopped">Larian dihentikan sebelum selesai.</string>
+    <string name="failure_before">Arahan sebelum larian gagal, jadi larian tidak bermula.</string>
+    <string name="failure_after">Arahan selepas larian gagal.</string>
     <string name="plugin_title">Mulakan tugas</string>
     <string name="plugin_intro">Pilih apa yang dimulakan oleh automasi anda. Ia dikira sebagai larian yang anda mulakan sendiri, jadi syarat bateri dan rangkaian dalam Tetapan tidak menahannya.</string>
     <string name="plugin_empty">Belum ada tugas untuk dimulakan. Cipta satu dalam ArrowLoop, kemudian kembali ke sini.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">Dijeda, tetapi tetap bermula</string>
     <string name="plugin_blurb_one">Jalankan %1$s</string>
     <string name="plugin_blurb_all">Jalankan semua tugas</string>
-    <string name="notify_failed">Penyegerakan gagal</string>
-    <string name="notify_failed_no_engine">Enjin tidak bermula. Buka ArrowLoop sekali dan semak kad Enjin penyegerakan.</string>
     <string name="notify_start_refused">Enjin menolak permintaan mula daripada automasi anda (HTTP %1$d). Mulakan tugas itu dalam ArrowLoop untuk melihat sebabnya.</string>
     <string name="notify_start_unreachable">Enjin tidak menjawab apabila automasi anda meminta untuk bermula. Buka ArrowLoop sekali dan semak kad Enjin penyegerakan.</string>
 </resources>

@@ -128,7 +128,7 @@ export const en = {
   'stats.copied': '{count} copied',
   'stats.trashed': '{count} to the trash',
   'stats.deleted': '{count} deleted',
-  'stats.conflicts': '{count} conflicts',
+  'stats.conflicts': 'conflicts: {count}',
   'stats.failed': '{count} failed',
   'stats.window': 'the last {days} days',
   'engine.brakePercent': 'Mass-delete brake',
@@ -566,13 +566,13 @@ export const en = {
   'anomaly.kind.failing': 'Failing repeatedly',
   'anomaly.kind.overdue': 'Overdue',
   'anomaly.short.files': '{count} of {known} files',
-  'anomaly.short.failing': '{count} runs in a row',
-  'anomaly.short.overdue': 'No run for {count} days',
+  'anomaly.short.failing': 'Failed runs in a row: {count}',
+  'anomaly.short.overdue': 'Days without a run: {count}',
   'anomaly.short.differs': 'Files that differ: {count}',
   'anomaly.say.delete': 'This run would delete {count} of {known} files ({percent} %, limit {limit} %).',
   'anomaly.say.change': 'This run would overwrite {count} of {known} files ({percent} %, limit {limit} %). A folder looks like this after something encrypted its files.',
   'anomaly.say.empty': 'One side lists no files at all ({place}), while {known} are known. A run would delete them all on the other side. Usually the place is only not connected.',
-  'anomaly.say.failing': 'The last {count} runs failed.',
+  'anomaly.say.failing': 'Failed runs in a row: {count}.',
   'failure.engineSaid': 'The engine reported:',
   'failure.notEnoughSpace.left': 'The destination (left) has {free} free, and this job would write at least {needed}.',
   'failure.notEnoughSpace.right': 'The destination (right) has {free} free, and this job would write at least {needed}.',
@@ -617,7 +617,7 @@ export const en = {
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'More files left for later: {count}.',
   'failure.leftTwice.ignoreDenied': 'Switch on "{option}" in the job to keep files ArrowLoop may not access from failing a run.',
-  'anomaly.say.overdue': 'The last run was {count} days ago, and the scheduled run after it is overdue.',
+  'anomaly.say.overdue': 'Days since the last run: {count}. The scheduled run after it is overdue.',
   'anomaly.say.differs': 'After the last run and one more pass, the two sides still differ ({count}). The next run tries again.',
   'anomaly.where.delete': 'Deleted: {from}. Would be removed: {to}.',
   'anomaly.where.change': 'Changed: {from}. Would be overwritten: {to}.',
@@ -905,6 +905,7 @@ export const en = {
   'targets.serverEmpty': 'No server or share yet.',
   'targets.remoteName': 'Name',
   'targets.remoteNameHint': 'What this storage is called in ArrowLoop. Spaces, dashes and any other characters are fine. You can change the name later, and the jobs keep pointing at the same storage.',
+  'targets.namePlaceholder': 'Backup',
   'targets.check': 'Test connection',
   'targets.checking': 'Testing',
   'targets.checkOk': 'Connected',
@@ -989,6 +990,7 @@ export const en = {
   'targets.registerDrive': 'Register a drive',
   'targets.driveLabel': 'Name',
   'targets.driveLabelHint': 'What you call this disk. It is what you will see when it is not plugged in.',
+  'targets.driveLabelPlaceholder': 'Backup drive',
   'targets.driveMount': 'Where it is now',
   'targets.attached': 'attached',
   'targets.absent': 'not attached',
@@ -1032,6 +1034,9 @@ export const en = {
   'look.discoHint': 'All colours glide along the palette together, once round every 19 seconds.',
   'look.palette': 'Colour palette',
   'look.paletteHint': 'Each colour can be changed. A click opens the picker on it.',
+  'picker.area': 'Saturation and brightness',
+  'picker.hue': 'Hue',
+  'picker.hex': 'Hex code',
   'look.motion': 'Motion',
   'look.motionHint': 'How much the interface moves when something arrives or changes. All three steps run the same animations, only the distance, the speed and the curve differ, and the system\'s own setting for less motion always wins.',
   'look.motionOff': 'Off',
@@ -3353,13 +3358,13 @@ export const de: Translations = {
   'anomaly.kind.failing': 'Wiederholt gescheitert',
   'anomaly.kind.overdue': 'Überfällig',
   'anomaly.short.files': '{count} von {known} Dateien',
-  'anomaly.short.failing': '{count} Läufe in Folge',
-  'anomaly.short.overdue': 'Seit {count} Tagen kein Lauf',
+  'anomaly.short.failing': 'Gescheiterte Läufe in Folge: {count}',
+  'anomaly.short.overdue': 'Tage ohne Lauf: {count}',
   'anomaly.short.differs': 'Abweichende Dateien: {count}',
   'anomaly.say.delete': 'Dieser Lauf würde {count} von {known} Dateien löschen ({percent} %, Grenze {limit} %).',
   'anomaly.say.change': 'Dieser Lauf würde {count} von {known} Dateien überschreiben ({percent} %, Grenze {limit} %). So sieht ein Ordner aus, nachdem etwas seine Dateien verschlüsselt hat.',
   'anomaly.say.empty': 'Eine Seite meldet keine einzige Datei ({place}), bekannt sind {known}. Ein Lauf würde sie auf der anderen Seite alle löschen. Meist ist der Ort nur nicht verbunden.',
-  'anomaly.say.failing': 'Die letzten {count} Läufe sind gescheitert.',
+  'anomaly.say.failing': 'Gescheiterte Läufe in Folge: {count}.',
   'failure.engineSaid': 'Meldung des Motors:',
   'failure.notEnoughSpace.left': 'Am Ziel (links) sind {free} frei, dieser Auftrag würde mindestens {needed} schreiben.',
   'failure.notEnoughSpace.right': 'Am Ziel (rechts) sind {free} frei, dieser Auftrag würde mindestens {needed} schreiben.',
@@ -3404,7 +3409,7 @@ export const de: Translations = {
   'failure.leftFile': '{path}: {reason}',
   'failure.leftMore': 'Weitere liegen gelassene Dateien: {count}.',
   'failure.leftTwice.ignoreDenied': 'Schalte im Auftrag „{option}“ ein, damit Dateien, auf die ArrowLoop nicht zugreifen darf, keinen Lauf mehr scheitern lassen.',
-  'anomaly.say.overdue': 'Der letzte Lauf war vor {count} Tagen, und der geplante Lauf danach ist überfällig.',
+  'anomaly.say.overdue': 'Tage seit dem letzten Lauf: {count}. Der geplante Lauf danach ist überfällig.',
   'anomaly.say.differs': 'Nach dem letzten Lauf und einem weiteren Durchgang weichen die beiden Seiten noch voneinander ab ({count}). Der nächste Lauf versucht es wieder.',
   'anomaly.where.delete': 'Gelöscht: {from}. Würde entfernt: {to}.',
   'anomaly.where.change': 'Geändert: {from}. Würde überschrieben: {to}.',
@@ -3690,6 +3695,7 @@ export const de: Translations = {
   'targets.serverEmpty': 'Noch kein Server und keine Freigabe.',
   'targets.remoteName': 'Name',
   'targets.remoteNameHint': 'Wie dieser Speicher in ArrowLoop heißt. Leerzeichen, Bindestriche und alle anderen Zeichen gehen. Du kannst den Namen später ändern, und die Aufträge zeigen weiter auf denselben Speicher.',
+  'targets.namePlaceholder': 'Sicherung',
   'targets.check': 'Verbindung testen',
   'targets.checking': 'Testet',
   'targets.checkOk': 'Verbunden',
@@ -3774,6 +3780,7 @@ export const de: Translations = {
   'targets.driveLabel': 'Name',
   'targets.driveLabelHint':
     'Wie du diese Platte nennst. Genau das siehst du, wenn sie nicht angeschlossen ist.',
+  'targets.driveLabelPlaceholder': 'Sicherungsplatte',
   'targets.driveMount': 'Wo er gerade liegt',
   'targets.attached': 'angeschlossen',
   'targets.absent': 'nicht angeschlossen',
@@ -3816,6 +3823,9 @@ export const de: Translations = {
   'look.discoHint': 'Alle Farben wandern gemeinsam durch die Palette, einmal rundherum in 19 Sekunden.',
   'look.palette': 'Farbpalette',
   'look.paletteHint': 'Jede Farbe lässt sich ändern. Ein Klick öffnet den Wähler darauf.',
+  'picker.area': 'Sättigung und Helligkeit',
+  'picker.hue': 'Farbton',
+  'picker.hex': 'Hex-Code',
   'look.motion': 'Bewegung',
   'look.motionHint': 'Wie stark sich die Oberfläche bewegt, wenn etwas erscheint oder sich ändert. Alle drei Stufen zeigen dieselben Animationen, nur Weg, Tempo und Kurve unterscheiden sich. Die Systemeinstellung für weniger Bewegung hat immer Vorrang.',
   'look.motionOff': 'Aus',
@@ -5627,5 +5637,16 @@ export const LANGUAGES: Language[] = [
 ]
 
 export const SUPPORTED = LANGUAGES.map((l) => l.code)
+
+// Android and many browsers name Norwegian Bokmål and Nynorsk by their own
+// codes, and older Android still says iw and in for Hebrew and Indonesian.
+const SAME_TABLE: Record<string, string> = { nb: 'no', nn: 'no', iw: 'he', in: 'id' }
+
+/** The table for a system language tag such as "nb-NO", or undefined when there is none. */
+export function offeredLanguage(tag: string): string | undefined {
+  const base = tag.split(/[-_]/)[0]!.toLowerCase()
+  const code = SAME_TABLE[base] ?? base
+  return SUPPORTED.includes(code) ? code : undefined
+}
 
 export const isRtl = (code: string): boolean => LANGUAGES.find((l) => l.code === code)?.rtl ?? false

@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Bộ máy</string>
+    <string name="channel_engine_why">Hiển thị khi ArrowLoop đang đồng bộ ở chế độ nền. Im lặng.</string>
+    <string name="channel_done">Lần chạy đã xong</string>
+    <string name="channel_done_why">Những gì một lần chạy theo lịch đã sao chép, di chuyển hoặc bỏ vào thùng rác. Chỉ khi có gì đó thay đổi.</string>
+    <string name="channel_failed">Lần chạy thất bại</string>
+    <string name="channel_failed_why">Một lần chạy theo lịch không hoàn tất, và lý do. Một lần đồng bộ thất bại lặng lẽ còn tệ hơn một lần thất bại rõ ràng.</string>
+    <string name="channel_anomaly">Bất thường</string>
+    <string name="channel_anomaly_why">Công việc bị phanh an toàn giữ lại cho đến khi bạn quyết định, và các ghi chú về công việc liên tục thất bại, quá hạn hoặc chạy bất thường.</string>
+    <string name="notify_running">ArrowLoop đang chạy</string>
+    <string name="notify_running_why">Sẵn sàng đồng bộ và có thể tiếp tục khi màn hình tắt.</string>
+    <string name="notify_stop">Dừng</string>
+    <string name="notify_done">Đồng bộ xong</string>
+    <string name="notify_done_what">Đã sao chép: %1$d · Đã di chuyển: %2$d · Vào thùng rác: %3$d · Xung đột: %4$d</string>
+    <string name="notify_done_what_deleted">Đã sao chép: %1$d · Đã di chuyển: %2$d · Đã xóa: %3$d · Xung đột: %4$d</string>
+    <string name="notify_done_what_both">Đã sao chép: %1$d · Đã di chuyển: %2$d · Vào thùng rác: %3$d · Đã xóa: %4$d · Xung đột: %5$d</string>
+    <string name="notify_failed">Đồng bộ thất bại</string>
+    <string name="notify_failed_no_engine">Bộ máy chưa khởi động. Hãy mở ArrowLoop một lần và xem thẻ Bộ máy đồng bộ.</string>
+    <string name="notify_failed_conditions">Bộ máy không nhận được điều kiện pin và mạng kịp thời. Lần thức dậy tiếp theo sẽ thử lại.</string>
+    <string name="notify_failed_cut">Android đã dừng lần chạy trước khi nó xong. Tắt tối ưu hóa pin cho ArrowLoop để các lần chạy nền có thêm thời gian.</string>
+    <string name="notify_gone">“%1$s” không kết nối được máy chủ của nó</string>
+    <string name="notify_gone_why">Lần đồng bộ cuối là %1$s, và từ đó máy chủ không trả lời. Hãy kiểm tra máy chủ đang bật và địa chỉ trong công việc vẫn đúng. Nếu điện thoại chỉ đang ở ngoài mạng của máy chủ thì không cần làm gì: công việc sẽ đồng bộ lại ngay khi máy chủ trả lời.</string>
+    <string name="notify_held">“%1$s” đang bị giữ</string>
+    <string name="notify_note">Ghi chú về “%1$s”</string>
+    <string name="notify_held_why">%1$s. Mở ArrowLoop và quyết định trong mục Bất thường.</string>
+    <string name="anomaly_delete">Một lần chạy sẽ xóa phần lớn tệp</string>
+    <string name="anomaly_change">Một lần chạy sẽ ghi đè phần lớn tệp</string>
+    <string name="anomaly_empty">Một bên không có tệp nào</string>
+    <string name="anomaly_failing">Các lần chạy gần nhất đã thất bại</string>
+    <string name="anomaly_overdue">Lịch đã không được tuân thủ nhiều ngày</string>
+    <string name="anomaly_unusual">Một lần chạy khác xa bình thường</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Bộ máy báo: %1$s</string>
+    <string name="failure_space_left">Đích (bên trái) còn trống %1$s, còn công việc này sẽ ghi ít nhất %2$s.</string>
+    <string name="failure_space_right">Đích (bên phải) còn trống %1$s, còn công việc này sẽ ghi ít nhất %2$s.</string>
+    <string name="failure_volume_left">Ổ đĩa của bên trái chưa được gắn vào.</string>
+    <string name="failure_volume_right">Ổ đĩa của bên phải chưa được gắn vào.</string>
+    <string name="failure_unreachable">Không liên lạc được với máy chủ.</string>
+    <string name="failure_sign_in">Đăng nhập thất bại. Hãy kiểm tra tên người dùng, mật khẩu hoặc khoá.</string>
+    <string name="failure_permission">Truy cập bị từ chối: tài khoản không được đọc hoặc ghi ở đó.</string>
+    <string name="failure_no_file_access">ArrowLoop không được phép đọc các thư mục trên máy này. Hãy bật \"Quyền truy cập tệp\" trong Cài đặt.</string>
+    <string name="failure_not_found">Một thư mục mà công việc cần không tồn tại.</string>
+    <string name="failure_not_found_path">Thư mục %1$s không tồn tại.</string>
+    <string name="failure_quota">Bộ nhớ lưu trữ đã đầy: hạn mức đã dùng hết.</string>
+    <string name="failure_rate_limited">Dịch vụ xin tạm nghỉ sau quá nhiều yêu cầu. Lần chạy tiếp theo sẽ thử lại.</string>
+    <string name="failure_stopped">Lần chạy đã bị dừng trước khi xong.</string>
+    <string name="failure_before">Lệnh trước lần chạy đã thất bại, nên lần chạy không bắt đầu.</string>
+    <string name="failure_after">Lệnh sau lần chạy đã thất bại.</string>
     <string name="plugin_title">Bắt đầu một công việc</string>
     <string name="plugin_intro">Chọn thứ mà quy trình tự động của bạn sẽ bắt đầu. Việc này được tính như một lần chạy bạn tự bắt đầu, nên các điều kiện về pin và mạng trong Cài đặt không chặn nó.</string>
     <string name="plugin_empty">Chưa có công việc nào để bắt đầu. Hãy tạo một công việc trong ArrowLoop rồi quay lại đây.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">Tạm dừng, nhưng vẫn bắt đầu</string>
     <string name="plugin_blurb_one">Chạy %1$s</string>
     <string name="plugin_blurb_all">Chạy tất cả công việc</string>
-    <string name="notify_failed">Đồng bộ thất bại</string>
-    <string name="notify_failed_no_engine">Bộ máy chưa khởi động. Hãy mở ArrowLoop một lần và xem thẻ Bộ máy đồng bộ.</string>
     <string name="notify_start_refused">Bộ máy đã từ chối lần bắt đầu mà quy trình tự động của bạn yêu cầu (HTTP %1$d). Hãy bắt đầu công việc trong ArrowLoop để xem lý do.</string>
     <string name="notify_start_unreachable">Bộ máy không trả lời khi quy trình tự động của bạn yêu cầu bắt đầu. Hãy mở ArrowLoop một lần và xem thẻ Bộ máy đồng bộ.</string>
 </resources>

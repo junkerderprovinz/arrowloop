@@ -7,6 +7,7 @@ import {
   en,
   isRtl,
   LANGUAGES,
+  offeredLanguage,
   SUPPORTED,
   type Language,
   type TranslationKey,
@@ -44,8 +45,8 @@ const Ctx = createContext<I18n | null>(null);
 
 function fromDevice(): string {
   for (const locale of Localization.getLocales()) {
-    const short = locale.languageCode?.toLowerCase();
-    if (short && SUPPORTED.includes(short)) return short;
+    const code = offeredLanguage(locale.languageTag);
+    if (code) return code;
   }
   return "en";
 }

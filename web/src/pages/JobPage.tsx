@@ -347,7 +347,7 @@ export function JobHead({
  * say. Asked again after each run, which is what moves the ranges.
  */
 function UsualCard({ job, lastRun }: { job: string; lastRun?: number }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [learned, setLearned] = useState<JobLearning | null>(null)
 
   useEffect(() => {
@@ -367,7 +367,7 @@ function UsualCard({ job, lastRun }: { job: string; lastRun?: number }) {
       <ul className="flex flex-col gap-1 text-body text-stone-text">
         {learned.usual.map((u) => (
           <li key={u.figure} className="glim-num">
-            {t(`job.usual.${u.figure}`, { low: amount(u.figure, u.low, t), high: amount(u.figure, u.high, t) })}
+            {t(`job.usual.${u.figure}`, { low: amount(u.figure, u.low, t, lang), high: amount(u.figure, u.high, t, lang) })}
           </li>
         ))}
       </ul>

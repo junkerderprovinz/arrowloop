@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Variklis</string>
+    <string name="channel_engine_why">Rodomas, kol ArrowLoop sinchronizuoja fone. Be garso.</string>
+    <string name="channel_done">Baigti paleidimai</string>
+    <string name="channel_done_why">Ką suplanuotas paleidimas nukopijavo, perkėlė ar išmetė į šiukšlinę. Tik kai kas nors pasikeitė.</string>
+    <string name="channel_failed">Nepavykę paleidimai</string>
+    <string name="channel_failed_why">Suplanuotas paleidimas, kuris nesibaigė, ir kodėl. Tyliai nepavykęs sinchronizavimas yra blogesnis nei garsiai nepavykęs.</string>
+    <string name="channel_anomaly">Anomalijos</string>
+    <string name="channel_anomaly_why">Užduotis, kurią apsauginis stabdis sulaiko, kol nuspręsite, ir pastabos apie užduotį, kuri vis nepavyksta, vėluoja arba buvo paleista neįprastai.</string>
+    <string name="notify_running">ArrowLoop veikia</string>
+    <string name="notify_running_why">Pasiruošęs sinchronizuoti ir gali tęsti išjungus ekraną.</string>
+    <string name="notify_stop">Stabdyti</string>
+    <string name="notify_done">Sinchronizavimas baigtas</string>
+    <string name="notify_done_what">Nukopijuota: %1$d · Perkelta: %2$d · Į šiukšlinę: %3$d · Konfliktai: %4$d</string>
+    <string name="notify_done_what_deleted">Nukopijuota: %1$d · Perkelta: %2$d · Ištrinta: %3$d · Konfliktai: %4$d</string>
+    <string name="notify_done_what_both">Nukopijuota: %1$d · Perkelta: %2$d · Į šiukšlinę: %3$d · Ištrinta: %4$d · Konfliktai: %5$d</string>
+    <string name="notify_failed">Sinchronizuoti nepavyko</string>
+    <string name="notify_failed_no_engine">Variklis nepasileido. Atidarykite ArrowLoop vieną kartą ir pažiūrėkite sinchronizavimo variklio kortelę.</string>
+    <string name="notify_failed_conditions">Variklis laiku negavo baterijos ir tinklo sąlygų. Kitas pažadinimas bandys dar kartą.</string>
+    <string name="notify_failed_cut">Android sustabdė paleidimą, kol jis dar nebuvo baigtas. Išjunkite ArrowLoop baterijos optimizavimą, kad paleidimai fone gautų daugiau laiko.</string>
+    <string name="notify_gone">„%1$s“ nepasiekia savo serverio</string>
+    <string name="notify_gone_why">Paskutinis sinchronizavimas buvo %1$s, ir nuo tada serveris neatsako. Patikrinkite, ar jis įjungtas ir ar adresas užduotyje vis dar teisingas. Jei telefonas tiesiog yra toli nuo serverio tinklo, nieko daryti nereikia: užduotis vėl sinchronizuos, kai tik serveris atsakys.</string>
+    <string name="notify_held">„%1$s“ sulaikyta</string>
+    <string name="notify_note">Pastaba apie „%1$s“</string>
+    <string name="notify_held_why">%1$s. Atidarykite ArrowLoop ir nuspręskite skiltyje Anomalijos.</string>
+    <string name="anomaly_delete">Paleidimas ištrintų daugumą failų</string>
+    <string name="anomaly_change">Paleidimas perrašytų daugumą failų</string>
+    <string name="anomaly_empty">Viena pusė nerodo nė vieno failo</string>
+    <string name="anomaly_failing">Paskutiniai paleidimai nepavyko</string>
+    <string name="anomaly_overdue">Tvarkaraščio nesilaikoma jau kelias dienas</string>
+    <string name="anomaly_unusual">Paleidimas buvo toli nuo įprasto</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Variklis pranešė: %1$s</string>
+    <string name="failure_space_left">Paskirties vietoje (kairėje) laisva %1$s, o ši užduotis įrašytų bent %2$s.</string>
+    <string name="failure_space_right">Paskirties vietoje (dešinėje) laisva %1$s, o ši užduotis įrašytų bent %2$s.</string>
+    <string name="failure_volume_left">Kairiosios pusės diskas neprijungtas.</string>
+    <string name="failure_volume_right">Dešiniosios pusės diskas neprijungtas.</string>
+    <string name="failure_unreachable">Serverio nepavyko pasiekti.</string>
+    <string name="failure_sign_in">Prisijungti nepavyko. Patikrink naudotojo vardą, slaptažodį arba raktą.</string>
+    <string name="failure_permission">Prieiga atmesta: paskyra neturi teisės ten skaityti ar rašyti.</string>
+    <string name="failure_no_file_access">ArrowLoop negali skaityti šio telefono aplankų. Įjunkite „Prieiga prie failų“ skiltyje Nustatymai.</string>
+    <string name="failure_not_found">Aplanko, kurio reikia užduočiai, nėra.</string>
+    <string name="failure_not_found_path">Aplanko %1$s nėra.</string>
+    <string name="failure_quota">Saugykla pilna: jos kvota išnaudota.</string>
+    <string name="failure_rate_limited">Paslauga po per daug užklausų paprašė pertraukos. Kitas paleidimas bandys dar kartą.</string>
+    <string name="failure_stopped">Paleidimas buvo sustabdytas, kol dar nebuvo baigtas.</string>
+    <string name="failure_before">Komanda prieš paleidimą nepavyko, todėl paleidimas neprasidėjo.</string>
+    <string name="failure_after">Komanda po paleidimo nepavyko.</string>
     <string name="plugin_title">Paleisti užduotį</string>
     <string name="plugin_intro">Pasirinkite, ką paleis jūsų automatizavimas. Tai laikoma paleidimu, kurį pradedate patys, todėl nustatymų baterijos ir tinklo sąlygos jo nesulaiko.</string>
     <string name="plugin_empty">Paleisti dar nėra jokių užduočių. Sukurkite vieną ArrowLoop ir grįžkite čia.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">Pristabdyta, bet vis tiek paleidžiama</string>
     <string name="plugin_blurb_one">Paleisti %1$s</string>
     <string name="plugin_blurb_all">Paleisti visas užduotis</string>
-    <string name="notify_failed">Sinchronizuoti nepavyko</string>
-    <string name="notify_failed_no_engine">Variklis nepasileido. Atidarykite ArrowLoop vieną kartą ir pažiūrėkite sinchronizavimo variklio kortelę.</string>
     <string name="notify_start_refused">Variklis atmetė paleidimą, kurio paprašė jūsų automatizavimas (HTTP %1$d). Paleiskite užduotį ArrowLoop ir pamatysite kodėl.</string>
     <string name="notify_start_unreachable">Variklis neatsakė, kai jūsų automatizavimas paprašė paleidimo. Atidarykite ArrowLoop vieną kartą ir pažiūrėkite sinchronizavimo variklio kortelę.</string>
 </resources>

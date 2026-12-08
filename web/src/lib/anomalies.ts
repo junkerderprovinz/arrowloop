@@ -56,21 +56,26 @@ export type JobLearning = { job: string; runs: number; usual?: { figure: Figure;
 /** How many successful runs a job needs before its runs are judged; see internal/anomaly. */
 export const LEARN_AFTER = 10
 
+/** A number as `lang` writes it, grouped and with at most one decimal. */
+function number(n: number, lang: string): string {
+  return new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(n)
+}
+
 /** A figure's value as a reader takes it: a count of files as it is, a time in seconds, minutes or hours. */
-export function amount(figure: Figure, n: number, t: Translate): string {
-  if (figure !== 'duration') return String(n)
-  if (n < 120) return t('anomaly.unit.seconds', { count: n })
-  if (n < 2 * 3600) return t('anomaly.unit.minutes', { count: Math.round(n / 60) })
-  return t('anomaly.unit.hours', { count: Math.round(n / 360) / 10 })
+export function amount(figure: Figure, n: number, t: Translate, lang: string): string {
+  if (figure !== 'duration') return number(n, lang)
+  if (n < 120) return t('anomaly.unit.seconds', { count: number(n, lang) })
+  if (n < 2 * 3600) return t('anomaly.unit.minutes', { count: number(Math.round(n / 60), lang) })
+  return t('anomaly.unit.hours', { count: number(Math.round(n / 360) / 10, lang) })
 }
 
 /** An unusual run's figures, one sentence each. */
-function unusual(f: Finding, t: Translate): string[] {
+function unusual(f: Finding, t: Translate, lang: string): string[] {
   return (f.figures ?? []).map((m) =>
     t(`anomaly.say.unusual.${m.figure}`, {
-      value: amount(m.figure, m.value, t),
-      low: amount(m.figure, m.low, t),
-      high: amount(m.figure, m.high, t),
+      value: amount(m.figure, m.value, t, lang),
+      low: amount(m.figure, m.low, t, lang),
+      high: amount(m.figure, m.high, t, lang),
     }),
   )
 }
@@ -116,33 +121,33 @@ export function direction(f: Finding): { from: 'left' | 'right'; to: 'left' | 'r
 }
 
 /** What a finding's line says beside its kind. */
-export function shortLine(f: Finding, t: Translate, places: [string, string]): string {
+export function shortLine(f: Finding, t: Translate, places: [string, string], lang: string): string {
   switch (f.kind) {
     case 'delete':
     case 'change':
-      return t('anomaly.short.files', { count: f.count ?? 0, known: f.known ?? 0 })
+      return t('anomaly.short.files', { count: number(f.count ?? 0, lang), known: number(f.known ?? 0, lang) })
     case 'empty':
       return places[f.side === 'right' ? 1 : 0]
     case 'failing':
-      return t('anomaly.short.failing', { count: f.count ?? 0 })
+      return t('anomaly.short.failing', { count: number(f.count ?? 0, lang) })
     case 'unusual':
-      return unusual(f, t)[0] ?? ''
+      return unusual(f, t, lang)[0] ?? ''
     case 'differs':
-      return t('anomaly.short.differs', { count: f.count ?? 0 })
+      return t('anomaly.short.differs', { count: number(f.count ?? 0, lang) })
     default:
-      return t('anomaly.short.overdue', { count: f.count ?? 0 })
+      return t('anomaly.short.overdue', { count: number(f.count ?? 0, lang) })
   }
 }
 
 /** The whole sentence, and for a brake where the change was made and where it would land. */
-export function sentence(f: Finding, t: Translate, places: [string, string]): string {
+export function sentence(f: Finding, t: Translate, places: [string, string], lang: string): string {
   const name = (side: 'left' | 'right') => places[side === 'right' ? 1 : 0]
   switch (f.kind) {
     case 'delete':
     case 'change': {
       const said = t(`anomaly.say.${f.kind}`, {
-        count: f.count ?? 0,
-        known: f.known ?? 0,
+        count: number(f.count ?? 0, lang),
+        known: number(f.known ?? 0, lang),
         percent: share(f),
         limit: f.limit ?? 0,
       })
@@ -150,21 +155,21 @@ export function sentence(f: Finding, t: Translate, places: [string, string]): st
       return way ? `${said} ${t(`anomaly.where.${f.kind}`, { from: name(way.from), to: name(way.to) })}` : said
     }
     case 'empty':
-      return t('anomaly.say.empty', { place: name(f.side ?? 'left'), known: f.known ?? 0 })
+      return t('anomaly.say.empty', { place: name(f.side ?? 'left'), known: number(f.known ?? 0, lang) })
     case 'failing':
-      return t('anomaly.say.failing', { count: f.count ?? 0 })
+      return t('anomaly.say.failing', { count: number(f.count ?? 0, lang) })
     case 'unusual':
-      return unusual(f, t).join(' ')
+      return unusual(f, t, lang).join(' ')
     case 'differs':
-      return t('anomaly.say.differs', { count: f.count ?? 0 })
+      return t('anomaly.say.differs', { count: number(f.count ?? 0, lang) })
     default:
-      return t('anomaly.say.overdue', { count: f.count ?? 0 })
+      return t('anomaly.say.overdue', { count: number(f.count ?? 0, lang) })
   }
 }
 
 /** The numbers a brake measured, as label and value. The two notes carry theirs in the sentence. */
-export function figures(f: Finding, t: Translate): [string, string][] {
-  const n = (v: number | undefined) => String(v ?? 0)
+export function figures(f: Finding, t: Translate, lang: string): [string, string][] {
+  const n = (v: number | undefined) => number(v ?? 0, lang)
   switch (f.kind) {
     case 'delete':
     case 'change':

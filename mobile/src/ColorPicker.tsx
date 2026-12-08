@@ -187,7 +187,7 @@ export function ColorPicker({
               autoCapitalize="characters"
               autoCorrect={false}
               maxLength={7}
-              accessibilityLabel="Hex"
+              accessibilityLabel={t("picker.hex")}
               onChangeText={(typed) => {
                 setTyping(typed);
                 const n = normalizeHex(typed);

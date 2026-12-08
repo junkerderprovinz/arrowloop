@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Vél</string>
+    <string name="channel_engine_why">Birtist á meðan ArrowLoop samstillir í bakgrunni. Hljóðlaus.</string>
+    <string name="channel_done">Loknar keyrslur</string>
+    <string name="channel_done_why">Það sem áætluð keyrsla afritaði, færði eða setti í ruslið. Aðeins þegar eitthvað breyttist.</string>
+    <string name="channel_failed">Misheppnaðar keyrslur</string>
+    <string name="channel_failed_why">Áætluð keyrsla sem lauk ekki, og hvers vegna. Samstilling sem bregst í hljóði er verri en sú sem bregst með látum.</string>
+    <string name="channel_anomaly">Frávik</string>
+    <string name="channel_anomaly_why">Verk sem öryggisbremsa heldur þar til þú ákveður, og athugasemdir um verk sem bregst ítrekað, er á eftir áætlun eða keyrði óvenjulega.</string>
+    <string name="notify_running">ArrowLoop er í gangi</string>
+    <string name="notify_running_why">Tilbúið að samstilla og getur haldið áfram á meðan slökkt er á skjánum.</string>
+    <string name="notify_stop">Stöðva</string>
+    <string name="notify_done">Samstillingu lokið</string>
+    <string name="notify_done_what">Afritað: %1$d · Fært: %2$d · Í ruslið: %3$d · Árekstrar: %4$d</string>
+    <string name="notify_done_what_deleted">Afritað: %1$d · Fært: %2$d · Eytt: %3$d · Árekstrar: %4$d</string>
+    <string name="notify_done_what_both">Afritað: %1$d · Fært: %2$d · Í ruslið: %3$d · Eytt: %4$d · Árekstrar: %5$d</string>
+    <string name="notify_failed">Samstilling mistókst</string>
+    <string name="notify_failed_no_engine">Vélin ræstist ekki. Opnaðu ArrowLoop einu sinni og skoðaðu spjaldið Samstillingarvél.</string>
+    <string name="notify_failed_conditions">Vélin fékk ekki skilyrðin um rafhlöðu og net í tæka tíð. Næsta vakning reynir aftur.</string>
+    <string name="notify_failed_cut">Android stöðvaði keyrsluna áður en henni lauk. Slökktu á rafhlöðusparnaði fyrir ArrowLoop svo keyrslur í bakgrunni fái meiri tíma.</string>
+    <string name="notify_gone">„%1$s“ nær ekki í netþjóninn sinn</string>
+    <string name="notify_gone_why">Síðasta samstilling var %1$s og netþjónninn hefur ekki svarað síðan. Athugaðu að kveikt sé á honum og að vistfangið í verkinu sé enn rétt. Ef síminn er aðeins utan nets netþjónsins þarf ekkert að gera: verkið samstillir aftur um leið og netþjónninn svarar.</string>
+    <string name="notify_held">„%1$s“ er í bið</string>
+    <string name="notify_note">Athugasemd um „%1$s“</string>
+    <string name="notify_held_why">%1$s. Opnaðu ArrowLoop og ákveddu undir Frávik.</string>
+    <string name="anomaly_delete">Keyrsla myndi eyða flestum skránum</string>
+    <string name="anomaly_change">Keyrsla myndi skrifa yfir flestar skrárnar</string>
+    <string name="anomaly_empty">Önnur hliðin sýnir enga skrá</string>
+    <string name="anomaly_failing">Síðustu keyrslur mistókust</string>
+    <string name="anomaly_overdue">Tímaáætlunin hefur ekki staðist dögum saman</string>
+    <string name="anomaly_unusual">Keyrsla var langt frá því venjulega</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Vélin tilkynnti: %1$s</string>
+    <string name="failure_space_left">Á áfangastaðnum (vinstri) eru %1$s laus, og þetta verk myndi skrifa að minnsta kosti %2$s.</string>
+    <string name="failure_space_right">Á áfangastaðnum (hægri) eru %1$s laus, og þetta verk myndi skrifa að minnsta kosti %2$s.</string>
+    <string name="failure_volume_left">Diskurinn vinstra megin er ekki tengdur.</string>
+    <string name="failure_volume_right">Diskurinn hægra megin er ekki tengdur.</string>
+    <string name="failure_unreachable">Ekki náðist í netþjóninn.</string>
+    <string name="failure_sign_in">Innskráning mistókst. Athugaðu notandanafnið, lykilorðið eða lykilinn.</string>
+    <string name="failure_permission">Aðgangi var hafnað: reikningurinn má ekki lesa eða skrifa þar.</string>
+    <string name="failure_no_file_access">ArrowLoop má ekki lesa möppurnar í þessum síma. Kveiktu á „Aðgangur að skrám“ í Stillingar.</string>
+    <string name="failure_not_found">Mappa sem verkið þarf er ekki til.</string>
+    <string name="failure_not_found_path">Mappan %1$s er ekki til.</string>
+    <string name="failure_quota">Geymslan er full: kvótinn er uppurinn.</string>
+    <string name="failure_rate_limited">Þjónustan bað um hlé eftir of margar beiðnir. Næsta keyrsla reynir aftur.</string>
+    <string name="failure_stopped">Keyrslan var stöðvuð áður en henni lauk.</string>
+    <string name="failure_before">Skipunin á undan keyrslunni mistókst, svo keyrslan hófst ekki.</string>
+    <string name="failure_after">Skipunin á eftir keyrslunni mistókst.</string>
     <string name="plugin_title">Ræsa verk</string>
     <string name="plugin_intro">Veldu hvað sjálfvirknin þín ræsir. Það telst handvirk keyrsla, svo skilyrði um rafhlöðu og net í stillingum halda henni ekki aftur.</string>
     <string name="plugin_empty">Enn eru engin verk til að ræsa. Búðu til eitt í ArrowLoop og komdu svo hingað aftur.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">Í hléi, en ræsist samt</string>
     <string name="plugin_blurb_one">Keyra %1$s</string>
     <string name="plugin_blurb_all">Keyra öll verk</string>
-    <string name="notify_failed">Samstilling mistókst</string>
-    <string name="notify_failed_no_engine">Vélin ræstist ekki. Opnaðu ArrowLoop einu sinni og skoðaðu spjaldið Samstillingarvél.</string>
     <string name="notify_start_refused">Vélin hafnaði ræsingunni sem sjálfvirknin þín bað um (HTTP %1$d). Ræstu verkið í ArrowLoop til að sjá af hverju.</string>
     <string name="notify_start_unreachable">Vélin svaraði ekki þegar sjálfvirknin þín bað um ræsingu. Opnaðu ArrowLoop einu sinni og skoðaðu spjaldið Samstillingarvél.</string>
 </resources>

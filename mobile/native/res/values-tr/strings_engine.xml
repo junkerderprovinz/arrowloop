@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Motor</string>
+    <string name="channel_engine_why">ArrowLoop arka planda eşitleme yaparken gösterilir. Sessiz.</string>
+    <string name="channel_done">Biten çalıştırmalar</string>
+    <string name="channel_done_why">Planlı bir çalıştırmanın kopyaladığı, taşıdığı ya da çöp kutusuna attığı şeyler. Yalnızca bir şey değiştiğinde.</string>
+    <string name="channel_failed">Başarısız çalıştırmalar</string>
+    <string name="channel_failed_why">Bitmeyen planlı bir çalıştırma ve nedeni. Sessizce başarısız olan bir eşitleme, gürültüyle başarısız olandan daha kötüdür.</string>
+    <string name="channel_anomaly">Anormallikler</string>
+    <string name="channel_anomaly_why">Bir güvenlik freninin sen karar verene kadar tuttuğu iş ve sürekli başarısız olan, geciken ya da olağandışı çalışan bir iş hakkındaki notlar.</string>
+    <string name="notify_running">ArrowLoop çalışıyor</string>
+    <string name="notify_running_why">Eşitlemeye hazır ve ekran kapalıyken de devam edebilir.</string>
+    <string name="notify_stop">Durdur</string>
+    <string name="notify_done">Eşitleme bitti</string>
+    <string name="notify_done_what">Kopyalanan: %1$d · Taşınan: %2$d · Çöpe giden: %3$d · Çakışmalar: %4$d</string>
+    <string name="notify_done_what_deleted">Kopyalanan: %1$d · Taşınan: %2$d · Silinen: %3$d · Çakışmalar: %4$d</string>
+    <string name="notify_done_what_both">Kopyalanan: %1$d · Taşınan: %2$d · Çöpe giden: %3$d · Silinen: %4$d · Çakışmalar: %5$d</string>
+    <string name="notify_failed">Eşitleme başarısız oldu</string>
+    <string name="notify_failed_no_engine">Motor başlamadı. ArrowLoop\'u bir kez aç ve Eşitleme motoru kartına bak.</string>
+    <string name="notify_failed_conditions">Motor pil ve ağ koşullarını zamanında almadı. Bir sonraki uyanış yeniden deneyecek.</string>
+    <string name="notify_failed_cut">Android çalıştırmayı bitmeden durdurdu. Arka plandaki çalıştırmalara daha fazla zaman tanımak için ArrowLoop\'un pil optimizasyonunu kapat.</string>
+    <string name="notify_gone">“%1$s” sunucusuna ulaşamıyor</string>
+    <string name="notify_gone_why">Son eşitleme %1$s tarihindeydi ve sunucu o zamandan beri yanıt vermiyor. Açık olduğunu ve işteki adresin hâlâ doğru olduğunu kontrol et. Telefon yalnızca sunucunun ağından uzaktaysa yapılacak bir şey yok: iş, sunucu yanıt verir vermez yeniden eşitler.</string>
+    <string name="notify_held">“%1$s” bekletiliyor</string>
+    <string name="notify_note">“%1$s” hakkında bir not</string>
+    <string name="notify_held_why">%1$s. ArrowLoop\'u aç ve Anormallikler altında karar ver.</string>
+    <string name="anomaly_delete">Bir çalıştırma dosyaların çoğunu silecekti</string>
+    <string name="anomaly_change">Bir çalıştırma dosyaların çoğunun üzerine yazacaktı</string>
+    <string name="anomaly_empty">Bir taraf hiç dosya göstermiyor</string>
+    <string name="anomaly_failing">Son çalıştırmalar başarısız oldu</string>
+    <string name="anomaly_overdue">Zamanlamaya günlerdir uyulmuyor</string>
+    <string name="anomaly_unusual">Bir çalıştırma olağanın çok dışındaydı</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Motor şunu bildirdi: %1$s</string>
+    <string name="failure_space_left">Hedefte (sol) %1$s boş yer var, bu işin ise en az %2$s yazması gerekiyor.</string>
+    <string name="failure_space_right">Hedefte (sağ) %1$s boş yer var, bu işin ise en az %2$s yazması gerekiyor.</string>
+    <string name="failure_volume_left">Sol tarafın diski takılı değil.</string>
+    <string name="failure_volume_right">Sağ tarafın diski takılı değil.</string>
+    <string name="failure_unreachable">Sunucuya ulaşılamadı.</string>
+    <string name="failure_sign_in">Oturum açılamadı. Kullanıcı adını, parolayı ya da anahtarı kontrol et.</string>
+    <string name="failure_permission">Erişim reddedildi: hesabın orada okuma ya da yazma izni yok.</string>
+    <string name="failure_no_file_access">ArrowLoop\'un bu telefondaki klasörleri okuma izni yok. Ayarlar bölümünde \"Dosya erişimi\" seçeneğini aç.</string>
+    <string name="failure_not_found">İşin ihtiyaç duyduğu bir klasör mevcut değil.</string>
+    <string name="failure_not_found_path">%1$s klasörü mevcut değil.</string>
+    <string name="failure_quota">Depolama alanı dolu: kotası tükendi.</string>
+    <string name="failure_rate_limited">Hizmet, çok fazla istekten sonra biraz ara verilmesini istedi. Sonraki çalıştırma yeniden dener.</string>
+    <string name="failure_stopped">Çalıştırma bitmeden durduruldu.</string>
+    <string name="failure_before">Çalıştırmadan önceki komut başarısız oldu, bu yüzden çalıştırma başlamadı.</string>
+    <string name="failure_after">Çalıştırmadan sonraki komut başarısız oldu.</string>
     <string name="plugin_title">Bir iş başlat</string>
     <string name="plugin_intro">Otomasyonunun neyi başlatacağını seç. Bu, kendin başlattığın bir çalıştırma sayılır, bu yüzden ayarlardaki pil ve ağ koşulları onu bekletmez.</string>
     <string name="plugin_empty">Henüz başlatılacak bir iş yok. ArrowLoop\'ta bir tane oluştur, sonra buraya dön.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">Duraklatıldı, yine de başlar</string>
     <string name="plugin_blurb_one">%1$s çalıştır</string>
     <string name="plugin_blurb_all">Tüm işleri çalıştır</string>
-    <string name="notify_failed">Eşitleme başarısız oldu</string>
-    <string name="notify_failed_no_engine">Motor başlamadı. ArrowLoop\'u bir kez aç ve Eşitleme motoru kartına bak.</string>
     <string name="notify_start_refused">Motor, otomasyonunun istediği başlatmayı reddetti (HTTP %1$d). Nedenini görmek için işi ArrowLoop\'ta başlat.</string>
     <string name="notify_start_unreachable">Otomasyonun başlatma istediğinde motor yanıt vermedi. ArrowLoop\'u bir kez aç ve Eşitleme motoru kartına bak.</string>
 </resources>

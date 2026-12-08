@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Pogon</string>
+    <string name="channel_engine_why">Prikazano, medtem ko ArrowLoop sinhronizira v ozadju. Brez zvoka.</string>
+    <string name="channel_done">Končani zagoni</string>
+    <string name="channel_done_why">Kaj je načrtovani zagon kopiral, premaknil ali dal v koš. Samo ko se je kaj spremenilo.</string>
+    <string name="channel_failed">Neuspeli zagoni</string>
+    <string name="channel_failed_why">Načrtovani zagon, ki se ni končal, in zakaj. Sinhronizacija, ki tiho spodleti, je slabša od tiste, ki spodleti glasno.</string>
+    <string name="channel_anomaly">Anomalije</string>
+    <string name="channel_anomaly_why">Opravilo, ki ga varnostna zavora zadrži, dokler se ne odločite, in opombe o opravilu, ki vedno znova spodleti, zamuja ali se je izvedlo nenavadno.</string>
+    <string name="notify_running">ArrowLoop teče</string>
+    <string name="notify_running_why">Pripravljen na sinhronizacijo in lahko nadaljuje tudi z ugasnjenim zaslonom.</string>
+    <string name="notify_stop">Ustavi</string>
+    <string name="notify_done">Sinhronizacija končana</string>
+    <string name="notify_done_what">Kopirano: %1$d · Premaknjeno: %2$d · V koš: %3$d · Spori: %4$d</string>
+    <string name="notify_done_what_deleted">Kopirano: %1$d · Premaknjeno: %2$d · Izbrisano: %3$d · Spori: %4$d</string>
+    <string name="notify_done_what_both">Kopirano: %1$d · Premaknjeno: %2$d · V koš: %3$d · Izbrisano: %4$d · Spori: %5$d</string>
+    <string name="notify_failed">Usklajevanje ni uspelo</string>
+    <string name="notify_failed_no_engine">Pogon se ni zagnal. Enkrat odpri ArrowLoop in poglej kartico Pogon za usklajevanje.</string>
+    <string name="notify_failed_conditions">Pogon ni pravočasno dobil pogojev baterije in omrežja. Naslednje bujenje bo poskusilo znova.</string>
+    <string name="notify_failed_cut">Android je ustavil zagon, preden se je končal. Izklopite optimizacijo baterije za ArrowLoop, da bodo zagoni v ozadju imeli več časa.</string>
+    <string name="notify_gone">Opravilo „%1$s“ ne doseže svojega strežnika</string>
+    <string name="notify_gone_why">Zadnja sinhronizacija je bila %1$s in od takrat strežnik ne odgovarja. Preverite, ali je vklopljen in ali je naslov v opravilu še pravilen. Če je telefon le zunaj strežnikovega omrežja, ni treba storiti ničesar: opravilo se bo znova sinhroniziralo, takoj ko strežnik odgovori.</string>
+    <string name="notify_held">Opravilo „%1$s“ je zadržano</string>
+    <string name="notify_note">Opomba o opravilu „%1$s“</string>
+    <string name="notify_held_why">%1$s. Odprite ArrowLoop in se odločite pod Anomalije.</string>
+    <string name="anomaly_delete">Zagon bi izbrisal večino datotek</string>
+    <string name="anomaly_change">Zagon bi prepisal večino datotek</string>
+    <string name="anomaly_empty">Ena stran ne prikazuje nobene datoteke</string>
+    <string name="anomaly_failing">Zadnji zagoni so spodleteli</string>
+    <string name="anomaly_overdue">Urnik se že več dni ne upošteva</string>
+    <string name="anomaly_unusual">Zagon je bil daleč zunaj običajnega</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Pogon je sporočil: %1$s</string>
+    <string name="failure_space_left">Na cilju (levo) je %1$s prostega, to opravilo pa bi zapisalo vsaj %2$s.</string>
+    <string name="failure_space_right">Na cilju (desno) je %1$s prostega, to opravilo pa bi zapisalo vsaj %2$s.</string>
+    <string name="failure_volume_left">Disk leve strani ni priklopljen.</string>
+    <string name="failure_volume_right">Disk desne strani ni priklopljen.</string>
+    <string name="failure_unreachable">Strežnik ni bil dosegljiv.</string>
+    <string name="failure_sign_in">Prijava ni uspela. Preveri uporabniško ime, geslo ali ključ.</string>
+    <string name="failure_permission">Dostop je bil zavrnjen: račun tam ne sme brati ali pisati.</string>
+    <string name="failure_no_file_access">ArrowLoop ne sme brati map v tem telefonu. Vklopi »Dostop do datotek« v Nastavitve.</string>
+    <string name="failure_not_found">Mapa, ki jo opravilo potrebuje, ne obstaja.</string>
+    <string name="failure_not_found_path">Mapa %1$s ne obstaja.</string>
+    <string name="failure_quota">Shramba je polna: njena kvota je porabljena.</string>
+    <string name="failure_rate_limited">Storitev je po preveč zahtevah prosila za premor. Naslednji zagon poskusi znova.</string>
+    <string name="failure_stopped">Zagon je bil ustavljen, preden se je končal.</string>
+    <string name="failure_before">Ukaz pred zagonom ni uspel, zato se zagon ni začel.</string>
+    <string name="failure_after">Ukaz po zagonu ni uspel.</string>
     <string name="plugin_title">Zaženi opravilo</string>
     <string name="plugin_intro">Izberi, kaj zažene tvoja avtomatizacija. Šteje kot zagon, ki ga sprožiš sam, zato ga pogoji za baterijo in omrežje v nastavitvah ne zadržijo.</string>
     <string name="plugin_empty">Ni še opravil za zagon. Ustvari eno v ArrowLoopu in se vrni sem.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">V premoru, a se vseeno zažene</string>
     <string name="plugin_blurb_one">Zaženi %1$s</string>
     <string name="plugin_blurb_all">Zaženi vsa opravila</string>
-    <string name="notify_failed">Usklajevanje ni uspelo</string>
-    <string name="notify_failed_no_engine">Pogon se ni zagnal. Enkrat odpri ArrowLoop in poglej kartico Pogon za usklajevanje.</string>
     <string name="notify_start_refused">Pogon je zavrnil zagon, ki ga je zahtevala tvoja avtomatizacija (HTTP %1$d). Zaženi opravilo v ArrowLoopu, da vidiš, zakaj.</string>
     <string name="notify_start_unreachable">Pogon ni odgovoril, ko je tvoja avtomatizacija zahtevala zagon. Enkrat odpri ArrowLoop in poglej kartico Pogon za usklajevanje.</string>
 </resources>

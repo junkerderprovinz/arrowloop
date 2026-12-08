@@ -515,7 +515,7 @@ function RunLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void }) 
                 ) : (
                   <View style={[styles.dot, { backgroundColor: p.okSolid }]} />
                 )}
-                <Caption>{[clock(item.Started, lang), runLength(item, t)].filter(Boolean).join(" · ")}</Caption>
+                <Caption>{[clock(item.Started, lang), runLength(item, t, lang)].filter(Boolean).join(" · ")}</Caption>
               </Press>
             )}
           </ListPiece>
@@ -657,7 +657,7 @@ function FindingLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void
                   .filter(Boolean)
                   .join(" · ")}
               </Caption>
-              <Body>{sentence(f, t, jobSides(known, f.job, t))}</Body>
+              <Body>{sentence(f, t, jobSides(known, f.job, t), lang)}</Body>
             </View>
           </ListPiece>
         )}
@@ -729,7 +729,7 @@ function RunRowAcross({ run, onPress }: { run: Run; onPress: () => void }) {
         {run.Skipped > 0 ? <Badge label={capitalized(t("history.left", { count: run.Skipped }), lang)} /> : null}
       </View>
       <View style={{ width: RUN_COLUMNS.took }}>
-        <Caption>{runLength(run, t) ?? ""}</Caption>
+        <Caption>{runLength(run, t, lang) ?? ""}</Caption>
       </View>
       <View style={[styles.when, { width: RUN_COLUMNS.when }]}>
         {fine ? <View style={[styles.dot, { backgroundColor: p.okSolid }]} /> : null}

@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">引擎</string>
+    <string name="channel_engine_why">ArrowLoop 在后台同步时显示。静音。</string>
+    <string name="channel_done">已完成的运行</string>
+    <string name="channel_done_why">计划运行复制、移动或放入回收站的内容。仅在有变化时。</string>
+    <string name="channel_failed">失败的运行</string>
+    <string name="channel_failed_why">未完成的计划运行及其原因。悄悄失败的同步比明显失败的同步更糟。</string>
+    <string name="channel_anomaly">异常</string>
+    <string name="channel_anomaly_why">安全刹车在你决定之前暂停的任务，以及关于反复失败、已逾期或运行异常的任务的提示。</string>
+    <string name="notify_running">ArrowLoop 正在运行</string>
+    <string name="notify_running_why">已准备好同步，屏幕关闭时也能继续。</string>
+    <string name="notify_stop">停止</string>
+    <string name="notify_done">同步完成</string>
+    <string name="notify_done_what">已复制：%1$d · 已移动：%2$d · 进回收站：%3$d · 冲突：%4$d</string>
+    <string name="notify_done_what_deleted">已复制：%1$d · 已移动：%2$d · 已删除：%3$d · 冲突：%4$d</string>
+    <string name="notify_done_what_both">已复制：%1$d · 已移动：%2$d · 进回收站：%3$d · 已删除：%4$d · 冲突：%5$d</string>
+    <string name="notify_failed">同步失败</string>
+    <string name="notify_failed_no_engine">引擎没有启动。打开一次 ArrowLoop，查看同步引擎卡片。</string>
+    <string name="notify_failed_conditions">引擎没有及时收到电池和网络条件。下次唤醒时会再试。</string>
+    <string name="notify_failed_cut">Android 在运行完成前将其停止。请为 ArrowLoop 关闭电池优化，让后台运行有更多时间。</string>
+    <string name="notify_gone">“%1$s”无法连接到其服务器</string>
+    <string name="notify_gone_why">上次同步是在 %1$s，此后服务器一直没有响应。请检查服务器是否已开机，以及任务中的地址是否仍然正确。如果手机只是不在服务器的网络中，则无需任何操作：服务器一响应，任务就会再次同步。</string>
+    <string name="notify_held">“%1$s”已暂停</string>
+    <string name="notify_note">关于“%1$s”的提示</string>
+    <string name="notify_held_why">%1$s。打开 ArrowLoop，在“异常”中决定。</string>
+    <string name="anomaly_delete">一次运行将删除大部分文件</string>
+    <string name="anomaly_change">一次运行将覆盖大部分文件</string>
+    <string name="anomaly_empty">一侧没有任何文件</string>
+    <string name="anomaly_failing">最近的运行都失败了</string>
+    <string name="anomaly_overdue">计划已经好几天没有按时执行</string>
+    <string name="anomaly_unusual">一次运行远远超出常规</string>
+    <string name="failure_of_job">%1$s：%2$s</string>
+    <string name="failure_engine_said">引擎报告：%1$s</string>
+    <string name="failure_space_left">目标（左侧）剩余 %1$s，而这份任务至少要写入 %2$s。</string>
+    <string name="failure_space_right">目标（右侧）剩余 %1$s，而这份任务至少要写入 %2$s。</string>
+    <string name="failure_volume_left">左侧的磁盘没有接上。</string>
+    <string name="failure_volume_right">右侧的磁盘没有接上。</string>
+    <string name="failure_unreachable">无法连接到服务器。</string>
+    <string name="failure_sign_in">登录失败。请检查用户名、密码或密钥。</string>
+    <string name="failure_permission">访问被拒绝：该账户无权在那里读取或写入。</string>
+    <string name="failure_no_file_access">ArrowLoop 无权读取这台手机上的文件夹。请在设置中打开“文件访问”。</string>
+    <string name="failure_not_found">任务需要的一个文件夹不存在。</string>
+    <string name="failure_not_found_path">文件夹 %1$s 不存在。</string>
+    <string name="failure_quota">存储空间已满：配额已用完。</string>
+    <string name="failure_rate_limited">服务因请求过多，要求暂停一下。下一次运行会再试。</string>
+    <string name="failure_stopped">运行在完成前被停止了。</string>
+    <string name="failure_before">运行前的命令失败了，因此运行没有开始。</string>
+    <string name="failure_after">运行后的命令失败了。</string>
     <string name="plugin_title">启动任务</string>
     <string name="plugin_intro">选择自动化要启动的内容。这算作你亲自启动的运行，所以设置里的电池和网络条件不会拦住它。</string>
     <string name="plugin_empty">还没有可启动的任务。先在 ArrowLoop 里创建一个，再回到这里。</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">已暂停，但仍会启动</string>
     <string name="plugin_blurb_one">运行 %1$s</string>
     <string name="plugin_blurb_all">运行全部任务</string>
-    <string name="notify_failed">同步失败</string>
-    <string name="notify_failed_no_engine">引擎没有启动。打开一次 ArrowLoop，查看同步引擎卡片。</string>
     <string name="notify_start_refused">引擎拒绝了自动化请求的启动 (HTTP %1$d)。在 ArrowLoop 里启动这个任务，就能看到原因。</string>
     <string name="notify_start_unreachable">自动化请求启动时，引擎没有响应。打开一次 ArrowLoop，查看同步引擎卡片。</string>
 </resources>

@@ -10,7 +10,7 @@
     <string name="channel_failed_why">Ein zeitgesteuerter Lauf, der nicht durchkam, und warum. Ein Abgleich, der still scheitert, ist schlimmer als einer, der laut scheitert.</string>
 
     <string name="channel_anomaly">Anomalien</string>
-    <string name="channel_anomaly_why">Ein Auftrag, den eine Bremse anhält, bis du entscheidest, und die Hinweise zu einem Auftrag, der wiederholt scheitert oder überfällig ist.</string>
+    <string name="channel_anomaly_why">Ein Auftrag, den eine Bremse anhält, bis du entscheidest, und die Hinweise zu einem Auftrag, der wiederholt scheitert, überfällig ist oder ungewöhnlich gelaufen ist.</string>
 
     <string name="notify_running">ArrowLoop läuft</string>
     <string name="notify_running_why">Bereit zum Abgleich, auch bei ausgeschaltetem Bildschirm.</string>
@@ -18,13 +18,14 @@
 
     <string name="notify_done">Abgleich fertig</string>
     <!-- Vier Zahlen in dieser Reihenfolge: kopiert, verschoben, Papierkorb, Konflikte. -->
-    <string name="notify_done_what">%1$d kopiert, %2$d verschoben, %3$d in den Papierkorb, %4$d Konflikte</string>
+    <string name="notify_done_what">Kopiert: %1$d · Verschoben: %2$d · In den Papierkorb: %3$d · Konflikte: %4$d</string>
     <!-- Dasselbe für Aufträge ohne Papierkorb: kopiert, verschoben, gelöscht, Konflikte. -->
-    <string name="notify_done_what_deleted">%1$d kopiert, %2$d verschoben, %3$d gelöscht, %4$d Konflikte</string>
+    <string name="notify_done_what_deleted">Kopiert: %1$d · Verschoben: %2$d · Gelöscht: %3$d · Konflikte: %4$d</string>
     <!-- Aufträge beider Arten in einem Abgleich: kopiert, verschoben, Papierkorb, gelöscht, Konflikte. -->
-    <string name="notify_done_what_both">%1$d kopiert, %2$d verschoben, %3$d in den Papierkorb, %4$d gelöscht, %5$d Konflikte</string>
+    <string name="notify_done_what_both">Kopiert: %1$d · Verschoben: %2$d · In den Papierkorb: %3$d · Gelöscht: %4$d · Konflikte: %5$d</string>
     <string name="notify_failed">Abgleich fehlgeschlagen</string>
     <string name="notify_failed_no_engine">Der Motor ist nicht gestartet. Öffne ArrowLoop einmal und sieh auf der Motor-Karte nach.</string>
+    <string name="notify_failed_conditions">Der Motor hat die Bedingungen für Akku und Netz nicht rechtzeitig bekommen. Beim nächsten Aufwachen versucht er es erneut.</string>
     <string name="notify_failed_cut">Android hat den Lauf abgebrochen, bevor er fertig war. Schalte die Akkuoptimierung für ArrowLoop aus, dann bekommen Läufe im Hintergrund mehr Zeit.</string>
 
     <string name="notify_gone">„%1$s“ erreicht seinen Server nicht</string>
@@ -38,6 +39,7 @@
     <string name="anomaly_empty">Eine Seite meldet keine einzige Datei</string>
     <string name="anomaly_failing">Die letzten Läufe sind gescheitert</string>
     <string name="anomaly_overdue">Der Zeitplan wird seit Tagen nicht eingehalten</string>
+    <string name="anomaly_unusual">Ein Lauf lag weit außerhalb des Üblichen</string>
 
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Meldung des Motors: %1$s</string>

@@ -29,7 +29,7 @@
     <string name="channel_failed_why">A scheduled run that did not finish, and why. A sync that fails quietly is worse than one that fails loudly.</string>
 
     <string name="channel_anomaly">Anomalies</string>
-    <string name="channel_anomaly_why">A job a safety brake holds until you decide, and the notes about a job that keeps failing or is overdue.</string>
+    <string name="channel_anomaly_why">A job a safety brake holds until you decide, and the notes about a job that keeps failing, is overdue or ran unusually.</string>
 
     <string name="notify_running">ArrowLoop is running</string>
     <string name="notify_running_why">Ready to sync, and able to keep going while the screen is off.</string>
@@ -37,11 +37,11 @@
 
     <string name="notify_done">Sync finished</string>
     <!-- Four numbers in this order: copied, moved, binned, conflicts. -->
-    <string name="notify_done_what">%1$d copied, %2$d moved, %3$d binned, %4$d conflicts</string>
+    <string name="notify_done_what">Copied: %1$d · Moved: %2$d · To the trash: %3$d · Conflicts: %4$d</string>
     <!-- The same for jobs without a trash: copied, moved, deleted, conflicts. -->
-    <string name="notify_done_what_deleted">%1$d copied, %2$d moved, %3$d deleted, %4$d conflicts</string>
+    <string name="notify_done_what_deleted">Copied: %1$d · Moved: %2$d · Deleted: %3$d · Conflicts: %4$d</string>
     <!-- Jobs of both kinds in one sync: copied, moved, binned, deleted, conflicts. -->
-    <string name="notify_done_what_both">%1$d copied, %2$d moved, %3$d binned, %4$d deleted, %5$d conflicts</string>
+    <string name="notify_done_what_both">Copied: %1$d · Moved: %2$d · To the trash: %3$d · Deleted: %4$d · Conflicts: %5$d</string>
     <string name="notify_failed">Sync failed</string>
     <!--
       A failure this app authors itself, and so one it can say in the phone's
@@ -53,6 +53,7 @@
       build or it could not start.
     -->
     <string name="notify_failed_no_engine">The engine did not start. Open ArrowLoop once and check the engine card.</string>
+    <string name="notify_failed_conditions">The engine did not get the battery and network conditions in time. The next wake-up tries again.</string>
     <!--
       Android runs a wake-up inside its job, which it ends after minutes, when
       the app may not start its foreground service from the background.
@@ -67,13 +68,14 @@
 
     <string name="notify_held">%1$s is held</string>
     <string name="notify_note">A note about %1$s</string>
-    <!-- One placeholder: what was found, one of the five below. -->
+    <!-- One placeholder: what was found, one of the sentences below. -->
     <string name="notify_held_why">%1$s. Open ArrowLoop and decide under Anomalies.</string>
     <string name="anomaly_delete">A run would delete most of the files</string>
     <string name="anomaly_change">A run would overwrite most of the files</string>
     <string name="anomaly_empty">One side lists no files at all</string>
     <string name="anomaly_failing">The last runs failed</string>
     <string name="anomaly_overdue">The schedule has not been kept for days</string>
+    <string name="anomaly_unusual">A run was far outside the usual</string>
 
     <!--
       Why a scheduled run failed, for the kinds of failure the engine names in

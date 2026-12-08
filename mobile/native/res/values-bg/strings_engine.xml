@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Двигател</string>
+    <string name="channel_engine_why">Показва се, докато ArrowLoop синхронизира във фонов режим. Без звук.</string>
+    <string name="channel_done">Завършени изпълнения</string>
+    <string name="channel_done_why">Какво е копирало, преместило или сложило в кошчето едно планирано изпълнение. Само когато нещо се е променило.</string>
+    <string name="channel_failed">Неуспешни изпълнения</string>
+    <string name="channel_failed_why">Планирано изпълнение, което не е завършило, и защо. Синхронизиране, което се проваля тихо, е по-лошо от такова, което се проваля шумно.</string>
+    <string name="channel_anomaly">Аномалии</string>
+    <string name="channel_anomaly_why">Задача, която спирачка задържа, докато решите, и бележките за задача, която се проваля многократно, е просрочена или е минала необичайно.</string>
+    <string name="notify_running">ArrowLoop работи</string>
+    <string name="notify_running_why">Готов за синхронизиране и може да продължи и при изключен екран.</string>
+    <string name="notify_stop">Спиране</string>
+    <string name="notify_done">Синхронизирането завърши</string>
+    <string name="notify_done_what">Копирани: %1$d · Преместени: %2$d · В кошчето: %3$d · Конфликти: %4$d</string>
+    <string name="notify_done_what_deleted">Копирани: %1$d · Преместени: %2$d · Изтрити: %3$d · Конфликти: %4$d</string>
+    <string name="notify_done_what_both">Копирани: %1$d · Преместени: %2$d · В кошчето: %3$d · Изтрити: %4$d · Конфликти: %5$d</string>
+    <string name="notify_failed">Синхронизацията се провали</string>
+    <string name="notify_failed_no_engine">Двигателят не стартира. Отвори ArrowLoop веднъж и провери картата „Двигател за синхронизация“.</string>
+    <string name="notify_failed_conditions">Двигателят не получи навреме условията за батерията и мрежата. Следващото събуждане ще опита отново.</string>
+    <string name="notify_failed_cut">Android спря изпълнението, преди да е завършило. Изключете оптимизацията на батерията за ArrowLoop, за да имат изпълненията във фонов режим повече време.</string>
+    <string name="notify_gone">„%1$s“ не достига сървъра си</string>
+    <string name="notify_gone_why">Последното синхронизиране беше на %1$s и оттогава сървърът не отговаря. Проверете дали е включен и дали адресът в задачата е все още верен. Ако телефонът е просто извън мрежата на сървъра, не е нужно да правите нищо: задачата ще синхронизира отново, щом сървърът отговори.</string>
+    <string name="notify_held">„%1$s“ е задържана</string>
+    <string name="notify_note">Бележка за „%1$s“</string>
+    <string name="notify_held_why">%1$s. Отворете ArrowLoop и решете в Аномалии.</string>
+    <string name="anomaly_delete">Изпълнение би изтрило повечето файлове</string>
+    <string name="anomaly_change">Изпълнение би презаписало повечето файлове</string>
+    <string name="anomaly_empty">Едната страна не показва нито един файл</string>
+    <string name="anomaly_failing">Последните изпълнения бяха неуспешни</string>
+    <string name="anomaly_overdue">Графикът не е спазван от дни</string>
+    <string name="anomaly_unusual">Изпълнение беше далеч извън обичайното</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Двигателят съобщи: %1$s</string>
+    <string name="failure_space_left">На целта (лявата страна) са свободни %1$s, а тази задача би записала поне %2$s.</string>
+    <string name="failure_space_right">На целта (дясната страна) са свободни %1$s, а тази задача би записала поне %2$s.</string>
+    <string name="failure_volume_left">Дискът на лявата страна не е свързан.</string>
+    <string name="failure_volume_right">Дискът на дясната страна не е свързан.</string>
+    <string name="failure_unreachable">Сървърът беше недостъпен.</string>
+    <string name="failure_sign_in">Влизането не успя. Провери потребителското име, паролата или ключа.</string>
+    <string name="failure_permission">Достъпът беше отказан: акаунтът няма право да чете или пише там.</string>
+    <string name="failure_no_file_access">ArrowLoop няма право да чете папките на този телефон. Включете „Достъп до файловете“ в Настройки.</string>
+    <string name="failure_not_found">Папка, която задачата използва, не съществува.</string>
+    <string name="failure_not_found_path">Папката %1$s не съществува.</string>
+    <string name="failure_quota">Хранилището е пълно: квотата му е изчерпана.</string>
+    <string name="failure_rate_limited">Услугата поиска пауза след твърде много заявки. Следващото изпълнение ще опита отново.</string>
+    <string name="failure_stopped">Изпълнението беше спряно, преди да завърши.</string>
+    <string name="failure_before">Командата преди изпълнението не успя, затова изпълнението не започна.</string>
+    <string name="failure_after">Командата след изпълнението не успя.</string>
     <string name="plugin_title">Стартирай задача</string>
     <string name="plugin_intro">Избери какво да стартира автоматизацията ти. Това се брои като изпълнение, което стартираш сам, затова условията за батерия и мрежа в настройките не го спират.</string>
     <string name="plugin_empty">Още няма задачи за стартиране. Създай една в ArrowLoop и се върни тук.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">На пауза, но пак се стартира</string>
     <string name="plugin_blurb_one">Изпълни %1$s</string>
     <string name="plugin_blurb_all">Изпълни всички задачи</string>
-    <string name="notify_failed">Синхронизацията се провали</string>
-    <string name="notify_failed_no_engine">Двигателят не стартира. Отвори ArrowLoop веднъж и провери картата „Двигател за синхронизация“.</string>
     <string name="notify_start_refused">Двигателят отказа стартирането, което поиска автоматизацията ти (HTTP %1$d). Стартирай задачата в ArrowLoop, за да видиш защо.</string>
     <string name="notify_start_unreachable">Двигателят не отговори, когато автоматизацията ти поиска стартиране. Отвори ArrowLoop веднъж и провери картата „Двигател за синхронизация“.</string>
 </resources>

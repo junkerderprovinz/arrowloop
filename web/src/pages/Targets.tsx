@@ -830,7 +830,7 @@ function useRemoteForm({
             setName(next)
             setNameRefused('')
           }}
-          placeholder="Backup"
+          placeholder={t('targets.namePlaceholder')}
           label={t('targets.remoteName')}
           maxLength={TARGET_LABEL_MAX}
         />
@@ -1341,7 +1341,7 @@ function DriveForm({ letters, onDone }: { letters: boolean; onDone: (saved: bool
                 setLabel(next)
                 setTyped(true)
               }}
-              placeholder="Backup drive"
+              placeholder={t('targets.driveLabelPlaceholder')}
               label={t('targets.driveLabel')}
             />
           </FieldRow>

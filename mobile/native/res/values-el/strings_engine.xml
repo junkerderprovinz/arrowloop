@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Μηχανή</string>
+    <string name="channel_engine_why">Εμφανίζεται όσο το ArrowLoop συγχρονίζει στο παρασκήνιο. Αθόρυβα.</string>
+    <string name="channel_done">Ολοκληρωμένες εκτελέσεις</string>
+    <string name="channel_done_why">Τι αντέγραψε, μετακίνησε ή έβαλε στον κάδο μια προγραμματισμένη εκτέλεση. Μόνο όταν άλλαξε κάτι.</string>
+    <string name="channel_failed">Αποτυχημένες εκτελέσεις</string>
+    <string name="channel_failed_why">Μια προγραμματισμένη εκτέλεση που δεν ολοκληρώθηκε, και γιατί. Ένας συγχρονισμός που αποτυγχάνει σιωπηλά είναι χειρότερος από έναν που αποτυγχάνει φανερά.</string>
+    <string name="channel_anomaly">Ανωμαλίες</string>
+    <string name="channel_anomaly_why">Μια εργασία που κρατά ένα φρένο ασφαλείας μέχρι να αποφασίσετε, και οι σημειώσεις για μια εργασία που αποτυγχάνει επανειλημμένα, καθυστερεί ή εκτελέστηκε ασυνήθιστα.</string>
+    <string name="notify_running">Το ArrowLoop εκτελείται</string>
+    <string name="notify_running_why">Έτοιμο για συγχρονισμό και μπορεί να συνεχίσει με την οθόνη σβηστή.</string>
+    <string name="notify_stop">Διακοπή</string>
+    <string name="notify_done">Ο συγχρονισμός ολοκληρώθηκε</string>
+    <string name="notify_done_what">Αντιγράφηκαν: %1$d · Μετακινήθηκαν: %2$d · Στον κάδο: %3$d · Διενέξεις: %4$d</string>
+    <string name="notify_done_what_deleted">Αντιγράφηκαν: %1$d · Μετακινήθηκαν: %2$d · Διαγράφηκαν: %3$d · Διενέξεις: %4$d</string>
+    <string name="notify_done_what_both">Αντιγράφηκαν: %1$d · Μετακινήθηκαν: %2$d · Στον κάδο: %3$d · Διαγράφηκαν: %4$d · Διενέξεις: %5$d</string>
+    <string name="notify_failed">Ο συγχρονισμός απέτυχε</string>
+    <string name="notify_failed_no_engine">Η μηχανή δεν ξεκίνησε. Ανοίξτε μία φορά το ArrowLoop και ελέγξτε την κάρτα Μηχανή συγχρονισμού.</string>
+    <string name="notify_failed_conditions">Η μηχανή δεν πήρε εγκαίρως τις συνθήκες μπαταρίας και δικτύου. Η επόμενη αφύπνιση θα δοκιμάσει ξανά.</string>
+    <string name="notify_failed_cut">Το Android σταμάτησε την εκτέλεση πριν τελειώσει. Απενεργοποιήστε τη βελτιστοποίηση μπαταρίας για το ArrowLoop, ώστε οι εκτελέσεις στο παρασκήνιο να έχουν περισσότερο χρόνο.</string>
+    <string name="notify_gone">Η εργασία «%1$s» δεν φτάνει τον διακομιστή της</string>
+    <string name="notify_gone_why">Ο τελευταίος συγχρονισμός έγινε στις %1$s και από τότε ο διακομιστής δεν απαντά. Ελέγξτε ότι είναι ενεργοποιημένος και ότι η διεύθυνση στην εργασία είναι ακόμη σωστή. Αν το τηλέφωνο απλώς βρίσκεται μακριά από το δίκτυο του διακομιστή, δεν χρειάζεται να κάνετε τίποτα: η εργασία συγχρονίζει ξανά μόλις απαντήσει ο διακομιστής.</string>
+    <string name="notify_held">Η εργασία «%1$s» κρατείται</string>
+    <string name="notify_note">Μια σημείωση για την εργασία «%1$s»</string>
+    <string name="notify_held_why">%1$s. Ανοίξτε το ArrowLoop και αποφασίστε στις Ανωμαλίες.</string>
+    <string name="anomaly_delete">Μια εκτέλεση θα διέγραφε τα περισσότερα αρχεία</string>
+    <string name="anomaly_change">Μια εκτέλεση θα αντικαθιστούσε τα περισσότερα αρχεία</string>
+    <string name="anomaly_empty">Η μία πλευρά δεν εμφανίζει κανένα αρχείο</string>
+    <string name="anomaly_failing">Οι τελευταίες εκτελέσεις απέτυχαν</string>
+    <string name="anomaly_overdue">Το πρόγραμμα δεν τηρείται εδώ και μέρες</string>
+    <string name="anomaly_unusual">Μια εκτέλεση ήταν πολύ έξω από τα συνηθισμένα</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Ο κινητήρας ανέφερε: %1$s</string>
+    <string name="failure_space_left">Ο προορισμός (αριστερά) έχει %1$s ελεύθερα, και αυτή η εργασία θα έγραφε τουλάχιστον %2$s.</string>
+    <string name="failure_space_right">Ο προορισμός (δεξιά) έχει %1$s ελεύθερα, και αυτή η εργασία θα έγραφε τουλάχιστον %2$s.</string>
+    <string name="failure_volume_left">Ο δίσκος της αριστερής πλευράς δεν είναι συνδεδεμένος.</string>
+    <string name="failure_volume_right">Ο δίσκος της δεξιάς πλευράς δεν είναι συνδεδεμένος.</string>
+    <string name="failure_unreachable">Ο διακομιστής δεν ήταν προσβάσιμος.</string>
+    <string name="failure_sign_in">Η σύνδεση απέτυχε. Έλεγξε το όνομα χρήστη, τον κωδικό πρόσβασης ή το κλειδί.</string>
+    <string name="failure_permission">Η πρόσβαση απορρίφθηκε: ο λογαριασμός δεν επιτρέπεται να διαβάζει ή να γράφει εκεί.</string>
+    <string name="failure_no_file_access">Το ArrowLoop δεν επιτρέπεται να διαβάζει τους φακέλους σε αυτό το τηλέφωνο. Ενεργοποίησε την «Πρόσβαση στα αρχεία» στις Ρυθμίσεις.</string>
+    <string name="failure_not_found">Ένας φάκελος που χρειάζεται η εργασία δεν υπάρχει.</string>
+    <string name="failure_not_found_path">Ο φάκελος %1$s δεν υπάρχει.</string>
+    <string name="failure_quota">Ο αποθηκευτικός χώρος είναι γεμάτος: το όριό του εξαντλήθηκε.</string>
+    <string name="failure_rate_limited">Η υπηρεσία ζήτησε παύση μετά από πάρα πολλά αιτήματα. Η επόμενη εκτέλεση θα ξαναδοκιμάσει.</string>
+    <string name="failure_stopped">Η εκτέλεση σταμάτησε πριν τελειώσει.</string>
+    <string name="failure_before">Η εντολή πριν από την εκτέλεση απέτυχε, οπότε η εκτέλεση δεν ξεκίνησε.</string>
+    <string name="failure_after">Η εντολή μετά την εκτέλεση απέτυχε.</string>
     <string name="plugin_title">Εκκίνηση εργασίας</string>
     <string name="plugin_intro">Επιλέξτε τι ξεκινά ο αυτοματισμός σας. Μετράει ως εκτέλεση που ξεκινάτε εσείς, οπότε οι συνθήκες για μπαταρία και δίκτυο στις ρυθμίσεις δεν την καθυστερούν.</string>
     <string name="plugin_empty">Δεν υπάρχουν ακόμη εργασίες για εκκίνηση. Δημιουργήστε μία στο ArrowLoop και επιστρέψτε εδώ.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">Σε παύση, αλλά ξεκινά κανονικά</string>
     <string name="plugin_blurb_one">Εκτέλεση %1$s</string>
     <string name="plugin_blurb_all">Εκτέλεση όλων των εργασιών</string>
-    <string name="notify_failed">Ο συγχρονισμός απέτυχε</string>
-    <string name="notify_failed_no_engine">Η μηχανή δεν ξεκίνησε. Ανοίξτε μία φορά το ArrowLoop και ελέγξτε την κάρτα Μηχανή συγχρονισμού.</string>
     <string name="notify_start_refused">Η μηχανή απέρριψε την εκκίνηση που ζήτησε ο αυτοματισμός σας (HTTP %1$d). Ξεκινήστε την εργασία στο ArrowLoop για να δείτε γιατί.</string>
     <string name="notify_start_unreachable">Η μηχανή δεν απάντησε όταν ο αυτοματισμός σας ζήτησε εκκίνηση. Ανοίξτε μία φορά το ArrowLoop και ελέγξτε την κάρτα Μηχανή συγχρονισμού.</string>
 </resources>

@@ -3,7 +3,14 @@ import { useRef } from 'react'
 import { SYSTEM_ACCENT } from '../lib/appearance'
 import { openColorPickerPopover } from '../lib/colorPicker'
 import { contrastOn } from '../lib/contrast'
+import { useT } from '../lib/i18n'
 import { IconAccentSystem } from './glyphs'
+
+/** The picker's accessible names in the reader's language. */
+function usePickerText() {
+  const { t } = useT()
+  return { area: t('picker.area'), hue: t('picker.hue'), hex: t('picker.hex') }
+}
 
 /**
  * One colour disc: a bordered wrapper around a smaller disc, so selecting it
@@ -123,6 +130,7 @@ export function AccentSwatches({
   const systemChosen = value === SYSTEM_ACCENT
   const same = slots.findIndex((hex) => hex.toUpperCase() === value.toUpperCase())
   const owner = systemChosen ? -1 : same >= 0 ? same : nearest(slots, value)
+  const text = usePickerText()
 
   return (
     <div
@@ -148,10 +156,15 @@ export function AccentSwatches({
           active={i === owner}
           onSelect={() => onChange(hex)}
           onEdit={(anchor, current) =>
-            openColorPickerPopover(anchor, current, (next) => {
-              onSlots(slots.map((h, j) => (j === i ? next : h)))
-              onChange(next)
-            })
+            openColorPickerPopover(
+              anchor,
+              current,
+              (next) => {
+                onSlots(slots.map((h, j) => (j === i ? next : h)))
+                onChange(next)
+              },
+              { text },
+            )
           }
         />
       ))}
@@ -173,6 +186,7 @@ export function PaletteSwatches({
   /** Set while the rainbow is off, when nothing reads the palette. */
   disabled?: boolean
 }) {
+  const text = usePickerText()
   return (
     <div
       className={`flex flex-wrap items-center gap-2 ${disabled ? 'pointer-events-none opacity-50' : ''}`}
@@ -183,11 +197,16 @@ export function PaletteSwatches({
           hex={hex}
           label={hex.toUpperCase()}
           onEdit={(anchor, current) =>
-            openColorPickerPopover(anchor, current, (next) => {
-              const copy = [...palette]
-              copy[i] = next
-              onChange(copy)
-            })
+            openColorPickerPopover(
+              anchor,
+              current,
+              (next) => {
+                const copy = [...palette]
+                copy[i] = next
+                onChange(copy)
+              },
+              { text },
+            )
           }
         />
       ))}

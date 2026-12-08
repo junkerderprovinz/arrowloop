@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Motorra</string>
+    <string name="channel_engine_why">ArrowLoop atzeko planoan sinkronizatzen ari den bitartean agertzen da. Soinurik gabe.</string>
+    <string name="channel_done">Amaitutako exekuzioak</string>
+    <string name="channel_done_why">Programatutako exekuzio batek kopiatu, mugitu edo zakarrontzira bota duena. Zerbait aldatu denean bakarrik.</string>
+    <string name="channel_failed">Huts egindako exekuzioak</string>
+    <string name="channel_failed_why">Amaitu ez den exekuzio programatu bat, eta zergatik. Isilik huts egiten duen sinkronizazioa okerragoa da ozen huts egiten duena baino.</string>
+    <string name="channel_anomaly">Anomaliak</string>
+    <string name="channel_anomaly_why">Segurtasun-balazta batek erabaki arte geldiarazten duen lana, eta behin eta berriz huts egiten duen, atzeratuta dagoen edo ohiz kanpoko exekuzioa izan duen lan bati buruzko oharrak.</string>
+    <string name="notify_running">ArrowLoop martxan dago</string>
+    <string name="notify_running_why">Sinkronizatzeko prest, eta pantaila itzalita dagoela ere jarraitzeko gai.</string>
+    <string name="notify_stop">Gelditu</string>
+    <string name="notify_done">Sinkronizazioa amaitu da</string>
+    <string name="notify_done_what">Kopiatuak: %1$d · Mugituak: %2$d · Zakarrontzira: %3$d · Gatazkak: %4$d</string>
+    <string name="notify_done_what_deleted">Kopiatuak: %1$d · Mugituak: %2$d · Ezabatuak: %3$d · Gatazkak: %4$d</string>
+    <string name="notify_done_what_both">Kopiatuak: %1$d · Mugituak: %2$d · Zakarrontzira: %3$d · Ezabatuak: %4$d · Gatazkak: %5$d</string>
+    <string name="notify_failed">Sinkronizazioak huts egin du</string>
+    <string name="notify_failed_no_engine">Motorra ez da abiarazi. Ireki ArrowLoop behin eta begiratu sinkronizazio-motorraren txartela.</string>
+    <string name="notify_failed_conditions">Motorrak ez ditu bateriaren eta sarearen baldintzak garaiz jaso. Hurrengo esnatzean berriro saiatuko da.</string>
+    <string name="notify_failed_cut">Androidek exekuzioa gelditu du amaitu aurretik. Itzali ArrowLoopen bateria-optimizazioa, atzeko planoko exekuzioek denbora gehiago izan dezaten.</string>
+    <string name="notify_gone">«%1$s» lanak ezin du bere zerbitzaria atzitu</string>
+    <string name="notify_gone_why">Azken sinkronizazioa %1$s izan zen, eta harrezkero zerbitzariak ez du erantzun. Egiaztatu piztuta dagoela eta lanaren helbidea zuzena dela oraindik. Telefonoa zerbitzariaren saretik kanpo besterik ez badago, ez dago ezer egin beharrik: lanak berriro sinkronizatuko du zerbitzariak erantzun bezain laster.</string>
+    <string name="notify_held">«%1$s» lana geldituta dago</string>
+    <string name="notify_note">Ohar bat «%1$s» lanari buruz</string>
+    <string name="notify_held_why">%1$s. Ireki ArrowLoop eta erabaki Anomaliak atalean.</string>
+    <string name="anomaly_delete">Exekuzio batek fitxategi gehienak ezabatuko lituzke</string>
+    <string name="anomaly_change">Exekuzio batek fitxategi gehienak gainidatziko lituzke</string>
+    <string name="anomaly_empty">Alde batek ez du fitxategi bakar bat ere erakusten</string>
+    <string name="anomaly_failing">Azken exekuzioek huts egin dute</string>
+    <string name="anomaly_overdue">Egutegia ez da betetzen egunak dira</string>
+    <string name="anomaly_unusual">Exekuzio bat ohikotik oso urrun egon da</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Motorrak hau jakinarazi du: %1$s</string>
+    <string name="failure_space_left">Helburuak (ezkerra) %1$s libre ditu, eta lan honek gutxienez %2$s idatziko lituzke.</string>
+    <string name="failure_space_right">Helburuak (eskuina) %1$s libre ditu, eta lan honek gutxienez %2$s idatziko lituzke.</string>
+    <string name="failure_volume_left">Ezkerreko aldeko diskoa ez dago konektatuta.</string>
+    <string name="failure_volume_right">Eskuineko aldeko diskoa ez dago konektatuta.</string>
+    <string name="failure_unreachable">Ezin izan da zerbitzarira iritsi.</string>
+    <string name="failure_sign_in">Saioa hasteak huts egin du. Egiaztatu erabiltzaile-izena, pasahitza edo gakoa.</string>
+    <string name="failure_permission">Sarbidea ukatu da: kontuak ezin du han irakurri edo idatzi.</string>
+    <string name="failure_no_file_access">ArrowLoopek ezin ditu telefono honetako karpetak irakurri. Aktibatu «Fitxategietarako sarbidea» Ezarpenak atalean.</string>
+    <string name="failure_not_found">Lanak behar duen karpeta bat ez dago.</string>
+    <string name="failure_not_found_path">%1$s karpeta ez dago.</string>
+    <string name="failure_quota">Biltegia beteta dago: bere kuota agortu da.</string>
+    <string name="failure_rate_limited">Zerbitzuak etenaldi bat eskatu du eskaera gehiegiren ondoren. Hurrengo exekuzioa berriro saiatuko da.</string>
+    <string name="failure_stopped">Exekuzioa amaitu aurretik gelditu da.</string>
+    <string name="failure_before">Exekuzioaren aurreko aginduak huts egin du, beraz exekuzioa ez da hasi.</string>
+    <string name="failure_after">Exekuzioaren ondorengo aginduak huts egin du.</string>
     <string name="plugin_title">Abiarazi lan bat</string>
     <string name="plugin_intro">Aukeratu zure automatizazioak zer abiarazten duen. Zuk zeuk abiarazitako exekuzio gisa hartzen da, beraz ezarpenetako bateria eta sare baldintzek ez dute geldiarazten.</string>
     <string name="plugin_empty">Oraindik ez dago abiarazteko lanik. Sortu bat ArrowLoop-en eta itzuli hona.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">Pausatuta, baina hala ere abiarazten da</string>
     <string name="plugin_blurb_one">Exekutatu %1$s</string>
     <string name="plugin_blurb_all">Exekutatu lan guztiak</string>
-    <string name="notify_failed">Sinkronizazioak huts egin du</string>
-    <string name="notify_failed_no_engine">Motorra ez da abiarazi. Ireki ArrowLoop behin eta begiratu sinkronizazio-motorraren txartela.</string>
     <string name="notify_start_refused">Motorrak ukatu egin du zure automatizazioak eskatutako abiaraztea (HTTP %1$d). Abiarazi lana ArrowLoop-en zergatik ikusteko.</string>
     <string name="notify_start_unreachable">Motorrak ez du erantzun zure automatizazioak abiarazte bat eskatu duenean. Ireki ArrowLoop behin eta begiratu sinkronizazio-motorraren txartela.</string>
 </resources>

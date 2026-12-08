@@ -15,7 +15,7 @@ import {
   shortLine,
   type Finding,
 } from './anomalies'
-import { en, type TranslationKey } from './i18n.data'
+import { de, en, type TranslationKey } from './i18n.data'
 
 /** English with the placeholders filled, which is all these sentences need. */
 function t(key: TranslationKey, vars: Record<string, string | number> = {}): string {
@@ -68,7 +68,7 @@ describe('a brake that refused', () => {
 
   it('names where the change was made and where it would land', () => {
     expect(direction(gone)).toEqual({ from: 'left', to: 'right' })
-    expect(sentence(gone, t, places)).toBe(
+    expect(sentence(gone, t, places, 'en')).toBe(
       'This run would delete 25 of 40 files (62 %, limit 50 %). Deleted: On the device. Would be removed: OpenCloud.',
     )
   })
@@ -76,11 +76,11 @@ describe('a brake that refused', () => {
   it('names no side when deletions run both ways', () => {
     const mixed = finding({ count: 25, known: 40, limit: 50, onLeft: 5, onRight: 20 })
     expect(direction(mixed)).toBeNull()
-    expect(sentence(mixed, t, places)).toBe('This run would delete 25 of 40 files (62 %, limit 50 %).')
+    expect(sentence(mixed, t, places, 'en')).toBe('This run would delete 25 of 40 files (62 %, limit 50 %).')
   })
 
   it('gives the figures a person weighs the refusal with', () => {
-    expect(figures(gone, t)).toEqual([
+    expect(figures(gone, t, 'en')).toEqual([
       ['Would delete', '25'],
       ['Known', '40'],
       ['Share', '62 %'],
@@ -93,8 +93,8 @@ describe('a side that lists nothing', () => {
   const empty = finding({ kind: 'empty', severity: 'critical', side: 'right', known: 312 })
 
   it('goes by the name of the side that is empty', () => {
-    expect(shortLine(empty, t, places)).toBe('OpenCloud')
-    expect(sentence(empty, t, places)).toContain('(OpenCloud), while 312 are known')
+    expect(shortLine(empty, t, places, 'en')).toBe('OpenCloud')
+    expect(sentence(empty, t, places, 'en')).toContain('(OpenCloud), while 312 are known')
   })
 })
 
@@ -135,16 +135,33 @@ describe('an unusual run', () => {
         { figure: 'duration', value: 2820, low: 60, high: 180 },
       ],
     })
-    expect(sentence(odd, t, places)).toBe('Files deleted: 412, usually 0 to 6. Run time: 47 min, usually 60 s to 3 min.')
-    expect(shortLine(odd, t, places)).toBe('Files deleted: 412, usually 0 to 6.')
-    expect(figures(odd, t)).toEqual([])
+    expect(sentence(odd, t, places, 'en')).toBe('Files deleted: 412, usually 0 to 6. Run time: 47 min, usually 60 s to 3 min.')
+    expect(shortLine(odd, t, places, 'en')).toBe('Files deleted: 412, usually 0 to 6.')
+    expect(figures(odd, t, 'en')).toEqual([])
   })
 
   it('gives a time in the unit a reader takes it in', () => {
-    expect(amount('duration', 45, t)).toBe('45 s')
-    expect(amount('duration', 600, t)).toBe('10 min')
-    expect(amount('duration', 3 * 3600, t)).toBe('3 h')
-    expect(amount('deleted', 600, t)).toBe('600')
+    expect(amount('duration', 45, t, 'en')).toBe('45 s')
+    expect(amount('duration', 600, t, 'en')).toBe('10 min')
+    expect(amount('duration', 3 * 3600, t, 'en')).toBe('3 h')
+    expect(amount('deleted', 600, t, 'en')).toBe('600')
+  })
+})
+
+describe('the figures of a finding in German', () => {
+  const deT = (key: TranslationKey, vars: Record<string, string | number> = {}) =>
+    de[key].replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`))
+
+  it('write a part of an hour with a decimal comma', () => {
+    expect(amount('duration', 9000, deT, 'de')).toBe('2,5 h')
+  })
+
+  it('group a count of files in thousands', () => {
+    const odd = finding({ kind: 'unusual', held: false, figures: [{ figure: 'copied', value: 12500, low: 1000, high: 2000 }] })
+    expect(sentence(odd, deT, places, 'de')).toBe('Kopierte Dateien: 12.500, üblich sind 1.000 bis 2.000.')
+    const gone = finding({ count: 12500, known: 20000, limit: 50 })
+    expect(figures(gone, deT, 'de')).toContainEqual(['Würde löschen', '12.500'])
+    expect(shortLine(gone, deT, places, 'de')).toContain('12.500')
   })
 })
 
@@ -152,11 +169,11 @@ describe('sides that still differ after the check', () => {
   const differs = finding({ kind: 'differs', held: false, count: 3, paths: ['a.txt', 'b.txt', 'c.txt'] })
 
   it('counts the files and says the next run tries again', () => {
-    expect(shortLine(differs, t, places)).toBe('Files that differ: 3')
-    expect(sentence(differs, t, places)).toBe(
+    expect(shortLine(differs, t, places, 'en')).toBe('Files that differ: 3')
+    expect(sentence(differs, t, places, 'en')).toBe(
       'After the last run and one more pass, the two sides still differ (3). The next run tries again.',
     )
-    expect(figures(differs, t)).toEqual([])
+    expect(figures(differs, t, 'en')).toEqual([])
   })
 
   it('names its files as the ones that still differ, where a brake names what it would touch', () => {

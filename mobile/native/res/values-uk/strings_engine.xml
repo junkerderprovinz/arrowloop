@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Рушій</string>
+    <string name="channel_engine_why">Показується, поки ArrowLoop синхронізує у фоні. Без звуку.</string>
+    <string name="channel_done">Завершені запуски</string>
+    <string name="channel_done_why">Що запуск за розкладом скопіював, перемістив або поклав у кошик. Лише коли щось змінилося.</string>
+    <string name="channel_failed">Невдалі запуски</string>
+    <string name="channel_failed_why">Запуск за розкладом, який не завершився, і чому. Синхронізація, що тихо ламається, гірша за ту, що ламається помітно.</string>
+    <string name="channel_anomaly">Аномалії</string>
+    <string name="channel_anomaly_why">Завдання, яке захисне гальмо тримає, доки ви не вирішите, і примітки щодо завдання, яке раз у раз завершується помилкою, прострочене або пройшло незвично.</string>
+    <string name="notify_running">ArrowLoop працює</string>
+    <string name="notify_running_why">Готовий до синхронізації й може продовжувати з вимкненим екраном.</string>
+    <string name="notify_stop">Зупинити</string>
+    <string name="notify_done">Синхронізацію завершено</string>
+    <string name="notify_done_what">Скопійовано: %1$d · Переміщено: %2$d · До кошика: %3$d · Конфлікти: %4$d</string>
+    <string name="notify_done_what_deleted">Скопійовано: %1$d · Переміщено: %2$d · Видалено: %3$d · Конфлікти: %4$d</string>
+    <string name="notify_done_what_both">Скопійовано: %1$d · Переміщено: %2$d · До кошика: %3$d · Видалено: %4$d · Конфлікти: %5$d</string>
+    <string name="notify_failed">Синхронізація не вдалася</string>
+    <string name="notify_failed_no_engine">Рушій не запустився. Відкрийте ArrowLoop один раз і перегляньте картку «Рушій синхронізації».</string>
+    <string name="notify_failed_conditions">Рушій не отримав вчасно умови батареї та мережі. Наступне пробудження спробує ще раз.</string>
+    <string name="notify_failed_cut">Android зупинив запуск, перш ніж він завершився. Вимкніть оптимізацію батареї для ArrowLoop, щоб фонові запуски мали більше часу.</string>
+    <string name="notify_gone">«%1$s» не може дістатися свого сервера</string>
+    <string name="notify_gone_why">Остання синхронізація була %1$s, і відтоді сервер не відповідає. Перевірте, що він увімкнений і що адреса в завданні досі правильна. Якщо телефон просто поза мережею сервера, нічого робити не треба: завдання знову синхронізується, щойно сервер відповість.</string>
+    <string name="notify_held">«%1$s» затримано</string>
+    <string name="notify_note">Примітка щодо «%1$s»</string>
+    <string name="notify_held_why">%1$s. Відкрийте ArrowLoop і вирішіть у розділі Аномалії.</string>
+    <string name="anomaly_delete">Запуск видалив би більшість файлів</string>
+    <string name="anomaly_change">Запуск перезаписав би більшість файлів</string>
+    <string name="anomaly_empty">Одна сторона не показує жодного файлу</string>
+    <string name="anomaly_failing">Останні запуски завершилися помилкою</string>
+    <string name="anomaly_overdue">Розклад не дотримується вже кілька днів</string>
+    <string name="anomaly_unusual">Запуск сильно вийшов за звичні межі</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Рушій повідомив: %1$s</string>
+    <string name="failure_space_left">У місці призначення (ліворуч) вільно %1$s, а це завдання записало б щонайменше %2$s.</string>
+    <string name="failure_space_right">У місці призначення (праворуч) вільно %1$s, а це завдання записало б щонайменше %2$s.</string>
+    <string name="failure_volume_left">Диск лівої сторони не під\'єднано.</string>
+    <string name="failure_volume_right">Диск правої сторони не під\'єднано.</string>
+    <string name="failure_unreachable">Не вдалося зв\'язатися з сервером.</string>
+    <string name="failure_sign_in">Не вдалося увійти. Перевір ім\'я користувача, пароль або ключ.</string>
+    <string name="failure_permission">Доступ заборонено: обліковий запис не може там читати чи записувати.</string>
+    <string name="failure_no_file_access">ArrowLoop не може читати папки на цьому телефоні. Увімкніть «Доступ до файлів» у розділі Налаштування.</string>
+    <string name="failure_not_found">Теки, потрібної завданню, не існує.</string>
+    <string name="failure_not_found_path">Теки %1$s не існує.</string>
+    <string name="failure_quota">Сховище заповнене: його квоту вичерпано.</string>
+    <string name="failure_rate_limited">Сервіс отримав забагато запитів і попросив паузу. Наступний запуск спробує знову.</string>
+    <string name="failure_stopped">Запуск зупинили, перш ніж він завершився.</string>
+    <string name="failure_before">Команда перед запуском завершилася помилкою, тому запуск не почався.</string>
+    <string name="failure_after">Команда після запуску завершилася помилкою.</string>
     <string name="plugin_title">Запустити завдання</string>
     <string name="plugin_intro">Виберіть, що запускає ваша автоматизація. Це вважається запуском вручну, тому умови батареї та мережі в налаштуваннях його не затримують.</string>
     <string name="plugin_empty">Поки немає завдань для запуску. Створіть завдання в ArrowLoop і поверніться сюди.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">На паузі, але все одно запуститься</string>
     <string name="plugin_blurb_one">Запустити %1$s</string>
     <string name="plugin_blurb_all">Запустити всі завдання</string>
-    <string name="notify_failed">Синхронізація не вдалася</string>
-    <string name="notify_failed_no_engine">Рушій не запустився. Відкрийте ArrowLoop один раз і перегляньте картку «Рушій синхронізації».</string>
     <string name="notify_start_refused">Рушій відхилив запуск, який запросила ваша автоматизація (HTTP %1$d). Запустіть завдання в ArrowLoop, щоб побачити причину.</string>
     <string name="notify_start_unreachable">Рушій не відповів, коли ваша автоматизація запросила запуск. Відкрийте ArrowLoop один раз і перегляньте картку «Рушій синхронізації».</string>
 </resources>

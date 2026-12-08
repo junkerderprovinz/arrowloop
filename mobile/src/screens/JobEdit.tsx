@@ -1130,7 +1130,7 @@ const BRAKES = [
 
 /** What a run of the job usually does, once enough runs were learned from to say. */
 function UsualSection({ job }: { job: string }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [learned, setLearned] = useState<JobLearning | null>(null);
   useEffect(() => {
     api.learning().then(
@@ -1143,7 +1143,7 @@ function UsualSection({ job }: { job: string }) {
     <Section title={t("job.usual")} hint={t("job.usualHint")} hue={4}>
       {learned.usual.map((u) => (
         <Body key={u.figure}>
-          {t(`job.usual.${u.figure}`, { low: amount(u.figure, u.low, t), high: amount(u.figure, u.high, t) })}
+          {t(`job.usual.${u.figure}`, { low: amount(u.figure, u.low, t, lang), high: amount(u.figure, u.high, t, lang) })}
         </Body>
       ))}
     </Section>

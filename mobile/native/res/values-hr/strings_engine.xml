@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Pogon</string>
+    <string name="channel_engine_why">Prikazuje se dok ArrowLoop sinkronizira u pozadini. Bez zvuka.</string>
+    <string name="channel_done">Završena izvođenja</string>
+    <string name="channel_done_why">Što je zakazano izvođenje kopiralo, premjestilo ili stavilo u smeće. Samo kad se nešto promijenilo.</string>
+    <string name="channel_failed">Neuspjela izvođenja</string>
+    <string name="channel_failed_why">Zakazano izvođenje koje nije završilo, i zašto. Sinkronizacija koja tiho ne uspije gora je od one koja ne uspije glasno.</string>
+    <string name="channel_anomaly">Anomalije</string>
+    <string name="channel_anomaly_why">Zadatak koji sigurnosna kočnica zadržava dok ne odlučite te napomene o zadatku koji stalno ne uspijeva, kasni ili se izveo neuobičajeno.</string>
+    <string name="notify_running">ArrowLoop radi</string>
+    <string name="notify_running_why">Spreman za sinkronizaciju i može nastaviti dok je zaslon isključen.</string>
+    <string name="notify_stop">Zaustavi</string>
+    <string name="notify_done">Sinkronizacija završena</string>
+    <string name="notify_done_what">Kopirano: %1$d · Premješteno: %2$d · U smeće: %3$d · Sukobi: %4$d</string>
+    <string name="notify_done_what_deleted">Kopirano: %1$d · Premješteno: %2$d · Izbrisano: %3$d · Sukobi: %4$d</string>
+    <string name="notify_done_what_both">Kopirano: %1$d · Premješteno: %2$d · U smeće: %3$d · Izbrisano: %4$d · Sukobi: %5$d</string>
+    <string name="notify_failed">Sinkronizacija nije uspjela</string>
+    <string name="notify_failed_no_engine">Pogon se nije pokrenuo. Otvori ArrowLoop jednom i pogledaj karticu Pogon sinkronizacije.</string>
+    <string name="notify_failed_conditions">Pogon nije na vrijeme dobio uvjete baterije i mreže. Sljedeće buđenje pokušat će ponovno.</string>
+    <string name="notify_failed_cut">Android je zaustavio izvođenje prije nego što je završilo. Isključite optimizaciju baterije za ArrowLoop kako bi izvođenja u pozadini dobila više vremena.</string>
+    <string name="notify_gone">Zadatak „%1$s“ ne dopire do svog poslužitelja</string>
+    <string name="notify_gone_why">Posljednja sinkronizacija bila je %1$s i od tada poslužitelj ne odgovara. Provjerite je li uključen i je li adresa u zadatku još uvijek ispravna. Ako je telefon samo izvan mreže poslužitelja, ne trebate ništa činiti: zadatak se ponovno sinkronizira čim poslužitelj odgovori.</string>
+    <string name="notify_held">Zadatak „%1$s“ je zadržan</string>
+    <string name="notify_note">Napomena o zadatku „%1$s“</string>
+    <string name="notify_held_why">%1$s. Otvorite ArrowLoop i odlučite pod Anomalije.</string>
+    <string name="anomaly_delete">Izvođenje bi izbrisalo većinu datoteka</string>
+    <string name="anomaly_change">Izvođenje bi prebrisalo većinu datoteka</string>
+    <string name="anomaly_empty">Jedna strana ne prikazuje nijednu datoteku</string>
+    <string name="anomaly_failing">Posljednja izvođenja nisu uspjela</string>
+    <string name="anomaly_overdue">Raspored se ne poštuje već danima</string>
+    <string name="anomaly_unusual">Izvođenje je bilo daleko izvan uobičajenog</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Pogon je javio: %1$s</string>
+    <string name="failure_space_left">Na odredištu (lijevo) slobodno je %1$s, a ovaj bi zadatak zapisao najmanje %2$s.</string>
+    <string name="failure_space_right">Na odredištu (desno) slobodno je %1$s, a ovaj bi zadatak zapisao najmanje %2$s.</string>
+    <string name="failure_volume_left">Disk lijeve strane nije priključen.</string>
+    <string name="failure_volume_right">Disk desne strane nije priključen.</string>
+    <string name="failure_unreachable">Poslužitelj nije bio dostupan.</string>
+    <string name="failure_sign_in">Prijava nije uspjela. Provjeri korisničko ime, lozinku ili ključ.</string>
+    <string name="failure_permission">Pristup je odbijen: račun tamo ne smije čitati ni pisati.</string>
+    <string name="failure_no_file_access">ArrowLoop ne smije čitati mape na ovom telefonu. Uključi „Pristup datotekama” u Postavke.</string>
+    <string name="failure_not_found">Mapa koja je zadatku potrebna ne postoji.</string>
+    <string name="failure_not_found_path">Mapa %1$s ne postoji.</string>
+    <string name="failure_quota">Pohrana je puna: njezina je kvota potrošena.</string>
+    <string name="failure_rate_limited">Usluga je zatražila stanku nakon previše zahtjeva. Sljedeće izvođenje pokušat će ponovno.</string>
+    <string name="failure_stopped">Izvođenje je zaustavljeno prije nego što je završilo.</string>
+    <string name="failure_before">Naredba prije izvođenja nije uspjela, pa izvođenje nije počelo.</string>
+    <string name="failure_after">Naredba nakon izvođenja nije uspjela.</string>
     <string name="plugin_title">Pokreni zadatak</string>
     <string name="plugin_intro">Odaberi što tvoja automatizacija pokreće. To se računa kao pokretanje koje si sam pokrenuo, pa ga uvjeti za bateriju i mrežu u postavkama ne zadržavaju.</string>
     <string name="plugin_empty">Još nema zadataka za pokretanje. Napravi jedan u ArrowLoopu i vrati se ovamo.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">Pauziran, ali se ipak pokreće</string>
     <string name="plugin_blurb_one">Pokreni %1$s</string>
     <string name="plugin_blurb_all">Pokreni sve zadatke</string>
-    <string name="notify_failed">Sinkronizacija nije uspjela</string>
-    <string name="notify_failed_no_engine">Pogon se nije pokrenuo. Otvori ArrowLoop jednom i pogledaj karticu Pogon sinkronizacije.</string>
     <string name="notify_start_refused">Pogon je odbio pokretanje koje je zatražila tvoja automatizacija (HTTP %1$d). Pokreni zadatak u ArrowLoopu da vidiš zašto.</string>
     <string name="notify_start_unreachable">Pogon nije odgovorio kad je tvoja automatizacija zatražila pokretanje. Otvori ArrowLoop jednom i pogledaj karticu Pogon sinkronizacije.</string>
 </resources>

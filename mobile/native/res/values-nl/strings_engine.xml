@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Motor</string>
+    <string name="channel_engine_why">Getoond zolang ArrowLoop op de achtergrond synchroniseert. Stil.</string>
+    <string name="channel_done">Voltooide runs</string>
+    <string name="channel_done_why">Wat een geplande run heeft gekopieerd, verplaatst of in de prullenbak gezet. Alleen als er iets veranderd is.</string>
+    <string name="channel_failed">Mislukte runs</string>
+    <string name="channel_failed_why">Een geplande run die niet is afgerond, en waarom. Een synchronisatie die stil mislukt, is erger dan een die luid mislukt.</string>
+    <string name="channel_anomaly">Afwijkingen</string>
+    <string name="channel_anomaly_why">Een taak die een veiligheidsrem tegenhoudt tot jij beslist, en de opmerkingen over een taak die steeds mislukt, te laat is of ongebruikelijk liep.</string>
+    <string name="notify_running">ArrowLoop draait</string>
+    <string name="notify_running_why">Klaar om te synchroniseren, en kan doorgaan terwijl het scherm uit is.</string>
+    <string name="notify_stop">Stoppen</string>
+    <string name="notify_done">Synchronisatie klaar</string>
+    <string name="notify_done_what">Gekopieerd: %1$d · Verplaatst: %2$d · Naar de prullenbak: %3$d · Conflicten: %4$d</string>
+    <string name="notify_done_what_deleted">Gekopieerd: %1$d · Verplaatst: %2$d · Verwijderd: %3$d · Conflicten: %4$d</string>
+    <string name="notify_done_what_both">Gekopieerd: %1$d · Verplaatst: %2$d · Naar de prullenbak: %3$d · Verwijderd: %4$d · Conflicten: %5$d</string>
+    <string name="notify_failed">Synchronisatie mislukt</string>
+    <string name="notify_failed_no_engine">De motor is niet gestart. Open ArrowLoop één keer en kijk op de kaart Synchronisatiemotor.</string>
+    <string name="notify_failed_conditions">De motor kreeg de voorwaarden voor batterij en netwerk niet op tijd. De volgende keer wakker worden probeert het opnieuw.</string>
+    <string name="notify_failed_cut">Android heeft de run gestopt voordat hij klaar was. Zet batterijoptimalisatie uit voor ArrowLoop, zodat runs op de achtergrond meer tijd krijgen.</string>
+    <string name="notify_gone">“%1$s” bereikt zijn server niet</string>
+    <string name="notify_gone_why">De laatste synchronisatie was op %1$s, en de server heeft sindsdien niet geantwoord. Controleer of hij aanstaat en of het adres in de taak nog klopt. Is de telefoon alleen buiten het netwerk van de server, dan hoef je niets te doen: de taak synchroniseert weer zodra de server antwoordt.</string>
+    <string name="notify_held">“%1$s” wordt tegengehouden</string>
+    <string name="notify_note">Een opmerking over “%1$s”</string>
+    <string name="notify_held_why">%1$s. Open ArrowLoop en beslis onder Afwijkingen.</string>
+    <string name="anomaly_delete">Een run zou de meeste bestanden verwijderen</string>
+    <string name="anomaly_change">Een run zou de meeste bestanden overschrijven</string>
+    <string name="anomaly_empty">Eén kant toont helemaal geen bestanden</string>
+    <string name="anomaly_failing">De laatste runs zijn mislukt</string>
+    <string name="anomaly_overdue">Het schema wordt al dagen niet gehaald</string>
+    <string name="anomaly_unusual">Een run lag ver buiten het gebruikelijke</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">De motor meldde: %1$s</string>
+    <string name="failure_space_left">Op het doel (links) is %1$s vrij, en deze taak zou minstens %2$s schrijven.</string>
+    <string name="failure_space_right">Op het doel (rechts) is %1$s vrij, en deze taak zou minstens %2$s schrijven.</string>
+    <string name="failure_volume_left">De schijf van de linkerkant is niet aangesloten.</string>
+    <string name="failure_volume_right">De schijf van de rechterkant is niet aangesloten.</string>
+    <string name="failure_unreachable">De server was niet bereikbaar.</string>
+    <string name="failure_sign_in">Aanmelden is mislukt. Controleer de gebruikersnaam, het wachtwoord of de sleutel.</string>
+    <string name="failure_permission">De toegang werd geweigerd: het account mag daar niet lezen of schrijven.</string>
+    <string name="failure_no_file_access">ArrowLoop mag de mappen op deze telefoon niet lezen. Zet \"Bestandstoegang\" aan in Instellingen.</string>
+    <string name="failure_not_found">Een map die de taak nodig heeft, bestaat niet.</string>
+    <string name="failure_not_found_path">De map %1$s bestaat niet.</string>
+    <string name="failure_quota">De opslag is vol: het quotum is op.</string>
+    <string name="failure_rate_limited">De dienst vroeg na te veel verzoeken om een pauze. De volgende run probeert het opnieuw.</string>
+    <string name="failure_stopped">De run werd gestopt voordat hij klaar was.</string>
+    <string name="failure_before">De opdracht vóór de run is mislukt, dus de run is niet begonnen.</string>
+    <string name="failure_after">De opdracht na de run is mislukt.</string>
     <string name="plugin_title">Een taak starten</string>
     <string name="plugin_intro">Kies wat je automatisering start. Dat telt als een run die je zelf start, dus de voorwaarden voor batterij en netwerk in de instellingen houden hem niet tegen.</string>
     <string name="plugin_empty">Er zijn nog geen taken om te starten. Maak er een aan in ArrowLoop en kom dan hier terug.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">Gepauzeerd, start toch</string>
     <string name="plugin_blurb_one">%1$s uitvoeren</string>
     <string name="plugin_blurb_all">Alle taken uitvoeren</string>
-    <string name="notify_failed">Synchronisatie mislukt</string>
-    <string name="notify_failed_no_engine">De motor is niet gestart. Open ArrowLoop één keer en kijk op de kaart Synchronisatiemotor.</string>
     <string name="notify_start_refused">De motor weigerde de start die je automatisering vroeg (HTTP %1$d). Start de taak in ArrowLoop om te zien waarom.</string>
     <string name="notify_start_unreachable">De motor antwoordde niet toen je automatisering om een start vroeg. Open ArrowLoop één keer en kijk op de kaart Synchronisatiemotor.</string>
 </resources>

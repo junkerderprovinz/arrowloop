@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Silnik</string>
+    <string name="channel_engine_why">Widoczne, gdy ArrowLoop synchronizuje w tle. Bez dźwięku.</string>
+    <string name="channel_done">Zakończone przebiegi</string>
+    <string name="channel_done_why">Co zaplanowany przebieg skopiował, przeniósł lub wrzucił do kosza. Tylko gdy coś się zmieniło.</string>
+    <string name="channel_failed">Nieudane przebiegi</string>
+    <string name="channel_failed_why">Zaplanowany przebieg, który się nie zakończył, i dlaczego. Synchronizacja, która zawodzi po cichu, jest gorsza od tej, która zawodzi głośno.</string>
+    <string name="channel_anomaly">Anomalie</string>
+    <string name="channel_anomaly_why">Zadanie, które hamulec bezpieczeństwa wstrzymuje, dopóki nie zdecydujesz, oraz uwagi o zadaniu, które wciąż kończy się błędem, jest zaległe lub przebiegło nietypowo.</string>
+    <string name="notify_running">ArrowLoop działa</string>
+    <string name="notify_running_why">Gotowy do synchronizacji i może działać dalej przy wyłączonym ekranie.</string>
+    <string name="notify_stop">Zatrzymaj</string>
+    <string name="notify_done">Synchronizacja zakończona</string>
+    <string name="notify_done_what">Skopiowane: %1$d · Przeniesione: %2$d · Do kosza: %3$d · Konflikty: %4$d</string>
+    <string name="notify_done_what_deleted">Skopiowane: %1$d · Przeniesione: %2$d · Usunięte: %3$d · Konflikty: %4$d</string>
+    <string name="notify_done_what_both">Skopiowane: %1$d · Przeniesione: %2$d · Do kosza: %3$d · Usunięte: %4$d · Konflikty: %5$d</string>
+    <string name="notify_failed">Synchronizacja nie powiodła się</string>
+    <string name="notify_failed_no_engine">Silnik się nie uruchomił. Otwórz raz ArrowLoop i sprawdź kartę Silnik synchronizacji.</string>
+    <string name="notify_failed_conditions">Silnik nie dostał na czas warunków baterii i sieci. Następne wybudzenie spróbuje ponownie.</string>
+    <string name="notify_failed_cut">Android zatrzymał przebieg, zanim się zakończył. Wyłącz optymalizację baterii dla ArrowLoop, aby przebiegi w tle miały więcej czasu.</string>
+    <string name="notify_gone">„%1$s” nie dociera do swojego serwera</string>
+    <string name="notify_gone_why">Ostatnia synchronizacja była %1$s i od tego czasu serwer nie odpowiada. Sprawdź, czy jest włączony i czy adres w zadaniu jest nadal poprawny. Jeśli telefon jest po prostu poza siecią serwera, nic nie trzeba robić: zadanie zsynchronizuje się ponownie, gdy tylko serwer odpowie.</string>
+    <string name="notify_held">„%1$s” jest wstrzymane</string>
+    <string name="notify_note">Uwaga do „%1$s”</string>
+    <string name="notify_held_why">%1$s. Otwórz ArrowLoop i zdecyduj w sekcji Anomalie.</string>
+    <string name="anomaly_delete">Przebieg usunąłby większość plików</string>
+    <string name="anomaly_change">Przebieg nadpisałby większość plików</string>
+    <string name="anomaly_empty">Jedna strona nie pokazuje żadnego pliku</string>
+    <string name="anomaly_failing">Ostatnie przebiegi zakończyły się błędem</string>
+    <string name="anomaly_overdue">Harmonogram nie jest dotrzymywany od kilku dni</string>
+    <string name="anomaly_unusual">Przebieg był daleko od zwykłego</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Silnik zgłosił: %1$s</string>
+    <string name="failure_space_left">Cel (lewa strona) ma %1$s wolnego miejsca, a to zadanie zapisałoby co najmniej %2$s.</string>
+    <string name="failure_space_right">Cel (prawa strona) ma %1$s wolnego miejsca, a to zadanie zapisałoby co najmniej %2$s.</string>
+    <string name="failure_volume_left">Dysk lewej strony nie jest podłączony.</string>
+    <string name="failure_volume_right">Dysk prawej strony nie jest podłączony.</string>
+    <string name="failure_unreachable">Nie udało się połączyć z serwerem.</string>
+    <string name="failure_sign_in">Logowanie nie powiodło się. Sprawdź nazwę użytkownika, hasło lub klucz.</string>
+    <string name="failure_permission">Odmowa dostępu: konto nie może tam czytać ani zapisywać.</string>
+    <string name="failure_no_file_access">ArrowLoop nie może czytać folderów na tym telefonie. Włącz „Dostęp do plików” w sekcji Ustawienia.</string>
+    <string name="failure_not_found">Folder, którego potrzebuje zadanie, nie istnieje.</string>
+    <string name="failure_not_found_path">Folder %1$s nie istnieje.</string>
+    <string name="failure_quota">Magazyn jest pełny: jego limit został wyczerpany.</string>
+    <string name="failure_rate_limited">Usługa poprosiła o przerwę po zbyt wielu żądaniach. Następny przebieg spróbuje ponownie.</string>
+    <string name="failure_stopped">Przebieg został zatrzymany, zanim się zakończył.</string>
+    <string name="failure_before">Polecenie przed przebiegiem zakończyło się błędem, więc przebieg się nie rozpoczął.</string>
+    <string name="failure_after">Polecenie po przebiegu zakończyło się błędem.</string>
     <string name="plugin_title">Uruchom zadanie</string>
     <string name="plugin_intro">Wybierz, co uruchamia twoja automatyzacja. Liczy się to jak uruchomienie przez ciebie, więc warunki baterii i sieci z ustawień go nie wstrzymują.</string>
     <string name="plugin_empty">Nie ma jeszcze zadań do uruchomienia. Utwórz jedno w ArrowLoop i wróć tutaj.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">Zapauzowane, ale i tak się uruchomi</string>
     <string name="plugin_blurb_one">Uruchom %1$s</string>
     <string name="plugin_blurb_all">Uruchom wszystkie zadania</string>
-    <string name="notify_failed">Synchronizacja nie powiodła się</string>
-    <string name="notify_failed_no_engine">Silnik się nie uruchomił. Otwórz raz ArrowLoop i sprawdź kartę Silnik synchronizacji.</string>
     <string name="notify_start_refused">Silnik odrzucił uruchomienie, o które prosiła twoja automatyzacja (HTTP %1$d). Uruchom zadanie w ArrowLoop, żeby zobaczyć dlaczego.</string>
     <string name="notify_start_unreachable">Silnik nie odpowiedział, gdy twoja automatyzacja prosiła o uruchomienie. Otwórz raz ArrowLoop i sprawdź kartę Silnik synchronizacji.</string>
 </resources>

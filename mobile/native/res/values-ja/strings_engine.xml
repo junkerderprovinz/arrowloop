@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">エンジン</string>
+    <string name="channel_engine_why">ArrowLoop がバックグラウンドで同期している間に表示されます。サイレント。</string>
+    <string name="channel_done">完了した実行</string>
+    <string name="channel_done_why">スケジュールされた実行がコピー、移動、またはごみ箱に入れたもの。何かが変わったときだけ。</string>
+    <string name="channel_failed">失敗した実行</string>
+    <string name="channel_failed_why">完了しなかったスケジュール実行と、その理由。黙って失敗する同期は、はっきり失敗する同期より悪いものです。</string>
+    <string name="channel_anomaly">異常</string>
+    <string name="channel_anomaly_why">安全ブレーキがあなたの判断まで止めているジョブと、失敗が続く、期限を過ぎた、またはいつもと違う実行になったジョブについての注意。</string>
+    <string name="notify_running">ArrowLoop は動作中です</string>
+    <string name="notify_running_why">同期の準備ができており、画面がオフでも続けられます。</string>
+    <string name="notify_stop">停止</string>
+    <string name="notify_done">同期が完了しました</string>
+    <string name="notify_done_what">コピー：%1$d · 移動：%2$d · ごみ箱へ：%3$d · 競合：%4$d</string>
+    <string name="notify_done_what_deleted">コピー：%1$d · 移動：%2$d · 削除：%3$d · 競合：%4$d</string>
+    <string name="notify_done_what_both">コピー：%1$d · 移動：%2$d · ごみ箱へ：%3$d · 削除：%4$d · 競合：%5$d</string>
+    <string name="notify_failed">同期に失敗しました</string>
+    <string name="notify_failed_no_engine">エンジンが起動しませんでした。ArrowLoop を一度開いて、同期エンジンのカードを確認してください。</string>
+    <string name="notify_failed_conditions">エンジンがバッテリーとネットワークの条件を時間内に受け取れませんでした。次の起動時にもう一度試します。</string>
+    <string name="notify_failed_cut">Android が実行を完了前に止めました。ArrowLoop のバッテリー最適化をオフにすると、バックグラウンドの実行により多くの時間が与えられます。</string>
+    <string name="notify_gone">「%1$s」がサーバーに届きません</string>
+    <string name="notify_gone_why">最後の同期は %1$s で、それ以降サーバーが応答していません。サーバーの電源が入っていることと、ジョブのアドレスが今も正しいことを確認してください。電話がサーバーのネットワークから離れているだけなら、何もする必要はありません。サーバーが応答すればすぐにジョブがまた同期します。</string>
+    <string name="notify_held">「%1$s」は保留中です</string>
+    <string name="notify_note">「%1$s」についての注意</string>
+    <string name="notify_held_why">%1$s。ArrowLoop を開いて「異常」で判断してください。</string>
+    <string name="anomaly_delete">実行するとほとんどのファイルが削除されます</string>
+    <string name="anomaly_change">実行するとほとんどのファイルが上書きされます</string>
+    <string name="anomaly_empty">片側にファイルが一つもありません</string>
+    <string name="anomaly_failing">直近の実行が失敗しました</string>
+    <string name="anomaly_overdue">何日もスケジュールどおりに実行されていません</string>
+    <string name="anomaly_unusual">実行がいつもの範囲から大きく外れました</string>
+    <string name="failure_of_job">%1$s：%2$s</string>
+    <string name="failure_engine_said">エンジンからの報告: %1$s</string>
+    <string name="failure_space_left">宛先 (左) の空きは %1$s ですが、このジョブは少なくとも %2$s を書き込みます。</string>
+    <string name="failure_space_right">宛先 (右) の空きは %1$s ですが、このジョブは少なくとも %2$s を書き込みます。</string>
+    <string name="failure_volume_left">左側のドライブが接続されていません。</string>
+    <string name="failure_volume_right">右側のドライブが接続されていません。</string>
+    <string name="failure_unreachable">サーバーに接続できませんでした。</string>
+    <string name="failure_sign_in">サインインに失敗しました。ユーザー名、パスワード、またはキーを確認してください。</string>
+    <string name="failure_permission">アクセスが拒否されました。このアカウントには、そこで読み書きする権限がありません。</string>
+    <string name="failure_no_file_access">ArrowLoop はこの端末のフォルダーを読み取れません。設定で「ファイルへのアクセス」をオンにしてください。</string>
+    <string name="failure_not_found">ジョブに必要なフォルダーが存在しません。</string>
+    <string name="failure_not_found_path">フォルダー %1$s が存在しません。</string>
+    <string name="failure_quota">ストレージがいっぱいです。割り当て容量を使い切っています。</string>
+    <string name="failure_rate_limited">リクエストが多すぎたため、サービスから一時停止を求められました。次回の実行で再試行します。</string>
+    <string name="failure_stopped">実行は完了する前に停止されました。</string>
+    <string name="failure_before">実行前のコマンドが失敗したため、実行は開始されませんでした。</string>
+    <string name="failure_after">実行後のコマンドが失敗しました。</string>
     <string name="plugin_title">ジョブを開始</string>
     <string name="plugin_intro">オートメーションで開始するものを選んでください。自分で開始した実行として扱われるため、設定のバッテリーとネットワークの条件では止まりません。</string>
     <string name="plugin_empty">開始できるジョブはまだありません。ArrowLoop でジョブを作成してから、ここに戻ってください。</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">一時停止中ですが、開始されます</string>
     <string name="plugin_blurb_one">%1$s を実行</string>
     <string name="plugin_blurb_all">すべてのジョブを実行</string>
-    <string name="notify_failed">同期に失敗しました</string>
-    <string name="notify_failed_no_engine">エンジンが起動しませんでした。ArrowLoop を一度開いて、同期エンジンのカードを確認してください。</string>
     <string name="notify_start_refused">オートメーションが求めた開始をエンジンが拒否しました (HTTP %1$d)。理由を確かめるには ArrowLoop でジョブを開始してください。</string>
     <string name="notify_start_unreachable">オートメーションが開始を求めたとき、エンジンが応答しませんでした。ArrowLoop を一度開いて、同期エンジンのカードを確認してください。</string>
 </resources>

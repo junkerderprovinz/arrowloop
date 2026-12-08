@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The automation picker's lines, StartJobActivity, and the failure a start
-  from it can end in. The other notification lines are in values/ and
-  values-de/ only, so Android falls back to English for them here.
--->
 <resources>
+    <string name="channel_engine">Motor</string>
+    <string name="channel_engine_why">Afișată cât timp ArrowLoop sincronizează în fundal. Silențioasă.</string>
+    <string name="channel_done">Rulări încheiate</string>
+    <string name="channel_done_why">Ce a copiat, a mutat sau a pus în coș o rulare programată. Doar când s-a schimbat ceva.</string>
+    <string name="channel_failed">Rulări eșuate</string>
+    <string name="channel_failed_why">O rulare programată care nu s-a încheiat, și de ce. O sincronizare care eșuează în tăcere e mai rea decât una care eșuează zgomotos.</string>
+    <string name="channel_anomaly">Anomalii</string>
+    <string name="channel_anomaly_why">O sarcină pe care o frână de siguranță o oprește până decizi, și notele despre o sarcină care eșuează în mod repetat, e întârziată sau a rulat neobișnuit.</string>
+    <string name="notify_running">ArrowLoop rulează</string>
+    <string name="notify_running_why">Gata de sincronizare și poate continua cu ecranul stins.</string>
+    <string name="notify_stop">Oprește</string>
+    <string name="notify_done">Sincronizare încheiată</string>
+    <string name="notify_done_what">Copiate: %1$d · Mutate: %2$d · În coș: %3$d · Conflicte: %4$d</string>
+    <string name="notify_done_what_deleted">Copiate: %1$d · Mutate: %2$d · Șterse: %3$d · Conflicte: %4$d</string>
+    <string name="notify_done_what_both">Copiate: %1$d · Mutate: %2$d · În coș: %3$d · Șterse: %4$d · Conflicte: %5$d</string>
+    <string name="notify_failed">Sincronizarea a eșuat</string>
+    <string name="notify_failed_no_engine">Motorul nu a pornit. Deschide ArrowLoop o dată și verifică cardul Motor de sincronizare.</string>
+    <string name="notify_failed_conditions">Motorul nu a primit la timp condițiile de baterie și rețea. Următoarea trezire va încerca din nou.</string>
+    <string name="notify_failed_cut">Android a oprit rularea înainte să se termine. Dezactivează optimizarea bateriei pentru ArrowLoop, ca rulările din fundal să aibă mai mult timp.</string>
+    <string name="notify_gone">„%1$s” nu își atinge serverul</string>
+    <string name="notify_gone_why">Ultima sincronizare a fost pe %1$s, iar de atunci serverul nu răspunde. Verifică dacă e pornit și dacă adresa din sarcină e încă cea corectă. Dacă telefonul e doar departe de rețeaua serverului, nu e nimic de făcut: sarcina se sincronizează din nou imediat ce serverul răspunde.</string>
+    <string name="notify_held">„%1$s” este reținută</string>
+    <string name="notify_note">O notă despre „%1$s”</string>
+    <string name="notify_held_why">%1$s. Deschide ArrowLoop și decide la Anomalii.</string>
+    <string name="anomaly_delete">O rulare ar șterge majoritatea fișierelor</string>
+    <string name="anomaly_change">O rulare ar suprascrie majoritatea fișierelor</string>
+    <string name="anomaly_empty">O parte nu arată niciun fișier</string>
+    <string name="anomaly_failing">Ultimele rulări au eșuat</string>
+    <string name="anomaly_overdue">Programul nu mai e respectat de câteva zile</string>
+    <string name="anomaly_unusual">O rulare a fost mult în afara obișnuitului</string>
+    <string name="failure_of_job">%1$s: %2$s</string>
+    <string name="failure_engine_said">Motorul a raportat: %1$s</string>
+    <string name="failure_space_left">Destinația (stânga) are %1$s liberi, iar această sarcină ar scrie cel puțin %2$s.</string>
+    <string name="failure_space_right">Destinația (dreapta) are %1$s liberi, iar această sarcină ar scrie cel puțin %2$s.</string>
+    <string name="failure_volume_left">Discul din partea stângă nu este conectat.</string>
+    <string name="failure_volume_right">Discul din partea dreaptă nu este conectat.</string>
+    <string name="failure_unreachable">Serverul nu a putut fi contactat.</string>
+    <string name="failure_sign_in">Autentificarea a eșuat. Verifică numele de utilizator, parola sau cheia.</string>
+    <string name="failure_permission">Accesul a fost refuzat: contul nu are voie să citească sau să scrie acolo.</string>
+    <string name="failure_no_file_access">ArrowLoop nu are voie să citească dosarele de pe acest telefon. Activează „Acces la fișiere” în Setări.</string>
+    <string name="failure_not_found">Un dosar de care sarcina are nevoie nu există.</string>
+    <string name="failure_not_found_path">Dosarul %1$s nu există.</string>
+    <string name="failure_quota">Spațiul de stocare este plin: cota sa este epuizată.</string>
+    <string name="failure_rate_limited">Serviciul a cerut o pauză după prea multe cereri. Următoarea rulare încearcă din nou.</string>
+    <string name="failure_stopped">Rularea a fost oprită înainte să se termine.</string>
+    <string name="failure_before">Comanda dinaintea rulării a eșuat, așa că rularea nu a început.</string>
+    <string name="failure_after">Comanda de după rulare a eșuat.</string>
     <string name="plugin_title">Pornește o sarcină</string>
     <string name="plugin_intro">Alege ce pornește automatizarea ta. Contează ca o rulare pornită de tine, așa că condițiile de baterie și rețea din setări nu o opresc.</string>
     <string name="plugin_empty">Încă nu există sarcini de pornit. Creează una în ArrowLoop, apoi revino aici.</string>
@@ -13,8 +55,6 @@
     <string name="plugin_paused">În pauză, dar pornește oricum</string>
     <string name="plugin_blurb_one">Rulează %1$s</string>
     <string name="plugin_blurb_all">Rulează toate sarcinile</string>
-    <string name="notify_failed">Sincronizarea a eșuat</string>
-    <string name="notify_failed_no_engine">Motorul nu a pornit. Deschide ArrowLoop o dată și verifică cardul Motor de sincronizare.</string>
     <string name="notify_start_refused">Motorul a refuzat pornirea cerută de automatizarea ta (HTTP %1$d). Pornește sarcina în ArrowLoop ca să vezi de ce.</string>
     <string name="notify_start_unreachable">Motorul nu a răspuns când automatizarea ta a cerut o pornire. Deschide ArrowLoop o dată și verifică cardul Motor de sincronizare.</string>
 </resources>
