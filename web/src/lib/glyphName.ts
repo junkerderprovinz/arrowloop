@@ -58,6 +58,8 @@ const RULES: Rule[] = [
   [/^vpn\.wifi\.title$/i, 'IconShieldOff'],
   [/^vpn\.wifi\.(grant|always)$/i, 'IconUnlock'],
   [/^vpn\.wifi\.locationOpen$/i, 'IconGear'],
+  // The phone's file access where Android asks for it in a dialog.
+  [/^phone\.allowAccess$/i, 'IconUnlock'],
 
   // The way from a job's shared lists to the card that manages them.
   [/^sets\.manage$/i, 'IconGear'],

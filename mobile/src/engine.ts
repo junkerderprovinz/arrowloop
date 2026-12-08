@@ -18,9 +18,9 @@ interface EngineNativeModule {
   /** Whether the started process is alive, which an empty log cannot tell. */
   alive(): Promise<boolean>;
   storageGranted(): Promise<boolean>;
-  /** False on Android 10, which cannot grant full file access. */
+  /** False on an Android 10 that keeps the app in scoped storage. */
   storagePossible(): Promise<boolean>;
-  /** Opens the settings page that grants file access; there is no dialog for it. */
+  /** Opens the settings page that grants all-files access, which Android 11 and later have. */
   openStorageSettings(): Promise<void>;
   /** Opens the app's settings, where a refused permission can be changed. */
   openAppSettings(): Promise<void>;
