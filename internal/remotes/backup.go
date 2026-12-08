@@ -8,6 +8,7 @@ import (
 	"maps"
 
 	"github.com/rclone/rclone/fs/config"
+	"github.com/rclone/rclone/fs/fspath"
 
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
@@ -82,6 +83,9 @@ func AddToBackup(doc []byte, password string) ([]byte, error) {
 // TakeFromBackup splits the targets off a backup's doc, opening them with
 // password, and returns the rest with the targets for PutSections. It checks
 // them here, so a restore can refuse the backup before it replaces anything.
+// A name passes when either the app or rclone accepts it: older targets kept
+// the name they were given as their ID, and a desktop that adopted an
+// rclone.conf kept its names as they were.
 func TakeFromBackup(doc []byte, password string) ([]byte, map[string]map[string]string, error) {
 	doc, raw, err := security.TakeBackupTargets(doc, password)
 	if err != nil || raw == nil {
@@ -96,8 +100,8 @@ func TakeFromBackup(doc []byte, password string) ([]byte, map[string]map[string]
 			delete(sections, name)
 			continue
 		}
-		if err := validName(name); err != nil {
-			return nil, nil, err
+		if validName(name) != nil && fspath.CheckConfigName(name) != nil {
+			return nil, nil, fmt.Errorf("the target %q in the backup has a name that cannot be used", name)
 		}
 		if section["type"] == "" {
 			return nil, nil, fmt.Errorf("the target %s in the backup has no type", name)

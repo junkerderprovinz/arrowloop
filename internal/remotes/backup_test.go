@@ -105,6 +105,67 @@ func TestABackupWithATargetWithoutATypeIsRefusedWhenOpened(t *testing.T) {
 	}
 }
 
+func TestPutSectionsRestoresATargetWhoseNameHasASpace(t *testing.T) {
+	useConfigFile(t, "[My Drive]\ntype = alias\nremote = /data\n")
+	doc, err := AddToBackup([]byte(`{"jobs":[]}`), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	useConfigFile(t, "")
+	_, sections, err := TakeFromBackup(doc, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := PutSections(sections); err != nil {
+		t.Fatal(err)
+	}
+	if got := Sections()["My Drive"]["remote"]; got != "/data" {
+		t.Errorf("the restored target reads %v", Sections())
+	}
+}
+
+func TestABackupRestoresANameTheAppAcceptsThoughRcloneWouldNot(t *testing.T) {
+	useConfigFile(t, "")
+	sections := map[string]map[string]string{}
+	for _, name := range []string{"Büro(alt)", "nas#1", "nas-", "-nas"} {
+		sections[name] = map[string]string{"type": "alias", "remote": "/data"}
+	}
+	_, opened, err := TakeFromBackup(backupOf(t, sections), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := PutSections(opened); err != nil {
+		t.Fatal(err)
+	}
+	if got := Sections(); len(got) != len(sections) {
+		t.Errorf("the restored targets read %v", got)
+	}
+}
+
+func TestABackupWithANameRcloneCannotReadIsRefusedWhenOpened(t *testing.T) {
+	doc := backupOf(t, map[string]map[string]string{"nas:/x": {"type": "sftp"}})
+
+	if _, _, err := TakeFromBackup(doc, ""); err == nil {
+		t.Error("a backup with a target with a colon in its name opened")
+	}
+}
+
+// backupOf is a backup in clear that holds sections as its targets.
+func backupOf(t *testing.T, sections map[string]map[string]string) []byte {
+	t.Helper()
+	targets, err := json.Marshal(sections)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, err := security.AddBackupTargets([]byte(`{"jobs":[]}`), targets, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return doc
+}
+
 func TestSameBackupLooksPastTheLock(t *testing.T) {
 	useConfigFile(t, "[nas]\ntype = sftp\nhost = nas.lan\npass = OBSCURED\n")
 	doc := []byte("{\n  \"jobs\": []\n}\n")
