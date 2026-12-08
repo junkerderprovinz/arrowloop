@@ -293,6 +293,8 @@ export interface Tally {
   /** The same deletions, split by the side they were removed from. */
   trashedLeft: number;
   trashedRight: number;
+  /** How many lines of each kind the run wrote. An older engine sends none. */
+  kinds?: Record<string, number>;
 }
 
 /** A log entry across runs, with the run and job it came from. Capitalised like Entry. */
@@ -690,10 +692,11 @@ export const api = {
   history: (limit = 50, going = false) => call<Run[]>(`/api/history?limit=${limit}${going ? "&going=1" : ""}`),
   jobHistory: (job: string, limit = 20, going = false) =>
     call<Run[]>(`/api/history?job=${name(job)}&limit=${limit}${going ? "&going=1" : ""}`),
-  runEntries: (id: number, limit = 200) =>
-    call<Entry[]>(`/api/history/${id}/entries?limit=${limit}`),
+  /** What one run did, path by path: the whole run, or with a limit its newest files and the lines about the run. */
+  runEntries: (id: number, limit?: number) =>
+    call<Entry[]>(`/api/history/${id}/entries${limit ? `?limit=${limit}` : ""}`),
 
-  /** Counts what one run did; `runEntries` returns only a page. */
+  /** Counts what one run did, which a page of `runEntries` cannot. */
   runSummary: (id: number) => call<Tally>(`/api/history/${id}/summary`),
 
   /** Deletes the runs older than historyKeep, apart from each job's last run. */

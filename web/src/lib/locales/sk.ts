@@ -938,6 +938,7 @@ const sk: Translations = {
   'common.copy': 'Kopírovať',
   'common.copied': 'Skopírované',
   'common.close': 'Zavrieť',
+  'common.shownOf': 'Zobrazených je {shown} z {total}.',
   'about.coffee': 'Ak si ArrowLoop zaslúžil miesto na tvojom serveri alebo počítači, hoď groš svojmu rytierovi: pomôže pokryť náklady a udrží projekt nažive. A srdce tohto rytiera vďaka tomu bije o čosi rýchlejšie. Nižšie sú tri cesty, vyber si tú, ktorá ti vyhovuje.',
   'about.body': 'Jeden rytier, jedna výprava: pekné open source nástroje, ktoré v podobe, akú som chcel, neexistovali, stavané, kým nič nechýba. Všetko zadarmo, bez účtov, bez telemetrie, bez reklám a bez platených verzií. Nikde žiadna hviezdička. Nič čitateľné nikdy neopustí tvoje vlastné múry. Kované po večeroch a cez víkendy, so srdcom a tvrdohlavosťou.',
   'about.version': 'Verzia',

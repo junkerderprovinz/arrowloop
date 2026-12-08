@@ -938,6 +938,7 @@ const nl: Translations = {
   'common.copy': 'Kopiëren',
   'common.copied': 'Gekopieerd',
   'common.close': 'Sluiten',
+  'common.shownOf': '{shown} van {total} worden getoond.',
   'about.coffee': 'Als ArrowLoop een plek op je server of computer heeft verdiend, gooi dan een munt naar je ridder: het helpt de kosten te dekken en houdt het project in leven. En het laat het hart van deze ridder wat sneller kloppen. Hieronder staan drie wegen, kies er een die je bevalt.',
   'about.body': 'Eén ridder, één kruistocht: verzorgde opensourcetools die niet bestonden in de vorm die ik wilde, gebouwd tot er niets meer ontbreekt. Alles gratis, zonder accounts, zonder telemetrie, zonder advertenties en zonder betaalde versie. Nergens een sterretje. Niets leesbaars verlaat ooit je eigen muren. Gesmeed op avonden en weekenden, met hart en koppigheid.',
   'about.version': 'Versie',

@@ -938,6 +938,7 @@ const ca: Translations = {
   'common.copy': 'Copia',
   'common.copied': 'Copiat',
   'common.close': 'Tanca',
+  'common.shownOf': 'Es mostren {shown} de {total}.',
   'about.coffee': "Si ArrowLoop s'ha guanyat un lloc al teu servidor o ordinador, llança una moneda al teu cavaller: ajuda a cobrir els costos i manté viu el projecte. I fa que el cor d'aquest cavaller bategui una mica més de pressa. A sota hi ha tres camins, tria el que et vagi bé.",
   'about.body': 'Un sol cavaller, una croada: eines de codi obert ben fetes que no existien en la forma que jo volia, construïdes fins que no hi falti res. Tot gratuït, sense comptes, sense telemetria, sense anuncis i sense plans de pagament. Cap asterisc enlloc. Res llegible no surt mai de les teves pròpies muralles. Forjat als vespres i els caps de setmana, amb cor i tossuderia.',
   'about.version': 'Versió',

@@ -938,6 +938,7 @@ const lt: Translations = {
   'common.copy': 'Kopijuoti',
   'common.copied': 'Nukopijuota',
   'common.close': 'Uždaryti',
+  'common.shownOf': 'Rodoma {shown} iš {total}.',
   'about.coffee': 'Jei ArrowLoop užsitarnavo vietą tavo serveryje ar kompiuteryje, mesk monetą savo riteriui: ji padeda padengti išlaidas ir palaiko projektą gyvą. Ir dėl jos šito riterio širdis plaka šiek tiek greičiau. Žemiau yra trys keliai, rinkis tau tinkamą.',
   'about.body': 'Vienas riteris, vienas žygis: tvarkingi atvirojo kodo įrankiai, kurių tokios formos, kokios norėjau, nebuvo, statomi tol, kol nieko netrūks. Viskas nemokama, be paskyrų, be telemetrijos, be reklamų ir be mokamų lygių. Niekur jokios žvaigždutės. Niekas skaitomo niekada neišeina už tavo paties sienų. Kalta vakarais ir savaitgaliais, su širdimi ir užsispyrimu.',
   'about.version': 'Versija',

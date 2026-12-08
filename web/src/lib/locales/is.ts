@@ -938,6 +938,7 @@ const is: Translations = {
   'common.copy': 'Afrita',
   'common.copied': 'Afritað',
   'common.close': 'Loka',
+  'common.shownOf': '{shown} af {total} sýnd.',
   'about.coffee': 'Ef ArrowLoop hefur unnið sér sess á þjóninum þínum eða tölvunni, kastaðu þá mynt til riddarans þíns: það hjálpar að standa straum af kostnaðinum og heldur verkefninu lifandi. Og það lætur hjarta þessa riddara slá aðeins hraðar. Hér fyrir neðan eru þrjár leiðir, taktu þá sem hentar þér.',
   'about.body': 'Einn riddari, ein krossferð: falleg opin verkfæri sem voru ekki til í þeirri mynd sem ég vildi, smíðuð þar til ekkert vantar. Allt ókeypis, án aðganga, án fjarmælinga, án auglýsinga og án greiddra þrepa. Engin stjarna neins staðar. Ekkert læsilegt fer nokkurn tíma út fyrir þína eigin múra. Smíðað á kvöldin og um helgar, með hjarta og þrjósku.',
   'about.version': 'Útgáfa',

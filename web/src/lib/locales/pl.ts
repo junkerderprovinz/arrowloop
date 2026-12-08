@@ -938,6 +938,7 @@ const pl: Translations = {
   'common.copy': 'Kopiuj',
   'common.copied': 'Skopiowano',
   'common.close': 'Zamknij',
+  'common.shownOf': 'Pokazano {shown} z {total}.',
   'about.coffee': 'Jeśli ArrowLoop zasłużył na miejsce na twoim serwerze lub komputerze, grosza daj rycerzowi: pomaga pokryć koszty i utrzymuje projekt przy życiu. I sprawia, że serce tego rycerza bije trochę szybciej. Poniżej są trzy drogi, wybierz tę, która ci pasuje.',
   'about.body': 'Jeden rycerz, jedna krucjata: dopracowane narzędzia open source, których nie było w takiej postaci, jakiej chciałem, budowane, aż niczego nie zabraknie. Wszystko za darmo, bez kont, bez telemetrii, bez reklam i bez płatnych wersji. Nigdzie żadnej gwiazdki. Nic czytelnego nigdy nie opuszcza twoich własnych murów. Kute wieczorami i w weekendy, z sercem i uporem.',
   'about.version': 'Wersja',

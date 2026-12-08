@@ -268,6 +268,11 @@ describe('the heading over the files of one kind', () => {
   it('keeps the plain word for every other kind', () => {
     expect(groupWord(t, 'copy', [entry('copy', 'right')])).toBe(t('entry.copy'))
   })
+
+  it('asks the run whether the files went to the trash when none of them is at hand', () => {
+    expect(groupWord(t, 'trash', [], { NoTrash: false })).toBe('In den Papierkorb')
+    expect(groupWord(t, 'trash', [], { NoTrash: true })).toBe('Gelöscht')
+  })
 })
 
 describe('which way a file went', () => {

@@ -938,6 +938,7 @@ const sl: Translations = {
   'common.copy': 'Kopiraj',
   'common.copied': 'Kopirano',
   'common.close': 'Zapri',
+  'common.shownOf': 'Prikazanih je {shown} od {total}.',
   'about.coffee': 'Če si je ArrowLoop prislužil mesto na tvojem strežniku ali računalniku, vrzi kovanec svojemu vitezu: pomaga pokriti stroške in ohranja projekt pri življenju. In srce tega viteza bije malce hitreje. Spodaj so tri poti, izberi tisto, ki ti ustreza.',
   'about.body': 'En vitez, en pohod: urejena odprtokodna orodja, ki jih v obliki, kakršno sem si želel, ni bilo, grajena, dokler nič ne manjka. Vse brezplačno, brez računov, brez telemetrije, brez oglasov in brez plačljivih ravni. Nikjer nobene zvezdice. Nič berljivega nikoli ne zapusti tvojih zidov. Kovano zvečer in ob koncih tedna, s srcem in trmo.',
   'about.version': 'Različica',

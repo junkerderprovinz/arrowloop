@@ -938,6 +938,7 @@ const hu: Translations = {
   'common.copy': 'Másolás',
   'common.copied': 'Másolva',
   'common.close': 'Bezárás',
+  'common.shownOf': '{total} közül {shown} látszik.',
   'about.coffee': 'Ha a ArrowLoop kiérdemelte a helyét a szervereden vagy a gépeden, dobj egy érmét a lovagodnak: segít fedezni a költségeket, és életben tartja a projektet. És ettől ennek a lovagnak a szíve kicsit gyorsabban ver. Lent három út van, válaszd, amelyik kézre esik.',
   'about.body': 'Egy lovag, egy hadjárat: igényes nyílt forráskódú eszközök, amelyek abban a formában, ahogy én akartam, nem léteztek, addig építve, amíg semmi nem hiányzik. Minden ingyenes, fiókok, telemetria, hirdetések és fizetős szintek nélkül. Sehol egyetlen csillag sem. Semmi olvasható nem hagyja el a saját falaidat. Esténként és hétvégenként kovácsolva, szívvel és makacssággal.',
   'about.version': 'Verzió',

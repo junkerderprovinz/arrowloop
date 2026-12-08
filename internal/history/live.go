@@ -2,6 +2,7 @@ package history
 
 import (
 	"context"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -209,13 +210,37 @@ func (d *DB) liveTouches(stored []Touch, f Filter, limit int) []Touch {
 // liveEntries returns what a run still going has done so far, or nil when no
 // such run is going.
 func (d *DB) liveEntries(id int64) []Entry {
+	return append([]Entry(nil), d.liveLines(id)...)
+}
+
+// liveLines is the lines of a run still going as they stand, which later
+// appends leave alone. It is for reading only.
+func (d *DB) liveLines(id int64) []Entry {
 	d.liveMu.Lock()
 	defer d.liveMu.Unlock()
 	l, ok := d.runs[id]
 	if !ok {
 		return nil
 	}
-	return append([]Entry(nil), l.entries...)
+	return l.entries[:len(l.entries):len(l.entries)]
+}
+
+// liveNewest is Newest for a run still going.
+func (d *DB) liveNewest(id int64, n int) []Entry {
+	lines := d.liveLines(id)
+	var out []Entry
+	for i := len(lines) - 1; i >= 0; i-- {
+		switch {
+		case aboutTheRun(lines[i].Kind):
+		case n > 0:
+			n--
+		default:
+			continue
+		}
+		out = append(out, lines[i])
+	}
+	slices.Reverse(out)
+	return out
 }
 
 // foldASCII lowers only the ASCII letters, as SQLite's LIKE matches them, so

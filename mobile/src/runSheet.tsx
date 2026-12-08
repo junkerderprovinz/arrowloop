@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Share, StyleSheet, Text, View } from "react-native";
-import { entryLabel, entryNote, groupWord, runLine, unreadFolder } from "../../web/src/lib/entryLabel";
+import { entryLabel, entryNote, runLine, unreadFolder } from "../../web/src/lib/entryLabel";
 import { failureLine } from "../../web/src/lib/failure";
 import { runLength } from "../../web/src/lib/runLength";
 import { runLog } from "../../web/src/lib/runLog";
@@ -11,6 +11,7 @@ import { fileWay } from "./fileWay";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { counters } from "./runLine";
+import { groupHeading, groupMore, readPage, runGroups, sharedLines } from "./runPage";
 import { space, text } from "./theme";
 import { AxisLabel, Badge, Body, Button, Caption, Empty, Mono, Pair, Sheet, useTheme } from "./ui";
 
@@ -22,7 +23,7 @@ export type Opened = { job: string; id?: number; run?: Run };
 
 /**
  * How often a run still going is read again. Less often than the web's run
- * window, since every read brings the whole list and a phone pays for it.
+ * window, since a phone pays for every read.
  */
 const FOLLOW_MS = 2000;
 
@@ -31,19 +32,22 @@ const FOLLOWED = 5;
 
 /**
  * What one run did, path by path, in a sheet over the list. The entries are
- * fetched only when it opens, since the lists need nothing but the summaries.
- * A run still going is read again while it goes, and once it ends the sheet
- * takes up its stored record.
+ * fetched only when it opens, since the lists need nothing but the summaries,
+ * and only the newest of them with the count of each kind, which keeps a big
+ * run cheap to follow. A run still going is read again while it goes, and
+ * once it ends the sheet takes up its stored record.
  */
 export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; jobs: Job[]; onClose: () => void }) {
   const { t, lang, spell } = useT();
   const [run, setRun] = useState<Run | null>(null);
   const [entries, setEntries] = useState<Entry[] | null>(null);
+  const [kinds, setKinds] = useState<Record<string, number> | undefined>(undefined);
   const [error, setError] = useState("");
 
   useEffect(() => {
     setRun(opened?.run ?? null);
     setEntries(null);
+    setKinds(undefined);
     setError("");
     if (!opened) return;
     let shown = opened.run;
@@ -63,10 +67,11 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
           }
         }
         const id = shown?.ID ?? opened.id;
-        const got = id === undefined ? [] : await api.runEntries(id);
+        const got = id === undefined ? { entries: [] } : await readPage(api, id);
         if (gone) return;
         setRun(shown ?? null);
-        setEntries(got);
+        setEntries(got.entries);
+        setKinds(got.kinds);
         setError("");
         if (shown?.Running) timer = setTimeout(read, FOLLOW_MS);
       } catch (e) {
@@ -83,24 +88,23 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
     };
   }, [opened]);
 
-  const groups = new Map<string, Entry[]>();
-  for (const entry of entries ?? []) {
-    const list = groups.get(entry.Kind) ?? [];
-    list.push(entry);
-    groups.set(entry.Kind, list);
-  }
+  const groups = runGroups(entries ?? [], kinds);
   const length = run ? runLength(run, t, lang, Date.now()) : null;
   const line = !run ? "" : failed(run) ? failureLine(run.Err, run.Failure, t, lang) : counters(run, t, lang);
   const job = jobs.find((j) => j.name === opened?.job);
 
   // The share sheet covers copying, saving to a file and sending, so the phone needs no clipboard of its own.
-  const share = () => {
-    if (!run || !entries) return;
-    const lines = entries.map((entry) => {
-      const labelled = asLabelled(entry);
-      return { what: entryLabel(t, labelled, job, []), path: entry.Path, note: entryNote(t, labelled, spell) ?? "", run: runLine(entry) };
-    });
-    void Share.share({ message: runLog(run, lines, t, lang), title: run.Job });
+  const share = async () => {
+    if (!run) return;
+    try {
+      const lines = await sharedLines(api, run.ID, (entry) => {
+        const labelled = asLabelled(entry);
+        return { what: entryLabel(t, labelled, job, []), path: entry.Path, note: entryNote(t, labelled, spell) ?? "", run: runLine(entry) };
+      });
+      await Share.share({ message: runLog(run, lines, t, lang), title: run.Job });
+    } catch (e) {
+      setError((e as Error).message);
+    }
   };
 
   return (
@@ -112,7 +116,7 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
       foot={
         <>
           <Button label={t("common.close")} labelKey="common.close" wide={false} onPress={onClose} />
-          <Button label={t("history.share")} labelKey="history.share" wide={false} disabled={!run || !entries} onPress={share} />
+          <Button label={t("history.share")} labelKey="history.share" wide={false} disabled={!run || !entries} onPress={() => void share()} />
         </>
       }
     >
@@ -129,27 +133,30 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
       ) : null}
       {error ? <Body>{error}</Body> : null}
       {!error && entries === null ? <Caption>{t("history.working")}</Caption> : null}
-      {[...groups.entries()].map(([kind, list]) => (
-        <View key={kind} style={styles.group}>
-          <AxisLabel>{`${groupWord(t, kind, list)} · ${list.length}`}</AxisLabel>
-          {list.slice(0, 50).map((entry, i) => {
-            const labelled = asLabelled(entry);
-            const way = opened ? fileWay({ ...labelled, Job: opened.job }, jobs, t) : null;
-            const note = entryNote(t, labelled, spell);
-            return (
-              <View key={`${entry.Path}-${i}`}>
-                {/* A line about the run itself, such as how a side was listed, names no file. */}
-                {entry.Path ? <Mono>{entry.Path}</Mono> : null}
-                {way ? <FileWay way={way} /> : null}
-                {/* Among the paths left alone, a folder nobody could read is named as one. */}
-                {unreadFolder(labelled) ? <Caption>{entryLabel(t, labelled, undefined, [])}</Caption> : null}
-                {note ? <Caption>{note}</Caption> : null}
-              </View>
-            );
-          })}
-          {list.length > 50 ? <Caption>{t("trash.more", { total: list.length, shown: 50 })}</Caption> : null}
-        </View>
-      ))}
+      {groups.map((group) => {
+        const more = groupMore(t, group, run);
+        return (
+          <View key={group.kind} style={styles.group}>
+            <AxisLabel>{groupHeading(t, group, run)}</AxisLabel>
+            {group.lines.map((entry, i) => {
+              const labelled = asLabelled(entry);
+              const way = opened ? fileWay({ ...labelled, Job: opened.job }, jobs, t) : null;
+              const note = entryNote(t, labelled, spell);
+              return (
+                <View key={`${entry.Path}-${i}`}>
+                  {/* A line about the run itself, such as how a side was listed, names no file. */}
+                  {entry.Path ? <Mono>{entry.Path}</Mono> : null}
+                  {way ? <FileWay way={way} /> : null}
+                  {/* Among the paths left alone, a folder nobody could read is named as one. */}
+                  {unreadFolder(labelled) ? <Caption>{entryLabel(t, labelled, undefined, [])}</Caption> : null}
+                  {note ? <Caption>{note}</Caption> : null}
+                </View>
+              );
+            })}
+            {more ? <Caption>{more}</Caption> : null}
+          </View>
+        );
+      })}
       {/* A run that has only just started has touched nothing yet, which its badge says already. */}
       {entries?.every(runLine) && !run?.Running ? <Empty nested glyph="IconHistory" title={t("phone.runEmpty")} /> : null}
     </Sheet>

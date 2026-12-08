@@ -938,6 +938,7 @@ const ms: Translations = {
   'common.copy': 'Salin',
   'common.copied': 'Disalin',
   'common.close': 'Tutup',
+  'common.shownOf': '{shown} daripada {total} dipaparkan.',
   'about.coffee': 'Kalau ArrowLoop sudah layak mendapat tempat pada pelayan atau komputermu, lemparkan syiling kepada kesateriamu: ia membantu menampung kos dan memastikan projek terus hidup. Ia juga membuat jantung kesateria ini berdegup sedikit lebih laju. Di bawah ada tiga jalan, ambil yang sesuai untukmu.',
   'about.body': 'Satu kesateria, satu ekspedisi: alat sumber terbuka yang kemas, yang tidak wujud dalam bentuk yang saya mahukan, dibina sehingga tiada apa yang kurang. Semuanya percuma, tanpa akaun, tanpa telemetri, tanpa iklan dan tanpa peringkat berbayar. Tiada tanda bintang di mana-mana. Tiada apa yang boleh dibaca pernah meninggalkan tembokmu sendiri. Ditempa pada waktu malam dan hujung minggu, dengan hati dan sifat degil.',
   'about.version': 'Versi',

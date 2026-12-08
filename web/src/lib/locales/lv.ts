@@ -938,6 +938,7 @@ const lv: Translations = {
   'common.copy': 'Kopēt',
   'common.copied': 'Nokopēts',
   'common.close': 'Aizvērt',
+  'common.shownOf': 'Tiek rādīti {shown} no {total}.',
   'about.coffee': 'Ja ArrowLoop ir nopelnījis vietu tavā serverī vai datorā, iemet monētu savam bruņiniekam: tā palīdz segt izmaksas un uztur projektu dzīvu. Un šī bruņinieka sirds sit mazliet ātrāk. Zemāk ir trīs ceļi, izvēlies sev piemērotāko.',
   'about.body': 'Viens bruņinieks, viens karagājiens: glīti atvērtā koda rīki, kuru tādā veidā, kādu es gribēju, nebija, un tie tiek būvēti, līdz nekā netrūkst. Viss bez maksas, bez kontiem, bez telemetrijas, bez reklāmām un bez maksas līmeņiem. Nekur nevienas zvaigznītes. Nekas lasāms nekad neatstāj tavus paša mūrus. Kalts vakaros un nedēļas nogalēs, ar sirdi un spītību.',
   'about.version': 'Versija',

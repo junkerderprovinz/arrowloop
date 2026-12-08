@@ -938,6 +938,7 @@ const eu: Translations = {
   'common.copy': 'Kopiatu',
   'common.copied': 'Kopiatuta',
   'common.close': 'Itxi',
+  'common.shownOf': '{total} artetik {shown} erakusten dira.',
   'about.coffee': 'ArrowLoop(e)k zure zerbitzarian edo ordenagailuan lekua irabazi badu, bota txanpon bat zure zaldunari: kostuak estaltzen laguntzen du eta proiektua bizirik mantentzen. Eta zaldun honen bihotza pixka bat azkarrago taupadaka jartzen du. Behean hiru bide daude, hartu ondoen datorkizuna.',
   'about.body': 'Zaldun bakarra, gurutzada bakarra: nahi nuen moduan existitzen ez ziren kode irekiko tresna dotoreak, ezer falta ez den arte eraikiak. Dena doan, konturik gabe, telemetriarik gabe, iragarkirik gabe eta ordainpeko mailarik gabe. Inon ez dago izartxorik. Irakurgai denik ez da inoiz zure harresietatik ateratzen. Arratsaldeetan eta asteburuetan forjatua, bihotzez eta setaz.',
   'about.version': 'Bertsioa',

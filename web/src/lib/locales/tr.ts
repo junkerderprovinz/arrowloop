@@ -938,6 +938,7 @@ const tr: Translations = {
   'common.copy': 'Kopyala',
   'common.copied': 'Kopyalandı',
   'common.close': 'Kapat',
+  'common.shownOf': '{total} öğeden {shown} tanesi gösteriliyor.',
   'about.coffee': 'ArrowLoop sunucunda ya da bilgisayarında yerini hak ettiyse şövalyene bir sikke at: masrafları karşılamaya yardım eder ve projeyi ayakta tutar. Ayrıca bu şövalyenin kalbini biraz daha hızlı çarptırır. Aşağıda üç yol var, sana uyanı seç.',
   'about.body': 'Tek şövalye, tek sefer: istediğim biçimde var olmayan, düzgün görünen açık kaynak araçlar, hiçbir şey eksik kalmayana kadar inşa ediliyor. Hepsi ücretsiz, hesap yok, telemetri yok, reklam yok, ücretli katman yok. Hiçbir yerde yıldız işareti yok. Okunabilir hiçbir şey kendi duvarlarından dışarı çıkmaz. Akşamları ve hafta sonları, yürekle ve inatla dövüldü.',
   'about.version': 'Sürüm',

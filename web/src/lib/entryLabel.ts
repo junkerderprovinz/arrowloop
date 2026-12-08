@@ -149,12 +149,18 @@ export function plainKey(kind: string): TranslationKey | null {
 }
 
 /**
- * The heading over a run's files of one kind. Removed files say the trash only
- * when one of them went there, since a job without a trash deletes outright.
+ * Whether a run's removed files went to a trash, since a job without one
+ * deletes outright. The lines say so, and where none is at hand the run does.
  */
-export function groupWord(t: T, kind: string, entries: Pick<Entry, 'Note'>[]): string {
+export function binned(entries: Pick<Entry, 'Note'>[], run?: { NoTrash?: boolean } | null): boolean {
+  if (entries.length === 0 && run) return !run.NoTrash
+  return entries.some((e) => e.Note === BIN)
+}
+
+/** The heading over a run's files of one kind. */
+export function groupWord(t: T, kind: string, entries: Pick<Entry, 'Note'>[], run?: { NoTrash?: boolean } | null): string {
   if (PLAIN[kind] === 'entry.trash') {
-    return t(entries.some((e) => e.Note === BIN) ? 'entry.binned' : 'entry.deleted')
+    return t(binned(entries, run) ? 'entry.binned' : 'entry.deleted')
   }
   const key = plainKey(kind)
   return key ? t(key) : kind
