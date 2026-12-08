@@ -2429,6 +2429,7 @@ const et: Translations = {
   'autoBackup.latest': 'Viimane varukoopia',
   'autoBackup.none': 'Veel pole',
   'autoBackup.failed': 'Viimast varukoopiat ei õnnestunud kirjutada: {error}. ArrowLoop proovib tunni aja pärast uuesti.',
+  'autoBackup.noTargets': 'Viimane varukoopia salvestati ilma sinu sihtkohtadeta: {error}.',
   'autoBackup.password': 'Varukoopiate parool',
   'autoBackup.passwordHint': 'Valikuline. See lukustab sihtkohtade sisselogimisandmed igas varukoopias, mis nüüdsest tehakse. Lukustatud varukoopia saab taastada ainult selle parooliga, seega hoia seda kindlas kohas.',
   'autoBackup.passwordKept': 'Parool on määratud',

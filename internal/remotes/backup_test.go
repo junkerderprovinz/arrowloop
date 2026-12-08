@@ -1,6 +1,7 @@
 package remotes
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -8,6 +9,8 @@ import (
 
 	"github.com/rclone/rclone/fs/config"
 	"github.com/rclone/rclone/fs/config/configfile"
+
+	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
 func useConfigFile(t *testing.T, content string) string {
@@ -53,14 +56,52 @@ func TestPutSectionsReplacesATargetOfTheSameNameAndKeepsTheOthers(t *testing.T) 
 	}
 }
 
-func TestPutSectionsRefusesATargetWithoutAType(t *testing.T) {
-	useConfigFile(t, "[box]\ntype = alias\nremote = /data\n")
+func TestTargetsLinkedOnEachStartStayOutOfABackup(t *testing.T) {
+	useConfigFile(t, "[Apps]\ntype = sftp\nhost = 127.0.0.1\nport = 40001\ndescription = "+SharedFoldersMarker+"\n\n[nas]\ntype = sftp\nhost = nas.lan\n")
 
-	if err := PutSections(map[string]map[string]string{"nas": {"host": "nas.lan"}}); err == nil {
-		t.Error("a target without a type was written")
+	if got := Sections(); len(got) != 1 || got["nas"] == nil {
+		t.Errorf("the backup takes %v", got)
 	}
-	if got := Sections(); len(got) != 1 {
-		t.Errorf("a refused restore changed the targets: %v", got)
+}
+
+func TestRestoringABackupLeavesTheTargetsLinkedOnThisStart(t *testing.T) {
+	useConfigFile(t, "[Android]\ntype = sftp\nhost = 127.0.0.1\nport = 40001\npass = NOW\ndescription = "+AndroidDataMarker+"\n")
+
+	targets, err := json.Marshal(map[string]map[string]string{
+		"Android": {"type": "sftp", "host": "127.0.0.1", "port": "39999", "pass": "THEN", "description": AndroidDataMarker},
+		"Root":    {"type": "sftp", "host": "127.0.0.1", "port": "39998", "description": RootMarker},
+		"nas":     {"type": "sftp", "host": "nas.lan"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, err := security.AddBackupTargets([]byte(`{"jobs":[]}`), targets, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, sections, err := TakeFromBackup(doc, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := PutSections(sections); err != nil {
+		t.Fatal(err)
+	}
+	got := config.LoadedData()
+	if port, _ := got.GetValue("Android", "port"); port != "40001" {
+		t.Errorf("the Android target this start linked points at port %s", port)
+	}
+	if got.HasSection("Root") || !got.HasSection("nas") {
+		t.Errorf("the restore wrote %v", got.GetSectionList())
+	}
+}
+
+func TestABackupWithATargetWithoutATypeIsRefusedWhenOpened(t *testing.T) {
+	doc, err := security.AddBackupTargets([]byte(`{"jobs":[]}`), []byte(`{"nas":{"host":"nas.lan"}}`), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := TakeFromBackup(doc, ""); err == nil {
+		t.Error("a backup with a target without a type opened")
 	}
 }
 

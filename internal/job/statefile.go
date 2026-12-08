@@ -48,6 +48,28 @@ func (c *Config) nameNewDatabases(doc map[string]any) {
 	}
 }
 
+// keepDatabases points each job in a restored doc that the file on disk has
+// too at the database it uses now, when the one the doc names is not there.
+// A backup made before StateByID moved the database still names it after the
+// job, and the first run would start an empty record there.
+func (c *Config) keepDatabases(doc map[string]any) {
+	for _, j := range docJobs(doc) {
+		was, ok := c.Find(idOf(j))
+		if !ok || was.ID != idOf(j) {
+			continue
+		}
+		p := strings.TrimSpace(stateOf(j))
+		if p == "" || taken(c.resolve(p)) || !taken(was.State) {
+			continue
+		}
+		rel, err := filepath.Rel(c.dir, was.State)
+		if err != nil || !filepath.IsLocal(rel) {
+			rel = was.State
+		}
+		setState(j, filepath.ToSlash(rel))
+	}
+}
+
 // freshInStateFolder reports whether p, a state path as the file writes it and
 // held by this many jobs, names a database in the state folder that is not
 // there yet and that no other job points at.

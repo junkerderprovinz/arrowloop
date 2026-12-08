@@ -2429,6 +2429,7 @@ const ar: Translations = {
   'autoBackup.latest': 'آخر نسخة',
   'autoBackup.none': 'لا شيء بعد',
   'autoBackup.failed': 'تعذّرت كتابة آخر نسخة احتياطية: {error}. سيحاول ArrowLoop مجددًا بعد ساعة.',
+  'autoBackup.noTargets': 'حُفظت آخر نسخة احتياطية بدون وجهاتك: {error}.',
   'autoBackup.password': 'كلمة مرور النسخ الاحتياطية',
   'autoBackup.passwordHint': 'اختياري. تقفل بيانات دخول وجهاتك في كل نسخة احتياطية تُنشأ من الآن. ولا تُستعاد النسخة المقفلة إلا بكلمة المرور هذه، فاحفظها في مكان آمن.',
   'autoBackup.passwordKept': 'تم تعيين كلمة مرور',

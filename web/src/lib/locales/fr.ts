@@ -2429,6 +2429,7 @@ const fr: Translations = {
   'autoBackup.latest': 'Dernière sauvegarde',
   'autoBackup.none': 'Aucune pour l\'instant',
   'autoBackup.failed': 'La dernière sauvegarde n\'a pas pu être écrite : {error}. ArrowLoop réessaie dans une heure.',
+  'autoBackup.noTargets': 'La dernière sauvegarde a été enregistrée sans tes cibles : {error}.',
   'autoBackup.password': 'Mot de passe des sauvegardes',
   'autoBackup.passwordHint': 'Facultatif. Il verrouille les identifiants de tes cibles dans chaque sauvegarde faite à partir de maintenant. Une sauvegarde verrouillée ne se restaure qu\'avec ce mot de passe, alors garde-le en lieu sûr.',
   'autoBackup.passwordKept': 'Un mot de passe est défini',

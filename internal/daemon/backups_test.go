@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -411,5 +412,29 @@ func TestABackupPasswordThatDoesNotOpenKeepsTheTargetsOut(t *testing.T) {
 	}
 	if !h.said("does not open") {
 		t.Errorf("nothing said why the targets stayed out: %v", h.lines)
+	}
+	if last := r.Backups().Last; last == nil || last.File == "" || !strings.Contains(last.TargetsLeftOut, "does not open") {
+		t.Errorf("the settings do not tell that the backup holds no targets: %+v", last)
+	}
+}
+
+// A backup that was not written holds nothing, targets or not.
+func TestABackupThatWasNotWrittenDoesNotTellOfItsTargets(t *testing.T) {
+	withNAS(t)
+	r, _ := configured(t, `{"jobs":[]}`)
+	if err := autobackup.OpenLock(r.Config().Dir(), bytes.Repeat([]byte{8}, 32)).Set("open sesame"); err != nil {
+		t.Fatal(err)
+	}
+	r.SetBackupLock(autobackup.OpenLock(r.Config().Dir(), bytes.Repeat([]byte{7}, 32)))
+	blocker := filepath.Join(r.Config().Dir(), "not-a-folder")
+	if err := os.WriteFile(blocker, []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	edit(t, r, map[string]any{"autoBackup": map[string]any{"folder": filepath.Join(blocker, "backups")}})
+
+	r.backUpIfDue(time.Now())
+	last := r.Backups().Last
+	if last == nil || last.Error == "" || last.TargetsLeftOut != "" {
+		t.Errorf("the settings show %+v", last)
 	}
 }

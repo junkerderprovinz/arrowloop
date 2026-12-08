@@ -7,7 +7,10 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 
+	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/notify"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
@@ -65,54 +68,23 @@ func (s *Server) restoreBackup(w http.ResponseWriter, r *http.Request) {
 	s.restore(w, []byte(body.Doc), body.Password)
 }
 
-// restoreKey keeps the key and the targets of a phone's own backup, whose
-// settings and jobs go back through their own calls.
-func (s *Server) restoreKey(w http.ResponseWriter, r *http.Request) {
-	var body struct {
-		AppKey   json.RawMessage `json:"appKey"`
-		Targets  json.RawMessage `json:"targets"`
-		Password string          `json:"password"`
-	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 5<<20)).Decode(&body); err != nil || body.AppKey == nil && body.Targets == nil {
-		writeError(w, http.StatusBadRequest, errors.New(`send the backup as {"appKey": {...}, "targets": {...}, "password": "..."}`))
-		return
-	}
-	members := map[string]json.RawMessage{}
-	if body.AppKey != nil {
-		members["appKey"] = body.AppKey
-	}
-	if body.Targets != nil {
-		members["targets"] = body.Targets
-	}
-	doc, err := json.Marshal(members)
+// restore opens the backup's key and targets before anything is replaced, so
+// a wrong password leaves the setup as it was.
+func (s *Server) restore(w http.ResponseWriter, doc []byte, password string) {
+	s.saving.Lock()
+	defer s.saving.Unlock()
+	doc, off, err := fromPhone(doc, s.Runner.Config())
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	_, key, targets, err := openBackup(doc, body.Password)
-	if err != nil {
-		refuseBackup(w, err)
-		return
-	}
-	if err := s.keepBackup(key, targets); err != nil {
-		writeError(w, http.StatusInternalServerError, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{})
-}
-
-// restore opens the backup's key and targets before anything is replaced, so
-// a wrong password leaves the setup as it was.
-func (s *Server) restore(w http.ResponseWriter, doc []byte, password string) {
 	doc, key, targets, err := openBackup(doc, password)
 	if err != nil {
 		refuseBackup(w, err)
 		return
 	}
-	s.saving.Lock()
-	defer s.saving.Unlock()
 	s.backUpFirst()
-	next, err := s.Runner.Config().Replace(doc)
+	next, err := s.Runner.Config().Restore(doc)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err)
 		return
@@ -122,7 +94,59 @@ func (s *Server) restore(w http.ResponseWriter, doc []byte, password string) {
 		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
+	if len(off) > 0 {
+		s.logf("the restored notification channels %s stay off until their secrets are typed again", strings.Join(off, ", "))
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"jobs": len(next.Jobs)})
+}
+
+// fromPhone turns the file the phone app exports, the answers of GET
+// /api/settings and GET /api/config beside the key and the targets, into a
+// configuration file as the engine's own backups are, so it is restored in
+// one step. Its notification secrets are placeholders, filled from the
+// channels stored here where they can be; off names the channels that come
+// back switched off without them. Any other doc comes back as it is.
+func fromPhone(doc []byte, stored *job.Config) (out []byte, off []string, err error) {
+	var phone struct {
+		Kind     string                     `json:"kind"`
+		Settings map[string]any             `json:"settings"`
+		Config   map[string]json.RawMessage `json:"config"`
+		AppKey   json.RawMessage            `json:"appKey"`
+		Targets  json.RawMessage            `json:"targets"`
+	}
+	if json.Unmarshal(doc, &phone) != nil || phone.Kind != "arrowloop-settings" {
+		return doc, nil, nil
+	}
+	file := phone.Settings
+	if file == nil {
+		file = map[string]any{}
+	}
+	for _, k := range append(keysLike(file, newJobKey), keysLike(file, listFilesKey)...) {
+		delete(file, k)
+	}
+	for _, k := range keysLike(file, "notify") {
+		if file[k] == nil {
+			continue
+		}
+		sent, err := sentChannels(file[k])
+		if err != nil {
+			return nil, nil, err
+		}
+		var channels []notify.Channel
+		channels, off = notify.Restore(sent, stored.Notify.Channels)
+		file[k] = map[string]any{"channels": channels}
+	}
+	for k, v := range phone.Config {
+		file[k] = v
+	}
+	if phone.AppKey != nil {
+		file["appKey"] = phone.AppKey
+	}
+	if phone.Targets != nil {
+		file["targets"] = phone.Targets
+	}
+	out, err = json.Marshal(file)
+	return out, off, err
 }
 
 // openBackup splits a backup into the configuration, the key and the targets.

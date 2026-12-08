@@ -2429,6 +2429,7 @@ const fi: Translations = {
   'autoBackup.latest': 'Uusin varmuuskopio',
   'autoBackup.none': 'Ei vielä yhtään',
   'autoBackup.failed': 'Viimeisintä varmuuskopiota ei voitu kirjoittaa: {error}. ArrowLoop yrittää uudelleen tunnin kuluttua.',
+  'autoBackup.noTargets': 'Viimeisin varmuuskopio tallennettiin ilman kohteitasi: {error}.',
   'autoBackup.password': 'Varmuuskopioiden salasana',
   'autoBackup.passwordHint': 'Valinnainen. Se lukitsee kohteidesi kirjautumistiedot jokaiseen tästä eteenpäin tehtävään varmuuskopioon. Lukitun varmuuskopion voi palauttaa vain tällä salasanalla, joten pidä se tallessa.',
   'autoBackup.passwordKept': 'Salasana on asetettu',

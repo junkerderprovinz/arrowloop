@@ -2429,6 +2429,7 @@ const zh: Translations = {
   'autoBackup.latest': '最近一次备份',
   'autoBackup.none': '暂无',
   'autoBackup.failed': '上一次备份未能写入：{error}。ArrowLoop 会在一小时后重试。',
+  'autoBackup.noTargets': '上一次备份保存时没有包含你的目标：{error}。',
   'autoBackup.password': '备份密码',
   'autoBackup.passwordHint': '可选。从现在起创建的每个备份都会用它锁住你的目标的登录信息。锁住的备份只能用这个密码恢复，所以请把它保存在安全的地方。',
   'autoBackup.passwordKept': '已设置密码',

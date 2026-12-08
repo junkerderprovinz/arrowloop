@@ -117,3 +117,22 @@ func TestAPlaceholderWithNothingBehindItIsRefused(t *testing.T) {
 		}
 	}
 }
+
+func TestARestoredChannelWhoseSecretStayedBehindComesBackSwitchedOff(t *testing.T) {
+	sent := Redacted(stored())
+	prev := stored()[1:]
+	out, off := Restore(sent, prev)
+	if len(off) != 1 || off[0] != "hook" {
+		t.Fatalf("switched off %v, want hook alone", off)
+	}
+	hook := out[0]
+	if hook.Enabled || hook.Webhook.URL != "" || hook.Webhook.Headers["Authorization"] != "" {
+		t.Errorf("the hook came back as %+v", hook.Webhook)
+	}
+	if !out[1].Enabled || out[1].Discord.URL != stored()[1].Discord.URL {
+		t.Errorf("a channel the engine keeps the secret for came back as %+v", out[1].Discord)
+	}
+	if raw, _ := json.Marshal(out); strings.Contains(string(raw), Placeholder) {
+		t.Errorf("a placeholder is left: %s", raw)
+	}
+}

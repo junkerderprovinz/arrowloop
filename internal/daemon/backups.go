@@ -23,6 +23,8 @@ type BackupRun struct {
 	// Unchanged says the file matched the newest backup, so none was needed.
 	Unchanged bool   `json:"unchanged,omitempty"`
 	Error     string `json:"error,omitempty"`
+	// TargetsLeftOut says why the backup written holds the file alone.
+	TargetsLeftOut string `json:"targetsLeftOut,omitempty"`
 }
 
 // Backups is what the settings show about the automatic backups.
@@ -84,7 +86,7 @@ func (r *Runner) backUpIfDue(now time.Time) {
 	files, err := autobackup.List(cfg.BackupDir())
 	// now is on the machine's clock, which the jobs' cron schedules follow
 	// too.
-	if err == nil && now.Before(autobackup.Next(files, b.checked, cfg.AutoBackup.Schedule(), now.Location())) {
+	if err == nil && now.Before(autobackup.Next(files, b.checked, now, cfg.AutoBackup.Schedule(), now.Location())) {
 		return
 	}
 	r.backUp(cfg, now)
@@ -108,10 +110,10 @@ func (r *Runner) backUp(cfg *job.Config, now time.Time) error {
 	b := &r.backups
 	dir := cfg.BackupDir()
 	run := BackupRun{At: now}
-	doc, err := r.backupDoc(cfg, dir)
-	if err != nil {
+	doc, leftOut := r.backupDoc(cfg, dir)
+	if leftOut != nil {
 		doc = cfg.Raw()
-		r.log("the automatic backup goes without the targets: %v", err)
+		r.log("the automatic backup goes without the targets: %v", leftOut)
 	}
 	f, wrote, err := autobackup.Save(dir, doc, now, cfg.AutoBackup.KeepCount())
 	b.last = &run
@@ -120,6 +122,9 @@ func (r *Runner) backUp(cfg *job.Config, now time.Time) error {
 		b.retryAt = now.Add(backupRetry)
 		r.log("the automatic backup failed and is tried again in an hour: %v", err)
 		return err
+	}
+	if leftOut != nil {
+		run.TargetsLeftOut = leftOut.Error()
 	}
 	b.retryAt = time.Time{}
 	switch {

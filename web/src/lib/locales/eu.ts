@@ -2429,6 +2429,7 @@ const eu: Translations = {
   'autoBackup.latest': 'Azken babeskopia',
   'autoBackup.none': 'Bat ere ez oraindik',
   'autoBackup.failed': 'Ezin izan da azken babeskopia idatzi: {error}. ArrowLoop-ek ordubete barru saiatuko da berriro.',
+  'autoBackup.noTargets': 'Azken babeskopia zure helbururik gabe gorde da: {error}.',
   'autoBackup.password': 'Babeskopien pasahitza',
   'autoBackup.passwordHint': 'Aukerakoa. Hemendik aurrera egiten den babeskopia bakoitzean zure helburuen saio-hasierako datuak blokeatzen ditu. Babeskopia blokeatua pasahitz honekin bakarrik leheneratu daiteke, beraz gorde ezazu leku seguru batean.',
   'autoBackup.passwordKept': 'Pasahitz bat ezarrita dago',

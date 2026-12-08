@@ -2429,6 +2429,7 @@ const sl: Translations = {
   'autoBackup.latest': 'Zadnja kopija',
   'autoBackup.none': 'Še nobene',
   'autoBackup.failed': 'Zadnje kopije ni bilo mogoče zapisati: {error}. ArrowLoop poskusi znova čez eno uro.',
+  'autoBackup.noTargets': 'Zadnja kopija je bila shranjena brez tvojih ciljev: {error}.',
   'autoBackup.password': 'Geslo varnostnih kopij',
   'autoBackup.passwordHint': 'Neobvezno. Zaklene podatke za prijavo tvojih ciljev v vsaki varnostni kopiji, ki nastane od zdaj naprej. Zaklenjeno kopijo lahko obnoviš samo s tem geslom, zato ga hrani na varnem.',
   'autoBackup.passwordKept': 'Geslo je nastavljeno',

@@ -1331,10 +1331,23 @@ func isBlank(v any) bool {
 	return false
 }
 
-// Replace writes a whole configuration document over this one, to restore a
-// backup. It takes bytes so keys this build does not know survive, and the
-// result is validated by Load like every other write.
+// Replace writes a whole configuration document over this one, as an import
+// that brings its own databases does. It takes bytes so keys this build does
+// not know survive, and the result is validated by Load like every other write.
 func (c *Config) Replace(doc []byte) (*Config, error) {
+	return c.replace(doc, func(map[string]any) {})
+}
+
+// Restore writes a backup of the configuration alone over this one. The jobs
+// keep the databases they use here when the backup names ones that are gone.
+func (c *Config) Restore(doc []byte) (*Config, error) {
+	return c.replace(doc, func(into map[string]any) {
+		c.settleIDs(into)
+		c.keepDatabases(into)
+	})
+}
+
+func (c *Config) replace(doc []byte, settle func(map[string]any)) (*Config, error) {
 	// Parsed here only to give a clear error for something that is not JSON.
 	var probe map[string]any
 	if err := json.Unmarshal(doc, &probe); err != nil {
@@ -1347,6 +1360,7 @@ func (c *Config) Replace(doc []byte) (*Config, error) {
 		for k, v := range probe {
 			into[k] = v
 		}
+		settle(into)
 	})
 }
 

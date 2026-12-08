@@ -2429,6 +2429,7 @@ const hr: Translations = {
   'autoBackup.latest': 'Najnovija kopija',
   'autoBackup.none': 'Još nijedna',
   'autoBackup.failed': 'Zadnju kopiju nije bilo moguće zapisati: {error}. ArrowLoop pokušava ponovno za sat vremena.',
+  'autoBackup.noTargets': 'Zadnja kopija spremljena je bez tvojih odredišta: {error}.',
   'autoBackup.password': 'Lozinka sigurnosnih kopija',
   'autoBackup.passwordHint': 'Neobavezno. Zaključava podatke za prijavu tvojih odredišta u svakoj kopiji koja nastane od sada. Zaključana kopija može se vratiti samo ovom lozinkom, zato je čuvaj na sigurnom.',
   'autoBackup.passwordKept': 'Lozinka je postavljena',

@@ -1240,6 +1240,14 @@ func (r *Runner) Reload(cfg *job.Config) {
 		s.stop()
 	}
 	r.relabel(cfg)
+	// The limit lives in rclone's process-wide token bucket, which nothing
+	// else reads again. A limit that does not apply is logged: the file holds
+	// it either way.
+	if cfg.BwLimit != was.BwLimit {
+		if err := engine.ApplyBwLimit(context.Background(), cfg.BwLimit); err != nil {
+			r.log("could not apply the bandwidth limit: %v", err)
+		}
+	}
 	switch {
 	case cfg.PauseAutomatic && !was.PauseAutomatic:
 		r.log("automatic runs are paused, jobs only run when started by hand")

@@ -2429,6 +2429,7 @@ const sk: Translations = {
   'autoBackup.latest': 'Posledná záloha',
   'autoBackup.none': 'Zatiaľ žiadna',
   'autoBackup.failed': 'Poslednú zálohu sa nepodarilo zapísať: {error}. ArrowLoop to skúsi znova o hodinu.',
+  'autoBackup.noTargets': 'Posledná záloha sa uložila bez tvojich cieľov: {error}.',
   'autoBackup.password': 'Heslo záloh',
   'autoBackup.passwordHint': 'Nepovinné. Zamkne prihlasovacie údaje tvojich cieľov v každej zálohe, ktorá odteraz vznikne. Zamknutú zálohu možno obnoviť len s týmto heslom, preto si ho dobre uschovaj.',
   'autoBackup.passwordKept': 'Heslo je nastavené',

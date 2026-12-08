@@ -2429,6 +2429,7 @@ const gl: Translations = {
   'autoBackup.latest': 'Última copia',
   'autoBackup.none': 'Aínda ningunha',
   'autoBackup.failed': 'Non se puido escribir a última copia: {error}. ArrowLoop téntao de novo nunha hora.',
+  'autoBackup.noTargets': 'A última copia gardouse sen os teus destinos: {error}.',
   'autoBackup.password': 'Contrasinal das copias',
   'autoBackup.passwordHint': 'Opcional. Bloquea os datos de acceso dos teus destinos en cada copia que se faga a partir de agora. Unha copia bloqueada só se pode restaurar con este contrasinal, así que gárdao nun lugar seguro.',
   'autoBackup.passwordKept': 'Hai un contrasinal posto',

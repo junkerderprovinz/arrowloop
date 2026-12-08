@@ -2429,6 +2429,7 @@ const id: Translations = {
   'autoBackup.latest': 'Cadangan terbaru',
   'autoBackup.none': 'Belum ada',
   'autoBackup.failed': 'Cadangan terakhir tidak bisa ditulis: {error}. ArrowLoop mencoba lagi dalam satu jam.',
+  'autoBackup.noTargets': 'Cadangan terakhir disimpan tanpa tujuanmu: {error}.',
   'autoBackup.password': 'Kata sandi cadangan',
   'autoBackup.passwordHint': 'Opsional. Ini mengunci data masuk tujuanmu di setiap cadangan yang dibuat mulai sekarang. Cadangan yang terkunci hanya bisa dipulihkan dengan kata sandi ini, jadi simpan di tempat yang aman.',
   'autoBackup.passwordKept': 'Kata sandi sudah diatur',

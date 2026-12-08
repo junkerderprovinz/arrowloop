@@ -225,17 +225,18 @@ func TestABackupWithoutAKeyRestoresAsBefore(t *testing.T) {
 	}
 }
 
-func TestThePhonesBackupHandsItsKeyBack(t *testing.T) {
+func TestThePhonesOwnBackupHandsItsKeyBack(t *testing.T) {
 	h := keyServer(t, "", testKey)
 	var backup struct{ AppKey json.RawMessage }
 	if err := json.Unmarshal(h.backupOf(t, backedUpKey, "open sesame"), &backup); err != nil {
 		t.Fatal(err)
 	}
-	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/restore", asJSON(t, map[string]any{"appKey": backup.AppKey, "password": "wrong"}))
+	file := phoneBackup(h.harness, map[string]any{"appKey": backup.AppKey})
+	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/config/restore", asJSON(t, map[string]string{"doc": file, "password": "wrong"}))
 	if status != http.StatusBadRequest || !strings.Contains(body, "backup-password") || h.staged(t) != nil {
 		t.Errorf("a wrong password = %d %s", status, body)
 	}
-	status, body = sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/restore", asJSON(t, map[string]any{"appKey": backup.AppKey, "password": "open sesame"}))
+	status, body = sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/config/restore", asJSON(t, map[string]string{"doc": file, "password": "open sesame"}))
 	if status != http.StatusOK || !bytes.Equal(h.staged(t), backedUpKey) {
 		t.Errorf("the key = %d %s, staged %x", status, body, h.staged(t))
 	}

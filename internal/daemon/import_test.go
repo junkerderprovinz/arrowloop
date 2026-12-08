@@ -193,6 +193,41 @@ func tarOf(t *testing.T, files map[string]string) []byte {
 	return buf.Bytes()
 }
 
+// An export made before the databases were named after the job ids still names
+// them after the jobs, and an import puts those back.
+func TestAnImportFromBeforeTheMoveBringsItsDatabaseBack(t *testing.T) {
+	cfg, hist, left, _ := fixture(t, func(_, left, right string) string {
+		return fmt.Sprintf(`{"jobs":[{"name":"photos","left":"%s","right":"%s","state":"state/photos.db","quietPeriod":"0s"}]}`, jsonPath(left), jsonPath(right))
+	})
+	if err := os.WriteFile(filepath.Join(left, "a.jpg"), []byte("a"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r := daemon.New(cfg, hist, nil)
+	if _, err := r.Run(context.Background(), "photos"); err != nil {
+		t.Fatal(err)
+	}
+	backup := exported(t, r)
+
+	r.Reload(r.Config().StateByID(t.Logf))
+	if err := os.WriteFile(filepath.Join(left, "b.jpg"), []byte("b"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Run(context.Background(), "photos"); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := r.Import(context.Background(), bytes.NewReader(backup), int64(len(backup)), "the vault"); err != nil {
+		t.Fatal(err)
+	}
+	photos, _ := r.Config().Find("photos")
+	if _, err := os.Stat(photos.State); err != nil {
+		t.Fatalf("photos keeps its record in %s, which is not there: %v", photos.State, err)
+	}
+	if !knows(t, photos.State, "a.jpg") || knows(t, photos.State, "b.jpg") {
+		t.Error("the state of photos is not the one in the backup")
+	}
+}
+
 func TestAnImportThatIsNotWholeOrNotABackupChangesNothing(t *testing.T) {
 	r, backup, dir := imported(t)
 	before, err := os.ReadFile(filepath.Join(dir, "arrowloop.json"))

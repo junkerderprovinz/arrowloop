@@ -2429,6 +2429,7 @@ const lt: Translations = {
   'autoBackup.latest': 'Naujausia kopija',
   'autoBackup.none': 'Kol kas nėra',
   'autoBackup.failed': 'Paskutinės kopijos nepavyko įrašyti: {error}. ArrowLoop bandys dar kartą po valandos.',
+  'autoBackup.noTargets': 'Paskutinė kopija išsaugota be tavo paskirčių: {error}.',
   'autoBackup.password': 'Atsarginių kopijų slaptažodis',
   'autoBackup.passwordHint': 'Neprivaloma. Jis užrakina tavo paskirčių prisijungimo duomenis kiekvienoje nuo šiol daromoje atsarginėje kopijoje. Užrakintą kopiją galima atkurti tik su šiuo slaptažodžiu, todėl laikyk jį saugioje vietoje.',
   'autoBackup.passwordKept': 'Slaptažodis nustatytas',

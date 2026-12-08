@@ -2429,6 +2429,7 @@ const tr: Translations = {
   'autoBackup.latest': 'Son yedek',
   'autoBackup.none': 'Henüz yok',
   'autoBackup.failed': 'Son yedek yazılamadı: {error}. ArrowLoop bir saat sonra yeniden dener.',
+  'autoBackup.noTargets': 'Son yedek hedeflerin olmadan kaydedildi: {error}.',
   'autoBackup.password': 'Yedek parolası',
   'autoBackup.passwordHint': 'İsteğe bağlı. Bundan sonra alınan her yedekte hedeflerinin giriş bilgilerini kilitler. Kilitli bir yedek yalnızca bu parolayla geri yüklenebilir, o yüzden onu güvenli bir yerde sakla.',
   'autoBackup.passwordKept': 'Bir parola ayarlı',

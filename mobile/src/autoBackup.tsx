@@ -144,6 +144,9 @@ export function AutoBackupSection({ hue }: { hue: number }) {
         value={latest ? dated(latest.made, lang) : t("autoBackup.none")}
       />
       {state?.last?.error ? <Body>{t("autoBackup.failed", { error: state.last.error })}</Body> : null}
+      {state?.last?.targetsLeftOut ? (
+        <Body>{t("autoBackup.noTargets", { error: state.last.targetsLeftOut })}</Body>
+      ) : null}
       {error ? <Body>{error}</Body> : null}
     </Section>
   );

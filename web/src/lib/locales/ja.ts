@@ -2429,6 +2429,7 @@ const ja: Translations = {
   'autoBackup.latest': '最新のバックアップ',
   'autoBackup.none': 'まだありません',
   'autoBackup.failed': '前回のバックアップを書き込めませんでした: {error}。ArrowLoop は 1 時間後にもう一度試します。',
+  'autoBackup.noTargets': '前回のバックアップは接続先を含まずに保存されました: {error}。',
   'autoBackup.password': 'バックアップのパスワード',
   'autoBackup.passwordHint': '任意です。これから作られる各バックアップの中で、接続先のログイン情報をロックします。ロックされたバックアップはこのパスワードでしか復元できないので、安全な場所に控えておいてください。',
   'autoBackup.passwordKept': 'パスワードは設定済みです',

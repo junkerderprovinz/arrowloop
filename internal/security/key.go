@@ -33,8 +33,9 @@ const RestoredKeyFileName = "app.key.restored"
 const passwordHashEnv = "ARROWLOOP_PASSWORD_HASH"
 
 // keyedFiles hold what is sealed with the key or derived from it: the sign-in
-// in both its files, the pairing with its older group.json, and the VPN logins.
-var keyedFiles = []string{FileName, SignInFileName, "pairing.json", "group.json", "vpn.json"}
+// in both its files, the pairing with its older group.json, the VPN logins and
+// the password the automatic backups are locked with.
+var keyedFiles = []string{FileName, SignInFileName, "pairing.json", "group.json", "vpn.json", "backup-lock.json"}
 
 // errUnfinished is a key file that is empty or holds the start of a key,
 // which is what a first start that died while writing it left behind.

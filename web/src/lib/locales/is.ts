@@ -2429,6 +2429,7 @@ const is: Translations = {
   'autoBackup.latest': 'Nýjasta afrit',
   'autoBackup.none': 'Ekkert enn',
   'autoBackup.failed': 'Ekki tókst að skrifa síðasta afrit: {error}. ArrowLoop reynir aftur eftir klukkustund.',
+  'autoBackup.noTargets': 'Síðasta afrit var vistað án áfangastaðanna þinna: {error}.',
   'autoBackup.password': 'Lykilorð afrita',
   'autoBackup.passwordHint': 'Valfrjálst. Það læsir innskráningarupplýsingum áfangastaðanna þinna í hverju afriti sem verður til héðan í frá. Læst afrit er aðeins hægt að endurheimta með þessu lykilorði, svo geymdu það á öruggum stað.',
   'autoBackup.passwordKept': 'Lykilorð er stillt',

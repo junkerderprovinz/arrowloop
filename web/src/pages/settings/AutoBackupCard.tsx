@@ -40,6 +40,7 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
   const on = !auto.off
   const latest = state?.files[0]
   const failed = state?.last?.error
+  const leftOut = state?.last?.targetsLeftOut
 
   function lock(next: string) {
     setLocking(true)
@@ -136,6 +137,7 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
           <span className="text-body text-stone-textSub">{latest ? <Since when={latest.made} /> : t('autoBackup.none')}</span>
         </SettingsRow>
         {failed && <p className="text-subline text-statusFail">{t('autoBackup.failed', { error: failed })}</p>}
+        {leftOut && <p className="text-subline text-statusFail">{t('autoBackup.noTargets', { error: leftOut })}</p>}
         <BackupRow />
       </Card>
     </div>

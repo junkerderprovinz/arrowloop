@@ -2429,6 +2429,7 @@ const vi: Translations = {
   'autoBackup.latest': 'Bản sao lưu gần nhất',
   'autoBackup.none': 'Chưa có',
   'autoBackup.failed': 'Không ghi được bản sao lưu gần nhất: {error}. ArrowLoop sẽ thử lại sau một giờ.',
+  'autoBackup.noTargets': 'Bản sao lưu gần nhất đã được lưu mà không có các đích của bạn: {error}.',
   'autoBackup.password': 'Mật khẩu sao lưu',
   'autoBackup.passwordHint': 'Không bắt buộc. Mật khẩu khóa thông tin đăng nhập của các đích trong mọi bản sao lưu được tạo từ giờ. Bản sao lưu đã khóa chỉ khôi phục được bằng mật khẩu này, nên hãy cất nó ở nơi an toàn.',
   'autoBackup.passwordKept': 'Đã đặt mật khẩu',

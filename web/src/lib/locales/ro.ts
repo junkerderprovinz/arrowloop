@@ -2429,6 +2429,7 @@ const ro: Translations = {
   'autoBackup.latest': 'Ultima copie',
   'autoBackup.none': 'Încă niciuna',
   'autoBackup.failed': 'Ultima copie nu a putut fi scrisă: {error}. ArrowLoop încearcă din nou peste o oră.',
+  'autoBackup.noTargets': 'Ultima copie a fost salvată fără destinațiile tale: {error}.',
   'autoBackup.password': 'Parola copiilor',
   'autoBackup.passwordHint': 'Opțional. Blochează datele de autentificare ale destinațiilor tale în fiecare copie făcută de acum înainte. O copie blocată se poate restaura doar cu această parolă, așa că păstreaz-o într-un loc sigur.',
   'autoBackup.passwordKept': 'Este setată o parolă',

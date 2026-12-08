@@ -2429,6 +2429,7 @@ const hi: Translations = {
   'autoBackup.latest': 'सबसे नया बैकअप',
   'autoBackup.none': 'अभी कोई नहीं',
   'autoBackup.failed': 'पिछला बैकअप लिखा नहीं जा सका: {error}। ArrowLoop एक घंटे बाद फिर कोशिश करेगा।',
+  'autoBackup.noTargets': 'पिछला बैकअप आपके गंतव्यों के बिना सहेजा गया: {error}।',
   'autoBackup.password': 'बैकअप पासवर्ड',
   'autoBackup.passwordHint': 'वैकल्पिक। यह अब से बनने वाले हर बैकअप में आपके गंतव्यों की साइन इन जानकारी को लॉक करता है। लॉक किया गया बैकअप सिर्फ़ इसी पासवर्ड से बहाल होता है, इसलिए इसे सुरक्षित जगह रखें।',
   'autoBackup.passwordKept': 'पासवर्ड सेट है',

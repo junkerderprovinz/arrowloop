@@ -237,3 +237,43 @@ func TestADatabaseMovesWholeOrNotAtAll(t *testing.T) {
 		t.Error("the database stayed at the new name without its log")
 	}
 }
+
+// A backup made before the start moved a job's database to its id still names
+// it after the job.
+func TestARestoredBackupFromBeforeTheMoveKeepsTheJobsRecord(t *testing.T) {
+	older := `{"jobs":[{"id":"` + photosID + `","name":"photos","left":"/a","right":"/b","state":"state/photos.db"}]}`
+	path := writeConfig(t, older)
+	withDatabase(t, path, "state/photos.db")
+	cfg, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg = cfg.StateByID(quiet)
+
+	restored, err := cfg.Restore([]byte(older))
+	if err != nil {
+		t.Fatal(err)
+	}
+	photos, _ := restored.Find(photosID)
+	if want := filepath.Join(restored.Dir(), "state", photosID+".db"); photos.State != want {
+		t.Errorf("the restored job keeps its record in %s, want %s", photos.State, want)
+	}
+}
+
+func TestARestoredJobKeepsADatabaseThatIsThere(t *testing.T) {
+	path := writeConfig(t, `{"jobs":[{"id":"`+photosID+`","name":"photos","left":"/a","right":"/b","state":"state/`+photosID+`.db"}]}`)
+	withDatabase(t, path, "state/"+photosID+".db")
+	withDatabase(t, path, "state/other.db")
+	cfg, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored, err := cfg.Restore([]byte(`{"jobs":[{"id":"` + photosID + `","name":"photos","left":"/a","right":"/b","state":"state/other.db"}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	photos, _ := restored.Find(photosID)
+	if want := filepath.Join(restored.Dir(), "state", "other.db"); photos.State != want {
+		t.Errorf("the restored job keeps its record in %s, want %s", photos.State, want)
+	}
+}

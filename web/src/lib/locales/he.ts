@@ -2429,6 +2429,7 @@ const he: Translations = {
   'autoBackup.latest': 'הגיבוי האחרון',
   'autoBackup.none': 'עדיין אין',
   'autoBackup.failed': 'לא ניתן היה לכתוב את הגיבוי האחרון: {error}. ArrowLoop ינסה שוב בעוד שעה.',
+  'autoBackup.noTargets': 'הגיבוי האחרון נשמר בלי היעדים שלך: {error}.',
   'autoBackup.password': 'סיסמת הגיבויים',
   'autoBackup.passwordHint': 'אופציונלי. היא נועלת את פרטי ההתחברות של היעדים שלך בכל גיבוי שייווצר מעכשיו. גיבוי נעול אפשר לשחזר רק עם הסיסמה הזו, אז שמור אותה במקום בטוח.',
   'autoBackup.passwordKept': 'הוגדרה סיסמה',

@@ -17,10 +17,11 @@ import (
 	"github.com/pkg/sftp"
 
 	"github.com/junkerderprovinz/arrowloop/internal/appdata"
+	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 )
 
 // Shared is the target the folders show up as, one folder each.
-var Shared = appdata.Target{Name: "Apps", Marker: "Folders other apps share with ArrowLoop on this phone"}
+var Shared = appdata.Target{Name: "Apps", Marker: remotes.SharedFoldersMarker}
 
 // Offer serves the folders the app answers for on socket and points the
 // target at them. Files pass through spool on their way.
