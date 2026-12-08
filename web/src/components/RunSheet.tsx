@@ -9,7 +9,7 @@ import { api, type Run, type RunEntry } from '../lib/api'
 import { bytes } from '../lib/bytes'
 import { dayTime } from '../lib/dayTime'
 import { download } from '../lib/download'
-import { entryLabel, entryNote } from '../lib/entryLabel'
+import { entryLabel, entryNote, runLine } from '../lib/entryLabel'
 import { Button } from '../lib/glimstone/Button'
 import { useSpelling, useT } from '../lib/i18n'
 import { useLiveTick } from '../lib/liveTick'
@@ -83,7 +83,12 @@ export function RunSheet({ run, onClose }: { run: Run; onClose: () => void }) {
   const log = () =>
     runLog(
       run,
-      (entries ?? []).map((e) => ({ what: entryLabel(t, e, config, drives), path: e.Path, note: entryNote(t, e, spell) ?? '' })),
+      (entries ?? []).map((e) => ({
+        what: entryLabel(t, e, config, drives),
+        path: e.Path,
+        note: entryNote(t, e, spell) ?? '',
+        run: runLine(e),
+      })),
       t,
       lang,
     )
@@ -130,7 +135,13 @@ export function RunSheet({ run, onClose }: { run: Run; onClose: () => void }) {
         </dl>
         {run.Err && <FailureText raw={run.Err} failure={run.Failure} className="text-statusFail" />}
         {run.Stopped && <p className="text-subline text-stone-textSub">{t('history.stopped')}</p>}
-        <RunDetail run={run.ID} job={run.Job} tick={run.Running ? tick : 0} onEntries={setEntries} />
+        <RunDetail
+          run={run.ID}
+          job={run.Job}
+          tick={run.Running ? tick : 0}
+          running={!!run.Running}
+          onEntries={setEntries}
+        />
       </div>
     </Dialog>
   )

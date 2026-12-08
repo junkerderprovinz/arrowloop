@@ -746,7 +746,7 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 	ctx = engine.Configure(ctx, opt)
 	ctx = apply.WithVersions(ctx, versions)
 	ctx = apply.WithTrash(ctx, !j.NoTrash)
-	reading := &readingFor{runner: r, job: j}
+	reading := &readingFor{runner: r, job: j, live: live}
 	defer reading.stop()
 	ctx = scan.WithWatch(ctx, reading.report)
 	// A shadow copy is taken only once a file is found held open, and removed
@@ -1513,10 +1513,14 @@ func (p progressFor) Logged(e apply.Entry) {
 const readingEvery = 250 * time.Millisecond
 
 // readingFor passes the reading stages on to the stream, before the plan
-// exists and the apply stage takes over, and logs how the comparison went.
+// exists and the apply stage takes over, and logs how the listing and the
+// comparison went.
 type readingFor struct {
 	runner *Runner
 	job    job.Job
+	// live takes the run's own lines about its listing and comparison. It may
+	// be nil.
+	live *history.Live
 
 	mu    sync.Mutex
 	last  time.Time
@@ -1528,8 +1532,15 @@ type readingFor struct {
 	timer   *time.Timer
 	stopped bool
 
-	began  time.Time
-	summed int
+	listing map[string]time.Time // when each side's listing began
+	began   time.Time
+	summed  int
+	// summing is the file being read for a checksum, since summingFrom. Its
+	// line is written once the comparison moves on, which for a pair read on
+	// both sides is after the second.
+	summing     string
+	summingFrom time.Time
+	read        int
 }
 
 func (w *readingFor) report(r scan.Reading) {
@@ -1538,6 +1549,7 @@ func (w *readingFor) report(r scan.Reading) {
 	if w.stopped {
 		return
 	}
+	w.logList(r)
 	end := w.logCompare(r)
 	now := time.Now()
 	same := r.Stage == w.stage.Stage && r.Side == w.stage.Side
@@ -1551,36 +1563,83 @@ func (w *readingFor) report(r scan.Reading) {
 	w.send(r, now)
 }
 
-// logCompare logs the start and end of the comparison and the first file it
-// reads for a checksum, and reports whether r ends it.
+// logList writes how many files a side held and how long listing it took,
+// once the listing is through. A listing that failed has no line; the run's
+// error says why.
+func (w *readingFor) logList(r scan.Reading) {
+	if r.Stage != scan.StageList {
+		return
+	}
+	if w.listing == nil {
+		w.listing = map[string]time.Time{}
+	}
+	began, ok := w.listing[r.Side]
+	if !ok {
+		began = time.Now()
+		w.listing[r.Side] = began
+	}
+	if r.Listed {
+		took := time.Since(began)
+		w.note(history.ListKind, r.Side, "", plan.Because("listed", "side", r.Side, "files", strconv.Itoa(r.Done), "period", period(took), "seconds", seconds(took)))
+	}
+}
+
+// logCompare logs the start and end of the comparison, with the first file it
+// reads for a checksum in the engine's log and every such file in the run's,
+// and reports whether r ends it.
 func (w *readingFor) logCompare(r scan.Reading) bool {
 	if r.Stage != scan.StageCompare {
 		return false
 	}
 	name := w.job.Name
 	end := r.Done == r.Total && r.Path == ""
+	now := time.Now()
 	if w.began.IsZero() {
-		w.began = time.Now()
+		w.began = now
 		if !end {
 			w.runner.log("%s: comparing %d files", name, r.Total)
+			w.note(history.CompareKind, "", "", plan.Because("comparing", "files", strconv.Itoa(r.Total)))
 		}
+	}
+	if w.summing != "" && (!r.Summing || r.Path != w.summing) {
+		took := now.Sub(w.summingFrom)
+		w.note(history.CompareKind, "", w.summing, plan.Because("checksumRead", "period", period(took), "seconds", seconds(took)))
+		w.summing = ""
 	}
 	if r.Summing {
 		if w.summed == 0 {
 			w.runner.log("%s: reading %s to its end for a checksum, since size and time do not settle it", name, r.Path)
 		}
 		w.summed++
+		if w.summing == "" {
+			w.summing, w.summingFrom = r.Path, now
+			w.read++
+		}
 	}
 	if end {
-		took := time.Since(w.began).Round(time.Millisecond)
+		took := now.Sub(w.began)
 		if w.summed > 0 {
-			w.runner.log("%s: compared %d files in %s, %d checksums read", name, r.Total, took, w.summed)
+			w.runner.log("%s: compared %d files in %s, %d checksums read", name, r.Total, took.Round(time.Millisecond), w.summed)
 		} else {
-			w.runner.log("%s: compared %d files in %s", name, r.Total, took)
+			w.runner.log("%s: compared %d files in %s", name, r.Total, took.Round(time.Millisecond))
 		}
+		w.note(history.CompareKind, "", "", plan.Because("compared", "checksums", strconv.Itoa(w.read), "period", period(took), "seconds", seconds(took)))
 	}
 	return end
 }
+
+// note writes a line about the run itself into its log.
+func (w *readingFor) note(kind, side, path string, why plan.Reason) {
+	if w.live != nil {
+		w.live.Add(history.Entry{Kind: kind, Side: side, Path: path, Note: why.String(), Code: why.Code, Vars: why.Vars})
+	}
+}
+
+// period is a length of time as the English note gives it, and seconds as an
+// interface words it in its reader's language, both to a tenth of a second.
+func period(d time.Duration) string { return d.Round(100 * time.Millisecond).String() }
+
+func seconds(d time.Duration) string { return strconv.FormatFloat(d.Seconds(), 'f', 1, 64) }
 
 func (w *readingFor) sendHeld() {
 	w.mu.Lock()

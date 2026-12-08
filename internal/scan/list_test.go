@@ -216,3 +216,52 @@ func TestAListingLeavesNoStatsGroupBehind(t *testing.T) {
 		}
 	}
 }
+
+// listedReadings lists f and returns the readings that said the listing was
+// through.
+func listedReadings(t *testing.T, f fs.Fs) ([]Reading, error) {
+	t.Helper()
+	var listed []Reading
+	ctx := WithWatch(context.Background(), func(r Reading) {
+		if r.Listed {
+			listed = append(listed, r)
+		}
+	})
+	_, err := List(ctx, f, Options{})
+	return listed, err
+}
+
+func TestAListingEndsWithAReadingThatCountsEveryFile(t *testing.T) {
+	listed, err := listedReadings(t, sideWithSubfolder(t))
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if len(listed) != 1 || listed[0].Stage != StageList || listed[0].Done != 2 {
+		t.Errorf("the listing ended with %+v, want one reading of both files", listed)
+	}
+}
+
+func TestASideThatDoesNotExistYetIsListedEmpty(t *testing.T) {
+	f, err := fs.NewFs(context.Background(), filepath.Join(t.TempDir(), "not-yet"))
+	if err != nil {
+		t.Fatalf("fs: %v", err)
+	}
+	listed, err := listedReadings(t, f)
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if len(listed) != 1 || listed[0].Done != 0 {
+		t.Errorf("the listing ended with %+v, want one reading of no files", listed)
+	}
+}
+
+func TestAListingThatFailsIsNotSaidToBeThrough(t *testing.T) {
+	f := failing{Fs: sideWithSubfolder(t), dir: "", fail: denied}
+	listed, err := listedReadings(t, f)
+	if err == nil {
+		t.Fatal("the scan succeeded on an unreadable root")
+	}
+	if len(listed) != 0 {
+		t.Errorf("a failed listing ended with %+v", listed)
+	}
+}

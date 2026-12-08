@@ -40,3 +40,43 @@ describe('a run that met a folder it could not read', () => {
     expect(screen.queryByText('unreadable')).toBeNull()
   })
 })
+
+describe('a run that only read both sides', () => {
+  const listed: RunEntry = {
+    Kind: 'list',
+    Side: 'left',
+    Path: '',
+    Note: 'Files on the left: 2, listed in 100ms.',
+    Size: 0,
+    Code: 'listed',
+    Vars: { side: 'left', files: '2', period: '100ms', seconds: '0.1' },
+  }
+
+  it('shows how it read them and that it found nothing to do', async () => {
+    entries.mockResolvedValueOnce([
+      listed,
+      { Kind: 'compare', Side: '', Path: '', Note: 'Files to compare: 2.', Size: 0, Code: 'comparing', Vars: { files: '2' } },
+    ])
+    render(
+      <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
+        <RunDetail run={7} job="code" />
+      </Places.Provider>,
+    )
+
+    expect(await screen.findByText('Files on the left: 2, listed in 0.1 s.')).toBeTruthy()
+    expect(screen.getByText('Files to compare: 2.')).toBeTruthy()
+    expect(screen.getByText('This run found nothing to do.')).toBeTruthy()
+  })
+
+  it('says nothing of the kind while it still runs', async () => {
+    entries.mockResolvedValueOnce([listed])
+    render(
+      <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
+        <RunDetail run={-1} job="code" running />
+      </Places.Provider>,
+    )
+
+    expect(await screen.findByText('Files on the left: 2, listed in 0.1 s.')).toBeTruthy()
+    expect(screen.queryByText('This run found nothing to do.')).toBeNull()
+  })
+})

@@ -97,9 +97,20 @@ const PLAIN: Record<string, TranslationKey> = {
   error: 'entry.failed',
   // A file the source lost between the scan and the copy (internal/apply's NoteVanished).
   vanished: 'entry.fileVanished',
-  // A line about the run's connection to a side, which names no file
-  // (internal/apply's KindConnection); its note says what happened.
+  // Lines about the run itself, whose notes say what happened: its
+  // connection to a side (internal/apply's KindConnection), how each side was
+  // listed and how the comparison went (internal/history's ListKind and
+  // CompareKind).
   connection: 'entry.connection',
+  list: 'entry.list',
+  compare: 'entry.compare',
+}
+
+const RUN_KINDS = new Set(['connection', 'list', 'compare'])
+
+/** Whether a line is about the run itself rather than about something it did to a file. */
+export function runLine(e: Pick<Entry, 'Kind'>): boolean {
+  return RUN_KINDS.has(e.Kind)
 }
 
 /**

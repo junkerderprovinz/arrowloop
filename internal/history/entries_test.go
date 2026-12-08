@@ -348,3 +348,40 @@ func TestALineAboutTheConnectionStaysOutOfTheFileLog(t *testing.T) {
 		t.Errorf("the file log lists %+v, want only the copy", log)
 	}
 }
+
+func TestHowARunListedAndComparedStaysOutOfTheFileLog(t *testing.T) {
+	db := openTemp(t)
+	ctx := context.Background()
+	now := time.Date(2027, 3, 1, 12, 0, 0, 0, time.UTC)
+	lines := []history.Entry{
+		{Kind: history.ListKind, Side: "left", Code: "listed"},
+		{Kind: history.CompareKind, Code: "comparing"},
+		{Kind: history.CompareKind, Path: "film.mp4", Code: "checksumRead"},
+		{Kind: history.CompareKind, Code: "compared"},
+	}
+	copied := history.Entry{Kind: "copy", Side: "right", Path: "new.jpg", Size: 10}
+
+	if err := db.Record(ctx, history.Run{Job: "x", Started: now, Finished: now, Copied: 1}, append(lines, copied)); err != nil {
+		t.Fatalf("record: %v", err)
+	}
+	live := db.Begin(history.Run{Job: "x", Started: now.Add(time.Hour)})
+	for _, l := range lines {
+		live.Add(l)
+	}
+
+	runs, err := db.Recent(ctx, "x", history.ShowAll, 10)
+	if err != nil || len(runs) != 1 {
+		t.Fatalf("recent: %v, %d runs", err, len(runs))
+	}
+	got, err := db.Entries(ctx, runs[0].ID)
+	if err != nil || len(got) != 5 {
+		t.Errorf("the run lists %+v, %v, want the listing, the comparison and the copy", got, err)
+	}
+	log, err := db.Log(ctx, history.Filter{Job: "x"})
+	if err != nil {
+		t.Fatalf("log: %v", err)
+	}
+	if len(log) != 1 || log[0].Path != "new.jpg" {
+		t.Errorf("the file log lists %+v, want only the copy", log)
+	}
+}

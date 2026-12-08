@@ -87,10 +87,21 @@ func (r Run) Changed() bool {
 	return r.Copied+r.Moved+r.Trashed+r.Conflicts+r.DirsMade+r.DirsRemoved > 0
 }
 
-// ConnectionKind is the kind of a line about a run's connection to a side,
-// such as one that was lost and came back, which names no path; see
-// apply.KindConnection.
-const ConnectionKind = "connection"
+// The kinds of the lines a run writes about itself rather than about what it
+// did to a file: its connection to a side (see apply.KindConnection), the
+// listing of each side and the comparison.
+const (
+	ConnectionKind = "connection"
+	ListKind       = "list"
+	CompareKind    = "compare"
+)
+
+// runKinds is those kinds as a list for SQL.
+const runKinds = "'" + ConnectionKind + "', '" + ListKind + "', '" + CompareKind + "'"
+
+func aboutTheRun(kind string) bool {
+	return kind == ConnectionKind || kind == ListKind || kind == CompareKind
+}
 
 // Entry is one thing a run did to one path. The counts on a Run do not say
 // which file failed or how a conflict was decided; entries do.
@@ -507,8 +518,8 @@ func (d *DB) Log(ctx context.Context, f Filter) ([]Touch, error) {
 	}
 	// A stored run can still hold a line for a file both sides already had,
 	// which is nothing done to it; Entries leaves those out too. A line about
-	// the run's connection belongs to its run and names no file.
-	where, args := "e.kind <> 'record' AND e.kind <> '"+ConnectionKind+"'", []any{}
+	// the run itself belongs to its run alone.
+	where, args := "e.kind <> 'record' AND e.kind NOT IN ("+runKinds+")", []any{}
 	if f.Job != "" {
 		where += " AND r.job_id = ?"
 		args = append(args, f.Job)

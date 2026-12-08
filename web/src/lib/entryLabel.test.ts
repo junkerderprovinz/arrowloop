@@ -12,6 +12,7 @@ import {
   placeOf,
   placesOf,
   sideName,
+  runLine,
   transferLabel,
   unreadFolder,
 } from './entryLabel'
@@ -321,5 +322,41 @@ describe('a line about the connection', () => {
     expect(entryNote(t, retry, spell)).toMatch(/^Neuer Versuch in .+, Versuch 3 von 6\.$/)
     const lost = line('connectionLost', { error: 'i/o timeout' }, 'The connection was lost: i/o timeout.')
     expect(entryNote(t, lost, spell)).toBe('Die Verbindung ist abgerissen: i/o timeout.')
+  })
+})
+
+describe('a line about how the run read both sides', () => {
+  const line = (Kind: string, Code: string, Vars: Record<string, string>, Path = '', Side = ''): RunEntry => ({
+    Kind,
+    Side,
+    Path,
+    Note: 'the English note',
+    Size: 0,
+    Code,
+    Vars,
+  })
+  const job = { name: 'fotos', left: '/data/fotos', right: 'OpenCloud-Test:Fotos' }
+  const listed = line('list', 'listed', { side: 'right', files: '12345', period: '41.3s', seconds: '41.3' }, '', 'right')
+  const read = line('compare', 'checksumRead', { period: '2.5s', seconds: '2.5' }, 'Urlaub/film.mp4')
+  const compared = line('compare', 'compared', { checksums: '1', period: '3m0s', seconds: '180.0' })
+
+  it('is named as a listing or a comparison', () => {
+    expect(entryLabel(t, listed, job, drives)).toBe('Einlesen')
+    expect(entryLabel(t, read, job, drives)).toBe('Vergleich')
+    expect(groupWord(t, 'list', [])).toBe('Einlesen')
+    expect(groupWord(t, 'compare', [])).toBe('Vergleich')
+  })
+
+  it('gives counts and times in the language of the reader', () => {
+    expect(entryNote(t, listed, spell)).toBe('Dateien rechts: 12.345, eingelesen in 41,3 s.')
+    expect(entryNote(t, line('compare', 'comparing', { files: '12350' }), spell)).toBe('Zu vergleichende Dateien: 12.350.')
+    expect(entryNote(t, read, spell)).toBe('Für eine Prüfsumme ganz gelesen in 2,5 s.')
+    expect(entryNote(t, compared, spell)).toBe('Fertig in 3 min. Für eine Prüfsumme gelesene Dateien: 1.')
+  })
+
+  it('belongs to the run rather than to a file, as a lost connection does', () => {
+    expect([listed, read, compared].every(runLine)).toBe(true)
+    expect(runLine(line('connection', 'connectionBack', {}))).toBe(true)
+    expect(runLine(line('copy', '', {}, 'a.jpg', 'right'))).toBe(false)
   })
 })

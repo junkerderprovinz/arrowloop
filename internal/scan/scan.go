@@ -209,6 +209,7 @@ func List(ctx context.Context, f fs.Fs, opt Options) (*Listing, error) {
 			return nil, fmt.Errorf("list %s: %w", f.Name(), err)
 		}
 		out.Absent = true
+		Report(ctx, Reading{Stage: StageList, Done: found, Listed: true})
 		return out, nil
 	}
 	// Folders below the root are listed in groups of their own, so what
@@ -243,6 +244,7 @@ func List(ctx context.Context, f fs.Fs, opt Options) (*Listing, error) {
 	sort.Strings(out.Hidden)
 	sort.Slice(out.Unreadable, func(i, j int) bool { return out.Unreadable[i].Path < out.Unreadable[j].Path })
 	sort.Slice(out.Unsupported, func(i, j int) bool { return out.Unsupported[i].Path < out.Unsupported[j].Path })
+	Report(ctx, Reading{Stage: StageList, Done: found, Listed: true})
 	return out, nil
 }
 

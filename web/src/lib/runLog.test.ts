@@ -71,6 +71,28 @@ describe('runLog', () => {
   it('says so when a finished run found nothing to do', () => {
     expect(runLog(finished, [], t, 'en').endsWith('\n\nThis run found nothing to do.\n')).toBe(true)
   })
+
+  it('keeps the lines about the run in their place among the files', () => {
+    const text = runLog(
+      finished,
+      [
+        { what: 'Listing', path: '', note: 'Files on the left: 2, listed in 0.1 s.', run: true },
+        { what: 'Comparison', path: 'Camera/film.mp4', note: 'Read to its end for a checksum in 4 s.', run: true },
+        { what: 'Copied to NAS', path: 'Camera/a.jpg', note: '' },
+      ],
+      t,
+      'en',
+    )
+    expect(text).toContain(
+      '\n\nListing\t\tFiles on the left: 2, listed in 0.1 s.\nComparison\tCamera/film.mp4\tRead to its end for a checksum in 4 s.\nCopied to NAS\tCamera/a.jpg\n',
+    )
+    expect(text).not.toContain('nothing to do')
+  })
+
+  it('still says a run found nothing to do when it only read both sides', () => {
+    const text = runLog(finished, [{ what: 'Listing', path: '', note: 'Files on the left: 0, listed in 0 s.', run: true }], t, 'en')
+    expect(text.endsWith('\nListing\t\tFiles on the left: 0, listed in 0 s.\nThis run found nothing to do.\n')).toBe(true)
+  })
 })
 
 describe('runLogName', () => {

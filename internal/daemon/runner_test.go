@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -821,5 +822,48 @@ func TestAReportOnlyJobPlansOnTheClockAndMovesNothing(t *testing.T) {
 func TestTheFileLogKnowsTheKindOfAConnectionLine(t *testing.T) {
 	if apply.KindConnection != history.ConnectionKind {
 		t.Errorf("the engine writes %q and the file log leaves out %q", apply.KindConnection, history.ConnectionKind)
+	}
+}
+
+func TestARunLogsHowItListedAndComparedBeforeWhatItDid(t *testing.T) {
+	cfg, hist, left, _ := fixture(t, func(dir, left, right string) string {
+		return fmt.Sprintf(`{"jobs":[{"name":"photos","left":"%s","right":"%s","state":"%s","quietPeriod":"0s"}]}`,
+			jsonPath(left), jsonPath(right), jsonPath(filepath.Join(dir, "photos.db")))
+	})
+	for _, name := range []string{"a.txt", "b.txt"} {
+		if err := os.WriteFile(filepath.Join(left, name), []byte(name), 0o644); err != nil {
+			t.Fatalf("write: %v", err)
+		}
+	}
+
+	if _, err := daemon.New(cfg, hist, nil).Run(context.Background(), "photos"); err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	runs, err := hist.Recent(context.Background(), jobid.Legacy("photos"), history.ShowAll, 1)
+	if err != nil || len(runs) != 1 {
+		t.Fatalf("history: %v, %+v", err, runs)
+	}
+	lines, err := hist.Entries(context.Background(), runs[0].ID)
+	if err != nil {
+		t.Fatalf("entries: %v", err)
+	}
+	var got []string
+	for _, e := range lines {
+		got = append(got, strings.Join(strings.Fields(e.Kind+" "+e.Side+" "+e.Code+" "+e.Vars["files"]+" "+e.Path), " "))
+	}
+	// The files are copied side by side, so they may land in either order.
+	if len(got) > 4 {
+		slices.Sort(got[4:])
+	}
+	want := []string{
+		"list left listed 2",
+		"list right listed 0",
+		"compare comparing 2",
+		"compare compared",
+		"copy right a.txt",
+		"copy right b.txt",
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("the run log reads\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
 }

@@ -13,8 +13,8 @@ type LoggedRun = {
   Stopped?: boolean
 }
 
-/** One entry of a run as the run window words it. */
-export type LogLine = { what: string; path: string; note: string }
+/** One entry of a run as the run window words it. `run` marks a line about the run itself rather than a file. */
+export type LogLine = { what: string; path: string; note: string; run?: boolean }
 
 // Codepoints rather than escapes: a tab mangled into a space still looks right
 // but breaks the columns.
@@ -32,7 +32,8 @@ function stamp(iso: string, between = ' ', colon = ':'): string {
 
 /**
  * A run's window as plain text to copy, save or send: a head naming the job,
- * its times, length and outcome, then one tab-separated line per file.
+ * its times, length and outcome, then one tab-separated line for each thing
+ * the run did or met, in order.
  */
 export function runLog(run: LoggedRun, lines: LogLine[], t: Translate, lang: string): string {
   const head = [`${t('list.head.job')}: ${run.Job}`, `${t('history.started')}: ${stamp(run.Started)}`]
@@ -48,7 +49,7 @@ export function runLog(run: LoggedRun, lines: LogLine[], t: Translate, lang: str
     head.push(`${t('history.outcome')}: ${outcome}`)
   }
   const body = lines.map((l) => (l.note ? [l.what, l.path, l.note] : [l.what, l.path]).join(TAB))
-  if (body.length === 0 && !run.Running && !run.Err && !run.Stopped) body.push(t('history.nothing'))
+  if (lines.every((l) => l.run) && !run.Running && !run.Err && !run.Stopped) body.push(t('history.nothing'))
   return [...head, '', ...body].join(NEWLINE) + NEWLINE
 }
 
