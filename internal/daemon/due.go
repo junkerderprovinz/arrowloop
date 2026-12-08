@@ -212,6 +212,10 @@ func (r *Runner) runDue(ctx context.Context, changed bool) Due {
 		out.Ran++
 		o := Outcome{Job: name, Run: rec, Err: err}
 		out.Jobs = append(out.Jobs, o)
+		if rec.Stopped {
+			// Whoever stopped the run knows, and what it moved before did move.
+			err = nil
+		}
 		switch {
 		case errors.Is(err, ErrWithdrawn):
 			// Removed or paused while it waited, so nothing ran.

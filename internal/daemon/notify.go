@@ -141,12 +141,13 @@ func (r *Runner) checkIn(ctx context.Context, name string) func(end notify.Ping,
 }
 
 // ending is how a recorded run ends its check. A stopped run neither did the
-// job's work nor failed at it, so the check only hears that it stopped.
+// job's work nor failed at it, and nor did one the network left, so the check
+// only hears how it ended.
 func ending(rec history.Run) notify.Ping {
 	switch {
 	case rec.Failed():
 		return notify.PingFail
-	case rec.Stopped:
+	case rec.Stopped, rec.Offline:
 		return notify.PingLog
 	}
 	return notify.PingSuccess

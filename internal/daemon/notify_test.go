@@ -15,6 +15,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/parleyport/kit/notify"
 
@@ -457,5 +458,47 @@ func TestTheMessageSaysDeletedForAJobWithoutATrash(t *testing.T) {
 				t.Errorf("the webhook got %v, want it to say %q", got, tc.want)
 			}
 		})
+	}
+}
+
+// A message service that is slow to answer holds up neither the page nor the
+// job: the run is over, and says so, before its message is through.
+func TestARunIsOverBeforeItsMessageIsSent(t *testing.T) {
+	r, _, _ := syncedPair(t)
+	answer := make(chan struct{})
+	slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		<-answer
+	}))
+	t.Cleanup(slow.Close)
+	notifying(r, slack("hook", slow.URL+"/hook", notify.OnAlways))
+	events, stop := r.Subscribe()
+	defer stop()
+
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		_, _ = r.Run(context.Background(), "test")
+	}()
+	defer func() {
+		close(answer)
+		<-done
+	}()
+	timeout := time.After(20 * time.Second)
+	for {
+		select {
+		case ev := <-events:
+			if ev.Phase != "finished" {
+				continue
+			}
+			if running := r.Running(); len(running) != 0 {
+				t.Errorf("the job still counts as running once it finished: %v", running)
+			}
+			if r.Cancel("test") {
+				t.Error("Stop claims to stop a run that is over")
+			}
+			return
+		case <-timeout:
+			t.Fatal("no finished event while the message waits for an answer")
+		}
 	}
 }

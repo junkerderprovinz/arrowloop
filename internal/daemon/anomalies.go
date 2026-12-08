@@ -56,12 +56,6 @@ func refusal(j job.Job, err error) (anomaly.Finding, bool) {
 	return anomaly.Finding{}, false
 }
 
-// hold records what a brake refused and tells whoever is watching, once.
-func (r *Runner) hold(ctx context.Context, f anomaly.Finding) {
-	stored, change := r.anomalies.Raise(f)
-	r.noted(ctx, stored, change)
-}
-
 // noted publishes a change to the findings and sends the message a new one is
 // worth. A finding confirmed as it was is not published: the page asks for the
 // findings on every such event, and asking confirms the overdue ones again.
@@ -129,9 +123,10 @@ func (r *Runner) settle(key, outcome string, kinds ...anomaly.Kind) {
 
 // review makes or clears the notes about a job that keeps failing and about a
 // run far outside its usual range, once a run has been recorded. A stopped run
-// did part of its work, which says nothing either way.
+// and one the network left did part of their work, which says nothing either
+// way.
 func (r *Runner) review(ctx context.Context, rec history.Run) {
-	if rec.Stopped {
+	if rec.Stopped || rec.Offline {
 		return
 	}
 	key := rec.Key()

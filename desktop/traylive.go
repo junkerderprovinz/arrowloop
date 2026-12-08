@@ -181,8 +181,9 @@ func (l *TrayLive) follow(ev daemon.Event) {
 		delete(l.working, ev.Key())
 		// A failure outranks a success that arrives after it while other
 		// jobs are still running. A job a brake holds has not failed: its
-		// finding is told on its own.
-		if ev.Held {
+		// finding is told on its own. A run stopped before its turn came,
+		// with neither a record nor an error, did nothing at all.
+		if ev.Held || ev.Run == nil && ev.Error == "" {
 			return
 		}
 		if ev.Error != "" {

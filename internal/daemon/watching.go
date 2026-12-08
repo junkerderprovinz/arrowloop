@@ -186,9 +186,15 @@ func (r *Runner) startWatcher(ctx, round context.Context, j job.Job, prev *watch
 		rec, err := r.RunAutomatically(ctx, key)
 		switch {
 		case errors.Is(err, ErrAlreadyRunning):
-			// The change arrived while the job was already working on it.
+			// The run going may have read the folder before the change, so
+			// the job runs once more after it, as for a request.
+			if !r.keepRequest(key) {
+				go r.runRequested(key)
+			}
 		case errors.Is(err, ErrWithdrawn):
 			r.log("%s: %v", name, err)
+		case rec.Stopped:
+			r.log("%s: stopped before it finished", name)
 		case err != nil:
 			r.log("%s failed after a change: %v", name, err)
 		case rec.Changed():
@@ -300,13 +306,16 @@ func (r *Runner) rewatch(ctx, round context.Context, now time.Time) {
 	}
 }
 
-// muteWatcher stops a job's own writes coming back as a change that runs the
-// job again.
-func (r *Runner) muteWatcher(key string) {
+// holdWatcher stops a job's own writes coming back as a change that runs the
+// job again, until the returned function is called. A watcher started anew
+// meanwhile is not held, and the one that was is the one released.
+func (r *Runner) holdWatcher(key string) (release func()) {
 	r.mu.Lock()
 	w := r.watchers[key]
 	r.mu.Unlock()
-	if w != nil && w.w != nil {
-		w.w.Mute()
+	if w == nil || w.w == nil {
+		return func() {}
 	}
+	w.w.Hold()
+	return w.w.Release
 }

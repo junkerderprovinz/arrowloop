@@ -175,34 +175,95 @@ func TestExcludedPathsDoNotWake(t *testing.T) {
 	waitFor(t, fired, 1, "a real file after the excluded ones")
 }
 
-func TestMuteStopsTheEngineAnsweringItself(t *testing.T) {
-	root := t.TempDir()
-	fired := &atomic.Int64{}
+// held starts a watcher whose report runs report: a stand-in for a run of the
+// job, which holds the watcher while it goes.
+func held(t *testing.T, cooldown time.Duration, report func(w *watch.Watcher)) (root string, w *watch.Watcher, fired *atomic.Int64) {
+	t.Helper()
+	root = t.TempDir()
+	fired = &atomic.Int64{}
 	w, err := watch.New(watch.Options{
 		Roots:    []string{root},
 		Settle:   50 * time.Millisecond,
-		Cooldown: 800 * time.Millisecond,
-	}, func() { fired.Add(1) })
+		Cooldown: cooldown,
+	}, func() {
+		fired.Add(1)
+		report(w)
+	})
 	if err != nil {
 		t.Fatalf("watch: %v", err)
 	}
-	defer w.Close()
-
 	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	t.Cleanup(func() {
+		cancel()
+		w.Close()
+	})
 	go w.Run(ctx)
 	time.Sleep(50 * time.Millisecond)
+	return root, w, fired
+}
 
-	w.Mute()
-	write(t, filepath.Join(root, "written-by-the-engine.txt"), "x")
+// A change that comes while a run holds the watcher may be somebody's, so it
+// is reported once the run and the cooldown after it are over.
+func TestAChangeDuringAHoldIsReportedAfterIt(t *testing.T) {
+	root, w, fired := held(t, 300*time.Millisecond, func(*watch.Watcher) {})
+
+	w.Hold()
+	write(t, filepath.Join(root, "saved-during-a-run.txt"), "x")
 	time.Sleep(400 * time.Millisecond)
 	if n := fired.Load(); n != 0 {
-		t.Fatalf("a muted watcher reported %d times", n)
+		t.Fatalf("a held watcher reported %d times", n)
+	}
+	w.Release()
+	time.Sleep(100 * time.Millisecond)
+	if n := fired.Load(); n != 0 {
+		t.Fatalf("the watcher reported %d times within the cooldown", n)
+	}
+	waitFor(t, fired, 1, "after the cooldown")
+}
+
+// The run that such a change starts writes files of its own, and those do not
+// start yet another run.
+func TestTheEngineDoesNotAnswerItself(t *testing.T) {
+	var root string
+	root, w, fired := held(t, 300*time.Millisecond, func(w *watch.Watcher) {
+		w.Hold()
+		defer w.Release()
+		write(t, filepath.Join(root, "copied-by-the-engine.txt"), "x")
+	})
+
+	w.Hold()
+	write(t, filepath.Join(root, "saved-during-a-run.txt"), "x")
+	w.Release()
+	waitFor(t, fired, 1, "the change made during the hold")
+	time.Sleep(time.Second)
+	if n := fired.Load(); n != 1 {
+		t.Fatalf("the engine's own writes were reported: %d reports, want 1", n)
 	}
 
-	time.Sleep(600 * time.Millisecond)
 	write(t, filepath.Join(root, "written-by-a-person.txt"), "x")
-	waitFor(t, fired, 1, "after the cooldown expired")
+	waitFor(t, fired, 2, "a change after the cooldown")
+}
+
+// Only the writes of the run that answered such a change are its own. A file
+// saved during a later run is somebody's again.
+func TestAChangeDuringALaterRunIsReported(t *testing.T) {
+	var root string
+	root, w, fired := held(t, 300*time.Millisecond, func(w *watch.Watcher) {
+		w.Hold()
+		defer w.Release()
+		write(t, filepath.Join(root, "copied-by-the-engine.txt"), "x")
+	})
+
+	w.Hold()
+	write(t, filepath.Join(root, "saved-during-a-run.txt"), "x")
+	w.Release()
+	waitFor(t, fired, 1, "the change made during the first run")
+	time.Sleep(time.Second)
+
+	w.Hold()
+	write(t, filepath.Join(root, "saved-during-the-next-run.txt"), "x")
+	w.Release()
+	waitFor(t, fired, 2, "the change made during the next run")
 }
 
 func TestNothingLocalIsRefused(t *testing.T) {

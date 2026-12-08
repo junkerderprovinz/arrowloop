@@ -7,6 +7,7 @@ import (
 
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/deskset"
+	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 )
 
@@ -48,7 +49,7 @@ func TestTheTooltipSaysWhatIsGoingOn(t *testing.T) {
 	}
 
 	l.follow(daemon.Event{Job: "music", Phase: "finished", Error: "disk full"})
-	l.follow(daemon.Event{Job: "photos", Phase: "finished"})
+	l.follow(daemon.Event{Job: "photos", Phase: "finished", Run: &history.Run{}})
 	if got := l.tooltip(); got != "ArrowLoop - photos: fertig" {
 		t.Errorf("after both finished it says %q", got)
 	}
@@ -67,11 +68,11 @@ func TestAFailureOutlastsASuccessWhileOthersRun(t *testing.T) {
 	l.follow(daemon.Event{Job: "b", Phase: "started"})
 	l.follow(daemon.Event{Job: "c", Phase: "started"})
 	l.follow(daemon.Event{Job: "a", Phase: "finished", Error: "gone"})
-	l.follow(daemon.Event{Job: "b", Phase: "finished"})
+	l.follow(daemon.Event{Job: "b", Phase: "finished", Run: &history.Run{}})
 	if l.state != TrayFailed {
 		t.Errorf("a success while another job ran hid the failure: state %d", l.state)
 	}
-	l.follow(daemon.Event{Job: "c", Phase: "finished"})
+	l.follow(daemon.Event{Job: "c", Phase: "finished", Run: &history.Run{}})
 	if l.state != TraySettled {
 		t.Errorf("the last job to finish, cleanly, left state %d", l.state)
 	}
