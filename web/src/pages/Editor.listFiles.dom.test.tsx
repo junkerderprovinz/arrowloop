@@ -27,7 +27,7 @@ const FILES = { rsync: ['*.log', '**/*.log/**'] }
 const host: Host = {
   browse: () => Promise.resolve({ path: '/', parent: '', entries: [] }),
   excludeSets: () => Promise.resolve(['Photos', 'rsync']),
-  sharedLists: () => Promise.resolve({ sets: SETS, files: FILES, jobs: [] }),
+  sharedLists: () => Promise.resolve({ sets: SETS, files: FILES, folder: '/config/lists', jobs: [] }),
   saveSharedLists: () => Promise.resolve(),
 }
 
@@ -55,7 +55,7 @@ describe('lists read from files', () => {
     form({ ...base, excludeSets: ['rsync'] })
     const patterns = await screen.findByDisplayValue(/\*\.log/)
     expect(patterns).toHaveProperty('readOnly', true)
-    expect(screen.getByText(/lists\/rsync\.txt/)).toBeTruthy()
+    expect(screen.getByText(/\/config\/lists\/rsync\.txt/)).toBeTruthy()
   })
 
   it('stand in the list editor to read, apart from the lists it edits', () => {
@@ -64,5 +64,24 @@ describe('lists read from files', () => {
     expect(patterns).toHaveProperty('readOnly', true)
     expect(screen.getByText(/lists\/rsync\.txt/)).toBeTruthy()
     expect(screen.getAllByRole('button', { name: 'Remove this list' })).toHaveLength(1)
+  })
+
+  it('name the whole path of their file inside the container, and where it lies on the host', () => {
+    render(<SharedListEditor sets={SETS} files={FILES} folder="/config/lists" onChange={vi.fn()} />)
+    const line = screen.getByText(/rsync\.txt/)
+    expect(line.textContent).toContain('This list comes from the file /config/lists/rsync.txt.')
+    expect(line.textContent).toContain('/mnt/user/appdata/arrowloop/lists/rsync.txt')
+  })
+
+  it('name the whole path where the engine runs without a container', () => {
+    render(<SharedListEditor sets={SETS} files={FILES} folder="/home/ada/.config/arrowloop/lists" onChange={vi.fn()} />)
+    const line = screen.getByText(/rsync\.txt/)
+    expect(line.textContent).toContain('/home/ada/.config/arrowloop/lists/rsync.txt')
+    expect(line.textContent).not.toContain('Unraid')
+  })
+
+  it('join a Windows folder the Windows way', () => {
+    render(<SharedListEditor sets={SETS} files={FILES} folder="C:\Users\ada\AppData\Roaming\ArrowLoop\lists" onChange={vi.fn()} />)
+    expect(screen.getByText(/rsync\.txt/).textContent).toContain('C:\\Users\\ada\\AppData\\Roaming\\ArrowLoop\\lists\\rsync.txt')
   })
 })

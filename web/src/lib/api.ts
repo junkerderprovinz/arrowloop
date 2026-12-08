@@ -505,6 +505,8 @@ export type Settings = {
   shares?: SharedFolder[]
   /** Shared lists read from the text files in the lists folder, which only those files change. */
   listFiles?: Record<string, string[]>
+  /** The folder the engine reads those files from. */
+  listsFolder?: string
   notify?: Notify
   [key: string]: unknown
 }

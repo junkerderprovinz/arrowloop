@@ -61,6 +61,7 @@ export function SyncPage() {
         <SharedListEditor
           sets={(draft.excludeSets as Sets | undefined) ?? {}}
           files={draft.listFiles}
+          folder={draft.listsFolder}
           onChange={(next) => patch({ excludeSets: next })}
         />
       </Card>

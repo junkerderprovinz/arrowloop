@@ -31,6 +31,7 @@ type Choice = SetChoice & { include?: string[]; exclude?: string[] }
 export function SharedListEditor({
   sets,
   files = {},
+  folder,
   onChange,
   editing,
   onRemoved,
@@ -38,6 +39,8 @@ export function SharedListEditor({
   sets: Sets
   /** The lists read from files, shown to read beside the ones edited here. */
   files?: Sets
+  /** The folder those files are read from, as the engine sees it. */
+  folder?: string
   onChange: (next: Sets) => void
   /** The job open in a form, counted by what it picks now rather than by what was saved. */
   editing?: Choice & { name: string }
@@ -110,7 +113,7 @@ export function SharedListEditor({
       {Object.keys(files)
         .sort()
         .map((name) => (
-          <FileList key={name} name={name} patterns={files[name]!} />
+          <FileList key={name} name={name} patterns={files[name]!} folder={folder} />
         ))}
 
       <div className="flex items-center gap-2">
@@ -259,7 +262,7 @@ export function SharedListField({
       {editable &&
         picked.map((name) =>
           lists.files?.[name] ? (
-            <FileList key={name} name={name} patterns={lists.files[name]} />
+            <FileList key={name} name={name} patterns={lists.files[name]} folder={lists.folder} />
           ) : (
             <ListPatterns
               key={name}
@@ -305,6 +308,7 @@ export function SharedListField({
           <SharedListEditor
             sets={managing}
             files={lists?.files}
+            folder={lists?.folder}
             onChange={setManaging}
             editing={{ ...job, name: job.name ?? '' }}
             onRemoved={(name, patterns) => void removed(name, patterns)}
@@ -316,9 +320,15 @@ export function SharedListField({
   )
 }
 
+// The container sees its config folder as /config. Where that lies on the
+// host is up to the mapping, so only Unraid's usual one is named.
+const CONTAINER_CONFIG = '/config/'
+const UNRAID_APPDATA = '/mnt/user/appdata/arrowloop/'
+
 /** A list read from a file in the lists folder, which only that file changes. */
-function FileList({ name, patterns }: { name: string; patterns: string[] }) {
+function FileList({ name, patterns, folder = 'lists' }: { name: string; patterns: string[]; folder?: string }) {
   const { t } = useT()
+  const file = `${folder}${folder.includes('\\') ? '\\' : '/'}${name}.txt`
   return (
     <div data-new="list-files" className="flex flex-col gap-1.5">
       <label className="flex flex-col gap-1.5">
@@ -330,7 +340,10 @@ function FileList({ name, patterns }: { name: string; patterns: string[] }) {
           className="glim-input glim-input--area glim-input--mono resize-y"
         />
       </label>
-      <p className="text-subline text-stone-textSub">{t('sets.fromFile', { file: `lists/${name}.txt` })}</p>
+      <p className="text-subline text-stone-textSub">
+        {t('sets.fromFile', { file })}
+        {file.startsWith(CONTAINER_CONFIG) && ` ${t('sets.fromFileHost', { file: UNRAID_APPDATA + file.slice(CONTAINER_CONFIG.length) })}`}
+      </p>
     </div>
   )
 }

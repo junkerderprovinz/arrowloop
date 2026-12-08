@@ -21,11 +21,18 @@ export type Host = {
 }
 
 /** The lists this instance edits, the ones read from files, and every job. */
-export type SharedLists = { sets: Record<string, string[]>; files?: Record<string, string[]>; jobs: RawJob[] }
+export type SharedLists = {
+  sets: Record<string, string[]>
+  files?: Record<string, string[]>
+  /** The folder the engine reads the list files from. */
+  folder?: string
+  jobs: RawJob[]
+}
 
 const listsIn = (s: Settings) => ({
   sets: (s.excludeSets as Record<string, string[]> | undefined) ?? {},
   files: s.listFiles ?? {},
+  folder: s.listsFolder,
 })
 
 /** Every list a job can pick, the ones read from files among them. */
