@@ -130,11 +130,20 @@ describe('the ground tone', () => {
     expect(onTone).toHaveBeenLastCalledWith(undefined)
   })
 
-  it('sits in the first card, beside the design it tints', () => {
+  it('keeps its colours in the colours card, right under the accent', () => {
     render(<LookPage {...props()} />)
-    const row = document.querySelector('[data-new="ground-tone"]') as HTMLElement
-    const design = screen.getByRole('tablist', { name: 'Design' })
-    expect(row.closest('[data-glim="Card"]')).toBe(design.closest('[data-glim="Card"]'))
+    const card = (el: HTMLElement) => el.closest('[data-glim="Card"]')
+    const tone = screen.getByRole('radiogroup', { name: 'Ground tone' })
+    expect(card(tone)).toBe(card(screen.getByRole('radiogroup', { name: 'Accent color' })))
+    const labels = glimLabels()
+    expect(labels.lastIndexOf('Ground tone')).toBe(labels.indexOf('Accent color') + 1)
+  })
+
+  it('sets its strength in the first card, beside the design it tints', () => {
+    render(<LookPage {...props()} />)
+    const card = (el: HTMLElement) => el.closest('[data-glim="Card"]')
+    const strength = screen.getByRole('tablist', { name: 'Strength' })
+    expect(card(strength)).toBe(card(screen.getByRole('tablist', { name: 'Design' })))
   })
 
   it('stays in reach while the rainbow is on', () => {
