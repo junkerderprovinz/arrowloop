@@ -804,6 +804,7 @@ func load(path string) (*Config, error) {
 		return nil, err
 	}
 	cfg.unsettled = cfg.unsettled || gaveGroups
+	excludes := make([]*filter.Set, len(cfg.Jobs))
 	for i := range cfg.Jobs {
 		j := &cfg.Jobs[i]
 		if j.Name == "" {
@@ -896,6 +897,7 @@ func load(path string) (*Config, error) {
 		if err != nil {
 			return nil, fmt.Errorf("job %q: %w", j.Name, err)
 		}
+		excludes[i] = opts.Exclude
 		// The outer side's scan would list the inner side and copy it into
 		// itself, one folder deeper on every run, unless the filter keeps it out.
 		if inner, rel, ok := nested(j.Left, j.Right); ok && !keptOut(opts.Exclude, rel) {
@@ -921,6 +923,8 @@ func load(path string) (*Config, error) {
 			return nil, fmt.Errorf("job %q watches but has no schedule; watching can miss an event and never know it did, so it needs a schedule behind it", j.Name)
 		}
 	}
+	cfg.refuseSharedRecords()
+	cfg.refuseRings(excludes)
 	if err := cfg.checkChains(); err != nil {
 		return nil, err
 	}
