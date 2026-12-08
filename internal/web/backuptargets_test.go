@@ -2,7 +2,6 @@ package web_test
 
 import (
 	"bytes"
-	"encoding/json"
 	"net/http"
 	"os"
 	"strings"
@@ -57,26 +56,6 @@ func TestAWrongPasswordPutsNoTargetBack(t *testing.T) {
 	}
 	if _, ok := remotes.Sections()["nas"]; ok {
 		t.Error("a wrong password put the target back anyway")
-	}
-}
-
-func TestThePhonesBackupHandsItsTargetsBack(t *testing.T) {
-	h := keyServer(t, "", testKey)
-	savedNAS(t)
-	_, out := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", `{"password":"open sesame"}`)
-	var backup struct{ AppKey, Targets json.RawMessage }
-	if err := json.Unmarshal([]byte(out), &backup); err != nil {
-		t.Fatal(err)
-	}
-	if err := remotes.Delete("nas"); err != nil {
-		t.Fatal(err)
-	}
-	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/restore", asJSON(t, map[string]any{"appKey": backup.AppKey, "targets": backup.Targets, "password": "open sesame"}))
-	if status != http.StatusOK {
-		t.Fatalf("the phone's restore = %d %s", status, body)
-	}
-	if got := remotes.Sections()["nas"]; got["host"] != "nas.lan" {
-		t.Errorf("the target came back as %v", got)
 	}
 }
 

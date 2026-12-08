@@ -260,7 +260,6 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/settings", s.writeSettings)
 	mux.HandleFunc("POST /api/notify/test", s.testNotify)
 	mux.HandleFunc("POST /api/key/backup", s.downloadBackup)
-	mux.HandleFunc("POST /api/key/restore", s.restoreKey)
 	if s.VPN != nil {
 		s.vpnRoutes(mux)
 	}

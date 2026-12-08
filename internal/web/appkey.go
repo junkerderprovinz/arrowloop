@@ -68,42 +68,6 @@ func (s *Server) restoreBackup(w http.ResponseWriter, r *http.Request) {
 	s.restore(w, []byte(body.Doc), body.Password)
 }
 
-// restoreKey keeps the key and the targets of a phone's own backup, whose
-// settings and jobs go back through their own calls.
-func (s *Server) restoreKey(w http.ResponseWriter, r *http.Request) {
-	var body struct {
-		AppKey   json.RawMessage `json:"appKey"`
-		Targets  json.RawMessage `json:"targets"`
-		Password string          `json:"password"`
-	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 5<<20)).Decode(&body); err != nil || body.AppKey == nil && body.Targets == nil {
-		writeError(w, http.StatusBadRequest, errors.New(`send the backup as {"appKey": {...}, "targets": {...}, "password": "..."}`))
-		return
-	}
-	members := map[string]json.RawMessage{}
-	if body.AppKey != nil {
-		members["appKey"] = body.AppKey
-	}
-	if body.Targets != nil {
-		members["targets"] = body.Targets
-	}
-	doc, err := json.Marshal(members)
-	if err != nil {
-		writeError(w, http.StatusBadRequest, err)
-		return
-	}
-	_, key, targets, err := openBackup(doc, body.Password)
-	if err != nil {
-		refuseBackup(w, err)
-		return
-	}
-	if err := s.keepBackup(key, targets); err != nil {
-		writeError(w, http.StatusInternalServerError, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{})
-}
-
 // restore opens the backup's key and targets before anything is replaced, so
 // a wrong password leaves the setup as it was.
 func (s *Server) restore(w http.ResponseWriter, doc []byte, password string) {
