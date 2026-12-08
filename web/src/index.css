@@ -1432,6 +1432,14 @@ body {
   justify-content: flex-start;
 }
 
+/* Local addition, bound for GlimStone: the grouped list's one column is as
+   wide as the list. A track sized auto grows to the longest line any card
+   keeps on one line, such as a failure cut with an ellipsis, and carries every
+   card and its buttons past the edge. */
+.glim-list-groups {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* A job in a group lies on the group's card one step lower, the compact row
    as the card does, and the tile of its direction one step below that. */
 .glim-list-group-item > .glim-card {

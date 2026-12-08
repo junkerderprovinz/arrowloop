@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -281,6 +284,20 @@ describe('job groups', () => {
     page()
     await loaded()
     expect(item('music').parentElement?.classList.contains('glim-list-groups')).toBe(false)
+  })
+
+  // jsdom lays nothing out, so the width rests on the one-line class of the
+  // failure and on a column that its text cannot widen.
+  it('keeps every card as wide as the list when one fails with a long line', async () => {
+    config.mockImplementation(() => Promise.resolve({ jobs: [{ ...pair()[0], group: 'backup' }, pair()[1]], groups: [backup] }))
+    page({ jobs: [job('photos', { recent: [ran('photos', 'x'.repeat(400))] }), job('music')] })
+    await screen.findByText('Backup')
+    const failure = within(row('photos')).getByTestId('job-failure')
+    expect(failure.className.split(' ')).toEqual(expect.arrayContaining(['min-w-0', 'truncate']))
+    expect(item('music').parentElement?.classList.contains('glim-list-groups')).toBe(true)
+    const here = dirname(fileURLToPath(import.meta.url))
+    const css = ['index.css', 'tokens.css'].map((f) => readFileSync(join(here, '..', f), 'utf8')).join('\n')
+    expect(css).toMatch(/\.glim-list-groups\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\);/)
   })
 
   it('names a job in a group above its sides rather than in a notch of its own', async () => {
