@@ -76,6 +76,7 @@
     <string name="anomaly_failing">The last runs failed</string>
     <string name="anomaly_overdue">The schedule has not been kept for days</string>
     <string name="anomaly_unusual">A run was far outside the usual</string>
+    <string name="anomaly_differs">The two sides still differ after the run and one more pass, and the next run tries again</string>
 
     <!--
       Why a scheduled run failed, for the kinds of failure the engine names in
