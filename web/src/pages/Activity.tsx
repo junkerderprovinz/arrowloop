@@ -12,6 +12,8 @@ import { api, type Job, type LatestRun, type RunEvent, type Touch, type Volume }
 import { desk, inDesktopWindow, resizeFromEdges } from '../lib/desk'
 import { entryAction, entryLabel, entryRoute } from '../lib/entryLabel'
 import { useT } from '../lib/i18n'
+import { stageKey } from '../lib/readingStage'
+import { stepKey } from '../lib/runStep'
 import { wireTooltips } from '../lib/tooltip'
 
 /**
@@ -274,6 +276,11 @@ function RunningRow({ job, event }: { job: Job; event?: RunEvent }) {
             {known ? t('progress.of', { done: event?.done ?? 0, total: event?.total ?? 0 }) : t('progress.starting')}
           </span>
         </div>
+        {event?.phase === 'progress' && (
+          <span className="truncate text-subline text-stone-textSub">
+            {t(event.stage ? stageKey(event.stage, event.side) : stepKey(event.kind))}
+          </span>
+        )}
         {event?.path && <span className="truncate text-subline text-stone-textMuted">{event.path}</span>}
       </div>
     </li>

@@ -35,6 +35,7 @@ import { useLive } from '../lib/live'
 import { useLiveTick } from '../lib/liveTick'
 import { usePlaces } from '../lib/places'
 import { stageKey } from '../lib/readingStage'
+import { stepKey } from '../lib/runStep'
 import { sameRun } from '../lib/sameRun'
 import { JOB_CARDS, readJobCard, type JobPageCard } from '../lib/jobCards'
 import { navigate, useLocation } from '../lib/router'
@@ -454,10 +455,10 @@ function RunsCard({ job, event, speed }: { job: Job; event?: RunEvent; speed?: n
 }
 
 /**
- * What a running job is doing: the stage while it reads, the file it is on,
- * a bar in the accent, and its pace. A listing measured against the last run
- * stops short of full, since this run may hold more; with nothing to measure
- * against the bar is indeterminate.
+ * What a running job is doing: the stage it reads in or the step it works on,
+ * the file it is on, a bar in the accent, and its pace. A listing measured
+ * against the last run stops short of full, since this run may hold more; with
+ * nothing to measure against the bar is indeterminate.
  */
 function Now({ event, speed, queued }: { event?: RunEvent; speed?: number; queued?: boolean }) {
   const { t, lang } = useT()
@@ -474,8 +475,11 @@ function Now({ event, speed, queued }: { event?: RunEvent; speed?: number; queue
 
   return (
     <section className="glim-well flex flex-col gap-1.5 rounded-card p-4" aria-live="polite">
-      {event?.stage && <p className="text-subline text-stone-textSub">{t(stageKey(event.stage, event.side))}</p>}
-      {event?.kind === 'record' && <p className="text-subline text-stone-textSub">{t('progress.record')}</p>}
+      {event && (
+        <p className="text-subline text-stone-textSub">
+          {t(event.stage ? stageKey(event.stage, event.side) : stepKey(event.kind, (speed ?? 0) > 0))}
+        </p>
+      )}
       {event?.path && (
         <p className="flex min-w-0 items-center gap-1.5 text-subline text-stone-textMuted">
           <span className="truncate font-mono" title={event.path}>

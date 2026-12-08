@@ -2,7 +2,7 @@
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { Job, LatestRun, Touch } from '../lib/api'
+import type { Job, LatestRun, RunEvent, Touch } from '../lib/api'
 
 const at = '2027-03-01T12:00:00Z'
 
@@ -28,13 +28,19 @@ const log = vi.fn((_job: string, _kinds: string[], _q: string, limit: number) =>
   Promise.resolve(Array.from({ length: Math.min(limit, 25) }, (_, i) => touch(i + 1))),
 )
 
+let running = false
+let heard: ((ev: RunEvent) => void) | null = null
+
 vi.mock('../lib/api', () => ({
   api: {
-    jobs: () => Promise.resolve([job('watcher'), job('daily')]),
+    jobs: () => Promise.resolve([{ ...job('watcher'), running }, job('daily')]),
     latestRuns: (since: string) => latest(since),
     log: (...args: [string, string[], string, number]) => log(...args),
     volumes: () => Promise.resolve({ volumes: [] }),
-    watch: () => () => undefined,
+    watch: (cb: (ev: RunEvent) => void) => {
+      heard = cb
+      return () => undefined
+    },
   },
 }))
 vi.mock('../lib/desk', () => ({
@@ -70,6 +76,8 @@ beforeEach(() => {
     },
   )
   localStorage.clear()
+  running = false
+  heard = null
   latest.mockClear()
   log.mockClear()
 })
@@ -99,5 +107,15 @@ describe('the tray window', () => {
     expect(log).toHaveBeenLastCalledWith('', [], '', 40)
     // All 25 are there, so the list stops asking.
     await waitFor(() => expect(seen).toBeNull())
+  })
+
+  it('says what a running job is counting', async () => {
+    running = true
+    render(<Activity />)
+    await screen.findByRole('heading', { name: 'Running now' })
+    act(() => heard?.({ job: 'watcher', phase: 'progress', kind: 'record', path: 'a.jpg', done: 3, total: 7 }))
+    expect(await screen.findByText('Noting files already the same on both sides')).toBeTruthy()
+    act(() => heard?.({ job: 'watcher', phase: 'progress', stage: 'compare', done: 1, total: 7 }))
+    expect(await screen.findByText('Comparing both sides')).toBeTruthy()
   })
 })
