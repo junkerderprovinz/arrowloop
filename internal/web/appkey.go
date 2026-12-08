@@ -121,9 +121,7 @@ func fromPhone(doc []byte, stored *job.Config) (out []byte, off []string, err er
 	if file == nil {
 		file = map[string]any{}
 	}
-	for _, k := range append(keysLike(file, newJobKey), keysLike(file, listFilesKey)...) {
-		delete(file, k)
-	}
+	dropAnswerOnly(file)
 	for _, k := range keysLike(file, "notify") {
 		if file[k] == nil {
 			continue

@@ -53,6 +53,13 @@ describe('the shared folders card', () => {
     expect(await screen.findByText('/home/ada/Photos')).toBeTruthy()
   })
 
+  it('opens the share window wide, so the folder and its picker share a line with the label', async () => {
+    engine([])
+    render(<SharesCard hueIndex={0} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Share a folder' }))
+    expect((await screen.findByRole('dialog')).className).toContain('max-w-3xl')
+  })
+
   it('keeps the id of a folder it renames, so the targets on it keep working', async () => {
     const save = engine([docs])
     render(<SharesCard hueIndex={0} />)

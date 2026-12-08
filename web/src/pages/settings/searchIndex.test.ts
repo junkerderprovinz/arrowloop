@@ -60,9 +60,9 @@ describe('the settings search', () => {
     expect(first?.item).toMatchObject({ tile: 'integrations', name: 'VPN' })
   })
 
-  it('finds the fortress under Integrations and the shared folders under Targets', () => {
+  it('finds the fortress under Pairing and the shared folders under Targets', () => {
     const items = buildItems(t, settingsTiles(true, true, false))
-    expect(search(items, 'fortress')[0]?.item).toMatchObject({ tile: 'integrations', name: 'Fortress' })
+    expect(search(items, 'fortress')[0]?.item).toMatchObject({ tile: 'pairing', name: 'Fortress' })
     expect(search(items, 'shared folders')[0]?.item).toMatchObject({ tile: 'targets', name: 'Shared folders' })
   })
 

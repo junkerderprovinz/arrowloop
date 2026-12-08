@@ -281,26 +281,43 @@ describe('the Pairing tile', () => {
     }
   })
 
-  it('leaves the fortress, the shared folders and the other instances to their own pages', async () => {
+  it('leaves the shared folders and the other instances to their own pages', async () => {
     connect.mockResolvedValue({ ...outside, active: true, joinedAgo: 600, memberSeen: true })
     render(<PairingPage />)
     await screen.findByRole('heading', { name: new RegExp(`^${en['relay.title']}`) })
-    expect(screen.queryByText('Not in a fortress yet')).toBeNull()
     expect(screen.queryByText(en['shares.title'])).toBeNull()
     expect(instances).not.toHaveBeenCalled()
   })
 
-  it('points to the fortress for the phrase once this instance is in one', async () => {
+  it('gives the fortress a card titled Fortress, as wide as the cards around it', async () => {
+    connect.mockResolvedValue({ ...outside, active: true, joinedAgo: 600, memberSeen: true })
+    render(<PairingPage />)
+    const card = (await screen.findByText('Not in a fortress yet')).closest<HTMLElement>('.glim-panel')!
+    expect(card.getAttribute('data-glim-title')).toBe(en['fortress.title'])
+    expect(within(card).getByRole('button', { name: 'Join a fortress' })).toBeTruthy()
+    const section = document.getElementById('fortress')!
+    expect(section.getAttribute('data-new')).toBe('fortress-card')
+    expect(section.className).toContain('[&_.glim-fortress-grid]:grid-cols-1')
+  })
+
+  it('points to the fortress card further down for the phrase once this instance is in one', async () => {
     connect.mockResolvedValue({ ...outside, active: true, joinedAgo: 600, memberSeen: true })
     fortress.mockResolvedValue({ ...noFortress, joined: true, phrase: true })
     render(<PairingPage />)
     const card = (await screen.findByRole('heading', { name: en['pairing.phraseTitle'] })).closest<HTMLElement>('.glim-panel')!
-    expect(card.textContent).toContain(`on the ${en['fortress.title']} card under ${en['settings.integrations']}`)
-    fireEvent.click(within(card).getByRole('button', { name: en['settings.open'] }))
-    expect(window.location.pathname).toBe('/settings/integrations')
+    expect(card.textContent).toContain(`on the ${en['fortress.title']} card further down`)
+    expect(within(card).queryByRole('button', { name: en['settings.open'] })).toBeNull()
     expect(screen.queryByText(en['pairing.searchingLead'])).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Show phrase' })).toBeNull()
-    expect(screen.queryByRole('button', { name: en['pairing.leave'] })).toBeNull()
+    const fortressCard = (await screen.findByRole('heading', { name: en['fortress.title'] })).closest<HTMLElement>('.glim-panel')!
+    expect(within(fortressCard).getByRole('button', { name: 'Show phrase' })).toBeTruthy()
+  })
+
+  it('draws no fortress where the engine cannot read one', async () => {
+    connect.mockResolvedValue({ ...outside, active: true, joinedAgo: 600, memberSeen: true })
+    fortress.mockRejectedValue(new Error('offline'))
+    render(<PairingPage />)
+    await screen.findByRole('heading', { name: new RegExp(`^${en['relay.title']}`) })
+    expect(screen.queryByRole('heading', { name: en['fortress.title'] })).toBeNull()
   })
 
   it('reads the fortress again when the window gets the focus back', async () => {

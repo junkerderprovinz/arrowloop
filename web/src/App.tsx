@@ -21,7 +21,7 @@ import { Targets } from './pages/Targets'
 import { Trash } from './pages/Trash'
 import { Welcome } from './pages/Welcome'
 import { Settings } from './pages/settings/Settings'
-import { DEFAULT_ACCENT, PRESET_HEXES, type LookProps } from './pages/settings/LookPage'
+import { DEFAULT_ACCENT, type LookProps } from './pages/settings/LookPage'
 import { settingsTiles } from './pages/settings/tiles'
 import { WhatsNewHost } from './pages/settings/WhatsNew'
 import {
@@ -45,7 +45,7 @@ import { OpenJob } from './lib/openJob'
 import { Places } from './lib/places'
 import { applyAccent, applyLayout, applyLight, applyRainbow, applyShape, cacheAppearance, DEFAULT_LAYOUT, DEFAULT_LIGHT, DEFAULT_SHAPE, rainbowState, type Layout, type Light, type RainbowState, type Shape } from './lib/appearance'
 import { applyGlyphs, DEFAULT_GLYPHS, type GlyphStyle } from './lib/glyphStyle'
-import { storedLook, storedSlots, storeSlots } from './lib/look'
+import { storedLook } from './lib/look'
 import { applyDisco } from './lib/disco'
 import { getDisco, setDisco } from './lib/discoSetting'
 import { BOTTOM_BAR_AXIS, CONTROL_AXES, getLabelMode, labelModeChanged, setLabelMode, type LabelAxis, type LabelMode } from './lib/controls'
@@ -175,7 +175,6 @@ export function App({ signOut = false }: { signOut?: boolean }) {
   const [light, setLight] = useState<Light>(() => storedLook().light ?? DEFAULT_LIGHT)
   const [glyphs, setGlyphs] = useState<GlyphStyle>(() => storedLook().glyphs ?? DEFAULT_GLYPHS)
   const [layout, setLayout] = useState<Layout>(() => storedLook().layout ?? DEFAULT_LAYOUT)
-  const [slots, setSlots] = useState(() => storedSlots(PRESET_HEXES))
   const [rainbow, setRainbow] = useState<RainbowState>(rainbowState)
   const [motion, setMotionState] = useState<MotionIntensity>(getMotion)
   const [disco, setDiscoState] = useState(getDisco)
@@ -470,11 +469,6 @@ export function App({ signOut = false }: { signOut?: boolean }) {
     onGlyphs: setGlyphs,
     layout,
     onLayout: setLayout,
-    slots,
-    onSlots: (next) => {
-      setSlots(next)
-      storeSlots(next)
-    },
     rainbow,
     onRainbow: setRainbow,
     disco,

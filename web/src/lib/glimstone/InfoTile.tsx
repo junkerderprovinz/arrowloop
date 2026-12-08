@@ -15,6 +15,7 @@ import {
   type UpdateState,
   type VersionCardText,
 } from "@glimstone/core";
+import { componentOrder } from "../componentOrder.ts";
 import { mailHref, offersDiscord, offersMail, openInBrowser, type OpenUrl } from "../infoTile.ts";
 import { Button } from "./Button.tsx";
 import { Card } from "./Card.tsx";
@@ -256,7 +257,7 @@ export function InfoComponentsCard({
   return (
     <Card data-glim="InfoComponentsCard" title={text.title} hint={withApp(text.hint, name)} hueIndex={hueIndex}>
       <ul className="glim-version-rows">
-        {componentRows([...rows, design]).map((row) => (
+        {componentOrder(componentRows([...rows, design])).map((row) => (
           <li key={row.name} className="glim-version-row">
             <span className="glim-version-name">
               <span className="glim-version-part">{row.name}</span>

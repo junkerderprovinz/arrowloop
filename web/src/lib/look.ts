@@ -27,30 +27,3 @@ export function storedLook(): { shape?: Shape; accent?: string; light?: Light; g
     return {}
   }
 }
-
-const SLOTS = 'arrowloop-accent-slots'
-
-/**
- * The colour each accent swatch holds. A swatch edited in the picker keeps its
- * colour after another one is chosen, as in BombVault.
- */
-export function storedSlots(presets: string[]): string[] {
-  try {
-    const saved = JSON.parse(localStorage.getItem(SLOTS) ?? '[]') as unknown
-    if (!Array.isArray(saved)) return presets
-    return presets.map((hex, i) => {
-      const own = saved[i]
-      return typeof own === 'string' && /^#[0-9a-f]{6}$/i.test(own) ? own : hex
-    })
-  } catch {
-    return presets
-  }
-}
-
-export function storeSlots(slots: string[]): void {
-  try {
-    localStorage.setItem(SLOTS, JSON.stringify(slots))
-  } catch {
-    // Without storage an edited swatch lasts until the page is reloaded.
-  }
-}

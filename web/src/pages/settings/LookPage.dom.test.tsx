@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { api, type OtherInstance } from '../../lib/api'
@@ -35,8 +35,6 @@ function props(over: Partial<LookProps> = {}): LookProps {
     onGlyphs: vi.fn(),
     layout: 'cards',
     onLayout: vi.fn(),
-    slots: PRESET_HEXES,
-    onSlots: vi.fn(),
     rainbow: { ...rainbowState(), palette: [...RAINBOW] },
     onRainbow: vi.fn(),
     disco: false,
@@ -63,6 +61,16 @@ afterEach(() => {
   document.documentElement.removeAttribute('data-oled')
   document.documentElement.removeAttribute('data-theme')
   document.documentElement.removeAttribute('data-layout')
+})
+
+describe('the accent row', () => {
+  it('ends in the colour picker rather than a reset', () => {
+    render(<LookPage {...props()} />)
+    const row = document.querySelector('[data-new="system-accent"]') as HTMLElement
+    const buttons = within(row).getAllByRole('button')
+    expect(buttons[buttons.length - 1]!.getAttribute('aria-label')).toBe('Own colour')
+    expect(within(row).queryByRole('button', { name: 'Back to the default' })).toBeNull()
+  })
 })
 
 describe('the light', () => {

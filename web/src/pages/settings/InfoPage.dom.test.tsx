@@ -149,15 +149,15 @@ describe('the Info tile', () => {
     expect(within(card).queryByRole('switch')).toBeNull()
   })
 
-  it('lists age beside rclone, with what it seals behind the (i)', async () => {
+  it('lists age beside rclone, with what it encrypts behind the (i)', async () => {
     render(<InfoPage version="v1.8.0" {...server} />)
     const card = document.querySelector('[data-glim="InfoComponentsCard"]') as HTMLElement
     const age = await within(card).findByRole('link', { name: '1.4.0' })
     expect(age.getAttribute('href')).toBe('https://github.com/FiloSottile/age/releases/latest')
-    expect(within(card).getByLabelText(/Seals calls and stored logins/)).toBeTruthy()
+    expect(within(card).getByLabelText(/Encrypts the data ArrowLoop keeps/)).toBeTruthy()
   })
 
-  it('lists ParleyPort and Yggdrasil among the programs by name, what they do behind the (i)', async () => {
+  it('lists ParleyPort second to last above GlimStone, what each does behind the (i)', async () => {
     render(<InfoPage version="v1.8.0" {...server} />)
     const card = document.querySelector('[data-glim="InfoComponentsCard"]') as HTMLElement
     const parleyport = await within(card).findByRole('link', { name: '1.4.1' })
@@ -166,9 +166,9 @@ describe('the Info tile', () => {
       'https://github.com/yggdrasil-network/yggdrasil-go/releases/latest',
     )
     const names = [...card.querySelectorAll('.glim-version-part')].map((n) => n.textContent)
-    expect(names).toEqual(['age', 'ParleyPort', 'rclone', 'Yggdrasil', 'GlimStone'])
+    expect(names).toEqual(['age', 'rclone', 'Yggdrasil', 'ParleyPort', 'GlimStone'])
     expect(within(card).getByLabelText(/Pairs your ArrowLoop instances/)).toBeTruthy()
-    expect(within(card).getByLabelText(/joins this network as a node/)).toBeTruthy()
+    expect(within(card).getByLabelText(/Carries files directly between paired devices/)).toBeTruthy()
   })
 
   it('leaves out ParleyPort and Yggdrasil on an engine that names neither', async () => {
@@ -180,13 +180,29 @@ describe('the Info tile', () => {
     expect(names).toEqual(['age', 'rclone', 'GlimStone'])
   })
 
-  it('names the installer of a desktop build last', async () => {
+  it('names the installer of a desktop build above GlimStone, which always comes last', async () => {
     versions.mockResolvedValueOnce({ arrowloop: 'v1.8.0', rclone: 'v1.75.2', go: 'go1.27.1', deployment: 'desktop', installer: 'v1.2.5' })
     render(<InfoPage version="v1.8.0" window={windowSettings} onWindow={() => {}} />)
     const card = document.querySelector('[data-glim="InfoComponentsCard"]') as HTMLElement
     await within(card).findByText('PommelPorter')
     const names = [...card.querySelectorAll('.glim-version-part')].map((n) => n.textContent)
-    expect(names).toEqual(['rclone', 'GlimStone', 'PommelPorter'])
+    expect(names).toEqual(['rclone', 'PommelPorter', 'GlimStone'])
+  })
+
+  it('keeps ParleyPort between the installer and GlimStone on a desktop build', async () => {
+    versions.mockResolvedValueOnce({
+      arrowloop: 'v1.8.0',
+      rclone: 'v1.75.2',
+      parleyport: 'v1.4.1',
+      go: 'go1.27.1',
+      deployment: 'desktop',
+      installer: 'v1.2.5',
+    })
+    render(<InfoPage version="v1.8.0" window={windowSettings} onWindow={() => {}} />)
+    const card = document.querySelector('[data-glim="InfoComponentsCard"]') as HTMLElement
+    await within(card).findByText('PommelPorter')
+    const names = [...card.querySelectorAll('.glim-version-part')].map((n) => n.textContent)
+    expect(names).toEqual(['rclone', 'PommelPorter', 'ParleyPort', 'GlimStone'])
   })
 
   it('counts what is new on the one button to the changes', async () => {

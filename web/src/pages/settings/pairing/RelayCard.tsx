@@ -166,12 +166,20 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
           <div className="flex min-w-0 flex-col gap-3.5">
             <Fact glyph={<RouteGlyph kind="relay" />}>
               {form === 'project' ? t(copy.sentence, { host: hostOf(relay.projectRelayUrl) }) : t(copy.sentence)}
-              {form !== 'off' && relay.usage && (
-                <span className="mt-1 block text-meta text-stone-textMuted" data-testid="relay-usage">
-                  {usageLine(relay.usage, t, lang)}
-                </span>
-              )}
             </Fact>
+            {/* The limits are the project relay's. An own relay may still be
+                dialled through the project's while its address is new, and
+                must not show that allowance as its own. */}
+            {form === 'project' && (
+              <Fact glyph={<FactGlyph kind="limit" />}>
+                {t('relay.projectLimit')}
+                {relay.usage && (
+                  <span className="mt-1 block text-meta text-stone-textMuted" data-testid="relay-usage">
+                    {usageLine(relay.usage, t, lang)}
+                  </span>
+                )}
+              </Fact>
+            )}
             <Fact glyph={<FactGlyph kind="need" />}>
               <Lead>{t('relay.needLabel')}</Lead>
               {t(copy.need)}

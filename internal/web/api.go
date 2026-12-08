@@ -1143,13 +1143,24 @@ func (s *Server) readSettings(w http.ResponseWriter, r *http.Request) {
 }
 
 // newJobKey carries the values a new job starts from in the settings answer,
-// and listFilesKey the shared lists read from the lists folder, which only
-// their files change. A page may send the whole answer back, so writeSettings
-// drops both again.
+// listFilesKey the shared lists read from the lists folder, which only their
+// files change, and listsFolderKey where that folder is. A page may send the
+// whole answer back, so dropAnswerOnly takes them out again.
 const (
-	newJobKey    = "newJob"
-	listFilesKey = "listFiles"
+	newJobKey      = "newJob"
+	listFilesKey   = "listFiles"
+	listsFolderKey = "listsFolder"
 )
+
+// dropAnswerOnly removes what the settings answer adds for a page and the
+// configuration does not keep.
+func dropAnswerOnly(settings map[string]any) {
+	for _, name := range []string{newJobKey, listFilesKey, listsFolderKey} {
+		for _, k := range keysLike(settings, name) {
+			delete(settings, k)
+		}
+	}
+}
 
 // settingsView is the settings as a page reads them. A defaults block stays
 // out even while a file that could not be written still has one.
@@ -1164,6 +1175,7 @@ func settingsView(settings map[string]any, cfg *job.Config) map[string]any {
 		lists = map[string][]string{}
 	}
 	settings[listFilesKey] = lists
+	settings[listsFolderKey] = cfg.ListsDir()
 	return settings
 }
 
@@ -1285,9 +1297,7 @@ func (s *Server) writeSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	for _, k := range append(keysLike(body, newJobKey), keysLike(body, listFilesKey)...) {
-		delete(body, k)
-	}
+	dropAnswerOnly(body)
 
 	s.saving.Lock()
 	defer s.saving.Unlock()

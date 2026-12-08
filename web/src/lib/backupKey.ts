@@ -11,3 +11,8 @@ export function backupLocked(text: string): boolean {
     return false
   }
 }
+
+/** The backup password's button, which replaces a password already set rather than adding one. */
+export function passwordButton(locked: boolean): 'autoBackup.passwordSave' | 'autoBackup.passwordReplace' {
+  return locked ? 'autoBackup.passwordReplace' : 'autoBackup.passwordSave'
+}

@@ -24,13 +24,25 @@ func TestTheSettingsShowTheListsFromTheListsFolder(t *testing.T) {
 	}
 }
 
+func TestTheSettingsNameTheFolderTheListFilesAreReadFrom(t *testing.T) {
+	h := engineFor(t, oneJob)
+
+	var settings struct {
+		ListsFolder string `json:"listsFolder"`
+	}
+	h.get(t, "/api/settings", &settings)
+	if want := filepath.Join(h.dir, "lists"); settings.ListsFolder != want {
+		t.Errorf("the settings name the lists folder %q, want %q", settings.ListsFolder, want)
+	}
+}
+
 // A page sends back the settings it read, and the lists from files must not
 // end up in the configuration, where they would clash with their own files.
 func TestSavingTheSettingsLeavesTheListFilesOutOfTheConfiguration(t *testing.T) {
 	h := engineFor(t, oneJob)
 	addListFile(t, h.dir, "junk.txt", "Thumbs.db\n")
 
-	resp, body := h.put(t, "/api/settings", `{"parallelJobs":2,"listFiles":{"junk":["Thumbs.db"]}}`)
+	resp, body := h.put(t, "/api/settings", `{"parallelJobs":2,"listFiles":{"junk":["Thumbs.db"]},"listsFolder":"/config/lists"}`)
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("save: %s %s", resp.Status, body)
 	}
@@ -38,7 +50,7 @@ func TestSavingTheSettingsLeavesTheListFilesOutOfTheConfiguration(t *testing.T) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(raw), "listFiles") || strings.Contains(string(raw), "Thumbs.db") {
+	if strings.Contains(string(raw), "listFiles") || strings.Contains(string(raw), "Thumbs.db") || strings.Contains(string(raw), "listsFolder") {
 		t.Errorf("the list file was written into the configuration:\n%s", raw)
 	}
 }

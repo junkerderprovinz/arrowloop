@@ -87,21 +87,38 @@ describe('the relay card', () => {
     expect(picker.className).not.toContain('flex-wrap')
   })
 
-  it('says what the project relay is and that it needs nothing', () => {
+  it('says what the project relay is and that it needs nothing but pairing', () => {
     card()
     expect(text()).toContain(en['relay.projectSentence'].replace('{host}', 'parleyport.halleluja.design'))
     expect(text()).toContain(en['relay.projectNeed'])
+    expect(en['relay.projectNeed']).toContain('pair your instance')
     expect(screen.getByRole('img', { name: en['relay.pic.relay'] })).toBeTruthy()
   })
 
-  it('says how much of the daily allowance the group used today', () => {
+  it('names the limits of the project relay as a point of their own', () => {
+    card()
+    const limit = screen.getByText(en['relay.projectLimit']).closest('p')!
+    const sentence = screen.getByText(en['relay.projectSentence'].replace('{host}', 'parleyport.halleluja.design')).closest('p')!
+    expect(limit).not.toBe(sentence)
+    expect(sentence.textContent).not.toContain('2 GB')
+  })
+
+  it('says under the limits how much of the daily allowance the group used today', () => {
     card({ usage: { used: 800_000_000, daily: 2_000_000_000 } })
-    expect(screen.getByTestId('relay-usage').textContent).toBe('Today 0.8 GB of 2 GB')
+    const usage = screen.getByTestId('relay-usage')
+    expect(usage.textContent).toBe('Today 0.8 GB of 2 GB')
+    expect(usage.closest('p')!.textContent).toContain(en['relay.projectLimit'])
   })
 
   it('names no usage where the relay sets no daily limit', () => {
     card({ mode: 'own', relayUrl: 'wss://relay.example.org' })
     expect(screen.queryByTestId('relay-usage')).toBeNull()
+  })
+
+  it('names no limit on an own relay while the project relay is still dialled', () => {
+    card({ mode: 'own', relayUrl: 'wss://relay.example.org', usage: { used: 800_000_000, daily: 2_000_000_000 } })
+    expect(screen.queryByTestId('relay-usage')).toBeNull()
+    expect(text()).not.toContain(en['relay.projectLimit'])
   })
 
   it('asks for the address of an own relay', () => {

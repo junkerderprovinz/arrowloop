@@ -2,12 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Stack } from '../../components/Shell'
 import { api, type ConnectInfo, type RelayConfig } from '../../lib/api'
-import type { FortressInfo } from '../../lib/fortress'
-import { Button } from '../../lib/glimstone/Button'
+import { pairedWith, type FortressInfo } from '../../lib/fortress'
 import { Card } from '../../lib/glimstone/Card'
 import { useT } from '../../lib/i18n'
 import { pairStage } from '../../lib/pairing'
-import { navigate } from '../../lib/router'
+import { FortressSection } from './pairing/FortressSection'
 import { GroupCard } from './pairing/GroupCard'
 import { InstanceCard } from './pairing/InstanceCard'
 import { PairingSteps } from './pairing/PairingSteps'
@@ -37,10 +36,11 @@ function useJoinedAgo(group: ConnectInfo | null): number {
 
 /**
  * Pairing, as in BombVault and KnightLoader: three steps that explain it, the
- * twelve words, who came with them, this instance and the relay that carries
- * the rest. The folders the others may reach stand on the Targets tile and
- * the fortress on Integrations. In a fortress its phrase is the pairing's, so
- * the fortress shows and changes it and the phrase card leads there.
+ * twelve words, who came with them, this instance, the relay that carries the
+ * rest and the fortress that takes the group along to the other apps. The
+ * folders the others may reach stand on the Targets tile. In a fortress its
+ * phrase is the pairing's, so the fortress shows and changes it and the phrase
+ * card points down to it.
  */
 export function PairingPage() {
   const { t } = useT()
@@ -71,6 +71,11 @@ export function PairingPage() {
   const takeGroup = useCallback((g: ConnectInfo) => {
     asked.current++
     setGroup(g)
+  }, [])
+
+  const takeFortress = useCallback((f: FortressInfo) => {
+    asked.current++
+    setFortress(f)
   }, [])
 
   // The engine says on its event stream when somebody comes, goes, waits or
@@ -104,10 +109,7 @@ export function PairingPage() {
         <>
           {inFortress ? (
             <Card title={t('pairing.phraseTitle')} hueIndex={3}>
-              <p className="text-body text-stone-textSub">{t('pairing.phraseInFortress', { fortress: t('fortress.title'), integrations: t('settings.integrations') })}</p>
-              <div className="flex justify-end">
-                <Button label={t('settings.open')} labelKey="settings.open" onClick={() => navigate('/settings/integrations')} />
-              </div>
+              <p className="text-body text-stone-textSub">{t('pairing.phraseInFortress', { fortress: t('fortress.title') })}</p>
             </Card>
           ) : (
             <PhraseCard group={group} stage={stage} hueIndex={3} onCreatedHere={setCreatedHere} onGroup={takeGroup} onRefresh={load} />
@@ -126,6 +128,11 @@ export function PairingPage() {
               }}
               onRefresh={load}
             />
+          )}
+          {fortress && (
+            <div data-new="fortress-pairing">
+              <FortressSection fortress={fortress} pairedWith={pairedWith(group)} hueStart={7} onFortress={takeFortress} onRefresh={load} />
+            </div>
           )}
         </>
       )}
