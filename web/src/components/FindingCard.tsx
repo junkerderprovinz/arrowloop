@@ -6,7 +6,7 @@ import { Badge } from '../lib/glimstone/Badge'
 import { Button } from '../lib/glimstone/Button'
 import { ConfirmWindow } from './ConfirmWindow'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
-import { figures, leadingAnswer, sentence, type Finding, type Severity } from '../lib/anomalies'
+import { figures, filesHint, leadingAnswer, sentence, type Finding, type Severity } from '../lib/anomalies'
 import { api } from '../lib/api'
 import { useT } from '../lib/i18n'
 import { useOpenJob } from '../lib/openJob'
@@ -218,7 +218,7 @@ export function FindingCard({
             <section className="flex flex-col gap-1">
               <h3 className="glim-eyebrow flex items-center gap-1.5">
                 {t('anomaly.files')}
-                <InfoBubble tip={t('anomaly.filesHint')} />
+                <InfoBubble tip={t(filesHint(f))} />
               </h3>
               <ul className="flex flex-col gap-0.5">
                 {paths.map((path) => (

@@ -4,7 +4,7 @@
 import type { Failure } from './failure'
 import type { TranslationKey } from './i18n.data'
 
-export type AnomalyKind = 'delete' | 'change' | 'empty' | 'failing' | 'overdue' | 'unusual'
+export type AnomalyKind = 'delete' | 'change' | 'empty' | 'failing' | 'overdue' | 'unusual' | 'differs'
 export type Severity = 'critical' | 'warning' | 'info'
 export type Outcome = 'ran' | 'takenBack' | 'acknowledged' | 'resolved'
 
@@ -18,7 +18,7 @@ export type Finding = {
   held: boolean
   since: string
   seen: string
-  /** Files a brake counted, failed runs in a row, or days without a run. */
+  /** Files a brake counted, failed runs in a row, days without a run, or files that still differ. */
   count?: number
   known?: number
   limit?: number
@@ -127,6 +127,8 @@ export function shortLine(f: Finding, t: Translate, places: [string, string]): s
       return t('anomaly.short.failing', { count: f.count ?? 0 })
     case 'unusual':
       return unusual(f, t)[0] ?? ''
+    case 'differs':
+      return t('anomaly.short.differs', { count: f.count ?? 0 })
     default:
       return t('anomaly.short.overdue', { count: f.count ?? 0 })
   }
@@ -153,6 +155,8 @@ export function sentence(f: Finding, t: Translate, places: [string, string]): st
       return t('anomaly.say.failing', { count: f.count ?? 0 })
     case 'unusual':
       return unusual(f, t).join(' ')
+    case 'differs':
+      return t('anomaly.say.differs', { count: f.count ?? 0 })
     default:
       return t('anomaly.say.overdue', { count: f.count ?? 0 })
   }
@@ -178,6 +182,11 @@ export function figures(f: Finding, t: Translate): [string, string][] {
     default:
       return []
   }
+}
+
+/** What the list of a finding's files holds: what a brake would touch, or what still differs. */
+export function filesHint(f: Finding): TranslationKey {
+  return f.kind === 'differs' ? 'anomaly.filesHintDiffers' : 'anomaly.filesHint'
 }
 
 /**

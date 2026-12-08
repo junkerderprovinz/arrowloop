@@ -320,10 +320,22 @@ func TestAFileBothSidesAlreadyHadIsNotListed(t *testing.T) {
 }
 
 func TestALineAboutTheConnectionStaysOutOfTheFileLog(t *testing.T) {
+	lost := history.Entry{Kind: "connection", Side: "right", Note: "The connection was lost: i/o timeout.", Code: "connectionLost"}
+	runOnlyLineStaysOut(t, lost)
+}
+
+func TestALineAboutTheCheckAfterARunStaysOutOfTheFileLog(t *testing.T) {
+	same := history.Entry{Kind: history.CheckKind, Note: "Checked both sides after the run: they match.", Code: "afterCheckSame"}
+	runOnlyLineStaysOut(t, same)
+}
+
+// runOnlyLineStaysOut records a run with lost and a copy, and checks that the
+// run lists both while the file log lists only the copy.
+func runOnlyLineStaysOut(t *testing.T, lost history.Entry) {
+	t.Helper()
 	db := openTemp(t)
 	ctx := context.Background()
 	now := time.Date(2027, 3, 1, 12, 0, 0, 0, time.UTC)
-	lost := history.Entry{Kind: "connection", Side: "right", Note: "The connection was lost: i/o timeout.", Code: "connectionLost"}
 	copied := history.Entry{Kind: "copy", Side: "right", Path: "new.jpg", Size: 10}
 
 	if err := db.Record(ctx, history.Run{Job: "x", Started: now, Finished: now, Copied: 1}, []history.Entry{lost, copied}); err != nil {
@@ -338,7 +350,7 @@ func TestALineAboutTheConnectionStaysOutOfTheFileLog(t *testing.T) {
 	}
 	got, err := db.Entries(ctx, runs[0].ID)
 	if err != nil || len(got) != 2 {
-		t.Errorf("the run lists %+v, %v, want the connection and the copy", got, err)
+		t.Errorf("the run lists %+v, %v, want the line and the copy", got, err)
 	}
 	log, err := db.Log(ctx, history.Filter{Job: "x"})
 	if err != nil {

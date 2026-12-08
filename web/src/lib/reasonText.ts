@@ -57,11 +57,11 @@ export function reasonText(t: T, reason: Reason, spell: Spelling): string {
   const kind = given.kind ? KIND[given.kind] : undefined
   if (what) vars.what = t(what)
   if (kind) vars.kind = t(kind)
-  for (const name of ['runs', 'attempt', 'attempts', 'files', 'checksums']) {
+  for (const name of ['runs', 'attempt', 'attempts', 'files', 'checksums', 'count']) {
     if (given[name]) vars[name] = count(given[name])
   }
   if (given.seconds) vars.period = period(Number(given.seconds), t, spell.lang)
-  if (reason.code === 'inFlux') vars.details = fluxDetails(t, given, spell, count) ?? given.details ?? ''
+  if (reason.code === 'inFlux' || reason.code === 'writtenWhileCopied') vars.details = fluxDetails(t, given, spell, count) ?? given.details ?? ''
   const said = t(key, vars)
   // Both surfaces hand back the key itself for a sentence they do not have.
   return said === key ? reason.text : capitalized(said, spell.lang)

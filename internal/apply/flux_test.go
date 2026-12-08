@@ -54,9 +54,9 @@ func TestADestinationThatRefusesAFileIsStillAFailure(t *testing.T) {
 }
 
 // rclone stops a copy when the source grows underneath it. The run goes on,
-// writes no row and stays quiet until the file has done so for three runs in a
-// row.
-func TestAFileBeingWrittenIsQuietForTwoRunsAndReportedOnTheThird(t *testing.T) {
+// writes no row and does not count the file as left until it has done so for
+// three runs in a row.
+func TestAFileBeingWrittenIsLeftUncountedForTwoRunsAndReportedOnTheThird(t *testing.T) {
 	j := newCopyJob(t)
 	writeAt(t, filepath.Join(j.left, "app.log"), "AAAA", j.stamp)
 	j.ends.Left = growing{j.ends.Left}
@@ -74,6 +74,40 @@ func TestAFileBeingWrittenIsQuietForTwoRunsAndReportedOnTheThird(t *testing.T) {
 		}
 		if run == fluxPatience && (len(res.Skipped) != 1 || res.Skipped[0].Reason.Code != "inFlux") {
 			t.Errorf("after %d runs in a row the file is still not reported: %+v", run, res.Skipped)
+		}
+	}
+}
+
+// Before the file counts as left, every run still names it in its log, with
+// the side it was written on and what changed while it was read.
+func TestAFileBeingWrittenIsNamedInTheLogOnEveryRun(t *testing.T) {
+	j := newCopyJob(t)
+	writeAt(t, filepath.Join(j.left, "app.log"), "AAAA", j.stamp)
+	j.ends.Left = growing{j.ends.Left}
+
+	for run := 1; run <= fluxPatience; run++ {
+		res, err := j.run(context.Background(), j.copy("app.log", 4))
+		if err != nil {
+			t.Fatalf("run %d: %v", run, err)
+		}
+		var lines []Entry
+		for _, e := range res.Entries {
+			if e.Path == "app.log" {
+				lines = append(lines, e)
+			}
+		}
+		if len(lines) != 1 {
+			t.Fatalf("run %d has %d lines about the file, want one: %+v", run, len(lines), res.Entries)
+		}
+		got := lines[0]
+		if run < fluxPatience {
+			if got.Kind != KindChanging || got.Code != "writtenWhileCopied" || got.Side != "left" || got.Vars["sizeTo"] != "9" {
+				t.Errorf("run %d says %+v, want that the file was written on the left while it was copied", run, got)
+			}
+			continue
+		}
+		if got.Kind != "skip" || got.Code != "inFlux" {
+			t.Errorf("run %d says %+v, want the file left for later", run, got)
 		}
 	}
 }
@@ -208,6 +242,9 @@ func TestAFileThatChangedWhileItWasSentDoesNotStopTheRun(t *testing.T) {
 	}
 	if len(res.Skipped) != 0 {
 		t.Errorf("the first time already counts against the run: %+v", res.Skipped)
+	}
+	if !slices.ContainsFunc(res.Entries, func(e Entry) bool { return e.Kind == KindChanging && e.Code == "writtenWhileCopied" }) {
+		t.Errorf("the log says %+v, want that the file was written while it was copied", res.Entries)
 	}
 	if j.recorded(t, "session.jsonl") {
 		t.Error("a row was written for a pair that does not agree")

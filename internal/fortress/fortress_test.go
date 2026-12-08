@@ -71,6 +71,22 @@ func TestFilesLeftForLaterNeedYou(t *testing.T) {
 	}
 }
 
+func TestSidesThatStillDifferNeedYouOnceWithTheNote(t *testing.T) {
+	s := snapshot()
+	s.Latest = []history.Run{{ID: 7, Job: "Musik", Skipped: 2, Finished: now.Add(-time.Minute)}}
+	s.Findings = []anomaly.Finding{{ID: "f1", JobID: "Musik", Job: "Musik", Kind: anomaly.Differs, Count: 2}}
+
+	r := Report(s, "en")
+	if n := needFor(t, r, "job.differs"); n.Severity != status.SeverityWarn || !strings.Contains(n.Text, "Musik") || !strings.Contains(n.Text, "2") {
+		t.Errorf("the sides that differ read %+v", n)
+	}
+	for _, n := range r.NeedsYou {
+		if n.Code == "job.left" {
+			t.Errorf("the same files are reported a second time as left for later: %+v", n)
+		}
+	}
+}
+
 func TestAFailedLastRunNeedsYouUnlessAFindingSaysMore(t *testing.T) {
 	s := snapshot()
 	s.Latest = []history.Run{{ID: 7, Job: "Musik", Err: "dial tcp: refused"}, {ID: 8, Job: "Fotos", Err: "held"}}
@@ -96,7 +112,7 @@ func TestRunsOfJobsThatAreGoneNeedNobody(t *testing.T) {
 }
 
 func TestEveryKindOfFindingHasAText(t *testing.T) {
-	for _, kind := range []anomaly.Kind{anomaly.Delete, anomaly.Change, anomaly.Empty, anomaly.Failing, anomaly.Overdue, anomaly.Unusual} {
+	for _, kind := range []anomaly.Kind{anomaly.Delete, anomaly.Change, anomaly.Empty, anomaly.Failing, anomaly.Overdue, anomaly.Unusual, anomaly.Differs} {
 		s := snapshot()
 		s.Findings = []anomaly.Finding{{ID: "f", Job: "Fotos", Kind: kind, Held: kind.Holds(), Count: 4}}
 		r := Report(s, "de")

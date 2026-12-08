@@ -360,3 +360,48 @@ describe('a line about how the run read both sides', () => {
     expect(runLine(line('copy', '', {}, 'a.jpg', 'right'))).toBe(false)
   })
 })
+
+describe('the line about the check after a run', () => {
+  const line = (Code: string, Vars: Record<string, string>, Note: string): RunEntry => ({
+    Kind: 'check',
+    Side: '',
+    Path: '',
+    Note,
+    Size: 0,
+    Code,
+    Vars,
+  })
+  const job = { name: 'fotos', left: '/data/fotos', right: 'OpenCloud-Test:Fotos' }
+
+  it('is named as one', () => {
+    expect(entryLabel(t, line('afterCheckSame', {}, 'Checked both sides after the run: they match.'), job, drives)).toBe(
+      'Prüfung nach dem Lauf',
+    )
+    expect(groupWord(t, 'check', [])).toBe('Prüfung nach dem Lauf')
+  })
+
+  it('says what it found in the reader\'s language, with the number written out', () => {
+    const carried = line('afterCheckCarried', { count: '1200' }, 'Checked both sides after the run: one more pass carried what was still to do (1200), and they match now.')
+    expect(entryNote(t, carried, spell)).toBe(
+      'Beide Seiten nach dem Lauf geprüft: Ein weiterer Durchgang hat erledigt, was noch offen war (1.200), jetzt stimmen sie überein.',
+    )
+  })
+})
+
+describe('the line about a file written to while it was copied', () => {
+  const line: RunEntry = {
+    Kind: 'changing',
+    Side: 'left',
+    Path: 'logs/app.log',
+    Note: 'The file was being written on the left while it was copied. The next run tries again.',
+    Size: 0,
+    Code: 'writtenWhileCopied',
+    Vars: { side: 'left', runs: '1', details: '' },
+  }
+  const job = { name: 'fotos', left: '/data/fotos', right: 'OpenCloud-Test:Fotos' }
+
+  it('is named for what happened to the file', () => {
+    expect(entryLabel(t, line, job, drives)).toBe('Beim Kopieren beschrieben')
+    expect(groupWord(t, 'changing', [])).toBe('Beim Kopieren beschrieben')
+  })
+})

@@ -5,6 +5,7 @@ import {
   countBySeverity,
   direction,
   figures,
+  filesHint,
   globalBrakes,
   groupFindings,
   leadingAnswer,
@@ -144,5 +145,22 @@ describe('an unusual run', () => {
     expect(amount('duration', 600, t)).toBe('10 min')
     expect(amount('duration', 3 * 3600, t)).toBe('3 h')
     expect(amount('deleted', 600, t)).toBe('600')
+  })
+})
+
+describe('sides that still differ after the check', () => {
+  const differs = finding({ kind: 'differs', held: false, count: 3, paths: ['a.txt', 'b.txt', 'c.txt'] })
+
+  it('counts the files and says the next run tries again', () => {
+    expect(shortLine(differs, t, places)).toBe('Files that differ: 3')
+    expect(sentence(differs, t, places)).toBe(
+      'After the last run and one more pass, the two sides still differ (3). The next run tries again.',
+    )
+    expect(figures(differs, t)).toEqual([])
+  })
+
+  it('names its files as the ones that still differ, where a brake names what it would touch', () => {
+    expect(t(filesHint(differs))).toBe('The files that still differ between the two sides, by their path in the job.')
+    expect(filesHint(finding({}))).toBe('anomaly.filesHint')
   })
 })

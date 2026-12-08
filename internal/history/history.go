@@ -89,18 +89,20 @@ func (r Run) Changed() bool {
 
 // The kinds of the lines a run writes about itself rather than about what it
 // did to a file: its connection to a side (see apply.KindConnection), the
-// listing of each side and the comparison.
+// listing of each side, the comparison and the check after the run (see
+// engine.KindCheck).
 const (
 	ConnectionKind = "connection"
 	ListKind       = "list"
 	CompareKind    = "compare"
+	CheckKind      = "check"
 )
 
 // runKinds is those kinds as a list for SQL.
-const runKinds = "'" + ConnectionKind + "', '" + ListKind + "', '" + CompareKind + "'"
+const runKinds = "'" + ConnectionKind + "', '" + ListKind + "', '" + CompareKind + "', '" + CheckKind + "'"
 
 func aboutTheRun(kind string) bool {
-	return kind == ConnectionKind || kind == ListKind || kind == CompareKind
+	return kind == ConnectionKind || kind == ListKind || kind == CompareKind || kind == CheckKind
 }
 
 // Entry is one thing a run did to one path. The counts on a Run do not say

@@ -371,3 +371,26 @@ func TestAJobIgnoresDeniedFilesOnlyWhenAsked(t *testing.T) {
 		t.Errorf("a job with the switch off writes %s", b)
 	}
 }
+
+func TestAJobChecksBothSidesAfterARunOnlyWhenAsked(t *testing.T) {
+	cfg, err := Load(writeConfig(t, `{"jobs":[
+		{"name":"a","left":"/a","right":"/b","state":"a.db","checkAfterRun":true},
+		{"name":"b","left":"/a","right":"/b","state":"b.db"}
+	]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !cfg.Jobs[0].CheckAfterRun || cfg.Jobs[1].CheckAfterRun {
+		t.Fatalf("checkAfterRun is %v and %v, want true and false", cfg.Jobs[0].CheckAfterRun, cfg.Jobs[1].CheckAfterRun)
+	}
+	b, err := json.Marshal(cfg.Jobs[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(b), "checkAfterRun") {
+		t.Errorf("a job with the switch off writes %s", b)
+	}
+	if StartingValues().CheckAfterRun {
+		t.Error("a new job starts with the check switched on")
+	}
+}

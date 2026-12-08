@@ -84,6 +84,7 @@ manager happened to start the process in.
 | `noTrash` | `false` | Delete outright instead of moving into the side's own trash. See the note below before switching it on. |
 | `newerWins` | `false` | Settle a conflict for the version changed last and move the other into the trash, instead of keeping both. Two versions whose times lie within `modWindow` of each other still keep both. Only a job that writes both ways has conflicts. |
 | `ignoreDenied` | `false` | Keep a file or folder the job has no permission to read or write from failing a run when it is left for later twice in a row. The file still shows in the run's list with its reason. See [Files without permission](#files-without-permission). |
+| `checkAfterRun` | `false` | List both sides again once a run is done and carry what is still to do in one more pass. What still differs after that is left for later by name. See [Checking both sides after a run](#checking-both-sides-after-a-run). |
 | `reportOnly` | `false` | Compare on every automatic turn and apply nothing. A run somebody starts by hand still applies. |
 | `brakePercent` | `50` | Hold a run deleting more than this share of known files. `0` switches the brake off. |
 | `changePercent` | `50` | Hold a run overwriting more than this share of known files. `0` switches the brake off. |
@@ -142,6 +143,33 @@ refuses the SSH key, which is a sign-in problem rather than a file's.
 To have the file copied instead, give ArrowLoop read access, for example with
 `chmod u+r` on the file. To keep it out of the job altogether, add it to
 [`exclude`](#exclude-patterns).
+
+## Checking both sides after a run
+
+A run plans from the listing it takes at its start. A file saved into a side
+while the run copies, by a person or by another job that writes into the
+folder, is not in that plan, so the run ends without it and the next run picks
+it up. A file that was still being written while it was copied waits for the
+next run the same way. The run's list names it every time, with the side it
+was written on, but it counts as left for later only from the third run in a
+row.
+
+`checkAfterRun`, **Check both sides after each run** in the job form, lists
+both sides again once a run is done and compares them as a run would. If
+anything is still to do, the run does it at once in one more pass, never more
+than one. What still differs after that pass is left for later with its path
+in the run's list, and the run counts it as left. A file still being written
+is not copied a second time and keeps its own line and count. The job then
+shows **Needs a look** in the job list and on the overview, with a note that
+names the files, until a later check finds the sides matching or the note is
+acknowledged. Every run of such a job ends its list with one line about the check: that the
+sides match, that one more pass carried what was left, how many files still
+differ, or why the check could not be made, such as a safety brake that
+refused what it found.
+
+The check reads both sides once more, which takes about as long as the
+comparison at the start of a run. A run of changes picked in the preview and an
+automatic turn of a job that only reports are not checked.
 
 ## Copy only, mirror or move
 

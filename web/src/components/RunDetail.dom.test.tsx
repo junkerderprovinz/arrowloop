@@ -80,3 +80,48 @@ describe('a run that only read both sides', () => {
     expect(screen.queryByText('This run found nothing to do.')).toBeNull()
   })
 })
+
+describe('the line about the check after a run', () => {
+  const line = (Code: string, Note: string, Vars: Record<string, string> = {}): RunEntry => ({ Kind: 'check', Side: '', Path: '', Note, Size: 0, Code, Vars })
+
+  it('is a good sign when the sides match and a warning when they still differ', async () => {
+    entries.mockResolvedValueOnce([
+      line('afterCheckSame', 'Checked both sides after the run: they match.'),
+      line('afterCheckDiffer', 'Checked both sides after the run: they still differ (2). The run\'s list names each file.', { count: '2' }),
+    ])
+    render(
+      <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
+        <RunDetail run={8} job="code" />
+      </Places.Provider>,
+    )
+
+    expect(await screen.findByText('Checked both sides after the run: they match.')).toBeTruthy()
+    const badges = screen.getAllByText('Check after the run')
+    expect(badges.map((b) => b.closest('.glim-badge')?.className.match(/glim-badge--(ok|warn|neutral)/)?.[1])).toEqual(['ok', 'warn'])
+  })
+})
+
+describe('the line about a file written to while it was copied', () => {
+  it('is a warning, since the file waits for the next run', async () => {
+    entries.mockResolvedValueOnce([
+      {
+        Kind: 'changing',
+        Side: 'left',
+        Path: 'logs/app.log',
+        Note: 'The file was being written on the left while it was copied. The next run tries again.',
+        Size: 0,
+        Code: 'writtenWhileCopied',
+        Vars: { side: 'left', runs: '1', details: '' },
+      },
+    ])
+    render(
+      <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
+        <RunDetail run={8} job="code" />
+      </Places.Provider>,
+    )
+
+    const badge = await screen.findByText('Written to while copied')
+    expect(badge.closest('.glim-badge')?.className).toContain('glim-badge--warn')
+    expect(screen.getByText('logs/app.log')).toBeTruthy()
+  })
+})

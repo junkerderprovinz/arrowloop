@@ -513,6 +513,12 @@ export function JobEdit() {
             onChange={(ignoreDenied) => set({ ignoreDenied }, true)}
           />
           <Toggle
+            label={t("edit.checkAfterRun")}
+            hint={t("edit.checkAfterRunHint")}
+            value={Boolean(job.checkAfterRun)}
+            onChange={(checkAfterRun) => set({ checkAfterRun }, true)}
+          />
+          <Toggle
             label={t("edit.trash")}
             hint={t("edit.trashHint")}
             value={!job.noTrash}
