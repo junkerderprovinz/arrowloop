@@ -101,7 +101,7 @@ export function Anomalies() {
       setError(t("anomaly.heldAgain", { job: event.job }));
     }
     void load();
-  });
+  }, load);
 
   const answer = (finding: Finding, how: "run" | "back") => {
     const places = jobSides(jobs, finding.job, t);

@@ -14,7 +14,7 @@ import {
 import type { Spelling } from "../../web/src/lib/reasonText";
 import { exactly, useClockLayout } from "./clock";
 import { locales } from "./locales";
-import { settings } from "./settings";
+import { api } from "./api";
 import { translator } from "./translate";
 
 export type { Language, TranslationKey };
@@ -63,7 +63,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   // rather than holding the app on its start screen.
   const load = useCallback(async () => {
     try {
-      const stored = (await settings.read()).language;
+      const stored = (await api.readSettings()).language;
       if (stored && SUPPORTED.includes(stored)) setLangState(stored);
     } finally {
       setSettled(true);
@@ -72,7 +72,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const setLang = useCallback((code: string) => {
     setLangState(code);
-    void settings.write({ language: code }).catch(() => {});
+    void api.writeSettings({ language: code }).catch(() => {});
   }, []);
 
   const t = useMemo(() => translator(lang === "en" ? en : lang === "de" ? de : (locales[lang] ?? {})), [lang]);

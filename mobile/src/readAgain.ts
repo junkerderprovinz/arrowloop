@@ -18,8 +18,11 @@ export interface Cues {
 /** A run sends an event per file, so its events read again at most this often. */
 const EVENT_GAP_MS = 1000;
 
-/** Has `read` called on every cue, and returns how to stop. */
-export function follow(cues: Cues, read: () => void): Off {
+/**
+ * Has `read` called on every cue, and returns how to stop. With `phases`, only
+ * those events read again; without, every event but the progress frames.
+ */
+export function follow(cues: Cues, read: () => void, phases?: readonly string[]): Off {
   const now = cues.now ?? Date.now;
   const after =
     cues.after ??
@@ -30,8 +33,9 @@ export function follow(cues: Cues, read: () => void): Off {
   let last = -Infinity;
   let pending: Off | null = null;
   const onEvent = (event: { phase?: string }) => {
-    // Progress frames come twice a second and change no list.
-    if (event.phase === "moving" || event.phase === "group") return;
+    // Transfer frames come twice a second and change no list.
+    const heard = phases ? phases.includes(event.phase ?? "") : event.phase !== "moving" && event.phase !== "group";
+    if (!heard) return;
     if (now() - last >= EVENT_GAP_MS) {
       last = now();
       read();

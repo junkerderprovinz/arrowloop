@@ -15,6 +15,7 @@ import type { JobsStack, Nav } from "../nav";
 import { space, text } from "../theme";
 import { useEngineSettings } from "../settings";
 import { useReadAgain } from "../useEngine";
+import { settler } from "../settle";
 import { DEVICE, sideMark } from "../sideRow";
 import { remoteOf, sideName, sidePair } from "../sides";
 import { isAccount } from "../space";
@@ -46,7 +47,7 @@ import {
   useTheme,
 } from "../ui";
 import { WayButton } from "../way";
-import { amount, type JobLearning } from "../../../web/src/lib/anomalies";
+import { amount, globalBrakes, type Brakes, type JobLearning } from "../../../web/src/lib/anomalies";
 import { addList, jobsUsing, offered, pickSet, takesNothing, type Way } from "../../../web/src/lib/sharedLists";
 import {
   buildSchedule,
@@ -103,18 +104,24 @@ export function JobEdit() {
   const { settings: engineSettings, reload: reloadSettings } = useEngineSettings(true);
   // A new job starts from the engine's own values for one, so it waits for them.
   const ready = Boolean(editing) || engineSettings !== null;
+  /**
+   * The name the job is saved under, which a rename looks up and replaces.
+   * A ref, since nothing renders from it.
+   */
+  const savedAs = useRef<string | undefined>(editing);
+
   useEffect(() => {
     if (!ready) return;
     api.config().then(
       (c) => {
         setJobs(c.jobs);
         setGroups(c.groups ?? []);
-        const found = editing ? c.jobs.find((j) => j.name === editing) : undefined;
+        const found = c.jobs.find((j) => j.name === savedAs.current);
         setJob((was) => was ?? (found ? { ...found } : startingJob(engineSettings?.newJob, t("edit.newJob"))));
       },
       (e: Error) => setError(e.message),
     );
-  }, [editing, t, ready]);
+  }, [t, ready]);
   const lists = (engineSettings?.excludeSets as Record<string, string[]> | undefined) ?? {};
   const emptySets = Object.keys(lists).filter((name) => lists[name]!.length === 0);
   const manageLists = () => nav.getParent()?.navigate("MoreTab", { screen: "Sync" });
@@ -132,13 +139,6 @@ export function JobEdit() {
   useEffect(readTargets, [readTargets]);
   useReadAgain(readTargets, false);
 
-  /**
-   * The name the job is saved under, which a rename looks up and replaces.
-   * A ref, since nothing renders from it.
-   */
-  const savedAs = useRef<string | undefined>(editing);
-
-  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The engine's last refusal, read by Save to find the field it names.
   const refusal = useRef("");
 
@@ -167,6 +167,8 @@ export function JobEdit() {
         if (at >= 0) jobs[at] = complete;
         else jobs.push(complete);
         await api.writeConfig({ ...current, jobs });
+        // The run card, the trash and the usual run go by the name in the route.
+        if (editing && name !== savedAs.current) nav.setParams({ name });
         savedAs.current = name;
         setError("");
         return true;
@@ -176,8 +178,11 @@ export function JobEdit() {
         return false;
       }
     },
-    [t, remotes],
+    [t, remotes, editing, nav],
   );
+  const latestPersist = useRef(persist);
+  latestPersist.current = persist;
+  const [typed] = useState(() => settler<JobConfig>(WRITE_AFTER, (next) => void latestPersist.current(next)));
 
   /**
    * Changes a field. A saved job writes itself: `now` at once, for switches
@@ -191,48 +196,43 @@ export function JobEdit() {
         if (!old) return old;
         const next = { ...old, ...patch };
         if (!editing) return next;
-        if (pending.current) clearTimeout(pending.current);
-        if (now) void persist(next);
-        else
-          pending.current = setTimeout(() => {
-            pending.current = null;
-            void persist(next);
-          }, WRITE_AFTER);
+        if (now) typed.now(next);
+        else typed.later(next);
         return next;
       });
     },
-    [persist, editing],
+    [typed, editing],
   );
 
   // A shared list may have been edited or removed behind Manage lists, so a
   // saved job reads itself and the lists again when it comes back into view.
-  // An edit still waiting to be written is kept.
+  // An edit still waiting to be written is kept. It goes by the name last
+  // written rather than the route's, which a rename sets while the name is
+  // still being typed: a read started then would put the old name back.
   useFocusEffect(
     useCallback(() => {
       reloadSettings();
-      if (!editing) return;
+      const name = savedAs.current;
+      if (!name) return;
       api.config().then(
         (c) => {
           setJobs(c.jobs);
           setGroups(c.groups ?? []);
-          const found = c.jobs.find((j) => j.name === (savedAs.current ?? editing));
-          if (found && !pending.current) setJob({ ...found });
+          const found = c.jobs.find((j) => j.name === name);
+          if (found && !typed.waiting()) setJob({ ...found });
         },
         () => {},
       );
-    }, [editing, reloadSettings]),
+    }, [reloadSettings, typed]),
   );
 
   const [saving, setSaving] = useState(false);
   // A counter rather than a flag, so every refused attempt shakes the button.
   const [refused, setRefused] = useState(0);
 
-  useEffect(
-    () => () => {
-      if (pending.current) clearTimeout(pending.current);
-    },
-    [],
-  );
+  // Back closes the screen as if it had saved, so a change still settling
+  // goes out as it leaves.
+  useEffect(() => () => typed.flush(), [typed]);
 
   // A new job says what is missing once its Save was refused; a saved job,
   // which writes itself, says so at once, since nothing else would.
@@ -284,7 +284,7 @@ export function JobEdit() {
         // Not "destructive": GlimStone paints no delete red, dialogs included.
         onPress: async () => {
           // A typed change still waiting to be written would bring the job back.
-          if (pending.current) clearTimeout(pending.current);
+          typed.drop();
           try {
             // Read again, so a change made elsewhere since the screen opened
             // is not written back.
@@ -317,6 +317,7 @@ export function JobEdit() {
   const [upper, lower] = sidePair(job.left, job.right, t);
 
   const way = job.direction ?? "both";
+  const brakes = globalBrakes(engineSettings?.newJob as Partial<Brakes> | undefined);
 
   // A refused Save shakes, says why at the field it concerns and scrolls
   // there, since the field may be far above the button.
@@ -328,8 +329,7 @@ export function JobEdit() {
       reveal(found.spot);
       return;
     }
-    if (pending.current) clearTimeout(pending.current);
-    pending.current = null;
+    typed.drop();
     setSaving(true);
     const written = await persist(job);
     setSaving(false);
@@ -596,7 +596,7 @@ export function JobEdit() {
               key={setting}
               label={t(label)}
               hint={t(hint)}
-              value={String(job[setting] ?? 0)}
+              value={String(job[setting] ?? brakes[setting])}
               onChange={(v) => {
                 const value = Number(v.replace(/[^\d]/g, ""));
                 if (!Number.isNaN(value)) set({ [setting]: Math.min(100, value) });

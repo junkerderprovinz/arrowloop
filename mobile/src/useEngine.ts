@@ -114,17 +114,23 @@ export function useEngine(t: T) {
   return { state, log, retry: start };
 }
 
+/** The events after which a list of jobs can show something else. */
+const LIST_PHASES = ["started", "finished", "anomaly"];
+
 /**
- * Calls onEvent for every engine event that can change what a list shows, and
- * whenever the stream connects, coming back to the front included.
+ * Calls onEvent when a run starts or ends or a note comes, at most once a
+ * second, and whenever the stream connects, coming back to the front included.
+ * A run sends an event per file, and reading a whole list on each stalls the
+ * phone.
  */
 export function useEngineEvents(ready: boolean, onEvent: () => void) {
-  useEngineStream(ready, (event) => {
-    // Progress frames arrive twice a second and change no list, and the
-    // pairing group is the Pairing screen's alone.
-    if (event.phase === "moving" || event.phase === "group") return;
-    onEvent();
-  }, onEvent);
+  const latest = useRef(onEvent);
+  latest.current = onEvent;
+
+  useEffect(() => {
+    if (!ready) return;
+    return follow({ stream: streamEngine }, () => latest.current(), LIST_PHASES);
+  }, [ready]);
 }
 
 /**
@@ -195,13 +201,17 @@ const streamEngine = whileInFront(openStream, appFront);
 /**
  * Calls `read` whenever what a screen shows may be old: when the screen comes
  * into view, when the app comes back to the front and, with `runs`, on the
- * engine's events and whenever its stream connects. A screen that only hears
- * events misses whatever happened while Android had the app frozen.
+ * engine's events and whenever its stream connects. `runs` may name the only
+ * events that concern the screen. A screen that only hears events misses
+ * whatever happened while Android had the app frozen.
  */
-export function useReadAgain(read: () => void, runs = true) {
+export function useReadAgain(read: () => void, runs: boolean | readonly string[] = true) {
   const navigation = useNavigation();
   const latest = useRef(read);
   latest.current = read;
+  // A key rather than the list, so a list written inline does not subscribe again on every render.
+  const phases = typeof runs === "boolean" ? "" : runs.join(",");
+  const listens = runs !== false;
 
   useEffect(
     () =>
@@ -212,10 +222,11 @@ export function useReadAgain(read: () => void, runs = true) {
             const sub = AppState.addEventListener("change", (next) => next === "active" && cue());
             return () => sub.remove();
           },
-          stream: runs ? streamEngine : undefined,
+          stream: listens ? streamEngine : undefined,
         },
         () => latest.current(),
+        phases ? phases.split(",") : undefined,
       ),
-    [navigation, runs],
+    [navigation, listens, phases],
   );
 }

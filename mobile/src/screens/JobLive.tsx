@@ -9,7 +9,9 @@ import { mayRun } from "../fileAccess";
 import { findingText, useT } from "../i18n";
 import type { JobsStack, Nav } from "../nav";
 import { softOn, space, text } from "../theme";
-import { useEngineEvents } from "../useEngine";
+import { useReadAgain } from "../useEngine";
+import { newestRead } from "../newest";
+import { runButtonOff } from "../runButton";
 import { Badge, Body, Button, Caption, Empty, Press, Section, useTheme } from "../ui";
 import { counters } from "../runLine";
 import { clock } from "../clock";
@@ -71,25 +73,28 @@ export function JobLive({
     setFound(out);
   };
 
+  const [ask] = useState(newestRead);
   const load = useCallback(async () => {
+    const current = ask();
     try {
       const [all, history] = await Promise.all([api.jobs(), api.jobHistory(jobName, 10, true)]);
+      if (!current()) return;
       setJob(all.find((j) => j.name === jobName) ?? null);
       setRuns(history);
       setError("");
     } catch (e) {
-      setError((e as Error).message);
+      if (current()) setError((e as Error).message);
     }
-  }, [jobName]);
+  }, [ask, jobName]);
 
+  // Loaded on mount as well: this mounts inside a screen that is already
+  // focused, so the first `focus` event has passed.
   useEffect(() => {
-    // Loaded on mount as well: this mounts inside a screen that is already
-    // focused, so the first `focus` event has passed.
     void load();
-    const stop = nav.addListener("focus", load);
-    return stop;
-  }, [nav, load]);
-  useEngineEvents(true, load);
+  }, [load]);
+  // Every event rather than only a run's start and end, since this page has no
+  // progress bar and the running run's counts are what shows how far it got.
+  useReadAgain(load);
 
   const act = async (what: string, fn: () => Promise<unknown>) => {
     setBusy(what);
@@ -145,7 +150,7 @@ export function JobLive({
             labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
             wide={false}
             busy={busy === "run"}
-            disabled={job.disabled}
+            disabled={runButtonOff(job)}
             onPress={() =>
               act("run", async () => {
                 if (job.running) await api.stop(job.name);

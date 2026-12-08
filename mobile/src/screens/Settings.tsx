@@ -43,7 +43,6 @@ import { Targets } from "./Targets";
 import { ACCENTS, BRAND, DEFAULT_ACCENT, PLATFORM, RAINBOW, space, SYSTEM_ACCENT, text, TILE, TOUCH } from "../theme";
 import {
   setAppearance,
-  settings as settingsApi,
   useAppearance,
   type BarLabelMode,
   type GlyphStyle,
@@ -258,7 +257,7 @@ export function Settings() {
     setBackupBusy(true);
     setBackupSaid("");
     try {
-      const [config, current, key] = await Promise.all([api.config(), settingsApi.read(), api.backupKey(password)]);
+      const [config, current, key] = await Promise.all([api.config(), api.readSettings(), api.backupKey(password)]);
       const where = await engine.exportSettings(ownBackupFile(current, config, key.appKey, key.targets), backupFile);
       setBackupFile(where);
       setBackupSaid(t("settings.exported", { path: where }));

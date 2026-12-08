@@ -6,6 +6,7 @@
 import Constants from "expo-constants";
 import type { BackupKey, BackupTargets } from "./backupFile";
 import { engine } from "./engine";
+import type { EngineSettings } from "./settings";
 import type { Built } from "./toolRows";
 import type { FindingListing, JobLearning } from "../../web/src/lib/anomalies";
 import type { RunAtStart } from "../../web/src/lib/atStart";
@@ -712,6 +713,7 @@ export const api = {
   },
 
   config: () => call<Config>("/api/config"),
+  readSettings: () => call<EngineSettings>("/api/settings"),
   /** Merges the patch into the engine's settings, with the engine's reason when it refuses. */
   writeSettings: (patch: Record<string, unknown>) =>
     call<void>("/api/settings", { method: "PUT", body: JSON.stringify(patch) }),

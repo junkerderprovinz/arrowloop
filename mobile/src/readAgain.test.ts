@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { follow, type Cues } from "./readAgain.ts";
 
 /** Cues a test fires by hand, with a clock it moves itself. */
@@ -75,4 +78,50 @@ test("a screen that goes stops listening to every cue", () => {
   const { cues, off } = fake();
   follow(cues, () => {})();
   assert.equal(off(), 3);
+});
+
+test("a list that only the start and end of a run change reads nothing again for a file's progress", () => {
+  const { cues, fire, tick } = fake();
+  let reads = 0;
+  follow(cues, () => reads++, ["started", "finished", "anomaly"]);
+  for (let i = 0; i < 600; i++) fire.event("progress");
+  tick(2000);
+  assert.equal(reads, 0);
+  fire.event("finished");
+  assert.equal(reads, 1);
+});
+
+test("a screen that hears only finished runs still reads again when the app comes back", () => {
+  const { cues, fire } = fake();
+  let reads = 0;
+  follow(cues, () => reads++, ["finished"]);
+  fire.front();
+  fire.open();
+  fire.event("started");
+  assert.equal(reads, 2);
+});
+
+const SRC = dirname(fileURLToPath(import.meta.url));
+const source = (...path: string[]) => readFileSync(join(SRC, ...path), "utf8");
+
+test("the job lists read again only when a run starts or ends, since they draw progress themselves", () => {
+  assert.match(source("useEngine.ts"), /follow\(\{ stream: streamEngine \}, \(\) => latest\.current\(\), LIST_PHASES\)/);
+});
+
+test("a screen that follows every event reads a running run again as its files go by", () => {
+  const { cues, fire, tick } = fake();
+  let reads = 0;
+  follow(cues, () => reads++);
+  fire.event("started");
+  for (let second = 0; second < 3; second++) {
+    tick(1000);
+    fire.event("progress");
+  }
+  assert.equal(reads, 4);
+});
+
+test("a job's own page reads its running run again during the run, as the web's job page does", () => {
+  const live = source("screens", "JobLive.tsx");
+  assert.match(live, /useReadAgain\(load\);/);
+  assert.doesNotMatch(live, /useEngineEvents/);
 });

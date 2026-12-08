@@ -21,7 +21,8 @@ import { sidePair } from "../sides";
 import { isAccount, ReachBadge, Room, useReach, type Reach, useRoom } from "../space";
 import { overviewSummary } from "../overviewSummary";
 import { mixHex, space, text, TOUCH } from "../theme";
-import { useEngineEvents, useEngineStream } from "../useEngine";
+import { useEngineEvents, useReadAgain } from "../useEngine";
+import { newestRead } from "../newest";
 import { useWaiting } from "../waiting";
 import { WayGlyph, wayLabel, wayOf } from "../way";
 import { failing, headOf, lastAndNext, type Headline } from "../../../web/src/lib/overviewHead";
@@ -68,27 +69,29 @@ export function Overview() {
   const [remotes, setRemotes] = useState<Remote[] | null>(null);
   const [error, setError] = useState("");
   const { refresh } = waiting;
-  const reload = recent.reload;
 
+  const [ask] = useState(newestRead);
   const load = useCallback(async () => {
+    const current = ask();
     try {
-      setJobs(await api.jobs());
+      const list = await api.jobs();
+      if (!current()) return;
+      setJobs(list);
       setError("");
     } catch (e) {
-      setError((e as Error).message);
+      if (current()) setError((e as Error).message);
     }
-  }, []);
+  }, [ask]);
 
   useEffect(() => {
     const stop = nav.addListener("focus", () => {
       void load();
       refresh();
-      reload();
       // Asked again on focus, so a target added behind More shows up here.
       api.storage().then((s) => setRemotes(s.remotes), () => setRemotes((was) => was ?? []));
     });
     return stop;
-  }, [nav, load, refresh, reload]);
+  }, [nav, load, refresh]);
 
   useEngineEvents(true, load);
 
@@ -218,7 +221,10 @@ function Summary({ jobs }: { jobs: Job[] }) {
     "tab" in place ? nav.getParent()?.navigate(place.tab) : nav.navigate(place.screen),
   );
   const { last, next } = lastAndNext(jobs);
-  const paused = !!useEngineSettings(true).settings?.pauseAutomatic;
+  // Paused and resumed from the job list, which the tabs keep mounted beside this one.
+  const engine = useEngineSettings(true);
+  useReadAgain(engine.reload, false);
+  const paused = !!engine.settings?.pauseAutomatic;
   const line = [
     last ? t("jobs.lastRun", { when: clock(last, lang) }) : "",
     paused ? t("automatic.paused") : next ? t("jobs.fact.next", { when: clock(next, lang) }) : "",
@@ -278,35 +284,36 @@ function markXml(mark: Mark, ink: string, ground: string): string {
 }
 
 /**
- * The newest run across all jobs and what it did. Asked for again only when a
- * run finishes, not on every progress frame.
+ * The newest run across all jobs and what it did. Asked for again when a run
+ * finishes and whenever the screen may have missed one, not on every progress
+ * frame.
  */
 function useRecentRuns() {
   const [newest, setNewest] = useState<Run | null | "none">(null);
   const [tally, setTally] = useState<Tally | null>(null);
+  const [ask] = useState(newestRead);
 
+  // The run and its counts are set together, so the card never shows one
+  // run's time with another's counts.
   const reload = useCallback(() => {
+    const current = ask();
     api.history(1).then(
-      (runs) => {
+      async (runs) => {
         const first = runs[0];
-        if (!first) {
-          setNewest("none");
-          return;
-        }
-        setNewest(first);
-        api.runSummary(first.ID).then(setTally, () => {});
+        const counts = first ? await api.runSummary(first.ID).catch(() => null) : null;
+        if (!current()) return;
+        setTally(counts);
+        setNewest(first ?? "none");
       },
       // The app already reports an engine that does not answer.
-      () => setNewest((was) => was ?? "none"),
+      () => current() && setNewest((was) => was ?? "none"),
     );
-  }, []);
+  }, [ask]);
 
   useEffect(reload, [reload]);
-  useEngineStream(true, (event) => {
-    if (event.phase === "finished") reload();
-  });
+  useReadAgain(reload, ["finished"]);
 
-  return { newest, tally, reload };
+  return { newest, tally };
 }
 
 /**
