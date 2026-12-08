@@ -101,6 +101,29 @@ describe('the line about the check after a run', () => {
   })
 })
 
+describe('the lines in a narrow window', () => {
+  // jsdom applies no breakpoints, so this holds the classes: columns from sm
+  // up, and under it the badge above the path and the note at full width.
+  it('stack the badge over the path and the note', async () => {
+    entries.mockResolvedValueOnce([
+      { Kind: 'skip', Side: 'left', Path: 'claude/tmp/tmphqr9i89k', Note: 'unreadable', Size: 0 },
+    ])
+    render(
+      <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
+        <RunDetail run={9} job="code" />
+      </Places.Provider>,
+    )
+
+    const line = (await screen.findByText('Folder could not be read in V:')).closest('li')!
+    for (const el of [line.closest('ul')!, line]) {
+      const classes = el.className.split(/\s+/)
+      expect(classes).toContain('flex-col')
+      expect(classes.filter((c) => c.startsWith('grid') || c.startsWith('col-span'))).toEqual([])
+      expect(classes).toContain('sm:grid')
+    }
+  })
+})
+
 describe('the line about a file written to while it was copied', () => {
   it('is a warning, since the file waits for the next run', async () => {
     entries.mockResolvedValueOnce([

@@ -1440,6 +1440,14 @@ body {
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Local addition, bound for GlimStone: a badge says its status by its wash and
+   ink alone. GlimStone dots the status tones only, which makes a row with a
+   neutral badge in it look uneven. The padding is the same on both sides, so
+   the words stay centred without the dot. */
+:is(.glim-badge--ok, .glim-badge--warn, .glim-badge--fail, .glim-badge--active, .glim-pill--ok, .glim-pill--warn, .glim-pill--fail, .glim-pill--state)::before {
+  content: none;
+}
+
 /* A job in a group lies on the group's card one step lower, the compact row
    as the card does, and the tile of its direction one step below that. */
 .glim-list-group-item > .glim-card {

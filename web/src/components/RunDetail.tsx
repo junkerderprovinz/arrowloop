@@ -94,16 +94,23 @@ export function RunDetail({
   return (
     <div className="glim-content-fade flex flex-col gap-2 pb-3">
       {/* The path takes what it needs up to 40 per cent and the note the rest,
-          so in a wide window the notes start right after the paths and line up. */}
-      <ul className="grid grid-cols-[auto_fit-content(40%)_minmax(0,1fr)] gap-x-3 gap-y-1">
+          so in a wide window the notes start right after the paths and line up.
+          On a phone three columns leave the note a sliver, so the badge stands
+          above the path and the note instead. */}
+      <ul className="flex flex-col gap-2.5 sm:grid sm:grid-cols-[auto_fit-content(40%)_minmax(0,1fr)] sm:gap-x-3 sm:gap-y-1">
         {entries.map((e, i) => {
           const note = entryNote(t, e, spell)
           return (
-            <li key={`${e.Path}-${i}`} className="col-span-3 grid grid-cols-subgrid items-start text-subline">
+            <li
+              key={`${e.Path}-${i}`}
+              className="flex flex-col items-start text-subline max-sm:gap-1 sm:col-span-3 sm:grid sm:grid-cols-subgrid"
+            >
               <Badge tone={tone(e)} className="justify-self-start">
                 {entryLabel(t, e, config, drives)}
               </Badge>
-              <span className="min-w-0 break-all font-mono text-stone-text" title={e.Path}>
+              {/* An empty path holds the middle column in the grid but would
+                  leave a gap in the stack. */}
+              <span className="min-w-0 break-all font-mono text-stone-text empty:max-sm:hidden" title={e.Path}>
                 {e.Path}
               </span>
               {note && (
