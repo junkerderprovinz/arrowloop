@@ -1763,6 +1763,12 @@ type Working struct {
 	Started time.Time
 	Done    int
 	Total   int
+	// Reading is how far reading the sides has got, as the run's last
+	// progress event said. It has no Stage once the plan exists.
+	Reading scan.Reading
+	// Speed is the bytes a second the run moves, from its last "moving"
+	// event.
+	Speed int64
 }
 
 // Key is the key of the job the run belongs to.
@@ -1780,9 +1786,17 @@ func (r *Runner) track(ev Event) {
 		w, ok := r.going[ev.Key()]
 		if ok {
 			w.Job = ev.Job
+			w.Reading = scan.Reading{}
 			if ev.Stage == "" {
 				w.Done, w.Total = ev.Done, ev.Total
+			} else {
+				w.Reading = scan.Reading{Stage: scan.Stage(ev.Stage), Side: ev.Side, Done: ev.Done, Total: ev.Total, Guess: ev.Guess}
 			}
+			r.going[ev.Key()] = w
+		}
+	case "moving":
+		if w, ok := r.going[ev.Key()]; ok {
+			w.Speed = ev.Speed
 			r.going[ev.Key()] = w
 		}
 	case "finished":

@@ -20,6 +20,8 @@ type workView struct {
 	Done  int    `json:"done,omitempty"`
 	Total int    `json:"total,omitempty"`
 	Guess bool   `json:"guess,omitempty"`
+	// Speed is the bytes a second a run moves.
+	Speed int64 `json:"speed,omitempty"`
 }
 
 // listWorking lists the runs under way, the oldest first, then the runs
@@ -28,7 +30,11 @@ type workView struct {
 func (s *Server) listWorking(w http.ResponseWriter, r *http.Request) {
 	out := []workView{}
 	for _, run := range s.Runner.Working() {
-		out = append(out, workView{Job: run.Job, ID: run.JobID, Done: run.Done, Total: run.Total})
+		v := workView{Job: run.Job, ID: run.JobID, Done: run.Done, Total: run.Total, Speed: run.Speed}
+		if read := run.Reading; read.Stage != "" {
+			v.Stage, v.Side, v.Done, v.Total, v.Guess = string(read.Stage), read.Side, read.Done, read.Total, read.Guess
+		}
+		out = append(out, v)
 	}
 	var queued []string
 	for name := range s.Runner.Queued() {
