@@ -88,6 +88,13 @@ var reasonText = map[string]string{
 	"conflictGone":    "One of the two versions is gone, so there is nothing left to decide.",
 	"takenBack":       "The version on the {side} is copied back, since a safety brake refused the change.",
 
+	// What the check after a run found, when the job asks for one.
+	"afterCheckSame":    "Checked both sides after the run: they match.",
+	"afterCheckCarried": "Checked both sides after the run: one more pass carried what was still to do ({count}), and they match now.",
+	"afterCheckDiffer":  "Checked both sides after the run: they still differ ({count}). The run's list names each file.",
+	"afterCheckFailed":  "Could not check both sides after the run: {error}.",
+	"stillDiffers":      "The two sides still differ here after the run and one more pass. The next run tries again.",
+
 	// What a run says about its connection to a side while it waits for one
 	// that was lost.
 	"connectionLost":  "The connection was lost: {error}.",
