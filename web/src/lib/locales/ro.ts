@@ -2571,7 +2571,6 @@ const ro: Translations = {
   'relay.diagramYourNetwork': 'Rețeaua ta',
   'relay.diagramOtherNetwork': 'Altă rețea',
   'relay.pic.relay': 'Două instanțe din rețele diferite vorbesc prin releu. Cheile le au doar cele două instanțe.',
-  'relay.pic.selfHosted': 'Găzduit de tine',
   'relay.pic.off': 'Fără releu, instanțele tale ajung una la alta doar în aceeași rețea.',
   'relay.noGroup': 'Încă niciun grup',
   'relay.instanceName': 'Instanță ArrowLoop',

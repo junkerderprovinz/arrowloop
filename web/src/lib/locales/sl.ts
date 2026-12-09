@@ -2571,7 +2571,6 @@ const sl: Translations = {
   'relay.diagramYourNetwork': 'Tvoje omrežje',
   'relay.diagramOtherNetwork': 'Drugo omrežje',
   'relay.pic.relay': 'Dve instanci v različnih omrežjih govorita prek releja. Ključe imata samo obe instanci.',
-  'relay.pic.selfHosted': 'Lastno gostovanje',
   'relay.pic.off': 'Brez releja se tvoje instance med seboj dosežejo samo v istem omrežju.',
   'relay.noGroup': 'Še ni skupine',
   'relay.instanceName': 'Instanca ArrowLoop',

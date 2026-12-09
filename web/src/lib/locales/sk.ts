@@ -2571,7 +2571,6 @@ const sk: Translations = {
   'relay.diagramYourNetwork': 'Tvoja sieť',
   'relay.diagramOtherNetwork': 'Iná sieť',
   'relay.pic.relay': 'Dve inštancie v rôznych sieťach spolu komunikujú cez relé. Kľúče majú len obe inštancie.',
-  'relay.pic.selfHosted': 'Vlastný hosting',
   'relay.pic.off': 'Bez relé sa tvoje inštancie navzájom dosiahnu len v rovnakej sieti.',
   'relay.noGroup': 'Zatiaľ žiadna skupina',
   'relay.instanceName': 'Inštancia ArrowLoop',

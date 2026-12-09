@@ -2571,7 +2571,6 @@ const nl: Translations = {
   'relay.diagramYourNetwork': 'Jouw netwerk',
   'relay.diagramOtherNetwork': 'Ander netwerk',
   'relay.pic.relay': 'Twee instanties in verschillende netwerken praten via de relay. Alleen de twee instanties hebben de sleutels.',
-  'relay.pic.selfHosted': 'Zelf gehost',
   'relay.pic.off': 'Zonder relay bereiken je instanties elkaar alleen in hetzelfde netwerk.',
   'relay.noGroup': 'Nog geen groep',
   'relay.instanceName': 'ArrowLoop-instantie',

@@ -2571,7 +2571,6 @@ const ca: Translations = {
   'relay.diagramYourNetwork': 'La teva xarxa',
   'relay.diagramOtherNetwork': 'Altra xarxa',
   'relay.pic.relay': 'Dues instàncies en xarxes diferents parlen a través del repetidor. Només les dues instàncies tenen les claus.',
-  'relay.pic.selfHosted': 'Allotjament propi',
   'relay.pic.off': 'Sense repetidor, les teves instàncies només es poden comunicar entre elles a la mateixa xarxa.',
   'relay.noGroup': 'Encara sense grup',
   'relay.instanceName': 'Instància de ArrowLoop',

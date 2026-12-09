@@ -2571,7 +2571,6 @@ const lv: Translations = {
   'relay.diagramYourNetwork': 'Tavs tīkls',
   'relay.diagramOtherNetwork': 'Cits tīkls',
   'relay.pic.relay': 'Divas instances dažādos tīklos sarunājas caur releju. Atslēgas ir tikai abām instancēm.',
-  'relay.pic.selfHosted': 'Pašmitināts',
   'relay.pic.off': 'Bez releja tavas instances sasniedz cita citu tikai vienā tīklā.',
   'relay.noGroup': 'Vēl nav grupas',
   'relay.instanceName': 'ArrowLoop instance',

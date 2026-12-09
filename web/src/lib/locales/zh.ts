@@ -2571,7 +2571,6 @@ const zh: Translations = {
   'relay.diagramYourNetwork': '你的网络',
   'relay.diagramOtherNetwork': '其他网络',
   'relay.pic.relay': '不同网络中的两台实例通过中继通信。密钥只在这两台实例上。',
-  'relay.pic.selfHosted': '自行托管',
   'relay.pic.off': '没有中继，你的实例只能在同一网络中互相连通。',
   'relay.noGroup': '还没有组',
   'relay.instanceName': 'ArrowLoop 实例',

@@ -2571,7 +2571,6 @@ const hu: Translations = {
   'relay.diagramYourNetwork': 'A hálózatod',
   'relay.diagramOtherNetwork': 'Másik hálózat',
   'relay.pic.relay': 'Két példány különböző hálózatokban a relay-n át beszél egymással. A kulcsok csak a két példánynál vannak.',
-  'relay.pic.selfHosted': 'Saját üzemeltetés',
   'relay.pic.off': 'Relay nélkül a példányaid csak ugyanazon a hálózaton érik el egymást.',
   'relay.noGroup': 'Még nincs csoport',
   'relay.instanceName': 'ArrowLoop-példány',

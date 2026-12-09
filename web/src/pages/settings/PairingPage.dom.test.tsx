@@ -263,7 +263,7 @@ describe('the Pairing tile', () => {
     relay.mockResolvedValue({ ...relayConfig, connected: true })
     render(<PairingPage />)
     expect(await screen.findByRole('img', { name: en['relay.pic.relay'] })).toBeTruthy()
-    expect(screen.getByTestId('relay-state').textContent).toBe(en['relay.connected'])
+    expect(document.querySelector('[data-relay="state"]')!.textContent).toBe(en['relay.connected'])
   })
 
   it('reads the group again when the event stream says it changed, and not on a timer', async () => {

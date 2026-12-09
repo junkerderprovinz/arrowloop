@@ -2571,7 +2571,6 @@ const ru: Translations = {
   'relay.diagramYourNetwork': 'Твоя сеть',
   'relay.diagramOtherNetwork': 'Другая сеть',
   'relay.pic.relay': 'Два экземпляра в разных сетях общаются через ретранслятор. Ключи есть только у этих двух экземпляров.',
-  'relay.pic.selfHosted': 'Свой хостинг',
   'relay.pic.off': 'Без ретранслятора твои экземпляры связываются друг с другом только в одной сети.',
   'relay.noGroup': 'Группы пока нет',
   'relay.instanceName': 'Экземпляр ArrowLoop',

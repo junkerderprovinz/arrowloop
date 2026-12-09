@@ -36,21 +36,6 @@ export function CardFoot({ children }: { children: ReactNode }) {
   return <div className="mt-auto flex flex-wrap items-center justify-end gap-2">{children}</div>
 }
 
-/** One fact about a relay route, behind its glyph. */
-export function Fact({ glyph, children }: { glyph: ReactNode; children: ReactNode }) {
-  return (
-    <p className="flex items-start gap-2 text-body text-stone-textSub">
-      <span className="text-stone-textMuted">{glyph}</span>
-      <span className="min-w-0">{children}</span>
-    </p>
-  )
-}
-
-/** The bold lead of a fact, such as "You need:". */
-export function Lead({ children }: { children: string }) {
-  return <strong className="font-semibold text-stone-text">{children} </strong>
-}
-
 /** clock writes seconds as minutes and seconds, 75 as "1:15". */
 export function clock(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`

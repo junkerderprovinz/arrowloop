@@ -2571,7 +2571,6 @@ const fa: Translations = {
   'relay.diagramYourNetwork': 'شبکهٔ تو',
   'relay.diagramOtherNetwork': 'شبکهٔ دیگر',
   'relay.pic.relay': 'دو نمونه در شبکه‌های مختلف از طریق رله با هم حرف می‌زنند. کلیدها فقط پیش آن دو نمونه است.',
-  'relay.pic.selfHosted': 'میزبانی شخصی',
   'relay.pic.off': 'بدون رله، نمونه‌هایت فقط وقتی در یک شبکه باشند به هم می‌رسند.',
   'relay.noGroup': 'هنوز گروهی نیست',
   'relay.instanceName': 'نمونهٔ ArrowLoop',

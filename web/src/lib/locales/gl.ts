@@ -2571,7 +2571,6 @@ const gl: Translations = {
   'relay.diagramYourNetwork': 'A túa rede',
   'relay.diagramOtherNetwork': 'Outra rede',
   'relay.pic.relay': 'Dúas instancias en redes distintas falan a través do relé. Só as dúas instancias teñen as chaves.',
-  'relay.pic.selfHosted': 'Aloxamento propio',
   'relay.pic.off': 'Sen relé, as túas instancias só chegan unhas ás outras na mesma rede.',
   'relay.noGroup': 'Aínda sen grupo',
   'relay.instanceName': 'Instancia de ArrowLoop',

@@ -2571,7 +2571,6 @@ const th: Translations = {
   'relay.diagramYourNetwork': 'เครือข่ายของคุณ',
   'relay.diagramOtherNetwork': 'เครือข่ายอื่น',
   'relay.pic.relay': 'สองอินสแตนซ์ในเครือข่ายต่างกันคุยกันผ่านรีเลย์ กุญแจอยู่ที่สองอินสแตนซ์นั้นเท่านั้น',
-  'relay.pic.selfHosted': 'โฮสต์เอง',
   'relay.pic.off': 'หากไม่มีรีเลย์ อินสแตนซ์ของคุณจะติดต่อกันได้เฉพาะในเครือข่ายเดียวกัน',
   'relay.noGroup': 'ยังไม่มีกลุ่ม',
   'relay.instanceName': 'อินสแตนซ์ ArrowLoop',

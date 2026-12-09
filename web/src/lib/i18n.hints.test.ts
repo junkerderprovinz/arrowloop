@@ -46,6 +46,7 @@ const CARRIERS = new Set([
   'keepHint',
   'folderHint',
   'passwordHint',
+  'serveHint',
 ])
 
 /**

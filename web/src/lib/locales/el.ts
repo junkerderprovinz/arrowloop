@@ -2571,7 +2571,6 @@ const el: Translations = {
   'relay.diagramYourNetwork': 'Το δίκτυό σου',
   'relay.diagramOtherNetwork': 'Άλλο δίκτυο',
   'relay.pic.relay': 'Δύο εγκαταστάσεις σε διαφορετικά δίκτυα μιλούν μέσω του αναμεταδότη. Τα κλειδιά τα έχουν μόνο οι δύο εγκαταστάσεις.',
-  'relay.pic.selfHosted': 'Αυτοφιλοξενούμενος',
   'relay.pic.off': 'Χωρίς αναμεταδότη οι εγκαταστάσεις σου φτάνουν η μία στην άλλη μόνο στο ίδιο δίκτυο.',
   'relay.noGroup': 'Ακόμη χωρίς ομάδα',
   'relay.instanceName': 'Εγκατάσταση ArrowLoop',

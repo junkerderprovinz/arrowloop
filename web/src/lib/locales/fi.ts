@@ -2571,7 +2571,6 @@ const fi: Translations = {
   'relay.diagramYourNetwork': 'Oma verkko',
   'relay.diagramOtherNetwork': 'Toinen verkko',
   'relay.pic.relay': 'Kaksi instanssia eri verkoissa puhuu releen kautta. Avaimet ovat vain näillä kahdella instanssilla.',
-  'relay.pic.selfHosted': 'Itse isännöity',
   'relay.pic.off': 'Ilman relettä instanssisi tavoittavat toisensa vain samassa verkossa.',
   'relay.noGroup': 'Ei vielä ryhmää',
   'relay.instanceName': 'ArrowLoop-instanssi',

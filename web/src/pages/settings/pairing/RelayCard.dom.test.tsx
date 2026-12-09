@@ -13,7 +13,8 @@ vi.mock('../../../lib/api', async (original) => ({
   api: { saveRelay: (change: unknown) => saveRelay(change) },
 }))
 
-import { en } from '../../../lib/i18n'
+import { en, I18nProvider } from '../../../lib/i18n'
+import pl from '../../../lib/locales/pl'
 import { RelayCard } from './RelayCard'
 
 // jsdom has no ResizeObserver, which the relay selector measures its room with.
@@ -74,17 +75,15 @@ afterEach(() => {
 })
 
 describe('the relay card', () => {
-  it('offers the four routes in one row, as BombVault does', () => {
+  it('offers the four routes in one picker', () => {
     card()
-    const picker = screen.getByRole('tablist', { name: en['relay.title'] })
-    expect(within(picker).getAllByRole('tab').map((t) => t.textContent)).toEqual([
+    const picker = screen.getByRole('radiogroup', { name: en['relay.title'] })
+    expect(within(picker).getAllByRole('radio').map((t) => t.textContent)).toEqual([
       en['relay.project'],
       en['relay.own'],
       en['relay.instanceName'],
       en['relay.off'],
     ])
-    expect(picker.className).toContain('flex-nowrap')
-    expect(picker.className).not.toContain('flex-wrap')
   })
 
   it('says what the project relay is and that it needs nothing but pairing', () => {
@@ -97,27 +96,27 @@ describe('the relay card', () => {
 
   it('names the limits of the project relay as a point of their own', () => {
     card()
-    const limit = screen.getByText(en['relay.projectLimit']).closest('p')!
-    const sentence = screen.getByText(en['relay.projectSentence'].replace('{host}', 'parleyport.halleluja.design')).closest('p')!
+    const limit = screen.getByText(en['relay.projectLimit']).closest('li')!
+    const sentence = screen.getByText(en['relay.projectSentence'].replace('{host}', 'parleyport.halleluja.design')).closest('li')!
     expect(limit).not.toBe(sentence)
     expect(sentence.textContent).not.toContain('2 GB')
   })
 
   it('says under the limits how much of the daily allowance the group used today', () => {
     card({ usage: { used: 800_000_000, daily: 2_000_000_000 } })
-    const usage = screen.getByTestId('relay-usage')
+    const usage = document.querySelector('[data-relay-fact="usage"]')!
     expect(usage.textContent).toBe('Today 0.8 GB of 2 GB')
-    expect(usage.closest('p')!.textContent).toContain(en['relay.projectLimit'])
+    expect(usage.previousElementSibling!.textContent).toBe(en['relay.projectLimit'])
   })
 
   it('names no usage where the relay sets no daily limit', () => {
     card({ mode: 'own', relayUrl: 'wss://relay.example.org' })
-    expect(screen.queryByTestId('relay-usage')).toBeNull()
+    expect(document.querySelector('[data-relay-fact="usage"]')).toBeNull()
   })
 
   it('names no limit on an own relay while the project relay is still dialled', () => {
     card({ mode: 'own', relayUrl: 'wss://relay.example.org', usage: { used: 800_000_000, daily: 2_000_000_000 } })
-    expect(screen.queryByTestId('relay-usage')).toBeNull()
+    expect(document.querySelector('[data-relay-fact="usage"]')).toBeNull()
     expect(text()).not.toContain(en['relay.projectLimit'])
   })
 
@@ -131,7 +130,7 @@ describe('the relay card', () => {
 
   it('lets this instance serve the relay of its group and counts who is on it', () => {
     card({ mode: 'own', relayUrl: 'https://nas.example.org', serve: true, serveClients: 2 })
-    expect(screen.getByRole('tab', { name: en['relay.instanceName'] }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('radio', { name: en['relay.instanceName'] }).getAttribute('aria-checked')).toBe('true')
     expect(text()).toContain(en['relay.instanceSub'])
     expect(text()).toContain(en['relay.instanceNeed'])
     expect(text()).toContain(en['relay.instanceCert'])
@@ -142,7 +141,7 @@ describe('the relay card', () => {
 
   it('reads an address at the path an instance serves under as an instance', () => {
     card({ mode: 'own', relayUrl: 'https://nas.example.org/relay/connect' })
-    expect(screen.getByRole('tab', { name: en['relay.instanceName'] }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('radio', { name: en['relay.instanceName'] }).getAttribute('aria-checked')).toBe('true')
     expect((screen.getByRole('switch', { name: en['relay.serve'] }) as HTMLElement).getAttribute('aria-checked')).toBe('false')
     expect(text()).not.toContain(en['relay.serveClients'].replace('{count}', '0'))
   })
@@ -156,7 +155,7 @@ describe('the relay card', () => {
 
   it('stores an instance as an own relay and the switch on its own', async () => {
     const onRelay = card()
-    fireEvent.click(screen.getByRole('tab', { name: en['relay.instanceName'] }))
+    fireEvent.click(screen.getByRole('radio', { name: en['relay.instanceName'] }))
     expect(saveRelay).toHaveBeenCalledWith({ mode: 'own' })
     await vi.waitFor(() => expect(onRelay).toHaveBeenCalled())
     fireEvent.click(screen.getByRole('switch', { name: en['relay.serve'] }))
@@ -165,7 +164,7 @@ describe('the relay card', () => {
 
   it('switches serving off when another route is picked', () => {
     card({ mode: 'own', relayUrl: 'https://nas.example.org', serve: true })
-    fireEvent.click(screen.getByRole('tab', { name: en['relay.project'] }))
+    fireEvent.click(screen.getByRole('radio', { name: en['relay.project'] }))
     expect(saveRelay).toHaveBeenCalledWith({ mode: 'project', serve: false })
   })
 
@@ -176,9 +175,9 @@ describe('the relay card', () => {
 
   it('lists what to check while an instance relay cannot be reached', () => {
     card({ mode: 'own', relayUrl: 'https://nas.example.org/relay/connect', connected: false })
-    const check = screen.getByTestId('relay-check')
+    const check = document.querySelector('[data-relay="check"]')!
     expect(check.textContent).toContain(en['pairing.relayCheckOwn'])
-    expect(screen.getByTestId('relay-state').textContent).toBe(en['relay.notConnected'])
+    expect(document.querySelector('[data-relay="state"]')!.textContent).toBe(en['relay.notConnected'])
   })
 
   it('keeps the address being typed when an earlier one comes back saved', async () => {
@@ -205,11 +204,26 @@ describe('the relay card', () => {
     expect(box.value).toBe('wss://relay.example.net:8443')
   })
 
+  it('speaks the words the rest of ArrowLoop uses for the relay', async () => {
+    localStorage.setItem('arrowloop.lang', 'pl')
+    try {
+      render(
+        <I18nProvider>
+          <RelayCard group={group} relay={relay} stage="paired" hueIndex={6} onRelay={() => {}} onRefresh={() => {}} />
+        </I18nProvider>,
+      )
+      expect(await screen.findByRole('radio', { name: pl['relay.own'] })).toBeTruthy()
+      expect(screen.getByRole('radiogroup', { name: pl['relay.title'] })).toBeTruthy()
+    } finally {
+      localStorage.clear()
+    }
+  })
+
   it('says only that there is no relay when none is chosen', () => {
     card({ mode: 'off' })
     expect(text()).toContain(en['relay.offSentence'])
     expect(text()).toContain(en['relay.offNeed'])
     expect(screen.getByRole('img', { name: en['relay.pic.off'] })).toBeTruthy()
-    expect(screen.queryByTestId('relay-check')).toBeNull()
+    expect(document.querySelector('[data-relay="check"]')).toBeNull()
   })
 })
