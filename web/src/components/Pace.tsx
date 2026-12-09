@@ -31,7 +31,7 @@ export function Pace({ event, speed = 0 }: { event: RunEvent | undefined; speed?
   const total = event?.total ?? 0
 
   useEffect(() => {
-    if (!event || event.phase !== 'progress') {
+    if (!event || !counting(event)) {
       // A finished or restarted run starts its own measurement.
       samples.current = []
       return
@@ -54,7 +54,7 @@ export function Pace({ event, speed = 0 }: { event: RunEvent | undefined; speed?
     return () => clearInterval(id)
   }, [])
 
-  if (!event || event.phase !== 'progress') return null
+  if (!event || !counting(event)) return null
   const moving = speed > 0
   if (total <= 0 && !moving) return null
 
@@ -82,6 +82,11 @@ export function Pace({ event, speed = 0 }: { event: RunEvent | undefined; speed?
       {seconds !== null && <span>{t('progress.left', { time: humanTime(seconds) })}</span>}
     </p>
   )
+}
+
+/** A run's progress counts, and so does a preview's reading. */
+function counting(event: RunEvent): boolean {
+  return event.phase === 'progress' || event.phase === 'previewing'
 }
 
 /**

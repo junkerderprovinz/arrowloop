@@ -514,8 +514,12 @@ export interface TrashItem {
  */
 export interface RunEvent {
   job: string;
-  /** `group` names no job and says only that the pairing group changed. */
-  phase: "started" | "progress" | "finished" | "moving" | "anomaly" | "group";
+  /**
+   * `group` names no job and says only that the pairing group changed. A
+   * preview sends how far it has read as `previewing`, with the fields of a
+   * progress event, and ends with `previewed`.
+   */
+  phase: "started" | "progress" | "finished" | "moving" | "anomaly" | "group" | "previewing" | "previewed";
   error?: string;
   /** On "finished": a safety brake refused the run, which is a finding and no failure. */
   held?: boolean;
@@ -635,7 +639,8 @@ export const api = {
   run: (job: string) => call<void>(`/api/jobs/${name(job)}/run`, { method: "POST" }),
   stop: (job: string) => call<void>(`/api/jobs/${name(job)}/stop`, { method: "POST" }),
   /** A dry run: what would happen, without doing any of it. */
-  plan: (job: string) => call<Plan>(`/api/jobs/${name(job)}/plan`),
+  /** Aborting the signal stops the preview, unless another screen waits for it too. */
+  plan: (job: string, signal?: AbortSignal) => call<Plan>(`/api/jobs/${name(job)}/plan`, { signal }),
   check: (job: string) => call<CheckReport>(`/api/jobs/${name(job)}/check`, { method: "POST" }),
   verify: (job: string) => call<VerifyReport>(`/api/jobs/${name(job)}/verify`),
   /** Not across both sides, because a job's two sides are supposed to match. */

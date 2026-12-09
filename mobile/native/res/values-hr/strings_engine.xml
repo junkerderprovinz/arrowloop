@@ -59,4 +59,19 @@
     <string name="plugin_blurb_all">Pokreni sve zadatke</string>
     <string name="notify_start_refused">Pogon je odbio pokretanje koje je zatražila tvoja automatizacija (HTTP %1$d). Pokreni zadatak u ArrowLoopu da vidiš zašto.</string>
     <string name="notify_start_unreachable">Pogon nije odgovorio kad je tvoja automatizacija zatražila pokretanje. Otvori ArrowLoop jednom i pogledaj karticu Pogon sinkronizacije.</string>
+
+    <string name="notify_preview">Pregled za %1$s</string>
+    <string name="notify_list_left">Čitanje lijeve strane</string>
+    <string name="notify_list_right">Čitanje desne strane</string>
+    <string name="notify_compare">Usporedba obiju strana</string>
+    <string name="notify_of">%1$s od %2$s</string>
+    <string name="notify_about">%1$s od otprilike %2$s</string>
+    <string name="notify_found">Pronađeno: %1$s</string>
+    <string name="notify_rate">%1$s datoteka/s</string>
+    <string name="notify_starting">Pokretanje</string>
+    <string name="notify_more">+%1$d još</string>
+
+    <string name="notify_syncing">Sinkronizacija: %1$s</string>
+    <string name="notify_queued">Čeka da drugi zadatak završi.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

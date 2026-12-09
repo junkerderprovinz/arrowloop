@@ -270,6 +270,18 @@ export function LookPage({
           />
         </SettingsRow>
         <OledRow theme={theme} />
+        <SettingsRow label={t('look.tone')} hint={t('look.toneHint')}>
+          <Selector<ToneStrength>
+            scale="small"
+            low
+            hug
+            label={t('look.toneStrength')}
+            hue={selectorHue()}
+            value={toneStrength}
+            onChange={onToneStrength}
+            options={TONE_STRENGTHS.map((s) => ({ value: s, label: t(toneKey[s]), icon: toneGlyph[s] }))}
+          />
+        </SettingsRow>
 
         <SettingsRow label={t('look.corners')} hint={t('look.cornersHint')}>
           <Selector<Shape>
@@ -476,26 +488,15 @@ export function LookPage({
 
         {/* The stone keeps its tone under the rainbow too, so this row stays live. */}
         <div data-new="ground-tone" className="flex flex-wrap items-center gap-3">
-          <span data-glim-label={t('look.tone')} className="flex items-center gap-1.5 text-body text-stone-text">
+          <span data-glim-label={t('look.tone')} className="text-body text-stone-text">
             {t('look.tone')}
-            <InfoBubble tip={t('look.toneHint')} />
           </span>
-          <div className="ms-auto flex flex-wrap items-center justify-end gap-3">
+          <div className="ms-auto">
             <ToneChoice
               value={tone}
               onChange={onTone}
               label={t('look.tone')}
               text={{ ...words.toneChoice, ...hues, follow: t('look.toneFollow') }}
-            />
-            <Selector<ToneStrength>
-              scale="small"
-              low
-              hug
-              label={t('look.toneStrength')}
-              hue={selectorHue()}
-              value={toneStrength}
-              onChange={onToneStrength}
-              options={TONE_STRENGTHS.map((s) => ({ value: s, label: t(toneKey[s]), icon: toneGlyph[s] }))}
             />
           </div>
         </div>

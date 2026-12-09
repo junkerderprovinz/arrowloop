@@ -59,4 +59,19 @@
     <string name="plugin_blurb_all">Jalankan semua tugas</string>
     <string name="notify_start_refused">Mesin menolak permintaan mulai dari otomatisasimu (HTTP %1$d). Mulai tugas itu di ArrowLoop untuk melihat sebabnya.</string>
     <string name="notify_start_unreachable">Mesin tidak menjawab saat otomatisasimu meminta mulai. Buka ArrowLoop sekali dan periksa kartu Mesin sinkronisasi.</string>
+
+    <string name="notify_preview">Pratinjau %1$s</string>
+    <string name="notify_list_left">Membaca sisi kiri</string>
+    <string name="notify_list_right">Membaca sisi kanan</string>
+    <string name="notify_compare">Membandingkan kedua sisi</string>
+    <string name="notify_of">%1$s dari %2$s</string>
+    <string name="notify_about">%1$s dari sekitar %2$s</string>
+    <string name="notify_found">%1$s ditemukan</string>
+    <string name="notify_rate">%1$s berkas/dtk</string>
+    <string name="notify_starting">Memulai</string>
+    <string name="notify_more">+%1$d lainnya</string>
+
+    <string name="notify_syncing">Menyinkronkan %1$s</string>
+    <string name="notify_queued">Menunggu tugas lain selesai.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

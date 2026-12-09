@@ -59,4 +59,19 @@
     <string name="plugin_blurb_all">Tüm işleri çalıştır</string>
     <string name="notify_start_refused">Motor, otomasyonunun istediği başlatmayı reddetti (HTTP %1$d). Nedenini görmek için işi ArrowLoop\'ta başlat.</string>
     <string name="notify_start_unreachable">Otomasyonun başlatma istediğinde motor yanıt vermedi. ArrowLoop\'u bir kez aç ve Eşitleme motoru kartına bak.</string>
+
+    <string name="notify_preview">%1$s önizlemesi</string>
+    <string name="notify_list_left">Sol taraf okunuyor</string>
+    <string name="notify_list_right">Sağ taraf okunuyor</string>
+    <string name="notify_compare">İki taraf karşılaştırılıyor</string>
+    <string name="notify_of">%2$s içinden %1$s</string>
+    <string name="notify_about">yaklaşık %2$s içinden %1$s</string>
+    <string name="notify_found">%1$s bulundu</string>
+    <string name="notify_rate">%1$s dosya/sn</string>
+    <string name="notify_starting">Başlatılıyor</string>
+    <string name="notify_more">+%1$d tane daha</string>
+
+    <string name="notify_syncing">%1$s eşitleniyor</string>
+    <string name="notify_queued">Başka bir işin bitmesini bekliyor.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

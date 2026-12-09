@@ -30,7 +30,7 @@ object Exits {
 
     /** Adds what Android knows to the kept exits and returns them, newest first. */
     @Synchronized
-    fun keep(context: Context): List<Exit> {
+    internal fun keep(context: Context): List<Exit> {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return emptyList()
         val kept = read(context)
         val merged = try {
@@ -49,7 +49,7 @@ object Exits {
         return merged
     }
 
-    fun toJs(exits: List<Exit>): WritableArray = Arguments.createArray().apply {
+    internal fun toJs(exits: List<Exit>): WritableArray = Arguments.createArray().apply {
         for (exit in exits) {
             pushMap(
                 Arguments.createMap().apply {

@@ -59,4 +59,19 @@
     <string name="plugin_blurb_all">Összes feladat futtatása</string>
     <string name="notify_start_refused">A motor elutasította az indítást, amit az automatizálásod kért (HTTP %1$d). Indítsd el a feladatot az ArrowLoopban, és meglátod, miért.</string>
     <string name="notify_start_unreachable">A motor nem válaszolt, amikor az automatizálásod indítást kért. Nyisd meg egyszer az ArrowLoopot, és nézd meg a Szinkronizálási motor kártyát.</string>
+
+    <string name="notify_preview">Előnézet: %1$s</string>
+    <string name="notify_list_left">A bal oldal beolvasása</string>
+    <string name="notify_list_right">A jobb oldal beolvasása</string>
+    <string name="notify_compare">A két oldal összevetése</string>
+    <string name="notify_of">%2$s közül %1$s</string>
+    <string name="notify_about">%1$s / kb. %2$s</string>
+    <string name="notify_found">%1$s találat</string>
+    <string name="notify_rate">%1$s fájl/s</string>
+    <string name="notify_starting">Indítás</string>
+    <string name="notify_more">+%1$d további</string>
+
+    <string name="notify_syncing">Szinkronizálás: %1$s</string>
+    <string name="notify_queued">Arra vár, hogy egy másik feladat befejeződjön.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>
