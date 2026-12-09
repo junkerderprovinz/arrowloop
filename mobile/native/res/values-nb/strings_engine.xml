@@ -58,4 +58,19 @@
     <string name="plugin_blurb_all">Kjør alle jobber</string>
     <string name="notify_start_refused">Motoren avviste starten automatiseringen din ba om (HTTP %1$d). Start jobben i ArrowLoop for å se hvorfor.</string>
     <string name="notify_start_unreachable">Motoren svarte ikke da automatiseringen din ba om en start. Åpne ArrowLoop én gang og se på kortet Synkroniseringsmotor.</string>
+
+    <string name="notify_preview">Forhåndsvisning av %1$s</string>
+    <string name="notify_list_left">Leser venstre side</string>
+    <string name="notify_list_right">Leser høyre side</string>
+    <string name="notify_compare">Sammenligner begge sider</string>
+    <string name="notify_of">%1$s av %2$s</string>
+    <string name="notify_about">%1$s av omtrent %2$s</string>
+    <string name="notify_found">%1$s funnet</string>
+    <string name="notify_rate">%1$s filer/s</string>
+    <string name="notify_starting">Starter</string>
+    <string name="notify_more">+%1$d til</string>
+
+    <string name="notify_syncing">Synkroniserer %1$s</string>
+    <string name="notify_queued">Venter på at en annen jobb skal bli ferdig.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

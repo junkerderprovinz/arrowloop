@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 import { FailureText } from '../components/FailureText'
+import { JobProgress } from '../components/JobProgress'
 import { Empty, Num, Rows, Rule } from '../components/Shell'
 import { SelectionMark } from '../components/SelectionMark'
 import { IconPlay, IconPreview } from '../components/glyphs'
@@ -13,7 +14,18 @@ import { SubCard } from '../lib/glimstone/SubCard'
 import { Selector } from '../components/Selector'
 import { actionName } from '../lib/actionName'
 import { dayTime } from '../lib/dayTime'
-import { ApiError, api, type Action, type ActionKind, type Plan, type Resolution, type Shown, type SideVersion, type Skip } from '../lib/api'
+import {
+  ApiError,
+  api,
+  type Action,
+  type ActionKind,
+  type Plan,
+  type Resolution,
+  type RunEvent,
+  type Shown,
+  type SideVersion,
+  type Skip,
+} from '../lib/api'
 import type { Failure } from '../lib/failure'
 import { translateSide, useReason, useT, type TranslationKey } from '../lib/i18n'
 
@@ -44,6 +56,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
   const [unticked, setUnticked] = useState<Set<string>>(new Set())
   const [resolutions, setResolutions] = useState<Record<string, Resolution>>({})
   const [busy, setBusy] = useState(false)
+  const reading = useReading(job)
 
   const root = useRef<HTMLDivElement>(null)
 
@@ -67,18 +80,16 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
   )
 
   useEffect(() => {
-    let live = true
+    const leaving = new AbortController()
     setPlan(null)
     setError(null)
     setUnticked(new Set())
     setResolutions({})
     api
-      .plan(job)
-      .then((p) => live && setPlan(p))
-      .catch((e: Error) => live && setError(failed(e)))
-    return () => {
-      live = false
-    }
+      .plan(job, leaving.signal)
+      .then((p) => !leaving.signal.aborted && setPlan(p))
+      .catch((e: Error) => !leaving.signal.aborted && setError(failed(e)))
+    return () => leaving.abort()
   }, [job])
 
   const everything = useMemo(() => (plan ? [...plan.actions, ...plan.dirs] : []), [plan])
@@ -138,6 +149,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
       <>
         {back}
         <Empty>{t('preview.working')}</Empty>
+        <JobProgress event={reading} waiting={t('progress.starting')} />
       </>,
     )
   }
@@ -195,6 +207,20 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
       {plan.passedOver?.length > 0 && <Skips title={t('preview.passedOver')} skips={plan.passedOver} />}
     </>,
   )
+}
+
+/** How far the engine has read the job for its preview, from the event stream. */
+function useReading(job: string): RunEvent | undefined {
+  const [reading, setReading] = useState<RunEvent>()
+  useEffect(() => {
+    setReading(undefined)
+    return api.watch((ev) => {
+      if (ev.job !== job) return
+      if (ev.phase === 'previewing') setReading(ev)
+      else if (ev.phase === 'previewed') setReading(undefined)
+    })
+  }, [job])
+  return reading
 }
 
 function Skips({ title, skips }: { title: string; skips: Skip[] }) {

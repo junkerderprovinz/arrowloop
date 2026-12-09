@@ -125,3 +125,12 @@ test("a job's own page reads its running run again during the run, as the web's 
   assert.match(live, /useReadAgain\(load\);/);
   assert.doesNotMatch(live, /useEngineEvents/);
 });
+
+test("a preview's reading reads nothing again, since a preview changes no list", () => {
+  const { cues, fire } = fake();
+  let reads = 0;
+  follow({ stream: cues.stream }, () => reads++);
+  fire.event("previewing");
+  fire.event("previewed");
+  assert.equal(reads, 0);
+});
