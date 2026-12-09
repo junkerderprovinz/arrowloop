@@ -33,6 +33,11 @@ const SAID: Record<string, Partial<Record<Side | 'either' | 'path', TranslationK
   unreachable: { either: 'failure.unreachable', left: 'failure.unreachable.left', right: 'failure.unreachable.right' },
   signInFailed: { either: 'failure.signInFailed', left: 'failure.signInFailed.left', right: 'failure.signInFailed.right' },
   signInAgain: { either: 'failure.signInAgain' },
+  signInNotRenewed: {
+    either: 'failure.signInNotRenewed',
+    left: 'failure.signInNotRenewed.left',
+    right: 'failure.signInNotRenewed.right',
+  },
   noCredentials: { either: 'failure.noCredentials' },
   twoFactorRefused: { either: 'failure.twoFactorRefused' },
   permissionDenied: {

@@ -39,6 +39,7 @@
     <string name="failure_volume_right">دیسک طرف راست وصل نیست.</string>
     <string name="failure_unreachable">سرور در دسترس نبود.</string>
     <string name="failure_sign_in">ورود ناموفق بود. نام کاربری، گذرواژه یا کلید را بررسی کن.</string>
+    <string name="failure_sign_in_not_renewed">ارائه‌دهنده ورود را تمدید نکرد. مقصد را باز کن، دوباره وارد شو، سپس آزمایشش کن و ذخیره‌اش کن. اگر مقصد شناسه کلاینت و رمز کلاینت خودش را دارد، باید همان جفتی باشند که توکن با آن ساخته شده است.</string>
     <string name="failure_permission">دسترسی رد شد: این حساب اجازه ندارد آنجا بخواند یا بنویسد.</string>
     <string name="failure_no_file_access">ArrowLoop اجازه ندارد پوشه‌های این گوشی را بخواند. «دسترسی به فایل‌ها» را در تنظیمات روشن کنید.</string>
     <string name="failure_not_found">پوشه‌ای که کار به آن نیاز دارد وجود ندارد.</string>

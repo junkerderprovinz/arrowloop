@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Дискът на дясната страна не е свързан.</string>
     <string name="failure_unreachable">Сървърът беше недостъпен.</string>
     <string name="failure_sign_in">Влизането не успя. Провери потребителското име, паролата или ключа.</string>
+    <string name="failure_sign_in_not_renewed">Доставчикът не поднови влизането. Отвори целта, влез отново, после я тествай и я запази. Ако целта има собствени ID на клиента и тайна на клиента, те трябва да са двойката, с която е създаден токенът.</string>
     <string name="failure_permission">Достъпът беше отказан: акаунтът няма право да чете или пише там.</string>
     <string name="failure_no_file_access">ArrowLoop няма право да чете папките на този телефон. Включете „Достъп до файловете“ в Настройки.</string>
     <string name="failure_not_found">Папка, която задачата използва, не съществува.</string>

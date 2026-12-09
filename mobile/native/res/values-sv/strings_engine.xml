@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Disken på höger sida är inte ansluten.</string>
     <string name="failure_unreachable">Servern gick inte att nå.</string>
     <string name="failure_sign_in">Inloggningen misslyckades. Kontrollera användarnamnet, lösenordet eller nyckeln.</string>
+    <string name="failure_sign_in_not_renewed">Leverantören förnyade inte inloggningen. Öppna målet, logga in igen och testa och spara det sedan. Om målet har ett eget klient-ID och en egen klienthemlighet måste de vara paret som token skapades med.</string>
     <string name="failure_permission">Åtkomst nekades: kontot får inte läsa eller skriva där.</string>
     <string name="failure_no_file_access">ArrowLoop får inte läsa mapparna på den här telefonen. Slå på ”Filåtkomst” under Inställningar.</string>
     <string name="failure_not_found">En mapp som jobbet behöver finns inte.</string>

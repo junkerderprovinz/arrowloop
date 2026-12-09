@@ -39,6 +39,7 @@
     <string name="failure_volume_right">दाईं ओर की डिस्क जुड़ी नहीं है।</string>
     <string name="failure_unreachable">सर्वर तक नहीं पहुँचा जा सका।</string>
     <string name="failure_sign_in">साइन इन विफल रहा। उपयोक्ता नाम, पासवर्ड या कुंजी जाँचें।</string>
+    <string name="failure_sign_in_not_renewed">प्रदाता ने साइन इन का नवीनीकरण नहीं किया। गंतव्य खोलें, फिर से साइन इन करें, फिर उसे जाँचें और सहेजें। अगर गंतव्य की अपनी क्लाइंट आईडी और क्लाइंट सीक्रेट हैं, तो वे वही जोड़ी होनी चाहिए जिससे टोकन बना था।</string>
     <string name="failure_permission">पहुँच नहीं मिली: इस खाते को वहाँ पढ़ने या लिखने की अनुमति नहीं है।</string>
     <string name="failure_no_file_access">ArrowLoop को इस फ़ोन के फ़ोल्डर पढ़ने की अनुमति नहीं है। सेटिंग्स में \"फ़ाइल पहुँच\" चालू करें।</string>
     <string name="failure_not_found">काम को जिस फ़ोल्डर की ज़रूरत है, वह मौजूद नहीं है।</string>

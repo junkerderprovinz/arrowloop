@@ -1,3 +1,5 @@
+import { type ClientHalf, unpairedClient } from "../../web/src/lib/clientPair.ts";
+
 /** The engine's calls the target form saves with. */
 export interface TargetCalls {
   addRemote: (body: { label: string; type: string; settings: Record<string, string> }) => Promise<{ saved: string }>;
@@ -7,11 +9,13 @@ export interface TargetCalls {
   ) => Promise<{ saved: string }>;
 }
 
-/** A name the form cannot save, as the sentence to show under the field. */
-export interface NameRefusal {
-  key: "targets.nameNeeded" | "targets.nameTaken";
-  vars?: Record<string, string>;
-}
+/**
+ * A form the target cannot be saved from, as the sentence to show under the
+ * field: the name, or the half of an OAuth client named by field.
+ */
+export type Refusal =
+  | { key: "targets.nameNeeded" | "targets.nameTaken"; vars?: Record<string, string> }
+  | { key: "targets.clientPair"; field: ClientHalf };
 
 /**
  * Saves the target form: a new target under the name typed, which the engine
@@ -23,11 +27,13 @@ export async function saveTarget(
   calls: TargetCalls,
   existing: string | undefined,
   typed: string,
-  form: { type: string; settings: Record<string, string> },
-): Promise<{ saved: string } | { refused: NameRefusal }> {
+  form: { type: string; settings: Record<string, string>; needsToken?: boolean },
+): Promise<{ saved: string } | { refused: Refusal }> {
   const label = typed.trim();
   if (!label) return { refused: { key: "targets.nameNeeded" } };
-  const body = { ...form, label };
+  const half = unpairedClient(form, form.settings);
+  if (half) return { refused: { key: "targets.clientPair", field: half } };
+  const body = { type: form.type, settings: form.settings, label };
   try {
     const done = existing ? await calls.saveRemote(existing, body) : await calls.addRemote(body);
     saves.set(done.saved, savesOf(done.saved) + 1);

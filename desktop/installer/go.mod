@@ -2,7 +2,7 @@ module github.com/junkerderprovinz/arrowloop/desktop/installer
 
 go 1.27.1
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require github.com/junkerderprovinz/pommelporter v1.3.1
 

@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Diskurinn hægra megin er ekki tengdur.</string>
     <string name="failure_unreachable">Ekki náðist í netþjóninn.</string>
     <string name="failure_sign_in">Innskráning mistókst. Athugaðu notandanafnið, lykilorðið eða lykilinn.</string>
+    <string name="failure_sign_in_not_renewed">Þjónustuaðilinn endurnýjaði ekki innskráninguna. Opnaðu áfangastaðinn, skráðu þig inn aftur og prófaðu hann svo og vistaðu. Ef áfangastaðurinn hefur eigið biðlaraauðkenni og biðlaraleynd verða þau að vera parið sem táknið var búið til með.</string>
     <string name="failure_permission">Aðgangi var hafnað: reikningurinn má ekki lesa eða skrifa þar.</string>
     <string name="failure_no_file_access">ArrowLoop má ekki lesa möppurnar í þessum síma. Kveiktu á „Aðgangur að skrám“ í Stillingar.</string>
     <string name="failure_not_found">Mappa sem verkið þarf er ekki til.</string>

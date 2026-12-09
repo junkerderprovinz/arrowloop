@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Disk desne strani ni priklopljen.</string>
     <string name="failure_unreachable">Strežnik ni bil dosegljiv.</string>
     <string name="failure_sign_in">Prijava ni uspela. Preveri uporabniško ime, geslo ali ključ.</string>
+    <string name="failure_sign_in_not_renewed">Ponudnik ni podaljšal prijave. Odpri cilj, se znova prijavi, nato ga preizkusi in shrani. Če ima cilj svoj ID odjemalca in skrivnost odjemalca, morata biti par, s katerim je bil žeton ustvarjen.</string>
     <string name="failure_permission">Dostop je bil zavrnjen: račun tam ne sme brati ali pisati.</string>
     <string name="failure_no_file_access">ArrowLoop ne sme brati map v tem telefonu. Vklopi »Dostop do datotek« v Nastavitve.</string>
     <string name="failure_not_found">Mapa, ki jo opravilo potrebuje, ne obstaja.</string>

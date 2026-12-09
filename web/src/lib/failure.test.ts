@@ -50,6 +50,14 @@ describe('a failed run in words', () => {
     expect(failureLine(raw, { code: 'signInAgain', params: { side: 'right' } }, tIn(de), 'de')).toBe(de['failure.signInAgain'])
   })
 
+  it('asks for a new sign-in on the side whose provider would not renew it', () => {
+    const raw =
+      "right side \"gdrive:\": couldn't find root directory ID: couldn't fetch token: invalid_client: if you're using your own client id/secret, make sure they're properly set up following the docs"
+    const failure = { code: 'signInNotRenewed', params: { side: 'right' } }
+    expect(failureLine(raw, failure, tIn(en), 'en')).toBe(en['failure.signInNotRenewed.right'])
+    expect(failureLine(raw, { code: 'signInNotRenewed' }, tIn(de), 'de')).toBe(de['failure.signInNotRenewed'])
+  })
+
   it('tells a refused two-factor code from a wrong password', () => {
     const raw = 'login failed: failed to access: access: Wrong 2-factor auth code (status 401)'
     expect(sayFailure(raw, { code: 'twoFactorRefused' }, tIn(en), 'en').said).toMatch(/two-factor code was not accepted/)

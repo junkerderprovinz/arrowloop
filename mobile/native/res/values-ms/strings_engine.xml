@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Cakera di sebelah kanan tidak dipasang.</string>
     <string name="failure_unreachable">Pelayan tidak dapat dihubungi.</string>
     <string name="failure_sign_in">Log masuk gagal. Semak nama pengguna, kata laluan atau kunci.</string>
+    <string name="failure_sign_in_not_renewed">Penyedia tidak memperbaharui log masuk. Buka destinasi, log masuk semula, kemudian uji dan simpan. Jika destinasi mempunyai ID klien dan rahsia klien sendiri, kedua-duanya mesti pasangan yang digunakan semasa token dibuat.</string>
     <string name="failure_permission">Akses ditolak: akaun ini tidak dibenarkan membaca atau menulis di situ.</string>
     <string name="failure_no_file_access">ArrowLoop tidak dibenarkan membaca folder dalam telefon ini. Hidupkan \"Akses fail\" dalam Tetapan.</string>
     <string name="failure_not_found">Folder yang diperlukan oleh tugas ini tidak wujud.</string>
