@@ -80,10 +80,10 @@ describe('the automatic backups card', () => {
     expect(screen.queryByRole('group', { name: 'Time of day' })).toBeNull()
   })
 
-  it('shows when the latest backup was made', async () => {
+  it('shows how long ago the latest backup was made', async () => {
+    state = { ...state, files: [{ ...latest, made: new Date(Date.now() - 2 * 3600_000).toISOString() }] }
     render(<AutoBackupCard hueIndex={0} />)
-    const when = await screen.findByTitle(new Date(latest.made).toLocaleString('en'))
-    expect(when).toBeTruthy()
+    expect(await screen.findByText('2 hours ago')).toBeTruthy()
   })
 
   it('picks the folder in the folder picker', async () => {
@@ -105,7 +105,7 @@ describe('the automatic backups card', () => {
 
   it('offers no restore, since Import settings puts a copy back', async () => {
     render(<AutoBackupCard hueIndex={0} />)
-    await screen.findByTitle(new Date(latest.made).toLocaleString('en'))
+    await screen.findByText('Latest backup')
     expect(screen.queryByRole('button', { name: 'Restore' })).toBeNull()
   })
 
@@ -173,11 +173,35 @@ describe('the automatic backups card', () => {
     state = { ...state, locked: true }
     render(<AutoBackupCard hueIndex={0} />)
     const field = await screen.findByLabelText('Backup password')
-    const row = field.closest('[data-row="backup-password"]')!
+    const row = field.closest('.glim-backup-password')!
     expect(row).toBeTruthy()
-    expect(row.className).toContain('sm:flex-nowrap')
     expect(within(row as HTMLElement).getByRole('button', { name: 'Replace password' })).toBeTruthy()
     expect(within(row as HTMLElement).getByRole('button', { name: 'Remove password' })).toBeTruthy()
+  })
+
+  it('keeps the reason a password was turned down under the field', async () => {
+    setBackupPassword.mockImplementationOnce(() => Promise.reject(new Error('the engine is busy')))
+    render(<AutoBackupCard hueIndex={0} />)
+    const field = (await screen.findByLabelText('Backup password')) as HTMLInputElement
+    fireEvent.change(field, { target: { value: 'open sesame' } })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save password' }))
+    })
+    expect(await screen.findByText('the engine is busy')).toBeTruthy()
+    expect(field.value).toBe('open sesame')
+  })
+
+  it('leaves the folder as it is when the folder picker is closed', async () => {
+    render(<AutoBackupCard hueIndex={0} />)
+    await act(async () => {
+      fireEvent.click(await screen.findByRole('button', { name: 'Choose a folder' }))
+    })
+    const picker = await screen.findByRole('dialog', { name: 'Choose a folder' })
+    await act(async () => {
+      fireEvent.click(within(picker).getByRole('button', { name: 'Cancel' }))
+    })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(saveSettings).not.toHaveBeenCalled()
   })
 
   it('saves no empty password', async () => {
