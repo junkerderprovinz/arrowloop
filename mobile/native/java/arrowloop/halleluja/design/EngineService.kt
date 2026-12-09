@@ -668,6 +668,7 @@ class EngineService : Service() {
             .setOngoing(true)
             .setSilent(true)
             .setOnlyAlertOnce(true)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
         val first = shown(work)
         if (first != null) {
             val line = if (first.queued) getString(R.string.notify_queued) else progressLine(first, rate)
