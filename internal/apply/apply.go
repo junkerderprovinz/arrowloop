@@ -495,24 +495,8 @@ func RunVerified(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt
 	}
 
 	// Files both sides created identically need no transfer, only a record.
-	for _, act := range p.Agreed {
-		left, right := act.Names()
-		t.passed(spelled(act))
-		if err := t.steady(ctx, ends, []plan.Side{plan.Left, plan.Right}, func(ctx context.Context) error {
-			return rec.settleSeen(ctx, act.Path, left, right, [2]*scan.Entry{act.LeftNow, act.RightNow})
-		}); err != nil {
-			var dis *DisagreementError
-			if errors.As(err, &dis) || errors.As(err, new(*LostError)) {
-				return t.res, err
-			}
-			if ctx.Err() != nil {
-				return t.res, ctx.Err()
-			}
-			if gone := ends.gone(); gone != nil {
-				return t.res, gone
-			}
-			t.skip(act.Path, "", whyFailed(ends, couldHaveLocked(act), "record", "recordFailed", err))
-		}
+	if err := t.settleAgreed(ctx, ends, rec, p.Agreed, opt.Transfers); err != nil {
+		return t.res, err
 	}
 
 	for _, key := range p.Forget {
@@ -613,6 +597,77 @@ func (t *tally) forEach(ctx context.Context, ends Ends, acts []plan.Action, work
 					}
 					t.skip(act.Path, act.Dst.String(), whyFailed(ends, couldHaveLocked(act), act.Kind.String(), "stepFailed", err))
 				}
+			}
+		}()
+	}
+
+feed:
+	for _, act := range acts {
+		select {
+		case ch <- act:
+		case <-ctx.Done():
+			break feed
+		}
+	}
+	close(ch)
+	wg.Wait()
+	if err := t.fatalErr(); err != nil {
+		return err
+	}
+	return run.Err()
+}
+
+// settleAgreed records the pairs both sides already hold alike, up to workers
+// at a time, since each is a lookup on both sides and one after the other a
+// first run over two remote sides waits hours on round trips. A pair is counted
+// outside the retry after a lost connection, so the count stays within the
+// total.
+func (t *tally) settleAgreed(ctx context.Context, ends Ends, rec recorder, acts []plan.Action, workers int) error {
+	if len(acts) == 0 {
+		return nil
+	}
+	run := ctx
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	stop := func(err error) {
+		t.setFatal(err)
+		cancel()
+	}
+
+	ch := make(chan plan.Action)
+	var wg sync.WaitGroup
+	for range min(max(workers, 1), len(acts)) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for act := range ch {
+				if err := t.link.hold(ctx); err != nil {
+					if ctx.Err() == nil {
+						stop(err)
+					}
+					return
+				}
+				if ctx.Err() != nil {
+					return
+				}
+				left, right := act.Names()
+				t.passed(spelled(act))
+				err := t.steady(ctx, ends, []plan.Side{plan.Left, plan.Right}, func(ctx context.Context) error {
+					return rec.settleSeen(ctx, act.Path, left, right, [2]*scan.Entry{act.LeftNow, act.RightNow})
+				})
+				if err == nil || ctx.Err() != nil {
+					continue
+				}
+				var dis *DisagreementError
+				if errors.As(err, &dis) || errors.As(err, new(*LostError)) {
+					stop(err)
+					return
+				}
+				if gone := ends.gone(); gone != nil {
+					stop(gone)
+					return
+				}
+				t.skip(act.Path, "", whyFailed(ends, couldHaveLocked(act), "record", "recordFailed", err))
 			}
 		}()
 	}

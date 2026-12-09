@@ -3,13 +3,14 @@ import type { RunEvent } from '../lib/api'
 import { translateSide, useT } from '../lib/i18n'
 import { percent, progressShare } from '../lib/progressShare'
 import { stageKey } from '../lib/readingStage'
+import { stepKey } from '../lib/runStep'
 
 /**
- * What a run or a preview is doing: the stage while it reads, the file it is
- * on, a bar in the accent with its share, and its pace. A listing measured
- * against the last run stops short of full, since this one may hold more; with
- * nothing to measure against the bar is indeterminate. waiting is what the
- * line says before the first event.
+ * What a run or a preview is doing: the stage while it reads or the step a run
+ * works on, the file it is on, a bar in the accent with its share, and its
+ * pace. A listing measured against the last run stops short of full, since this
+ * one may hold more; with nothing to measure against the bar is indeterminate.
+ * waiting is what the line says before the first event.
  */
 export function JobProgress({ event, speed, waiting }: { event?: RunEvent; speed?: number; waiting: string }) {
   const { t, lang } = useT()
@@ -27,8 +28,11 @@ export function JobProgress({ event, speed, waiting }: { event?: RunEvent; speed
 
   return (
     <section className="glim-well flex flex-col gap-1.5 rounded-card p-4" aria-live="polite">
-      {event?.stage && <p className="text-subline text-stone-textSub">{t(stageKey(event.stage, event.side))}</p>}
-      {event?.kind === 'record' && <p className="text-subline text-stone-textSub">{t('progress.record')}</p>}
+      {(event?.stage || event?.phase === 'progress') && (
+        <p className="text-subline text-stone-textSub">
+          {t(event.stage ? stageKey(event.stage, event.side) : stepKey(event.kind, (speed ?? 0) > 0))}
+        </p>
+      )}
       {event?.path && (
         <p className="flex min-w-0 items-center gap-1.5 text-subline text-stone-textMuted">
           <span className="truncate font-mono" title={event.path}>
