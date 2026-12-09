@@ -54,9 +54,9 @@ export function PageActions({ children }: { children: ReactNode }) {
 }
 
 /**
- * One button in that corner. The one a page exists for is `primary` and the
- * only filled accent in the view. On a phone-narrow window every action shows
- * its glyph alone.
+ * One button in that corner. The one a page exists for is `primary`, the only
+ * filled accent in the view and the only one at the key size. On a
+ * phone-narrow window every action shows its glyph alone.
  */
 export function PageAction({
   label,
@@ -97,7 +97,7 @@ export function PageAction({
       disabled={disabled}
       busy={busy}
       title={title}
-      size="key"
+      size={primary ? 'key' : 'normal'}
       className={narrow ? 'glim-glyph-only' : undefined}
       {...(panel === undefined ? {} : { 'aria-haspopup': 'dialog' as const, 'aria-expanded': panel })}
     />

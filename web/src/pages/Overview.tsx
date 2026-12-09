@@ -166,6 +166,7 @@ export function Overview({
           <PageAction primary label={t('edit.add')} labelKey="edit.add" glyph={<IconAdd />} disabled={!config.jobs} onClick={add} />
         ) : running.length > 0 ? (
           <PageAction
+            primary
             label={t('jobs.stopAll')}
             labelKey="jobs.stopAll"
             glyph={<IconStop />}

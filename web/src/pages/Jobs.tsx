@@ -454,7 +454,7 @@ export function Jobs({
         <Menu
           label={t('list.more')}
           labelKey="list.more"
-          size="key"
+          corner
           items={[
             {
               label: t('groups.add'),

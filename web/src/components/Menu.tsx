@@ -36,6 +36,7 @@ export function Menu({
   hueIndex,
   glyph,
   size,
+  corner,
   glyphOnly,
 }: {
   label: string
@@ -43,14 +44,15 @@ export function Menu({
   items: MenuEntry[]
   hueIndex?: number
   glyph?: ReactNode
-  /** The key height, for a menu standing among the page actions. */
+  /** The key height, for a menu in a page's header. */
   size?: 'default' | 'key'
+  /** Among the page actions, where a phone shows the glyph alone, as theirs. */
+  corner?: boolean
   /** The glyph without its word, where a row has no room for words. */
   glyphOnly?: boolean
 }) {
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
-  // Among the page actions it shows its glyph alone on a phone, as they do.
   const narrow = useNarrow()
 
   // Button draws the control and has no props for these, so they are set on
@@ -62,7 +64,7 @@ export function Menu({
 
   return (
     <>
-      <IconAction ref={trigger} title={label} labelKey={labelKey} hueIndex={hueIndex} size={size} className={(size === 'key' && narrow) || glyphOnly ? 'glim-glyph-only' : ''} onClick={() => setOpen((was) => !was)}>
+      <IconAction ref={trigger} title={label} labelKey={labelKey} hueIndex={hueIndex} size={size} className={(corner && narrow) || glyphOnly ? 'glim-glyph-only' : ''} onClick={() => setOpen((was) => !was)}>
         {glyph}
       </IconAction>
       {open && <MenuPanel label={label} items={items} anchor={trigger} onClose={() => setOpen(false)} />}

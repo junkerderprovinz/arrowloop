@@ -255,7 +255,7 @@ export function Conflicts({
           <Menu
             label={t('list.more')}
             labelKey="list.more"
-            size="key"
+            corner
             items={CHOICES.map((choice) => ({
               label: t(choice.all),
               labelKey: choice.all,

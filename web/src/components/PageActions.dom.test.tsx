@@ -8,6 +8,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { NARROW_QUERY } from '../lib/narrow'
+import { Menu } from './Menu'
 import { PageAction, PageActions } from './PageActions'
 
 let narrow = false
@@ -30,6 +31,7 @@ function corner(onAdd = () => {}) {
   render(
     <main>
       <PageActions>
+        <Menu label="More" labelKey="list.more" corner items={[]} />
         <PageAction label="Register a drive" labelKey={null} glyph={<svg />} onClick={() => {}} />
         <PageAction primary label="Add" labelKey={null} glyph={<svg />} onClick={onAdd} />
       </PageActions>
@@ -62,6 +64,13 @@ describe('PageActions', () => {
     expect(screen.getByRole('button', { name: 'Register a drive' }).className).not.toContain('glim-btn--accent')
   })
 
+  it('gives only the action the page exists for the key size', () => {
+    corner()
+    expect(screen.getByRole('button', { name: 'Add' }).className).toContain('glim-btn-key')
+    expect(screen.getByRole('button', { name: 'Register a drive' }).className).not.toContain('glim-btn-key')
+    expect(screen.getByRole('button', { name: 'More' }).className).not.toContain('glim-btn-key')
+  })
+
   it('runs the action', () => {
     const onAdd = vi.fn()
     corner(onAdd)
@@ -80,6 +89,8 @@ describe('PageActions', () => {
     narrow = true
     corner()
     expect(screen.getByRole('button', { name: 'Add' }).className).toContain('glim-glyph-only')
+    expect(screen.getByRole('button', { name: 'Register a drive' }).className).toContain('glim-glyph-only')
+    expect(screen.getByRole('button', { name: 'More' }).className).toContain('glim-glyph-only')
   })
 })
 
