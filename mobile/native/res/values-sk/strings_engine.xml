@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Disk pravej strany nie je pripojený.</string>
     <string name="failure_unreachable">Server nebol dostupný.</string>
     <string name="failure_sign_in">Prihlásenie zlyhalo. Skontroluj používateľské meno, heslo alebo kľúč.</string>
+    <string name="failure_sign_in_not_renewed">Poskytovateľ neobnovil prihlásenie. Otvor cieľ, prihlás sa znova, potom ho otestuj a ulož. Ak má cieľ vlastné ID klienta a tajomstvo klienta, musí to byť dvojica, s ktorou bol token vytvorený.</string>
     <string name="failure_permission">Prístup bol zamietnutý: účet tam nesmie čítať ani zapisovať.</string>
     <string name="failure_no_file_access">ArrowLoop nesmie čítať priečinky v tomto telefóne. Zapnite „Prístup k súborom“ v časti Nastavenia.</string>
     <string name="failure_not_found">Priečinok, ktorý úloha potrebuje, neexistuje.</string>

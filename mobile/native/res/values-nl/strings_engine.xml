@@ -39,6 +39,7 @@
     <string name="failure_volume_right">De schijf van de rechterkant is niet aangesloten.</string>
     <string name="failure_unreachable">De server was niet bereikbaar.</string>
     <string name="failure_sign_in">Aanmelden is mislukt. Controleer de gebruikersnaam, het wachtwoord of de sleutel.</string>
+    <string name="failure_sign_in_not_renewed">De aanbieder heeft de aanmelding niet verlengd. Open het doel, meld je opnieuw aan en test en bewaar het daarna. Heeft het doel een eigen client-ID en clientgeheim, dan moeten dat het paar zijn waarmee het token is gemaakt.</string>
     <string name="failure_permission">De toegang werd geweigerd: het account mag daar niet lezen of schrijven.</string>
     <string name="failure_no_file_access">ArrowLoop mag de mappen op deze telefoon niet lezen. Zet \"Bestandstoegang\" aan in Instellingen.</string>
     <string name="failure_not_found">Een map die de taak nodig heeft, bestaat niet.</string>

@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Discul din partea dreaptă nu este conectat.</string>
     <string name="failure_unreachable">Serverul nu a putut fi contactat.</string>
     <string name="failure_sign_in">Autentificarea a eșuat. Verifică numele de utilizator, parola sau cheia.</string>
+    <string name="failure_sign_in_not_renewed">Furnizorul nu a reînnoit autentificarea. Deschide destinația, autentifică-te din nou, apoi testeaz-o și salveaz-o. Dacă destinația are propriul ID client și secret client, acestea trebuie să fie perechea cu care a fost creat tokenul.</string>
     <string name="failure_permission">Accesul a fost refuzat: contul nu are voie să citească sau să scrie acolo.</string>
     <string name="failure_no_file_access">ArrowLoop nu are voie să citească dosarele de pe acest telefon. Activează „Acces la fișiere” în Setări.</string>
     <string name="failure_not_found">Un dosar de care sarcina are nevoie nu există.</string>

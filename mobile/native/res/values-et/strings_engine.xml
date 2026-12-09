@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Parema poole ketas pole ühendatud.</string>
     <string name="failure_unreachable">Server ei olnud kättesaadav.</string>
     <string name="failure_sign_in">Sisselogimine ebaõnnestus. Kontrolli kasutajanime, parooli või võtit.</string>
+    <string name="failure_sign_in_not_renewed">Teenusepakkuja ei uuendanud sisselogimist. Ava sihtkoht, logi uuesti sisse, siis testi ja salvesta see. Kui sihtkohal on oma kliendi ID ja kliendi saladus, peavad need olema see paar, millega luba loodi.</string>
     <string name="failure_permission">Juurdepääs keelati: kontol pole lubatud seal lugeda ega kirjutada.</string>
     <string name="failure_no_file_access">ArrowLoop ei tohi selle telefoni kaustu lugeda. Lülita sisse „Juurdepääs failidele“ jaotises Seaded.</string>
     <string name="failure_not_found">Kausta, mida töö vajab, pole olemas.</string>

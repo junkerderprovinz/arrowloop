@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Disken på høyre side er ikke tilkoblet.</string>
     <string name="failure_unreachable">Serveren kunne ikke nås.</string>
     <string name="failure_sign_in">Innloggingen mislyktes. Sjekk brukernavnet, passordet eller nøkkelen.</string>
+    <string name="failure_sign_in_not_renewed">Leverandøren fornyet ikke innloggingen. Åpne målet, logg inn på nytt, og test og lagre det deretter. Hvis målet har egen klient-ID og klienthemmelighet, må de være paret tokenet ble laget med.</string>
     <string name="failure_permission">Tilgang ble nektet: kontoen har ikke lov til å lese eller skrive der.</string>
     <string name="failure_no_file_access">ArrowLoop har ikke lov til å lese mappene på denne telefonen. Slå på «Filtilgang» under Innstillinger.</string>
     <string name="failure_not_found">En mappe som jobben trenger, finnes ikke.</string>

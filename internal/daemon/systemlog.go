@@ -33,6 +33,7 @@ var unreached = map[string]bool{
 	failure.SignInFailed:         true,
 	failure.NoCredentials:        true,
 	failure.SignInAgain:          true,
+	failure.SignInNotRenewed:     true,
 	failure.TwoFactorRefused:     true,
 	failure.HostKeyChanged:       true,
 	failure.TooManyLogins:        true,

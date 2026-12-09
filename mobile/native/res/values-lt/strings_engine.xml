@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Dešiniosios pusės diskas neprijungtas.</string>
     <string name="failure_unreachable">Serverio nepavyko pasiekti.</string>
     <string name="failure_sign_in">Prisijungti nepavyko. Patikrink naudotojo vardą, slaptažodį arba raktą.</string>
+    <string name="failure_sign_in_not_renewed">Paslaugų teikėjas neatnaujino prisijungimo. Atverk paskirtį, prisijunk iš naujo, tada ją išbandyk ir išsaugok. Jei paskirtis turi savo kliento ID ir kliento paslaptį, jie turi būti ta pora, su kuria buvo sukurtas raktas.</string>
     <string name="failure_permission">Prieiga atmesta: paskyra neturi teisės ten skaityti ar rašyti.</string>
     <string name="failure_no_file_access">ArrowLoop negali skaityti šio telefono aplankų. Įjunkite „Prieiga prie failų“ skiltyje Nustatymai.</string>
     <string name="failure_not_found">Aplanko, kurio reikia užduočiai, nėra.</string>

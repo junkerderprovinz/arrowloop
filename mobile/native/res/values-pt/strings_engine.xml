@@ -39,6 +39,7 @@
     <string name="failure_volume_right">O disco do lado direito não está ligado.</string>
     <string name="failure_unreachable">Não foi possível alcançar o servidor.</string>
     <string name="failure_sign_in">O início de sessão falhou. Verifica o nome de utilizador, a palavra-passe ou a chave.</string>
+    <string name="failure_sign_in_not_renewed">O fornecedor não renovou o início de sessão. Abre o destino, inicia sessão outra vez e depois testa-o e guarda-o. Se o destino tiver um ID de cliente e um segredo do cliente próprios, têm de ser o par com que o token foi criado.</string>
     <string name="failure_permission">O acesso foi recusado: a conta não pode ler nem escrever ali.</string>
     <string name="failure_no_file_access">O ArrowLoop não tem permissão para ler as pastas deste telemóvel. Ativa «Acesso aos ficheiros» em Definições.</string>
     <string name="failure_not_found">Uma pasta de que a tarefa precisa não existe.</string>

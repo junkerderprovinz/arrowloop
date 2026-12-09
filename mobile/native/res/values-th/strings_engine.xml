@@ -39,6 +39,7 @@
     <string name="failure_volume_right">ดิสก์ของฝั่งขวาไม่ได้ต่ออยู่</string>
     <string name="failure_unreachable">ติดต่อเซิร์ฟเวอร์ไม่ได้</string>
     <string name="failure_sign_in">เข้าสู่ระบบไม่สำเร็จ ตรวจสอบชื่อผู้ใช้ รหัสผ่าน หรือคีย์</string>
+    <string name="failure_sign_in_not_renewed">ผู้ให้บริการไม่ต่ออายุการเข้าสู่ระบบ เปิดปลายทาง ลงชื่อเข้าใหม่ แล้วทดสอบและบันทึก หากปลายทางมีรหัสไคลเอนต์และรหัสลับไคลเอนต์ของตัวเอง ต้องเป็นคู่เดียวกับที่ใช้สร้างโทเคน</string>
     <string name="failure_permission">การเข้าถึงถูกปฏิเสธ: บัญชีนี้ไม่มีสิทธิ์อ่านหรือเขียนที่นั่น</string>
     <string name="failure_no_file_access">ArrowLoop ไม่ได้รับอนุญาตให้อ่านโฟลเดอร์ในเครื่องนี้ เปิด \"การเข้าถึงไฟล์\" ในตั้งค่า</string>
     <string name="failure_not_found">ไม่มีโฟลเดอร์ที่งานนี้ต้องใช้</string>

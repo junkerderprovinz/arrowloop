@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Disk pravé strany není připojen.</string>
     <string name="failure_unreachable">Server nebyl dostupný.</string>
     <string name="failure_sign_in">Přihlášení selhalo. Zkontroluj uživatelské jméno, heslo nebo klíč.</string>
+    <string name="failure_sign_in_not_renewed">Poskytovatel přihlášení neobnovil. Otevři cíl, přihlas se znovu, pak ho otestuj a ulož. Pokud má cíl vlastní ID klienta a tajemství klienta, musí to být dvojice, se kterou byl token vytvořen.</string>
     <string name="failure_permission">Přístup byl odepřen: účet tam nesmí číst ani zapisovat.</string>
     <string name="failure_no_file_access">ArrowLoop nesmí číst složky v tomto telefonu. Zapněte „Přístup k souborům“ v části Nastavení.</string>
     <string name="failure_not_found">Složka, kterou úloha potřebuje, neexistuje.</string>

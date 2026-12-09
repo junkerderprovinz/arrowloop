@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Labās puses disks nav pievienots.</string>
     <string name="failure_unreachable">Serveri neizdevās sasniegt.</string>
     <string name="failure_sign_in">Pieteikšanās neizdevās. Pārbaudi lietotājvārdu, paroli vai atslēgu.</string>
+    <string name="failure_sign_in_not_renewed">Pakalpojumu sniedzējs neatjaunoja pieteikšanos. Atver galamērķi, piesakies vēlreiz, tad pārbaudi un saglabā to. Ja galamērķim ir savs klienta ID un klienta noslēpums, tiem jābūt tam pārim, ar kuru tika izveidota pilnvara.</string>
     <string name="failure_permission">Piekļuve liegta: kontam nav atļauts tur lasīt vai rakstīt.</string>
     <string name="failure_no_file_access">ArrowLoop nedrīkst lasīt šī tālruņa mapes. Ieslēdz “Piekļuve failiem” sadaļā Iestatījumi.</string>
     <string name="failure_not_found">Mape, kas vajadzīga uzdevumam, nepastāv.</string>

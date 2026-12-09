@@ -94,6 +94,7 @@
     <string name="failure_volume_right">The drive of the right side is not plugged in.</string>
     <string name="failure_unreachable">The server could not be reached.</string>
     <string name="failure_sign_in">Signing in failed. Check the user name, the password or the key.</string>
+    <string name="failure_sign_in_not_renewed">The provider would not renew the sign-in. Open the target, sign in again, then test it and save it. If the target has its own client ID and secret, they have to be the pair the token was made with.</string>
     <string name="failure_permission">Access was denied: the account may not read or write there.</string>
     <string name="failure_no_file_access">ArrowLoop is not allowed to read the folders on this phone. Turn on File access in Settings.</string>
     <string name="failure_not_found">A folder the job needs does not exist.</string>

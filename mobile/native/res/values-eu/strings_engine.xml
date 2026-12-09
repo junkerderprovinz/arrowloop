@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Eskuineko aldeko diskoa ez dago konektatuta.</string>
     <string name="failure_unreachable">Ezin izan da zerbitzarira iritsi.</string>
     <string name="failure_sign_in">Saioa hasteak huts egin du. Egiaztatu erabiltzaile-izena, pasahitza edo gakoa.</string>
+    <string name="failure_sign_in_not_renewed">Hornitzaileak ez du saio-hasiera berritu. Ireki helburua, hasi saioa berriro, eta gero probatu eta gorde. Helburuak bezeroaren ID eta sekretu propioak baditu, tokena sortzeko erabilitako bikotea izan behar dute.</string>
     <string name="failure_permission">Sarbidea ukatu da: kontuak ezin du han irakurri edo idatzi.</string>
     <string name="failure_no_file_access">ArrowLoopek ezin ditu telefono honetako karpetak irakurri. Aktibatu «Fitxategietarako sarbidea» Ezarpenak atalean.</string>
     <string name="failure_not_found">Lanak behar duen karpeta bat ez dago.</string>

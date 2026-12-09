@@ -39,6 +39,7 @@
     <string name="failure_volume_right">قرص الجانب الأيمن غير موصول.</string>
     <string name="failure_unreachable">تعذّر الوصول إلى الخادم.</string>
     <string name="failure_sign_in">فشل تسجيل الدخول. تحقّق من اسم المستخدم أو كلمة المرور أو المفتاح.</string>
+    <string name="failure_sign_in_not_renewed">رفض المزوّد تجديد تسجيل الدخول. افتح الوجهة، وسجّل الدخول من جديد، ثم اختبرها واحفظها. إذا كان للوجهة معرّف عميل وسر عميل خاصّان بها، فيجب أن يكونا الزوج نفسه الذي أُنشئ به الرمز.</string>
     <string name="failure_permission">رُفض الوصول: لا يحق للحساب القراءة أو الكتابة هناك.</string>
     <string name="failure_no_file_access">لا يُسمح لـ ArrowLoop بقراءة المجلدات على هذا الهاتف. فعّل «الوصول إلى الملفات» في الإعدادات.</string>
     <string name="failure_not_found">مجلد تحتاجه المهمة غير موجود.</string>

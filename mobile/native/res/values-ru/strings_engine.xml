@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Диск правой стороны не подключён.</string>
     <string name="failure_unreachable">Не удалось связаться с сервером.</string>
     <string name="failure_sign_in">Не удалось войти. Проверь имя пользователя, пароль или ключ.</string>
+    <string name="failure_sign_in_not_renewed">Провайдер не продлил вход. Открой назначение, войди заново, затем проверь и сохрани его. Если у назначения свои ID клиента и секрет клиента, это должна быть та пара, с которой был создан токен.</string>
     <string name="failure_permission">Доступ запрещён: у учётной записи нет права читать или записывать там.</string>
     <string name="failure_no_file_access">ArrowLoop не может читать папки на этом телефоне. Включите «Доступ к файлам» в разделе Настройки.</string>
     <string name="failure_not_found">Папки, которая нужна заданию, не существует.</string>

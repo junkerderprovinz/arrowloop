@@ -39,6 +39,7 @@
     <string name="failure_volume_right">El disc de la banda dreta no està connectat.</string>
     <string name="failure_unreachable">No s\'ha pogut arribar al servidor.</string>
     <string name="failure_sign_in">L\'inici de sessió ha fallat. Comprova el nom d\'usuari, la contrasenya o la clau.</string>
+    <string name="failure_sign_in_not_renewed">El proveïdor no ha renovat l\'inici de sessió. Obre la destinació, torna a iniciar la sessió i després prova-la i desa-la. Si la destinació té el seu propi ID de client i secret de client, han de ser la parella amb què es va crear el testimoni.</string>
     <string name="failure_permission">S\'ha denegat l\'accés: el compte no hi pot llegir ni escriure.</string>
     <string name="failure_no_file_access">ArrowLoop no té permís per llegir les carpetes d\'aquest telèfon. Activa «Accés als fitxers» a Configuració.</string>
     <string name="failure_not_found">No existeix una carpeta que la tasca necessita.</string>

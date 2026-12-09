@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Disken på højre side er ikke tilsluttet.</string>
     <string name="failure_unreachable">Serveren kunne ikke nås.</string>
     <string name="failure_sign_in">Login mislykkedes. Tjek brugernavnet, adgangskoden eller nøglen.</string>
+    <string name="failure_sign_in_not_renewed">Udbyderen fornyede ikke login. Åbn målet, log ind igen, og test og gem det derefter. Hvis målet har sit eget klient-id og sin egen klienthemmelighed, skal de være det par, loginnøglen blev lavet med.</string>
     <string name="failure_permission">Adgang blev nægtet: kontoen må ikke læse eller skrive der.</string>
     <string name="failure_no_file_access">ArrowLoop må ikke læse mapperne på denne telefon. Slå \"Filadgang\" til under Indstillinger.</string>
     <string name="failure_not_found">En mappe, som jobbet skal bruge, findes ikke.</string>

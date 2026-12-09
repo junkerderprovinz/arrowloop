@@ -39,6 +39,7 @@
     <string name="failure_volume_right">右側のドライブが接続されていません。</string>
     <string name="failure_unreachable">サーバーに接続できませんでした。</string>
     <string name="failure_sign_in">サインインに失敗しました。ユーザー名、パスワード、またはキーを確認してください。</string>
+    <string name="failure_sign_in_not_renewed">プロバイダーがサインインを更新しませんでした。接続先を開いてもう一度サインインし、テストして保存してください。接続先に独自のクライアント ID とクライアント シークレットがある場合は、トークンを作成したときと同じ組み合わせである必要があります。</string>
     <string name="failure_permission">アクセスが拒否されました。このアカウントには、そこで読み書きする権限がありません。</string>
     <string name="failure_no_file_access">ArrowLoop はこの端末のフォルダーを読み取れません。設定で「ファイルへのアクセス」をオンにしてください。</string>
     <string name="failure_not_found">ジョブに必要なフォルダーが存在しません。</string>
