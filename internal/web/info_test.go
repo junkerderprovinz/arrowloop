@@ -318,11 +318,10 @@ func TestTheBugReportShowsTheHomeFolderOfASharedOrBackupFolderAsATilde(t *testin
 	if runtime.GOOS == "windows" {
 		pics = "C:/Users/Anna Berger/Pictures"
 	}
-	h := engineFor(t, `{"shares":[{"id":"pics","path":"`+pics+`"}],`+
+	// Set in the config, since saving it over the API makes the backup folder,
+	// which a CI runner may not.
+	h := engineFor(t, `{"shares":[{"id":"pics","path":"`+pics+`"}],"autoBackup":{"folder":"/home/anna/backups"},`+
 		`"jobs":[{"name":"photos","left":"%[1]s/left","right":"%[1]s/right","state":"%[1]s/photos.db"}]}`)
-	if resp, body := putJSON(t, h.srv, "/api/settings", `{"autoBackup":{"folder":"/home/anna/backups"}}`); resp.StatusCode != http.StatusOK {
-		t.Fatalf("save settings: %s %s", resp.Status, body)
-	}
 	text := bugReport(t, h)
 	if strings.Contains(text, "anna") || strings.Contains(text, "Anna Berger") {
 		t.Errorf("the report names the person:\n%s", text)
