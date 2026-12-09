@@ -15,6 +15,7 @@ import (
 	"github.com/rclone/rclone/fs/accounting"
 
 	"github.com/junkerderprovinz/arrowloop/internal/apply"
+	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/filter"
 	"github.com/junkerderprovinz/arrowloop/internal/pathid"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
@@ -349,6 +350,9 @@ func leaveUnread(left, right *scan.Listing, visible map[string]state.Entry, fold
 // listing cannot know its own length, so it reports against expect, the number
 // of files the side is thought to hold.
 func readSide(ctx context.Context, side plan.Side, f fs.Fs, opt scan.Options, expect int) (*scan.Listing, []plan.Skip, error) {
+	if err := answers(ctx, f); err != nil {
+		return nil, nil, fmt.Errorf("the %s side could not be reached: %w", side, err)
+	}
 	listing, err := scan.List(scan.ForSide(ctx, side.String(), expect, true), f, opt)
 	if err != nil {
 		if root, local := apply.LocalPath(f, ""); local && errors.Is(err, scan.ErrGone) {
@@ -364,6 +368,41 @@ func readSide(ctx context.Context, side plan.Side, f fs.Fs, opt scan.Options, ex
 		})
 	}
 	return listing, skips, nil
+}
+
+// answers gives a side on a server one connect timeout and a quarter to reply
+// to a single lookup, since rclone tries a silent server ten times over and
+// waits out the connect timeout each time. Any reply, even an error, lets the
+// listing go ahead.
+func answers(ctx context.Context, f fs.Fs) error {
+	if _, local := apply.LocalPath(f, ""); local {
+		return nil
+	}
+	wait := time.Duration(fs.GetConfig(ctx).ConnectTimeout) * 5 / 4
+	probe, cancel := context.WithTimeout(ctx, wait)
+	defer cancel()
+	done := make(chan error, 1)
+	// In a goroutine, since rclone keeps dialling an SFTP server that never
+	// answers long past the context's deadline.
+	go func() {
+		_, err := f.NewObject(probe, scan.MetaDir)
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		if err == nil {
+			return nil
+		}
+		if f := failure.OfError(err); f != nil && f.Code == failure.Unreachable {
+			return err
+		}
+		return nil
+	case <-probe.Done():
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		return fmt.Errorf("no answer within %s", wait)
+	}
 }
 
 // away refuses a side on this machine whose folder is not there while the
