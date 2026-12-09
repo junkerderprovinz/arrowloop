@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -312,7 +313,12 @@ func TestTheBugReportShowsAHomeFolderAsATilde(t *testing.T) {
 }
 
 func TestTheBugReportShowsTheHomeFolderOfASharedOrBackupFolderAsATilde(t *testing.T) {
-	h := engineFor(t, `{"shares":[{"id":"pics","path":"C:/Users/Anna Berger/Pictures"}],`+
+	// A shared folder has to be a full path on the system it runs on.
+	pics := "/home/anna/Pictures"
+	if runtime.GOOS == "windows" {
+		pics = "C:/Users/Anna Berger/Pictures"
+	}
+	h := engineFor(t, `{"shares":[{"id":"pics","path":"`+pics+`"}],`+
 		`"jobs":[{"name":"photos","left":"%[1]s/left","right":"%[1]s/right","state":"%[1]s/photos.db"}]}`)
 	if resp, body := putJSON(t, h.srv, "/api/settings", `{"autoBackup":{"folder":"/home/anna/backups"}}`); resp.StatusCode != http.StatusOK {
 		t.Fatalf("save settings: %s %s", resp.Status, body)

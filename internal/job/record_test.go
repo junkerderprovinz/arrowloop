@@ -88,9 +88,11 @@ func TestManyJobsOverOneTreeLoadQuickly(t *testing.T) {
 		}
 		jobs = append(jobs, ringJob(dir, sub, "a/"+sub, "b/"+sub, ""))
 	}
+	// A pairwise lookup of records takes about 25 s here, and a Windows runner
+	// needs over 3 s even without one.
 	started := time.Now()
 	cfg := loadRing(t, jobs...)
-	if took := time.Since(started); took > 3*time.Second {
+	if took := time.Since(started); took > 10*time.Second {
 		t.Errorf("loading %d jobs took %v", len(cfg.Jobs), took)
 	}
 	for _, j := range cfg.Jobs {

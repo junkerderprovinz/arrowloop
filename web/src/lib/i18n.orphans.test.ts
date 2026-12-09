@@ -40,6 +40,9 @@ const CORPUS = [...sourceFiles(SRC), ...sourceFiles(MOBILE)]
   .map((p) => readFileSync(p, 'utf8'))
   .join('\n')
 
+/** Every run of text between two matching quotes, so a key costs one lookup and not a pass over the tree. */
+const QUOTED = new Set(Array.from(CORPUS.matchAll(/(?<=(["']))[^"'\n\\]+(?=\1)/g), (m) => m[0]))
+
 /**
  * The dynamic scan also reads i18n.ts, whose finding renderer builds
  * `finding.${code}`. That is safe because a template has to contain `${`, and
@@ -80,12 +83,7 @@ describe('translation keys', () => {
   })
 
   it('carries no en key that nothing in the tree renders', () => {
-    const orphans = Object.keys(en).filter(
-      (key) =>
-        !CORPUS.includes(`"${key}"`) &&
-        !CORPUS.includes(`'${key}'`) &&
-        !DYNAMIC.some((r) => r.test(key)),
-    )
+    const orphans = Object.keys(en).filter((key) => !QUOTED.has(key) && !DYNAMIC.some((r) => r.test(key)))
     expect(
       orphans,
       `these keys are carried by all 42 locale tables and rendered by nothing: ${orphans.join(', ')}. ` +
