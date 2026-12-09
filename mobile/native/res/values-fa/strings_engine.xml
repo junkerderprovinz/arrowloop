@@ -58,4 +58,19 @@
     <string name="plugin_blurb_all">اجرای همه کارها</string>
     <string name="notify_start_refused">موتور شروعی را که اتوماسیونت خواسته بود رد کرد (HTTP %1$d). کار را در ArrowLoop شروع کن تا علتش را ببینی.</string>
     <string name="notify_start_unreachable">وقتی اتوماسیونت شروعی خواست، موتور پاسخ نداد. یک بار ArrowLoop را باز کن و کارت موتور همگام‌سازی را ببین.</string>
+
+    <string name="notify_preview">پیش‌نمایش %1$s</string>
+    <string name="notify_list_left">در حال خواندن سمت چپ</string>
+    <string name="notify_list_right">در حال خواندن سمت راست</string>
+    <string name="notify_compare">در حال مقایسهٔ دو سمت</string>
+    <string name="notify_of">%1$s از %2$s</string>
+    <string name="notify_about">%1$s از حدود %2$s</string>
+    <string name="notify_found">%1$s پیدا شد</string>
+    <string name="notify_rate">%1$s پرونده/ثانیه</string>
+    <string name="notify_starting">در حال آغاز</string>
+    <string name="notify_more">%1$d مورد دیگر</string>
+
+    <string name="notify_syncing">همگام‌سازی %1$s</string>
+    <string name="notify_queued">در انتظار تمام شدن کاری دیگر.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

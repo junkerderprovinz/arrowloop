@@ -58,4 +58,19 @@
     <string name="plugin_blurb_all">Jalankan semua tugas</string>
     <string name="notify_start_refused">Enjin menolak permintaan mula daripada automasi anda (HTTP %1$d). Mulakan tugas itu dalam ArrowLoop untuk melihat sebabnya.</string>
     <string name="notify_start_unreachable">Enjin tidak menjawab apabila automasi anda meminta untuk bermula. Buka ArrowLoop sekali dan semak kad Enjin penyegerakan.</string>
+
+    <string name="notify_preview">Pratonton %1$s</string>
+    <string name="notify_list_left">Membaca sisi kiri</string>
+    <string name="notify_list_right">Membaca sisi kanan</string>
+    <string name="notify_compare">Membandingkan kedua-dua sisi</string>
+    <string name="notify_of">%1$s daripada %2$s</string>
+    <string name="notify_about">%1$s daripada kira-kira %2$s</string>
+    <string name="notify_found">%1$s ditemui</string>
+    <string name="notify_rate">%1$s fail/s</string>
+    <string name="notify_starting">Memulakan</string>
+    <string name="notify_more">+%1$d lagi</string>
+
+    <string name="notify_syncing">Menyegerakkan %1$s</string>
+    <string name="notify_queued">Menunggu tugas lain selesai.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

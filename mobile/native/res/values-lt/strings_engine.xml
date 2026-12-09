@@ -58,4 +58,19 @@
     <string name="plugin_blurb_all">Paleisti visas užduotis</string>
     <string name="notify_start_refused">Variklis atmetė paleidimą, kurio paprašė jūsų automatizavimas (HTTP %1$d). Paleiskite užduotį ArrowLoop ir pamatysite kodėl.</string>
     <string name="notify_start_unreachable">Variklis neatsakė, kai jūsų automatizavimas paprašė paleidimo. Atidarykite ArrowLoop vieną kartą ir pažiūrėkite sinchronizavimo variklio kortelę.</string>
+
+    <string name="notify_preview">%1$s peržiūra</string>
+    <string name="notify_list_left">Skaitoma kairioji pusė</string>
+    <string name="notify_list_right">Skaitoma dešinioji pusė</string>
+    <string name="notify_compare">Lyginamos abi pusės</string>
+    <string name="notify_of">%1$s iš %2$s</string>
+    <string name="notify_about">%1$s iš maždaug %2$s</string>
+    <string name="notify_found">Rasta: %1$s</string>
+    <string name="notify_rate">%1$s failų/s</string>
+    <string name="notify_starting">Paleidžiama</string>
+    <string name="notify_more">dar %1$d</string>
+
+    <string name="notify_syncing">Sinchronizuojama: %1$s</string>
+    <string name="notify_queued">Laukia, kol baigsis kita užduotis.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

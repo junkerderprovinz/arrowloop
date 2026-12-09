@@ -110,10 +110,8 @@ describe('the accent row', () => {
 })
 
 describe('the ground tone', () => {
-  it('stands right under the accent and follows it until a colour is picked', () => {
+  it('follows the accent until a colour is picked', () => {
     render(<LookPage {...props()} />)
-    const labels = glimLabels()
-    expect(labels.indexOf('Ground tone')).toBe(labels.indexOf('Accent color') + 1)
     const row = screen.getByRole('radiogroup', { name: 'Ground tone' })
     const radios = within(row).getAllByRole('radio')
     expect(radios).toHaveLength(9)
@@ -130,6 +128,22 @@ describe('the ground tone', () => {
     expect(onTone).toHaveBeenLastCalledWith('#6FDC8C')
     fireEvent.click(within(row).getByRole('radio', { name: 'Like the accent' }))
     expect(onTone).toHaveBeenLastCalledWith(undefined)
+  })
+
+  it('keeps its colours in the colours card, right under the accent', () => {
+    render(<LookPage {...props()} />)
+    const card = (el: HTMLElement) => el.closest('[data-glim="Card"]')
+    const tone = screen.getByRole('radiogroup', { name: 'Ground tone' })
+    expect(card(tone)).toBe(card(screen.getByRole('radiogroup', { name: 'Accent color' })))
+    const labels = glimLabels()
+    expect(labels.lastIndexOf('Ground tone')).toBe(labels.indexOf('Accent color') + 1)
+  })
+
+  it('sets its strength in the first card, beside the design it tints', () => {
+    render(<LookPage {...props()} />)
+    const card = (el: HTMLElement) => el.closest('[data-glim="Card"]')
+    const strength = screen.getByRole('tablist', { name: 'Strength' })
+    expect(card(strength)).toBe(card(screen.getByRole('tablist', { name: 'Design' })))
   })
 
   it('stays in reach while the rainbow is on', () => {

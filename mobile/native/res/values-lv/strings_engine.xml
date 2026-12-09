@@ -58,4 +58,19 @@
     <string name="plugin_blurb_all">Palaist visus uzdevumus</string>
     <string name="notify_start_refused">Dzinējs noraidīja palaišanu, ko lūdza jūsu automatizācija (HTTP %1$d). Palaidiet uzdevumu ArrowLoop, lai redzētu, kāpēc.</string>
     <string name="notify_start_unreachable">Dzinējs neatbildēja, kad jūsu automatizācija lūdza palaišanu. Atveriet ArrowLoop vienreiz un apskatiet sinhronizācijas dzinēja karti.</string>
+
+    <string name="notify_preview">%1$s priekšskatījums</string>
+    <string name="notify_list_left">Nolasa kreiso pusi</string>
+    <string name="notify_list_right">Nolasa labo pusi</string>
+    <string name="notify_compare">Salīdzina abas puses</string>
+    <string name="notify_of">%1$s no %2$s</string>
+    <string name="notify_about">%1$s no aptuveni %2$s</string>
+    <string name="notify_found">Atrasti: %1$s</string>
+    <string name="notify_rate">%1$s faili/s</string>
+    <string name="notify_starting">Palaiž</string>
+    <string name="notify_more">vēl %1$d</string>
+
+    <string name="notify_syncing">Sinhronizē: %1$s</string>
+    <string name="notify_queued">Gaida, kamēr beigsies cits uzdevums.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

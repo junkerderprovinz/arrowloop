@@ -41,6 +41,7 @@ vi.mock('../lib/api', () => ({
     forgetJobState: (name: string) => forgetJobState(name),
     checkJob: (name: string) => checkJob(name),
     plan: (name: string) => plan(name),
+    watch: () => () => undefined,
     verifyJob: () => Promise.resolve({ findings: [], truncated: false }),
     run: () => Promise.resolve({}),
     stopJob: () => Promise.resolve({ stopped: true }),

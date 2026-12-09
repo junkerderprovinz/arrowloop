@@ -58,4 +58,19 @@
     <string name="plugin_blurb_all">הרצת כל המשימות</string>
     <string name="notify_start_refused">המנוע דחה את ההפעלה שהאוטומציה ביקשה (HTTP %1$d). אפשר להפעיל את המשימה ב־ArrowLoop כדי לראות למה.</string>
     <string name="notify_start_unreachable">המנוע לא ענה כשהאוטומציה ביקשה הפעלה. אפשר לפתוח את ArrowLoop פעם אחת ולבדוק את כרטיס מנוע הסנכרון.</string>
+
+    <string name="notify_preview">תצוגה מקדימה של %1$s</string>
+    <string name="notify_list_left">קורא את הצד השמאלי</string>
+    <string name="notify_list_right">קורא את הצד הימני</string>
+    <string name="notify_compare">משווה בין שני הצדדים</string>
+    <string name="notify_of">%1$s מתוך %2$s</string>
+    <string name="notify_about">%1$s מתוך כ־%2$s</string>
+    <string name="notify_found">נמצאו %1$s</string>
+    <string name="notify_rate">%1$s קבצים/שנ׳</string>
+    <string name="notify_starting">מתחיל</string>
+    <string name="notify_more">ועוד %1$d</string>
+
+    <string name="notify_syncing">מסנכרן את %1$s</string>
+    <string name="notify_queued">ממתינה שמשימה אחרת תסתיים.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

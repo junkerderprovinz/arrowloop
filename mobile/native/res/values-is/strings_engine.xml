@@ -58,4 +58,19 @@
     <string name="plugin_blurb_all">Keyra öll verk</string>
     <string name="notify_start_refused">Vélin hafnaði ræsingunni sem sjálfvirknin þín bað um (HTTP %1$d). Ræstu verkið í ArrowLoop til að sjá af hverju.</string>
     <string name="notify_start_unreachable">Vélin svaraði ekki þegar sjálfvirknin þín bað um ræsingu. Opnaðu ArrowLoop einu sinni og skoðaðu spjaldið Samstillingarvél.</string>
+
+    <string name="notify_preview">Forskoðun á %1$s</string>
+    <string name="notify_list_left">Les vinstri hlið</string>
+    <string name="notify_list_right">Les hægri hlið</string>
+    <string name="notify_compare">Ber saman báðar hliðar</string>
+    <string name="notify_of">%1$s af %2$s</string>
+    <string name="notify_about">%1$s af um %2$s</string>
+    <string name="notify_found">%1$s fundust</string>
+    <string name="notify_rate">%1$s skrár/sek</string>
+    <string name="notify_starting">Ræsi</string>
+    <string name="notify_more">+%1$d í viðbót</string>
+
+    <string name="notify_syncing">Samstilli %1$s</string>
+    <string name="notify_queued">Bíður eftir að annað verk klárist.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

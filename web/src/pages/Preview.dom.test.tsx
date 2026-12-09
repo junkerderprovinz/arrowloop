@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { Plan, Resolution } from '../lib/api'
+import type { Plan, Resolution, RunEvent } from '../lib/api'
 
 const plan: Plan = {
   actions: [
@@ -27,12 +27,17 @@ class ApiError extends Error {
     super(message)
   }
 }
-let planned = () => Promise.resolve(plan)
+let planned = (_signal?: AbortSignal) => Promise.resolve(plan)
+let emit: (ev: RunEvent) => void = () => undefined
 
 vi.mock('../lib/api', () => ({
   ApiError,
   api: {
-    plan: () => planned(),
+    plan: (_job: string, signal?: AbortSignal) => planned(signal),
+    watch: (on: (ev: RunEvent) => void) => {
+      emit = on
+      return () => undefined
+    },
     run: (job: string, only?: string[], resolve?: Record<string, Resolution>, shown?: unknown) =>
       run(job, only, resolve, shown),
   },
@@ -49,6 +54,58 @@ globalThis.ResizeObserver ??= class {
 afterEach(cleanup)
 
 describe('the preview', () => {
+  it('shows how far it has read while it works out the plan', async () => {
+    planned = () => new Promise(() => undefined)
+    try {
+      render(<Preview job="docs" onDone={() => undefined} />)
+      await screen.findByText(/Working out what would happen/)
+
+      act(() => emit({ job: 'docs', phase: 'previewing', stage: 'list', side: 'left', done: 120 }))
+      expect(await screen.findByText('Reading the left side')).toBeTruthy()
+      expect(screen.getByText('120 found')).toBeTruthy()
+
+      act(() => emit({ job: 'docs', phase: 'previewing', stage: 'compare', done: 30, total: 120 }))
+      expect(await screen.findByText('Comparing both sides')).toBeTruthy()
+      expect(screen.getByText('30 of 120 · 25%')).toBeTruthy()
+      expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('30')
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+
+  it('keeps to its own job and leaves the runs to the job page', async () => {
+    planned = () => new Promise(() => undefined)
+    try {
+      render(<Preview job="docs" onDone={() => undefined} />)
+      await screen.findByText(/Working out what would happen/)
+      act(() => {
+        emit({ job: 'photos', phase: 'previewing', stage: 'list', side: 'left', done: 5 })
+        emit({ job: 'docs', phase: 'progress', stage: 'list', side: 'right', done: 7 })
+      })
+      expect(screen.queryByText('Reading the left side')).toBeNull()
+      expect(screen.queryByText('Reading the right side')).toBeNull()
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+
+  it('stops working out the plan when it is left', async () => {
+    let asked: AbortSignal | undefined
+    planned = (signal) => {
+      asked = signal
+      return new Promise(() => undefined)
+    }
+    try {
+      const { unmount } = render(<Preview job="docs" onDone={() => undefined} />)
+      await screen.findByText(/Working out what would happen/)
+      expect(asked?.aborted).toBe(false)
+      unmount()
+      expect(asked?.aborted).toBe(true)
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+
   it('runs each ticked row as what it showed, not only by its path', async () => {
     render(<Preview job="docs" onDone={() => undefined} />)
     fireEvent.click(await screen.findByRole('button', { name: /Run 2 of 2/ }))
