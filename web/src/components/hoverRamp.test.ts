@@ -73,6 +73,7 @@ describe('hover colour', () => {
   })
 
   it('lights everything under the pointer in the accent hover', () => {
-    expect(offenders(), `grey hover at: ${offenders().join(', ')}`).toEqual([])
+    const found = offenders()
+    expect(found, `grey hover at: ${found.join(', ')}`).toEqual([])
   })
 })
