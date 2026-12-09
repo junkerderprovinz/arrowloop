@@ -283,8 +283,9 @@ func watched(ctx context.Context, dst, src fs.Fs, remote string, send func(conte
 	})
 	done := make(chan struct{})
 	defer close(done)
+	stall := stallAfter
 	go func() {
-		tick := time.NewTicker(stallAfter / 6)
+		tick := time.NewTicker(stall / 6)
 		defer tick.Stop()
 		last, since := int64(-1), time.Now()
 		for {
@@ -297,8 +298,8 @@ func watched(ctx context.Context, dst, src fs.Fs, remote string, send func(conte
 					last, since = bytes, now
 					continue
 				}
-				if now.Sub(since) >= stallAfter {
-					cancel(&stalledError{Path: remote, After: stallAfter})
+				if now.Sub(since) >= stall {
+					cancel(&stalledError{Path: remote, After: stall})
 					return
 				}
 			}

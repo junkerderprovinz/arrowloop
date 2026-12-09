@@ -353,8 +353,8 @@ github.com/junkerderprovinz/ironwood v0.0.0-20261205173028-d719156ed138 h1:yah/T
 github.com/junkerderprovinz/ironwood v0.0.0-20261205173028-d719156ed138/go.mod h1:JN7NP9adl/mqiyZVyDZlPgoDEv/97Fl0GchQSwxt4GM=
 github.com/junkerderprovinz/parleyport v1.5.1-0.20261207192222-899653af6e6c h1:j5ilxrH+fc6AhpRMNehSSwumaULbiCqgrCh3sny86oQ=
 github.com/junkerderprovinz/parleyport v1.5.1-0.20261207192222-899653af6e6c/go.mod h1:Tn6fA0DXvO3rlWmy3zTL/3vyblaqgBMGqmyX8U9YrBs=
-github.com/junkerderprovinz/rclone v1.76.1-0.20261204230239-c9943b39e00e h1:VktHCZWsQdultAFUjfnUKhHf2l7y33iLfhbQCow5P5A=
-github.com/junkerderprovinz/rclone v1.76.1-0.20261204230239-c9943b39e00e/go.mod h1:PoNZIA6Rv+01jY+WxLTz08i/QBEPz/6L5s1aD24Z5tc=
+github.com/junkerderprovinz/rclone v1.76.1-0.20261209035158-0a44085433aa h1:+Dzs8dFh0q6N95Ht9UHt4ZGETilHSKfxLzVJ4AdG2hY=
+github.com/junkerderprovinz/rclone v1.76.1-0.20261209035158-0a44085433aa/go.mod h1:PoNZIA6Rv+01jY+WxLTz08i/QBEPz/6L5s1aD24Z5tc=
 github.com/junkerderprovinz/yggdrasil-go v0.5.16-0.20261205173846-3dd8905ccb0d h1:GpR/Csx+lmxi/zxiUH5aNWI1KGxumN4N2nBoNrvqvmM=
 github.com/junkerderprovinz/yggdrasil-go v0.5.16-0.20261205173846-3dd8905ccb0d/go.mod h1:dlVAts8OV//KyffLjtx3GG+n9PLesmcJYVbXqWplslw=
 github.com/junkerderprovinz/yggstack v0.0.0-20261205174214-d93c1f39d1b9 h1:MBi0U/OsLIa5THjSTRdkspxsKBlHhhHWTT4M5M2SyjI=

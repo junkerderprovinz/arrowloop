@@ -1835,17 +1835,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/junkerderprovinz/rclone/@v/v1.76.1-0.20261204230239-c9943b39e00e.mod",
+        "url": "https://proxy.golang.org/github.com/junkerderprovinz/rclone/@v/v1.76.1-0.20261209035158-0a44085433aa.mod",
         "sha256": "73739a66b34e926d21a092cf8af96895087ecbbedfda32502cdc466c512bccaa",
         "dest": "gomod/github.com/junkerderprovinz/rclone/@v",
-        "dest-filename": "v1.76.1-0.20261204230239-c9943b39e00e.mod"
+        "dest-filename": "v1.76.1-0.20261209035158-0a44085433aa.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/junkerderprovinz/rclone/@v/v1.76.1-0.20261204230239-c9943b39e00e.zip",
-        "sha256": "8df6fa0a766ca13c9bb3b2a2da7fe5e5f6c825621b176c9b2214dc8f8c2b5a51",
+        "url": "https://proxy.golang.org/github.com/junkerderprovinz/rclone/@v/v1.76.1-0.20261209035158-0a44085433aa.zip",
+        "sha256": "11fdaafa7e3b7e48d251cce3bc762428dc205d790623f47830274967c0c4fb3c",
         "dest": "gomod/github.com/junkerderprovinz/rclone/@v",
-        "dest-filename": "v1.76.1-0.20261204230239-c9943b39e00e.zip"
+        "dest-filename": "v1.76.1-0.20261209035158-0a44085433aa.zip"
     },
     {
         "type": "file",
