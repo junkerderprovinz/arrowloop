@@ -2583,7 +2583,6 @@ const bg: Translations = {
   'relay.diagramYourNetwork': 'Твоята мрежа',
   'relay.diagramOtherNetwork': 'Друга мрежа',
   'relay.pic.relay': 'Две инстанции в различни мрежи си говорят през препредавателя. Ключовете са само у двете инстанции.',
-  'relay.pic.selfHosted': 'Собствен хостинг',
   'relay.pic.off': 'Без препредавател инстанциите ти се достигат една друга само в една и съща мрежа.',
   'relay.noGroup': 'Все още без група',
   'relay.instanceName': 'ArrowLoop инстанция',

@@ -2583,7 +2583,6 @@ const is: Translations = {
   'relay.diagramYourNetwork': 'Þitt net',
   'relay.diagramOtherNetwork': 'Annað net',
   'relay.pic.relay': 'Tvö tilvik á ólíkum netum tala saman í gegnum relayið. Aðeins tilvikin tvö hafa lyklana.',
-  'relay.pic.selfHosted': 'Sjálfhýst',
   'relay.pic.off': 'Án relay ná tilvikin þín aðeins hvert til annars á sama neti.',
   'relay.noGroup': 'Enn enginn hópur',
   'relay.instanceName': 'ArrowLoop-tilvik',

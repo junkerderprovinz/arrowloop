@@ -64,3 +64,14 @@ describe("GlimStone's motion dials", () => {
     }
   })
 })
+
+describe('the page entrance', () => {
+  // A transform kept after the entrance makes the page the containing block
+  // of a fixed window inside it, such as the crypto window under Info, which
+  // then lines up with the page and loses its top.
+  it('keeps no transform once the page has come in', () => {
+    const entrances = [...(tokens + css).matchAll(/glim-page-in var\([^,;]*/g)].map((m) => m[0])
+    expect(entrances.length).toBeGreaterThan(0)
+    for (const entrance of entrances) expect(entrance).toMatch(/ backwards$/)
+  })
+})

@@ -2583,7 +2583,6 @@ const sr: Translations = {
   'relay.diagramYourNetwork': 'Твоја мрежа',
   'relay.diagramOtherNetwork': 'Друга мрежа',
   'relay.pic.relay': 'Две инстанце у различитим мрежама причају преко релеја. Кључеве имају само две инстанце.',
-  'relay.pic.selfHosted': 'Сопствени хостинг',
   'relay.pic.off': 'Без релеја твоје инстанце допиру једна до друге само у истој мрежи.',
   'relay.noGroup': 'Још нема групе',
   'relay.instanceName': 'ArrowLoop инстанца',

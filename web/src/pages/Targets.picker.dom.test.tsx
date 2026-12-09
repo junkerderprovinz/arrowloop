@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -189,9 +191,12 @@ describe('the foot of the form after a pick', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
-  it('narrows the window to a form', async () => {
+  it('keeps the window as wide for the form as for the tiles', async () => {
     const dialog = await form()
     expect(dialog.classList).toContain('glim-pick-window--form')
+    const sheets = ['../tokens.css', '../index.css'].map((f) => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n')
+    expect(sheets).toMatch(/\.glim-window\.glim-pick-window \{ max-width: 48rem; \}/)
+    expect(sheets).not.toMatch(/\.glim-pick-window--form[^{]*\{[^}]*width/)
   })
 
   it('turns Test red after a refused test, with the reason in its bubble and the same words', async () => {

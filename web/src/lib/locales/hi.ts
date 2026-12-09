@@ -2583,7 +2583,6 @@ const hi: Translations = {
   'relay.diagramYourNetwork': 'आपका नेटवर्क',
   'relay.diagramOtherNetwork': 'दूसरा नेटवर्क',
   'relay.pic.relay': 'अलग-अलग नेटवर्क के दो इंस्टेंस रिले के ज़रिए बात करते हैं। कुंजियाँ सिर्फ़ दोनों इंस्टेंस के पास हैं।',
-  'relay.pic.selfHosted': 'खुद होस्ट किया',
   'relay.pic.off': 'रिले के बिना आपके इंस्टेंस सिर्फ़ एक ही नेटवर्क पर एक-दूसरे तक पहुँचते हैं।',
   'relay.noGroup': 'अभी तक कोई समूह नहीं',
   'relay.instanceName': 'ArrowLoop इंस्टेंस',

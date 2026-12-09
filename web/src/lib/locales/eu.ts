@@ -2583,7 +2583,6 @@ const eu: Translations = {
   'relay.diagramYourNetwork': 'Zure sarea',
   'relay.diagramOtherNetwork': 'Beste sarea',
   'relay.pic.relay': 'Sare desberdinetako bi instantziak bitartekariaren bidez hitz egiten dute. Gakoak bi instantziek soilik dituzte.',
-  'relay.pic.selfHosted': 'Auto-ostatatua',
   'relay.pic.off': 'Bitartekaririk gabe, zure instantziak sare berean bakarrik iristen dira elkarrengana.',
   'relay.noGroup': 'Oraindik talderik ez',
   'relay.instanceName': 'ArrowLoop instantzia',

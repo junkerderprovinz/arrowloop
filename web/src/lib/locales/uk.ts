@@ -2583,7 +2583,6 @@ const uk: Translations = {
   'relay.diagramYourNetwork': 'Твоя мережа',
   'relay.diagramOtherNetwork': 'Інша мережа',
   'relay.pic.relay': 'Два екземпляри в різних мережах спілкуються через реле. Ключі є лише в цих двох екземплярів.',
-  'relay.pic.selfHosted': 'Власний хостинг',
   'relay.pic.off': 'Без реле твої екземпляри зв\'язуються між собою лише в одній мережі.',
   'relay.noGroup': 'Ще немає групи',
   'relay.instanceName': 'Екземпляр ArrowLoop',

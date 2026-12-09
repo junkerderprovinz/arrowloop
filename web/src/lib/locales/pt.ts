@@ -2583,7 +2583,6 @@ const pt: Translations = {
   'relay.diagramYourNetwork': 'A tua rede',
   'relay.diagramOtherNetwork': 'Outra rede',
   'relay.pic.relay': 'Duas instâncias em redes diferentes falam através do relay. Só as duas instâncias têm as chaves.',
-  'relay.pic.selfHosted': 'Alojamento próprio',
   'relay.pic.off': 'Sem relay, as tuas instâncias só se alcançam na mesma rede.',
   'relay.noGroup': 'Ainda sem grupo',
   'relay.instanceName': 'Instância ArrowLoop',

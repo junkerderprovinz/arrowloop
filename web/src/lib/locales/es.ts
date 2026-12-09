@@ -2583,7 +2583,6 @@ const es: Translations = {
   'relay.diagramYourNetwork': 'Tu red',
   'relay.diagramOtherNetwork': 'Otra red',
   'relay.pic.relay': 'Dos instancias en redes distintas hablan a través del repetidor. Solo las dos instancias tienen las claves.',
-  'relay.pic.selfHosted': 'Alojamiento propio',
   'relay.pic.off': 'Sin repetidor, tus instancias solo se alcanzan entre sí en la misma red.',
   'relay.noGroup': 'Todavía sin grupo',
   'relay.instanceName': 'Instancia de ArrowLoop',

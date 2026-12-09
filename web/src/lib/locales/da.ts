@@ -2583,7 +2583,6 @@ const da: Translations = {
   'relay.diagramYourNetwork': 'Dit netværk',
   'relay.diagramOtherNetwork': 'Andet netværk',
   'relay.pic.relay': 'To instanser på forskellige netværk taler sammen via videresenderen. Kun de to instanser har nøglerne.',
-  'relay.pic.selfHosted': 'Selvhostet',
   'relay.pic.off': 'Uden videresender når dine instanser kun hinanden på samme netværk.',
   'relay.noGroup': 'Ingen gruppe endnu',
   'relay.instanceName': 'ArrowLoop-instans',

@@ -2583,7 +2583,6 @@ const sv: Translations = {
   'relay.diagramYourNetwork': 'Ditt nätverk',
   'relay.diagramOtherNetwork': 'Annat nätverk',
   'relay.pic.relay': 'Två instanser i olika nätverk pratar via reläet. Bara de två instanserna har nycklarna.',
-  'relay.pic.selfHosted': 'Egen hosting',
   'relay.pic.off': 'Utan relä når dina instanser bara varandra i samma nätverk.',
   'relay.noGroup': 'Ingen grupp än',
   'relay.instanceName': 'ArrowLoop-instans',

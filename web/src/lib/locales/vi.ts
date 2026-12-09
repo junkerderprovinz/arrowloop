@@ -2583,7 +2583,6 @@ const vi: Translations = {
   'relay.diagramYourNetwork': 'Mạng của bạn',
   'relay.diagramOtherNetwork': 'Mạng khác',
   'relay.pic.relay': 'Hai phiên bản ở các mạng khác nhau nói chuyện qua relay. Chỉ hai phiên bản đó giữ khóa.',
-  'relay.pic.selfHosted': 'Tự lưu trữ',
   'relay.pic.off': 'Không có relay, các phiên bản của bạn chỉ liên lạc được với nhau trong cùng một mạng.',
   'relay.noGroup': 'Chưa có nhóm',
   'relay.instanceName': 'Phiên bản ArrowLoop',

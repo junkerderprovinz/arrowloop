@@ -1,19 +1,13 @@
 // The pictures of the Pairing tile, drawn as BombVault draws its own: one per
-// step card and one per relay route. Each is the frame it rests on, set in
-// motion by the stylesheet (`.al-scene-*` and `.al-route-*` in index.css), so
-// it stands still wherever motion is off. They draw with the theme's tokens
-// and take the hue of the card they sit in.
-import { useId, type CSSProperties, type ReactNode } from 'react'
+// step card. Each is the frame it rests on, set in motion by the stylesheet
+// (`.al-scene-*` in index.css), so it stands still wherever motion is off.
+// They draw with the theme's tokens and take the hue of the card they sit in.
+import type { CSSProperties, ReactNode } from 'react'
 
 import { IconCheck, IconCopy } from '../../../components/glyphs'
 import { LOGO_GOLD, LogoMark } from '../../../components/LogoMark'
 import type { Translate } from '../../../lib/i18n'
 import type { SceneStops } from '../../../lib/sceneStops'
-import type { RelayForm } from './relayForm'
-import parleyport from '../../../assets/parleyport.svg'
-
-/** The relay's name, which no language changes. */
-export const RELAY_NAME = 'ParleyPort'
 
 /** The spots the pointer visits on the three step cards. */
 export const STEP_STOPS: SceneStops = {
@@ -34,9 +28,9 @@ function At({ x, y, className, children }: { x: number; y: number; className?: s
 }
 
 /** An instance, by its top left corner. */
-function Instance({ x, y, size, faded = false }: { x: number; y: number; size: number; faded?: boolean }) {
+function Instance({ x, y, size }: { x: number; y: number; size: number }) {
   return (
-    <g transform={`translate(${x} ${y})`} opacity={faded ? 0.45 : undefined}>
+    <g transform={`translate(${x} ${y})`}>
       <LogoMark size={size} style={{ color: LOGO_GOLD }} />
     </g>
   )
@@ -54,138 +48,6 @@ function Letter() {
         <path className="al-route-shackle" d="M-1.3 -.7v-1a1.3 1.3 0 0 1 2.6 0v1" />
       </g>
     </>
-  )
-}
-
-/** A letter on its way along a path, in sight only while the picture moves. */
-function Travel({ path, leg, back = false }: { path: string; leg: 'arc' | 'in' | 'out'; back?: boolean }) {
-  return (
-    <g className={`al-letter al-letter-${leg}${back ? ' al-letter-back' : ''}`} style={{ offsetPath: `path("${path}")` } as CSSProperties}>
-      <g className="al-letter-size">
-        <Letter />
-      </g>
-    </g>
-  )
-}
-
-/** Where a letter rests while the picture stands still. */
-function Parked({ x, y }: { x: number; y: number }) {
-  return (
-    <At x={x} y={y} className="al-letter-parked">
-      <Letter />
-    </At>
-  )
-}
-
-function Area({ x, width, label }: { x: number; width: number; label: string }) {
-  return (
-    <>
-      <rect className="al-route-box" x={x} y="20" width={width} height="98" rx="18" />
-      <text className="al-route-caption" x={x + width / 2} y="138" fontSize={12} textAnchor="middle">
-        {label}
-      </text>
-    </>
-  )
-}
-
-function Pill({ x, y, width, label }: { x: number; y: number; width: number; label: string }) {
-  return (
-    <At x={x} y={y}>
-      <rect className="al-route-pill" x={-width / 2} y="-9" width={width} height="18" rx="6" />
-      <text className="al-route-pill-text" y="3.5" fontSize={9.5} textAnchor="middle">
-        {label}
-      </text>
-    </At>
-  )
-}
-
-const ROUTE_ALT = {
-  project: 'relay.pic.relay',
-  own: 'relay.pic.relay',
-  instance: 'relay.pic.instance',
-  off: 'relay.pic.off',
-} as const
-
-/**
- * How a message travels on one relay route. Without a relay it stops at the
- * cross, since every instance reaches the others only through one. An
- * ArrowLoop that is the relay takes the letter itself and passes it on.
- */
-export function RouteDiagram({ form, t }: { form: RelayForm; t: Translate }) {
-  const here = t('relay.diagramYourNetwork')
-  const there = t('relay.diagramOtherNetwork')
-  let body: ReactNode
-  if (form === 'instance') {
-    body = (
-      <>
-        <Area x={8} width={104} label={here} />
-        <Area x={248} width={104} label={there} />
-        <path className="al-route-flow" d="M90 70 Q180 46 270 70" />
-        <At x={60} y={70}>
-          <circle className="al-route-ring al-relay-ring al-relay-home" r="34" />
-        </At>
-        <g className="al-relay-hop al-relay-home">
-          <Instance x={32} y={42} size={56} />
-        </g>
-        <Pill x={60} y={114} width={44} label={t('relay.diagramRelay')} />
-        <Instance x={272} y={42} size={56} />
-        <Travel path="M90 70 Q180 46 270 70" leg="arc" />
-        <Travel path="M270 70 Q180 46 90 70" leg="arc" back />
-        <Parked x={180} y={58} />
-      </>
-    )
-  } else if (form === 'off') {
-    body = (
-      <>
-        <Area x={8} width={104} label={here} />
-        <Area x={248} width={104} label={there} />
-        <path className="al-route-blocked" d="M92 70 H268" />
-        <path className="al-route-cross" d="M175 64l10 12M185 64l-10 12" />
-        <Instance x={32} y={42} size={56} />
-        <Instance x={272} y={42} size={56} faded />
-        <At x={158} y={70}>
-          <g className="al-letter-refused">
-            <Letter />
-          </g>
-        </At>
-        <At x={180} y={70}>
-          <circle className="al-route-refusal" r="6" />
-        </At>
-      </>
-    )
-  } else {
-    body = (
-      <>
-        <Area x={8} width={104} label={here} />
-        <Area x={248} width={104} label={there} />
-        <path className="al-route-flow" d="M90 70 Q120 58 148 70 M212 70 Q240 82 270 70" />
-        <At x={180} y={70}>
-          <circle className="al-route-ring al-relay-ring" r="30" />
-        </At>
-        <g className="al-relay-hop">
-          <image href={parleyport} x="148" y="38" width="64" height="62" />
-        </g>
-        <text className="al-route-name" x="180" y="138" fontSize={12} textAnchor="middle">
-          {RELAY_NAME}
-        </text>
-        {form === 'own' && <Pill x={180} y={155} width={84} label={t('relay.pic.selfHosted')} />}
-        <Instance x={32} y={42} size={56} />
-        <Instance x={272} y={42} size={56} />
-        <Travel path="M90 70 Q120 58 150 70 L180 70" leg="in" />
-        <Travel path="M180 70 L210 70 Q240 82 270 70" leg="out" />
-        <Travel path="M270 70 Q240 82 210 70 L180 70" leg="in" back />
-        <Travel path="M180 70 L150 70 Q120 58 90 70" leg="out" back />
-        <Parked x={120} y={64} />
-        <Parked x={240} y={76} />
-      </>
-    )
-  }
-  return (
-    <div className="al-scene-frame al-route" data-form={form}>
-      <svg viewBox="0 0 360 166" role="img" aria-label={t(ROUTE_ALT[form])}>
-        {body}
-      </svg>
-    </div>
   )
 }
 
@@ -357,128 +219,6 @@ export function StepPicture({ step, t }: { step: 1 | 2 | 3; t: Translate }) {
       {body}
     </svg>
   )
-}
-
-const CLOUD = 'M5.4 16.5h9.2a3.9 3.9 0 0 0 .6-7.8A5.4 5.4 0 0 0 4.9 7.3a4.6 4.6 0 0 0 .5 9.2z'
-
-/**
- * A relay route as a filled glyph, the way the selector's other glyphs are
- * drawn. An instance and the relay itself keep line glyphs, as in BombVault.
- */
-export function RouteGlyph({ kind }: { kind: RelayForm | 'relay' }) {
-  // useId has colons, which a url(#...) reference does not take in every browser.
-  const cut = `route-cut${useId().replace(/[^\w-]/g, '')}`
-  const box = { viewBox: '0 0 20 20', width: 20, height: 20, 'aria-hidden': true as const }
-  const line = {
-    ...box,
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.7,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-  }
-  switch (kind) {
-    case 'project':
-      return (
-        <svg {...box} fill="currentColor">
-          <path d={CLOUD} />
-        </svg>
-      )
-    case 'own':
-      return (
-        <svg {...box} fill="currentColor">
-          <path d="M10 2.4 2.3 9.2c-.5.4-.2 1.2.5 1.2h1.6V17a1 1 0 0 0 1 1h3.1v-4.6h3V18h3.1a1 1 0 0 0 1-1v-6.6h1.6c.7 0 1-.8.5-1.2z" />
-        </svg>
-      )
-    case 'off':
-      // The slash is cut out of the cloud so it reads on any ground.
-      return (
-        <svg {...box} fill="currentColor">
-          <mask id={cut}>
-            <rect width="20" height="20" fill="white" />
-            <path d="M3 3l14 14" stroke="black" strokeWidth="3.6" strokeLinecap="round" />
-          </mask>
-          <path d={CLOUD} mask={`url(#${cut})`} />
-          <path d="M3.2 3.2l13.6 13.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
-      )
-    case 'instance':
-      return (
-        <svg {...line}>
-          <rect x="3.5" y="9" width="13" height="8" rx="1.8" />
-          <path d="M6.5 13h.01" />
-          <path d="M7 5.8a4.4 4.4 0 0 1 6 0M4.8 3.6a7.6 7.6 0 0 1 10.4 0" />
-        </svg>
-      )
-    case 'relay':
-      return (
-        <svg {...line}>
-          <path d="M3.5 7h12M12.5 4l3 3-3 3M16.5 13h-12M7.5 10l-3 3 3 3" />
-        </svg>
-      )
-  }
-}
-
-/** The glyph at the start of a fact line on the relay card. */
-export function FactGlyph({ kind }: { kind: 'need' | 'limit' | 'sees' | 'hidden' | 'lock' | 'shield' }) {
-  const common = {
-    viewBox: '0 0 16 16',
-    width: 16,
-    height: 16,
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.5,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    'aria-hidden': true as const,
-    className: 'mt-0.5 shrink-0',
-  }
-  switch (kind) {
-    case 'need':
-      return (
-        <svg {...common}>
-          <path d="M5 2.5h6M5 2.5a1 1 0 0 0-1 1V14h8V3.5a1 1 0 0 0-1-1" />
-          <path d="M6.2 7.3l1.3 1.3 2.4-2.6M6.2 11h3.6" />
-        </svg>
-      )
-    case 'limit':
-      return (
-        <svg {...common}>
-          <path d="M2.2 11.8a5.8 5.8 0 1 1 11.6 0" />
-          <path d="M8 11.8l2.7-3.4" />
-          <circle cx="8" cy="11.8" r="1" fill="currentColor" stroke="none" />
-        </svg>
-      )
-    case 'sees':
-      return (
-        <svg {...common}>
-          <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z" />
-          <circle cx="8" cy="8" r="2.1" />
-        </svg>
-      )
-    case 'hidden':
-      return (
-        <svg {...common}>
-          <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z" />
-          <circle cx="8" cy="8" r="2.1" />
-          <path d="M2.6 2.6l10.8 10.8" />
-        </svg>
-      )
-    case 'shield':
-      return (
-        <svg {...common}>
-          <path d="M8 1.6 13.2 3.7v4c0 3.1-2.2 5.4-5.2 6.7-3-1.3-5.2-3.6-5.2-6.7v-4z" />
-          <path d="M5.8 8.1 7.4 9.7 10.4 6.4" />
-        </svg>
-      )
-    case 'lock':
-      return (
-        <svg {...common}>
-          <rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor" stroke="none" />
-          <path d="M5.2 7V5.1a2.8 2.8 0 0 1 5.6 0V7" />
-        </svg>
-      )
-  }
 }
 
 /** The glyphs of the phrase card: its two ways in, the next step and the path to it, and the warning. */

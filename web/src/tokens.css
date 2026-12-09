@@ -1774,15 +1774,16 @@
        curve, the fade on one that cannot overshoot. A two-animation shorthand
        costs parse time, so for an element that appears by the dozen, such as a
        staggered list row, keep the fade inside one keyframe on a curve without
-       spring instead. */
+       spring instead.
+
+       Backwards, not both: a held end is an identity matrix rather than none,
+       and any transform makes the page or card the containing block of a fixed
+       element inside it, so a dialog's backdrop would cover the page alone. */
     .glim-page-enter {
       animation:
-        glim-page-in var(--motion-page-dur) var(--motion-page-ease) both,
-        glim-fade-in var(--motion-page-dur) ease-out both;
+        glim-page-in var(--motion-page-dur) var(--motion-page-ease) backwards,
+        glim-fade-in var(--motion-page-dur) ease-out backwards;
     }
-    /* Backwards, not both: a held end is an identity matrix rather than none,
-       and any transform makes the card the containing block of a fixed element
-       inside it. */
     .glim-toast {
       animation:
         glim-toast-in var(--motion-toast-dur) var(--motion-toast-ease, var(--motion-page-ease)) backwards,
@@ -1836,8 +1837,8 @@
     /* Storm restored, with the values from :root[data-motion='storm']. */
     :root[data-motion='storm'] .glim-page-enter {
       animation:
-        glim-page-in var(--motion-page-dur) var(--motion-page-ease) both,
-        glim-fade-in var(--motion-page-dur) ease-out both;
+        glim-page-in var(--motion-page-dur) var(--motion-page-ease) backwards,
+        glim-fade-in var(--motion-page-dur) ease-out backwards;
     }
     :root[data-motion='storm'] .glim-toast {
       animation:
@@ -2871,13 +2872,9 @@
   /* The picker window (PickerWindow): 48rem wide, the search at its top end
      from the moment it opens, and only the tiles scrolling under it, so the
      heading, the search and the foot stay where they are. A form after the
-     pick narrows the window to a form's width around the same middle, so its
-     names and fields stay together. */
-  .glim-window.glim-pick-window {
-    max-width: 48rem;
-    transition: max-width var(--motion-modal-dur) var(--motion-spring);
-  }
-  .glim-window.glim-pick-window--form { max-width: 40rem; }
+     pick keeps the width, which a long field name in French or Russian needs
+     to stay on one line beside its field. */
+  .glim-window.glim-pick-window { max-width: 48rem; }
   .glim-pick-window:not(.glim-pick-window--form) > .glim-window-body { overflow: hidden; }
   .glim-input.glim-pick-search {
     flex: none;
@@ -4497,6 +4494,33 @@
   }
   .glim-notify-said--fail,
   .glim-notify-problem { color: var(--status-fail-text); }
+
+  /* The automatic backups card (AutoBackupCard). The password field shares its
+     line with Save or Replace and with Remove, and they wrap under it only
+     where the three do not fit. An error goes under all three. */
+  .glim-backup-password {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-4) var(--space-6);
+    min-width: 0;
+    max-width: 40rem;
+  }
+  .glim-backup-password > .glim-secret {
+    flex: 1 1 12rem;
+    min-width: min(12rem, 100%);
+  }
+  .glim-backup-password > .glim-field-error {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .glim-backup-said {
+    margin: 0;
+    font-size: var(--text-subline);
+    color: var(--status-fail-text);
+  }
   .glim-notify-headers {
     display: flex;
     flex-direction: column;
@@ -4514,6 +4538,135 @@
     min-width: 0;
   }
   .glim-notify-header > .glim-btn { flex: none; }
+
+  /* The relay card (RelayCard): the route picker with its state, the route's
+     facts beside a picture of a message on its way, and what the relay sees
+     in a window. */
+  .glim-relay-body,
+  .glim-relay-column,
+  .glim-relay-control,
+  .glim-relay-check {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .glim-relay-body { gap: var(--space-8); }
+  .glim-relay-column { gap: var(--space-6); }
+  .glim-relay-control { gap: var(--space-2); }
+  .glim-relay-check { gap: var(--space-3); }
+  .glim-relay-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  /* Where the state does not fit beside the picker, it goes under it at the end of the row. */
+  .glim-relay-state {
+    display: flex;
+    margin-inline-start: auto;
+  }
+  .glim-relay-main {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    align-items: start;
+    gap: var(--space-8) var(--space-12);
+  }
+  .glim-relay-facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-body);
+    color: var(--stone-text);
+  }
+  .glim-relay-facts [data-glim="InfoBubble"] { margin-inline-start: var(--space-2); }
+  .glim-relay-fact[data-relay-fact="usage"] {
+    font-size: var(--text-subline);
+    color: var(--stone-text-sub);
+  }
+  .glim-relay-lead { font-weight: 600; }
+  .glim-relay-said,
+  .glim-relay-error {
+    margin: 0;
+    font-size: var(--text-subline);
+    color: var(--stone-text-sub);
+  }
+  .glim-relay-error { color: var(--status-fail-text); }
+  .glim-relay-warning {
+    margin: 0;
+    padding: var(--space-4) var(--space-6);
+    border-radius: var(--radius-control);
+    background-color: var(--status-warn-bg-soft);
+    font-size: var(--text-body);
+    color: var(--stone-text);
+  }
+  .glim-relay-check {
+    font-size: var(--text-body);
+    color: var(--stone-text-sub);
+  }
+  .glim-relay-check-title {
+    margin: 0;
+    font-size: var(--text-section);
+    font-weight: 600;
+    color: var(--stone-text);
+  }
+  .glim-relay-check p { margin: 0; }
+  .glim-relay-check-items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding-inline-start: var(--space-9);
+    list-style: disc;
+  }
+  .glim-relay-again,
+  .glim-relay-foot {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .glim-relay-pic { min-width: 0; }
+  .glim-relay-picture {
+    display: block;
+    width: 100%;
+    max-width: 22rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  .glim-relay-area { fill: var(--stone-surface2); }
+  .glim-relay-caption,
+  .glim-relay-tag {
+    font-size: var(--text-meta);
+    fill: var(--stone-text-sub);
+  }
+  .glim-relay-node { fill: var(--accent); }
+  .glim-relay-node--relay {
+    fill: var(--stone-surface);
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+  .glim-relay-path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 6 6;
+  }
+  .glim-relay-path--blocked { stroke: var(--stone-text-muted); }
+  .glim-relay-cross {
+    fill: none;
+    stroke: var(--status-fail-text);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .glim-relay-ring {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: 3 4;
+  }
 
   /* What stands in place of a control the environment forbids
      (UnavailableNotice). A paragraph, because there is no control to hang an

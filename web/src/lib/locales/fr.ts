@@ -2583,7 +2583,6 @@ const fr: Translations = {
   'relay.diagramYourNetwork': 'Votre réseau',
   'relay.diagramOtherNetwork': 'Autre réseau',
   'relay.pic.relay': 'Deux instances dans des réseaux différents se parlent par le relais. Seules les deux instances détiennent les clés.',
-  'relay.pic.selfHosted': 'Auto-hébergé',
   'relay.pic.off': 'Sans relais, vos instances ne se joignent que sur le même réseau.',
   'relay.noGroup': 'Pas encore de groupe',
   'relay.instanceName': 'Instance ArrowLoop',

@@ -2583,7 +2583,6 @@ const he: Translations = {
   'relay.diagramYourNetwork': 'הרשת שלך',
   'relay.diagramOtherNetwork': 'רשת אחרת',
   'relay.pic.relay': 'שני מופעים ברשתות שונות מדברים דרך הממסר. המפתחות נמצאים רק אצל שני המופעים.',
-  'relay.pic.selfHosted': 'אירוח עצמי',
   'relay.pic.off': 'בלי ממסר המופעים שלך מגיעים זה לזה רק באותה רשת.',
   'relay.noGroup': 'עדיין אין קבוצה',
   'relay.instanceName': 'מופע ArrowLoop',

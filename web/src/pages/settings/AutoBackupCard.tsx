@@ -1,32 +1,39 @@
-import { useEffect, useState } from 'react'
+import { componentText, type AutoBackupCardText, type AutoBackupSettings } from '@glimstone/core'
+import { AutoBackupCard as GlimAutoBackupCard } from '@glimstone/react/AutoBackupCard'
+import { useEffect, useMemo, useState } from 'react'
 
 import { FolderPicker } from '../../components/FolderPicker'
-import { FieldRow, NumberField, Text } from '../../components/Field'
-import { IconFolder } from '../../components/glyphs'
-import { Since } from '../../components/Since'
-import { TimePicker } from '../../components/TimePicker'
-import { ToggleRow } from '../../components/ToggleRow'
 import { api, type AutoBackups, type Settings } from '../../lib/api'
-import { passwordButton } from '../../lib/backupKey'
 import { errorText } from '../../lib/errorText'
-import { Button } from '../../lib/glimstone/Button'
-import { Card } from '../../lib/glimstone/Card'
-import { PasswordField } from '../../lib/glimstone/PasswordField'
 import { useT } from '../../lib/i18n'
 import { BackupRow } from './BackupRow'
 import { Reading, useEngineSettings } from './engineSettings'
-import { SettingsRow } from './rows'
+
+type Stored = NonNullable<Settings['autoBackup']>
+
+function schedule(auto: Stored): AutoBackupSettings {
+  return { on: !auto.off, everyDays: auto.everyDays ?? 1, at: auto.at ?? '03:00', keep: auto.keep ?? 7, folder: auto.folder ?? '' }
+}
+
+/** The stored setting with the parts the card changed, so a default the engine keeps is not written down. */
+function changed(auto: Stored, next: AutoBackupSettings): Stored {
+  const was = schedule(auto)
+  const out = { ...auto }
+  if (next.on !== was.on) out.off = !next.on
+  if (next.everyDays !== was.everyDays) out.everyDays = next.everyDays
+  if (next.at !== was.at) out.at = next.at
+  if (next.keep !== was.keep) out.keep = next.keep
+  if (next.folder !== was.folder) out.folder = next.folder
+  return out
+}
 
 /** The copies of the setup the engine keeps on its own, and the one made by hand. */
 export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const { loaded, draft, patch, error } = useEngineSettings()
   const [state, setState] = useState<AutoBackups | null>(null)
-  const [picking, setPicking] = useState(false)
-  /** The backup password being typed. The one saved never comes back from the engine. */
-  const [password, setPassword] = useState('')
-  const [locking, setLocking] = useState(false)
-  const [lockError, setLockError] = useState<string | null>(null)
+  // The card waits on the folder picker's answer while it is open.
+  const [picking, setPicking] = useState<{ start?: string; answer: (folder: string | null) => void } | null>(null)
 
   // Read again after every save, since a new folder or a smaller count
   // changes what is there.
@@ -34,116 +41,80 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
     api.autoBackups().then(setState, () => setState(null))
   }, [loaded])
 
+  // ArrowLoop's own words, which say what its copies hold and which the
+  // phone and the settings search share.
+  const text = useMemo((): AutoBackupCardText => {
+    const words = componentText(lang)
+    return {
+      title: t('autoBackup.title'),
+      hint: t('autoBackup.hint'),
+      on: t('autoBackup.on'),
+      everyDays: t('autoBackup.everyDays'),
+      everyDaysHint: t('autoBackup.everyDaysHint'),
+      at: t('autoBackup.at'),
+      atHint: t('autoBackup.atHint'),
+      keep: t('autoBackup.keep'),
+      keepHint: t('autoBackup.keepHint'),
+      folder: t('autoBackup.folder'),
+      folderHint: t('autoBackup.folderHint'),
+      pick: t('pick.title'),
+      latest: t('autoBackup.latest'),
+      none: t('autoBackup.none'),
+      password: t('autoBackup.password'),
+      passwordHint: t('autoBackup.passwordHint'),
+      passwordKept: t('autoBackup.passwordKept'),
+      passwordSave: t('autoBackup.passwordSave'),
+      passwordReplace: t('autoBackup.passwordReplace'),
+      passwordRemove: t('autoBackup.passwordRemove'),
+      passwordField: { ...words.passwordField, show: t('secret.show'), hide: t('secret.hide') },
+      timePicker: words.timePicker,
+    }
+  }, [t, lang])
+
   if (!loaded) return <Reading title={t('autoBackup.title')} error={error} hueIndex={hueIndex} />
 
   const auto = draft.autoBackup ?? {}
-  const set = (next: NonNullable<Settings['autoBackup']>) => patch({ autoBackup: { ...auto, ...next } })
-  const on = !auto.off
   const latest = state?.files[0]
-  const failed = state?.last?.error
-  const leftOut = state?.last?.targetsLeftOut
-
-  function lock(next: string) {
-    setLocking(true)
-    setLockError(null)
-    api
-      .setBackupPassword(next)
-      .then((s) => {
-        setState(s)
-        setPassword('')
-      })
-      .catch((e: Error) => setLockError(errorText(t, e)))
-      .finally(() => setLocking(false))
-  }
+  const failures = [
+    state?.last?.error && t('autoBackup.failed', { error: state.last.error }),
+    state?.last?.targetsLeftOut && t('autoBackup.noTargets', { error: state.last.targetsLeftOut }),
+  ].filter((line): line is string => !!line)
 
   return (
     <div data-new="auto-backup">
-      <Card title={t('autoBackup.title')} hint={t('autoBackup.hint')} hueIndex={hueIndex}>
-        <ToggleRow label={t('autoBackup.on')} checked={on} onChange={(next) => set({ off: !next })} />
-        {/* Absent rather than dimmed while it is off, as the anomaly notes. */}
-        {on && (
-          <>
-            <SettingsRow label={t('autoBackup.everyDays')} hint={t('autoBackup.everyDaysHint')}>
-              <NumberField
-                value={auto.everyDays ?? 1}
-                min={1}
-                max={365}
-                label={t('autoBackup.everyDays')}
-                onChange={(everyDays) => set({ everyDays })}
-              />
-            </SettingsRow>
-            <SettingsRow label={t('autoBackup.at')} hint={t('autoBackup.atHint')}>
-              <TimePicker value={auto.at ?? '03:00'} label={t('autoBackup.at')} onChange={(at) => set({ at })} />
-            </SettingsRow>
-            <SettingsRow label={t('autoBackup.keep')} hint={t('autoBackup.keepHint')}>
-              <NumberField
-                value={auto.keep ?? 7}
-                min={1}
-                max={1000}
-                label={t('autoBackup.keep')}
-                onChange={(keep) => set({ keep })}
-              />
-            </SettingsRow>
-            <FieldRow label={t('autoBackup.folder')} hint={t('autoBackup.folderHint')} width="w-[31rem]">
-              <span className="flex w-full flex-wrap items-center gap-2 [&>input]:min-w-[12rem] [&>input]:flex-1">
-                <Text
-                  value={auto.folder ?? ''}
-                  onChange={(folder) => set({ folder })}
-                  placeholder={auto.folder ? '' : state?.folder}
-                  label={t('autoBackup.folder')}
-                  mono
-                />
-                <Button label={t('pick.title')} labelKey="pick.title" glyph={<IconFolder />} onClick={() => setPicking(true)} />
-              </span>
-              <FolderPicker
-                open={picking}
-                start={auto.folder || state?.folder}
-                onClose={() => setPicking(false)}
-                onPick={(folder) => {
-                  set({ folder })
-                  setPicking(false)
-                }}
-              />
-            </FieldRow>
-            <FieldRow label={t('autoBackup.password')} hint={t('autoBackup.passwordHint')} width="w-[40rem]">
-              <span
-                data-row="backup-password"
-                className="flex w-full flex-wrap items-center gap-2 sm:flex-nowrap [&>.glim-secret]:min-w-[12rem] [&>.glim-secret]:flex-1"
-              >
-                <PasswordField
-                  value={password}
-                  autoComplete="new-password"
-                  placeholder={state?.locked ? t('autoBackup.passwordKept') : ''}
-                  text={{ show: t('secret.show'), hide: t('secret.hide') }}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-                <Button
-                  label={t(passwordButton(!!state?.locked))}
-                  labelKey={passwordButton(!!state?.locked)}
-                  busy={locking}
-                  disabled={!password || locking}
-                  onClick={() => lock(password)}
-                />
-                {state?.locked && (
-                  <Button
-                    label={t('autoBackup.passwordRemove')}
-                    labelKey="autoBackup.passwordRemove"
-                    disabled={locking}
-                    onClick={() => lock('')}
-                  />
-                )}
-              </span>
-            </FieldRow>
-            {lockError && <p className="text-subline text-statusFail">{lockError}</p>}
-          </>
-        )}
-        <SettingsRow label={t('autoBackup.latest')}>
-          <span className="text-body text-stone-textSub">{latest ? <Since when={latest.made} /> : t('autoBackup.none')}</span>
-        </SettingsRow>
-        {failed && <p className="text-subline text-statusFail">{t('autoBackup.failed', { error: failed })}</p>}
-        {leftOut && <p className="text-subline text-statusFail">{t('autoBackup.noTargets', { error: leftOut })}</p>}
+      <GlimAutoBackupCard
+        value={schedule(auto)}
+        onChange={(next) => patch({ autoBackup: changed(auto, next) })}
+        locked={!!state?.locked}
+        onPassword={(password) =>
+          api.setBackupPassword(password).then(setState, (e: Error) => {
+            throw new Error(errorText(t, e))
+          })
+        }
+        latest={latest ? new Date(latest.made) : null}
+        text={text}
+        app="ArrowLoop"
+        lang={lang}
+        pickFolder={(current) => new Promise((answer) => setPicking({ start: current || state?.folder, answer }))}
+        folderPlaceholder={state?.folder}
+        failures={failures}
+        hueIndex={hueIndex}
+        labelKeys={{ save: 'autoBackup.passwordSave', replace: 'autoBackup.passwordReplace', remove: 'autoBackup.passwordRemove' }}
+      >
         <BackupRow />
-      </Card>
+      </GlimAutoBackupCard>
+      <FolderPicker
+        open={picking !== null}
+        start={picking?.start}
+        onClose={() => {
+          picking?.answer(null)
+          setPicking(null)
+        }}
+        onPick={(folder) => {
+          picking?.answer(folder)
+          setPicking(null)
+        }}
+      />
     </div>
   )
 }

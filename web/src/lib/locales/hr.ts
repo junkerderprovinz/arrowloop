@@ -2583,7 +2583,6 @@ const hr: Translations = {
   'relay.diagramYourNetwork': 'Tvoja mreža',
   'relay.diagramOtherNetwork': 'Druga mreža',
   'relay.pic.relay': 'Dvije instance u različitim mrežama razgovaraju preko releja. Ključeve imaju samo te dvije instance.',
-  'relay.pic.selfHosted': 'Vlastiti hosting',
   'relay.pic.off': 'Bez releja tvoje instance dopiru jedna do druge samo u istoj mreži.',
   'relay.noGroup': 'Još nema skupine',
   'relay.instanceName': 'ArrowLoop instanca',
