@@ -39,6 +39,7 @@
     <string name="failure_volume_right">De schijf van de rechterkant is niet aangesloten.</string>
     <string name="failure_unreachable">De server was niet bereikbaar.</string>
     <string name="failure_sign_in">Aanmelden is mislukt. Controleer de gebruikersnaam, het wachtwoord of de sleutel.</string>
+    <string name="failure_sign_in_not_renewed">De aanbieder heeft de aanmelding niet verlengd. Open het doel, meld je opnieuw aan en test en bewaar het daarna. Heeft het doel een eigen client-ID en clientgeheim, dan moeten dat het paar zijn waarmee het token is gemaakt.</string>
     <string name="failure_permission">De toegang werd geweigerd: het account mag daar niet lezen of schrijven.</string>
     <string name="failure_no_file_access">ArrowLoop mag de mappen op deze telefoon niet lezen. Zet \"Bestandstoegang\" aan in Instellingen.</string>
     <string name="failure_not_found">Een map die de taak nodig heeft, bestaat niet.</string>
@@ -58,4 +59,19 @@
     <string name="plugin_blurb_all">Alle taken uitvoeren</string>
     <string name="notify_start_refused">De motor weigerde de start die je automatisering vroeg (HTTP %1$d). Start de taak in ArrowLoop om te zien waarom.</string>
     <string name="notify_start_unreachable">De motor antwoordde niet toen je automatisering om een start vroeg. Open ArrowLoop één keer en kijk op de kaart Synchronisatiemotor.</string>
+
+    <string name="notify_preview">Voorbeeld van %1$s</string>
+    <string name="notify_list_left">Linkerkant wordt ingelezen</string>
+    <string name="notify_list_right">Rechterkant wordt ingelezen</string>
+    <string name="notify_compare">Beide kanten worden vergeleken</string>
+    <string name="notify_of">%1$s van %2$s</string>
+    <string name="notify_about">%1$s van ongeveer %2$s</string>
+    <string name="notify_found">%1$s gevonden</string>
+    <string name="notify_rate">%1$s bestanden/s</string>
+    <string name="notify_starting">Starten</string>
+    <string name="notify_more">+%1$d meer</string>
+
+    <string name="notify_syncing">%1$s wordt gesynchroniseerd</string>
+    <string name="notify_queued">Wacht tot een andere taak klaar is.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

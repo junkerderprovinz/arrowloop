@@ -258,6 +258,42 @@ func TestAnInternxtSignInIsNamedByWhatItLacks(t *testing.T) {
 	}
 }
 
+// rclone's words when an OAuth provider refuses to renew a token, as
+// lib/oauthutil words them for Google Drive.
+func TestAnOAuthSignInTheProviderWillNotRenewIsNamed(t *testing.T) {
+	const root = `couldn't find root directory ID: Get "https://www.googleapis.com/drive/v3/files/root?alt=json&fields=id&prettyPrint=false&supportsAllDrives=true": `
+	cases := map[string]failure.Failure{
+		root + `couldn't fetch token: invalid_client: if you're using your own client id/secret, make sure they're properly set up following the docs`: {
+			Code: failure.SignInNotRenewed,
+		},
+		`right side "gdrive:Photos": ` + root + `couldn't fetch token: invalid_grant: maybe token expired? - try refreshing with "rclone config reconnect gdrive:"`: {
+			Code: failure.SignInNotRenewed, Params: map[string]string{"side": "right"},
+		},
+		root + `couldn't fetch token: unauthorized_client: if you're using your own client id/secret, make sure they're properly set up following the docs`: {
+			Code: failure.SignInNotRenewed,
+		},
+		`token expired and there's no refresh token - manually refresh with "rclone config reconnect gdrive:"`: {
+			Code: failure.SignInNotRenewed,
+		},
+		root + `couldn't fetch token: oauth2: cannot fetch token: 500 Internal Server Error`: {
+			Code: failure.SignInNotRenewed,
+		},
+		root + `couldn't fetch token: Post "https://oauth2.googleapis.com/token": dial tcp: lookup oauth2.googleapis.com: no such host`: {
+			Code: failure.Unreachable,
+		},
+		// Jottacloud's setup trading a login token that was typed wrong.
+		`failed to get oauth token: HTTP error 401 (401 Unauthorized) returned body: "{\"error\":\"invalid_grant\"}"`: {
+			Code: failure.SignInFailed,
+		},
+	}
+	for text, want := range cases {
+		got := failure.Of(text)
+		if got == nil || !reflect.DeepEqual(*got, want) {
+			t.Errorf("Of(%q) = %+v, want %+v", text, got, want)
+		}
+	}
+}
+
 func TestAFailureAfterAJobsNameIsStillNamed(t *testing.T) {
 	text := "photos: " + fmt.Errorf("%w: %s", daemon.ErrNotEnoughSpace, tooFull).Error()
 	if got := failure.Of(text); got == nil || got.Code != failure.NotEnoughSpace {

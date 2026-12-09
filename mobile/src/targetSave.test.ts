@@ -59,3 +59,27 @@ test("any other failure reaches the form as it came", async () => {
   };
   await assert.rejects(saveTarget(calls, undefined, "Lab", form), /no such backend/);
 });
+
+const drive = (client: Record<string, string>) => ({
+  type: "drive",
+  needsToken: true,
+  settings: { token: '{"access_token":"a"}', ...client },
+});
+
+test("half of an OAuth client is refused at the field that lacks its other half and sends nothing", async () => {
+  const { calls, made } = engine();
+  assert.deepEqual(await saveTarget(calls, undefined, "Drive", drive({ client_secret: "own-secret" })), {
+    refused: { key: "targets.clientPair", field: "client_id" },
+  });
+  assert.deepEqual(await saveTarget(calls, undefined, "Drive", drive({ client_id: "own.apps.googleusercontent.com" })), {
+    refused: { key: "targets.clientPair", field: "client_secret" },
+  });
+  assert.equal(made.length, 0);
+});
+
+test("an OAuth client with both halves or neither saves as before", async () => {
+  const { calls, made } = engine();
+  await saveTarget(calls, undefined, "Drive", drive({ client_id: "own.apps.googleusercontent.com", client_secret: "own-secret" }));
+  await saveTarget(calls, undefined, "Drive 2", drive({}));
+  assert.deepEqual(made, ["Drive", "Drive 2"]);
+});

@@ -104,6 +104,18 @@ function show() {
 }
 
 describe('the app', () => {
+  it('leaves the job list alone while a job is previewed', async () => {
+    show()
+    await waitFor(() => expect(jobs).toHaveBeenCalled())
+    const asked = jobs.mock.calls.length
+    act(() => {
+      emit({ job: 'photos', phase: 'previewing', stage: 'list', side: 'left', done: 3 })
+      emit({ job: 'photos', phase: 'previewed' })
+    })
+    await new Promise((r) => setTimeout(r, 50))
+    expect(jobs.mock.calls.length).toBe(asked)
+  })
+
   it('drops the unreachable banner once the engine answers again', async () => {
     jobs.mockImplementationOnce(() => Promise.reject(new Error('Failed to fetch')))
     show()

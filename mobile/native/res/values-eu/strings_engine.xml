@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Eskuineko aldeko diskoa ez dago konektatuta.</string>
     <string name="failure_unreachable">Ezin izan da zerbitzarira iritsi.</string>
     <string name="failure_sign_in">Saioa hasteak huts egin du. Egiaztatu erabiltzaile-izena, pasahitza edo gakoa.</string>
+    <string name="failure_sign_in_not_renewed">Hornitzaileak ez du saio-hasiera berritu. Ireki helburua, hasi saioa berriro, eta gero probatu eta gorde. Helburuak bezeroaren ID eta sekretu propioak baditu, tokena sortzeko erabilitako bikotea izan behar dute.</string>
     <string name="failure_permission">Sarbidea ukatu da: kontuak ezin du han irakurri edo idatzi.</string>
     <string name="failure_no_file_access">ArrowLoopek ezin ditu telefono honetako karpetak irakurri. Aktibatu «Fitxategietarako sarbidea» Ezarpenak atalean.</string>
     <string name="failure_not_found">Lanak behar duen karpeta bat ez dago.</string>
@@ -58,4 +59,19 @@
     <string name="plugin_blurb_all">Exekutatu lan guztiak</string>
     <string name="notify_start_refused">Motorrak ukatu egin du zure automatizazioak eskatutako abiaraztea (HTTP %1$d). Abiarazi lana ArrowLoop-en zergatik ikusteko.</string>
     <string name="notify_start_unreachable">Motorrak ez du erantzun zure automatizazioak abiarazte bat eskatu duenean. Ireki ArrowLoop behin eta begiratu sinkronizazio-motorraren txartela.</string>
+
+    <string name="notify_preview">%1$s: aurrebista</string>
+    <string name="notify_list_left">Ezkerreko aldea irakurtzen</string>
+    <string name="notify_list_right">Eskuineko aldea irakurtzen</string>
+    <string name="notify_compare">Bi aldeak alderatzen</string>
+    <string name="notify_of">%2$s(e)tik %1$s</string>
+    <string name="notify_about">%1$s / %2$s inguru</string>
+    <string name="notify_found">%1$s aurkituta</string>
+    <string name="notify_rate">%1$s fitxategi/s</string>
+    <string name="notify_starting">Abiarazten</string>
+    <string name="notify_more">+%1$d gehiago</string>
+
+    <string name="notify_syncing">%1$s sinkronizatzen</string>
+    <string name="notify_queued">Beste lan bat amaitu arte zain.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

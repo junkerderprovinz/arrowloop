@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Parema poole ketas pole ühendatud.</string>
     <string name="failure_unreachable">Server ei olnud kättesaadav.</string>
     <string name="failure_sign_in">Sisselogimine ebaõnnestus. Kontrolli kasutajanime, parooli või võtit.</string>
+    <string name="failure_sign_in_not_renewed">Teenusepakkuja ei uuendanud sisselogimist. Ava sihtkoht, logi uuesti sisse, siis testi ja salvesta see. Kui sihtkohal on oma kliendi ID ja kliendi saladus, peavad need olema see paar, millega luba loodi.</string>
     <string name="failure_permission">Juurdepääs keelati: kontol pole lubatud seal lugeda ega kirjutada.</string>
     <string name="failure_no_file_access">ArrowLoop ei tohi selle telefoni kaustu lugeda. Lülita sisse „Juurdepääs failidele“ jaotises Seaded.</string>
     <string name="failure_not_found">Kausta, mida töö vajab, pole olemas.</string>
@@ -58,4 +59,19 @@
     <string name="plugin_blurb_all">Käivita kõik tööd</string>
     <string name="notify_start_refused">Mootor keeldus käivitusest, mida su automatiseering palus (HTTP %1$d). Käivita töö ArrowLoopis, siis näed, miks.</string>
     <string name="notify_start_unreachable">Mootor ei vastanud, kui su automatiseering käivitust palus. Ava ArrowLoop korra ja vaata sünkroonimismootori kaarti.</string>
+
+    <string name="notify_preview">%1$s eelvaade</string>
+    <string name="notify_list_left">Vasaku poole lugemine</string>
+    <string name="notify_list_right">Parema poole lugemine</string>
+    <string name="notify_compare">Mõlema poole võrdlemine</string>
+    <string name="notify_of">%1$s / %2$s</string>
+    <string name="notify_about">%1$s umbes %2$s-st</string>
+    <string name="notify_found">Leitud: %1$s</string>
+    <string name="notify_rate">%1$s faili/s</string>
+    <string name="notify_starting">Käivitan</string>
+    <string name="notify_more">+%1$d veel</string>
+
+    <string name="notify_syncing">%1$s sünkroonimine</string>
+    <string name="notify_queued">Ootab, kuni teine töö lõpeb.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

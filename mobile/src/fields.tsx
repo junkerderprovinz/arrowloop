@@ -142,6 +142,7 @@ export function SecretField({
   onChange,
   placeholder,
   hidePlaceholderOnFocus,
+  error,
 }: {
   label: string;
   hint?: string;
@@ -149,6 +150,7 @@ export function SecretField({
   onChange: (next: string) => void;
   placeholder?: string;
   hidePlaceholderOnFocus?: boolean;
+  error?: string;
 }) {
   const { t } = useT();
   const { p } = useTheme();
@@ -180,6 +182,7 @@ export function SecretField({
         onChange={onChange}
         placeholder={placeholder}
         hidePlaceholderOnFocus={hidePlaceholderOnFocus}
+        error={error}
       />
       {changing ? (
         <Button

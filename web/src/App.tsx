@@ -346,7 +346,8 @@ export function App({ signOut = false }: { signOut?: boolean }) {
     )
     askFindings()
     const stop = api.watch((ev) => {
-      if (ev.phase === 'group') return
+      // A preview changes no job, and the preview page draws its own reading.
+      if (ev.phase === 'group' || ev.phase === 'previewing' || ev.phase === 'previewed') return
       if (ev.phase === 'anomaly') {
         if (ev.told) told.add(ev.told)
         askFindings()

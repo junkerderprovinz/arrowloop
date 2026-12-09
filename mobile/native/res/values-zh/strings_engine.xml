@@ -39,6 +39,7 @@
     <string name="failure_volume_right">右侧的磁盘没有接上。</string>
     <string name="failure_unreachable">无法连接到服务器。</string>
     <string name="failure_sign_in">登录失败。请检查用户名、密码或密钥。</string>
+    <string name="failure_sign_in_not_renewed">服务商没有续期登录。打开该目标，重新登录，然后测试并保存。如果该目标有自己的客户端 ID 和客户端密钥，它们必须是生成令牌时用的那一对。</string>
     <string name="failure_permission">访问被拒绝：该账户无权在那里读取或写入。</string>
     <string name="failure_no_file_access">ArrowLoop 无权读取这台手机上的文件夹。请在设置中打开“文件访问”。</string>
     <string name="failure_not_found">任务需要的一个文件夹不存在。</string>
@@ -58,4 +59,19 @@
     <string name="plugin_blurb_all">运行全部任务</string>
     <string name="notify_start_refused">引擎拒绝了自动化请求的启动 (HTTP %1$d)。在 ArrowLoop 里启动这个任务，就能看到原因。</string>
     <string name="notify_start_unreachable">自动化请求启动时，引擎没有响应。打开一次 ArrowLoop，查看同步引擎卡片。</string>
+
+    <string name="notify_preview">%1$s 的预览</string>
+    <string name="notify_list_left">正在读取左侧</string>
+    <string name="notify_list_right">正在读取右侧</string>
+    <string name="notify_compare">正在比较两侧</string>
+    <string name="notify_of">%2$s 项中的 %1$s 项</string>
+    <string name="notify_about">约 %2$s 个中的 %1$s 个</string>
+    <string name="notify_found">已找到 %1$s 个</string>
+    <string name="notify_rate">%1$s 个文件/秒</string>
+    <string name="notify_starting">正在开始</string>
+    <string name="notify_more">另外 %1$d 个</string>
+
+    <string name="notify_syncing">正在同步 %1$s</string>
+    <string name="notify_queued">正在等待另一个任务完成。</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Oikean puolen levy ei ole liitettynä.</string>
     <string name="failure_unreachable">Palvelimeen ei saatu yhteyttä.</string>
     <string name="failure_sign_in">Kirjautuminen epäonnistui. Tarkista käyttäjätunnus, salasana tai avain.</string>
+    <string name="failure_sign_in_not_renewed">Palveluntarjoaja ei uusinut kirjautumista. Avaa kohde, kirjaudu uudelleen ja testaa ja tallenna se sitten. Jos kohteella on oma asiakastunnus ja asiakassalaisuus, niiden on oltava se pari, jolla tunniste luotiin.</string>
     <string name="failure_permission">Pääsy estettiin: tilillä ei ole oikeutta lukea tai kirjoittaa siellä.</string>
     <string name="failure_no_file_access">ArrowLoop ei saa lukea tämän puhelimen kansioita. Ota \"Tiedostojen käyttöoikeus\" käyttöön kohdassa Asetukset.</string>
     <string name="failure_not_found">Työn tarvitsemaa kansiota ei ole olemassa.</string>
@@ -58,4 +59,19 @@
     <string name="plugin_blurb_all">Suorita kaikki työt</string>
     <string name="notify_start_refused">Moottori torjui käynnistyksen, jota automaatiosi pyysi (HTTP %1$d). Käynnistä työ ArrowLoopissa, niin näet syyn.</string>
     <string name="notify_start_unreachable">Moottori ei vastannut, kun automaatiosi pyysi käynnistystä. Avaa ArrowLoop kerran ja katso Synkronointimoottori-korttia.</string>
+
+    <string name="notify_preview">Esikatselu: %1$s</string>
+    <string name="notify_list_left">Luetaan vasenta puolta</string>
+    <string name="notify_list_right">Luetaan oikeaa puolta</string>
+    <string name="notify_compare">Verrataan molempia puolia</string>
+    <string name="notify_of">%1$s / %2$s</string>
+    <string name="notify_about">%1$s / noin %2$s</string>
+    <string name="notify_found">%1$s löydetty</string>
+    <string name="notify_rate">%1$s tiedostoa/s</string>
+    <string name="notify_starting">Käynnistetään</string>
+    <string name="notify_more">+%1$d muuta</string>
+
+    <string name="notify_syncing">Synkronoidaan: %1$s</string>
+    <string name="notify_queued">Odottaa, että toinen tehtävä valmistuu.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

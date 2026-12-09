@@ -41,6 +41,7 @@ vi.mock('../lib/api', () => ({
     forgetJobState: (name: string) => forgetJobState(name),
     checkJob: (name: string) => checkJob(name),
     plan: (name: string) => plan(name),
+    watch: () => () => undefined,
     verifyJob: () => Promise.resolve({ findings: [], truncated: false }),
     run: () => Promise.resolve({}),
     stopJob: () => Promise.resolve({ stopped: true }),
@@ -147,6 +148,25 @@ describe('a job page', () => {
       </ToastProvider>,
     )
     expect(await screen.findByText('Noting files already the same on both sides')).toBeTruthy()
+  })
+
+  it.each([
+    [{ done: 0, total: 10 }, 0, 'Working through the changes'],
+    [{ kind: 'mkdir', path: 'a', done: 1, total: 10 }, 0, 'Creating folders'],
+    [{ kind: 'mkdir', path: 'a', done: 1, total: 10 }, 2048, 'Copying files'],
+    [{ kind: 'trash', path: 'a.jpg', done: 9, total: 10 }, 0, 'Removing files'],
+  ])('says what its count counts once both sides are read: %o at %d bytes a second', async (step, speed, line) => {
+    const event = { job: 'photos', phase: 'progress', ...step } as RunEvent
+    render(
+      <ToastProvider>
+        <LiveJobs.Provider
+          value={{ jobs: [{ ...job('photos'), running: true }], findings: [], conflicted: [], progress: { photos: event }, speeds: { photos: speed }, onSaved: () => undefined }}
+        >
+          <JobPage name="photos" />
+        </LiveJobs.Provider>
+      </ToastProvider>,
+    )
+    expect(await screen.findByText(line)).toBeTruthy()
   })
 
   it('leads back to the jobs from its head', async () => {

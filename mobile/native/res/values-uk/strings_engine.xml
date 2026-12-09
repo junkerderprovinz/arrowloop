@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Диск правої сторони не під\'єднано.</string>
     <string name="failure_unreachable">Не вдалося зв\'язатися з сервером.</string>
     <string name="failure_sign_in">Не вдалося увійти. Перевір ім\'я користувача, пароль або ключ.</string>
+    <string name="failure_sign_in_not_renewed">Постачальник не поновив вхід. Відкрий призначення, увійди знову, потім перевір і збережи його. Якщо в призначення є власні ID клієнта й секрет клієнта, це має бути та пара, з якою створено токен.</string>
     <string name="failure_permission">Доступ заборонено: обліковий запис не може там читати чи записувати.</string>
     <string name="failure_no_file_access">ArrowLoop не може читати папки на цьому телефоні. Увімкніть «Доступ до файлів» у розділі Налаштування.</string>
     <string name="failure_not_found">Теки, потрібної завданню, не існує.</string>
@@ -58,4 +59,19 @@
     <string name="plugin_blurb_all">Запустити всі завдання</string>
     <string name="notify_start_refused">Рушій відхилив запуск, який запросила ваша автоматизація (HTTP %1$d). Запустіть завдання в ArrowLoop, щоб побачити причину.</string>
     <string name="notify_start_unreachable">Рушій не відповів, коли ваша автоматизація запросила запуск. Відкрийте ArrowLoop один раз і перегляньте картку «Рушій синхронізації».</string>
+
+    <string name="notify_preview">Перегляд: %1$s</string>
+    <string name="notify_list_left">Читання лівої сторони</string>
+    <string name="notify_list_right">Читання правої сторони</string>
+    <string name="notify_compare">Порівняння обох сторін</string>
+    <string name="notify_of">%1$s з %2$s</string>
+    <string name="notify_about">%1$s з приблизно %2$s</string>
+    <string name="notify_found">Знайдено: %1$s</string>
+    <string name="notify_rate">%1$s файлів/с</string>
+    <string name="notify_starting">Запуск</string>
+    <string name="notify_more">ще %1$d</string>
+
+    <string name="notify_syncing">Синхронізація: %1$s</string>
+    <string name="notify_queued">Чекає, доки завершиться інше завдання.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

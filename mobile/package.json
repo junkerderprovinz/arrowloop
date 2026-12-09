@@ -38,7 +38,7 @@
   "private": true,
   "overrides": {
     "zod": "4.6.7",
-    "glob": "15.0.0",
-    "minimatch": "11.0.10"
+    "glob": "15.0.3",
+    "minimatch": "11.0.12"
   }
 }

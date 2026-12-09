@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Disk pravej strany nie je pripojený.</string>
     <string name="failure_unreachable">Server nebol dostupný.</string>
     <string name="failure_sign_in">Prihlásenie zlyhalo. Skontroluj používateľské meno, heslo alebo kľúč.</string>
+    <string name="failure_sign_in_not_renewed">Poskytovateľ neobnovil prihlásenie. Otvor cieľ, prihlás sa znova, potom ho otestuj a ulož. Ak má cieľ vlastné ID klienta a tajomstvo klienta, musí to byť dvojica, s ktorou bol token vytvorený.</string>
     <string name="failure_permission">Prístup bol zamietnutý: účet tam nesmie čítať ani zapisovať.</string>
     <string name="failure_no_file_access">ArrowLoop nesmie čítať priečinky v tomto telefóne. Zapnite „Prístup k súborom“ v časti Nastavenia.</string>
     <string name="failure_not_found">Priečinok, ktorý úloha potrebuje, neexistuje.</string>
@@ -58,4 +59,19 @@
     <string name="plugin_blurb_all">Spustiť všetky úlohy</string>
     <string name="notify_start_refused">Jadro odmietlo spustenie, o ktoré požiadala tvoja automatizácia (HTTP %1$d). Spusti úlohu v ArrowLoope a uvidíš prečo.</string>
     <string name="notify_start_unreachable">Jadro neodpovedalo, keď tvoja automatizácia žiadala o spustenie. Otvor raz ArrowLoop a pozri sa na kartu Synchronizačné jadro.</string>
+
+    <string name="notify_preview">Náhľad pre %1$s</string>
+    <string name="notify_list_left">Načítava sa ľavá strana</string>
+    <string name="notify_list_right">Načítava sa pravá strana</string>
+    <string name="notify_compare">Porovnávajú sa obe strany</string>
+    <string name="notify_of">%1$s z %2$s</string>
+    <string name="notify_about">%1$s z približne %2$s</string>
+    <string name="notify_found">Nájdené: %1$s</string>
+    <string name="notify_rate">%1$s súborov/s</string>
+    <string name="notify_starting">Spúšťanie</string>
+    <string name="notify_more">a %1$d ďalšie</string>
+
+    <string name="notify_syncing">Synchronizácia: %1$s</string>
+    <string name="notify_queued">Čaká, kým skončí iná úloha.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

@@ -925,17 +925,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/coder/websocket/@v/v1.8.15.mod",
-        "sha256": "0cab443e389cef98e63828bd7ce82224bf192732a18795581314766eb14ea275",
+        "url": "https://proxy.golang.org/github.com/coder/websocket/@v/v1.8.16.mod",
+        "sha256": "e99008dd0bae685399bc916f456195c69595d8fdf937fd7932a6d89aaac2bfe9",
         "dest": "gomod/github.com/coder/websocket/@v",
-        "dest-filename": "v1.8.15.mod"
+        "dest-filename": "v1.8.16.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/coder/websocket/@v/v1.8.15.zip",
-        "sha256": "4f1d890bc5131f335737bbb6241e3958758c8774b3e6d1c905f713f604af6209",
+        "url": "https://proxy.golang.org/github.com/coder/websocket/@v/v1.8.16.zip",
+        "sha256": "af6a5a5c7078900d39c629e5a9c00ffd457d8ca2dec06c2c87e2d9a24550fdb2",
         "dest": "gomod/github.com/coder/websocket/@v",
-        "dest-filename": "v1.8.15.zip"
+        "dest-filename": "v1.8.16.zip"
     },
     {
         "type": "file",
@@ -1597,17 +1597,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/gorilla/websocket/@v/v1.5.4-0.20240701034025-d67f41855da4.mod",
+        "url": "https://proxy.golang.org/github.com/gorilla/websocket/@v/v1.5.4-0.20250319132907-e064f32e3674.mod",
         "sha256": "ac9fb47d533c1e80480b5baa66ec6bd5e36e2d2a254470916a369fbb64c41cbf",
         "dest": "gomod/github.com/gorilla/websocket/@v",
-        "dest-filename": "v1.5.4-0.20240701034025-d67f41855da4.mod"
+        "dest-filename": "v1.5.4-0.20250319132907-e064f32e3674.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/gorilla/websocket/@v/v1.5.4-0.20240701034025-d67f41855da4.zip",
-        "sha256": "29bd25f67365ad2ee7b050abc8cb067b9b9ff72f641c0d0c77fda9a492e71b43",
+        "url": "https://proxy.golang.org/github.com/gorilla/websocket/@v/v1.5.4-0.20250319132907-e064f32e3674.zip",
+        "sha256": "81809e9741b37f386c8d28c9c6a23511f4a2465fd024a690a4c44a439e32e832",
         "dest": "gomod/github.com/gorilla/websocket/@v",
-        "dest-filename": "v1.5.4-0.20240701034025-d67f41855da4.zip"
+        "dest-filename": "v1.5.4-0.20250319132907-e064f32e3674.zip"
     },
     {
         "type": "file",
@@ -2115,17 +2115,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/nicholas-fedor/shoutrrr/@v/v0.25.1.mod",
-        "sha256": "f24bf3defccca2c80e99d30c0c566ae8ae7b53aac6c40cefb44b08f2d8023d8c",
+        "url": "https://proxy.golang.org/github.com/nicholas-fedor/shoutrrr/@v/v0.26.0.mod",
+        "sha256": "1759c21c85e86a683f01e05d56c05cea5df8106bf9722eae81d980fa58953234",
         "dest": "gomod/github.com/nicholas-fedor/shoutrrr/@v",
-        "dest-filename": "v0.25.1.mod"
+        "dest-filename": "v0.26.0.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/nicholas-fedor/shoutrrr/@v/v0.25.1.zip",
-        "sha256": "f22304e959787920ba18b7f95ee3c4a5a0b9232935f1519a0cce14653ab47f8b",
+        "url": "https://proxy.golang.org/github.com/nicholas-fedor/shoutrrr/@v/v0.26.0.zip",
+        "sha256": "b4fbddb505868942635a333e8127fe58fd58b652e733a7444f1fea0257892b88",
         "dest": "gomod/github.com/nicholas-fedor/shoutrrr/@v",
-        "dest-filename": "v0.25.1.zip"
+        "dest-filename": "v0.26.0.zip"
     },
     {
         "type": "file",
@@ -2745,17 +2745,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.6.mod",
-        "sha256": "e6615bb12e2c6afbcf7751b7aaf56eaf755cefb30970b33f23b12e78b413f183",
+        "url": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.8.mod",
+        "sha256": "582f27ac41f2bd0c05436116ff91436aa36d4687c1dad243d4d74e780f3feb87",
         "dest": "gomod/github.com/zalando/go-keyring/@v",
-        "dest-filename": "v0.2.6.mod"
+        "dest-filename": "v0.2.8.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.6.zip",
-        "sha256": "8dea1c2777e7275317e5011f54cddb252c017a7e152558c4fcac84fa5101cf4e",
+        "url": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.8.zip",
+        "sha256": "af9d1310d6e1eaadb6c975f2f9b1c22c8a2d1ea2497645f5ee62eac26472c97a",
         "dest": "gomod/github.com/zalando/go-keyring/@v",
-        "dest-filename": "v0.2.6.zip"
+        "dest-filename": "v0.2.8.zip"
     },
     {
         "type": "file",
@@ -2927,10 +2927,10 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.27.4.windows-amd64.zip",
-        "sha256": "f9a896604cbef34e9d4340233922fc4f849d6804f29e9b01b9257439ff569d38",
+        "url": "https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.27.5.windows-amd64.zip",
+        "sha256": "3c723b5608c6d2b010c6630aa84da3471880731447dc122892e004897e0f01f6",
         "dest": "gomod/golang.org/toolchain/@v",
-        "dest-filename": "v0.0.1-go1.27.4.windows-amd64.zip"
+        "dest-filename": "v0.0.1-go1.27.5.windows-amd64.zip"
     },
     {
         "type": "file",
@@ -2976,17 +2976,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/golang.org/x/net/@v/v0.63.0.mod",
-        "sha256": "e1b8a8430820a5fec0f88a7c6894f12b13d97db28e0b7f29d03d6687bffc737a",
+        "url": "https://proxy.golang.org/golang.org/x/net/@v/v0.64.0.mod",
+        "sha256": "c329a2874153bc269518b12a50b7c9deca0630f1cdd1cc97de3723fcf307cf7b",
         "dest": "gomod/golang.org/x/net/@v",
-        "dest-filename": "v0.63.0.mod"
+        "dest-filename": "v0.64.0.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/golang.org/x/net/@v/v0.63.0.zip",
-        "sha256": "e155ed7fbcd5c8b799daca68c0a7bdf31eb793bda052eda207d1faf25863fffc",
+        "url": "https://proxy.golang.org/golang.org/x/net/@v/v0.64.0.zip",
+        "sha256": "d6118fb0b4e314f520d73c7e3eed71f5442cdeeb49e6ef141b8826f95d5080d7",
         "dest": "gomod/golang.org/x/net/@v",
-        "dest-filename": "v0.63.0.zip"
+        "dest-filename": "v0.64.0.zip"
     },
     {
         "type": "file",

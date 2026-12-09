@@ -39,6 +39,7 @@
     <string name="failure_volume_right">दाईं ओर की डिस्क जुड़ी नहीं है।</string>
     <string name="failure_unreachable">सर्वर तक नहीं पहुँचा जा सका।</string>
     <string name="failure_sign_in">साइन इन विफल रहा। उपयोक्ता नाम, पासवर्ड या कुंजी जाँचें।</string>
+    <string name="failure_sign_in_not_renewed">प्रदाता ने साइन इन का नवीनीकरण नहीं किया। गंतव्य खोलें, फिर से साइन इन करें, फिर उसे जाँचें और सहेजें। अगर गंतव्य की अपनी क्लाइंट आईडी और क्लाइंट सीक्रेट हैं, तो वे वही जोड़ी होनी चाहिए जिससे टोकन बना था।</string>
     <string name="failure_permission">पहुँच नहीं मिली: इस खाते को वहाँ पढ़ने या लिखने की अनुमति नहीं है।</string>
     <string name="failure_no_file_access">ArrowLoop को इस फ़ोन के फ़ोल्डर पढ़ने की अनुमति नहीं है। सेटिंग्स में \"फ़ाइल पहुँच\" चालू करें।</string>
     <string name="failure_not_found">काम को जिस फ़ोल्डर की ज़रूरत है, वह मौजूद नहीं है।</string>
@@ -58,4 +59,19 @@
     <string name="plugin_blurb_all">सभी काम चलाएँ</string>
     <string name="notify_start_refused">आपके ऑटोमेशन ने जो शुरुआत माँगी थी, इंजन ने उसे मना कर दिया (HTTP %1$d)। कारण देखने के लिए ArrowLoop में काम शुरू करें।</string>
     <string name="notify_start_unreachable">जब आपके ऑटोमेशन ने शुरुआत माँगी, तब इंजन ने जवाब नहीं दिया। ArrowLoop एक बार खोलें और सिंक इंजन कार्ड देखें।</string>
+
+    <string name="notify_preview">%1$s की झलक</string>
+    <string name="notify_list_left">बायाँ पक्ष पढ़ा जा रहा है</string>
+    <string name="notify_list_right">दायाँ पक्ष पढ़ा जा रहा है</string>
+    <string name="notify_compare">दोनों पक्षों की तुलना हो रही है</string>
+    <string name="notify_of">%2$s में से %1$s</string>
+    <string name="notify_about">लगभग %2$s में से %1$s</string>
+    <string name="notify_found">%1$s मिले</string>
+    <string name="notify_rate">%1$s फ़ाइल/सेकंड</string>
+    <string name="notify_starting">शुरू हो रहा है</string>
+    <string name="notify_more">+%1$d और</string>
+
+    <string name="notify_syncing">%1$s सिंक हो रहा है</string>
+    <string name="notify_queued">दूसरे जॉब के पूरा होने का इंतज़ार कर रहा है।</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

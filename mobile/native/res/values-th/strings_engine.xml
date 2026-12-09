@@ -39,6 +39,7 @@
     <string name="failure_volume_right">ดิสก์ของฝั่งขวาไม่ได้ต่ออยู่</string>
     <string name="failure_unreachable">ติดต่อเซิร์ฟเวอร์ไม่ได้</string>
     <string name="failure_sign_in">เข้าสู่ระบบไม่สำเร็จ ตรวจสอบชื่อผู้ใช้ รหัสผ่าน หรือคีย์</string>
+    <string name="failure_sign_in_not_renewed">ผู้ให้บริการไม่ต่ออายุการเข้าสู่ระบบ เปิดปลายทาง ลงชื่อเข้าใหม่ แล้วทดสอบและบันทึก หากปลายทางมีรหัสไคลเอนต์และรหัสลับไคลเอนต์ของตัวเอง ต้องเป็นคู่เดียวกับที่ใช้สร้างโทเคน</string>
     <string name="failure_permission">การเข้าถึงถูกปฏิเสธ: บัญชีนี้ไม่มีสิทธิ์อ่านหรือเขียนที่นั่น</string>
     <string name="failure_no_file_access">ArrowLoop ไม่ได้รับอนุญาตให้อ่านโฟลเดอร์ในเครื่องนี้ เปิด \"การเข้าถึงไฟล์\" ในตั้งค่า</string>
     <string name="failure_not_found">ไม่มีโฟลเดอร์ที่งานนี้ต้องใช้</string>
@@ -58,4 +59,19 @@
     <string name="plugin_blurb_all">เรียกใช้งานทั้งหมด</string>
     <string name="notify_start_refused">เอนจินปฏิเสธการเริ่มที่ระบบอัตโนมัติของคุณขอ (HTTP %1$d) เริ่มงานใน ArrowLoop เพื่อดูสาเหตุ</string>
     <string name="notify_start_unreachable">เอนจินไม่ตอบเมื่อระบบอัตโนมัติของคุณขอให้เริ่ม เปิด ArrowLoop หนึ่งครั้งแล้วดูการ์ดเอนจินซิงก์</string>
+
+    <string name="notify_preview">ตัวอย่างของ %1$s</string>
+    <string name="notify_list_left">กำลังอ่านฝั่งซ้าย</string>
+    <string name="notify_list_right">กำลังอ่านฝั่งขวา</string>
+    <string name="notify_compare">กำลังเปรียบเทียบทั้งสองฝั่ง</string>
+    <string name="notify_of">%1$s จาก %2$s</string>
+    <string name="notify_about">%1$s จากประมาณ %2$s</string>
+    <string name="notify_found">พบ %1$s</string>
+    <string name="notify_rate">%1$s ไฟล์/วิ</string>
+    <string name="notify_starting">กำลังเริ่ม</string>
+    <string name="notify_more">อีก %1$d รายการ</string>
+
+    <string name="notify_syncing">กำลังซิงค์ %1$s</string>
+    <string name="notify_queued">กำลังรอให้งานอื่นเสร็จ</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

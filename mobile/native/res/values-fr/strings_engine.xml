@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Le disque du côté droit n\'est pas branché.</string>
     <string name="failure_unreachable">Le serveur était injoignable.</string>
     <string name="failure_sign_in">La connexion a échoué. Vérifiez le nom d\'utilisateur, le mot de passe ou la clé.</string>
+    <string name="failure_sign_in_not_renewed">Le fournisseur n\'a pas renouvelé la connexion. Ouvrez la cible, reconnectez-vous, puis testez-la et enregistrez-la. Si la cible a son propre ID client et son propre secret client, ce doivent être ceux avec lesquels le jeton a été créé.</string>
     <string name="failure_permission">L\'accès a été refusé : le compte n\'a pas le droit d\'y lire ou d\'y écrire.</string>
     <string name="failure_no_file_access">ArrowLoop n\'a pas le droit de lire les dossiers de ce téléphone. Activez « Accès aux fichiers » dans Réglages.</string>
     <string name="failure_not_found">Un dossier dont la tâche a besoin n\'existe pas.</string>
@@ -58,4 +59,19 @@
     <string name="plugin_blurb_all">Exécuter toutes les tâches</string>
     <string name="notify_start_refused">Le moteur a refusé le lancement demandé par votre automatisation (HTTP %1$d). Lancez la tâche dans ArrowLoop pour voir pourquoi.</string>
     <string name="notify_start_unreachable">Le moteur n\'a pas répondu quand votre automatisation a demandé un lancement. Ouvrez ArrowLoop une fois et regardez la carte Moteur de synchronisation.</string>
+
+    <string name="notify_preview">Aperçu de %1$s</string>
+    <string name="notify_list_left">Lecture du côté gauche</string>
+    <string name="notify_list_right">Lecture du côté droit</string>
+    <string name="notify_compare">Comparaison des deux côtés</string>
+    <string name="notify_of">%1$s sur %2$s</string>
+    <string name="notify_about">%1$s sur environ %2$s</string>
+    <string name="notify_found">%1$s trouvés</string>
+    <string name="notify_rate">%1$s fichiers/s</string>
+    <string name="notify_starting">Démarrage</string>
+    <string name="notify_more">+%1$d de plus</string>
+
+    <string name="notify_syncing">Synchronisation de %1$s</string>
+    <string name="notify_queued">En attente de la fin d\'une autre tâche.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

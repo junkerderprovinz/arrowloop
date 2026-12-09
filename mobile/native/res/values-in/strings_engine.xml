@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Cakram di sisi kanan tidak terpasang.</string>
     <string name="failure_unreachable">Server tidak dapat dijangkau.</string>
     <string name="failure_sign_in">Gagal masuk. Periksa nama pengguna, kata sandi, atau kunci.</string>
+    <string name="failure_sign_in_not_renewed">Penyedia tidak memperbarui login. Buka tujuan, masuk lagi, lalu uji dan simpan. Jika tujuan punya ID klien dan rahasia klien sendiri, keduanya harus pasangan yang dipakai saat token dibuat.</string>
     <string name="failure_permission">Akses ditolak: akun ini tidak boleh membaca atau menulis di sana.</string>
     <string name="failure_no_file_access">ArrowLoop tidak diizinkan membaca folder di ponsel ini. Aktifkan \"Akses berkas\" di Pengaturan.</string>
     <string name="failure_not_found">Sebuah folder yang dibutuhkan tugas ini tidak ada.</string>
@@ -58,4 +59,19 @@
     <string name="plugin_blurb_all">Jalankan semua tugas</string>
     <string name="notify_start_refused">Mesin menolak permintaan mulai dari otomatisasimu (HTTP %1$d). Mulai tugas itu di ArrowLoop untuk melihat sebabnya.</string>
     <string name="notify_start_unreachable">Mesin tidak menjawab saat otomatisasimu meminta mulai. Buka ArrowLoop sekali dan periksa kartu Mesin sinkronisasi.</string>
+
+    <string name="notify_preview">Pratinjau %1$s</string>
+    <string name="notify_list_left">Membaca sisi kiri</string>
+    <string name="notify_list_right">Membaca sisi kanan</string>
+    <string name="notify_compare">Membandingkan kedua sisi</string>
+    <string name="notify_of">%1$s dari %2$s</string>
+    <string name="notify_about">%1$s dari sekitar %2$s</string>
+    <string name="notify_found">%1$s ditemukan</string>
+    <string name="notify_rate">%1$s berkas/dtk</string>
+    <string name="notify_starting">Memulai</string>
+    <string name="notify_more">+%1$d lainnya</string>
+
+    <string name="notify_syncing">Menyinkronkan %1$s</string>
+    <string name="notify_queued">Menunggu tugas lain selesai.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

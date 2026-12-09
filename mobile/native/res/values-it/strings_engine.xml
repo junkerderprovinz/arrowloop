@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Il disco del lato destro non è collegato.</string>
     <string name="failure_unreachable">Non è stato possibile raggiungere il server.</string>
     <string name="failure_sign_in">L\'accesso non è riuscito. Controlla il nome utente, la password o la chiave.</string>
+    <string name="failure_sign_in_not_renewed">Il fornitore non ha rinnovato l\'accesso. Apri la destinazione, accedi di nuovo, poi provala e salvala. Se la destinazione ha un proprio ID client e segreto client, devono essere la coppia con cui è stato creato il token.</string>
     <string name="failure_permission">Accesso negato: l\'account non ha il permesso di leggere o scrivere lì.</string>
     <string name="failure_no_file_access">ArrowLoop non può leggere le cartelle di questo telefono. Attiva «Accesso ai file» in Impostazioni.</string>
     <string name="failure_not_found">Una cartella che serve al lavoro non esiste.</string>
@@ -58,4 +59,19 @@
     <string name="plugin_blurb_all">Esegui tutti i lavori</string>
     <string name="notify_start_refused">Il motore ha rifiutato l’avvio chiesto dalla tua automazione (HTTP %1$d). Avvia il lavoro in ArrowLoop per vedere perché.</string>
     <string name="notify_start_unreachable">Il motore non ha risposto quando la tua automazione ha chiesto un avvio. Apri ArrowLoop una volta e controlla la scheda Motore di sincronizzazione.</string>
+
+    <string name="notify_preview">Anteprima di %1$s</string>
+    <string name="notify_list_left">Lettura del lato sinistro</string>
+    <string name="notify_list_right">Lettura del lato destro</string>
+    <string name="notify_compare">Confronto dei due lati</string>
+    <string name="notify_of">%1$s di %2$s</string>
+    <string name="notify_about">%1$s di circa %2$s</string>
+    <string name="notify_found">%1$s trovati</string>
+    <string name="notify_rate">%1$s file/s</string>
+    <string name="notify_starting">Avvio</string>
+    <string name="notify_more">+%1$d altri</string>
+
+    <string name="notify_syncing">Sincronizzazione di %1$s</string>
+    <string name="notify_queued">In attesa che finisca un\'altra attività.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

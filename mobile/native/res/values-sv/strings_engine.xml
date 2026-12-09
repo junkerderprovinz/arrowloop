@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Disken på höger sida är inte ansluten.</string>
     <string name="failure_unreachable">Servern gick inte att nå.</string>
     <string name="failure_sign_in">Inloggningen misslyckades. Kontrollera användarnamnet, lösenordet eller nyckeln.</string>
+    <string name="failure_sign_in_not_renewed">Leverantören förnyade inte inloggningen. Öppna målet, logga in igen och testa och spara det sedan. Om målet har ett eget klient-ID och en egen klienthemlighet måste de vara paret som token skapades med.</string>
     <string name="failure_permission">Åtkomst nekades: kontot får inte läsa eller skriva där.</string>
     <string name="failure_no_file_access">ArrowLoop får inte läsa mapparna på den här telefonen. Slå på ”Filåtkomst” under Inställningar.</string>
     <string name="failure_not_found">En mapp som jobbet behöver finns inte.</string>
@@ -58,4 +59,19 @@
     <string name="plugin_blurb_all">Kör alla jobb</string>
     <string name="notify_start_refused">Motorn avvisade starten som din automatisering bad om (HTTP %1$d). Starta jobbet i ArrowLoop för att se varför.</string>
     <string name="notify_start_unreachable">Motorn svarade inte när din automatisering bad om en start. Öppna ArrowLoop en gång och titta på kortet Synkmotor.</string>
+
+    <string name="notify_preview">Förhandsgranskning av %1$s</string>
+    <string name="notify_list_left">Läser vänster sida</string>
+    <string name="notify_list_right">Läser höger sida</string>
+    <string name="notify_compare">Jämför båda sidorna</string>
+    <string name="notify_of">%1$s av %2$s</string>
+    <string name="notify_about">%1$s av cirka %2$s</string>
+    <string name="notify_found">%1$s hittade</string>
+    <string name="notify_rate">%1$s filer/s</string>
+    <string name="notify_starting">Startar</string>
+    <string name="notify_more">+%1$d till</string>
+
+    <string name="notify_syncing">Synkroniserar %1$s</string>
+    <string name="notify_queued">Väntar på att ett annat jobb ska bli klart.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

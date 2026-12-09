@@ -652,8 +652,10 @@ export type RunEvent = {
   /** `moving` carries the files in the air and the speed; only the speed is
    *  drawn here, and the phase has to be known so its frames do not fall
    *  through to the generic handler. See App.tsx. `group` names no job and
-   *  says only that the pairing group changed. */
-  phase: 'started' | 'progress' | 'finished' | 'moving' | 'anomaly' | 'group'
+   *  says only that the pairing group changed. A preview sends how far it
+   *  has read as `previewing`, with the fields of a progress event, and ends
+   *  with `previewed`. */
+  phase: 'started' | 'progress' | 'finished' | 'moving' | 'anomaly' | 'group' | 'previewing' | 'previewed'
   error?: string
   /** On `finished`: a safety brake refused the run, which is a finding and no failure. */
   held?: boolean
@@ -912,7 +914,8 @@ export type HistoryShow = 'all' | 'changed' | 'failed'
 
 export const api = {
   jobs: () => request<Job[]>('/api/jobs'),
-  plan: (name: string) => request<Plan>(`/api/jobs/${encodeURIComponent(name)}/plan`),
+  /** Aborting the signal stops the preview, unless another screen waits for it too. */
+  plan: (name: string, signal?: AbortSignal) => request<Plan>(`/api/jobs/${encodeURIComponent(name)}/plan`, { signal }),
   /**
    * The run log, newest first. `show` filters at the server: a watching job
    * writes a run a minute, so filtering the fetched page would miss most runs.

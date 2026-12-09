@@ -8,6 +8,7 @@ import type { Nav, MoreStack } from "../nav";
 import { PEER, PeerField } from "../sharedFolders";
 import { saveTarget } from "../targetSave";
 import { CERTIFICATE_KEY } from "../../../web/src/lib/certificate";
+import { unpairedClient } from "../../../web/src/lib/clientPair";
 import { FLAGS_KEY } from "../../../web/src/lib/rcloneFlags";
 import { failureLine } from "../../../web/src/lib/failure";
 import { optionHint, providerHint, providerName } from "../../../web/src/lib/optionHint";
@@ -151,6 +152,7 @@ export function TargetEdit() {
 
   const othersShown = othersOpen ?? anySaved(existing?.settings ?? [], [...others.map((o) => o.name), FLAGS_KEY]);
 
+  const unpaired = unpairedClient(backend, values);
   const field = (option: Option) => {
     if (backendName === "ftp" && option.name === "explicit_tls") return null;
     if (backendName === "ftp" && option.name === "tls") {
@@ -229,6 +231,7 @@ export function TargetEdit() {
       onChange: (next: string) => setValues((old) => ({ ...old, [option.name]: next })),
       placeholder: option.name,
       hidePlaceholderOnFocus: true,
+      error: unpaired === option.name ? t("targets.clientPair") : undefined,
     };
     return option.secret ? <SecretField key={option.name} {...props} /> : <Field key={option.name} {...props} />;
   };
@@ -252,12 +255,14 @@ export function TargetEdit() {
       const done = await saveTarget(api, existing?.name, name, {
         type: backendName,
         settings: { ...(provider?.preset ?? {}), ...settingsToSave(values, existing?.settings ?? []) },
+        needsToken: backend?.needsToken,
       });
       if ("refused" in done) {
         // Said under the field and beside the buttons, which is where the
-        // finger is when Save was pressed.
-        const why = t(done.refused.key, done.refused.vars);
-        setNameError(why);
+        // finger is when Save was pressed. Half a client is said under its
+        // field already.
+        const why = t(done.refused.key, "vars" in done.refused ? done.refused.vars : undefined);
+        if (!("field" in done.refused)) setNameError(why);
         setError(why);
         return;
       }

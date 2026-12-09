@@ -12,6 +12,8 @@ import { api, type Job, type LatestRun, type RunEvent, type Touch, type Volume }
 import { desk, inDesktopWindow, resizeFromEdges } from '../lib/desk'
 import { entryAction, entryLabel, entryRoute } from '../lib/entryLabel'
 import { useT } from '../lib/i18n'
+import { stageKey } from '../lib/readingStage'
+import { stepKey } from '../lib/runStep'
 import { wireTooltips } from '../lib/tooltip'
 
 /**
@@ -116,7 +118,7 @@ export function Activity() {
     const follow = () => window.location.reload()
     window.addEventListener('storage', follow)
     const stop = api.watch((ev) => {
-      if (ev.phase === 'moving' || ev.phase === 'group') return
+      if (ev.phase === 'moving' || ev.phase === 'group' || ev.phase === 'previewing' || ev.phase === 'previewed') return
       if (ev.phase === 'progress') {
         setProgress((prev) => ({ ...prev, [ev.job]: ev }))
         // A change goes on top of the list the window last asked for. The
@@ -274,6 +276,11 @@ function RunningRow({ job, event }: { job: Job; event?: RunEvent }) {
             {known ? t('progress.of', { done: event?.done ?? 0, total: event?.total ?? 0 }) : t('progress.starting')}
           </span>
         </div>
+        {event?.phase === 'progress' && (
+          <span className="truncate text-subline text-stone-textSub">
+            {t(event.stage ? stageKey(event.stage, event.side) : stepKey(event.kind))}
+          </span>
+        )}
         {event?.path && <span className="truncate text-subline text-stone-textMuted">{event.path}</span>}
       </div>
     </li>

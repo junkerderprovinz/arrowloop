@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Ο δίσκος της δεξιάς πλευράς δεν είναι συνδεδεμένος.</string>
     <string name="failure_unreachable">Ο διακομιστής δεν ήταν προσβάσιμος.</string>
     <string name="failure_sign_in">Η σύνδεση απέτυχε. Έλεγξε το όνομα χρήστη, τον κωδικό πρόσβασης ή το κλειδί.</string>
+    <string name="failure_sign_in_not_renewed">Ο πάροχος δεν ανανέωσε τη σύνδεση. Άνοιξε τον προορισμό, συνδέσου ξανά και μετά έλεγξέ τον και αποθήκευσέ τον. Αν ο προορισμός έχει δικό του αναγνωριστικό πελάτη και μυστικό πελάτη, πρέπει να είναι το ζεύγος με το οποίο δημιουργήθηκε το διακριτικό.</string>
     <string name="failure_permission">Η πρόσβαση απορρίφθηκε: ο λογαριασμός δεν επιτρέπεται να διαβάζει ή να γράφει εκεί.</string>
     <string name="failure_no_file_access">Το ArrowLoop δεν επιτρέπεται να διαβάζει τους φακέλους σε αυτό το τηλέφωνο. Ενεργοποίησε την «Πρόσβαση στα αρχεία» στις Ρυθμίσεις.</string>
     <string name="failure_not_found">Ένας φάκελος που χρειάζεται η εργασία δεν υπάρχει.</string>
@@ -58,4 +59,19 @@
     <string name="plugin_blurb_all">Εκτέλεση όλων των εργασιών</string>
     <string name="notify_start_refused">Η μηχανή απέρριψε την εκκίνηση που ζήτησε ο αυτοματισμός σας (HTTP %1$d). Ξεκινήστε την εργασία στο ArrowLoop για να δείτε γιατί.</string>
     <string name="notify_start_unreachable">Η μηχανή δεν απάντησε όταν ο αυτοματισμός σας ζήτησε εκκίνηση. Ανοίξτε μία φορά το ArrowLoop και ελέγξτε την κάρτα Μηχανή συγχρονισμού.</string>
+
+    <string name="notify_preview">Προεπισκόπηση για %1$s</string>
+    <string name="notify_list_left">Ανάγνωση αριστερής πλευράς</string>
+    <string name="notify_list_right">Ανάγνωση δεξιάς πλευράς</string>
+    <string name="notify_compare">Σύγκριση των δύο πλευρών</string>
+    <string name="notify_of">%1$s από %2$s</string>
+    <string name="notify_about">%1$s από περίπου %2$s</string>
+    <string name="notify_found">Βρέθηκαν %1$s</string>
+    <string name="notify_rate">%1$s αρχεία/δευτ.</string>
+    <string name="notify_starting">Εκκίνηση</string>
+    <string name="notify_more">+%1$d ακόμη</string>
+
+    <string name="notify_syncing">Συγχρονισμός %1$s</string>
+    <string name="notify_queued">Περιμένει να τελειώσει μια άλλη εργασία.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

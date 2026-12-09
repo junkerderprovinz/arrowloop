@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Dešiniosios pusės diskas neprijungtas.</string>
     <string name="failure_unreachable">Serverio nepavyko pasiekti.</string>
     <string name="failure_sign_in">Prisijungti nepavyko. Patikrink naudotojo vardą, slaptažodį arba raktą.</string>
+    <string name="failure_sign_in_not_renewed">Paslaugų teikėjas neatnaujino prisijungimo. Atverk paskirtį, prisijunk iš naujo, tada ją išbandyk ir išsaugok. Jei paskirtis turi savo kliento ID ir kliento paslaptį, jie turi būti ta pora, su kuria buvo sukurtas raktas.</string>
     <string name="failure_permission">Prieiga atmesta: paskyra neturi teisės ten skaityti ar rašyti.</string>
     <string name="failure_no_file_access">ArrowLoop negali skaityti šio telefono aplankų. Įjunkite „Prieiga prie failų“ skiltyje Nustatymai.</string>
     <string name="failure_not_found">Aplanko, kurio reikia užduočiai, nėra.</string>
@@ -58,4 +59,19 @@
     <string name="plugin_blurb_all">Paleisti visas užduotis</string>
     <string name="notify_start_refused">Variklis atmetė paleidimą, kurio paprašė jūsų automatizavimas (HTTP %1$d). Paleiskite užduotį ArrowLoop ir pamatysite kodėl.</string>
     <string name="notify_start_unreachable">Variklis neatsakė, kai jūsų automatizavimas paprašė paleidimo. Atidarykite ArrowLoop vieną kartą ir pažiūrėkite sinchronizavimo variklio kortelę.</string>
+
+    <string name="notify_preview">%1$s peržiūra</string>
+    <string name="notify_list_left">Skaitoma kairioji pusė</string>
+    <string name="notify_list_right">Skaitoma dešinioji pusė</string>
+    <string name="notify_compare">Lyginamos abi pusės</string>
+    <string name="notify_of">%1$s iš %2$s</string>
+    <string name="notify_about">%1$s iš maždaug %2$s</string>
+    <string name="notify_found">Rasta: %1$s</string>
+    <string name="notify_rate">%1$s failų/s</string>
+    <string name="notify_starting">Paleidžiama</string>
+    <string name="notify_more">dar %1$d</string>
+
+    <string name="notify_syncing">Sinchronizuojama: %1$s</string>
+    <string name="notify_queued">Laukia, kol baigsis kita užduotis.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>

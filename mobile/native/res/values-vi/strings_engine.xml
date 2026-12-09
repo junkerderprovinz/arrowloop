@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Ổ đĩa của bên phải chưa được gắn vào.</string>
     <string name="failure_unreachable">Không liên lạc được với máy chủ.</string>
     <string name="failure_sign_in">Đăng nhập thất bại. Hãy kiểm tra tên người dùng, mật khẩu hoặc khoá.</string>
+    <string name="failure_sign_in_not_renewed">Nhà cung cấp không gia hạn đăng nhập. Hãy mở đích, đăng nhập lại, rồi kiểm tra và lưu đích. Nếu đích có ID ứng dụng và mã bí mật ứng dụng riêng, chúng phải là cặp đã dùng để tạo token.</string>
     <string name="failure_permission">Truy cập bị từ chối: tài khoản không được đọc hoặc ghi ở đó.</string>
     <string name="failure_no_file_access">ArrowLoop không được phép đọc các thư mục trên máy này. Hãy bật \"Quyền truy cập tệp\" trong Cài đặt.</string>
     <string name="failure_not_found">Một thư mục mà công việc cần không tồn tại.</string>
@@ -58,4 +59,19 @@
     <string name="plugin_blurb_all">Chạy tất cả công việc</string>
     <string name="notify_start_refused">Bộ máy đã từ chối lần bắt đầu mà quy trình tự động của bạn yêu cầu (HTTP %1$d). Hãy bắt đầu công việc trong ArrowLoop để xem lý do.</string>
     <string name="notify_start_unreachable">Bộ máy không trả lời khi quy trình tự động của bạn yêu cầu bắt đầu. Hãy mở ArrowLoop một lần và xem thẻ Bộ máy đồng bộ.</string>
+
+    <string name="notify_preview">Xem trước %1$s</string>
+    <string name="notify_list_left">Đang đọc bên trái</string>
+    <string name="notify_list_right">Đang đọc bên phải</string>
+    <string name="notify_compare">Đang so sánh hai bên</string>
+    <string name="notify_of">%1$s trong số %2$s</string>
+    <string name="notify_about">%1$s trên khoảng %2$s</string>
+    <string name="notify_found">Đã tìm thấy %1$s</string>
+    <string name="notify_rate">%1$s tệp/giây</string>
+    <string name="notify_starting">Đang bắt đầu</string>
+    <string name="notify_more">+%1$d mục khác</string>
+
+    <string name="notify_syncing">Đang đồng bộ %1$s</string>
+    <string name="notify_queued">Đang chờ một tác vụ khác xong.</string>
+    <string name="notify_speed">%1$s/s</string>
 </resources>
