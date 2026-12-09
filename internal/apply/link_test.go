@@ -359,6 +359,44 @@ func TestAFileTheServerRefusesIsStillLeftForLater(t *testing.T) {
 	}
 }
 
+// choosy takes every upload but the one named refuse, which it turns down once
+// the other uploads have been under way for a while.
+type choosy struct {
+	*flaky
+	refuse string
+}
+
+func (c *choosy) Put(ctx context.Context, in io.Reader, src rclonefs.ObjectInfo, options ...rclonefs.OpenOption) (rclonefs.Object, error) {
+	if src.Remote() == c.refuse {
+		time.Sleep(stallAfter / 4)
+		return nil, os.ErrPermission
+	}
+	return c.flaky.Put(ctx, in, src, options...)
+}
+
+// Under -race this catches the watch on one transfer reading rclone's error
+// count while a failed copy beside it adds to the count.
+func TestATransferIsWatchedWhileAnotherUploadIsRefused(t *testing.T) {
+	quickly(t)
+	j := newCopyJob(t)
+	j.ends.Right = &choosy{flaky: &flaky{Fs: j.ends.Right, holds: stallAfter / 2}, refuse: "film-01.mkv"}
+	ctx := accounting.WithStatsGroup(context.Background(), t.Name())
+
+	res, err := Run(ctx, j.ends, j.db, j.films(t, 2), plan.Options{ModWindow: 2 * time.Second, Transfers: 2})
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if !j.recorded(t, "film-00.mkv") {
+		t.Errorf("the watched file never arrived: %+v", res.Entries)
+	}
+	if n := skips(res); n != 1 {
+		t.Errorf("left %d files for later, want only the refused one", n)
+	}
+	if got := connection(res); len(got) != 0 {
+		t.Errorf("a refusal was taken for a lost connection: %v", got)
+	}
+}
+
 // gonePeer is a group whose only member has just left the network: every way
 // to it fails as the group words a route that is no longer there.
 type gonePeer struct{}
