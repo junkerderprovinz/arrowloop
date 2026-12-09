@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Oikean puolen levy ei ole liitettynä.</string>
     <string name="failure_unreachable">Palvelimeen ei saatu yhteyttä.</string>
     <string name="failure_sign_in">Kirjautuminen epäonnistui. Tarkista käyttäjätunnus, salasana tai avain.</string>
+    <string name="failure_sign_in_not_renewed">Palveluntarjoaja ei uusinut kirjautumista. Avaa kohde, kirjaudu uudelleen ja testaa ja tallenna se sitten. Jos kohteella on oma asiakastunnus ja asiakassalaisuus, niiden on oltava se pari, jolla tunniste luotiin.</string>
     <string name="failure_permission">Pääsy estettiin: tilillä ei ole oikeutta lukea tai kirjoittaa siellä.</string>
     <string name="failure_no_file_access">ArrowLoop ei saa lukea tämän puhelimen kansioita. Ota \"Tiedostojen käyttöoikeus\" käyttöön kohdassa Asetukset.</string>
     <string name="failure_not_found">Työn tarvitsemaa kansiota ei ole olemassa.</string>

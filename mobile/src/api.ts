@@ -478,6 +478,8 @@ export interface Backend {
   }[];
   /** A target can trust a server certificate no authority vouches for. */
   trustsCertificate?: boolean;
+  /** The backend signs in with an OAuth token fetched outside ArrowLoop. */
+  needsToken?: boolean;
   [key: string]: unknown;
 }
 

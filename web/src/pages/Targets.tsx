@@ -64,6 +64,7 @@ import { CERTIFICATE_KEY, type RefusedCertificate } from '../lib/certificate'
 import { FLAGS_KEY } from '../lib/rcloneFlags'
 import { anySaved } from '../lib/savedSettings'
 import { checkWord, relayOnlyWhy } from '../lib/targetCheck'
+import { unpairedClient } from '../lib/clientPair'
 import { withTargetIds } from '../lib/wrappedTarget'
 
 /**
@@ -291,7 +292,7 @@ function AddTarget({
   const { t, lang } = useT()
   const [picked, setPicked] = useState<Picked | null>(null)
   const form = useRemoteForm({ backends, picked, targets, onDone })
-  const { trying, tried, checking, busy, kind, name } = form
+  const { trying, tried, checking, busy, kind, name, unpaired } = form
 
   return (
     <ProviderPicker
@@ -333,7 +334,7 @@ function AddTarget({
           primary: true,
           busy: checking,
           title: checking ? t('targets.checking') : undefined,
-          disabled: busy || checking || !name.trim() || !kind,
+          disabled: busy || checking || !name.trim() || !kind || !!unpaired,
           attrs: form.unsaved > 0 && !busy ? { className: 'glim-shake' } : undefined,
           onClick: () => {
             void form.save()
@@ -607,6 +608,7 @@ function useRemoteForm({
   // Folded until opened, unless one of them is already set on this target.
   const [moreOpen, setMoreOpen] = useState<boolean>()
   const moreShown = moreOpen ?? anySaved(existing?.settings ?? [], [...rest.map((o) => o.name), FLAGS_KEY])
+  const unpaired = unpairedClient(backend, values)
 
   /**
    * Tests the settings save would send, preset included, without writing
@@ -943,10 +945,16 @@ function useRemoteForm({
             </div>
           )}
         </section>
+      {/* Below the folded settings, so it shows while they are closed. */}
+      {unpaired && (
+        <p role="alert" className="text-subline text-statusFail">
+          {t('targets.clientPair')}
+        </p>
+      )}
     </div>
   )
 
-  return { body, kind, name, busy, checking, trying, tried, refused, unsaved, tryIt, save }
+  return { body, kind, name, busy, checking, trying, tried, refused, unsaved, unpaired, tryIt, save }
 }
 
 /** A saved target's form in a window of its own. */
@@ -967,7 +975,7 @@ function RemoteForm({
 }) {
   const { t, lang } = useT()
   const form = useRemoteForm({ backends, edited: provider, targets, existing, onDone })
-  const { trying, tried, refused, unsaved, busy, checking, kind, name } = form
+  const { trying, tried, refused, unsaved, busy, checking, kind, name, unpaired } = form
 
   return (
     <Dialog
@@ -1004,7 +1012,7 @@ function RemoteForm({
             tone="accent"
             className={unsaved > 0 ? 'glim-shake' : ''}
             onClick={() => void form.save()}
-            disabled={busy || checking || !name.trim() || !kind}
+            disabled={busy || checking || !name.trim() || !kind || !!unpaired}
           />
         </>
       }

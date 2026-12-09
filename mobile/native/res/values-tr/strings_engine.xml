@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Sağ tarafın diski takılı değil.</string>
     <string name="failure_unreachable">Sunucuya ulaşılamadı.</string>
     <string name="failure_sign_in">Oturum açılamadı. Kullanıcı adını, parolayı ya da anahtarı kontrol et.</string>
+    <string name="failure_sign_in_not_renewed">Sağlayıcı oturumu yenilemedi. Hedefi aç, yeniden oturum aç, sonra hedefi test et ve kaydet. Hedefin kendi istemci kimliği ve istemci parolası varsa, bunlar belirtecin oluşturulduğu çift olmalı.</string>
     <string name="failure_permission">Erişim reddedildi: hesabın orada okuma ya da yazma izni yok.</string>
     <string name="failure_no_file_access">ArrowLoop\'un bu telefondaki klasörleri okuma izni yok. Ayarlar bölümünde \"Dosya erişimi\" seçeneğini aç.</string>
     <string name="failure_not_found">İşin ihtiyaç duyduğu bir klasör mevcut değil.</string>

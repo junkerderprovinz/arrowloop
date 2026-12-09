@@ -50,6 +50,7 @@ const (
 	SignInFailed         = "signInFailed"
 	NoCredentials        = "noCredentials"
 	SignInAgain          = "signInAgain"
+	SignInNotRenewed     = "signInNotRenewed"
 	TwoFactorRefused     = "twoFactorRefused"
 	PermissionDenied     = "permissionDenied"
 	NoFileAccess         = "noFileAccess"
@@ -152,6 +153,13 @@ var rules = []rule{
 	// rclone asks an SSH agent only when an SFTP target has neither a
 	// password nor a key, and there is no agent beside a service or a phone.
 	{NoCredentials, []string{"couldn't connect to ssh-agent"}},
+	// An OAuth provider refusing to renew a token, in the advice rclone adds
+	// only when a refresh is refused. It speaks of an expired token, which
+	// would read as a wrong password.
+	{SignInNotRenewed, []string{
+		"properly set up following the docs", "maybe token expired? - try refreshing",
+		"(can't decode error info)", "there's no refresh token",
+	}},
 	{SignInFailed, []string{
 		"unable to authenticate", "authentication failed", "auth failed", "invalid credentials",
 		"ssh-agent", "permission denied (publickey", "logon failure", "401 unauthorized",
@@ -169,6 +177,9 @@ var rules = []rule{
 		// went, and for a transfer whose bytes stopped moving.
 		"the connection was lost", "the connection stalled",
 	}},
+	// Any other renewal that failed, after the network: a phone offline when
+	// its token runs out fails the same way.
+	{SignInNotRenewed, []string{"couldn't fetch token"}},
 	// daemon.ErrNoFileAccess, which is about the app rather than an account.
 	{NoFileAccess, []string{"may not read the files on this phone"}},
 	{PermissionDenied, []string{"permission denied", "access is denied", "operation not permitted", "403 forbidden", "accessdenied"}},

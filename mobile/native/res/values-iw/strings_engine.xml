@@ -39,6 +39,7 @@
     <string name="failure_volume_right">הכונן של צד ימין לא מחובר.</string>
     <string name="failure_unreachable">אי אפשר היה להגיע לשרת.</string>
     <string name="failure_sign_in">ההתחברות נכשלה. בדוק את שם המשתמש, הסיסמה או המפתח.</string>
+    <string name="failure_sign_in_not_renewed">הספק לא חידש את ההתחברות. פתח את היעד, התחבר מחדש, ואז בדוק ושמור אותו. אם ליעד יש מזהה לקוח וסוד לקוח משלו, הם חייבים להיות הזוג שבו נוצר האסימון.</string>
     <string name="failure_permission">הגישה נדחתה: לחשבון אין הרשאה לקרוא או לכתוב שם.</string>
     <string name="failure_no_file_access">ל־ArrowLoop אין הרשאה לקרוא את התיקיות בטלפון הזה. הפעל את \"גישה לקבצים\" בהגדרות.</string>
     <string name="failure_not_found">תיקייה שהמשימה צריכה לא קיימת.</string>

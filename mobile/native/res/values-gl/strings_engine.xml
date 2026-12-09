@@ -39,6 +39,7 @@
     <string name="failure_volume_right">O disco do lado dereito non está conectado.</string>
     <string name="failure_unreachable">Non se puido chegar ao servidor.</string>
     <string name="failure_sign_in">Fallou o inicio de sesión. Comproba o nome de usuario, o contrasinal ou a chave.</string>
+    <string name="failure_sign_in_not_renewed">O provedor non renovou o inicio de sesión. Abre o destino, volve iniciar sesión e despois próbao e gárdao. Se o destino ten o seu propio ID de cliente e segredo do cliente, teñen que ser a parella coa que se creou o testemuño.</string>
     <string name="failure_permission">Denegouse o acceso: a conta non pode ler nin escribir alí.</string>
     <string name="failure_no_file_access">ArrowLoop non ten permiso para ler os cartafoles deste teléfono. Activa «Acceso aos ficheiros» en Axustes.</string>
     <string name="failure_not_found">Non existe un cartafol que a tarefa necesita.</string>

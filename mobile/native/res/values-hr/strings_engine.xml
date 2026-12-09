@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Disk desne strane nije priključen.</string>
     <string name="failure_unreachable">Poslužitelj nije bio dostupan.</string>
     <string name="failure_sign_in">Prijava nije uspjela. Provjeri korisničko ime, lozinku ili ključ.</string>
+    <string name="failure_sign_in_not_renewed">Pružatelj nije obnovio prijavu. Otvori odredište, ponovno se prijavi, a zatim ga testiraj i spremi. Ako odredište ima vlastiti ID klijenta i tajnu klijenta, moraju biti par s kojim je token napravljen.</string>
     <string name="failure_permission">Pristup je odbijen: račun tamo ne smije čitati ni pisati.</string>
     <string name="failure_no_file_access">ArrowLoop ne smije čitati mape na ovom telefonu. Uključi „Pristup datotekama” u Postavke.</string>
     <string name="failure_not_found">Mapa koja je zadatku potrebna ne postoji.</string>

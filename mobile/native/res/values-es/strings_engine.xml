@@ -39,6 +39,7 @@
     <string name="failure_volume_right">El disco del lado derecho no está conectado.</string>
     <string name="failure_unreachable">No se pudo alcanzar el servidor.</string>
     <string name="failure_sign_in">El inicio de sesión falló. Comprueba el nombre de usuario, la contraseña o la clave.</string>
+    <string name="failure_sign_in_not_renewed">El proveedor no renovó el inicio de sesión. Abre el destino, vuelve a iniciar sesión y luego pruébalo y guárdalo. Si el destino tiene su propio ID de cliente y secreto de cliente, deben ser el par con el que se creó el token.</string>
     <string name="failure_permission">Se denegó el acceso: la cuenta no puede leer ni escribir ahí.</string>
     <string name="failure_no_file_access">ArrowLoop no tiene permiso para leer las carpetas de este teléfono. Activa «Acceso a los archivos» en Ajustes.</string>
     <string name="failure_not_found">No existe una carpeta que la tarea necesita.</string>

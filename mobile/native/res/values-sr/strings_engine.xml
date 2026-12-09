@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Диск десне стране није прикључен.</string>
     <string name="failure_unreachable">Сервер није био доступан.</string>
     <string name="failure_sign_in">Пријава није успела. Провери корисничко име, лозинку или кључ.</string>
+    <string name="failure_sign_in_not_renewed">Добављач није обновио пријаву. Отвори одредиште, поново се пријави, а затим га тестирај и сачувај. Ако одредиште има сопствени ИД клијента и тајну клијента, они морају бити пар са којим је токен направљен.</string>
     <string name="failure_permission">Приступ је одбијен: налог тамо не сме да чита ни да пише.</string>
     <string name="failure_no_file_access">ArrowLoop не сме да чита фасцикле на овом телефону. Укључи „Приступ датотекама” у одељку Подешавања.</string>
     <string name="failure_not_found">Фасцикла која је потребна послу не постоји.</string>

@@ -39,6 +39,7 @@
     <string name="failure_volume_right">Dysk prawej strony nie jest podłączony.</string>
     <string name="failure_unreachable">Nie udało się połączyć z serwerem.</string>
     <string name="failure_sign_in">Logowanie nie powiodło się. Sprawdź nazwę użytkownika, hasło lub klucz.</string>
+    <string name="failure_sign_in_not_renewed">Dostawca nie odnowił logowania. Otwórz cel, zaloguj się ponownie, a potem go przetestuj i zapisz. Jeśli cel ma własny identyfikator klienta i sekret klienta, muszą to być te same, z którymi utworzono token.</string>
     <string name="failure_permission">Odmowa dostępu: konto nie może tam czytać ani zapisywać.</string>
     <string name="failure_no_file_access">ArrowLoop nie może czytać folderów na tym telefonie. Włącz „Dostęp do plików” w sekcji Ustawienia.</string>
     <string name="failure_not_found">Folder, którego potrzebuje zadanie, nie istnieje.</string>
