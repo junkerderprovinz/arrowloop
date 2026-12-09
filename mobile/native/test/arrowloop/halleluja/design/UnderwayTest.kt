@@ -13,8 +13,13 @@ class UnderwayTest {
 
     @Test
     fun `a share against the last run's count stops short of full`() {
-        assertEquals(0.99, share(130, 120, guess = true)!!, 1e-9)
+        assertEquals(0.99, share(120, 120, guess = true)!!, 1e-9)
         assertEquals(1.0, share(130, 120, guess = false)!!, 1e-9)
+    }
+
+    @Test
+    fun `there is no share once the count passes the last run's`() {
+        assertNull(share(53_240, 4_101, guess = true))
     }
 
     @Test

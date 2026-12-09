@@ -18,11 +18,11 @@ internal data class Work(
 )
 
 /**
- * How much is done, from 0 to 1, or null without a total. The screens work it
- * out the same way, in web/src/lib/progressShare.ts.
+ * How much is done, from 0 to 1, or null without a total or past a guessed
+ * one. The screens work it out the same way, in web/src/lib/progressShare.ts.
  */
 internal fun share(done: Int, total: Int, guess: Boolean): Double? =
-    if (total <= 0) null else minOf(if (guess) 0.99 else 1.0, done.toDouble() / total)
+    if (total <= 0 || (guess && done > total)) null else minOf(if (guess) 0.99 else 1.0, done.toDouble() / total)
 
 /** What the notification is about: the first job that is not waiting for its turn. */
 internal fun shown(work: List<Work>): Work? = work.firstOrNull { !it.queued } ?: work.firstOrNull()

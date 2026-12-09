@@ -8,7 +8,11 @@ describe('the share of a job done', () => {
   })
 
   it('stops short of full against the last run’s count, which this one may pass', () => {
-    expect(progressShare(130, 120, true)).toBe(0.99)
+    expect(progressShare(120, 120, true)).toBe(0.99)
+  })
+
+  it('is unknown once the count passes the last run’s', () => {
+    expect(progressShare(53240, 4101, true)).toBeNull()
   })
 
   it('is never more than full', () => {

@@ -3,10 +3,10 @@
 /**
  * How much of a job is done, from 0 to 1, or null without a total. A total
  * that is the last run's count stops short of full, since this one may hold
- * more.
+ * more, and once passed it is no total at all.
  */
 export function progressShare(done: number, total: number, guess = false): number | null {
-  if (total <= 0) return null
+  if (total <= 0 || (guess && done > total)) return null
   return Math.min(guess ? 0.99 : 1, done / total)
 }
 
