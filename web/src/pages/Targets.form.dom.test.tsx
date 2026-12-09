@@ -56,11 +56,23 @@ const internxt: Backend = {
   options: [option('email', { required: true }), option('pass', { required: true, secret: true })],
 }
 
+const drive: Backend = {
+  name: 'drive',
+  description: '',
+  needsToken: true,
+  options: [
+    option('token', { secret: true }),
+    option('client_id', { essential: false }),
+    option('client_secret', { essential: false, secret: true }),
+  ],
+}
+
 const providers: Provider[] = [
   { id: 'ftp', name: 'FTP', backend: 'ftp', group: 'protocol', mark: 'IconTransfer' },
   { id: 'onedrive', name: 'OneDrive', backend: 'onedrive', group: 'cloud', mark: 'IconOnedrive' },
   { id: 'kdrive', name: 'Infomaniak kDrive', backend: 'kdrive', group: 'cloud', mark: 'IconTabStorage' },
   { id: 'internxt', name: 'Internxt', backend: 'internxt', group: 'cloud', mark: 'IconInternxt' },
+  { id: 'drive', name: 'Google Drive', backend: 'drive', group: 'cloud', mark: 'IconTabStorage' },
 ]
 
 let savedTargets: Remote[] = []
@@ -75,7 +87,7 @@ const tryRemote = vi.fn(drivesAnswer)
 
 vi.mock('../lib/api', () => ({
   api: {
-    remotes: () => Promise.resolve({ remotes: savedTargets, backends: [ftp, onedrive, kdrive, internxt], providers, unlisted: [] }),
+    remotes: () => Promise.resolve({ remotes: savedTargets, backends: [ftp, onedrive, kdrive, internxt, drive], providers, unlisted: [] }),
     tryRemote: (type: string, settings: Record<string, string>) => tryRemote(type, settings),
     volumes: () => Promise.resolve({ volumes: [] }),
     checkRemote: () => Promise.resolve({ ok: true }),
@@ -270,5 +282,37 @@ describe('the kDrive root folder', () => {
     await choose(dialog, 'Another folder, by ID')
     fireEvent.change(within(dialog).getByRole('textbox', { name: 'Folder ID' }), { target: { value: '98765' } })
     expect((await saved(dialog)).root_folder_id).toBe('98765')
+  })
+})
+
+describe('an OAuth client of its own', () => {
+  async function driveWith(client: { id?: string; secret?: string }) {
+    const dialog = await add('Google Drive')
+    fireEvent.change(within(dialog).getByLabelText('Sign-in token'), { target: { value: '{"access_token":"a"}' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Other settings' }))
+    if (client.id) fireEvent.change(within(dialog).getByRole('textbox', { name: 'Client ID' }), { target: { value: client.id } })
+    if (client.secret) fireEvent.change(within(dialog).getByLabelText('Client secret'), { target: { value: client.secret } })
+    return dialog
+  }
+
+  it.each([
+    ['a secret without its client ID', { secret: 'own-secret' }],
+    ['a client ID without its secret', { id: 'own.apps.googleusercontent.com' }],
+  ])('says %s is half a pair and does not save it', async (_, client) => {
+    const dialog = await driveWith(client)
+    expect(within(dialog).getByRole('alert').textContent).toBe(en['targets.clientPair'])
+    const save = within(dialog).getByRole('button', { name: 'Save' })
+    expect((save as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(save)
+    expect(saveRemote).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['both halves', { id: 'own.apps.googleusercontent.com', secret: 'own-secret' }],
+    ['neither half', {}],
+  ])('saves %s as before', async (_, client) => {
+    const dialog = await driveWith(client)
+    expect(within(dialog).queryByRole('alert')).toBeNull()
+    expect(await saved(dialog)).toMatchObject({ token: '{"access_token":"a"}' })
   })
 })
