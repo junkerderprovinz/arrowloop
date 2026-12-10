@@ -243,6 +243,11 @@ func Check(ctx context.Context, j job.Job, opt Opts) Report {
 		case err != nil:
 			rep.noteSide("probeLeftBehind", side, false, "path", name, "error", err.Error())
 		}
+		if wrote && !had && j.NoTrash && j.KeepVersions == 0 {
+			// Nothing of this job ever goes in there, so a folder the probe
+			// made would only puzzle whoever looks at the side.
+			_ = f.Rmdir(ctx, scan.MetaDir)
+		}
 	}
 
 	rep.estimate(ctx, opened, db, settings, opt)

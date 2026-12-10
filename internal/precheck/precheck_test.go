@@ -367,6 +367,39 @@ func TestAOneWayJobIsNeverWrittenToOnItsSource(t *testing.T) {
 	}
 }
 
+func TestAJobWithoutTrashOrVersionsKeepsNoReservedFolder(t *testing.T) {
+	f := newFixture(t)
+	f.job.NoTrash = true
+	write(t, f.left, "a.txt", "hello")
+
+	rep := f.check(t, precheck.Opts{})
+
+	for _, side := range []string{f.left, f.right} {
+		if exists(t, filepath.Join(side, ".arrowloop")) {
+			t.Errorf("the write probe left the reserved folder in %s, though this job keeps nothing there", side)
+		}
+	}
+	if !rep.Left.Written || !rep.Right.Written {
+		t.Errorf("both sides of a two-way job are written to, got left=%v right=%v", rep.Left.Written, rep.Right.Written)
+	}
+	if !rep.OK {
+		t.Errorf("a job without a trash is fine, got %v", fatals(rep))
+	}
+}
+
+func TestAJobWithoutTrashKeepsAReservedFolderThatWasAlreadyThere(t *testing.T) {
+	f := newFixture(t)
+	f.job.NoTrash = true
+	write(t, f.left, "a.txt", "hello")
+	write(t, f.right, ".arrowloop/volume.json", "{}")
+
+	f.check(t, precheck.Opts{})
+
+	if !exists(t, filepath.Join(f.right, ".arrowloop", "volume.json")) {
+		t.Error("the check removed a reserved folder it did not make")
+	}
+}
+
 // The free space is forced, since there is no portable way to fill a disk.
 func TestARunThatWouldNotFitIsRefused(t *testing.T) {
 	t.Run("more bytes than room", func(t *testing.T) {

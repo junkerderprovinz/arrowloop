@@ -771,6 +771,31 @@ func TestATrashlessJobDeletesOutrightAndLeavesNoReservedFolder(t *testing.T) {
 	}
 }
 
+// An automatic run checks for room first, and that check proves each side
+// writable with a probe file.
+func TestATrashlessJobRunAutomaticallyLeavesNoReservedFolder(t *testing.T) {
+	cfg, hist, left, right := fixture(t, func(dir, left, right string) string {
+		return fmt.Sprintf(`{"jobs":[{"name":"photos","left":"%s","right":"%s","state":"%s","quietPeriod":"0s","noTrash":true}]}`,
+			jsonPath(left), jsonPath(right), jsonPath(filepath.Join(dir, "photos.db")))
+	})
+	if err := os.WriteFile(filepath.Join(left, "a.txt"), []byte("hello"), 0o644); err != nil {
+		t.Fatalf("write: %v", err)
+	}
+
+	r := daemon.New(cfg, hist, nil)
+	if _, err := r.RunAutomatically(context.Background(), "photos"); err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(right, "a.txt")); err != nil {
+		t.Fatalf("the file did not reach the right: %v", err)
+	}
+	for _, side := range []string{left, right} {
+		if _, err := os.Stat(filepath.Join(side, ".arrowloop")); err == nil {
+			t.Errorf("a job configured for no trash left the reserved folder in %s", side)
+		}
+	}
+}
+
 // Both halves are asserted: a missing file alone could mean no run happened,
 // and a recorded run alone could mean it copied everything.
 func TestAReportOnlyJobPlansOnTheClockAndMovesNothing(t *testing.T) {
