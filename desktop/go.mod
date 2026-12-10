@@ -2,7 +2,7 @@ module github.com/junkerderprovinz/arrowloop/desktop
 
 go 1.27.3
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 // Windows marks the folders of a cloud client that fetches files on demand
 // (OpenCloud, OneDrive, Nextcloud) as reparse points. Since Go 1.23 they read
@@ -17,16 +17,16 @@ godebug winsymlink=0
 replace github.com/junkerderprovinz/arrowloop => ../
 
 // The engine builds rclone from this fork, which a replace there cannot pass on.
-replace github.com/rclone/rclone => github.com/junkerderprovinz/rclone v1.76.1-0.20261204230239-c9943b39e00e
+replace github.com/rclone/rclone => github.com/junkerderprovinz/rclone v1.75.1-0.20261020101718-81e7372f6fbe
 
 require (
 	github.com/godbus/dbus/v5 v5.2.4
 	github.com/junkerderprovinz/arrowloop v1.9.0
 	github.com/rclone/rclone v1.76.0
 	github.com/wailsapp/wails/v3 v3.1.0
-	github.com/zalando/go-keyring v0.2.6
-	golang.org/x/image v0.48.0
-	golang.org/x/sys v0.50.0
+	github.com/zalando/go-keyring v0.2.8
+	golang.org/x/image v0.49.0
+	golang.org/x/sys v0.51.0
 )
 
 require (
@@ -59,6 +59,7 @@ require (
 	github.com/ProtonMail/gopenpgp/v3 v3.4.1 // indirect
 	github.com/PuerkitoBio/goquery v1.12.0 // indirect
 	github.com/a1ex3/zstd-seekable-format-go/pkg v0.10.0 // indirect
+	github.com/abbot/go-http-auth v0.4.0 // indirect
 	github.com/adrg/xdg v0.5.3 // indirect
 	github.com/anchore/go-lzo v0.1.1 // indirect
 	github.com/andybalholm/cascadia v1.3.4 // indirect
@@ -255,7 +256,7 @@ require (
 	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/term v0.48.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
 	golang.org/x/tools v0.53.0 // indirect
 	golang.zx2c4.com/wintun v0.0.0-20230126152724-0fa3db229ce2 // indirect
