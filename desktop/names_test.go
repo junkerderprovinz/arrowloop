@@ -41,6 +41,15 @@ func TestTheReleaseBuildKeepsTheRealNames(t *testing.T) {
 	}
 }
 
+func TestOnlyTheCopyOnTheDefaultConfigurationKeepsTheAutostartEntry(t *testing.T) {
+	if !keepsAutostart("") {
+		t.Error("the copy on the default configuration leaves a moved autostart entry stale")
+	}
+	if keepsAutostart(filepath.Join("portable", "arrowloop.json")) {
+		t.Error("a copy on another configuration takes over the autostart entry")
+	}
+}
+
 // D-Bus refuses a bus name whose element starts with a digit, and Wails takes
 // the single-instance name as one on Linux.
 func TestAnInstanceNameForAnyConfigurationIsAValidBusName(t *testing.T) {

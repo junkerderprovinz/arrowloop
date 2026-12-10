@@ -252,8 +252,10 @@ func run() error {
 
 	// An autostart entry records a path, which goes stale when the program
 	// moves. A failure only warns: opening the window matters more.
-	if err := autostart.Refresh(); err != nil {
-		log.Printf("could not re-point the autostart entry: %v", err)
+	if keepsAutostart(*custom) {
+		if err := autostart.Refresh(); err != nil {
+			log.Printf("could not re-point the autostart entry: %v", err)
+		}
 	}
 
 	// The tray's pause first, then battery and metered connections where the
@@ -329,6 +331,13 @@ func rcloneConfig(configPath string) string {
 		return ""
 	}
 	return filepath.Join(filepath.Dir(configPath), "rclone.conf")
+}
+
+// keepsAutostart reports whether this copy may point the autostart entry at
+// itself. The entry has one name for every copy, and it belongs to the one on
+// the default configuration.
+func keepsAutostart(custom string) bool {
+	return custom == ""
 }
 
 // instanceID names the single-instance lock. A copy started on another
