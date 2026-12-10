@@ -33,6 +33,8 @@ type Starting struct {
 	BrakePercent      int    `json:"brakePercent"`
 	ChangePercent     int    `json:"changePercent"`
 	BrakeFloor        int    `json:"brakeFloor"`
+	ReconnectTries    int    `json:"reconnectTries"`
+	ReconnectPause    string `json:"reconnectPause"`
 	FoldCase          *bool  `json:"foldCase"`
 }
 
@@ -40,15 +42,17 @@ type Starting struct {
 func StartingValues() Starting {
 	o := plan.DefaultOptions()
 	return Starting{
-		Direction:     "both",
-		Mode:          "sync",
-		WatchSettle:   defaultWatchSettle.String(),
-		QuietPeriod:   o.QuietPeriod.String(),
-		ModWindow:     o.ModWindow.String(),
-		Transfers:     o.Transfers,
-		BrakePercent:  o.BrakePercent,
-		ChangePercent: o.ChangePercent,
-		BrakeFloor:    o.BrakeFloor,
+		Direction:      "both",
+		Mode:           "sync",
+		WatchSettle:    defaultWatchSettle.String(),
+		QuietPeriod:    o.QuietPeriod.String(),
+		ModWindow:      o.ModWindow.String(),
+		Transfers:      o.Transfers,
+		BrakePercent:   o.BrakePercent,
+		ChangePercent:  o.ChangePercent,
+		BrakeFloor:     o.BrakeFloor,
+		ReconnectTries: o.ReconnectTries,
+		ReconnectPause: o.ReconnectPause.String(),
 	}
 }
 

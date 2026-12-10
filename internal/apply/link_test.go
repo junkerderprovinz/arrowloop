@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -110,13 +111,13 @@ func (f *flaky) Put(ctx context.Context, in io.Reader, src rclonefs.ObjectInfo, 
 func quickly(t *testing.T) {
 	t.Helper()
 	was := struct {
-		stall time.Duration
-		pause time.Duration
-		waits []time.Duration
-	}{stallAfter, retryPause, reconnectWaits}
+		stall  time.Duration
+		pause  time.Duration
+		ladder []time.Duration
+	}{stallAfter, retryPause, reconnectLadder}
 	stallAfter, retryPause = 300*time.Millisecond, time.Millisecond
-	reconnectWaits = []time.Duration{10 * time.Millisecond, 10 * time.Millisecond, 10 * time.Millisecond}
-	t.Cleanup(func() { stallAfter, retryPause, reconnectWaits = was.stall, was.pause, was.waits })
+	reconnectLadder = slices.Repeat([]time.Duration{10 * time.Millisecond}, len(was.ladder))
+	t.Cleanup(func() { stallAfter, retryPause, reconnectLadder = was.stall, was.pause, was.ladder })
 }
 
 // films writes n files on the left and the plan that copies them right.
@@ -276,9 +277,60 @@ func TestARunStopsOnceTheConnectionStaysAway(t *testing.T) {
 	if n := skips(res); n != 0 {
 		t.Errorf("the run reported %d files as failed, each for the same lost connection", n)
 	}
-	want := "connectionLost " + strings.Repeat("connectionRetry ", len(reconnectWaits)) + "connectionGone"
+	want := "connectionLost " + strings.Repeat("connectionRetry ", plan.DefaultOptions().ReconnectTries) + "connectionGone"
 	if got := strings.Join(connection(res), " "); got != want {
 		t.Errorf("the log says %q about the connection, want %q", got, want)
+	}
+}
+
+func TestALostConnectionIsTriedSixTimesUpToAMinuteApartUnlessTheJobSaysOtherwise(t *testing.T) {
+	s := time.Second
+	for _, c := range []struct {
+		tries   int
+		longest time.Duration
+		want    []time.Duration
+	}{
+		{0, 0, []time.Duration{5 * s, 10 * s, 20 * s, 30 * s, time.Minute, time.Minute}},
+		{6, time.Minute, []time.Duration{5 * s, 10 * s, 20 * s, 30 * s, time.Minute, time.Minute}},
+		{3, 10 * s, []time.Duration{5 * s, 10 * s, 10 * s}},
+		{8, 3 * time.Minute, []time.Duration{5 * s, 10 * s, 20 * s, 30 * s, time.Minute, 2 * time.Minute, 3 * time.Minute, 3 * time.Minute}},
+		{1, time.Hour, []time.Duration{5 * s}},
+	} {
+		if got := reconnectWaits(c.tries, c.longest); !slices.Equal(got, c.want) {
+			t.Errorf("%d tries up to %s apart wait %v, want %v", c.tries, c.longest, got, c.want)
+		}
+	}
+}
+
+func TestARunTriesALostConnectionAsOftenAsTheJobAllows(t *testing.T) {
+	quickly(t)
+	reconnectLadder = []time.Duration{10 * time.Millisecond, 20 * time.Millisecond, 40 * time.Millisecond}
+	j := newCopyJob(t)
+	dst := &flaky{Fs: j.ends.Right}
+	dst.down.Store(true)
+	j.ends.Right = dst
+
+	opt := plan.Options{ModWindow: 2 * time.Second, Transfers: 2, ReconnectTries: 4, ReconnectPause: 20 * time.Millisecond}
+	res, err := Run(context.Background(), j.ends, j.db, j.films(t, 3), opt)
+	var lost *LostError
+	if !errors.As(err, &lost) || lost.Tries != 4 {
+		t.Fatalf("run = %v, want the right side lost after 4 tries", err)
+	}
+	var periods []string
+	var gone Entry
+	for _, e := range res.Entries {
+		switch e.Code {
+		case "connectionRetry":
+			periods = append(periods, e.Vars["period"])
+		case "connectionGone":
+			gone = e
+		}
+	}
+	if got := strings.Join(periods, " "); got != "10ms 20ms 20ms 20ms" {
+		t.Errorf("the run waited %s, want 10ms 20ms 20ms 20ms", got)
+	}
+	if gone.Vars["attempts"] != "4" || !strings.Contains(gone.Note, "attempt 4 of 4, the most this job allows") {
+		t.Errorf("the run says it stopped with %q, want the job's 4 tries named", gone.Note)
 	}
 }
 

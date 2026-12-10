@@ -102,7 +102,7 @@ var reasonText = map[string]string{
 	"connectionLost":  "The connection was lost: {error}.",
 	"connectionRetry": "Trying again in {period}, attempt {attempt} of {attempts}.",
 	"connectionBack":  "The connection is back, and the run carries on.",
-	"connectionGone":  "The connection did not come back after {attempts} tries, so the run stopped.",
+	"connectionGone":  "The connection was still gone after attempt {attempts} of {attempts}, the most this job allows, so the run stopped.",
 
 	// What a run says about reading both sides before it decides anything.
 	"listed":       "Files on the {side}: {files}, listed in {period}.",
@@ -379,17 +379,25 @@ type Options struct {
 	// person had picked it, so the other goes to the trash. Two times within
 	// ModWindow of each other cannot be told apart and keep both.
 	NewerWins bool
+
+	// ReconnectTries is how many times a run tries a lost connection again
+	// before it stops, and ReconnectPause the longest it waits between two
+	// tries. Zero takes the default.
+	ReconnectTries int
+	ReconnectPause time.Duration
 }
 
 // DefaultOptions is what the command line uses when nothing is given.
 func DefaultOptions() Options {
 	return Options{
-		Transfers:     4,
-		ModWindow:     2 * time.Second,
-		QuietPeriod:   5 * time.Second,
-		BrakePercent:  50,
-		ChangePercent: 50,
-		BrakeFloor:    10,
+		Transfers:      4,
+		ModWindow:      2 * time.Second,
+		QuietPeriod:    5 * time.Second,
+		BrakePercent:   50,
+		ChangePercent:  50,
+		BrakeFloor:     10,
+		ReconnectTries: 6,
+		ReconnectPause: time.Minute,
 	}
 }
 

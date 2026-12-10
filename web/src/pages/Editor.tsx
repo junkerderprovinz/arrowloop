@@ -10,7 +10,7 @@ import { api, type Direction, type Mode, type RawJob, type Remote } from '../lib
 import { SettingRow } from '../components/SettingRow'
 import { JobWay } from '../components/JobWay'
 import { MinAge } from '../components/MinAge'
-import { QuietPeriod } from '../components/QuietPeriod'
+import { DurationField, QuietPeriod } from '../components/QuietPeriod'
 import { SharedListField } from '../components/SharedLists'
 import { placeOffers, type Known } from '../components/FolderPicker'
 import { ScheduleDetails, ScheduleKinds, useSchedule } from '../components/Schedule'
@@ -18,6 +18,7 @@ import { HUE_OFFSET, Selector } from '../components/Selector'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { Toggle } from '../lib/glimstone/Toggle'
 import { MODES } from '../lib/modes'
+import { MAX_RECONNECT_TRIES, MIN_RECONNECT_TRIES, RECONNECT_PAUSE, RECONNECT_TRIES, reconnectTries } from '../lib/reconnect.data'
 import { AT_START, atStartOf, runAtStartFor, type AtStartChoice } from '../lib/atStart'
 import { errorText } from '../lib/errorText'
 import { useHost, type SharedLists } from '../lib/host'
@@ -531,6 +532,24 @@ export function JobForm({
                   <div className="w-32">
                     <Text value={job.modWindow ?? ''} onChange={(v) => patch({ modWindow: v })} placeholder="1s" label={t('engine.modWindow')} mono />
                   </div>
+                </SettingRow>
+                <SettingRow label={t('edit.reconnectTries')} hint={t('edit.reconnectTriesHint')}>
+                  <NumberField
+                    value={job.reconnectTries ?? RECONNECT_TRIES}
+                    min={MIN_RECONNECT_TRIES}
+                    max={MAX_RECONNECT_TRIES}
+                    label={t('edit.reconnectTries')}
+                    onChange={(v) => patch({ reconnectTries: reconnectTries(v) })}
+                  />
+                </SettingRow>
+                {/* Cleared, the pause leaves the file and the engine's own minute applies. */}
+                <SettingRow label={t('edit.reconnectPause')} hint={t('edit.reconnectPauseHint')}>
+                  <DurationField
+                    value={job.reconnectPause ?? RECONNECT_PAUSE}
+                    onChange={(v) => patch({ reconnectPause: v || undefined })}
+                    label={t('edit.reconnectPause')}
+                    unitLabel={`${t('edit.reconnectPause')}: ${t('edit.quietUnit')}`}
+                  />
                 </SettingRow>
               </SubCard>
 

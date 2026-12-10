@@ -1,6 +1,7 @@
 package apply
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -27,12 +28,30 @@ import (
 // connectionRetry, connectionBack or connectionGone.
 const KindConnection = "connection"
 
-// reconnectWaits are the pauses before each try at a connection that was
-// lost. Together they are long enough for a phone to walk from one network
-// into another, and short enough that a run does not hang on for long once
-// the network is gone for good.
-var reconnectWaits = []time.Duration{
-	5 * time.Second, 10 * time.Second, 20 * time.Second, 30 * time.Second, time.Minute, time.Minute,
+// reconnectLadder is how the pauses before each try at a lost connection
+// grow. With the default six tries up to a minute apart they are long enough
+// for a phone to walk from one network into another, and short enough that a
+// run does not hang on for long once the network is gone for good.
+var reconnectLadder = []time.Duration{
+	5 * time.Second, 10 * time.Second, 20 * time.Second, 30 * time.Second, time.Minute,
+	2 * time.Minute, 5 * time.Minute, 10 * time.Minute, 20 * time.Minute, 30 * time.Minute, time.Hour,
+}
+
+// reconnectWaits is the pause before each try at a lost connection for a job
+// that allows that many tries up to longest apart: up the ladder, none longer
+// than longest, and longest once the ladder runs out. Zero takes the default
+// for either.
+func reconnectWaits(tries int, longest time.Duration) []time.Duration {
+	d := plan.DefaultOptions()
+	tries, longest = cmp.Or(tries, d.ReconnectTries), cmp.Or(longest, d.ReconnectPause)
+	waits := make([]time.Duration, tries)
+	for i := range waits {
+		waits[i] = longest
+		if i < len(reconnectLadder) {
+			waits[i] = min(reconnectLadder[i], longest)
+		}
+	}
+	return waits
 }
 
 // LostError means the connection to a side went and stayed away through every
@@ -74,10 +93,11 @@ func fatal(err error) bool {
 // hold until it knows, so a run whose network went does not fail every file
 // in turn while it is gone.
 type link struct {
-	mu   sync.Mutex
-	down chan struct{} // closed once the wait in progress is over; nil without one
-	gone *LostError
-	log  func(Entry)
+	mu    sync.Mutex
+	down  chan struct{} // closed once the wait in progress is over; nil without one
+	gone  *LostError
+	log   func(Entry)
+	waits []time.Duration
 }
 
 // hold returns once no lost connection is being waited for, with the error
@@ -125,9 +145,9 @@ func (l *link) recover(ctx context.Context, side plan.Side, err error, step func
 		l.mu.Unlock()
 		close(down)
 	}()
-	tries := strconv.Itoa(len(reconnectWaits))
+	tries := strconv.Itoa(len(l.waits))
 	l.say(side, plan.Because("connectionLost", "error", err.Error()))
-	for i, wait := range reconnectWaits {
+	for i, wait := range l.waits {
 		l.say(side, plan.Because("connectionRetry", "period", wait.String(), "seconds", strconv.Itoa(int(wait.Seconds())),
 			"attempt", strconv.Itoa(i+1), "attempts", tries))
 		select {
@@ -144,7 +164,7 @@ func (l *link) recover(ctx context.Context, side plan.Side, err error, step func
 			return err
 		}
 	}
-	gone = &LostError{Side: side, Tries: len(reconnectWaits), Err: err}
+	gone = &LostError{Side: side, Tries: len(l.waits), Err: err}
 	l.say(side, plan.Because("connectionGone", "attempts", tries))
 	return gone
 }

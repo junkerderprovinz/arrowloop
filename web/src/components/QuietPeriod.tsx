@@ -68,22 +68,33 @@ export function QuietPeriod({
   onChange: (next: string) => void
 }) {
   const { t } = useT()
+  return <DurationField value={value} onChange={onChange} label={t('edit.quietPeriod')} unitLabel={t('edit.quietUnit')} />
+}
+
+/** A duration edited the same way, under a name of its own. Zero writes an empty string. */
+export function DurationField({
+  value,
+  onChange,
+  label,
+  unitLabel,
+}: {
+  value: string
+  onChange: (next: string) => void
+  label: string
+  unitLabel: string
+}) {
+  const { t } = useT()
   const { amount, unit } = useMemo(() => readQuiet(value), [value])
 
   return (
     <div className="flex items-center gap-2">
-      <NumberField
-        value={amount}
-        min={0}
-        onChange={(next) => onChange(writeQuiet(next, unit))}
-        label={t('edit.quietPeriod')}
-      />
+      <NumberField value={amount} min={0} onChange={(next) => onChange(writeQuiet(next, unit))} label={label} />
       {/* A fixed width that fits the longest unit name in every measured
           locale, so the row keeps its shape on every page. */}
       <div className="w-32 shrink-0">
         <Choice<QuietUnit>
           value={unit}
-          label={t('edit.quietUnit')}
+          label={unitLabel}
           // Changing the unit keeps the number: 5 seconds switched to minutes
           // is 5 minutes, not 0.08.
           onChange={(next) => onChange(writeQuiet(amount, next))}

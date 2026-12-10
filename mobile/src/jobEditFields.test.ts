@@ -36,3 +36,14 @@ test("a rename does not read the job back over the field being typed", () => {
   assert.doesNotMatch(first ?? "editing", /\bediting\b/);
   assert.match(focus, /savedAs\.current/);
 });
+
+test("a job's tries and longest pause after a lost connection can be set on the phone", () => {
+  assert.match(screen, /t\("edit\.reconnectTries"\)/);
+  assert.match(screen, /t\("edit\.reconnectPause"\)/);
+  assert.match(screen, /reconnectTries\(/);
+});
+
+test("a cleared longest pause leaves the engine's own rather than writing zero", () => {
+  const field = /label=\{t\("edit\.reconnectPause"\)\}[\s\S]*?\/>/.exec(screen)?.[0] ?? "";
+  assert.match(field, /written=\{/);
+});

@@ -294,6 +294,16 @@ const (
 // far short of the days a time.Duration can count.
 const maxMinAgeDays = 36500
 
+// A run that loses a connection tries again from once to a hundred times.
+// Its first pause is five seconds, so a shorter longest pause could not be
+// kept, and a pause past an hour outlasts any outage worth waiting out.
+const (
+	minReconnectTries = 1
+	maxReconnectTries = 100
+	minReconnectPause = 5 * time.Second
+	maxReconnectPause = time.Hour
+)
+
 // On reports whether automatic backups are made.
 func (b AutoBackup) On() bool { return !b.Off }
 
@@ -600,6 +610,13 @@ type Job struct {
 	BrakePercent  *int `json:"brakePercent,omitempty"`
 	ChangePercent *int `json:"changePercent,omitempty"`
 	BrakeFloor    *int `json:"brakeFloor,omitempty"`
+
+	// ReconnectTries is how many times a run tries again once the connection
+	// to a side is lost, and ReconnectPause the longest wait between two
+	// tries, as a duration. Either left out takes the engine's own, six tries
+	// up to a minute apart. See apply's reconnectWaits.
+	ReconnectTries int    `json:"reconnectTries,omitempty"`
+	ReconnectPause string `json:"reconnectPause,omitempty"`
 
 	// FoldCase overrides what the two backends say about case sensitivity.
 	// The engine folds when either side cannot tell "Bild.jpg" from
@@ -1165,6 +1182,22 @@ func (j Job) Options() (engine.Options, error) {
 	}
 	if j.BrakeFloor != nil {
 		compare.BrakeFloor = *j.BrakeFloor
+	}
+	if j.ReconnectTries != 0 {
+		if j.ReconnectTries < minReconnectTries || j.ReconnectTries > maxReconnectTries {
+			return engine.Options{}, fmt.Errorf("reconnectTries %d: it has to be a number of tries from %d to %d", j.ReconnectTries, minReconnectTries, maxReconnectTries)
+		}
+		compare.ReconnectTries = j.ReconnectTries
+	}
+	if j.ReconnectPause != "" {
+		d, err := time.ParseDuration(j.ReconnectPause)
+		if err != nil {
+			return engine.Options{}, fmt.Errorf("reconnectPause %q: %w", j.ReconnectPause, err)
+		}
+		if d < minReconnectPause || d > maxReconnectPause {
+			return engine.Options{}, fmt.Errorf("reconnectPause %q: it has to be from %s to %s", j.ReconnectPause, minReconnectPause, maxReconnectPause)
+		}
+		compare.ReconnectPause = d
 	}
 
 	// Shared lists were merged into Exclude and Include at load, so this also

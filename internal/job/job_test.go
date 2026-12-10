@@ -479,3 +479,58 @@ func TestAJobChecksBothSidesAfterARunOnlyWhenAsked(t *testing.T) {
 		t.Error("a new job starts with the check switched on")
 	}
 }
+
+func TestAJobSetsHowLongARunWaitsForALostConnection(t *testing.T) {
+	cfg, err := Load(writeConfig(t, `{"jobs":[
+		{"name":"a","left":"/a","right":"/b","state":"a.db","reconnectTries":20,"reconnectPause":"10m"},
+		{"name":"b","left":"/a","right":"/b","state":"b.db"}
+	]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	own, err := cfg.Jobs[0].Options()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if own.Compare.ReconnectTries != 20 || own.Compare.ReconnectPause != 10*time.Minute {
+		t.Errorf("the job waits %d tries up to %s apart, want 20 up to 10m0s", own.Compare.ReconnectTries, own.Compare.ReconnectPause)
+	}
+	bare, err := cfg.Jobs[1].Options()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bare.Compare.ReconnectTries != 6 || bare.Compare.ReconnectPause != time.Minute {
+		t.Errorf("a job that says nothing waits %d tries up to %s apart, want 6 up to 1m0s", bare.Compare.ReconnectTries, bare.Compare.ReconnectPause)
+	}
+	b, err := json.Marshal(cfg.Jobs[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(b), "reconnect") {
+		t.Errorf("a job that says nothing writes %s", b)
+	}
+	if s := StartingValues(); s.ReconnectTries != 6 || s.ReconnectPause != "1m0s" {
+		t.Errorf("a new job starts with %d tries up to %s apart, want 6 up to 1m0s", s.ReconnectTries, s.ReconnectPause)
+	}
+}
+
+func TestAWaitForALostConnectionOutsideItsLimitsIsRefused(t *testing.T) {
+	for _, field := range []string{
+		`"reconnectTries":-1`,
+		`"reconnectTries":101`,
+		`"reconnectPause":"2s"`,
+		`"reconnectPause":"2h"`,
+		`"reconnectPause":"soon"`,
+	} {
+		_, err := Load(writeConfig(t, `{"jobs":[{"name":"a","left":"/a","right":"/b","state":"a.db",`+field+`}]}`))
+		name, _, _ := strings.Cut(strings.Trim(field, `"`), `"`)
+		if err == nil || !strings.Contains(err.Error(), name) {
+			t.Errorf("%s loads with %v, want a refusal that names %s", field, err, name)
+		}
+	}
+	for _, field := range []string{`"reconnectTries":1`, `"reconnectTries":100`, `"reconnectPause":"5s"`, `"reconnectPause":"1h"`} {
+		if _, err := Load(writeConfig(t, `{"jobs":[{"name":"a","left":"/a","right":"/b","state":"a.db",`+field+`}]}`)); err != nil {
+			t.Errorf("%s is refused: %v", field, err)
+		}
+	}
+}

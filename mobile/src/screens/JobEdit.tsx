@@ -73,6 +73,7 @@ import {
   minAgeDays,
   type MinAgeChoice,
 } from "../../../web/src/lib/minAge.data";
+import { RECONNECT_PAUSE, RECONNECT_TRIES, reconnectTries } from "../../../web/src/lib/reconnect.data";
 import { targetLabel } from "../../../web/src/lib/targetLabels";
 import { nameAndKind, providerName } from "../../../web/src/lib/optionHint";
 import { sideClash } from "../../../web/src/lib/sideClash";
@@ -244,6 +245,7 @@ export function JobEdit() {
   const scheduleRef = useRef<View>(null);
   const quietRef = useRef<View>(null);
   const modWindowRef = useRef<View>(null);
+  const reconnectRef = useRef<View>(null);
   const excludeRef = useRef<View>(null);
   const refs: Record<Spot, RefObject<View | null>> = {
     name: nameRef,
@@ -252,6 +254,7 @@ export function JobEdit() {
     schedule: scheduleRef,
     quiet: quietRef,
     modWindow: modWindowRef,
+    reconnect: reconnectRef,
     exclude: excludeRef,
   };
 
@@ -487,6 +490,27 @@ export function JobEdit() {
               onChange={(modWindow) => set({ modWindow })}
               placeholder="1s"
               error={reason("modWindow")}
+            />
+          </View>
+          <View ref={reconnectRef} collapsable={false} style={styles.stack}>
+            <NumberField
+              label={t("edit.reconnectTries")}
+              hint={t("edit.reconnectTriesHint")}
+              value={String(job.reconnectTries ?? RECONNECT_TRIES)}
+              onChange={(typed) => {
+                const tries = reconnectTries(typed);
+                if (tries !== undefined) set({ reconnectTries: tries });
+              }}
+            />
+            {/* Cleared, the pause leaves the file and the engine's own minute applies. */}
+            <DurationField
+              label={t("edit.reconnectPause")}
+              hint={t("edit.reconnectPauseHint")}
+              value={job.reconnectPause ?? ""}
+              onChange={(reconnectPause) => set({ reconnectPause })}
+              written={(typed) => typed.trim() || undefined}
+              placeholder={RECONNECT_PAUSE}
+              error={reason("reconnect")}
             />
           </View>
           <Toggle
@@ -1038,13 +1062,16 @@ function DurationField({
   hint,
   value,
   onChange,
+  written = durationWritten,
   placeholder,
   error,
 }: {
   label: string;
   hint: string;
   value: string;
-  onChange: (next: string) => void;
+  onChange: (next: string | undefined) => void;
+  /** What a typed text writes; an empty one is 0s unless this says otherwise. */
+  written?: (typed: string) => string | undefined;
   placeholder: string;
   error?: string;
 }) {
@@ -1063,9 +1090,9 @@ function DurationField({
       value={typed}
       onChange={(next) => {
         setTyped(next);
-        const written = durationWritten(next);
-        seen.current = written;
-        onChange(written);
+        const out = written(next);
+        seen.current = out ?? "";
+        onChange(out);
       }}
       placeholder={placeholder}
       error={error}

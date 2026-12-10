@@ -76,6 +76,8 @@ manager happened to start the process in.
 | `quietPeriod` | `5s` | How long a file must sit unchanged before it is touched. |
 | `modWindow` | `2s` | How far modification times may differ and still count as equal. Only applies where a side cannot produce a hash. Where a side keeps no modification times at all, as MEGA, a copy there is checked by its size. |
 | `transfers` | `4` | How many files may be copied at once. |
+| `reconnectTries` | `6` | How many times a run tries again once the connection to a side is lost, from 1 to 100. See [When the connection drops](#when-the-connection-drops). |
+| `reconnectPause` | `1m` | The longest pause between two of those tries, from `5s` to `1h`. |
 | `emptyDirs` | `false` | Carry folders that hold no files. |
 | `metadata` | `false` | Carry permissions, ownership and extended attributes where both sides can. |
 | `links` | `false` | Keep symbolic links as links in local folders and on SFTP servers, also between two SFTP servers. A link arrives pointing to the same path, kept exactly as written, so a link to an absolute path or outside the folder points there on the other side too. Other targets store it as a small `.rclonelink` file holding that path. Switched off, a link in a local folder is reported and left alone, and one on an SFTP server arrives as a copy of the file it points to. |
@@ -170,6 +172,24 @@ refused what it found.
 The check reads both sides once more, which takes about as long as the
 comparison at the start of a run. A run of changes picked in the preview and an
 automatic turn of a job that only reports are not checked.
+
+## When the connection drops
+
+A run that loses the connection to a side does not fail every file in turn.
+The other transfers hold while one tries again, and once the connection is
+back the run picks up where it broke off. The first pause is 5 seconds, and
+each one after it is longer: 10 and 20 seconds, then 30 seconds, 1, 2, 5, 10,
+20 and 30 minutes and an hour, but never longer than `reconnectPause`, which
+also fills every try past the end of that list. After `reconnectTries` tries
+without the connection the run stops, and its list says so with the job's
+limit.
+
+The job form offers both under **Transfer** as **Tries after a lost
+connection** and **Longest pause between tries**. The defaults, 6 tries up to
+a minute apart, wait about three minutes in all, long enough for a phone to
+move from one network into another. A line that drops for hours wants more
+tries and a longer pause, such as 30 tries up to 10 minutes apart, and a job
+that should give up quickly wants 2 or 3 tries.
 
 ## Copy only, mirror or move
 

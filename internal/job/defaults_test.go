@@ -43,10 +43,10 @@ func effective(t *testing.T, j job.Job) string {
 		fold = fmt.Sprint(*o.ForceFoldCase)
 	}
 	return fmt.Sprintf(
-		"direction %v mode %v schedule %q transfers %d modWindow %s quiet %s brakes %d/%d/%d emptyDirs %v metadata %v foldCase %s keepVersions %d refused %v",
+		"direction %v mode %v schedule %q transfers %d modWindow %s quiet %s brakes %d/%d/%d emptyDirs %v metadata %v foldCase %s keepVersions %d reconnect %d/%s refused %v",
 		c.Direction, c.Mode, j.Schedule, c.Transfers, c.ModWindow, c.QuietPeriod,
 		c.BrakePercent, c.ChangePercent, c.BrakeFloor, o.EmptyDirs, o.Metadata,
-		fold, j.KeepVersions, j.Refused() != nil,
+		fold, j.KeepVersions, c.ReconnectTries, c.ReconnectPause, j.Refused() != nil,
 	)
 }
 

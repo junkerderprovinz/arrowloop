@@ -193,6 +193,9 @@ export interface JobConfig {
   ignoreDenied?: boolean;
   /** Lists both sides again after a run and carries what is still to do in one more pass. */
   checkAfterRun?: boolean;
+  /** How many times a run tries again once a connection is lost, and the longest pause between two tries as a Go duration. */
+  reconnectTries?: number;
+  reconnectPause?: string;
   exclude?: string[];
   include?: string[];
   noDefaultExcludes?: boolean;

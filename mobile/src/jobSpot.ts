@@ -1,8 +1,8 @@
 /** The parts of the job form a refusal can point at. */
-export type Spot = "name" | "left" | "right" | "schedule" | "quiet" | "modWindow" | "exclude";
+export type Spot = "name" | "left" | "right" | "schedule" | "quiet" | "modWindow" | "reconnect" | "exclude";
 
 /** The parts under Advanced, which a refusal opens before it points there. */
-export const ADVANCED_SPOTS: readonly Spot[] = ["quiet", "modWindow", "exclude"];
+export const ADVANCED_SPOTS: readonly Spot[] = ["quiet", "modWindow", "reconnect", "exclude"];
 
 /**
  * The part of the form an engine refusal is about, read from what it names.
@@ -12,6 +12,7 @@ export function spotOf(message: string): Spot {
   if (/schedule|watch/i.test(message)) return "schedule";
   if (/quietPeriod/i.test(message)) return "quiet";
   if (/modWindow/i.test(message)) return "modWindow";
+  if (/reconnect/i.test(message)) return "reconnect";
   if (/exclude/i.test(message)) return "exclude";
   if (/no name/i.test(message)) return "name";
   if (/\bleft\b/i.test(message)) return "left";

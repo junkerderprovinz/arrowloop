@@ -60,7 +60,7 @@ test("Advanced starts shut for a new job and open for a saved one", () => {
 });
 
 test("a refusal under Advanced opens it before pointing there", () => {
-  assert.deepEqual([...ADVANCED_SPOTS].sort(), ["exclude", "modWindow", "quiet"]);
+  assert.deepEqual([...ADVANCED_SPOTS].sort(), ["exclude", "modWindow", "quiet", "reconnect"]);
 });
 
 function sources(dir: string): string[] {

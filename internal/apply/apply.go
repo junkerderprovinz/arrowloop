@@ -415,6 +415,7 @@ func RunVerified(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt
 	t := &tally{res: Result{Skipped: append([]plan.Skip(nil), p.Skipped...)}, progress: watcher, db: db}
 	t.logger, _ = watcher.(Logger)
 	t.link.log = t.logged
+	t.link.waits = reconnectWaits(opt.ReconnectTries, opt.ReconnectPause)
 	// The plan's own skips belong in the log, or the run counts them as left
 	// for later without naming a single path.
 	for _, s := range p.Skipped {
