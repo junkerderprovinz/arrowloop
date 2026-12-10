@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
+import { restoreNotices } from '@glimstone/core'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { api, type ConnectInfo } from '../lib/api'
-import { reopenNotices } from '../lib/notice'
 import { PairedFilesNotice } from './PairingNotice'
 
 afterEach(() => {
   cleanup()
-  reopenNotices()
+  restoreNotices()
   localStorage.clear()
   vi.restoreAllMocks()
 })
@@ -47,12 +47,20 @@ describe('the pairing note in the job editor', () => {
   it('stays away once closed', async () => {
     vi.spyOn(api, 'connect').mockResolvedValue(group(2))
     render(<PairedFilesNotice />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Close' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Dismiss notice' }))
     expect(screen.queryByText(text)).toBeNull()
 
     cleanup()
     render(<PairedFilesNotice />)
     await waitFor(() => expect(api.connect).toHaveBeenCalledTimes(2))
+    expect(screen.queryByText(text)).toBeNull()
+  })
+
+  it('stays away where an earlier visit closed it', async () => {
+    localStorage.setItem('glim-notice-paired-files', '1')
+    const asked = vi.spyOn(api, 'connect').mockResolvedValue(group(1))
+    render(<PairedFilesNotice />)
+    await waitFor(() => expect(asked).toHaveBeenCalled())
     expect(screen.queryByText(text)).toBeNull()
   })
 })

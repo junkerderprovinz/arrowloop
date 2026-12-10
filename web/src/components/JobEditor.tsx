@@ -135,16 +135,18 @@ export function JobEditor({
         </>
       }
     >
-      <PairedFilesNotice />
-      <JobForm
-        job={job}
-        others={(config.jobs ?? []).filter((_, i) => i !== at)}
-        groups={config.groups}
-        onAddGroup={config.addGroup}
-        remotes={config.remotes}
-        added={added}
-        patch={patch}
-      />
+      <div className="flex flex-col gap-3">
+        <PairedFilesNotice />
+        <JobForm
+          job={job}
+          others={(config.jobs ?? []).filter((_, i) => i !== at)}
+          groups={config.groups}
+          onAddGroup={config.addGroup}
+          remotes={config.remotes}
+          added={added}
+          patch={patch}
+        />
+      </div>
     </Dialog>
   )
 }

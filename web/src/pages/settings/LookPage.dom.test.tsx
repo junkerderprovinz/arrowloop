@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { noticeDismissed, restoreNotices, setNoticeDismissed } from '@glimstone/core'
 import { setSystemAccent } from '@glimstone/core/appearance'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -6,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type OtherInstance } from '../../lib/api'
 import { RAINBOW, rainbowState } from '../../lib/appearance'
 import { LABEL_MODES } from '../../lib/controls'
-import { closeNotice, noticeClosed, reopenNotices } from '../../lib/notice'
 import { LookPage, PRESET_HEXES, type LookProps } from './LookPage'
 
 // jsdom cannot measure elements, which the selectors ask for.
@@ -363,7 +363,7 @@ describe('the job list choice', () => {
 
 describe('hidden notices', () => {
   afterEach(() => {
-    reopenNotices()
+    restoreNotices()
     localStorage.clear()
   })
 
@@ -372,10 +372,10 @@ describe('hidden notices', () => {
     const show = screen.getByRole('button', { name: 'Show again' }) as HTMLButtonElement
     expect(show.disabled).toBe(true)
 
-    act(() => closeNotice('paired-no-files'))
+    act(() => setNoticeDismissed('paired-no-files', true))
     expect(show.disabled).toBe(false)
     fireEvent.click(show)
-    expect(noticeClosed('paired-no-files')).toBe(false)
+    expect(noticeDismissed('paired-no-files')).toBe(false)
     expect(show.disabled).toBe(true)
   })
 })

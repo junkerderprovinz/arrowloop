@@ -221,8 +221,8 @@ export function StepPicture({ step, t }: { step: 1 | 2 | 3; t: Translate }) {
   )
 }
 
-/** The glyphs of the phrase card: its two ways in, the next step and the path to it, and the warning. */
-export function PhraseGlyph({ kind, size = 16 }: { kind: 'create' | 'enter' | 'arrow' | 'chevron' | 'warn'; size?: number }) {
+/** The glyphs of the phrase card: its two ways in, and the next step and the path to it. */
+export function PhraseGlyph({ kind, size = 16 }: { kind: 'create' | 'enter' | 'arrow' | 'chevron'; size?: number }) {
   const common = {
     viewBox: '0 0 20 20',
     width: size,
@@ -259,14 +259,6 @@ export function PhraseGlyph({ kind, size = 16 }: { kind: 'create' | 'enter' | 'a
       return (
         <svg {...common} strokeWidth={2.4} className="shrink-0 rtl:-scale-x-100">
           <path d="M7.5 4.2 13.3 10l-5.8 5.8" />
-        </svg>
-      )
-    case 'warn':
-      return (
-        <svg {...common} strokeWidth={1.7}>
-          <path d="M10 3 18 16.5H2z" />
-          <path d="M10 8.2v3.6" />
-          <circle cx="10" cy="14.1" r=".9" fill="currentColor" stroke="none" />
         </svg>
       )
   }

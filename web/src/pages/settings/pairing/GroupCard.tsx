@@ -1,3 +1,4 @@
+import { Notice } from '@glimstone/react/Notice'
 import { useState } from 'react'
 
 import { ConfirmWindow } from '../../../components/ConfirmWindow'
@@ -82,9 +83,9 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
     <Card title={t('nav.instances')} hint={t('pairing.groupHint')} hueIndex={hueIndex}>
       <div className="flex min-w-0 flex-col gap-4" data-stage={stage}>
         {group.awaiting && (
-          <p role="status" className="rounded-control bg-statusWarnBgSoft px-3 py-2.5 text-subline text-stone-text">
-            {t('pairing.awaiting')}
-          </p>
+          <div role="status">
+            <Notice tone="warn">{t('pairing.awaiting')}</Notice>
+          </div>
         )}
 
         {group.pending.length > 0 && (

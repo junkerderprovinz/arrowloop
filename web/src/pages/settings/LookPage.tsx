@@ -1,4 +1,4 @@
-import { componentText, settingsNavReordered } from '@glimstone/core'
+import { componentText, dismissedNoticeCount, restoreNotices, settingsNavReordered, subscribeNotices } from '@glimstone/core'
 import { AccentChoice } from '@glimstone/react/AccentChoice'
 import { ToneChoice } from '@glimstone/react/ToneChoice'
 import { useRef, useState, useSyncExternalStore } from 'react'
@@ -52,7 +52,6 @@ import { InfoBubble } from '../../lib/glimstone/InfoBubble'
 import { GLYPH_STYLES, type GlyphStyle } from '../../lib/glyphStyle'
 import { useT } from '../../lib/i18n'
 import { useJobView, type JobView } from '../../lib/jobView'
-import { reopenNotices, useClosedNoticeCount } from '../../lib/notice'
 import { MOTION_INTENSITIES, type MotionIntensity } from '../../lib/motion'
 import { setNavPin, useNavPins } from '../../lib/navPins'
 import { applyOled, darkShowing, oledRefusal, storedOled, watchDarkShowing } from '../../lib/theme'
@@ -220,7 +219,7 @@ export function LookPage({
   const { t } = useT()
   const words = componentText(lang)
   const hues = useHueText()
-  const hiddenNotices = useClosedNoticeCount()
+  const hiddenNotices = useSyncExternalStore(subscribeNotices, dismissedNoticeCount)
   const pins = useNavPins()
   const storm = useStormUnlock(motion, onMotion)
   const leaf = useLeafUnlock(shape, onShape)
@@ -407,7 +406,7 @@ export function LookPage({
             label={t('settings.hiddenNoticesShow')}
             labelKey="settings.hiddenNoticesShow"
             disabled={hiddenNotices === 0}
-            onClick={reopenNotices}
+            onClick={restoreNotices}
           />
         </SettingsRow>
       </Card>

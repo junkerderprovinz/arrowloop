@@ -1,5 +1,7 @@
+import { componentText, copyText } from '@glimstone/core'
+import { Notice } from '@glimstone/react/Notice'
+import { useDismissed } from '@glimstone/react/useDismissed'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { copyText } from '@glimstone/core'
 
 import { ConfirmWindow } from '../../../components/ConfirmWindow'
 import { Dialog } from '../../../components/Dialog'
@@ -40,7 +42,8 @@ export function PhraseCard({
   onGroup: (g: ConnectInfo) => void
   onRefresh: () => void
 }) {
-  const { t } = useT()
+  const { t, lang } = useT()
+  const [passwordNoticeDismissed, dismissPasswordNotice] = useDismissed('no-password')
   const push = useToast()
   const [phrase, setPhrase] = useState<{ phrase: string; code: string } | null>(null)
   // The window over the card: the words to read out, or the field for the words of a first instance.
@@ -127,22 +130,23 @@ export function PhraseCard({
 
   // Pairing works without a password, but then whoever opens this page holds
   // the words and, through the group, every instance in it.
-  const noPassword = !group.passwordSet && !inDesktopWindow() && (
-    <section className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-control bg-statusWarnBgSoft p-4" data-testid="no-password">
-      <span className="shrink-0 text-statusWarn">
-        <PhraseGlyph kind="warn" size={22} />
-      </span>
-      <div className="min-w-0 flex-[1_1_18rem]">
-        <p className="text-title font-semibold text-stone-text">{t('pairing.noPasswordTitle')}</p>
-        <p className="mt-0.5 text-body leading-relaxed text-stone-text">{t('pairing.noPassword')}</p>
-      </div>
-      <Button
-        label={t('password.saveFirst')}
-        labelKey="password.saveFirst"
-        tone="accent"
-        onClick={() => navigate('/settings/security')}
-      />
-    </section>
+  const noPassword = !group.passwordSet && !inDesktopWindow() && !passwordNoticeDismissed && (
+    <Notice
+      tone="warn"
+      onDismiss={() => dismissPasswordNotice(true)}
+      text={componentText(lang).notice}
+      action={
+        <Button
+          label={t('password.saveFirst')}
+          labelKey="password.saveFirst"
+          tone="accent"
+          onClick={() => navigate('/settings/security')}
+        />
+      }
+    >
+      <strong className="block font-semibold">{t('pairing.noPasswordTitle')}</strong>
+      {t('pairing.noPassword')}
+    </Notice>
   )
 
   let body: ReactNode

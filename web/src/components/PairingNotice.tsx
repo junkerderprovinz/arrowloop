@@ -1,11 +1,12 @@
+import { componentText } from '@glimstone/core'
+import { Notice } from '@glimstone/react/Notice'
+import { useDismissed } from '@glimstone/react/useDismissed'
 import { useEffect, useState } from 'react'
 
-import { Notice } from './Notice'
 import { api } from '../lib/api'
 import { followExternal } from '../lib/external'
 import { MANUAL } from '../lib/handbook'
 import { useT } from '../lib/i18n'
-import { useNoticeClosed } from '../lib/notice'
 import { hasPartners } from '../lib/pairing'
 
 const ID = 'paired-files'
@@ -15,9 +16,9 @@ const ID = 'paired-files'
  * people who just paired two devices look for the other one among the sides.
  */
 export function PairedFilesNotice() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [paired, setPaired] = useState(false)
-  const closed = useNoticeClosed(ID)
+  const [dismissed, setDismissed] = useDismissed(ID)
 
   useEffect(() => {
     let live = true
@@ -30,25 +31,24 @@ export function PairedFilesNotice() {
     }
   }, [])
 
-  if (!paired || closed) return null
+  if (!paired || dismissed) return null
   return (
-    <div className="mb-3">
-      <Notice
-        id={ID}
-        action={
-          <a
-            href={`${MANUAL}installing/#between-paired-devices`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={followExternal}
-            className="text-accentInk underline hover:no-underline"
-          >
-            {t('job.pairedFilesHow')}
-          </a>
-        }
-      >
-        {t('job.pairedFiles')}
-      </Notice>
-    </div>
+    <Notice
+      onDismiss={() => setDismissed(true)}
+      text={componentText(lang).notice}
+      action={
+        <a
+          href={`${MANUAL}installing/#between-paired-devices`}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={followExternal}
+          className="text-accentInk underline hover:no-underline"
+        >
+          {t('job.pairedFilesHow')}
+        </a>
+      }
+    >
+      {t('job.pairedFiles')}
+    </Notice>
   )
 }
