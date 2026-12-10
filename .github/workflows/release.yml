@@ -98,8 +98,8 @@ jobs:
       # `arrowloop version` and Android's app info. The portable exe, the
       # macOS zip, the Linux program and the AppImage are what the desktop app
       # updates itself from (desktop/update, whose tests hold it to these
-      # names). The x86_64 APK is for Chromebooks with an Intel or AMD
-      # processor.
+      # names). The armv7 APK is for older 32-bit phones, the x86_64 APK for
+      # Chromebooks with an Intel or AMD processor.
       - name: Package
         run: |
           set -eu
@@ -121,6 +121,7 @@ jobs:
           curl -fsSL -o dist/arrowloop.flatpakref https://junkerderprovinz.github.io/flatpak/io.github.junkerderprovinz.arrowloop.flatpakref
           chmod +x dist/arrowloop-linux-amd64 dist/arrowloop-linux-arm64 dist/arrowloop-linux-*-installer dist/*.AppImage
           cp bundles/arrowloop-mobile/arrowloop-app-arm64-v8a-release.apk dist/arrowloop-android-arm64.apk
+          cp bundles/arrowloop-mobile/arrowloop-app-armeabi-v7a-release.apk dist/arrowloop-android-armv7.apk
           cp bundles/arrowloop-mobile/arrowloop-app-x86_64-release.apk dist/arrowloop-android-x86_64.apk
           ls -lh dist
 

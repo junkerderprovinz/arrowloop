@@ -60,7 +60,9 @@ the older versions.
       <a class="md-button" href="https://play.google.com/store/apps/details?id=arrowloop.halleluja.design">Google Play</a>
       <a class="md-button" href="https://f-droid.org/packages/arrowloop.halleluja.design/">F-Droid</a>
     </div>
-    <p class="al-downloads__note">Chromebooks with Intel or AMD:
+    <p class="al-downloads__note">Older 32-bit phones:
+      <a href="https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-android-armv7.apk" aria-label="Android APK for 32-bit ARM">armv7 APK</a>.
+      Chromebooks with Intel or AMD:
       <a href="https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-android-x86_64.apk" aria-label="Android APK for x86_64">x86_64 APK</a>.</p>
   </div>
   <div class="al-downloads__row">

@@ -122,7 +122,7 @@ jobs:
       # Since Android 10 an app may not execute a file from its data directory,
       # so the binary travels in the native library directory, which takes only
       # files named lib*.so.
-      - name: Build the engine for both architectures
+      - name: Build the engine for every architecture
         env:
           CGO_ENABLED: "0"
         run: |
@@ -130,11 +130,11 @@ jobs:
           # The same stamp as the desktop and the container, so the About card
           # names the release rather than "dev".
           stamp="$(node --input-type=module -e "import { version } from './scripts/stamp.mjs'; console.log(version())")"
-          for pair in "arm64:arm64-v8a" "amd64:x86_64"; do
+          for pair in "arm64:arm64-v8a" "arm:armeabi-v7a" "amd64:x86_64"; do
             goarch="${pair%%:*}"
             abi="${pair##*:}"
             mkdir -p "mobile/native/jniLibs/${abi}"
-            GOOS=linux GOARCH="${goarch}" go build \
+            GOOS=linux GOARCH="${goarch}" GOARM=7 go build \
               -trimpath -ldflags="-s -w -X github.com/junkerderprovinz/arrowloop/internal/boot.Version=${stamp}" \
               -o "mobile/native/jniLibs/${abi}/libarrowloop.so" \
               ./cmd/arrowloop
@@ -280,8 +280,8 @@ jobs:
       # only the release build packages the bundle into the APK. Unless SIGNED,
       # it is signed with the stable, public mobile/debug.keystore. A signed
       # build also makes the app bundle Google Play takes, signed with the same
-      # key as its upload key, with arm64 for phones and x86_64 for
-      # Chromebooks.
+      # key as its upload key, with both ARM architectures for phones and
+      # x86_64 for Chromebooks.
       - name: Assemble
         working-directory: mobile/android
         env:
@@ -293,7 +293,7 @@ jobs:
           ./gradlew assembleRelease --no-daemon
           if [ "$SIGNED" = true ]; then
             # React Native adds its own architecture list to the same filter.
-            ./gradlew bundleRelease -ParrowloopBundleAbis=arm64-v8a,x86_64 -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon
+            ./gradlew bundleRelease -ParrowloopBundleAbis=arm64-v8a,armeabi-v7a,x86_64 -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 --no-daemon
           fi
 
       # Play hides the app from every device that lacks a required feature, and
@@ -367,11 +367,11 @@ jobs:
           # Play serves each device the libraries of its own architecture, so
           # one without an engine gets an app that only shows its error screen.
           abis=$(unzip -l out/arrowloop-play.aab | grep -oE 'base/lib/[^/]+/' | cut -d/ -f3 | sort -u | xargs)
-          if [ "$abis" != "arm64-v8a x86_64" ]; then
-            echo "::error::the app bundle carries libraries for $abis, not for arm64-v8a and x86_64 alone."
+          if [ "$abis" != "arm64-v8a armeabi-v7a x86_64" ]; then
+            echo "::error::the app bundle carries libraries for $abis, not for arm64-v8a, armeabi-v7a and x86_64 alone."
             exit 1
           fi
-          for abi in arm64-v8a x86_64; do
+          for abi in arm64-v8a armeabi-v7a x86_64; do
             if ! unzip -l out/arrowloop-play.aab | grep -q "base/lib/$abi/libarrowloop.so"; then
               echo "::error::the app bundle has no engine for $abi."
               exit 1

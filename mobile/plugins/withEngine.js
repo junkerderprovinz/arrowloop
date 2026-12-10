@@ -74,7 +74,7 @@ function withNativeSources(config) {
             `withEngine: mobile/native/jniLibs/${abi}/${ENGINE} is older than ${built.file}. ` +
               `The APK would run an engine from before that change. Rebuild it with\n` +
               `  CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o mobile/native/jniLibs/${abi}/${ENGINE} ./cmd/arrowloop\n` +
-              `(GOARCH=amd64 for x86_64), or take the one from a Mobile CI run.`,
+              `(GOARCH=arm GOARM=7 for armeabi-v7a, GOARCH=amd64 for x86_64), or take the one from a Mobile CI run.`,
           );
         }
         const target = path.join(root, "app", "src", "main", "jniLibs", abi);
@@ -479,7 +479,7 @@ tasks.matching { it.name ==~ /^(merge|package).*[Nn]ativeLibs\$/ || it.name ==~ 
                         so.absolutePath + ' is older than ' + newest.absolutePath + '. ' +
                         'The APK would run an engine from before that change. Rebuild it with\\n' +
                         '  CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o mobile/native/jniLibs/arm64-v8a/libarrowloop.so ./cmd/arrowloop\\n' +
-                        '(GOARCH=amd64 into x86_64), or take the one from a Mobile CI run.')
+                        '(GOARCH=arm GOARM=7 into armeabi-v7a, GOARCH=amd64 into x86_64), or take the one from a Mobile CI run.')
                 }
             }
         }
@@ -559,16 +559,16 @@ $2${SIDE_END}`,
             // cannot be set together.
             enable !project.hasProperty('arrowloopBundleAbis')
             reset()
-            // arm64 for phones, x86_64 for emulators and Chromebooks. The
-            // engine is 79 MB per architecture, so 32-bit ARM and a universal
-            // APK are left out.
-            include "arm64-v8a", "x86_64"
+            // arm64 for phones, 32-bit ARM for older ones, x86_64 for
+            // emulators and Chromebooks. The engine is 79 MB per architecture,
+            // so a universal APK is left out.
+            include "arm64-v8a", "armeabi-v7a", "x86_64"
             universalApk false
         }
     }
     // The Play bundle takes only the architectures with an engine: React
-    // Native's prebuilt libraries would otherwise bring 32-bit ARM and x86
-    // along, and Play would hand those devices an app that cannot sync.
+    // Native's prebuilt libraries would otherwise bring 32-bit x86 along,
+    // and Play would hand those devices an app that cannot sync.
     if (project.hasProperty('arrowloopBundleAbis')) {
         defaultConfig {
             ndk {
