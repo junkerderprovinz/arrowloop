@@ -2584,6 +2584,7 @@ const lt: Translations = {
   'relay.diagramOtherNetwork': 'Kitas tinklas',
   'relay.pic.relay': 'Du egzemplioriai skirtinguose tinkluose kalbasi per relę. Raktus turi tik tie du egzemplioriai.',
   'relay.pic.off': 'Be relės tavo egzemplioriai vienas kitą pasiekia tik tame pačiame tinkle.',
+  'relay.pic.selfHosted': 'Savas serveris',
   'relay.noGroup': 'Dar nėra grupės',
   'relay.instanceName': 'ArrowLoop egzempliorius',
   'relay.instanceSub': 'Relės vaidmenį gali atlikti bet kuris prijungtas egzempliorius, jei tik jis pasiekiamas iš išorės.',

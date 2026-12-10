@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { copyText, type TileMark } from '@glimstone/core'
 import { CRYPTO_MARKS } from '@glimstone/core/cryptoMarks'
 
@@ -17,7 +18,7 @@ function coinTile(id: string): { color: string; ink: string } | undefined {
 /**
  * The crypto window's state: the picked coin and chain, Escape, focus and the
  * copied label. GlimStone's dialog owns the markup, the QR code and the coin
- * marks.
+ * marks. It is drawn in the body so a scrolled page cannot push it up.
  */
 export function CryptoDonate({ onClose }: { onClose: () => void }) {
   const { t } = useT()
@@ -43,7 +44,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
     return () => clearTimeout(id)
   }, [copied])
 
-  return (
+  return createPortal(
     <CryptoDonateDialog
       coins={CRYPTO_COINS.map((c) => ({
         ...c,
@@ -70,6 +71,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
       }}
       onClose={onClose}
       ref={cardRef}
-    />
+    />,
+    document.body,
   )
 }

@@ -300,6 +300,7 @@ function JobLine({
         </span>
       </span>
       <span className="flex shrink-0 items-center gap-1.5" onClick={keepInLine}>
+        <Menu label={t('list.more')} labelKey="list.more" items={more} glyphOnly />
         <IconAction
           title={startStop.label}
           labelKey={startStop.labelKey}
@@ -308,7 +309,6 @@ function JobLine({
           className={narrow ? 'glim-glyph-only' : ''}
           onClick={startStop.press}
         />
-        <Menu label={t('list.more')} labelKey="list.more" items={more} glyphOnly />
       </span>
     </li>
   )

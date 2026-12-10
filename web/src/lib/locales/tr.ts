@@ -2584,6 +2584,7 @@ const tr: Translations = {
   'relay.diagramOtherNetwork': 'Başka ağ',
   'relay.pic.relay': 'Farklı ağlardaki iki örnek röle üzerinden konuşur. Anahtarlar yalnızca iki örnekte bulunur.',
   'relay.pic.off': 'Röle olmadan örneklerin birbirine yalnızca aynı ağda ulaşır.',
+  'relay.pic.selfHosted': 'Kendi sunucun',
   'relay.noGroup': 'Henüz grup yok',
   'relay.instanceName': 'ArrowLoop örneği',
   'relay.instanceSub': 'Bağlı herhangi bir örnek, dışarıdan erişilebilir olduğu sürece röle görevi görebilir.',

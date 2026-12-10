@@ -143,6 +143,14 @@ describe('the overview', () => {
     expect(opened).not.toHaveBeenCalled()
   })
 
+  it('puts More before Run now on a job line', () => {
+    page({ jobs: [job('music')] })
+    const jobs = screen.getByText('Jobs', { selector: 'h2 *' }).closest('.glim-panel') as HTMLElement
+    const more = within(jobs).getByRole('button', { name: 'More' })
+    const run = within(jobs).getByRole('button', { name: 'Run now' })
+    expect(more.compareDocumentPosition(run) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('opens a job from a click on its line', () => {
     page()
     fireEvent.click(screen.getByText('music').closest('li')!)

@@ -2584,6 +2584,7 @@ const is: Translations = {
   'relay.diagramOtherNetwork': 'Annað net',
   'relay.pic.relay': 'Tvö tilvik á ólíkum netum tala saman í gegnum relayið. Aðeins tilvikin tvö hafa lyklana.',
   'relay.pic.off': 'Án relay ná tilvikin þín aðeins hvert til annars á sama neti.',
+  'relay.pic.selfHosted': 'Eigin hýsing',
   'relay.noGroup': 'Enn enginn hópur',
   'relay.instanceName': 'ArrowLoop-tilvik',
   'relay.instanceSub': 'Sérhvert tengt tilvik getur þjónað sem relay, svo framarlega sem það er aðgengilegt utan frá.',

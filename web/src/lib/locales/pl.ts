@@ -2584,6 +2584,7 @@ const pl: Translations = {
   'relay.diagramOtherNetwork': 'Inna sieć',
   'relay.pic.relay': 'Dwie instancje w różnych sieciach rozmawiają przez przekaźnik. Klucze mają tylko te dwie instancje.',
   'relay.pic.off': 'Bez przekaźnika twoje instancje łączą się ze sobą tylko w tej samej sieci.',
+  'relay.pic.selfHosted': 'Własny serwer',
   'relay.noGroup': 'Jeszcze bez grupy',
   'relay.instanceName': 'Instancja ArrowLoop',
   'relay.instanceSub': 'Rolę przekaźnika może pełnić dowolna połączona instancja, o ile jest osiągalna z zewnątrz.',

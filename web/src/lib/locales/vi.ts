@@ -2584,6 +2584,7 @@ const vi: Translations = {
   'relay.diagramOtherNetwork': 'Mạng khác',
   'relay.pic.relay': 'Hai phiên bản ở các mạng khác nhau nói chuyện qua relay. Chỉ hai phiên bản đó giữ khóa.',
   'relay.pic.off': 'Không có relay, các phiên bản của bạn chỉ liên lạc được với nhau trong cùng một mạng.',
+  'relay.pic.selfHosted': 'Tự lưu trữ',
   'relay.noGroup': 'Chưa có nhóm',
   'relay.instanceName': 'Phiên bản ArrowLoop',
   'relay.instanceSub': 'Bất kỳ phiên bản nào đã kết nối cũng có thể đóng vai trò relay, miễn là có thể truy cập được từ bên ngoài.',

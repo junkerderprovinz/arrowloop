@@ -2584,6 +2584,7 @@ const lv: Translations = {
   'relay.diagramOtherNetwork': 'Cits tīkls',
   'relay.pic.relay': 'Divas instances dažādos tīklos sarunājas caur releju. Atslēgas ir tikai abām instancēm.',
   'relay.pic.off': 'Bez releja tavas instances sasniedz cita citu tikai vienā tīklā.',
+  'relay.pic.selfHosted': 'Pašmitināts',
   'relay.noGroup': 'Vēl nav grupas',
   'relay.instanceName': 'ArrowLoop instance',
   'relay.instanceSub': 'Par releju var kalpot jebkura savienota instance, ja vien tā ir sasniedzama no ārpuses.',

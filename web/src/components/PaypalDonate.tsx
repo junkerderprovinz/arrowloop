@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { PaypalDialog } from '../lib/glimstone/PaypalDialog'
 import { usePaypalButtons } from '../lib/glimstone/usePaypalButtons'
@@ -15,7 +16,7 @@ const DESCRIPTION = 'ArrowLoop'
 /**
  * The PayPal window's state: how often, the picked or typed amount, Escape and
  * focus. GlimStone's dialog owns the markup and takes this app's Selector for
- * both rows.
+ * both rows. It is drawn in the body so a scrolled page cannot push it up.
  */
 export function PaypalDonate({ onClose }: { onClose: () => void }) {
   const { t } = useT()
@@ -48,7 +49,7 @@ export function PaypalDonate({ onClose }: { onClose: () => void }) {
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  return (
+  return createPortal(
     <PaypalDialog
       text={{
         title: 'PayPal',
@@ -98,6 +99,7 @@ export function PaypalDonate({ onClose }: { onClose: () => void }) {
       status={status}
       onClose={onClose}
       ref={cardRef}
-    />
+    />,
+    document.body,
   )
 }

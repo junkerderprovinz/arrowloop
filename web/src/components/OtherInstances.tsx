@@ -162,6 +162,7 @@ function OtherJob({ instance, job, onChanged }: { instance: OtherInstance; job: 
       </span>
       <JobStatusLine job={job} status={status} />
       <span className="flex shrink-0 items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+        <Menu label={t('list.more')} labelKey="list.more" glyphOnly items={remoteMore(instance, job, t)} />
         <IconAction
           title={run.label}
           labelKey={run.labelKey}
@@ -170,7 +171,6 @@ function OtherJob({ instance, job, onChanged }: { instance: OtherInstance; job: 
           className={narrow ? 'glim-glyph-only' : ''}
           onClick={run.press}
         />
-        <Menu label={t('list.more')} labelKey="list.more" glyphOnly items={remoteMore(instance, job, t)} />
       </span>
     </li>
   )

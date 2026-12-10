@@ -114,9 +114,9 @@ describe('the relay card', () => {
     expect(document.querySelector('[data-relay-fact="usage"]')).toBeNull()
   })
 
-  it('names no limit on an own relay while the project relay is still dialled', () => {
-    card({ mode: 'own', relayUrl: 'wss://relay.example.org', usage: { used: 800_000_000, daily: 2_000_000_000 } })
-    expect(document.querySelector('[data-relay-fact="usage"]')).toBeNull()
+  it("shows today's use of an own relay with a daily limit but not the project's limits", () => {
+    card({ mode: 'own', relayUrl: 'wss://relay.example.org', usage: { used: 300_000_000, daily: 300_000_000 } })
+    expect(document.querySelector('[data-relay-fact="usage"]')?.textContent).toBe('Today 300 MB of 300 MB')
     expect(text()).not.toContain(en['relay.projectLimit'])
   })
 
@@ -225,5 +225,22 @@ describe('the relay card', () => {
     expect(text()).toContain(en['relay.offNeed'])
     expect(screen.getByRole('img', { name: en['relay.pic.off'] })).toBeTruthy()
     expect(document.querySelector('[data-relay="check"]')).toBeNull()
+  })
+
+  it('draws both instances in the route picture with the ArrowLoop logo', () => {
+    card()
+    const marks = [...document.querySelectorAll('.glim-relay-pic image')].map((i) => i.getAttribute('href') ?? '')
+    expect(marks).toHaveLength(2)
+    for (const href of marks) {
+      expect(href).toMatch(/^data:image\/svg\+xml,/)
+      expect(decodeURIComponent(href)).toContain('<svg')
+    }
+  })
+
+  it('lists what the relay sees and what it does not among the facts', () => {
+    card()
+    expect(document.querySelector('[data-relay-fact="sees"]')?.textContent).toContain(en['relay.sees'])
+    expect(document.querySelector('[data-relay-fact="hidden"]')?.textContent).toContain(en['relay.notSees'])
+    expect(document.querySelector('[data-relay="sees"]')).toBeNull()
   })
 })

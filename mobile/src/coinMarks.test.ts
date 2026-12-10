@@ -20,7 +20,7 @@ test("every offered coin has GlimStone's colours to light its tile in", () => {
     assert.match(tile?.color ?? "", /^#[0-9a-f]{6}$/i, c.id);
     assert.match(tile?.ink ?? "", /^#[0-9a-f]{6}$/i, c.id);
   }
-  assert.deepEqual(coinTile("eth"), { color: "#3c3c3d", ink: "#ffffff" });
+  assert.deepEqual(coinTile("eth"), { color: "#627eea", ink: "#ffffff" });
 });
 
 test("a mark takes the brand colour of its scheme", () => {

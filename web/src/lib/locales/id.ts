@@ -2584,6 +2584,7 @@ const id: Translations = {
   'relay.diagramOtherNetwork': 'Jaringan lain',
   'relay.pic.relay': 'Dua instance di jaringan berbeda berbicara lewat relay. Hanya kedua instance yang memegang kunci.',
   'relay.pic.off': 'Tanpa relay, instance Anda hanya bisa saling menjangkau di jaringan yang sama.',
+  'relay.pic.selfHosted': 'Dihosting sendiri',
   'relay.noGroup': 'Belum ada grup',
   'relay.instanceName': 'Instance ArrowLoop',
   'relay.instanceSub': 'Instance mana pun yang terhubung dapat berfungsi sebagai relay, selama dapat dijangkau dari luar.',

@@ -1,4 +1,5 @@
 import { relayFormOf, relayHost, relayModeOf, type RelayCardText, type RelayForm } from '@glimstone/core'
+import { relayCardText } from '@glimstone/core/relayCardTexts'
 import { RelayCard as GlimRelayCard } from '@glimstone/react/RelayCard'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
@@ -6,9 +7,13 @@ import { api, type ConnectInfo, type RelayConfig, type RelayMode } from '../../.
 import { useT } from '../../../lib/i18n'
 import { refusalText, type PairStage } from '../../../lib/pairing'
 import { useToast } from '../../../lib/toast'
+import logo from '../../../../public/favicon.svg?raw'
 
 /** How long typing has to pause before the address is saved. */
 const SETTLE_MS = 800
+
+/** The logo the route picture draws for both instances. */
+const MARK = `data:image/svg+xml,${encodeURIComponent(logo)}`
 
 /**
  * Which relay carries the group: the project's, one of the owner's own, an
@@ -94,8 +99,12 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
       picRelay: t('relay.pic.relay'),
       picInstance: t('relay.pic.instance'),
       picOff: t('relay.pic.off'),
+      selfHosted: t('relay.pic.selfHosted'),
+      runOwn: relayCardText(lang).runOwn,
+      copy: t('common.copy'),
+      copied: t('common.copied'),
     }),
-    [t],
+    [t, lang],
   )
 
   function save(change: { mode?: RelayMode; serve?: boolean }, undo: () => void) {
@@ -148,6 +157,7 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
     <GlimRelayCard
       text={text}
       app="ArrowLoop"
+      mark={MARK}
       lang={lang}
       form={form}
       projectHost={relayHost(relay.projectRelayUrl)}

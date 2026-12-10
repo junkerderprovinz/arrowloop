@@ -11,7 +11,7 @@
 // a QR code and a coin's mark from the core's set by itself; `renderQr` and
 // `renderMark` let an app draw its own instead.
 import type { CSSProperties, ReactNode, Ref } from "react";
-import { qrCode, type TileMark } from "@glimstone/core";
+import { qrCode, type CryptoCoin, type CryptoNetwork, type TileMark } from "@glimstone/core";
 import { CRYPTO_MARKS } from "@glimstone/core/cryptoMarks";
 import { hueVars } from "../appearance.ts";
 import { Badge } from "./Badge.tsx";
@@ -19,32 +19,7 @@ import { Button } from "./Button.tsx";
 import { BrandMark } from "./ReadmeButton.tsx";
 import { useLabelMode } from "./useLabelMode.ts";
 
-/** One address, and the chain it lives on. */
-export interface CryptoNetwork {
-  /** Stable id, for the copy toast and for the app's own tests. */
-  id: string;
-  /** The chain as a donor's wallet names it. */
-  name: string;
-  address: string;
-  /** One short line shown with the address, for what a donor has to know
-   *  before sending. Already translated. */
-  note?: string;
-}
-
-/** One coin, and every chain it can be sent on. */
-export interface CryptoCoin {
-  /** Stable id, and the key `renderMark` draws by. */
-  id: string;
-  /** The ticker, on the tile under the mark. */
-  symbol: string;
-  /** The full name, for the accessible label. */
-  name: string;
-  /** Never empty, and every entry carries an address. */
-  networks: CryptoNetwork[];
-  /** The coin's own colour and the ink that holds on it, which its tile lights
-   *  up in under the pointer ("Brand tiles"). The picked coin keeps the accent. */
-  tile?: { color: string; ink: string };
-}
+export type { CryptoCoin, CryptoNetwork } from "@glimstone/core";
 
 export interface CryptoDonateDialogProps {
   /** The coins on offer. See the rule at the top of this file. */
@@ -95,7 +70,7 @@ function AddressQr({ value }: { value: string }) {
 function CoinMark({ coin, renderMark }: { coin: CryptoCoin; renderMark?: (coin: CryptoCoin) => ReactNode }) {
   if (renderMark) return renderMark(coin);
   const mark = MARKS[coin.id];
-  return mark ? <BrandMark svg={mark.svg} /> : null;
+  return mark ? <BrandMark svg={mark.svg} hover={mark.hover} /> : null;
 }
 
 export function CryptoDonateDialog({
@@ -185,13 +160,12 @@ export function CryptoDonateDialog({
             />
           </div>
 
-          {/* `.glim-hue-icon` tints the mark while the ticker is shown and is
-              dropped in glyph mode, where only the fill of an icon-only tile
-              carries colour. */}
+          {/* `.glim-hue-icon` lights the mark in the coin's hue when the tile is
+              reached while the ticker is shown, and is dropped in glyph mode, where
+              only the fill of an icon-only tile carries colour. */}
           <div className="glim-give-coins" role="listbox" aria-label={text.title}>
             {coins.map((c, i) => {
               const picked = c.id === coin.id;
-              const lit = !picked && c.tile;
               return (
                 <button
                   key={c.id}
@@ -204,11 +178,11 @@ export function CryptoDonateDialog({
                   style={
                     {
                       ...hueVars(i),
-                      ...(lit && { "--tile": c.tile!.color, "--tile-ink": c.tile!.ink }),
+                      ...(c.tile && { "--tile": c.tile.color, "--tile-ink": c.tile.ink }),
                     } as CSSProperties
                   }
                   className={`glim-give-coin ${showTicker ? "glim-hue glim-hue-icon" : "glim-hue"} ${
-                    picked ? "glim-active" : lit ? "glim-brand-tile" : ""
+                    picked ? (c.tile ? "glim-active glim-give-coin--own" : "glim-active") : c.tile ? "glim-brand-tile" : ""
                   }`}
                 >
                   {showMark && <CoinMark coin={c} renderMark={renderMark} />}

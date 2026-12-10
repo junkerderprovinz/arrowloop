@@ -2584,6 +2584,7 @@ const hr: Translations = {
   'relay.diagramOtherNetwork': 'Druga mreža',
   'relay.pic.relay': 'Dvije instance u različitim mrežama razgovaraju preko releja. Ključeve imaju samo te dvije instance.',
   'relay.pic.off': 'Bez releja tvoje instance dopiru jedna do druge samo u istoj mreži.',
+  'relay.pic.selfHosted': 'Vlastiti hosting',
   'relay.noGroup': 'Još nema skupine',
   'relay.instanceName': 'ArrowLoop instanca',
   'relay.instanceSub': 'Kao relej može poslužiti bilo koja povezana instanca, sve dok je dostupna izvana.',

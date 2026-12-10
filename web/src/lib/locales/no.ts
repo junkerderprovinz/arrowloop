@@ -2584,6 +2584,7 @@ const no: Translations = {
   'relay.diagramOtherNetwork': 'Annet nettverk',
   'relay.pic.relay': 'To instanser på ulike nettverk snakker sammen via reléet. Bare de to instansene har nøklene.',
   'relay.pic.off': 'Uten relé når instansene dine hverandre bare på samme nettverk.',
+  'relay.pic.selfHosted': 'Selvhostet',
   'relay.noGroup': 'Ingen gruppe ennå',
   'relay.instanceName': 'ArrowLoop-instans',
   'relay.instanceSub': 'Enhver tilkoblet instans kan fungere som relé, så lenge den er tilgjengelig utenfra.',

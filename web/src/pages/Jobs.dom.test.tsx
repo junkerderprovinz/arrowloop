@@ -701,13 +701,13 @@ describe('the compact view', () => {
     await screen.findAllByTestId('job-row')
   }
 
-  it('shows one row per job with its status, Run now and More, and no card', async () => {
+  it('shows one row per job with its status, More and Run now, and no card', async () => {
     await compact()
     const rows = screen.getAllByTestId('job-row')
     expect(rows).toHaveLength(2)
     expect(document.querySelectorAll('[data-testid="job-row"] .glim-notch-card')).toHaveLength(0)
     const actions = within(row('photos')).getByTestId('job-actions')
-    expect(within(actions).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Run now', 'More'])
+    expect(within(actions).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['More', 'Run now'])
     expect(within(row('photos')).getByTestId('job-status')).toBeTruthy()
   })
 
@@ -784,12 +784,12 @@ describe('the view the layout brings', () => {
 })
 
 describe('a job card', () => {
-  it('keeps one quiet action and More in view, and opens the job anywhere else', async () => {
+  it('keeps More and one quiet action in view, and opens the job anywhere else', async () => {
     page()
     await loaded()
     const photos = row('photos')
     const actions = within(photos).getByTestId('job-actions')
-    expect(within(actions).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Run now', 'More'])
+    expect(within(actions).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['More', 'Run now'])
 
     fireEvent.click(photos)
     expect(opened).toHaveBeenCalledWith('photos')
@@ -1053,6 +1053,16 @@ describe('the list by instance', () => {
     await waitFor(() => expect(runOnInstance).toHaveBeenCalledWith('c'.repeat(40), 'notes'))
     fireEvent.click(within(line('photos')).getByRole('button', { name: 'Run now' }))
     await waitFor(() => expect(run).toHaveBeenCalledWith('photos'))
+  })
+
+  it('puts More before Run now on a job of the other instance', async () => {
+    listView()
+    instances.mockImplementation(() => Promise.resolve([cellar]))
+    page()
+    const grid = await screen.findByRole('grid', { name: 'Jobs' })
+    const notes = within(grid).getByText('notes').closest('tr') as HTMLElement
+    const actions = within(notes).getByTestId('job-actions')
+    expect(within(actions).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['More', 'Run now'])
   })
 
   it('opens a job of this instance from its row', async () => {

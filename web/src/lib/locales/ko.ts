@@ -2584,6 +2584,7 @@ const ko: Translations = {
   'relay.diagramOtherNetwork': '다른 네트워크',
   'relay.pic.relay': '서로 다른 네트워크의 두 인스턴스가 릴레이를 거쳐 통신합니다. 키는 두 인스턴스에만 있습니다.',
   'relay.pic.off': '릴레이가 없으면 인스턴스끼리 같은 네트워크에서만 연결됩니다.',
+  'relay.pic.selfHosted': '자체 호스팅',
   'relay.noGroup': '아직 그룹 없음',
   'relay.instanceName': 'ArrowLoop 인스턴스',
   'relay.instanceSub': '연결된 인스턴스는 외부에서 접근 가능하기만 하면 어느 것이든 릴레이 역할을 할 수 있습니다.',

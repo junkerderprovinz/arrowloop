@@ -539,12 +539,15 @@ type JobItemProps = {
   inGroup?: boolean
 }
 
-/** Run now or Cancel, and More beside it, which every job's card and row keep in view. */
+/** More, and Run now or Cancel beside it, which every job's card and row keep in view. */
 function JobButtons({ job, more, onAnswered, narrow = false }: { job: Job; more: MenuEntry[]; onAnswered: () => void; narrow?: boolean }) {
   const { t } = useT()
   const startStop = useStartStop(job, onAnswered)
   return (
     <span data-testid="job-actions" className="flex shrink-0 items-center gap-1.5" onClick={keepInCard}>
+      <span data-new="job-more" className="flex">
+        <Menu label={t('list.more')} labelKey="list.more" items={more} glyphOnly />
+      </span>
       <IconAction
         title={startStop.label}
         labelKey={startStop.labelKey}
@@ -553,9 +556,6 @@ function JobButtons({ job, more, onAnswered, narrow = false }: { job: Job; more:
         className={narrow ? 'glim-glyph-only' : ''}
         onClick={startStop.press}
       />
-      <span data-new="job-more" className="flex">
-        <Menu label={t('list.more')} labelKey="list.more" items={more} glyphOnly />
-      </span>
     </span>
   )
 }
@@ -793,14 +793,14 @@ function JobList({
   )
 }
 
-/** Run now or Cancel and More for a job of another instance, in the list by instance. */
+/** More and Run now or Cancel for a job of another instance, in the list by instance. */
 function RemoteButtons({ instance, job, onChanged }: { instance: OtherInstance; job: Job; onChanged: () => void }) {
   const { t } = useT()
   const run = useRemoteRun(instance, job, onChanged)
   return (
     <span data-testid="job-actions" className="flex shrink-0 items-center gap-1.5" onClick={keepInCard}>
-      <IconAction title={run.label} labelKey={run.labelKey} busy={run.busy} disabled={run.disabled} onClick={run.press} />
       <Menu label={t('list.more')} labelKey="list.more" glyphOnly items={remoteMore(instance, job, t)} />
+      <IconAction title={run.label} labelKey={run.labelKey} busy={run.busy} disabled={run.disabled} onClick={run.press} />
     </span>
   )
 }

@@ -2584,6 +2584,7 @@ const ja: Translations = {
   'relay.diagramOtherNetwork': '他のネットワーク',
   'relay.pic.relay': '別々のネットワークにある 2 つのインスタンスが、リレーを通じてやり取りします。鍵を持つのは 2 つのインスタンスだけです。',
   'relay.pic.off': 'リレーがないと、インスタンス同士は同じネットワーク内でのみつながります。',
+  'relay.pic.selfHosted': 'セルフホスト',
   'relay.noGroup': 'まだグループなし',
   'relay.instanceName': 'ArrowLoopインスタンス',
   'relay.instanceSub': '接続済みのインスタンスならどれでもリレーとして機能できます。外部から到達可能であることが条件です。',

@@ -2584,6 +2584,7 @@ const ar: Translations = {
   'relay.diagramOtherNetwork': 'شبكة أخرى',
   'relay.pic.relay': 'نسختان في شبكتين مختلفتين تتحدثان عبر المُرحِّل. المفاتيح لدى النسختين فقط.',
   'relay.pic.off': 'من دون مُرحِّل لا تصل نسخك إلى بعضها إلا في الشبكة نفسها.',
+  'relay.pic.selfHosted': 'استضافة ذاتية',
   'relay.noGroup': 'لا مجموعة بعد',
   'relay.instanceName': 'نسخة ArrowLoop',
   'relay.instanceSub': 'يمكن لأي نسخة متصلة أن تعمل كمُرحِّل، طالما كانت قابلة للوصول من الخارج.',

@@ -2584,6 +2584,7 @@ const et: Translations = {
   'relay.diagramOtherNetwork': 'Teine võrk',
   'relay.pic.relay': 'Kaks eksemplari eri võrkudes räägivad edastaja kaudu. Võtmed on ainult kahel eksemplaril.',
   'relay.pic.off': 'Ilma edastajata jõuavad su eksemplarid üksteiseni ainult samas võrgus.',
+  'relay.pic.selfHosted': 'Isemajutatud',
   'relay.noGroup': 'Veel grupita',
   'relay.instanceName': 'ArrowLoopi eksemplar',
   'relay.instanceSub': 'Edastajana võib toimida iga ühendatud eksemplar, kui see on väljastpoolt ligipääsetav.',

@@ -2584,6 +2584,7 @@ const ms: Translations = {
   'relay.diagramOtherNetwork': 'Rangkaian lain',
   'relay.pic.relay': 'Dua instans dalam rangkaian berbeza bercakap melalui relay. Hanya kedua-dua instans memegang kunci.',
   'relay.pic.off': 'Tanpa relay, instans anda hanya dapat saling berhubung dalam rangkaian yang sama.',
+  'relay.pic.selfHosted': 'Hos sendiri',
   'relay.noGroup': 'Belum ada kumpulan',
   'relay.instanceName': 'Instans ArrowLoop',
   'relay.instanceSub': 'Mana-mana instans yang bersambung boleh berfungsi sebagai relay, selagi ia boleh dicapai dari luar.',

@@ -68,6 +68,8 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
       passwordRemove: t('autoBackup.passwordRemove'),
       passwordField: { ...words.passwordField, show: t('secret.show'), hide: t('secret.hide') },
       timePicker: words.timePicker,
+      sealed: words.autoBackupCard.sealed,
+      sealedHint: words.autoBackupCard.sealedHint,
     }
   }, [t, lang])
 

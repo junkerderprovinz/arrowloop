@@ -2584,6 +2584,7 @@ const pt: Translations = {
   'relay.diagramOtherNetwork': 'Outra rede',
   'relay.pic.relay': 'Duas instâncias em redes diferentes falam através do relay. Só as duas instâncias têm as chaves.',
   'relay.pic.off': 'Sem relay, as tuas instâncias só se alcançam na mesma rede.',
+  'relay.pic.selfHosted': 'Auto-hospedado',
   'relay.noGroup': 'Ainda sem grupo',
   'relay.instanceName': 'Instância ArrowLoop',
   'relay.instanceSub': 'Qualquer instância ligada pode servir de relay, desde que seja acessível a partir do exterior.',

@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 
 import { CoffeeDialog } from '../lib/glimstone/CoffeeDialog'
 import { COFFEE_WIDGET } from '../lib/donate'
 import { useT } from '../lib/i18n'
 
-/** The coffee window's Escape and focus, around GlimStone's dialog. */
+/** The coffee window's Escape and focus, around GlimStone's dialog, drawn in the body so a scrolled page cannot push it up. */
 export function CoffeeDonate({ onClose }: { onClose: () => void }) {
   const { t } = useT()
   const cardRef = useRef<HTMLDivElement>(null)
@@ -18,7 +19,7 @@ export function CoffeeDonate({ onClose }: { onClose: () => void }) {
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  return (
+  return createPortal(
     <CoffeeDialog
       widgetUrl={COFFEE_WIDGET}
       text={{
@@ -29,6 +30,7 @@ export function CoffeeDonate({ onClose }: { onClose: () => void }) {
       }}
       onClose={onClose}
       ref={cardRef}
-    />
+    />,
+    document.body,
   )
 }

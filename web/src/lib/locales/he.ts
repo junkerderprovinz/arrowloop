@@ -2584,6 +2584,7 @@ const he: Translations = {
   'relay.diagramOtherNetwork': 'רשת אחרת',
   'relay.pic.relay': 'שני מופעים ברשתות שונות מדברים דרך הממסר. המפתחות נמצאים רק אצל שני המופעים.',
   'relay.pic.off': 'בלי ממסר המופעים שלך מגיעים זה לזה רק באותה רשת.',
+  'relay.pic.selfHosted': 'אירוח עצמי',
   'relay.noGroup': 'עדיין אין קבוצה',
   'relay.instanceName': 'מופע ArrowLoop',
   'relay.instanceSub': 'כל מופע מחובר יכול לשמש כממסר, כל עוד הוא נגיש מבחוץ.',

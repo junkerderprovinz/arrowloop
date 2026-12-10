@@ -2584,6 +2584,7 @@ const cs: Translations = {
   'relay.diagramOtherNetwork': 'Jiná síť',
   'relay.pic.relay': 'Dvě instance v různých sítích spolu komunikují přes přeposílač. Klíče mají jen obě instance.',
   'relay.pic.off': 'Bez přeposílače se tvoje instance k sobě dostanou jen ve stejné síti.',
+  'relay.pic.selfHosted': 'Vlastní hosting',
   'relay.noGroup': 'Zatím žádná skupina',
   'relay.instanceName': 'Instance ArrowLoopu',
   'relay.instanceSub': 'Jako přeposílač může sloužit libovolná připojená instance, pokud je dostupná zvenčí.',

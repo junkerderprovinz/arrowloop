@@ -64,6 +64,14 @@ describe('the other instances', () => {
     await waitFor(() => expect(runOnInstance).toHaveBeenCalledWith('c'.repeat(40), 'Photos'))
   })
 
+  it('puts More before Run now on a job of another instance', async () => {
+    instances.mockResolvedValue([cellar])
+    render(<OtherInstances firstHue={1} />)
+    const run = await screen.findByRole('button', { name: 'Run now' })
+    const more = screen.getByRole('button', { name: 'More' })
+    expect(more.compareDocumentPosition(run) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('opens a job of another instance on its own page', async () => {
     instances.mockResolvedValue([cellar])
     render(<OtherInstances firstHue={1} />)

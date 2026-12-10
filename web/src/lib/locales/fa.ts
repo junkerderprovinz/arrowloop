@@ -2584,6 +2584,7 @@ const fa: Translations = {
   'relay.diagramOtherNetwork': 'شبکهٔ دیگر',
   'relay.pic.relay': 'دو نمونه در شبکه‌های مختلف از طریق رله با هم حرف می‌زنند. کلیدها فقط پیش آن دو نمونه است.',
   'relay.pic.off': 'بدون رله، نمونه‌هایت فقط وقتی در یک شبکه باشند به هم می‌رسند.',
+  'relay.pic.selfHosted': 'میزبانی شخصی',
   'relay.noGroup': 'هنوز گروهی نیست',
   'relay.instanceName': 'نمونهٔ ArrowLoop',
   'relay.instanceSub': 'هر نمونهٔ متصلی می‌تواند نقش رله را بازی کند، به شرط اینکه از بیرون در دسترس باشد.',
