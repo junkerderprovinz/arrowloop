@@ -283,9 +283,7 @@ func isLanguageCode(code string) bool {
 	return true
 }
 
-// writeAutoUpdate rewrites the file in place. Its folder belongs to the
-// administrators and only the file itself is open to every user, so there is
-// no folder to put a temporary file in.
+// writeAutoUpdate sets the switch in the shared file and keeps its other keys.
 func writeAutoUpdate(path string, on bool) error {
 	return writeField(path, "autoUpdate", on)
 }
