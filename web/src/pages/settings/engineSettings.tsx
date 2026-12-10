@@ -76,7 +76,9 @@ function read() {
 /**
  * The engine settings the General, Sync and Safety tiles show, saved as they
  * change. A save is quiet; a refusal says so in a toast, since the field that
- * caused it may be far up a long page.
+ * caused it may be far up a long page. A field that shows its own refusal
+ * hands `patch` an `answer`, which hears the refusal, or null once the save
+ * goes through, in place of the toast.
  */
 export function useEngineSettings() {
   const { t } = useT()
@@ -94,7 +96,7 @@ export function useEngineSettings() {
   }, [])
 
   const patch = useCallback(
-    (next: Partial<Settings>) => {
+    (next: Partial<Settings>, answer?: (refusal: string | null) => void) => {
       for (const key of Object.keys(next) as (keyof Settings)[]) changed.add(key)
       update({ draft: { ...shared.draft, ...next } })
       if (timer) clearTimeout(timer)
@@ -105,8 +107,12 @@ export function useEngineSettings() {
             // overwrite a box somebody is still typing in.
             update({ loaded: saved })
             followSettings(saved)
+            answer?.(null)
           })
-          .catch((e) => push(errorText(t, e), 'fail'))
+          .catch((e) => {
+            if (answer) answer(errorText(t, e))
+            else push(errorText(t, e), 'fail')
+          })
       }, SETTLE_MS)
     },
     [push, t],

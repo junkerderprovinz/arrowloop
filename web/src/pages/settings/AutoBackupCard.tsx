@@ -32,6 +32,8 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
   const { t, lang } = useT()
   const { loaded, draft, patch, error } = useEngineSettings()
   const [state, setState] = useState<AutoBackups | null>(null)
+  // The engine turns down a folder it cannot write to, and says why under the field.
+  const [folderError, setFolderError] = useState<string | null>(null)
   // The card waits on the folder picker's answer while it is open.
   const [picking, setPicking] = useState<{ start?: string; answer: (folder: string | null) => void } | null>(null)
 
@@ -90,7 +92,12 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
       <div data-new="auto-backup-password">
         <GlimAutoBackupCard
           value={schedule(auto)}
-          onChange={(next) => patch({ autoBackup: changed(auto, next) })}
+          onChange={(next) => {
+            // While the folder differs from the saved one, a refusal is about the folder.
+            const folderUnsaved = next.folder !== (loaded.autoBackup?.folder ?? '')
+            if (!folderUnsaved) setFolderError(null)
+            patch({ autoBackup: changed(auto, next) }, folderUnsaved ? setFolderError : undefined)
+          }}
           locked={!!state?.locked}
           onPassword={(password) =>
             api.setBackupPassword(password).then(setState, (e: Error) => {
@@ -103,6 +110,7 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
           lang={lang}
           pickFolder={(current) => new Promise((answer) => setPicking({ start: current || state?.folder, answer }))}
           folderPlaceholder={state?.folder}
+          folderError={folderError ?? undefined}
           failures={failures}
           hueIndex={hueIndex}
           labelKeys={{ save: 'autoBackup.passwordSave', replace: 'autoBackup.passwordReplace', remove: 'autoBackup.passwordRemove' }}

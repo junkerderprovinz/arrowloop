@@ -209,4 +209,18 @@ describe('the automatic backups card', () => {
     await screen.findByLabelText('Backup password')
     expect((screen.getByRole('button', { name: 'Save password' }) as HTMLButtonElement).disabled).toBe(true)
   })
+  it('says under the field why the engine turned a folder down', async () => {
+    saveSettings.mockImplementationOnce(() => Promise.reject(new Error('the backup folder /data cannot be written to')))
+    render(<AutoBackupCard hueIndex={0} />)
+    const field = await screen.findByRole('textbox', { name: 'Backup folder' })
+    await act(async () => {
+      fireEvent.change(field, { target: { value: '/data' } })
+    })
+    expect(await screen.findByText('the backup folder /data cannot be written to', {}, { timeout: 2000 })).toBeTruthy()
+
+    await act(async () => {
+      fireEvent.change(field, { target: { value: '/data/copies' } })
+    })
+    await waitFor(() => expect(screen.queryByText('the backup folder /data cannot be written to')).toBeNull(), { timeout: 2000 })
+  })
 })
