@@ -54,6 +54,9 @@
   --color-statusInfoSolid: var(--status-info-solid);
   --color-statusOk: var(--status-ok-text);
   --color-statusOkBg: var(--status-ok-bg);
+
+  /* The quiet end, for a notice inside a card. */
+  --color-statusOkBgSoft: var(--status-ok-bg-soft);
   --color-statusOkSolid: var(--status-ok-solid);
 
   /* A state button: bg-statusOkWash text-statusOk hover:bg-statusOkWashHover,
@@ -62,6 +65,7 @@
   --color-statusOkWashHover: var(--status-ok-wash-hover);
   --color-statusFail: var(--status-fail-text);
   --color-statusFailBg: var(--status-fail-bg);
+  --color-statusFailBgSoft: var(--status-fail-bg-soft);
   --color-statusFailSolid: var(--status-fail-solid);
   --color-statusFailWash: var(--status-fail-wash);
   --color-statusFailWashHover: var(--status-fail-wash-hover);

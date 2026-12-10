@@ -184,12 +184,13 @@ describe('the settings column', () => {
   })
 
   it('keeps the back link clear of the first badge where the list and the page take turns', () => {
-    expect(styles).toMatch(/\[data-settings-content\] \.glim-settings-back \{\s*margin-bottom: var\(--space-8\);/)
+    expect(tokens).toMatch(/\.glim-settings-back \{[^}]*margin: 0 0 var\(--space-8\);/)
+    expect(styles).not.toMatch(/\.glim-settings-back \{/)
   })
 
   it('holds the tiles on the top line while the page scrolls under them', () => {
     const inset = (rule: string) => tokens.match(new RegExp(`\\.${rule} \\{[^}]*margin: calc\\(-1 \\* var\\((--[\\w-]+)\\)\\)`))?.[1]
-    const top = (rule: string) => styles.match(new RegExp(`\\[data-settings-content\\] \\.${rule} \\{\\s*top: calc\\(-1 \\* var\\((--[\\w-]+)\\)\\);`))?.[1]
+    const top = (rule: string) => tokens.match(new RegExp(`\\.${rule} \\{[^}]*top: calc\\(-1 \\* var\\((--[\\w-]+)\\)\\);`))?.[1]
     expect(inset('glim-settings-tiles')).toBe('--space-6')
     expect(top('glim-settings-tiles')).toBe(inset('glim-settings-tiles'))
     expect(inset('glim-settings-nav')).toBe('--space-2')

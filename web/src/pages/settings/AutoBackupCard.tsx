@@ -70,6 +70,8 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
       timePicker: words.timePicker,
       sealed: words.autoBackupCard.sealed,
       sealedHint: words.autoBackupCard.sealedHint,
+      unlocked: words.autoBackupCard.unlocked,
+      unlockedHint: words.autoBackupCard.unlockedHint,
     }
   }, [t, lang])
 
