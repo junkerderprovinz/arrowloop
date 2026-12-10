@@ -63,7 +63,7 @@ const JOBS: TranslationKey[] = ['nav.jobs']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
-    after: '3.2.3',
+    after: '3.2.0',
     changes: [
       {
         id: 'fortress-pairing',
@@ -72,11 +72,6 @@ export const RELEASES: Release[] = [
         text: 'new.change.fortressPairing',
         names: { fortress: 'fortress.title', pairing: 'settings.pairing' },
       },
-    ],
-  },
-  {
-    after: '3.2.2',
-    changes: [
       {
         id: 'backup-targets',
         at: ['/settings/general'],
@@ -91,17 +86,64 @@ export const RELEASES: Release[] = [
         text: 'new.change.runLog',
         names: { log: 'jobs.runLog' },
       },
-    ],
-  },
-  {
-    after: '3.2.0',
-    changes: [
       {
         id: 'jotta-sections',
         at: ['/settings/targets'],
         where: ['nav.settings', 'nav.targets'],
         text: 'new.change.jottaSections',
       },
+      {
+        id: 'check-after-run',
+        at: ['/jobs/:name'],
+        via: 'edit-job',
+        go: '/jobs',
+        where: ['nav.jobs', 'new.where.jobPage'],
+        text: 'new.change.checkAfterRun',
+        names: { option: 'edit.checkAfterRun', anomalies: 'nav.anomalies' },
+      },
+      {
+        id: 'auto-backup-password',
+        at: ['/settings/general'],
+        where: ['nav.settings', 'settings.general'],
+        text: 'new.change.autoBackupPassword',
+        names: { title: 'autoBackup.title', password: 'autoBackup.password' },
+      },
+      {
+        id: 'preview-progress',
+        at: ['/jobs/:name'],
+        go: '/jobs',
+        where: ['nav.jobs', 'new.where.jobPage'],
+        text: 'new.change.previewProgress',
+        names: { preview: 'jobs.preview' },
+      },
+      { id: 'phone-sync-progress', text: 'new.change.phoneSyncProgress' },
+      {
+        id: 'list-file-edit',
+        at: ['/settings/sync'],
+        where: ['nav.settings', 'settings.sync'],
+        text: 'new.change.listFileEdit',
+        names: { edit: 'action.edit', lists: 'engine.sets', sync: 'settings.sync' },
+      },
+      {
+        id: 'ground-tone',
+        at: ['/settings/look'],
+        where: ['nav.settings', 'settings.look'],
+        text: 'new.change.groundTone',
+        names: { tone: 'look.tone', look: 'settings.look', neutral: 'look.toneNeutral', strong: 'look.toneStrong' },
+      },
+      {
+        id: 'reconnect-tries',
+        at: ['/jobs/:name'],
+        via: 'edit-job',
+        go: '/jobs',
+        where: ['nav.jobs', 'new.where.jobPage'],
+        text: 'new.change.reconnectTries',
+        names: { transfer: 'settings.transfer', tries: 'edit.reconnectTries', pause: 'edit.reconnectPause' },
+      },
+      // Only the desktop app updates itself, and the list reaches it from a browser too.
+      { id: 'update-restart', text: 'new.change.updateRestart', names: { restart: 'update.restartNow' } },
+      // A dot on a give button would read as a request, so this one stands in the list only.
+      { id: 'lightning', text: 'new.change.lightning' },
     ],
   },
   {

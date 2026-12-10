@@ -151,7 +151,7 @@ export function JobPage({ name }: { name: string }) {
       <RunsCard job={job} event={live.progress[name]} speed={live.speeds[name]} />
       <FilesCard job={job} />
       {/* A card asked for again starts afresh, as its button would. */}
-      <section id={JOB_CARDS.preview} tabIndex={-1} className="outline-none">
+      <section id={JOB_CARDS.preview} tabIndex={-1} data-new="preview-progress" className="outline-none">
         <PreviewCard key={asked.times.preview} job={name} start={asked.card === 'preview'} onDone={live.onSaved} />
       </section>
       <section id={JOB_CARDS.check} tabIndex={-1} className="outline-none">

@@ -533,15 +533,17 @@ export function JobForm({
                     <Text value={job.modWindow ?? ''} onChange={(v) => patch({ modWindow: v })} placeholder="1s" label={t('engine.modWindow')} mono />
                   </div>
                 </SettingRow>
-                <SettingRow label={t('edit.reconnectTries')} hint={t('edit.reconnectTriesHint')}>
-                  <NumberField
-                    value={job.reconnectTries ?? RECONNECT_TRIES}
-                    min={MIN_RECONNECT_TRIES}
-                    max={MAX_RECONNECT_TRIES}
-                    label={t('edit.reconnectTries')}
-                    onChange={(v) => patch({ reconnectTries: reconnectTries(v) })}
-                  />
-                </SettingRow>
+                <div data-new="reconnect-tries">
+                  <SettingRow label={t('edit.reconnectTries')} hint={t('edit.reconnectTriesHint')}>
+                    <NumberField
+                      value={job.reconnectTries ?? RECONNECT_TRIES}
+                      min={MIN_RECONNECT_TRIES}
+                      max={MAX_RECONNECT_TRIES}
+                      label={t('edit.reconnectTries')}
+                      onChange={(v) => patch({ reconnectTries: reconnectTries(v) })}
+                    />
+                  </SettingRow>
+                </div>
                 {/* Cleared, the pause leaves the file and the engine's own minute applies. */}
                 <SettingRow label={t('edit.reconnectPause')} hint={t('edit.reconnectPauseHint')}>
                   <DurationField
@@ -605,9 +607,11 @@ export function JobForm({
                     <Toggle checked={!!job.ignoreDenied} onChange={(v) => patch({ ignoreDenied: v })} label={t('edit.ignoreDenied')} hideLabel />
                   </SettingRow>
                 </div>
-                <SettingRow label={t('edit.checkAfterRun')} hint={t('edit.checkAfterRunHint')}>
-                  <Toggle checked={!!job.checkAfterRun} onChange={(v) => patch({ checkAfterRun: v })} label={t('edit.checkAfterRun')} hideLabel />
-                </SettingRow>
+                <div data-new="check-after-run">
+                  <SettingRow label={t('edit.checkAfterRun')} hint={t('edit.checkAfterRunHint')}>
+                    <Toggle checked={!!job.checkAfterRun} onChange={(v) => patch({ checkAfterRun: v })} label={t('edit.checkAfterRun')} hideLabel />
+                  </SettingRow>
+                </div>
                 {/* Three answers rather than a switch, since asking the two sides
                     differs from never folding. */}
                 <SettingRow label={t('engine.foldCase')} hint={t('engine.foldCaseHint')}>

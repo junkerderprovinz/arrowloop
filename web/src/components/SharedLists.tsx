@@ -387,7 +387,9 @@ function FileList({
       <div className="flex items-center gap-2">
         <span className="min-w-0 flex-1 truncate font-mono text-subline font-medium">{name}</span>
         {editable && draft === null && (
-          <Button label={t('action.edit')} labelKey="action.edit" tone="subtle" onClick={() => void open()} />
+          <span data-new="list-file-edit" className="flex">
+            <Button label={t('action.edit')} labelKey="action.edit" tone="subtle" onClick={() => void open()} />
+          </span>
         )}
       </div>
       {draft === null ? (

@@ -84,27 +84,30 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
 
   return (
     <div data-new="auto-backup">
-      <GlimAutoBackupCard
-        value={schedule(auto)}
-        onChange={(next) => patch({ autoBackup: changed(auto, next) })}
-        locked={!!state?.locked}
-        onPassword={(password) =>
-          api.setBackupPassword(password).then(setState, (e: Error) => {
-            throw new Error(errorText(t, e))
-          })
-        }
-        latest={latest ? new Date(latest.made) : null}
-        text={text}
-        app="ArrowLoop"
-        lang={lang}
-        pickFolder={(current) => new Promise((answer) => setPicking({ start: current || state?.folder, answer }))}
-        folderPlaceholder={state?.folder}
-        failures={failures}
-        hueIndex={hueIndex}
-        labelKeys={{ save: 'autoBackup.passwordSave', replace: 'autoBackup.passwordReplace', remove: 'autoBackup.passwordRemove' }}
-      >
-        <BackupRow />
-      </GlimAutoBackupCard>
+      {/* The password row is drawn inside GlimStone's card, so its dot stands on the card. */}
+      <div data-new="auto-backup-password">
+        <GlimAutoBackupCard
+          value={schedule(auto)}
+          onChange={(next) => patch({ autoBackup: changed(auto, next) })}
+          locked={!!state?.locked}
+          onPassword={(password) =>
+            api.setBackupPassword(password).then(setState, (e: Error) => {
+              throw new Error(errorText(t, e))
+            })
+          }
+          latest={latest ? new Date(latest.made) : null}
+          text={text}
+          app="ArrowLoop"
+          lang={lang}
+          pickFolder={(current) => new Promise((answer) => setPicking({ start: current || state?.folder, answer }))}
+          folderPlaceholder={state?.folder}
+          failures={failures}
+          hueIndex={hueIndex}
+          labelKeys={{ save: 'autoBackup.passwordSave', replace: 'autoBackup.passwordReplace', remove: 'autoBackup.passwordRemove' }}
+        >
+          <BackupRow />
+        </GlimAutoBackupCard>
+      </div>
       <FolderPicker
         open={picking !== null}
         start={picking?.start}
