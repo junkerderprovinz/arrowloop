@@ -20,6 +20,7 @@ replace github.com/junkerderprovinz/arrowloop => ../
 replace github.com/rclone/rclone => github.com/junkerderprovinz/rclone v1.76.1-0.20261209035158-0a44085433aa
 
 require (
+	github.com/go-ole/go-ole v1.3.0
 	github.com/godbus/dbus/v5 v5.2.4
 	github.com/junkerderprovinz/arrowloop v1.9.0
 	github.com/rclone/rclone v1.76.0
@@ -126,7 +127,6 @@ require (
 	github.com/go-jose/go-jose/v4 v4.1.9 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
-	github.com/go-ole/go-ole v1.3.0 // indirect
 	github.com/go-openapi/errors v0.22.9 // indirect
 	github.com/go-openapi/strfmt v0.27.3 // indirect
 	github.com/go-playground/locales v0.14.2 // indirect
