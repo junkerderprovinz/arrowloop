@@ -79,23 +79,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
-    <release version="3.2.3" date="2026-12-06">
+    <release version="3.3.0" date="2026-12-10">
       <description>
-        <p>A settings backup brings the targets back, a running job can be followed file by file, and hidden folders on a target stay hidden in the folder picker.</p>
+        <p>A job can check both sides once a run is done, a settings backup carries your targets and can lock them with a password, Jottacloud reaches Sync and your computers' backups, and every step of a run has a name.</p>
       </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.2.3</url>
-    </release>
-    <release version="3.2.2" date="2026-12-06">
-      <description>
-        <p>Ignoring files without permission covers folders too, and spaces around server and user names no longer break the sign-in.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.2.2</url>
-    </release>
-    <release version="3.2.1" date="2026-12-06">
-      <description>
-        <p>A Jottacloud target reaches Sync and the backups of other computers as well as Archive.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.2.1</url>
+      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.0</url>
     </release>
     <release version="3.2.0" date="2026-12-06">
       <description>

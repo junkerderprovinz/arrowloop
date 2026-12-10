@@ -1,1 +1,0 @@
-A Jottacloud target reaches Sync and the backups of other computers as well as Archive. Testing it with a fresh login token asks for the section, and first for the device when the account backs up more than one computer.

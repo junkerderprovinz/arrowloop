@@ -1,1 +1,0 @@
-Ignore files ArrowLoop may not access covers folders too, so another app's folder no longer fails every second run. Spaces after a server or user name no longer break the sign-in, passwords stay as typed.
