@@ -4,8 +4,8 @@ name: Desktop build
 # nothing: on a release tag release.yml calls this, waits for it and for the
 # app, and creates the release with every file at once.
 on:
-  workflow_dispatch:
-  workflow_call:
+  push:
+    branches: [test/update-now-v322]
 
 permissions:
   contents: read
@@ -19,32 +19,9 @@ jobs:
           - os: windows-latest
             slug: windows-amd64
             args: "--arch amd64 --installer"
-          # Built on an ARM runner rather than cross-compiled, so a build that
-          # only breaks on ARM breaks here.
-          - os: windows-11-arm
-            slug: windows-arm64
-            args: "--arch arm64 --installer"
-          - os: macos-latest
-            slug: macos-universal
-            args: ""
-          - os: ubuntu-latest
-            slug: linux-amd64
-            args: "--arch amd64 --installer"
-          # Native as well: WebKitGTK is linked through cgo, and Wails does not
-          # cross-compile to Linux.
-          - os: ubuntu-24.04-arm
-            slug: linux-arm64
-            args: "--arch arm64 --installer"
-          # On the oldest Ubuntu it is meant to start on: the AppImage carries
-          # GTK and WebKitGTK but takes glibc from the system, and a program
-          # linked against a newer glibc does not start on an older one.
-          - os: ubuntu-22.04
-            slug: linux-amd64-appimage
-            args: "--arch amd64 --appimage"
-          - os: ubuntu-22.04-arm
-            slug: linux-arm64-appimage
-            args: "--arch arm64 --appimage"
     runs-on: ${{ matrix.os }}
+    env:
+      ARROWLOOP_VERSION: v3.2.2
     timeout-minutes: 40
     steps:
       # The version stamp is `git describe`, which needs the tags and the
