@@ -39,12 +39,35 @@ func (r fakeRelease) withSums(edit func(string) string) fakeRelease {
 func keep(s string) string { return s }
 
 // serve stands in for GitHub: the latest-release endpoint and the downloads it
-// points at.
+// points at, and the website's redirect to the latest release with the
+// downloads under its tag.
 func serve(t *testing.T, rel fakeRelease) *httptest.Server {
+	return serveLimited(t, rel, false)
+}
+
+// serveLimited is serve whose API answers like GitHub once an address has used
+// up its anonymous requests for the hour.
+func serveLimited(t *testing.T, rel fakeRelease, limited bool) *httptest.Server {
 	t.Helper()
 	var srv *httptest.Server
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /owner/prog/releases/latest", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, srv.URL+"/owner/prog/releases/tag/"+rel.tag, http.StatusFound)
+	})
+	mux.HandleFunc("GET /owner/prog/releases/download/{tag}/{name}", func(w http.ResponseWriter, r *http.Request) {
+		data, ok := rel.files[r.PathValue("name")]
+		if !ok || r.PathValue("tag") != rel.tag {
+			http.NotFound(w, r)
+			return
+		}
+		w.Write(data)
+	})
 	mux.HandleFunc("GET /repos/owner/prog/releases/latest", func(w http.ResponseWriter, r *http.Request) {
+		if limited {
+			w.Header().Set("X-RateLimit-Remaining", "0")
+			http.Error(w, `{"message":"API rate limit exceeded"}`, http.StatusForbidden)
+			return
+		}
 		type asset struct {
 			Name string `json:"name"`
 			URL  string `json:"browser_download_url"`
@@ -85,6 +108,7 @@ func newUpdater(t *testing.T, srv *httptest.Server, version string) *Updater {
 		Version: version,
 		Assets:  map[string]string{runtime.GOOS + "/" + runtime.GOARCH: assetName},
 		API:     srv.URL,
+		Web:     srv.URL,
 		Client:  srv.Client(),
 		Path:    prog,
 		Logf:    t.Logf,
@@ -116,6 +140,37 @@ func TestCheckOffersANewerRelease(t *testing.T) {
 	}
 	if rel == nil || rel.Version != "1.4.0" {
 		t.Fatalf("got %+v, want release 1.4.0", rel)
+	}
+}
+
+func TestAnUpdateGoesThroughTheWebsiteWhenTheAPILimitIsUsedUp(t *testing.T) {
+	srv := serveLimited(t, release("v1.4.0").withSums(keep), true)
+	u := newUpdater(t, srv, "v1.3.0")
+	rel, err := u.Check(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rel == nil || rel.Version != "1.4.0" {
+		t.Fatalf("got %+v, want release 1.4.0", rel)
+	}
+	file, err := u.Fetch(context.Background(), rel)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != "new program v1.4.0" {
+		t.Fatalf("downloaded %q", got)
+	}
+}
+
+func TestCheckThroughTheWebsiteIgnoresTheSameRelease(t *testing.T) {
+	srv := serveLimited(t, release("v1.3.0").withSums(keep), true)
+	rel, err := newUpdater(t, srv, "v1.3.0").Check(context.Background())
+	if err != nil || rel != nil {
+		t.Fatalf("got %+v, %v, want nothing to do", rel, err)
 	}
 }
 

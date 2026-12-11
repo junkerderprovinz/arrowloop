@@ -11,6 +11,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -64,7 +65,10 @@ type Updater struct {
 	// DisplayVersion follows an update of the installed copy.
 	UninstallKey string
 
-	API    string
+	API string
+	// Web is GitHub's website, which answers when the API turns an address
+	// away for having used up its anonymous requests.
+	Web    string
 	Client *http.Client
 	// Path is the file, or on macOS the .app bundle, that an update replaces.
 	Path string
@@ -138,13 +142,9 @@ func (u *Updater) Check(ctx context.Context) (*Release, error) {
 		return nil, fmt.Errorf("no release file for %s/%s", runtime.GOOS, runtime.GOARCH)
 	}
 
-	body, err := u.get(ctx, u.api()+"/repos/"+u.Repo+"/releases/latest", 1<<20)
+	gr, err := u.latest(ctx, name)
 	if err != nil {
 		return nil, err
-	}
-	var gr githubRelease
-	if err := json.Unmarshal(body, &gr); err != nil {
-		return nil, fmt.Errorf("reading the latest release: %w", err)
 	}
 	// A release flagged as a pre-release, or tagged like one (1.4.0-rc1), is
 	// never offered.
@@ -166,6 +166,67 @@ func (u *Updater) Check(ctx context.Context) (*Release, error) {
 		return nil, fmt.Errorf("release %s has no %s", gr.TagName, name)
 	}
 	return rel, nil
+}
+
+// errLimited is GitHub's answer once an address has used up its anonymous API
+// requests for the hour, which many households and carriers share.
+var errLimited = errors.New("GitHub's API limit for this address is used up")
+
+// limited tells GitHub's rate limit from any other refusal, since both can
+// come as 403.
+func limited(resp *http.Response) bool {
+	switch resp.StatusCode {
+	case http.StatusTooManyRequests:
+		return true
+	case http.StatusForbidden:
+		return resp.Header.Get("X-RateLimit-Remaining") == "0" || resp.Header.Get("Retry-After") != ""
+	}
+	return false
+}
+
+func (u *Updater) latest(ctx context.Context, name string) (*githubRelease, error) {
+	body, err := u.get(ctx, u.api()+"/repos/"+u.Repo+"/releases/latest", 1<<20)
+	if errors.Is(err, errLimited) {
+		return u.latestFromWeb(ctx, name)
+	}
+	if err != nil {
+		return nil, err
+	}
+	var gr githubRelease
+	if err := json.Unmarshal(body, &gr); err != nil {
+		return nil, fmt.Errorf("reading the latest release: %w", err)
+	}
+	return &gr, nil
+}
+
+// latestFromWeb reads the latest release's tag from the website's redirect,
+// which never points at a pre-release, and the downloads sit under that tag.
+func (u *Updater) latestFromWeb(ctx context.Context, name string) (*githubRelease, error) {
+	base := u.web() + "/" + u.Repo + "/releases"
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/latest", nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", path.Base(u.Repo)+"/"+u.Version)
+	client := *u.client()
+	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	resp.Body.Close()
+	loc, err := resp.Location()
+	if err != nil {
+		return nil, fmt.Errorf("GET %s: %s without a release to point at", req.URL, resp.Status)
+	}
+	gr := &githubRelease{TagName: path.Base(loc.Path)}
+	for _, file := range []string{name, ChecksumsFile} {
+		gr.Assets = append(gr.Assets, struct {
+			Name string `json:"name"`
+			URL  string `json:"browser_download_url"`
+		}{file, base + "/download/" + gr.TagName + "/" + file})
+	}
+	return gr, nil
 }
 
 // Fetch downloads the release's file into the folder the program sits in, so
@@ -248,6 +309,20 @@ func (u *Updater) api() string {
 	return "https://api.github.com"
 }
 
+func (u *Updater) web() string {
+	if u.Web != "" {
+		return strings.TrimSuffix(u.Web, "/")
+	}
+	return "https://github.com"
+}
+
+func (u *Updater) client() *http.Client {
+	if u.Client != nil {
+		return u.Client
+	}
+	return http.DefaultClient
+}
+
 func (u *Updater) open(ctx context.Context, url string) (*http.Response, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
@@ -255,13 +330,13 @@ func (u *Updater) open(ctx context.Context, url string) (*http.Response, error) 
 	}
 	req.Header.Set("User-Agent", path.Base(u.Repo)+"/"+u.Version)
 	req.Header.Set("Accept", "application/vnd.github+json, application/octet-stream")
-	client := u.Client
-	if client == nil {
-		client = http.DefaultClient
-	}
-	resp, err := client.Do(req)
+	resp, err := u.client().Do(req)
 	if err != nil {
 		return nil, err
+	}
+	if limited(resp) {
+		resp.Body.Close()
+		return nil, fmt.Errorf("GET %s: %s: %w", url, resp.Status, errLimited)
 	}
 	if resp.StatusCode != http.StatusOK {
 		resp.Body.Close()
