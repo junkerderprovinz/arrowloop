@@ -188,3 +188,49 @@ func TestAStoppedRunInAGroupIsNoFailure(t *testing.T) {
 		t.Errorf("the log says %q, want the group stopped after an unfinished run", log.lines)
 	}
 }
+
+func TestAStoppedRunSaysWhyItStopped(t *testing.T) {
+	for name, c := range map[string]struct {
+		stop func(r *Runner)
+		want string
+	}{
+		"by hand": {func(r *Runner) { r.Cancel("test") }, history.StoppedByHand},
+		"paused":  {func(r *Runner) { r.Reload(paused(r)) }, history.StoppedPaused},
+		"removed": {func(r *Runner) {
+			next := *r.config()
+			next.Jobs = nil
+			r.Reload(&next)
+		}, history.StoppedRemoved},
+		"quitting": {func(r *Runner) {
+			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+			defer cancel()
+			go r.StopAll(ctx)
+		}, history.StoppedEnding},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r, _ := copying(t)
+			if run := stopMidway(t, r, func() { c.stop(r) }); run.StopReason != c.want {
+				t.Errorf("the stopped run gives %q as its reason, want %q", run.StopReason, c.want)
+			}
+		})
+	}
+}
+
+// A program that ends without stopping its runs first, as a scheduler whose
+// context is cancelled does, still says so.
+func TestARunCutShortByItsCallerSaysArrowLoopEnded(t *testing.T) {
+	r, _ := copying(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() {
+		_, _ = r.Run(ctx, "test")
+		close(done)
+	}()
+	midway(t, r)
+	cancel()
+	<-done
+	runs := runsOf(t, r, "test")
+	if len(runs) != 1 || runs[0].StopReason != history.StoppedEnding {
+		t.Errorf("the log holds %+v, want one run stopped because ArrowLoop ended", runs)
+	}
+}

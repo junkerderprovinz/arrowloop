@@ -79,7 +79,7 @@ func TestARequestStartsAFreeJob(t *testing.T) {
 
 func TestRequestsWhileTheJobRunsMakeOneMoreRunAfterIt(t *testing.T) {
 	r := requestRunner(t, job.Job{Name: "inbox"})
-	if !r.claim("inbox", func() {}) {
+	if !r.claim("inbox", func(error) {}) {
 		t.Fatal("the job was already claimed")
 	}
 	for range 3 {

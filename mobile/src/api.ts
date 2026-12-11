@@ -250,6 +250,7 @@ export interface Run {
   NoTrash?: boolean;
   /** Somebody stopped the run, or the engine ended with it. It has no Err and did not finish. */
   Stopped?: boolean;
+  StopReason?: string;
   /**
    * A run still going, listed only when asked for with `going`. Its id is
    * negative, its counts are what it has done so far and it has no end yet.

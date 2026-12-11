@@ -29,7 +29,7 @@ func TestAChangeWhileTheJobRunsIsCarriedAfterTheRun(t *testing.T) {
 
 	// Stands in for a run of the job that has listed both sides already.
 	key := f.r.config().Jobs[0].Key()
-	if !f.r.claim(key, func() {}) {
+	if !f.r.claim(key, func(error) {}) {
 		t.Fatal("could not stand in for a run")
 	}
 	if err := os.WriteFile(filepath.Join(f.left, "during.txt"), []byte("x"), 0o644); err != nil {

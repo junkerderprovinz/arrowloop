@@ -111,7 +111,7 @@ func TestAJobThatIsRunningIsNotCheckedForSpaceAgain(t *testing.T) {
 		checked.Add(1)
 		return report()
 	})
-	if !r.claim(r.keyOf("x"), func() {}) {
+	if !r.claim(r.keyOf("x"), func(error) {}) {
 		t.Fatal("could not claim the job")
 	}
 	defer r.release(r.keyOf("x"))

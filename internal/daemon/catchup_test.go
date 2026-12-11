@@ -241,7 +241,7 @@ func TestAJobAlreadyRunningIsNotCaughtUpAgain(t *testing.T) {
 	d.missesItsDrive(t)
 	d.plug(true)
 
-	if !d.r.claim("x", func() {}) {
+	if !d.r.claim("x", func(error) {}) {
 		t.Fatal("could not hold the job")
 	}
 	d.r.catchUp(context.Background())

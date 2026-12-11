@@ -15,7 +15,7 @@ import { useSpelling, useT } from '../lib/i18n'
 import { useLiveTick } from '../lib/liveTick'
 import { usePlaces } from '../lib/places'
 import { runLength } from '../lib/runLength'
-import { runLog, runLogName } from '../lib/runLog'
+import { runLog, runLogName, stoppedText } from '../lib/runLog'
 import { sameRun } from '../lib/sameRun'
 
 /** How many of a job's newest runs are read to find the open one again, past a run that started since. */
@@ -134,7 +134,7 @@ export function RunSheet({ run, onClose }: { run: Run; onClose: () => void }) {
           ))}
         </dl>
         {run.Err && <FailureText raw={run.Err} failure={run.Failure} className="text-statusFail" />}
-        {run.Stopped && <p className="text-subline text-stone-textSub">{t('history.stopped')}</p>}
+        {run.Stopped && <p className="text-subline text-stone-textSub">{stoppedText(run, t)}</p>}
         <RunDetail
           run={run.ID}
           job={run.Job}

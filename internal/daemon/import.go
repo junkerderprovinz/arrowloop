@@ -170,7 +170,7 @@ func jobKeys(configs ...*job.Config) []string {
 
 func (r *Runner) claimAll(keys []string) bool {
 	for i, key := range keys {
-		if !r.claim(key, func() {}) {
+		if !r.claim(key, func(error) {}) {
 			r.releaseAll(keys[:i])
 			return false
 		}

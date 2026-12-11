@@ -1,5 +1,5 @@
 import { failureLine, type Failure } from './failure.ts'
-import type { Translate } from './i18n.data'
+import type { Translate, TranslationKey } from './i18n.data'
 import { runLength } from './runLength.ts'
 
 // Only the fields read here, so the phone can share this file with its own Run type.
@@ -11,6 +11,19 @@ type LoggedRun = {
   Failure?: Failure
   Running?: boolean
   Stopped?: boolean
+  StopReason?: string
+}
+
+const STOPPED: Record<string, TranslationKey> = {
+  byHand: 'history.stopped.byHand',
+  paused: 'history.stopped.paused',
+  removed: 'history.stopped.removed',
+  ending: 'history.stopped.ending',
+}
+
+/** What a stopped run says about its end, with what stopped it where the engine recorded that. */
+export function stoppedText(run: Pick<LoggedRun, 'Stopped' | 'StopReason'>, t: Translate): string {
+  return t((run.StopReason && STOPPED[run.StopReason]) || 'history.stopped')
 }
 
 /** One entry of a run as the run window words it. `run` marks a line about the run itself rather than a file. */
@@ -45,7 +58,9 @@ export function runLog(run: LoggedRun, lines: LogLine[], t: Translate, lang: str
     if (length) head.push(`${t('overview.duration')}: ${length}`)
     const outcome = run.Err
       ? failureLine(run.Err, run.Failure, t, lang)
-      : t(run.Stopped ? 'history.stopped' : 'history.ok')
+      : run.Stopped
+        ? stoppedText(run, t)
+        : t('history.ok')
     head.push(`${t('history.outcome')}: ${outcome}`)
   }
   const body = lines.map((l) => (l.note ? [l.what, l.path, l.note] : [l.what, l.path]).join(TAB))

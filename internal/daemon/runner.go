@@ -127,7 +127,7 @@ type Runner struct {
 	// inflight holds, per running job, the way to stop it. This map and the
 	// others below are keyed by the job's Key, so a job renamed while it runs
 	// is still the job that runs.
-	inflight map[string]context.CancelFunc
+	inflight map[string]context.CancelCauseFunc
 	// requested holds the jobs another app asked for while they ran; see
 	// Request.
 	requested map[string]bool
@@ -185,7 +185,7 @@ func New(cfg *job.Config, hist *history.DB, log func(string, ...any)) *Runner {
 		log:       log,
 		shadows:   shadows,
 		anomalies: found,
-		inflight:  map[string]context.CancelFunc{},
+		inflight:  map[string]context.CancelCauseFunc{},
 		requested: map[string]bool{},
 		reload:    make(chan struct{}, 1),
 	}
@@ -324,8 +324,8 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 	ctx = accounting.WithStatsGroup(ctx, "job/"+key)
 
 	// The run's own context, so it can be stopped.
-	ctx, stop := context.WithCancel(ctx)
-	defer stop()
+	ctx, stop := context.WithCancelCause(ctx)
+	defer stop(nil)
 	if !r.claim(key, stop) {
 		return history.Run{}, nil, ErrAlreadyRunning
 	}
@@ -470,6 +470,9 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 	// A run cancelled by hand, by Pause or by the program ending has done
 	// nothing wrong, whatever error its last step made of the cancel.
 	rec.Stopped = err != nil && errors.Is(ctx.Err(), context.Canceled)
+	if rec.Stopped {
+		rec.StopReason = stopReason(ctx)
+	}
 	if err != nil && !rec.Stopped {
 		rec.Err = failure.Reason(err)
 	}
@@ -494,7 +497,7 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 	if j.Refused() == nil {
 		if aErr := hook.Run(context.WithoutCancel(ctx), j.After, hookEnv(j, &rec)); aErr != nil && rec.Err == "" {
 			rec.Err = fmt.Sprintf("%s: %v", hook.AfterFailed, aErr)
-			rec.Stopped = false
+			rec.Stopped, rec.StopReason = false, ""
 			err = errors.New(rec.Err)
 		}
 	}
@@ -887,7 +890,7 @@ func applyResolutions(p *plan.Plan, resolve map[string]plan.Resolution, log func
 	}
 }
 
-func (r *Runner) claim(name string, stop context.CancelFunc) bool {
+func (r *Runner) claim(name string, stop context.CancelCauseFunc) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if _, running := r.inflight[name]; running {
@@ -895,6 +898,22 @@ func (r *Runner) claim(name string, stop context.CancelFunc) bool {
 	}
 	r.inflight[name] = stop
 	return true
+}
+
+// stoppedBy is the cause a run's context is cancelled with, naming one of the
+// history.Stopped reasons.
+type stoppedBy string
+
+func (s stoppedBy) Error() string { return "stopped: " + string(s) }
+
+// stopReason says what stopped the run of ctx. A cancel that names no reason
+// came from whoever started the run, which ends it only when the program ends.
+func stopReason(ctx context.Context) string {
+	var why stoppedBy
+	if errors.As(context.Cause(ctx), &why) {
+		return string(why)
+	}
+	return history.StoppedEnding
 }
 
 // Cancel stops a run that is in progress, and says whether there was one. The
@@ -918,7 +937,7 @@ func (r *Runner) Cancel(ref string) bool {
 		return false
 	}
 	r.log("%s: stopping, asked by hand", name)
-	stop()
+	stop(stoppedBy(history.StoppedByHand))
 	return true
 }
 
@@ -938,7 +957,7 @@ func (r *Runner) StopAll(ctx context.Context) {
 				told[key] = true
 				stopping = append(stopping, r.calledLocked(key))
 			}
-			stop()
+			stop(stoppedBy(history.StoppedEnding))
 		}
 		left := len(r.inflight)
 		r.mu.Unlock()
@@ -1186,7 +1205,7 @@ func (r *Runner) Reload(cfg *job.Config) {
 	r.note = note
 	type stopping struct {
 		name, why string
-		stop      context.CancelFunc
+		stop      context.CancelCauseFunc
 	}
 	var stops []stopping
 	for key, stop := range r.inflight {
@@ -1194,15 +1213,15 @@ func (r *Runner) Reload(cfg *job.Config) {
 		before, _ := was.Find(key)
 		switch {
 		case !ok:
-			stops = append(stops, stopping{before.Name, "removed", stop})
+			stops = append(stops, stopping{before.Name, history.StoppedRemoved, stop})
 		case now.Disabled && !before.Disabled:
-			stops = append(stops, stopping{now.Name, "paused", stop})
+			stops = append(stops, stopping{now.Name, history.StoppedPaused, stop})
 		}
 	}
 	r.mu.Unlock()
 	for _, s := range stops {
 		r.log("%s: stopping, the job was %s", s.name, s.why)
-		s.stop()
+		s.stop(stoppedBy(s.why))
 	}
 	r.relabel(cfg)
 	// The limit lives in rclone's process-wide token bucket, which nothing

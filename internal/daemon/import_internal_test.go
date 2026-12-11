@@ -44,7 +44,7 @@ func TestAnImportWaitsUntilNoJobRuns(t *testing.T) {
 	backup.Close()
 
 	photos := cfg.Jobs[0].Key()
-	if !r.claim(photos, func() {}) {
+	if !r.claim(photos, func(error) {}) {
 		t.Fatal("photos was already claimed")
 	}
 	if err := r.Import(context.Background(), bytes.NewReader(raw), n, "the vault"); !errors.Is(err, ErrBusy) {

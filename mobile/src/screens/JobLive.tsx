@@ -5,6 +5,7 @@ import { api, failed, type Job, type Run } from "../api";
 import { describeCadence, readCadence } from "../../../web/src/lib/cadence";
 import { failureLine } from "../../../web/src/lib/failure";
 import { unreachedLine } from "../../../web/src/lib/outOfReach";
+import { stoppedText } from "../../../web/src/lib/runLog";
 import { mayRun } from "../fileAccess";
 import { findingText, useT } from "../i18n";
 import type { JobsStack, Nav } from "../nav";
@@ -204,7 +205,7 @@ export function JobLive({
                 )}
               </View>
               {line ? <Body>{line}</Body> : null}
-              {run.Stopped ? <Caption>{t("history.stopped")}</Caption> : null}
+              {run.Stopped ? <Caption>{stoppedText(run, t)}</Caption> : null}
             </Press>
           );
         })}

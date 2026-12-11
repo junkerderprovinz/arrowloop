@@ -133,7 +133,7 @@ func TestAGroupWaitsForAJobThatIsAlreadyRunning(t *testing.T) {
 		job.Job{ID: "hdd", Name: "hdd", Group: "backup"})
 	log := &heard{}
 	r.log = log.log
-	if !r.claim("ssd", func() {}) {
+	if !r.claim("ssd", func(error) {}) {
 		t.Fatal("could not stand in for a scheduled run")
 	}
 	done := make(chan error, 1)
@@ -189,7 +189,7 @@ func TestAGroupStartedAgainWhileItRunsIsTurnedAway(t *testing.T) {
 	r := groupRunner(t,
 		job.Job{ID: "ssd", Name: "ssd", Group: "backup"},
 		job.Job{ID: "hdd", Name: "hdd", Group: "backup"})
-	if !r.claim("ssd", func() {}) {
+	if !r.claim("ssd", func(error) {}) {
 		t.Fatal("could not stand in for a scheduled run")
 	}
 	first := make(chan error, 1)

@@ -3,7 +3,7 @@ import { Share, StyleSheet, Text, View } from "react-native";
 import { entryLabel, entryNote, runLine, unreadFolder } from "../../web/src/lib/entryLabel";
 import { failureLine } from "../../web/src/lib/failure";
 import { runLength } from "../../web/src/lib/runLength";
-import { runLog } from "../../web/src/lib/runLog";
+import { runLog, stoppedText } from "../../web/src/lib/runLog";
 import { sameRun } from "../../web/src/lib/sameRun";
 import { api, failed, type Entry, type Job, type Run } from "./api";
 import { clock } from "./clock";
@@ -128,7 +128,7 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
           </View>
           {length ? <Pair label={t("overview.duration")} value={length} /> : null}
           {line ? <Body>{line}</Body> : null}
-          {run.Stopped ? <Caption>{t("history.stopped")}</Caption> : null}
+          {run.Stopped ? <Caption>{stoppedText(run, t)}</Caption> : null}
         </>
       ) : null}
       {error ? <Body>{error}</Body> : null}

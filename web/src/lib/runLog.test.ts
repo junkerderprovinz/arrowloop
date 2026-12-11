@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { en } from './i18n.data'
-import { runLog, runLogName } from './runLog'
+import { runLog, runLogName, stoppedText } from './runLog'
 
 const t = (key: keyof typeof en, vars?: Record<string, string | number>) =>
   en[key].replace(/\{(\w+)\}/g, (all, name: string) => String(vars?.[name] ?? all))
@@ -104,5 +104,22 @@ describe('runLogName', () => {
     expect(runLogName({ ...finished, Job: 'Fotos: Urlaub/Ägäis *2*' })).toBe(
       'arrowloop-Fotos-Urlaub-Ägäis-2-2026-11-16_202700.txt',
     )
+  })
+})
+
+describe('stoppedText', () => {
+  it('names what stopped the run', () => {
+    expect(stoppedText({ Stopped: true, StopReason: 'paused' }, t)).toBe(en['history.stopped.paused'])
+    expect(stoppedText({ Stopped: true, StopReason: 'ending' }, t)).toBe(en['history.stopped.ending'])
+  })
+
+  it('keeps the plain sentence for a run recorded without a reason', () => {
+    expect(stoppedText({ Stopped: true }, t)).toBe(en['history.stopped'])
+    expect(stoppedText({ Stopped: true, StopReason: 'somethingNew' }, t)).toBe(en['history.stopped'])
+  })
+
+  it('puts the reason in the outcome of the saved log', () => {
+    const text = runLog({ ...finished, Stopped: true, StopReason: 'byHand' }, [], t, 'en')
+    expect(text).toContain(`Outcome: ${en['history.stopped.byHand']}`)
   })
 })
