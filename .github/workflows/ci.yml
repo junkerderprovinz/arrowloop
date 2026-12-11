@@ -102,8 +102,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with: { go-version: '1.27.4' }
-      - run: go test -count=1 ./internal/dbfile/
-        env: { GOARCH: arm, GOARM: '7' }
+      # Some of GitHub's ARM machines have no 32-bit mode, and a test that
+      # cannot start there says nothing about the engine.
+      - run: |
+          GOARCH=arm GOARM=7 go test -c -o dbfile.test ./internal/dbfile/
+          if ! ./dbfile.test -test.run '^$' > /dev/null 2>&1; then
+            echo "::warning::This runner cannot run 32-bit ARM code, so the test under Android's filter did not run."
+            exit 0
+          fi
+          ./dbfile.test -test.count=1
 
   test:
     name: Vet and test
