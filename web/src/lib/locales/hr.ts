@@ -2379,6 +2379,7 @@ const hr: Translations = {
   'new.change.updateRestart': 'Ažuriranje s kartice Verzija ponovno pokreće desktop aplikaciju u novoj verziji, i kad su automatska ažuriranja isključena. Dok ažuriranje čeka, obavijest o ažuriranju i kartica Verzija nude {restart}.',
   'new.change.lightning': 'Kripto prozor prikazuje Lightning adresu ispod Bitcoina, a tvoj je novčanik sam razrješava.',
   'new.change.fortressCard': 'Kartica {fortress} preselila se iz {pairing} na pločicu {integrations}.',
+  'new.change.armv7': 'Android aplikacija može se instalirati i na starije telefone s 32-bitnim ARM procesorom.',
   'new.change.fortressPairing': 'Kartica {fortress} opet je na pločici {pairing}, uz skupinu koju vodi sa sobom.',
   'new.change.pairedDevice': 'Upareni uređaj može biti odredište: odaberi {peer} i jednu od mapa koje dijeli. Datoteke idu izravno između uređaja kad dođu jedan do drugoga, a inače preko releja, šifrirane tako da ih relej ne može čitati.',
   'new.change.backupPassword': '{export} traži lozinku koju možete ostaviti praznom. Datoteka nosi ključ instalacije, zaključan lozinkom ako je postavite. Nova instalacija preuzima ključ pri sljedećem pokretanju nakon vraćanja. Kartice „Sigurnosna kopija ključa” više nema.',

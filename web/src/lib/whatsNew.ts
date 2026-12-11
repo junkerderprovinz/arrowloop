@@ -63,6 +63,10 @@ const JOBS: TranslationKey[] = ['nav.jobs']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '3.3.0',
+    changes: [{ id: 'armv7-apk', text: 'new.change.armv7' }],
+  },
+  {
     after: '3.2.0',
     changes: [
       {

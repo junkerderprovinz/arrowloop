@@ -2379,6 +2379,7 @@ const fr: Translations = {
   'new.change.updateRestart': 'Une mise à jour depuis la carte Version redémarre l\'application de bureau dans la nouvelle version, même quand les mises à jour automatiques sont désactivées. Tant qu\'une mise à jour attend, le message de mise à jour et la carte Version proposent {restart}.',
   'new.change.lightning': 'La fenêtre crypto affiche une adresse Lightning sous Bitcoin, et votre portefeuille la résout tout seul.',
   'new.change.fortressCard': 'La carte {fortress} est passée de {pairing} à la tuile {integrations}.',
+  'new.change.armv7': 'L\'app Android s\'installe aussi sur les téléphones plus anciens dotés d\'un processeur ARM 32 bits.',
   'new.change.fortressPairing': 'La carte {fortress} est de retour sur la tuile {pairing}, à côté du groupe qu’elle emmène.',
   'new.change.pairedDevice': 'Un appareil appairé peut servir de cible : choisissez {peer} et l\'un des dossiers qu\'il partage. Les fichiers passent directement entre les appareils quand ils peuvent se joindre, et sinon par le relais, chiffrés de sorte que le relais ne peut pas les lire.',
   'new.change.backupPassword': '{export} demande un mot de passe, que vous pouvez laisser vide. Le fichier contient la clé de l\'installation, verrouillée par ce mot de passe si vous en mettez un. Une nouvelle installation reprend la clé au démarrage qui suit la restauration. La carte « Sauvegarder la clé » a disparu.',

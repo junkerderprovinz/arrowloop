@@ -2379,6 +2379,7 @@ const cs: Translations = {
   'new.change.updateRestart': 'Aktualizace z karty Verze restartuje desktopovou aplikaci do nové verze, i když jsou automatické aktualizace vypnuté. Dokud aktualizace čeká, nabízí upozornění na aktualizaci i karta Verze {restart}.',
   'new.change.lightning': 'Okno s kryptoměnami ukazuje pod Bitcoinem adresu Lightning a tvoje peněženka si ji sama dohledá.',
   'new.change.fortressCard': 'Karta {fortress} se přesunula z {pairing} na dlaždici {integrations}.',
+  'new.change.armv7': 'Aplikaci pro Android lze nainstalovat i na starší telefony s 32bitovým procesorem ARM.',
   'new.change.fortressPairing': 'Karta {fortress} je zase na dlaždici {pairing}, hned u skupiny, kterou bere s sebou.',
   'new.change.pairedDevice': 'Spárované zařízení může být cílem: vyber {peer} a jednu ze složek, které sdílí. Soubory jdou přímo mezi zařízeními, když se k sobě dostanou, a jinak přes přeposílač, zašifrované tak, že je přeposílač nemůže přečíst.',
   'new.change.backupPassword': '{export} se ptá na heslo, které můžete nechat prázdné. Soubor nese klíč instalace, zamčený heslem, pokud ho zadáte. Nová instalace klíč převezme při dalším spuštění po obnovení. Karta „Zálohovat klíč“ už není.',

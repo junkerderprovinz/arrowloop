@@ -2379,6 +2379,7 @@ const fi: Translations = {
   'new.change.updateRestart': 'Päivitys Versio-kortilta käynnistää työpöytäsovelluksen uudelleen uuteen versioon, myös kun automaattiset päivitykset ovat pois päältä. Kun päivitys odottaa, päivitysilmoitus ja Versio-kortti tarjoavat vaihtoehdon {restart}.',
   'new.change.lightning': 'Krypto-ikkuna näyttää Bitcoinin alla Lightning-osoitteen, ja lompakkosi selvittää sen itse.',
   'new.change.fortressCard': 'Kortti {fortress} siirtyi kohdasta {pairing} ruutuun {integrations}.',
+  'new.change.armv7': 'Android-sovelluksen voi asentaa myös vanhempiin puhelimiin, joissa on 32-bittinen ARM-suoritin.',
   'new.change.fortressPairing': 'Kortti {fortress} on taas ruudussa {pairing}, sen ryhmän vieressä, jonka se ottaa mukaansa.',
   'new.change.pairedDevice': 'Pariliitetty laite voi olla kohde: valitse {peer} ja jokin sen jakamista kansioista. Tiedostot kulkevat suoraan laitteiden välillä, kun ne tavoittavat toisensa, ja muuten releen kautta, salattuina niin, ettei rele pysty lukemaan niitä.',
   'new.change.backupPassword': '{export} kysyy salasanaa, jonka voit jättää tyhjäksi. Tiedostossa on asennuksen avain, lukittuna salasanalla, jos asetat sellaisen. Uusi asennus ottaa avaimen käyttöön seuraavassa käynnistyksessä palautuksen jälkeen. Korttia ”Varmuuskopioi avain” ei enää ole.',

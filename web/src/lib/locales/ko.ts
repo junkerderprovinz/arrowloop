@@ -2379,6 +2379,7 @@ const ko: Translations = {
   'new.change.updateRestart': '버전 카드에서 업데이트하면 자동 업데이트가 꺼져 있어도 데스크톱 앱이 새 버전으로 다시 시작합니다. 업데이트가 기다리는 동안에는 업데이트 안내와 버전 카드에 {restart} 버튼이 있습니다.',
   'new.change.lightning': '암호화폐 창에서 Bitcoin 아래에 Lightning 주소가 표시되며, 지갑이 이 주소를 알아서 찾아 줍니다.',
   'new.change.fortressCard': '{fortress} 카드가 {pairing}에서 {integrations} 타일로 옮겨졌습니다.',
+  'new.change.armv7': 'Android 앱을 32비트 ARM 프로세서를 쓰는 오래된 휴대폰에도 설치할 수 있습니다.',
   'new.change.fortressPairing': '{fortress} 카드가 다시 {pairing} 타일로 돌아와, 함께 데려가는 그룹 바로 옆에 있습니다.',
   'new.change.pairedDevice': '페어링된 기기를 대상으로 쓸 수 있습니다. {peer}와 그 기기가 공유하는 폴더 하나를 선택하세요. 기기끼리 직접 연결될 때는 파일이 기기 사이를 바로 오가고, 그렇지 않을 때는 릴레이를 거칩니다. 파일은 릴레이가 읽을 수 없도록 암호화됩니다.',
   'new.change.backupPassword': '{export}에서 비밀번호를 묻습니다. 비워 두어도 됩니다. 파일에는 설치의 키가 들어 있고, 비밀번호를 정하면 그것으로 잠깁니다. 새 설치는 복원 후 다음 시작 때 키를 넘겨받습니다. \'키 백업\' 카드는 없어졌습니다.',

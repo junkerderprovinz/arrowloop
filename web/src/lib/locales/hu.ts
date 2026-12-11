@@ -2379,6 +2379,7 @@ const hu: Translations = {
   'new.change.updateRestart': 'A Verzió kártyáról indított frissítés az új verzióval indítja újra az asztali alkalmazást, akkor is, ha az automatikus frissítés ki van kapcsolva. Amíg egy frissítés vár, a frissítési értesítés és a Verzió kártya felkínálja a(z) {restart} lehetőséget.',
   'new.change.lightning': 'A kriptoablak a Bitcoin alatt egy Lightning-címet mutat, és a tárcád magától feloldja.',
   'new.change.fortressCard': 'A(z) {fortress} kártya a(z) {pairing} helyéről a(z) {integrations} csempére költözött.',
+  'new.change.armv7': 'Az Android-alkalmazás 32 bites ARM processzoros, régebbi telefonokra is telepíthető.',
   'new.change.fortressPairing': 'A(z) {fortress} kártya ismét a(z) {pairing} csempén van, a csoport mellett, amelyet magával visz.',
   'new.change.pairedDevice': 'Egy párosított eszköz is lehet cél: válaszd a {peer} lehetőséget és az általa megosztott mappák egyikét. A fájlok közvetlenül mennek az eszközök között, ha elérik egymást, egyébként a relayen keresztül, úgy titkosítva, hogy a relay ne tudja elolvasni őket.',
   'new.change.backupPassword': 'A(z) {export} jelszót kér, amelyet üresen is hagyhat. A fájl tartalmazza a telepítés kulcsát, a jelszóval lezárva, ha megad egyet. Egy új telepítés a visszaállítás utáni következő indításkor átveszi a kulcsot. A(z) „Kulcs mentése” kártya megszűnt.',

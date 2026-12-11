@@ -2379,6 +2379,7 @@ const ca: Translations = {
   'new.change.updateRestart': 'Actualitzar des de la targeta Versió reinicia l\'aplicació d\'escriptori amb la nova versió, també amb les actualitzacions automàtiques desactivades. Mentre una actualització espera, l\'avís d\'actualització i la targeta Versió ofereixen {restart}.',
   'new.change.lightning': 'La finestra de cripto mostra una adreça Lightning sota Bitcoin, i el teu moneder la resol tot sol.',
   'new.change.fortressCard': 'La targeta {fortress} s’ha traslladat de {pairing} al mosaic {integrations}.',
+  'new.change.armv7': 'L\'app d\'Android també s\'instal·la en telèfons més antics amb un processador ARM de 32 bits.',
   'new.change.fortressPairing': 'La targeta {fortress} torna a ser al mosaic {pairing}, al costat del grup que s’emporta.',
   'new.change.pairedDevice': 'Un dispositiu aparellat pot ser una destinació: tria {peer} i una de les carpetes que comparteix. Els fitxers van directament entre els dispositius quan es poden connectar entre ells, i si no, a través del repetidor, xifrats de manera que el repetidor no els pot llegir.',
   'new.change.backupPassword': '{export} demana una contrasenya que podeu deixar buida. El fitxer porta la clau de la instal·lació, tancada amb la contrasenya si n\'hi poseu una. Una instal·lació nova adopta la clau en el següent inici després de restaurar. La targeta «Còpia de seguretat de la clau» ja no hi és.',

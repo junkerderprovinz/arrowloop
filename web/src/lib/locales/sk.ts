@@ -2379,6 +2379,7 @@ const sk: Translations = {
   'new.change.updateRestart': 'Aktualizácia z karty Verzia reštartuje desktopovú aplikáciu do novej verzie, aj keď sú automatické aktualizácie vypnuté. Kým aktualizácia čaká, upozornenie na aktualizáciu aj karta Verzia ponúkajú {restart}.',
   'new.change.lightning': 'Okno Krypto ukazuje pod položkou Bitcoin adresu Lightning a tvoja peňaženka si ju sama spracuje.',
   'new.change.fortressCard': 'Karta {fortress} sa presunula z {pairing} na dlaždicu {integrations}.',
+  'new.change.armv7': 'Aplikáciu pre Android možno nainštalovať aj na staršie telefóny s 32-bitovým procesorom ARM.',
   'new.change.fortressPairing': 'Karta {fortress} je znova na dlaždici {pairing}, hneď pri skupine, ktorú berie so sebou.',
   'new.change.pairedDevice': 'Spárované zariadenie môže byť cieľom: vyber {peer} a jeden z priečinkov, ktoré zdieľa. Súbory idú priamo medzi zariadeniami, keď sa navzájom dosiahnu, a inak cez relé, zašifrované tak, že ich relé nemôže čítať.',
   'new.change.backupPassword': '{export} sa pýta na heslo, ktoré môžete nechať prázdne. Súbor nesie kľúč inštalácie, zamknutý heslom, ak ho zadáte. Nová inštalácia kľúč prevezme pri ďalšom spustení po obnovení. Karta „Zálohovať kľúč“ už nie je.',

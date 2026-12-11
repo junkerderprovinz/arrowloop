@@ -2379,6 +2379,7 @@ const ms: Translations = {
   'new.change.updateRestart': 'Mengemas kini dari kad Versi memulakan semula aplikasi desktop dalam versi baharu, walaupun kemas kini automatik dimatikan. Semasa kemas kini menunggu, notis kemas kini dan kad Versi menawarkan {restart}.',
   'new.change.lightning': 'Tetingkap kripto memaparkan alamat Lightning di bawah Bitcoin, dan dompet anda akan memprosesnya sendiri.',
   'new.change.fortressCard': 'Kad {fortress} telah berpindah dari {pairing} ke jubin {integrations}.',
+  'new.change.armv7': 'Apl Android juga boleh dipasang pada telefon lama yang menggunakan pemproses ARM 32-bit.',
   'new.change.fortressPairing': 'Kad {fortress} kembali pada jubin {pairing}, di sebelah kumpulan yang dibawanya.',
   'new.change.pairedDevice': 'Peranti yang digandingkan boleh menjadi destinasi: pilih {peer} dan salah satu folder yang dikongsinya. Fail bergerak terus antara peranti apabila peranti itu dapat berhubung antara satu sama lain, dan melalui relay jika tidak, disulitkan supaya relay tidak dapat membacanya.',
   'new.change.backupPassword': '{export} meminta kata laluan yang boleh anda biarkan kosong. Fail membawa kunci pemasangan, dikunci dengan kata laluan itu jika anda menetapkannya. Pemasangan baharu mengambil alih kunci pada permulaan seterusnya selepas pemulihan. Kad "Sandarkan kunci" sudah tiada.',

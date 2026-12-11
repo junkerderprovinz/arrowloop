@@ -2379,6 +2379,7 @@ const vi: Translations = {
   'new.change.updateRestart': 'Cập nhật từ thẻ Phiên bản sẽ khởi động lại ứng dụng máy tính vào phiên bản mới, kể cả khi đã tắt cập nhật tự động. Trong lúc một bản cập nhật đang chờ, lời nhắc cập nhật và thẻ Phiên bản đều có {restart}.',
   'new.change.lightning': 'Cửa sổ tiền mã hoá hiển thị một địa chỉ Lightning dưới Bitcoin, và ví của bạn tự xử lý địa chỉ này.',
   'new.change.fortressCard': 'Thẻ {fortress} đã chuyển từ {pairing} sang ô {integrations}.',
+  'new.change.armv7': 'Ứng dụng Android cũng cài được trên các điện thoại cũ dùng bộ xử lý ARM 32-bit.',
   'new.change.fortressPairing': 'Thẻ {fortress} đã trở lại ô {pairing}, ngay cạnh nhóm mà thẻ mang theo.',
   'new.change.pairedDevice': 'Thiết bị đã ghép nối có thể làm đích: hãy chọn {peer} và một trong các thư mục mà thiết bị đó chia sẻ. Tệp đi thẳng giữa các thiết bị khi chúng kết nối được với nhau, còn không thì đi qua relay, được mã hóa để relay không thể đọc.',
   'new.change.backupPassword': '{export} hỏi một mật khẩu mà bạn có thể để trống. Tệp chứa khóa của bản cài đặt, được khóa bằng mật khẩu nếu bạn đặt. Bản cài đặt mới nhận khóa ở lần khởi động tiếp theo sau khi khôi phục. Thẻ “Sao lưu khóa” không còn nữa.',

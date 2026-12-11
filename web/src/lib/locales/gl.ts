@@ -2379,6 +2379,7 @@ const gl: Translations = {
   'new.change.updateRestart': 'Actualizar desde a tarxeta Versión reinicia a aplicación de escritorio coa nova versión, tamén coas actualizacións automáticas desactivadas. Mentres unha actualización agarda, o aviso de actualización e a tarxeta Versión ofrecen {restart}.',
   'new.change.lightning': 'A xanela de cripto mostra un enderezo Lightning baixo Bitcoin, e a túa carteira resólveo por si soa.',
   'new.change.fortressCard': 'A tarxeta {fortress} pasou de {pairing} ao mosaico {integrations}.',
+  'new.change.armv7': 'A app de Android tamén se instala en teléfonos máis antigos cun procesador ARM de 32 bits.',
   'new.change.fortressPairing': 'A tarxeta {fortress} volve estar no mosaico {pairing}, xunto ao grupo que leva consigo.',
   'new.change.pairedDevice': 'Un dispositivo emparellado pode ser un destino: escolle {peer} e un dos cartafoles que comparte. Os ficheiros van directamente entre os dispositivos cando se poden conectar entre eles, e se non, a través do relé, cifrados de xeito que o relé non os pode ler.',
   'new.change.backupPassword': '{export} pide un contrasinal que podes deixar baleiro. O ficheiro leva a chave da instalación, bloqueada co contrasinal se pos un. Unha instalación nova adopta a chave no seguinte arranque tras restaurar. A tarxeta «Copia de seguranza da chave» xa non está.',
