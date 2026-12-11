@@ -10,6 +10,14 @@ The full notes for each release are in
 
 ## Unreleased
 
+## 3.3.1 - 2026-12-11
+
+ArrowLoop 3.3.1 brings the Android app to older phones with a 32-bit ARM processor.
+
+## ✨ Added
+
+- **An APK for 32-bit ARM phones.** Phones with an armeabi-v7a processor install `arrowloop-android-armv7.apk` from the release page, and Google Play offers the app to them as well. Thanks to @userw2891 for asking ([#365](https://github.com/junkerderprovinz/arrowloop/issues/365)).
+
 ## 3.3.0 - 2026-12-10
 
 ArrowLoop 3.3.0 can check both sides once a run is done, carries your targets in settings backups and locks them with a password, reaches more of Jottacloud, and shows what a run or a preview is doing at every step, on Android right in the notification.

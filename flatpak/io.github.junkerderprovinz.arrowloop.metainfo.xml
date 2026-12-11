@@ -79,6 +79,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.3.1" date="2026-12-11">
+      <description>
+        <p>The Android app reaches older phones with a 32-bit ARM processor.</p>
+      </description>
+      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.1</url>
+    </release>
     <release version="3.3.0" date="2026-12-10">
       <description>
         <p>A job can check both sides once a run is done, a settings backup carries your targets and can lock them with a password, Jottacloud reaches Sync and your computers' backups, and every step of a run has a name.</p>
