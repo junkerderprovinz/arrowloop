@@ -10,6 +10,14 @@ The full notes for each release are in
 
 ## Unreleased
 
+## 3.3.3 - 2026-12-11
+
+ArrowLoop 3.3.3 says in the run log why a run was stopped.
+
+## ⚡ Improved
+
+- **A stopped run says what stopped it.** The run log only said that a run stopped before it finished. It now gives the reason: stopped by hand, the job was paused or removed, or ArrowLoop closed before the run was done. On a phone, that last one includes Android ending the app's time in the background. Thanks to @kdqic3 for the suggestion ([#366](https://github.com/junkerderprovinz/arrowloop/issues/366)).
+
 ## 3.3.2 - 2026-12-11
 
 ArrowLoop 3.3.2 gets the Android app running on 32-bit phones with Android 10 and lets the desktop app update when GitHub's API limit is used up.

@@ -1,0 +1,1 @@
+Das Protokoll sagt, warum ein Lauf angehalten wurde.

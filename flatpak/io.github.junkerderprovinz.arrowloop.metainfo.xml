@@ -79,6 +79,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.3.3" date="2026-12-11">
+      <description>
+        <p>The run log says why a run was stopped.</p>
+      </description>
+      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.3</url>
+    </release>
     <release version="3.3.2" date="2026-12-11">
       <description>
         <p>Desktop updates work when GitHub's API limit is used up, and the Android app starts on 32-bit phones with Android 10.</p>
