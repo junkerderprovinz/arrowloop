@@ -56,8 +56,8 @@ REQUIRED = {"Action", "Reason", "TrashItem"}
 # every object, and the check must not read that as a field the engine lacks.
 SOMETIMES = {
     # The check's jobs all have a trash, so NoTrash never comes up, and
-    # nobody stops one of their runs.
-    "Run": {"Failure", "NoTrash", "Stopped"},
+    # nobody stops one of their runs, so no run says why it stopped either.
+    "Run": {"Failure", "NoTrash", "Stopped", "StopReason"},
     # Only a job whose drive or folder is gone carries since when, only a
     # one-way job told to wait for older files carries the age, and only one
     # whose shared include lists are empty says it takes nothing.
