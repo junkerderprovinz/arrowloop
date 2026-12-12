@@ -1424,6 +1424,10 @@
     --motion-page-dur: 220ms;
     --motion-toast-dur: 120ms;
     --motion-pulse-dur: 3.2s;
+
+    /* How far the ring a live status dot sends out reaches past the dot, once per
+       pulse. */
+    --motion-live-reach: 3px;
     --motion-fade-dur: 70ms;
     --motion-shake-dur: 220ms;
 
@@ -1433,6 +1437,14 @@
        keyframe above). */
     --motion-page-travel: 8px;
     --motion-page-ease: var(--motion-spring);
+
+    /* A page's cards arriving one after another: how long each takes, how long
+       the next waits, the most any card waits, and how far each rises. The cap
+       keeps a long page from arriving for seconds. */
+    --motion-arrive-dur: 260ms;
+    --motion-arrive-step: 30ms;
+    --motion-arrive-cap: 180ms;
+    --motion-arrive-travel: 10px;
 
     /* The toast slides in from the screen edge, and a spring that swings would
        carry it back past that edge, which reads as a glitch. Subtle's spring
@@ -1470,6 +1482,14 @@
     --motion-stagger-dur: 140ms;
     --motion-wipe-dur: 160ms;
     --motion-check-dur: 200ms;
+
+    /* A picture made of layers, such as a success seal or an empty state: how
+       long each layer takes, how long the next waits, how far a layer rises and
+       how far a burst flies, as a share of its own distance. */
+    --motion-art-dur: 520ms;
+    --motion-art-step: 60ms;
+    --motion-art-rise: 4px;
+    --motion-art-burst: .6;
     --motion-content-dur: 120ms;
     --motion-tab-dur: 130ms;
     --motion-tab-travel: 10px;
@@ -1544,10 +1564,15 @@
     --motion-page-dur: 420ms;
     --motion-toast-dur: 300ms;
     --motion-pulse-dur: 2s;
+    --motion-live-reach: 5px;
     --motion-fade-dur: 140ms;
     --motion-shake-dur: 360ms;
     --motion-page-travel: 18px;
     --motion-page-ease: var(--motion-spring);
+    --motion-arrive-dur: 480ms;
+    --motion-arrive-step: 50ms;
+    --motion-arrive-cap: 300ms;
+    --motion-arrive-travel: 24px;
     --motion-toast-ease: cubic-bezier(.2, .6, .2, 1);
     --glim-toast-slide: 24px;
     --motion-control-dur: 150ms;
@@ -1567,6 +1592,10 @@
     --motion-stagger-dur: 240ms;
     --motion-wipe-dur: 320ms;
     --motion-check-dur: 360ms;
+    --motion-art-dur: 760ms;
+    --motion-art-step: 90ms;
+    --motion-art-rise: 10px;
+    --motion-art-burst: 1;
     --motion-content-dur: 220ms;
     --motion-tab-dur: 220ms;
     --motion-tab-travel: 18px;
@@ -1618,10 +1647,15 @@
        read: `.glim-live` means "this is happening now", so here it stops fully
        opaque instead (below). */
     --motion-pulse-dur: 3.2s;
+    --motion-live-reach: 0px;
     --motion-fade-dur: 0s;
     --motion-shake-dur: 0s;
     --motion-page-travel: 0px;
     --motion-page-ease: linear;
+    --motion-arrive-dur: 0s;
+    --motion-arrive-step: 0s;
+    --motion-arrive-cap: 0s;
+    --motion-arrive-travel: 0px;
     --motion-toast-ease: ease;
     --glim-toast-slide: 0px;
     --motion-control-dur: 0s;
@@ -1642,6 +1676,10 @@
     --motion-stagger-dur: 0s;
     --motion-wipe-dur: 0s;
     --motion-check-dur: 0s;
+    --motion-art-dur: 0s;
+    --motion-art-step: 0s;
+    --motion-art-rise: 0px;
+    --motion-art-burst: 0;
     --motion-content-dur: 0s;
     --motion-tab-dur: 0s;
     --motion-tab-travel: 0px;
@@ -1699,6 +1737,7 @@
   --motion-page-dur: 760ms;
   --motion-toast-dur: 420ms;
   --motion-pulse-dur: 1.4s;
+  --motion-live-reach: 8px;
   --motion-fade-dur: 200ms;
   --motion-shake-dur: 520ms;
   --motion-page-travel: 34px;
@@ -1706,6 +1745,10 @@
   /* Further past 1 than wild's curve and slower to settle. It carries the
      level with distance and curve, never a scale. */
   --motion-page-ease: cubic-bezier(.22, 1.94, .45, 1);
+  --motion-arrive-dur: 800ms;
+  --motion-arrive-step: 80ms;
+  --motion-arrive-cap: 480ms;
+  --motion-arrive-travel: 42px;
 
   /* The only level where the toast springs past the screen edge. */
   --motion-toast-ease: cubic-bezier(.22, 1.94, .45, 1);
@@ -1729,6 +1772,10 @@
   --motion-stagger-dur: 420ms;
   --motion-wipe-dur: 560ms;
   --motion-check-dur: 620ms;
+  --motion-art-dur: 1100ms;
+  --motion-art-step: 130ms;
+  --motion-art-rise: 18px;
+  --motion-art-burst: 1.6;
   --motion-content-dur: 380ms;
   --motion-tab-dur: 380ms;
   --motion-tab-travel: 34px;
@@ -1790,6 +1837,19 @@
     0%, 100% { opacity: 1; }
     50%      { opacity: .5; }
   }
+  /* A card of a page arriving after the one before it. A card holds controls
+     with transitions of their own, so it only translates. */
+  @keyframes glim-arrive {
+    from { transform: translateY(var(--motion-arrive-travel, 0px)); }
+    to   { transform: none; }
+  }
+  /* A live status dot, the accent dot of a running row, stays fully opaque and
+     sends a ring of the accent outward, which reads as "running" without the
+     dot itself dimming. */
+  @keyframes glim-live-ring {
+    0%       { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 55%, transparent); }
+    70%, to  { box-shadow: 0 0 0 var(--motion-live-reach, 0px) transparent; }
+  }
 }
 
 @layer components {
@@ -1815,6 +1875,18 @@
         glim-fade-in var(--motion-toast-dur) ease-out backwards;
     }
     .glim-live { animation: glim-pulse var(--motion-pulse-dur) ease-in-out infinite; }
+    .glim-status-dot.glim-live {
+      opacity: 1;
+      animation: glim-live-ring var(--motion-pulse-dur) ease-out infinite;
+    }
+    /* Each card of a page waits for the one before it. The page sets --arrive-i
+       on its cards in order, and min() caps the wait however long the page is. */
+    .glim-arrive {
+      animation:
+        glim-arrive var(--motion-arrive-dur) var(--motion-page-ease) backwards,
+        glim-fade-in var(--motion-arrive-dur) ease-out backwards;
+      animation-delay: min(calc(var(--arrive-i, 0) * var(--motion-arrive-step)), var(--motion-arrive-cap));
+    }
     /* Short, because the pointer is already waiting for the bubble. */
     .glim-fade { animation: glim-fade-in var(--motion-fade-dur) ease both; }
     .glim-shake { animation: glim-shake var(--motion-shake-dur) ease-in-out; }
@@ -1853,6 +1925,7 @@
   @media (prefers-reduced-motion: reduce) {
     :root:not([data-motion='storm']) .glim-page-enter { animation: glim-fade-in 180ms ease both; }
     :root:not([data-motion='storm']) .glim-toast { animation: glim-fade-in 160ms ease backwards; }
+    :root:not([data-motion='storm']) .glim-arrive { animation: glim-fade-in 180ms ease both; }
     /* An infinite animation stops outright, fully opaque, so "this is live"
        reads from colour and position. Storm is not exempt here: wanting more
        movement is not wanting something that never stops. */
@@ -1871,6 +1944,12 @@
         glim-fade-in var(--motion-toast-dur) ease-out backwards;
     }
     :root[data-motion='storm'] .glim-shake { animation: glim-shake var(--motion-shake-dur) ease-in-out; }
+    :root[data-motion='storm'] .glim-arrive {
+      animation:
+        glim-arrive var(--motion-arrive-dur) var(--motion-page-ease) backwards,
+        glim-fade-in var(--motion-arrive-dur) ease-out backwards;
+      animation-delay: min(calc(var(--arrive-i, 0) * var(--motion-arrive-step)), var(--motion-arrive-cap));
+    }
   }
 }
 /* Removing and re-adding .glim-shake within a frame does not restart the
@@ -1980,11 +2059,62 @@
   @property --radius-pill { syntax: '<length>'; inherits: true; initial-value: 0px; }
 
   /* The success pulse, the shake's gentler sibling: a ring in the element's own
-     accent and a small pop. */
+     accent that blooms outward and fades as it goes, and a pop on the spring.
+     The ring never draws back in, so it reads as something let go. */
   @keyframes glim-confirm {
-    0%   { box-shadow: 0 0 0 0 var(--accent-soft); scale: 1; }
-    40%  { box-shadow: 0 0 0 calc(var(--motion-confirm-scale, 1) * 6px) var(--accent-soft); scale: calc(1 + var(--motion-confirm-scale, 1) * .05); }
-    100% { box-shadow: 0 0 0 0 var(--accent-soft); scale: 1; }
+    from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 45%, transparent); }
+    to   { box-shadow: 0 0 0 calc(var(--motion-confirm-scale, 1) * 12px) transparent; }
+  }
+  @keyframes glim-confirm-pop {
+    35% { scale: calc(1 + var(--motion-confirm-scale, 1) * .05); }
+  }
+
+  /* The layers of a picture (.glim-art). A layer rises into place, a round
+     part pops from its middle, a line draws itself, and a burst flies outward
+     from the middle of the picture and fades on the way. */
+  @keyframes glim-art-rise {
+    from { transform: translateY(var(--motion-art-rise, 0px)); }
+    to   { transform: none; }
+  }
+  @keyframes glim-art-pop {
+    from { transform: scale(.4); }
+    to   { transform: none; }
+  }
+  @keyframes glim-art-draw {
+    from { stroke-dashoffset: 1; }
+    to   { stroke-dashoffset: 0; }
+  }
+  @keyframes glim-art-burst {
+    from { opacity: 0; transform: none; }
+    20%  { opacity: 1; }
+    to   { opacity: 0; transform: scale(calc(1 + var(--motion-art-burst, 0) * .4)); }
+  }
+
+  /* A travel picture (.glim-travel): places joined by lines, a parcel
+     travelling each line in turn, and the place it reaches answering with a
+     hop and a ring. One loop is --motion-scene-dur. A parcel rests at its line's end
+     and sets out --travel-reach before it, so every leg is one length and
+     everything travels at one speed. Leg n starts at n * 40% of the loop and
+     lands at 18% of it. */
+  @keyframes glim-travel-leg {
+    0%       { opacity: 0; transform: translateX(calc(var(--travel-reach, 140px) * -1)); }
+    3%       { opacity: 1; }
+    18%      { opacity: 1; transform: none; }
+    20%, to  { opacity: 0; transform: none; }
+  }
+  @keyframes glim-travel-hop {
+    0%, 18%  { transform: none; }
+    21%      { transform: translateY(calc(var(--motion-scene-hop, 0px) * -.6)); }
+    26%, to  { transform: none; }
+  }
+  @keyframes glim-travel-ring {
+    0%, 18%  { opacity: 0; transform: none; }
+    18.1%    { opacity: .8; transform: none; }
+    30%      { opacity: 0; transform: scale(1.7); }
+    30.1%, to { opacity: 0; transform: none; }
+  }
+  @keyframes glim-travel-stream {
+    to { stroke-dashoffset: calc(var(--travel-dash, 32) * -1); }
   }
 
   /* A row arriving in a list. The fade stays inside the keyframe on a plain
@@ -2169,6 +2299,78 @@
   /* Drawn at rest outside the gate, so a checkmark is never left invisible. */
   .glim-check-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
 
+  /* A picture at rest is whole, its line drawn and its burst gone, which is
+     what off and reduced motion show. A part turns about its own middle and a
+     burst about the picture's. The layer classes give the order the parts
+     arrive in, as classes rather than inline styles so a strict
+     Content-Security-Policy keeps them. */
+  .glim-art :is(.glim-art-rise, .glim-art-pop) {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .glim-art-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .glim-art-burst {
+    opacity: 0;
+    transform-box: view-box;
+    transform-origin: center;
+  }
+  /* A picture's colours are the theme's: the accent and its shade, the stone
+     for bodies, the ground for an opening, the muted text for small details,
+     the surface for what is cut out of a shape, and the settled green. Each
+     shade is its colour mixed toward black, which darkens it on either ramp. */
+  .glim-art {
+    --art-accent: color-mix(in oklab, var(--accent), var(--accent-ink));
+    --art-accent-shade: color-mix(in oklab, var(--art-accent) 76%, black);
+    --art-stone: var(--stone-surface3);
+    --art-stone-shade: color-mix(in oklab, var(--stone-surface3) 84%, black);
+    --art-deep: var(--stone-ground);
+    --art-detail: var(--stone-text-muted);
+    --art-cut: var(--stone-surface);
+    --art-ok: var(--status-ok-solid);
+    --art-ok-shade: color-mix(in oklab, var(--status-ok-solid) 78%, black);
+  }
+  .glim-art-fill-accent { fill: var(--art-accent); }
+  .glim-art-stroke-accent { stroke: var(--art-accent); }
+  .glim-art-fill-accent-shade { fill: var(--art-accent-shade); }
+  .glim-art-stroke-accent-shade { stroke: var(--art-accent-shade); }
+  .glim-art-fill-stone { fill: var(--art-stone); }
+  .glim-art-stroke-stone { stroke: var(--art-stone); }
+  .glim-art-fill-stone-shade { fill: var(--art-stone-shade); }
+  .glim-art-stroke-stone-shade { stroke: var(--art-stone-shade); }
+  .glim-art-fill-deep { fill: var(--art-deep); }
+  .glim-art-stroke-deep { stroke: var(--art-deep); }
+  .glim-art-fill-detail { fill: var(--art-detail); }
+  .glim-art-stroke-detail { stroke: var(--art-detail); }
+  .glim-art-fill-cut { fill: var(--art-cut); }
+  .glim-art-stroke-cut { stroke: var(--art-cut); }
+  .glim-art-fill-ok { fill: var(--art-ok); }
+  .glim-art-stroke-ok { stroke: var(--art-ok); }
+  .glim-art-fill-ok-shade { fill: var(--art-ok-shade); }
+  .glim-art-stroke-ok-shade { stroke: var(--art-ok-shade); }
+  .glim-travel-parcel { opacity: 0; }
+  .glim-travel-ring {
+    opacity: 0;
+    fill: none;
+    stroke: var(--art-accent);
+  }
+  .glim-travel :is(.glim-travel-parcel, .glim-travel-ring) {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .glim-travel .glim-travel-station {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  .glim-travel-leg1 { --leg: 1; }
+  .glim-travel-leg2 { --leg: 2; }
+  .glim-art-l1 { --layer: 1; }
+  .glim-art-l2 { --layer: 2; }
+  .glim-art-l3 { --layer: 3; }
+  .glim-art-l4 { --layer: 4; }
+  .glim-art-l5 { --layer: 5; }
+  .glim-art-l6 { --layer: 6; }
+  .glim-art-l7 { --layer: 7; }
+
   /* The liquid's resting state, outside the gate as well. A still frame is a
      flat surface: the crests, the hump and a splash's ripple rest at zero height
      and the bubbles and pops hidden. In a vessel drawn 34 units wide the liquid
@@ -2303,7 +2505,53 @@
         --radius-pill var(--motion-shape-dur) var(--motion-shape-ease);
     }
 
-    .glim-confirm { animation: glim-confirm var(--motion-confirm-dur) ease-out; }
+    .glim-confirm {
+      animation:
+        glim-confirm var(--motion-confirm-dur) ease-out,
+        glim-confirm-pop var(--motion-confirm-dur) var(--motion-spring);
+    }
+
+    /* A picture's layers arrive in the order its --layer numbers give them.
+       What moves rides the spring, its fade does not, and a burst holds no
+       end frame, so it goes back to hidden when it is over. */
+    .glim-art .glim-art-rise {
+      animation:
+        glim-art-rise var(--motion-art-dur) var(--motion-spring) backwards,
+        glim-fade-in calc(var(--motion-art-dur) / 2) ease-out backwards;
+      animation-delay: calc(var(--layer, 0) * var(--motion-art-step));
+    }
+    .glim-art .glim-art-pop {
+      animation:
+        glim-art-pop var(--motion-art-dur) var(--motion-spring) backwards,
+        glim-fade-in calc(var(--motion-art-dur) / 3) ease-out backwards;
+      animation-delay: calc(var(--layer, 0) * var(--motion-art-step));
+    }
+    .glim-art .glim-art-draw {
+      animation: glim-art-draw var(--motion-art-dur) var(--motion-ease) backwards;
+      animation-delay: calc(var(--layer, 0) * var(--motion-art-step));
+    }
+    .glim-art .glim-art-burst {
+      animation: glim-art-burst var(--motion-art-dur) ease-out;
+      animation-delay: calc(var(--layer, 0) * var(--motion-art-step));
+    }
+
+    /* A travel picture loops while it is shown, as an explainer may, and
+       stands still at off, where its parcels rest out of sight. */
+    :root:not([data-motion='off']) .glim-travel-line {
+      animation: glim-travel-stream calc(var(--motion-scene-dur) / 6) linear infinite;
+    }
+    :root:not([data-motion='off']) .glim-travel-parcel {
+      animation: glim-travel-leg var(--motion-scene-dur) linear infinite;
+      animation-delay: calc(var(--motion-scene-dur) * var(--leg, 0) * .4);
+    }
+    :root:not([data-motion='off']) .glim-travel-station {
+      animation: glim-travel-hop var(--motion-scene-dur) linear infinite;
+      animation-delay: calc(var(--motion-scene-dur) * var(--leg, 0) * .4);
+    }
+    :root:not([data-motion='off']) .glim-travel-ring {
+      animation: glim-travel-ring var(--motion-scene-dur) linear infinite;
+      animation-delay: calc(var(--motion-scene-dur) * var(--leg, 0) * .4);
+    }
 
     .glim-stagger-row {
       animation: glim-row-in var(--motion-stagger-dur) ease-out both;
@@ -6247,6 +6495,65 @@
     :is(.glim-panel, .glim-panel > *) > .glim-empty:not(.glim-card):is(:last-child, :has(+ .glim-empty-foot:last-child)) { min-height: 7.5rem; }
     :is(.glim-panel, .glim-panel > *) > .glim-empty:not(.glim-card) + .glim-empty-foot:last-child { align-self: end; }
   }
+
+  /* A choice tile: one of a few large ways forward, such as a first start's
+     "this computer alone" and "connect to my server". Under the pointer or the
+     keyboard its surface takes a wash of the accent, so the way about to be
+     taken is plain before the click. */
+  .glim-choice {
+    --choice-wash: 14%;
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-7);
+    width: 100%;
+    padding: var(--space-8);
+    border-radius: var(--radius-control);
+    background-color: var(--stone-surface2);
+    color: var(--stone-text);
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--motion-control-dur) var(--motion-ease);
+  }
+  .glim-choice:is(:hover, :focus-visible):not(:disabled) {
+    background-color: color-mix(in oklab, var(--accent) var(--choice-wash), var(--stone-surface2));
+  }
+  .glim-choice:disabled {
+    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.06));
+    color: color-mix(in oklab, var(--stone-text) 38%, transparent);
+    cursor: not-allowed;
+  }
+  .glim-choice-glyph {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-control);
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .glim-choice-glyph > svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+  .glim-choice:disabled .glim-choice-glyph {
+    background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.06));
+    color: inherit;
+  }
+  .glim-choice-title {
+    display: block;
+    font-size: var(--text-title);
+    font-weight: 600;
+    line-height: 1.375;
+  }
+  .glim-choice-sub {
+    display: block;
+    margin-top: var(--space-1);
+    font-size: var(--text-subline);
+    line-height: 1.375;
+    color: var(--stone-text-sub);
+  }
+  .glim-choice:disabled .glim-choice-sub { color: inherit; }
 
   /* The state of things at the top of an overview (StatusSummary, rule 33):
      one sentence beside its mark on the page, and under it, in one card, only
