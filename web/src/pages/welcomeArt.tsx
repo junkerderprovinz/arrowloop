@@ -2,11 +2,13 @@
 // as the pairing pages of BombVault and KnightLoader do: a target is added on
 // the first card, a job is set up on the second, and the third syncs it. Each
 // is drawn as the frame it rests on and set in motion by the stylesheet
-// (`.al-scene-*` in index.css), so it stands still wherever motion is off.
-import type { CSSProperties, ReactNode } from 'react'
+// (`.al-scene-*` and `.al-depth` in index.css), so it stands still wherever
+// motion is off.
+import { useId, type CSSProperties, type ReactNode } from 'react'
 
 import { IconAdd, IconCheck, IconFolder, IconSave, IconSync } from '../components/glyphs'
 import type { Translate } from '../lib/i18n'
+import { Glints, Layer } from './sceneDepth'
 
 /** The spots the pointer visits, as the card and a place in its picture's own 240 by 130 units. */
 export const SCENE_STOPS: Record<string, [card: number, x: number, y: number]> = {
@@ -65,17 +67,6 @@ function Button({ label, when }: { label: string; when: number }) {
   )
 }
 
-const CONFETTI = Array.from({ length: 28 }, (_, k) => {
-  const dx = ((k * 37) % 220) - 110
-  return {
-    '--peak-x': `${dx / 2}px`,
-    '--peak-y': `${-26 - (k % 4) * 6}px`,
-    '--fall-x': `${dx}px`,
-    '--fall-y': `${30 + ((k * 53) % 75)}px`,
-    '--spin': `${k % 2 ? 360 : -360}deg`,
-  } as CSSProperties
-})
-
 /** One side of a job: a folder in a filled square and a line for its path. */
 function Side({ x, y, when }: { x: number; y: number; when: number }) {
   return (
@@ -89,15 +80,44 @@ function Side({ x, y, when }: { x: number; y: number; when: number }) {
   )
 }
 
-/** A folder at either end of the third card's sync. */
+/**
+ * A folder at either end of the third card's sync, 48 units wide with its
+ * middle on the link. Its back, its sheets and its front are layers of their
+ * own, so the folder opens up on the way in.
+ */
 function Folder({ x }: { x: number }) {
+  const clip = useId()
+  const place = `translate(${x} 58) scale(${48 / 720}) translate(-152 -192)`
   return (
-    <>
-      <rect className="al-scene-seal al-scene-corner" x={x} y="56" width="48" height="48" rx="12" />
-      <g transform={`translate(${x + 10} ${66}) scale(2)`} className="al-scene-cut">
-        <IconFolder />
+    <Layer z={2} data-art="folder">
+      <g className="glim-art">
+        <Layer z={1} data-part="back">
+          <path
+            transform={place}
+            className="glim-art-fill-accent-shade"
+            d="M162 238a36 36 0 0 1 36-36h170a32 32 0 0 1 28 16l22 32a32 32 0 0 0 28 16h380a36 36 0 0 1 36 36v484a36 36 0 0 1-36 36H198a36 36 0 0 1-36-36Z"
+          />
+        </Layer>
+        <Layer z={2} data-part="sheets">
+          <g transform={place}>
+            <rect className="glim-art-fill-cut" x="226" y="224" width="520" height="360" rx="24" />
+            <rect className="glim-art-fill-cut" x="262" y="274" width="536" height="360" rx="24" />
+            <rect className="glim-art-fill-detail" x="304" y="300" width="210" height="12" rx="6" />
+            <rect className="glim-art-fill-detail" x="304" y="324" width="310" height="12" rx="6" />
+            <rect className="glim-art-fill-detail" x="304" y="348" width="160" height="12" rx="6" />
+          </g>
+        </Layer>
+        <Layer z={3} data-part="front">
+          <g transform={place}>
+            <clipPath id={clip}>
+              <rect x="162" y="376" width="700" height="446" rx="36" />
+            </clipPath>
+            <rect className="glim-art-fill-accent-shade" x="162" y="376" width="700" height="446" rx="36" />
+            <polygon className="glim-art-fill-accent" points="162,376 862,376 162,822" clipPath={`url(#${clip})`} />
+          </g>
+        </Layer>
       </g>
-    </>
+    </Layer>
   )
 }
 
@@ -107,81 +127,99 @@ export function StepPicture({ step, t }: { step: 1 | 2 | 3; t: Translate }) {
   if (step === 1) {
     body = (
       <>
-        <Tile label={t('targets.addStorage')} when={0.09} />
-        {STORAGE.map((name, k) => {
-          const x = 8 + (k % 4) * 58.67
-          const y = 56 + Math.floor(k / 4) * 17
-          return (
-            <g key={name} className="al-scene-show-early" style={at(0.11 + k * 0.006)}>
-              <rect className="al-scene-chip" x={x} y={y} width="50" height="13" rx="6.5" />
-              <text className="al-scene-chip-text" x={x + 25} y={y + 9} fontSize={6.8} textAnchor="middle">
-                {name}
-              </text>
-            </g>
-          )
-        })}
-        <Button label={t('targets.save')} when={0.21} />
+        <Layer z={1}>
+          <Tile label={t('targets.addStorage')} when={0.09} />
+        </Layer>
+        <Layer z={2}>
+          {STORAGE.map((name, k) => {
+            const x = 8 + (k % 4) * 58.67
+            const y = 56 + Math.floor(k / 4) * 17
+            return (
+              <g key={name} className="al-scene-show-early" style={at(0.11 + k * 0.006)}>
+                <rect className="al-scene-chip" x={x} y={y} width="50" height="13" rx="6.5" />
+                <text className="al-scene-chip-text" x={x + 25} y={y + 9} fontSize={6.8} textAnchor="middle">
+                  {name}
+                </text>
+              </g>
+            )
+          })}
+        </Layer>
+        <Layer z={3}>
+          <Button label={t('targets.save')} when={0.21} />
+        </Layer>
       </>
     )
   } else if (step === 2) {
     body = (
       <>
-        <Tile label={t('edit.add')} when={0.43} />
-        <rect className="al-scene-field" x="8" y="52" width="224" height="48" rx="9" />
-        <rect className="al-scene-focus" x="8" y="52" width="224" height="48" rx="9" />
-        <Side x={14} y={65} when={0.525} />
-        <g className="al-scene-show-mid" style={at(0.53)}>
-          <path className="al-scene-arrow" d="M98 76h18m-5-5 5 5-5 5" />
-        </g>
-        <Side x={126} y={65} when={0.535} />
-        <Button label={t('edit.save')} when={0.51} />
+        <Layer z={1}>
+          <Tile label={t('edit.add')} when={0.43} />
+        </Layer>
+        <Layer z={2}>
+          <rect className="al-scene-field" x="8" y="52" width="224" height="48" rx="9" />
+          <rect className="al-scene-focus" x="8" y="52" width="224" height="48" rx="9" />
+        </Layer>
+        <Layer z={3}>
+          <Side x={14} y={65} when={0.525} />
+          <g className="al-scene-show-mid" style={at(0.53)}>
+            <path className="al-scene-arrow" d="M98 76h18m-5-5 5 5-5 5" />
+          </g>
+          <Side x={126} y={65} when={0.535} />
+        </Layer>
+        <Layer z={4}>
+          <Button label={t('edit.save')} when={0.51} />
+        </Layer>
       </>
     )
   } else {
     body = (
       <>
-        <path className="al-scene-blocked" d="M76 80H164" />
-        <path className="al-scene-link" d="M76 80H164" />
+        <Layer z={1}>
+          <path className="al-scene-blocked" d="M76 80H164" />
+          <path className="al-scene-link" d="M76 80H164" />
+        </Layer>
         <Folder x={28} />
         <Folder x={164} />
-        <g transform="translate(120 80)">
-          <g className="al-scene-lock">
-            <circle className="al-scene-seal" r="10" />
-            <g transform="translate(-7 -7)" className="al-scene-cut">
-              <IconSync />
-            </g>
-          </g>
-        </g>
-        <g transform="translate(84 80)">
-          <g className="al-scene-file">
-            <rect className="al-scene-seal" x="-6" y="-8" width="12" height="16" rx="2" />
-            <path className="al-scene-cut-line" d="M-3 -2h6M-3 1.5h6M-3 5h4" />
-          </g>
-        </g>
-        <g transform="translate(120 22)">
-          <circle className="al-scene-ring" r="14" />
-          <g className="al-scene-badge">
-            <g className="al-scene-badge-pop">
-              <rect className="al-scene-badge-ground" x="-60" y="-13" width="120" height="26" rx="13" />
-              <g transform="translate(-48 -6) scale(.86)" className="al-scene-badge-ink">
-                <IconCheck />
+        <Layer z={5}>
+          <g transform="translate(120 80)">
+            <g className="al-scene-lock">
+              <circle className="al-scene-seal" r="10" />
+              <g transform="translate(-7 -7)" className="al-scene-cut">
+                <IconSync />
               </g>
-              <text className="al-scene-badge-text" x="7" y="4.5" fontSize={12} textAnchor="middle">
-                {t('history.ok')}
-              </text>
             </g>
           </g>
-          {CONFETTI.map((flight, k) => (
-            <g key={k} className="al-scene-confetti" style={flight}>
-              <rect className={`al-scene-confetti-${k % 4}`} x="-2" y="-3.5" width="4" height="7" rx="1" />
+        </Layer>
+        <Layer z={6}>
+          <g transform="translate(84 80)">
+            <g className="al-scene-file">
+              <rect className="al-scene-seal" x="-6" y="-8" width="12" height="16" rx="2" />
+              <path className="al-scene-cut-line" d="M-3 -2h6M-3 1.5h6M-3 5h4" />
             </g>
-          ))}
-        </g>
+          </g>
+        </Layer>
+        <Layer z={7}>
+          <g transform="translate(120 22)">
+            <circle className="al-scene-ring" r="14" />
+            <g className="al-scene-badge">
+              <g className="al-scene-badge-pop">
+                <rect className="al-scene-badge-ground" x="-60" y="-13" width="120" height="26" rx="13" />
+                <g transform="translate(-48 -6) scale(.86)" className="al-scene-badge-ink">
+                  <IconCheck />
+                </g>
+                <text className="al-scene-badge-text" x="7" y="4.5" fontSize={12} textAnchor="middle">
+                  {t('history.ok')}
+                </text>
+              </g>
+              <Glints />
+            </g>
+          </g>
+        </Layer>
       </>
     )
   }
   return (
-    <svg viewBox="0 0 240 130" aria-hidden="true" data-step={step} className="al-scene-pic">
+    <svg viewBox="0 0 240 130" aria-hidden="true" data-step={step} className="al-scene-pic al-depth">
       {body}
     </svg>
   )

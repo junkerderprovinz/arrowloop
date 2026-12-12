@@ -1,13 +1,15 @@
 // The pictures of the Pairing tile, drawn as BombVault draws its own: one per
 // step card. Each is the frame it rests on, set in motion by the stylesheet
-// (`.al-scene-*` in index.css), so it stands still wherever motion is off.
-// They draw with the theme's tokens and take the hue of the card they sit in.
+// (`.al-scene-*` and `.al-depth` in index.css), so it stands still wherever
+// motion is off. They draw with the theme's tokens and take the hue of the
+// card they sit in.
 import type { CSSProperties, ReactNode } from 'react'
 
 import { IconCheck, IconCopy } from '../../../components/glyphs'
 import { LOGO_GOLD, LogoMark } from '../../../components/LogoMark'
 import type { Translate } from '../../../lib/i18n'
 import type { SceneStops } from '../../../lib/sceneStops'
+import { Glints, Layer } from '../../sceneDepth'
 
 /** The spots the pointer visits on the three step cards. */
 export const STEP_STOPS: SceneStops = {
@@ -133,17 +135,6 @@ function PictureButton({ label, done, when }: { label: string; done?: string; wh
   )
 }
 
-const CONFETTI = Array.from({ length: 28 }, (_, k) => {
-  const dx = ((k * 37) % 220) - 110
-  return {
-    '--peak-x': `${dx / 2}px`,
-    '--peak-y': `${-26 - (k % 4) * 6}px`,
-    '--fall-x': `${dx}px`,
-    '--fall-y': `${30 + ((k * 53) % 75)}px`,
-    '--spin': `${k % 2 ? 360 : -360}deg`,
-  } as CSSProperties
-})
-
 /**
  * The drawing on step card 1, 2 or 3. The three play one scene: a phrase is
  * made and copied on the first instance, pasted on the next, and the two
@@ -154,68 +145,88 @@ export function StepPicture({ step, t }: { step: 1 | 2 | 3; t: Translate }) {
   if (step === 1) {
     body = (
       <>
-        <ChoiceTile glyph="create" title={t('pairing.create')} when={0.09} />
-        <WordGrid x0={8} y0={56} width={50} gap={8.67} from={0.11} step={0.006} span="early" ground="tile" />
-        <PictureButton label={t('common.copy')} done={t('common.copied')} when={0.21} />
+        <Layer z={1}>
+          <ChoiceTile glyph="create" title={t('pairing.create')} when={0.09} />
+        </Layer>
+        <Layer z={2}>
+          <WordGrid x0={8} y0={56} width={50} gap={8.67} from={0.11} step={0.006} span="early" ground="tile" />
+        </Layer>
+        <Layer z={3}>
+          <PictureButton label={t('common.copy')} done={t('common.copied')} when={0.21} />
+        </Layer>
       </>
     )
   } else if (step === 2) {
     body = (
       <>
-        <ChoiceTile glyph="enter" title={t('pairing.enter')} when={0.43} />
-        <rect className="al-scene-field" x="8" y="52" width="224" height="48" rx="9" />
-        <rect className="al-scene-focus" x="8" y="52" width="224" height="48" rx="9" />
-        <text className="al-scene-hint" x="120" y="80" fontSize={8} textAnchor="middle">
-          {t('pairing.pic.pasteWords')}
-        </text>
-        <WordGrid x0={14} y0={56} width={48} gap={6} from={0.525} step={0.005} span="mid" ground="field" />
-        <PictureButton label={t('pairing.paste')} when={0.51} />
+        <Layer z={1}>
+          <ChoiceTile glyph="enter" title={t('pairing.enter')} when={0.43} />
+        </Layer>
+        <Layer z={2}>
+          <rect className="al-scene-field" x="8" y="52" width="224" height="48" rx="9" />
+          <rect className="al-scene-focus" x="8" y="52" width="224" height="48" rx="9" />
+          <text className="al-scene-hint" x="120" y="80" fontSize={8} textAnchor="middle">
+            {t('pairing.pic.pasteWords')}
+          </text>
+        </Layer>
+        <Layer z={3}>
+          <WordGrid x0={14} y0={56} width={48} gap={6} from={0.525} step={0.005} span="mid" ground="field" />
+        </Layer>
+        <Layer z={4}>
+          <PictureButton label={t('pairing.paste')} when={0.51} />
+        </Layer>
       </>
     )
   } else {
     const approved = t('pairing.approved')
     body = (
       <>
-        <path className="al-scene-blocked" d="M76 80H164" />
-        <path className="al-scene-link" d="M76 80H164" />
-        <Instance x={28} y={56} size={48} />
-        <Instance x={164} y={56} size={48} />
-        <At x={120} y={80}>
-          <g className="al-scene-lock">
-            <circle className="al-scene-seal" r="9" />
-            <rect className="al-scene-hole" x="-4" y="-1.2" width="8" height="6.4" rx="1.4" />
-            <path className="al-scene-cut-line" d="M-2.4 -1.2v-1.9a2.4 2.4 0 0 1 4.8 0v1.9" />
-          </g>
-        </At>
-        <At x={84} y={80}>
-          <g className="al-scene-file">
-            <Letter />
-          </g>
-        </At>
-        <At x={120} y={22}>
-          <circle className="al-scene-ring" r="14" />
-          <g className="al-scene-badge">
-            <g className="al-scene-badge-pop">
-              <rect className="al-scene-badge-ground" x="-56" y="-13" width="112" height="26" rx="13" />
-              <g transform="translate(-45 -5) scale(.71)" className="al-scene-badge-ink">
-                <IconCheck />
+        <Layer z={1}>
+          <path className="al-scene-blocked" d="M76 80H164" />
+          <path className="al-scene-link" d="M76 80H164" />
+        </Layer>
+        <Layer z={3}>
+          <Instance x={28} y={56} size={48} />
+          <Instance x={164} y={56} size={48} />
+        </Layer>
+        <Layer z={4}>
+          <At x={120} y={80}>
+            <g className="al-scene-lock">
+              <circle className="al-scene-seal" r="9" />
+              <rect className="al-scene-hole" x="-4" y="-1.2" width="8" height="6.4" rx="1.4" />
+              <path className="al-scene-cut-line" d="M-2.4 -1.2v-1.9a2.4 2.4 0 0 1 4.8 0v1.9" />
+            </g>
+          </At>
+        </Layer>
+        <Layer z={5}>
+          <At x={84} y={80}>
+            <g className="al-scene-file">
+              <Letter />
+            </g>
+          </At>
+        </Layer>
+        <Layer z={6}>
+          <At x={120} y={22}>
+            <circle className="al-scene-ring" r="14" />
+            <g className="al-scene-badge">
+              <g className="al-scene-badge-pop">
+                <rect className="al-scene-badge-ground" x="-56" y="-13" width="112" height="26" rx="13" />
+                <g transform="translate(-45 -5) scale(.71)" className="al-scene-badge-ink">
+                  <IconCheck />
+                </g>
+                <text className="al-scene-badge-text" x="7" y="4.5" fontSize={12} textAnchor="middle" {...squeeze(approved, 80, 7.2)}>
+                  {approved}
+                </text>
               </g>
-              <text className="al-scene-badge-text" x="7" y="4.5" fontSize={12} textAnchor="middle" {...squeeze(approved, 80, 7.2)}>
-                {approved}
-              </text>
+              <Glints />
             </g>
-          </g>
-          {CONFETTI.map((flight, k) => (
-            <g key={k} className="al-scene-confetti" style={flight}>
-              <rect className={`al-scene-confetti-${k % 4}`} x="-2" y="-3.5" width="4" height="7" rx="1" />
-            </g>
-          ))}
-        </At>
+          </At>
+        </Layer>
       </>
     )
   }
   return (
-    <svg viewBox="0 0 240 130" aria-hidden="true" data-step={step} className="al-scene-pic">
+    <svg viewBox="0 0 240 130" aria-hidden="true" data-step={step} className="al-scene-pic al-depth">
       {body}
     </svg>
   )

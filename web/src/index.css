@@ -771,8 +771,9 @@ body {
 
 /* The welcome page's step marks (pages/Welcome.tsx). Every mark wears the
    accent, and the number gives way to a tick once the step is done. On the
-   way in the marks pop up one after another; a step done while the page is
-   open first runs a ring round its mark. */
+   way in the marks pop up one after another, tilting back flat as the step
+   pictures do; a step done while the page is open first runs a ring round its
+   mark. */
 @property --al-step-fill {
   syntax: '<angle>';
   inherits: false;
@@ -802,7 +803,8 @@ body {
 @keyframes al-step-pop {
   from {
     opacity: 0;
-    transform: scale(var(--motion-step-pop-scale, 1));
+    transform: perspective(300px) rotateX(calc(var(--motion-art-burst, 0) * 24deg)) rotateY(calc(var(--motion-art-burst, 0) * -30deg))
+      scale(var(--motion-step-pop-scale, 1));
   }
   to {
     opacity: 1;
@@ -859,6 +861,40 @@ body {
   --pic: color-mix(in oklab, var(--accent), var(--accent-ink));
   width: 100%;
 }
+/* GlimStone's depth pictures: a picture tilts back flat while its layers come
+   together from their own depths, the deepest from furthest away. Everything
+   runs on GlimStone's picture dials, so a level changes only the numbers, and
+   at rest the picture is whole and flat. A step's travel is in the picture's
+   own units, sized for the 240 units of a step picture. */
+.al-z1 { --z: 1; }
+.al-z2 { --z: 2; }
+.al-z3 { --z: 3; }
+.al-z4 { --z: 4; }
+.al-z5 { --z: 5; }
+.al-z6 { --z: 6; }
+.al-z7 { --z: 7; }
+@keyframes al-depth-tilt {
+  from {
+    transform: perspective(700px) rotateX(calc(var(--motion-art-burst, 0) * 24deg)) rotateY(calc(var(--motion-art-burst, 0) * -30deg))
+      scale(calc(1 - var(--motion-art-burst, 0) * 0.14));
+  }
+}
+@keyframes al-depth-in {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--z, 0) * var(--motion-art-burst, 0) * -7px), calc(var(--z, 0) * var(--motion-art-burst, 0) * 4.5px));
+  }
+  40% { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off']) .al-depth {
+    animation: al-depth-tilt calc(var(--motion-art-dur, 0s) * 3) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  :root:not([data-motion='off']) .al-depth-layer {
+    animation: al-depth-in calc(var(--motion-art-dur, 0s) * 2.6) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+
 .al-scene-pic {
   display: block;
   width: 100%;
@@ -952,8 +988,7 @@ body {
   stroke-linecap: round;
 }
 .al-scene-file,
-.al-scene-ring,
-.al-scene-confetti {
+.al-scene-ring {
   opacity: 0;
 }
 .al-scene-ring {
@@ -971,17 +1006,10 @@ body {
   font-weight: 600;
   fill: var(--status-ok-text);
 }
-.al-scene-confetti-0 {
+.al-depth-glint {
   fill: var(--pic);
-}
-.al-scene-confetti-1 {
-  fill: var(--status-ok-solid);
-}
-.al-scene-confetti-2 {
-  fill: var(--chart-1);
-}
-.al-scene-confetti-3 {
-  fill: var(--chart-4);
+  transform-box: fill-box;
+  transform-origin: center;
 }
 /* One pointer walks over all three cards, so it lives above their grid. The
    page measures where its stops lie and hands them over as --at-*. */
@@ -1061,14 +1089,13 @@ body {
   81% { transform: scale(1.18); }
   83%, 100% { transform: none; }
 }
-/* A burst from the badge that rises, spins and falls over the card. */
-@keyframes al-scene-confetti {
-  0%, 79% { opacity: 0; transform: none; }
-  79.1% { opacity: 1; }
-  83% { transform: translate(var(--peak-x, 0px), var(--peak-y, 0px)) rotate(calc(var(--spin, 0deg) * 0.3)); }
-  89% { opacity: 1; }
-  93%, 99.9% { opacity: 0; transform: translate(var(--fall-x, 0px), var(--fall-y, 0px)) rotate(var(--spin, 0deg)); }
-  100% { opacity: 0; transform: none; }
+/* The glints round the badge flare one after the other as it lands, turn a
+   quarter and settle, and stay with it until the scene starts over. */
+@keyframes al-depth-glint {
+  0%, 80.4% { opacity: 0; transform: scale(0); }
+  82.4% { opacity: 1; transform: scale(calc(1 + var(--motion-art-burst, 0) * 0.5)) rotate(45deg); }
+  85%, 97% { opacity: 1; transform: none; }
+  99%, 100% { opacity: 0; transform: none; }
 }
 /* The pointer adds a target on the first card and saves it, adds a job on the
    second and saves it, and waits on the third for the first sync. */
@@ -1115,7 +1142,10 @@ body {
   :root:not([data-motion='off']) .al-scene-ring { animation: al-scene-ring var(--scene-loop) linear infinite; }
   :root:not([data-motion='off']) .al-scene-badge { animation: al-scene-badge var(--scene-loop) linear infinite; }
   :root:not([data-motion='off']) .al-scene-badge-pop { animation: al-scene-badge-pop var(--scene-loop) linear infinite; }
-  :root:not([data-motion='off']) .al-scene-confetti { animation: al-scene-confetti var(--scene-loop) linear infinite; }
+  :root:not([data-motion='off']) .al-depth-glint {
+    animation: al-depth-glint var(--scene-loop) ease-out infinite backwards;
+    animation-delay: calc(var(--glint, 0) * var(--motion-art-step, 0s));
+  }
   :root:not([data-motion='off']) .al-scene-pointer { animation: al-scene-pointer var(--scene-loop) ease-in-out infinite; }
 }
 

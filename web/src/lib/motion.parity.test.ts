@@ -75,3 +75,38 @@ describe('the page entrance', () => {
     for (const entrance of entrances) expect(entrance).toMatch(/ backwards$/)
   })
 })
+
+/** The text of every `@media (prefers-reduced-motion: no-preference)` block in the sheet. */
+function gated(sheet: string): string[] {
+  const blocks: string[] = []
+  const head = '@media (prefers-reduced-motion: no-preference)'
+  for (let at = sheet.indexOf(head); at >= 0; at = sheet.indexOf(head, at + 1)) {
+    const open = sheet.indexOf('{', at)
+    let depth = 0
+    for (let i = open; i < sheet.length; i++) {
+      if (sheet[i] === '{') depth++
+      else if (sheet[i] === '}' && --depth === 0) {
+        blocks.push(sheet.slice(open, i + 1))
+        break
+      }
+    }
+  }
+  return blocks
+}
+
+describe('the depth pictures', () => {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '')
+
+  it('move only inside the reduced-motion gate', () => {
+    const uses = [...plain.matchAll(/animation:[^;]*al-depth[^;]*/g)].length
+    const inside = gated(plain).join('\n')
+    expect(uses).toBeGreaterThan(0)
+    expect([...inside.matchAll(/animation:[^;]*al-depth[^;]*/g)]).toHaveLength(uses)
+  })
+
+  it('name the quiet levels and never a lively one', () => {
+    // Only the single-line dial blocks at the top may name a lively level.
+    const rules = plain.split('\n').filter((l) => !/^:root\[data-motion='\w+'\] \{ --motion-/.test(l))
+    expect(rules.join('\n')).not.toMatch(/data-motion=['"](?:wild|storm)['"]/)
+  })
+})
