@@ -30,7 +30,7 @@ require (
 	golang.org/x/text v0.45.0
 	golang.zx2c4.com/wireguard v0.0.0-20261024220952-b3bc704ef0ee
 	gvisor.dev/gvisor v0.0.0-20261008000517-3b87f090dbda
-	modernc.org/libc v1.83.1
+	modernc.org/libc v1.83.2
 	modernc.org/sqlite v1.64.0
 )
 
@@ -284,4 +284,4 @@ require (
 )
 
 // The SFTP backend translates symlinks only on the sftp-links branch of rclone.
-replace github.com/rclone/rclone => github.com/junkerderprovinz/rclone v1.76.1-0.20261211132738-a4e278d6ee8d
+replace github.com/rclone/rclone => github.com/junkerderprovinz/rclone 81e7372f6fbe

@@ -69,6 +69,8 @@ github.com/a1ex3/zstd-seekable-format-go/pkg v0.10.0 h1:iLDOF0rdGTrol/q8OfPIIs5k
 github.com/a1ex3/zstd-seekable-format-go/pkg v0.10.0/go.mod h1:DrEWcQJjz7t5iF2duaiyhg4jyoF0kxOD6LtECNGkZ/Q=
 github.com/aalpar/deheap v1.1.2 h1:MABHLcnjqsffb8GLkUFDigqpBBxOMz0DoKM9QfELeTw=
 github.com/aalpar/deheap v1.1.2/go.mod h1:A+nfkD4JbS05sewV0he/MYgR/90vfqyMoNNROgs+rmA=
+github.com/abbot/go-http-auth v0.4.0 h1:QjmvZ5gSC7jm3Zg54DqWE/T5m1t2AfDu6QlXJT0EVT0=
+github.com/abbot/go-http-auth v0.4.0/go.mod h1:Cz6ARTIzApMJDzh5bRMSUou6UMSp0IEXg9km/ci7TJM=
 github.com/adrg/xdg v0.5.3 h1:xRnxJXne7+oWDatRhR1JLnvuccuIeCoBu2rtuLqQB78=
 github.com/adrg/xdg v0.5.3/go.mod h1:nlTsY+NNiCBGCK2tpm09vRqfVzrc2fLmXGpBLF0zlTQ=
 github.com/anchore/go-lzo v0.1.1 h1:IwL/fvkdtlIrYIXck6WxZ3nb8WjjHziYYmGxlooyOnM=
@@ -354,6 +356,8 @@ github.com/junkerderprovinz/ironwood v0.0.0-20261205173028-d719156ed138 h1:yah/T
 github.com/junkerderprovinz/ironwood v0.0.0-20261205173028-d719156ed138/go.mod h1:JN7NP9adl/mqiyZVyDZlPgoDEv/97Fl0GchQSwxt4GM=
 github.com/junkerderprovinz/parleyport v1.5.2 h1:HUZ63LusQb2jE1nVgJw6udn5gWkzvjjUFM7eLgsxk3k=
 github.com/junkerderprovinz/parleyport v1.5.2/go.mod h1:r3FnI1+wEbTD9AZ8ueMReV/ut7tlQ8dZCCpL36wagDk=
+github.com/junkerderprovinz/rclone v1.75.1-0.20261020101718-81e7372f6fbe h1:kG5vwEjc9PZxu/IMMu+YS/PgiB+Dc03/4v7oxaMSqO0=
+github.com/junkerderprovinz/rclone v1.75.1-0.20261020101718-81e7372f6fbe/go.mod h1:b+3EsSjMjf8dr5NpIbk38W9+IQB1IrB/20LTOrmqsCM=
 github.com/junkerderprovinz/rclone v1.76.1-0.20261211132738-a4e278d6ee8d h1:xAzG+hzKV8WzsDtmxurfQY1oTFmoYWW2LNxdoM/yNnE=
 github.com/junkerderprovinz/rclone v1.76.1-0.20261211132738-a4e278d6ee8d/go.mod h1:GbtP+qvCYwfEvv+qAfLGqbsy3+rZpeFN6QHScEByfHc=
 github.com/junkerderprovinz/yggdrasil-go v0.5.16-0.20261205173846-3dd8905ccb0d h1:GpR/Csx+lmxi/zxiUH5aNWI1KGxumN4N2nBoNrvqvmM=
