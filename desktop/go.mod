@@ -17,7 +17,7 @@ godebug winsymlink=0
 replace github.com/junkerderprovinz/arrowloop => ../
 
 // The engine builds rclone from this fork, which a replace there cannot pass on.
-replace github.com/rclone/rclone => github.com/junkerderprovinz/rclone v1.75.1-0.20261020101718-81e7372f6fbe
+replace github.com/rclone/rclone => github.com/junkerderprovinz/rclone v1.76.1-0.20261211132738-a4e278d6ee8d
 
 require (
 	github.com/go-ole/go-ole v1.3.0
@@ -59,7 +59,6 @@ require (
 	github.com/ProtonMail/gopenpgp/v3 v3.4.1 // indirect
 	github.com/PuerkitoBio/goquery v1.12.0 // indirect
 	github.com/a1ex3/zstd-seekable-format-go/pkg v0.10.0 // indirect
-	github.com/abbot/go-http-auth v0.4.0 // indirect
 	github.com/adrg/xdg v0.5.3 // indirect
 	github.com/anchore/go-lzo v0.1.1 // indirect
 	github.com/andybalholm/cascadia v1.3.4 // indirect
@@ -274,9 +273,9 @@ require (
 	mellium.im/sasl v0.3.2 // indirect
 	mellium.im/xmlstream v0.15.4 // indirect
 	mellium.im/xmpp v0.23.0 // indirect
-	modernc.org/libc v1.83.1 // indirect
+	modernc.org/libc v1.83.2 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
-	modernc.org/memory v1.13.1 // indirect
+	modernc.org/memory v1.13.2 // indirect
 	modernc.org/sqlite v1.64.0 // indirect
 	moul.io/http2curl/v2 v2.3.0 // indirect
 	sigs.k8s.io/yaml v1.6.0 // indirect
