@@ -1,0 +1,13 @@
+import { chromium } from 'playwright'
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1400, height: 1000 } })
+p.on('pageerror', (e) => console.log('ERR', e.message))
+await p.goto('http://127.0.0.1:8191/#/konflikte'); await p.waitForTimeout(1500)
+await p.locator('#phone-new').screenshot({ path: 'D:/claude/arbeit/al-399/ref/konflikte.png' })
+const fs = await import('fs')
+fs.writeFileSync('D:/claude/arbeit/al-399/ref/konflikte.html', await p.locator('#new-root').evaluate(e => e.outerHTML))
+await p.locator('#phone-new [data-part="konflikt"]').first().click(); await p.waitForTimeout(900)
+await p.locator('#phone-new').screenshot({ path: 'D:/claude/arbeit/al-399/ref/sheet.png' })
+fs.writeFileSync('D:/claude/arbeit/al-399/ref/sheet.html', await p.locator('#new-root').evaluate(e => e.outerHTML))
+await p.click('#mode-switch [data-mode=light]'); await p.waitForTimeout(500)
+await p.locator('#phone-new').screenshot({ path: 'D:/claude/arbeit/al-399/ref/sheet-light.png' })
+await b.close()

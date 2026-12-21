@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de" data-mode="dark" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArrowLoop #399, Konflikte vergleichen</title>
+<link rel="stylesheet" href="web/app.css">
+<link rel="stylesheet" href="new.css">
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+<aside class="pagebar">
+  <div class="bar-line">
+    <h1>Konflikte vergleichen</h1>
+    <div id="mode-switch" role="radiogroup" aria-label="Helligkeit">
+      <button type="button" role="radio" data-mode="light" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Hell</button>
+      <button type="button" role="radio" data-mode="dark" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1z"/></svg>Dunkel</button>
+    </div>
+  </div>
+  <nav id="variant-jump" aria-label="Variante"></nav>
+  <nav id="sample-jump" aria-label="Beispiel"></nav>
+</aside>
+<main class="stage">
+  <figure data-part="handy"><figcaption>Handy</figcaption>
+    <div class="slot phone-slot"><div class="phone"><div id="new-root" data-light="edge" data-labels="textGlyph" data-motion="subtle" data-tone="soft" style="--r-card:8px;--r-pill:5px;--r-control:5px;--r-nested:2px;--accent:#FCC419;--tone:transparent;--tone-share:0%"></div></div></div>
+  </figure>
+  <figure data-part="web"><figcaption>Web</figcaption>
+    <div class="slot web-slot"><div class="webwin"><div class="webbar"><span class="webdots"><i></i><i></i><i></i></span><span class="webtab">ArrowLoop</span></div><div id="web-root"></div></div></div>
+  </figure>
+</main>
+<script src="assets.js"></script>
+<script src="data.js"></script>
+<script src="preview.js"></script>
+</body>
+</html>
