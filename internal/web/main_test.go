@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/rclone/rclone/fs/config"
-	"github.com/rclone/rclone/fs/config/configfile"
 
+	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/web"
 )
 
@@ -44,7 +44,7 @@ func useRcloneConfig(path string) error {
 	if err := config.SetConfigPath(path); err != nil {
 		return fmt.Errorf("point rclone at it: %w", err)
 	}
-	configfile.Install()
+	remotes.Install()
 	// rclone reads the file on first use without a lock, and the trash opens
 	// its sides in parallel. The server's start reads it before anything runs.
 	config.LoadedData()

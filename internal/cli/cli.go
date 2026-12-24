@@ -17,7 +17,6 @@ import (
 	"strings"
 
 	"github.com/rclone/rclone/fs"
-	"github.com/rclone/rclone/fs/config/configfile"
 	"github.com/rclone/rclone/lib/atexit"
 
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
@@ -138,7 +137,7 @@ func Main(args []string, o Options) int {
 
 	// rclone reads its own config for named remotes such as "sftp:backup". A
 	// job using plain paths never needs it.
-	configfile.Install()
+	remotes.Install()
 
 	// The commands stop on a signal themselves and record the run it cut
 	// short. rclone would otherwise exit on the signal from the first copy on,

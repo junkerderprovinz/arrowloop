@@ -10,9 +10,9 @@ import (
 	"time"
 
 	"github.com/rclone/rclone/fs/config"
-	"github.com/rclone/rclone/fs/config/configfile"
 
 	"github.com/junkerderprovinz/arrowloop/internal/appdata"
+	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 )
 
 // TestMain lets the test binary stand in for arrowloop, so a test can watch a
@@ -73,10 +73,10 @@ func isolateRemotes(t *testing.T) {
 	if err := config.SetConfigPath(conf); err != nil {
 		t.Fatal(err)
 	}
-	configfile.Install()
+	remotes.Install()
 	t.Cleanup(func() {
 		_ = config.SetConfigPath(was)
-		configfile.Install()
+		remotes.Install()
 	})
 }
 

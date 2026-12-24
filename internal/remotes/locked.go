@@ -34,6 +34,27 @@ type Password struct {
 	Key []byte
 }
 
+// errChanged refuses a save that would drop a password changed in rclone.
+var errChanged = errors.New("the rclone configuration got another password: restart ArrowLoop and type it")
+
+// conf is rclone's configuration file. rclone forgets a password that stops
+// fitting the file, and would then save the targets unlocked.
+type conf struct{ configfile.Storage }
+
+func (c *conf) Save() error {
+	if confLocked() && !config.IsEncrypted() {
+		return errChanged
+	}
+	return c.Storage.Save()
+}
+
+// Install lets rclone read its targets from its configuration file. It never
+// asks for the password on the terminal, which ends a process without one.
+func Install() {
+	fs.GetConfig(context.Background()).AskPassword = false
+	config.SetData(&conf{})
+}
+
 // Locked says whether rclone's configuration is locked with a password that
 // is not in force yet.
 func Locked() bool {
@@ -116,6 +137,9 @@ func Seal(configPath string, key []byte, on bool) error {
 		}
 	case !on && ours.Swap(false):
 		config.ClearConfigPassword()
+		if c, ok := data.(*conf); ok {
+			data = &c.Storage
+		}
 	default:
 		return nil
 	}
@@ -154,15 +178,7 @@ func Readable() error {
 	return nil
 }
 
-// loadConf reads the configuration without rclone asking for a password on
-// the terminal.
 func loadConf() error {
-	ci := fs.GetConfig(context.Background())
-	ask := ci.AskPassword
-	ci.AskPassword = false
-	// Asking again beats going on with the targets read earlier: the next save
-	// would write them unlocked over a file locked in the meantime.
-	defer func() { ci.AskPassword = ask }()
 	err := (&configfile.Storage{}).Load()
 	if errors.Is(err, config.ErrorConfigFileNotFound) {
 		return nil

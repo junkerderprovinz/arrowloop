@@ -15,10 +15,10 @@ import (
 	"time"
 
 	"github.com/rclone/rclone/fs/config"
-	"github.com/rclone/rclone/fs/config/configfile"
 
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
+	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
@@ -160,11 +160,11 @@ func lockedRclone(t *testing.T, password string) {
 	if err := config.SetConfigPath(conf); err != nil {
 		t.Fatal(err)
 	}
-	configfile.Install()
+	remotes.Install()
 	t.Cleanup(func() {
 		config.ClearConfigPassword()
 		_ = config.SetConfigPath(was)
-		configfile.Install()
+		remotes.Install()
 	})
 }
 

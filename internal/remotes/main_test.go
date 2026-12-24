@@ -9,7 +9,6 @@ import (
 	"testing"
 
 	"github.com/rclone/rclone/fs/config"
-	"github.com/rclone/rclone/fs/config/configfile"
 )
 
 // testRcloneConf is the rclone configuration every test in this package
@@ -48,7 +47,7 @@ func useRcloneConfig(path string) error {
 	if err := config.SetConfigPath(path); err != nil {
 		return fmt.Errorf("point rclone at it: %w", err)
 	}
-	configfile.Install()
+	Install()
 	return nil
 }
 

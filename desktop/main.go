@@ -27,8 +27,6 @@ import (
 	// Holds uxtheme.dll across the initialisation of Wails; see the package.
 	_ "github.com/junkerderprovinz/arrowloop/desktop/uxtheme"
 
-	"github.com/rclone/rclone/fs/config/configfile"
-
 	"github.com/junkerderprovinz/arrowloop/desktop/accent"
 	"github.com/junkerderprovinz/arrowloop/internal/autostart"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
@@ -177,7 +175,7 @@ func run() (err error) {
 	if err := useRcloneConfig(configPath); err != nil {
 		return err
 	}
-	configfile.Install()
+	remotes.Install()
 	box, err := lockbox.Open(configPath, keyStoreFor(configPath), log.Printf)
 	if err != nil {
 		return err

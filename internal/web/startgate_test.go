@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/rclone/rclone/fs/config"
-	"github.com/rclone/rclone/fs/config/configfile"
 
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/web"
@@ -28,7 +27,7 @@ func lockedTargets(t *testing.T, password string) remotes.Password {
 	}
 	config.SaveConfig()
 	config.ClearConfigPassword()
-	configfile.Install()
+	remotes.Install()
 	return remotes.PasswordBeside(filepath.Join(t.TempDir(), "arrowloop.json"), testKey)
 }
 

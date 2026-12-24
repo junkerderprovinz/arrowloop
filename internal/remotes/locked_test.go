@@ -110,6 +110,41 @@ func TestAKeptPasswordThatOpensNothingIsAskedForAgain(t *testing.T) {
 	}
 }
 
+func TestAPasswordChangedInRcloneMidwayKeepsTheTargetsAndTheFile(t *testing.T) {
+	path := lockedConf(t, "open sesame")
+	t.Setenv("RCLONE_CONFIG_PASS", "")
+	Install()
+	if err := passwordIn(t.TempDir(), 1).Open("open sesame"); err != nil {
+		t.Fatal(err)
+	}
+	data := config.LoadedData()
+
+	changed, err := os.ReadFile(lockedConf(t, "open barley"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := config.SetConfigPath(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := config.SetConfigPassword("open sesame"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, append(changed, '\n'), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if backend, _ := data.GetValue("mine", "type"); backend != "webdav" {
+		t.Errorf("the target reads as %q, want webdav", backend)
+	}
+	data.SetValue("mine", "description", "attic")
+	if err := saveConfig(data); err == nil {
+		t.Error("the targets were saved without the password of the file")
+	}
+	if after, _ := os.ReadFile(path); !bytes.HasPrefix(after, changed) {
+		t.Errorf("the file with the changed password was written:\n%s", after)
+	}
+}
+
 func TestAPasswordThatCannotBeKeptLeavesTheTargetsClosed(t *testing.T) {
 	lockedConf(t, "open sesame")
 	t.Setenv("RCLONE_CONFIG_PASS", "")
