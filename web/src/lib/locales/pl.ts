@@ -581,6 +581,7 @@ const pl: Translations = {
   'edit.remove': 'Usuń',
   'edit.save': 'Zapisz',
   'edit.name': 'Nazwa',
+  'edit.nameTaken': 'Inne zadanie ma już taką nazwę.',
   'edit.left': 'Lewa strona',
   'edit.right': 'Prawa strona',
   'edit.state': 'Plik stanu',

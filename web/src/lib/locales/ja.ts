@@ -581,6 +581,7 @@ const ja: Translations = {
   'edit.remove': '削除',
   'edit.save': '保存',
   'edit.name': '名前',
+  'edit.nameTaken': '同じ名前の別のジョブがあります。',
   'edit.left': '左側',
   'edit.right': '右側',
   'edit.state': '状態ファイル',

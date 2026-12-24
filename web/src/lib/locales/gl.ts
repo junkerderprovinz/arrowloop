@@ -581,6 +581,7 @@ const gl: Translations = {
   'edit.remove': 'Quitar',
   'edit.save': 'Gardar',
   'edit.name': 'Nome',
+  'edit.nameTaken': 'Outra tarefa xa ten este nome.',
   'edit.left': 'Lado esquerdo',
   'edit.right': 'Lado dereito',
   'edit.state': 'Ficheiro de estado',

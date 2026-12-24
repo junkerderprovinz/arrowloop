@@ -581,6 +581,7 @@ const ca: Translations = {
   'edit.remove': 'Treu',
   'edit.save': 'Desa',
   'edit.name': 'Nom',
+  'edit.nameTaken': 'Una altra tasca ja té aquest nom.',
   'edit.left': 'Banda esquerra',
   'edit.right': 'Banda dreta',
   'edit.state': 'Fitxer d\'estat',

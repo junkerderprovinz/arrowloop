@@ -581,6 +581,7 @@ const zh: Translations = {
   'edit.remove': '移除',
   'edit.save': '保存',
   'edit.name': '名称',
+  'edit.nameTaken': '已有另一个任务使用这个名称。',
   'edit.left': '左侧',
   'edit.right': '右侧',
   'edit.state': '状态文件',

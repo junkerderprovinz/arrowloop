@@ -581,6 +581,7 @@ const hu: Translations = {
   'edit.remove': 'Eltávolítás',
   'edit.save': 'Mentés',
   'edit.name': 'Név',
+  'edit.nameTaken': 'Egy másik feladatnak már ez a neve.',
   'edit.left': 'Bal oldal',
   'edit.right': 'Jobb oldal',
   'edit.state': 'Állapotfájl',

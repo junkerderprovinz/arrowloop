@@ -51,3 +51,8 @@ export function uniqueName(base: string, taken: readonly string[]): string {
   for (let n = 2; taken.includes(name); n++) name = `${base}-${n}`;
   return name;
 }
+
+/** Whether another job already has this one's name, which the engine refuses. */
+export function nameTaken(job: { name?: string }, others: readonly { name?: string }[]): boolean {
+  return Boolean(job.name) && others.some((other) => other.name === job.name);
+}

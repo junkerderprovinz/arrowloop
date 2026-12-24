@@ -581,6 +581,7 @@ const fa: Translations = {
   'edit.remove': 'برداشتن',
   'edit.save': 'ذخیره',
   'edit.name': 'نام',
+  'edit.nameTaken': 'کار دیگری از پیش این نام را دارد.',
   'edit.left': 'طرف چپ',
   'edit.right': 'طرف راست',
   'edit.state': 'پروندهٔ وضعیت',

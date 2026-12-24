@@ -581,6 +581,7 @@ const fi: Translations = {
   'edit.remove': 'Poista',
   'edit.save': 'Tallenna',
   'edit.name': 'Nimi',
+  'edit.nameTaken': 'Toisella työllä on jo tämä nimi.',
   'edit.left': 'Vasen puoli',
   'edit.right': 'Oikea puoli',
   'edit.state': 'Tilatiedosto',

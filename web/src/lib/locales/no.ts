@@ -581,6 +581,7 @@ const no: Translations = {
   'edit.remove': 'Fjern',
   'edit.save': 'Lagre',
   'edit.name': 'Navn',
+  'edit.nameTaken': 'En annen jobb har allerede dette navnet.',
   'edit.left': 'Venstre side',
   'edit.right': 'Høyre side',
   'edit.state': 'Tilstandsfil',

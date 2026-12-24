@@ -22,6 +22,7 @@ import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Base64
+import androidx.core.view.WindowInsetsControllerCompat
 import com.facebook.react.bridge.ActivityEventListener
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.LifecycleEventListener
@@ -365,6 +366,18 @@ class EngineModule(private val context: ReactApplicationContext) :
         map.putBoolean("locationOn", Device.locationOn(context))
         Device.wifiChanged(context)
         promise.resolve(map)
+    }
+
+    /**
+     * Draws the system's navigation buttons for a light or a dark screen. Left
+     * alone they follow the phone's own theme, not the one picked in the app.
+     */
+    @ReactMethod
+    fun lightNavigationBar(light: Boolean) {
+        val window = context.currentActivity?.window ?: return
+        context.runOnUiQueueThread {
+            WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightNavigationBars = light
+        }
     }
 
     /** Opens another instance's window at the path the engine handed out. */

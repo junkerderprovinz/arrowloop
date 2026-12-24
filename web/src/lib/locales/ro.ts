@@ -581,6 +581,7 @@ const ro: Translations = {
   'edit.remove': 'Elimină',
   'edit.save': 'Salvează',
   'edit.name': 'Nume',
+  'edit.nameTaken': 'Altă sarcină are deja acest nume.',
   'edit.left': 'Partea stângă',
   'edit.right': 'Partea dreaptă',
   'edit.state': 'Fișier de stare',

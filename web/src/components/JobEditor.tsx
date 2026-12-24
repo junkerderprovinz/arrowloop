@@ -8,7 +8,7 @@ import { ConfirmWindow } from './ConfirmWindow'
 import { PairedFilesNotice } from './PairingNotice'
 import type { RawJob } from '../lib/api'
 import { useHost } from '../lib/host'
-import { uniqueName } from '../lib/jobCopy.data'
+import { nameTaken, uniqueName } from '../lib/jobCopy.data'
 import { folderName } from '../lib/jobName'
 import { useT } from '../lib/i18n'
 import { sideClash } from '../lib/sideClash'
@@ -87,6 +87,7 @@ export function JobEditor({
   }
 
   if (!job) return null
+  const others = (config.jobs ?? []).filter((_, i) => i !== at)
   // The engine refuses these too, but in English.
   const clash = sideClash(job)
   const problem = clash && tried ? { side: clash.spot, text: t(clash.key, clash.vars) } : undefined
@@ -116,7 +117,7 @@ export function JobEditor({
             disabled={config.busy}
             className={refused > 0 ? 'glim-shake' : ''}
             onClick={() => {
-              if (clash) {
+              if (clash || nameTaken(job, others)) {
                 setTried(true)
                 setRefused((n) => n + 1)
                 return
@@ -139,7 +140,7 @@ export function JobEditor({
         <PairedFilesNotice />
         <JobForm
           job={job}
-          others={(config.jobs ?? []).filter((_, i) => i !== at)}
+          others={others}
           groups={config.groups}
           onAddGroup={config.addGroup}
           remotes={config.remotes}

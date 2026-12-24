@@ -581,6 +581,7 @@ const ar: Translations = {
   'edit.remove': 'إزالة',
   'edit.save': 'حفظ',
   'edit.name': 'الاسم',
+  'edit.nameTaken': 'توجد مهمة أخرى بهذا الاسم.',
   'edit.left': 'الجانب الأيسر',
   'edit.right': 'الجانب الأيمن',
   'edit.state': 'ملف الحالة',

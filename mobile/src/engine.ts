@@ -74,6 +74,7 @@ interface EngineNativeModule {
   setLook(json: string): Promise<void>;
   /** Opens the window on another instance at the path its engine handed out. */
   openRemote(path: string, title: string, close: string): Promise<void>;
+  lightNavigationBar(light: boolean): void;
 
   /** How Android/data stands, after starting its server if it is switched on. */
   appData(): Promise<AppData>;
@@ -304,6 +305,7 @@ export const engine = {
   setLook: (json: string) => (native ? native.setLook(json) : Promise.resolve()),
   openRemote: (path: string, title: string, close: string) =>
     native ? native.openRemote(path, title, close) : missing(),
+  lightNavigationBar: (light: boolean) => native?.lightNavigationBar(light),
   appData: (): Promise<AppData> => (native ? native.appData() : Promise.resolve(NO_APP_DATA)),
   setAppData: (on: boolean) => (native ? native.setAppData(on) : missing()),
   setRootTarget: (on: boolean) => (native ? native.setRootTarget(on) : missing()),

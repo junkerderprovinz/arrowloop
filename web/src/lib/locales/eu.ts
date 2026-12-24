@@ -581,6 +581,7 @@ const eu: Translations = {
   'edit.remove': 'Kendu',
   'edit.save': 'Gorde',
   'edit.name': 'Izena',
+  'edit.nameTaken': 'Beste lan batek badu dagoeneko izen hau.',
   'edit.left': 'Ezkerreko aldea',
   'edit.right': 'Eskuineko aldea',
   'edit.state': 'Egoera-fitxategia',

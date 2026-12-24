@@ -581,6 +581,7 @@ const th: Translations = {
   'edit.remove': 'เอาออก',
   'edit.save': 'บันทึก',
   'edit.name': 'ชื่อ',
+  'edit.nameTaken': 'มีงานอื่นใช้ชื่อนี้แล้ว',
   'edit.left': 'ฝั่งซ้าย',
   'edit.right': 'ฝั่งขวา',
   'edit.state': 'ไฟล์สถานะ',

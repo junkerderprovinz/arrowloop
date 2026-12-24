@@ -581,6 +581,7 @@ const lv: Translations = {
   'edit.remove': 'Noņemt',
   'edit.save': 'Saglabāt',
   'edit.name': 'Nosaukums',
+  'edit.nameTaken': 'Citam uzdevumam jau ir šāds nosaukums.',
   'edit.left': 'Kreisā puse',
   'edit.right': 'Labā puse',
   'edit.state': 'Stāvokļa fails',

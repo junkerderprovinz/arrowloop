@@ -581,6 +581,7 @@ const lt: Translations = {
   'edit.remove': 'Pašalinti',
   'edit.save': 'Įrašyti',
   'edit.name': 'Pavadinimas',
+  'edit.nameTaken': 'Kita užduotis jau turi šį pavadinimą.',
   'edit.left': 'Kairė pusė',
   'edit.right': 'Dešinė pusė',
   'edit.state': 'Būsenos failas',

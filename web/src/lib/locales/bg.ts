@@ -581,6 +581,7 @@ const bg: Translations = {
   'edit.remove': 'Премахване',
   'edit.save': 'Запис',
   'edit.name': 'Име',
+  'edit.nameTaken': 'Друга задача вече има това име.',
   'edit.left': 'Лява страна',
   'edit.right': 'Дясна страна',
   'edit.state': 'Файл със състояние',

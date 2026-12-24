@@ -581,6 +581,7 @@ const id: Translations = {
   'edit.remove': 'Buang',
   'edit.save': 'Simpan',
   'edit.name': 'Nama',
+  'edit.nameTaken': 'Tugas lain sudah memakai nama ini.',
   'edit.left': 'Sisi kiri',
   'edit.right': 'Sisi kanan',
   'edit.state': 'Berkas keadaan',

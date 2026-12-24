@@ -122,6 +122,7 @@ function Shell() {
   const look = useAppearance();
   useDiscoWalk();
   useEffect(() => watchSystemAccent(), []);
+  useEffect(() => engine.lightNavigationBar(scheme === "light"), [scheme]);
   const tones = useSystemTones();
   const handed = JSON.stringify(pluginLook(look, tones, radiusFor(look.shape).card));
   useEffect(() => {

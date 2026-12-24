@@ -581,6 +581,7 @@ const hi: Translations = {
   'edit.remove': 'हटाएँ',
   'edit.save': 'सहेजें',
   'edit.name': 'नाम',
+  'edit.nameTaken': 'किसी दूसरे काम का यही नाम पहले से है।',
   'edit.left': 'बाईं ओर',
   'edit.right': 'दाईं ओर',
   'edit.state': 'स्थिति फ़ाइल',

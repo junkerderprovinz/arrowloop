@@ -581,6 +581,7 @@ const is: Translations = {
   'edit.remove': 'Fjarlægja',
   'edit.save': 'Vista',
   'edit.name': 'Heiti',
+  'edit.nameTaken': 'Annað verk heitir þegar þetta.',
   'edit.left': 'Vinstri hlið',
   'edit.right': 'Hægri hlið',
   'edit.state': 'Stöðuskrá',

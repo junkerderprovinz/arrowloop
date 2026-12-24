@@ -581,6 +581,7 @@ const sr: Translations = {
   'edit.remove': 'Уклони',
   'edit.save': 'Сачувај',
   'edit.name': 'Назив',
+  'edit.nameTaken': 'Други посао већ има овај назив.',
   'edit.left': 'Лева страна',
   'edit.right': 'Десна страна',
   'edit.state': 'Датотека стања',

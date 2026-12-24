@@ -10,6 +10,18 @@ The full notes for each release are in
 
 ## Unreleased
 
+## 🎨 Design
+
+- **The preview shows both sides of every file.** Left and right each have their name, date and size, with the arrow between them, and what the run does stands on the side where it happens. New, changed and deleted are always a badge.
+- **The arrow decides the way.** Click it to send a file the other way. On the phone, tapping it once more leaves the file out of this run.
+- **The buttons stay at the bottom.** The ones for the whole list and Run are always in reach, however long the list is.
+- **The phone's navigation bar follows the theme.** Its buttons stay readable when ArrowLoop and your phone don't use the same one.
+
+## 🐛 Fixed
+
+- **A job name that is already taken shows up at the name field.** Pick the same folder twice on the phone, and the second job gets a number behind its name.
+- **Screen readers read the name of every text field on the phone.** They used to say only that there is a field.
+
 ## 3.4.1 - 2026-12-24
 
 ArrowLoop 3.4.1 closes a security hole, so please update soon. One password now encrypts everything ArrowLoop keeps, a job can copy each file a single time, and the phone app opens your phone's own background rules.

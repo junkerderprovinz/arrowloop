@@ -581,6 +581,7 @@ const he: Translations = {
   'edit.remove': 'הסרה',
   'edit.save': 'שמירה',
   'edit.name': 'שם',
+  'edit.nameTaken': 'למשימה אחרת כבר יש את השם הזה.',
   'edit.left': 'צד שמאל',
   'edit.right': 'צד ימין',
   'edit.state': 'קובץ מצב',

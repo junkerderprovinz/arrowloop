@@ -162,7 +162,7 @@ export function JobEdit() {
   const persist = useCallback(
     async (next: JobConfig): Promise<boolean> => {
       const name = next.name.trim();
-      if (problemOf(next, remotes, t)) {
+      if (problemOf(next, remotes, namesBeside(jobs, savedAs.current), t)) {
         setError("");
         return false;
       }
@@ -181,6 +181,7 @@ export function JobEdit() {
         // The run card, the trash and the usual run go by the name in the route.
         if (editing && name !== savedAs.current) nav.setParams({ name });
         savedAs.current = name;
+        setJobs(jobs);
         setError("");
         return true;
       } catch (e) {
@@ -189,7 +190,7 @@ export function JobEdit() {
         return false;
       }
     },
-    [t, remotes, editing, nav],
+    [t, remotes, jobs, editing, nav],
   );
   const latestPersist = useRef(persist);
   latestPersist.current = persist;
@@ -288,7 +289,7 @@ export function JobEdit() {
   const setSide = (patch: { left: string } | { right: string }) => {
     if (!job || named.current) return set(patch);
     const sides = { left: job.left, right: job.right, ...patch };
-    set({ ...patch, name: nameFromSides(sides.left, sides.right) ?? job.name });
+    set({ ...patch, name: nameFromSides(sides.left, sides.right, namesBeside(jobs, savedAs.current)) ?? job.name });
   };
 
   const remove = () => {
@@ -340,7 +341,7 @@ export function JobEdit() {
   // there, since the field may be far above the button.
   const create = async () => {
     setTried(true);
-    const found = problemOf(job, remotes, t);
+    const found = problemOf(job, remotes, namesBeside(jobs, savedAs.current), t);
     if (found) {
       setRefused((n) => n + 1);
       reveal(found.spot);
@@ -361,7 +362,7 @@ export function JobEdit() {
 
   // Where the reason for a refusal stands: the form's own check first, then
   // the engine's answer, placed by what it names.
-  const problem = problemOf(job, remotes, t);
+  const problem = problemOf(job, remotes, namesBeside(jobs, savedAs.current), t);
   const said: { spot: Spot; text: string } | null =
     problem && (editing || tried) ? problem : !problem && error ? { spot: spotOf(error), text: error } : null;
   const reason = (spot: Spot) => (said?.spot === spot ? said.text : undefined);
@@ -1253,9 +1254,15 @@ function UsualSection({ job, open, onToggle }: { job: string; open: boolean; onT
   );
 }
 
+/** The names of the jobs other than the one saved as `own`. */
+function namesBeside(jobs: JobConfig[], own: string | undefined): string[] {
+  return jobs.map((j) => j.name).filter((name) => name !== own);
+}
+
 /** What the form itself refuses before anything is sent, and where it says so. */
-function problemOf(job: JobConfig, remotes: Remote[], t: T): { spot: Spot; text: string } | null {
+function problemOf(job: JobConfig, remotes: Remote[], taken: string[], t: T): { spot: Spot; text: string } | null {
   if (!job.name.trim()) return { spot: "name", text: t("phone.needName") };
+  if (taken.includes(job.name.trim())) return { spot: "name", text: t("edit.nameTaken") };
   if (!job.left.trim()) return { spot: "left", text: t("phone.needSide") };
   if (!job.right.trim()) return { spot: "right", text: t("phone.needSide") };
   // The engine refuses these too, since a configuration can also arrive by

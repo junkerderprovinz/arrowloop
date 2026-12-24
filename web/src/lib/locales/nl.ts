@@ -581,6 +581,7 @@ const nl: Translations = {
   'edit.remove': 'Weghalen',
   'edit.save': 'Opslaan',
   'edit.name': 'Naam',
+  'edit.nameTaken': 'Een andere taak heet al zo.',
   'edit.left': 'Linkerkant',
   'edit.right': 'Rechterkant',
   'edit.state': 'Toestandsbestand',

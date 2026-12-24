@@ -581,6 +581,7 @@ const sl: Translations = {
   'edit.remove': 'Odstrani',
   'edit.save': 'Shrani',
   'edit.name': 'Ime',
+  'edit.nameTaken': 'Drugo opravilo že ima to ime.',
   'edit.left': 'Leva stran',
   'edit.right': 'Desna stran',
   'edit.state': 'Datoteka stanja',

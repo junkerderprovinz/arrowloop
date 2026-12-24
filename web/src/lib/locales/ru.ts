@@ -581,6 +581,7 @@ const ru: Translations = {
   'edit.remove': 'Убрать',
   'edit.save': 'Сохранить',
   'edit.name': 'Имя',
+  'edit.nameTaken': 'Задание с таким названием уже есть.',
   'edit.left': 'Левая сторона',
   'edit.right': 'Правая сторона',
   'edit.state': 'Файл состояния',

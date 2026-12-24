@@ -16,6 +16,11 @@ test("without a folder on the left the right side's names it", () => {
   assert.equal(nameFromSides("/", "drive:Documents"), "Documents");
 });
 
+test("a folder that already names a job gets a number", () => {
+  assert.equal(nameFromSides("/storage/emulated/0/DCIM", "", ["DCIM"]), "DCIM-2");
+  assert.equal(nameFromSides("/storage/emulated/0/DCIM", "", ["DCIM", "DCIM-2"]), "DCIM-3");
+});
+
 test("a side at its root gives no name", () => {
   assert.equal(nameFromSides("", ""), undefined);
   assert.equal(nameFromSides("nas:", "/"), undefined);

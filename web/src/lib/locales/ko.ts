@@ -581,6 +581,7 @@ const ko: Translations = {
   'edit.remove': '제거',
   'edit.save': '저장',
   'edit.name': '이름',
+  'edit.nameTaken': '같은 이름의 다른 작업이 이미 있습니다.',
   'edit.left': '왼쪽',
   'edit.right': '오른쪽',
   'edit.state': '상태 파일',

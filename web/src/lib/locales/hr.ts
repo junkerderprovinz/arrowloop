@@ -581,6 +581,7 @@ const hr: Translations = {
   'edit.remove': 'Ukloni',
   'edit.save': 'Spremi',
   'edit.name': 'Naziv',
+  'edit.nameTaken': 'Drugi zadatak već ima ovaj naziv.',
   'edit.left': 'Lijeva strana',
   'edit.right': 'Desna strana',
   'edit.state': 'Datoteka stanja',

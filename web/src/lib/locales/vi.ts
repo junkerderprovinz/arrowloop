@@ -581,6 +581,7 @@ const vi: Translations = {
   'edit.remove': 'Bỏ',
   'edit.save': 'Lưu',
   'edit.name': 'Tên',
+  'edit.nameTaken': 'Một công việc khác đã có tên này.',
   'edit.left': 'Bên trái',
   'edit.right': 'Bên phải',
   'edit.state': 'Tệp trạng thái',

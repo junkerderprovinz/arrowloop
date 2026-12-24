@@ -581,6 +581,7 @@ const sv: Translations = {
   'edit.remove': 'Ta bort',
   'edit.save': 'Spara',
   'edit.name': 'Namn',
+  'edit.nameTaken': 'Ett annat jobb har redan det här namnet.',
   'edit.left': 'Vänster sida',
   'edit.right': 'Höger sida',
   'edit.state': 'Tillståndsfil',

@@ -581,6 +581,7 @@ const tr: Translations = {
   'edit.remove': 'Kaldır',
   'edit.save': 'Kaydet',
   'edit.name': 'Ad',
+  'edit.nameTaken': 'Başka bir iş zaten bu ada sahip.',
   'edit.left': 'Sol taraf',
   'edit.right': 'Sağ taraf',
   'edit.state': 'Durum dosyası',

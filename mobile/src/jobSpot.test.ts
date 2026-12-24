@@ -28,3 +28,7 @@ test("a refused wait for a lost connection is said at its fields, in the transfe
   assert.equal(spotOf('job "Photos": reconnectPause "2h": it has to be from 5s to 1h0m0s'), "reconnect");
   assert.equal(foldOf("reconnect"), "transfer");
 });
+
+test("a name another job has is said at the name, whatever it reads", () => {
+  assert.equal(spotOf('two jobs are both called "Left schedule"'), "name");
+});

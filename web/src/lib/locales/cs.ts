@@ -581,6 +581,7 @@ const cs: Translations = {
   'edit.remove': 'Odebrat',
   'edit.save': 'Uložit',
   'edit.name': 'Název',
+  'edit.nameTaken': 'Jiná úloha už tento název má.',
   'edit.left': 'Levá strana',
   'edit.right': 'Pravá strana',
   'edit.state': 'Soubor stavu',

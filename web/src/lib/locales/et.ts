@@ -581,6 +581,7 @@ const et: Translations = {
   'edit.remove': 'Eemalda',
   'edit.save': 'Salvesta',
   'edit.name': 'Nimi',
+  'edit.nameTaken': 'Teisel tööl on juba see nimi.',
   'edit.left': 'Vasak pool',
   'edit.right': 'Parem pool',
   'edit.state': 'Olekufail',

@@ -581,6 +581,7 @@ const el: Translations = {
   'edit.remove': 'Αφαίρεση',
   'edit.save': 'Αποθήκευση',
   'edit.name': 'Όνομα',
+  'edit.nameTaken': 'Μια άλλη εργασία έχει ήδη αυτό το όνομα.',
   'edit.left': 'Αριστερή πλευρά',
   'edit.right': 'Δεξιά πλευρά',
   'edit.state': 'Αρχείο κατάστασης',

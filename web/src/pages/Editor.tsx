@@ -1,5 +1,5 @@
 import { Children, Fragment, isValidElement, useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
-import { jobCopy, uniqueName } from '../lib/jobCopy.data'
+import { jobCopy, nameTaken, uniqueName } from '../lib/jobCopy.data'
 import { mergeJobs } from '../lib/jobMerge'
 import { byJobOrder } from '../lib/jobOrder'
 
@@ -447,6 +447,11 @@ export function JobForm({
         <FieldRow label={t('edit.name')} width="w-72 max-sm:grow">
           <Text value={job.name ?? ''} onChange={(v) => patch({ name: v })} label={t('edit.name')} />
         </FieldRow>
+        {nameTaken(job, others) && (
+          <p role="alert" className="text-subline text-statusFail">
+            {t('edit.nameTaken')}
+          </p>
+        )}
         <SettingRow label={t('edit.group')}>
           <span className="grid w-72 max-w-full">
             <Choice

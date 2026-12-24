@@ -581,6 +581,7 @@ const uk: Translations = {
   'edit.remove': 'Прибрати',
   'edit.save': 'Зберегти',
   'edit.name': 'Назва',
+  'edit.nameTaken': 'Завдання з такою назвою вже є.',
   'edit.left': 'Ліва сторона',
   'edit.right': 'Права сторона',
   'edit.state': 'Файл стану',

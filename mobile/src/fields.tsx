@@ -80,6 +80,7 @@ export function Field({
     >
       <TextInput
         value={value}
+        accessibilityLabel={label}
         editable={!rests}
         onChangeText={onChange}
         onFocus={() => setFocused(true)}
