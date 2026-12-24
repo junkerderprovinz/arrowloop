@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Action } from "./api.ts";
 import { actionLanes } from "../../web/src/lib/actionLanes.ts";
-import { previewRows } from "./previewRows.ts";
+import { previewRows, stepRow } from "./previewRows.ts";
 
 const reason = (code: string, side?: string) => ({ code, vars: side ? { side } : undefined, text: "" });
 const version = (path: string, size = 10, mod = "2026-12-15T12:00:00Z") => ({ path, size, mod });
@@ -90,7 +90,6 @@ test("a turned row points back and says what it does to the file", () => {
   const [row] = previewRows([fresh], new Set([fresh.path]), true);
   assert.equal(row!.turned, true);
   assert.deepEqual(row!.lanes, { arrow: "toRight", right: "new", due: "trash" });
-  assert.deepEqual(row!.effect, { effect: "trash", side: "right" });
 });
 
 test("a turned deletion brings the file back", () => {
@@ -105,8 +104,17 @@ test("a one-way job offers no row for turning and ignores a stale turn", () => {
   assert.equal(row!.lanes.arrow, "toLeft");
 });
 
-test("the quiet line shows the version that is carried over", () => {
-  assert.deepEqual(previewRows([edited], new Set(), true)[0]!.versions, [{ side: "left", version: edited.left }]);
+test("a changed file shows the version of each side, left first", () => {
+  const versions = [
+    { side: "left", version: edited.left },
+    { side: "right", version: edited.right },
+  ];
+  assert.deepEqual(previewRows([edited], new Set(), true)[0]!.versions, versions);
+  assert.deepEqual(previewRows([edited], new Set([edited.path]), true)[0]!.versions, versions);
+});
+
+test("a new file shows the only version there is", () => {
+  assert.deepEqual(previewRows([fresh], new Set(), true)[0]!.versions, [{ side: "right", version: fresh.right }]);
 });
 
 test("a deletion shows the version it takes away", () => {
@@ -141,4 +149,36 @@ test("a rename keeps the two names it goes between", () => {
   const [row] = previewRows([renamed], new Set(), true);
   assert.deepEqual(row!.lanes, { arrow: "toRight", left: "renamed", due: "rename" });
   assert.equal(row!.way, "Notes.md → Notes old.md");
+});
+
+test("the arrow goes on from the plan to turned around, to left out and back", () => {
+  const at = (flipped: string[], off: string[]) => previewRows([fresh], new Set(flipped), true, new Set(), new Set(off))[0]!;
+  assert.equal(at([], []).next, "turn");
+  assert.equal(at([fresh.path], []).next, "leaveOut");
+  assert.equal(at([], [fresh.path]).next, "plan");
+  assert.equal(at([], [fresh.path]).out, true);
+});
+
+test("a row without a way back and a conflict go between the plan and left out", () => {
+  assert.equal(previewRows([fresh], new Set(), false)[0]!.next, "leaveOut");
+  assert.equal(previewRows([both], new Set(), true)[0]!.next, "leaveOut");
+  assert.equal(previewRows([both], new Set(), true, new Set(), new Set([both.path]))[0]!.next, "plan");
+});
+
+test("the arrow of a deletion with a tick only turns it, since the tick leaves it out", () => {
+  const waiting = new Set([gone.path]);
+  assert.equal(previewRows([gone], new Set(), true, waiting, waiting)[0]!.next, "turn");
+  assert.equal(previewRows([gone], new Set([gone.path]), true, waiting)[0]!.next, "turn");
+  assert.equal(previewRows([gone], new Set(), false, waiting, waiting)[0]!.next, undefined);
+});
+
+test("a step takes the row on and leaves the others alone", () => {
+  const step = (next: "turn" | "leaveOut" | "plan", flipped: string[], off: string[]) => {
+    const got = stepRow("a", next, new Set(flipped), new Set(off));
+    return [[...got.flipped], [...got.off]];
+  };
+  assert.deepEqual(step("turn", ["b"], ["c"]), [["b", "a"], ["c"]]);
+  assert.deepEqual(step("turn", ["a", "b"], ["c"]), [["b"], ["c"]]);
+  assert.deepEqual(step("leaveOut", ["a", "b"], ["c"]), [["b"], ["c", "a"]]);
+  assert.deepEqual(step("plan", ["b"], ["a", "c"]), [["b"], ["c"]]);
 });

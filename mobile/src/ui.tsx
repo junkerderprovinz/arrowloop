@@ -1239,6 +1239,7 @@ export function Button({
   hint,
   spoken,
   inWell = false,
+  selected,
   paint,
   under,
 }: {
@@ -1273,6 +1274,8 @@ export function Button({
   spoken?: string;
   /** Stands in a well such as a connection row, whose surface a quiet button would vanish into. */
   inWell?: boolean;
+  /** One of several answers, and whether it is the one in force. */
+  selected?: boolean;
   /** A ground and an ink in place of the tone's, as an armed ConfirmButton takes. */
   paint?: { ground: string; ink: string };
   /** Drawn across the button under its glyph and words, clipped to its shape. */
@@ -1360,6 +1363,7 @@ export function Button({
       disabled={disabled || busy}
       accessibilityRole="button"
       accessibilityLabel={spoken ?? label}
+      accessibilityState={{ selected, disabled: off }}
       android_ripple={{ color: p.hover }}
       style={[
         styles.button,

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react'
+import { useLayoutEffect, useRef, type ReactNode, type Ref, type RefObject } from 'react'
 
 import { Button } from '../lib/glimstone/Button'
 import { useNarrow } from '../lib/narrow'
@@ -6,21 +6,9 @@ import { useNarrow } from '../lib/narrow'
 /** What the corner reports to index.css, so toasts rise above it. */
 const CLEARANCE = '--page-actions-clearance'
 
-/**
- * What a page is there for, in the same corner on every page: the bottom end
- * of the content column, floating over the rows that scroll under it.
- *
- * It is the last child of the page's root element and sticks to the bottom of
- * the scroller, so it is never fixed and needs no offset of its own. At the end
- * of the page it takes its place in the flow below the last row, 96px tall, so
- * it covers nothing. index.css lets the page's root fill the scroller, which
- * keeps the corner at the bottom of a page shorter than the window.
- */
-export function PageActions({ children }: { children: ReactNode }) {
-  const bar = useRef<HTMLDivElement>(null)
-
-  // How far the corner reaches up from the bottom of the window depends on
-  // what stands below the scroller, so it is measured.
+/** Reports how far the buttons in a bar at the bottom reach up, for as long as the bar is there. */
+export function useClearance(bar: RefObject<HTMLElement | null>) {
+  // It depends on what stands below the scroller, so it is measured.
   useLayoutEffect(() => {
     const el = bar.current
     if (!el) return
@@ -40,7 +28,22 @@ export function PageActions({ children }: { children: ReactNode }) {
       window.removeEventListener('resize', report)
       root.style.removeProperty(CLEARANCE)
     }
-  }, [])
+  }, [bar])
+}
+
+/**
+ * What a page is there for, in the same corner on every page: the bottom end
+ * of the content column, floating over the rows that scroll under it.
+ *
+ * It is the last child of the page's root element and sticks to the bottom of
+ * the scroller, so it is never fixed and needs no offset of its own. At the end
+ * of the page it takes its place in the flow below the last row, 96px tall, so
+ * it covers nothing. index.css lets the page's root fill the scroller, which
+ * keeps the corner at the bottom of a page shorter than the window.
+ */
+export function PageActions({ children }: { children: ReactNode }) {
+  const bar = useRef<HTMLDivElement>(null)
+  useClearance(bar)
 
   return (
     <div

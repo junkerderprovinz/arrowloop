@@ -15,8 +15,8 @@ export interface FlipRun {
 /**
  * What a run of the previewed plan sends once rows are turned around, left
  * out or conflicts answered: every row that runs, held to what it showed, and
- * the turned ones by name, then the answers. With nothing turned, waiting or
- * answered the plain run is enough.
+ * the turned ones by name, then the answers. With nothing turned, left out,
+ * waiting or answered the plain run is enough.
  */
 export function flipRun(
   plan: Plan,
@@ -29,10 +29,10 @@ export function flipRun(
   const resolve: Record<string, Keep> = {};
   for (const a of plan.actions) {
     const keep = answers[a.path];
-    if (a.kind === "conflict" && keep) resolve[a.path] = keep;
+    if (a.kind === "conflict" && keep && !off.has(a.path)) resolve[a.path] = keep;
   }
   const answered = Object.keys(resolve).length > 0 ? { resolve } : {};
-  if (flip.length === 0 && toConfirm(plan).size === 0) return answered.resolve ? answered : undefined;
+  if (flip.length === 0 && off.size === 0 && toConfirm(plan).size === 0) return answered.resolve ? answered : undefined;
   const shown: NonNullable<FlipRun["shown"]> = {};
   for (const a of rows) shown[a.path] = { kind: a.kind, from: a.from, to: a.to };
   return { only: rows.map((a) => a.path), shown, ...(flip.length > 0 ? { flip } : {}), ...answered };

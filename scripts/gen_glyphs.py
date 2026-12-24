@@ -217,6 +217,20 @@ APP = [
         ),
     },
     {
+        "name": "IconNotSynced",
+        # Both heads on one shaft, unlike IconBothWays, or the stroke through
+        # it would be lost between two arrows. It needs 20 px to read.
+        "means": "A file left out of the run",
+        "source": "Drawn after Streamline interface-essential/arrow-up-1.svg",
+        "viewBox": "0 0 14 14",
+        "ink": [0, 0, 14, 14],
+        "svg": (
+            '<path d="M0.146 6.646a0.5 0.5 0 0 0 0 0.708L2.146 10.154A0.5 0.5 0 0 0 3 9.8V8H4.439L5.761 6H3V4.2A0.5 0.5 0 0 0 2.146 3.846Z" />'
+            '<path d="M13.854 7.354a0.5 0.5 0 0 0 0 -0.708L11.854 3.846A0.5 0.5 0 0 0 11 4.2V6H9.561L8.239 8H11V9.8A0.5 0.5 0 0 0 11.854 10.154Z" />'
+            '<path d="M3.926 13.013L11.326 1.813A0.75 0.75 0 0 0 10.074 0.987L2.674 12.187A0.75 0.75 0 0 0 3.926 13.013Z" />'
+        ),
+    },
+    {
         "name": "IconLock",
         "means": "Locked or encrypted: the app lock, a target that encrypts what is written into it",
         "source": "Streamline interface-essential/padlock-square-1.svg",

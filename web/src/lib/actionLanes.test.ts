@@ -84,27 +84,27 @@ describe('what each side shows for a planned change', () => {
 })
 
 describe('dueSide', () => {
-  it('is the side the arrow points at', () => {
+  it('says what the run does and on the side the arrow points at', () => {
     expect(dueSide({ arrow: 'toLeft', due: 'copy' })).toBe('left')
-    expect(dueSide({ arrow: 'toRight', due: 'delete' })).toBe('right')
+    expect(dueSide({ arrow: 'toRight', due: 'trash' })).toBe('right')
   })
 
-  it('is none for an open conflict', () => {
+  it('says nothing while a conflict is open', () => {
     expect(dueSide({ arrow: 'conflict', left: 'changed', right: 'changed' })).toBeUndefined()
   })
 })
 
 describe('laneLine', () => {
   const side = (s: string) => (s === 'left' ? 'Phone' : 'NAS')
-  const word = (key: string) => key.replace(/^lane\.(due\.)?/, '')
+  const word = (key: string) => key.replace(/^lane\./, '')
 
-  it('keeps the first side on the left and says beside each side what happened and what the run does there', () => {
-    expect(laneLine({ right: 'new', arrow: 'toLeft', due: 'copy' }, side, word)).toBe('Phone (copy) ← NAS (new)')
+  it('keeps the first side on the left and says beside each side what happened there', () => {
+    expect(laneLine({ right: 'new', arrow: 'toLeft', due: 'copy' }, side, word)).toBe('Phone ← NAS (new)')
   })
 
-  it('puts both words beside a side that changed and is about to change again', () => {
+  it('names what happened on both sides of a change that comes back', () => {
     expect(laneLine({ left: 'deleted', right: 'changed', arrow: 'toLeft', due: 'restore' }, side, word)).toBe(
-      'Phone (deleted, restore) ← NAS (changed)',
+      'Phone (deleted) ← NAS (changed)',
     )
   })
 

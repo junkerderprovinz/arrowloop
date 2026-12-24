@@ -57,7 +57,7 @@ test("a conflict in the preview is answered on the ground it shares with its row
   const frame = screen.slice(screen.indexOf("function ConflictFrame"));
   assert.match(screen, /<ConflictFrame\b[\s\S]*?\{line\}\s*<\/ConflictFrame>/);
   assert.match(frame, /\{children\}/);
-  assert.match(frame, /<Choice<Keep>/);
+  assert.match(frame, /onPress=\{\(\) => onKeep\(value\)\}/);
   assert.match(frame, /t\("conflict\.keepSide", \{ side: sideOf\("left"\) \}\)/);
   assert.match(frame, /t\("conflict\.answerBoth"\)/);
   assert.match(frame, /backgroundColor/);
@@ -92,4 +92,11 @@ test("a ticked deletion is named with what it showed, so it runs", () => {
   const sent = flipRun(asking, new Set(), {}, new Set(["emptied"]));
   assert.deepEqual(sent?.only, ["new.txt", "gone.txt"]);
   assert.deepEqual(sent?.shown?.["gone.txt"], { kind: "delete", from: undefined, to: "right" });
+});
+
+test("a row left out is missing from the run, and a conflict left out sends no answer", () => {
+  assert.deepEqual(flipRun(plan, new Set(), { "both.txt": "left" }, new Set(["new.txt", "both.txt"])), {
+    only: ["photos"],
+    shown: { photos: { kind: "mkdir", from: undefined, to: "left" } },
+  });
 });

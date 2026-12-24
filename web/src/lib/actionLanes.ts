@@ -37,8 +37,7 @@ const toward = (s?: string): Arrow => (s === 'left' ? 'toLeft' : 'toRight')
 /**
  * A planned change as two columns, one per side, with the arrow between them,
  * the way a two-way sync tool lays out its review. The marks come from the
- * engine's reason, so a side the reason says nothing about has none. The side
- * the arrow points at also says what the run will do there.
+ * engine's reason, so a side the reason says nothing about has none.
  */
 export function actionLanes(action: Planned): Lanes {
   const lanes: Lanes = { arrow: arrowOf(action) }
@@ -100,6 +99,7 @@ export const markKey = {
   renamed: 'lane.renamed',
 } as const
 
+/** The words for what the run does, for the column of the side it does it on. */
 export const dueKey = {
   copy: 'lane.due.copy',
   update: 'lane.due.update',
@@ -110,34 +110,38 @@ export const dueKey = {
   trash: 'lane.due.trash',
 } as const
 
-export type LaneKey = (typeof markKey)[Mark] | (typeof dueKey)[Due]
+/** The same words where no column says which side is meant, so they name it. */
+export const dueOnSideKey = {
+  copy: 'preview.due.copied',
+  update: 'preview.due.updated',
+  delete: 'preview.due.deleted',
+  rename: 'preview.due.renamed',
+  move: 'preview.due.moved',
+  restore: 'preview.due.restored',
+  trash: 'preview.due.trashed',
+} as const
 
-/** The side whose column says what the run does, none while a conflict is open. */
+export type LaneKey = (typeof markKey)[Mark]
+
+/** The side the run changes, none while a conflict is open. */
 export function dueSide(lanes: Lanes): Side | undefined {
   if (!lanes.due || lanes.arrow === 'conflict') return undefined
   return lanes.arrow === 'toLeft' ? 'left' : 'right'
 }
 
-/** The words a side's column shows: what happened there, then what the run does there. */
-export function laneWords(lanes: Lanes, side: Side): { mark?: (typeof markKey)[Mark]; due?: (typeof dueKey)[Due] } {
-  const mark = lanes[side]
-  return {
-    ...(mark ? { mark: markKey[mark] } : {}),
-    ...(lanes.due && dueSide(lanes) === side ? { due: dueKey[lanes.due] } : {}),
-  }
-}
+/** Whether the run takes the file away, which the preview says in the fail colour. */
+export const takesAway = (due?: Due) => due === 'delete' || due === 'trash'
 
 export const arrowGlyph: Record<Arrow, string> = { toRight: '→', toLeft: '←', conflict: '?' }
 
 /**
  * The two columns folded into one line for a screen reader: the sides keep
- * their places and each side's words sit beside it.
+ * their places and what happened there sits beside each.
  */
 export function laneLine(lanes: Lanes, side: (s: Side) => string, word: (key: LaneKey) => string): string {
   const named = (s: Side) => {
-    const { mark, due } = laneWords(lanes, s)
-    const said = [mark, due].filter((k) => k !== undefined).map(word)
-    return said.length ? `${side(s)} (${said.join(', ')})` : side(s)
+    const mark = lanes[s]
+    return mark ? `${side(s)} (${word(markKey[mark])})` : side(s)
   }
   return `${named('left')} ${arrowGlyph[lanes.arrow]} ${named('right')}`
 }

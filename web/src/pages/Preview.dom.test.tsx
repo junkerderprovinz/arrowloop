@@ -4,6 +4,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Plan, Resolution, RunEvent } from '../lib/api'
 
+/** What the run does, by the part of the row that says it. */
+const due = (row: HTMLElement) =>
+  Object.fromEntries(
+    [...row.querySelectorAll('[data-due]')].map((line) => [
+      line.closest<HTMLElement>('[data-part]')!.dataset.part,
+      line.textContent,
+    ]),
+  )
+
 const plan: Plan = {
   actions: [
     { path: 'report.docx', kind: 'copy', from: 'left', to: 'right', reason: { code: 'changed' } as never },
@@ -54,6 +63,16 @@ globalThis.ResizeObserver ??= class {
 } as unknown as typeof ResizeObserver
 
 afterEach(cleanup)
+
+const rowOf = async (path: string) =>
+  (await screen.findByRole('checkbox', { name: `Include ${path}` })).closest('li')!
+const part = (row: HTMLElement, name: string) => row.querySelector<HTMLElement>(`[data-part="${name}"]`)!
+/** The mark on the left, the way between the sides and the mark on the right. */
+const lanes = (row: HTMLElement) => [
+  part(row, 'left').querySelector('[data-mark]')?.textContent ?? '',
+  part(row, 'way').dataset.way,
+  part(row, 'right').querySelector('[data-mark]')?.textContent ?? '',
+]
 
 describe('the preview', () => {
   it('shows how far it has read while it works out the plan', async () => {
@@ -151,9 +170,9 @@ describe('the preview of a job that moves its files over', () => {
       })
     try {
       render(<Preview job="camera" onDone={() => undefined} />)
-      const row = (await screen.findByText('IMG_0001.jpg')).parentElement!
-      expect(row.textContent).toContain('move')
-      expect(row.querySelector('[data-lane="way"]')?.textContent).toBe('→')
+      const row = await rowOf('IMG_0001.jpg')
+      expect(due(row)).toEqual({ right: 'will be moved' })
+      expect(part(row, 'way').dataset.way).toBe('toRight')
     } finally {
       planned = () => Promise.resolve(plan)
     }
@@ -185,6 +204,20 @@ describe('a conflict the job settles by itself', () => {
       expect(screen.getByText(/\b6 B\b/).compareDocumentPosition(answers[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(answers[0].compareDocumentPosition(answers[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(answers[1].compareDocumentPosition(answers[2]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+
+  it('explains an answer on its own button without choosing it', async () => {
+    planned = () => Promise.resolve(settled)
+    try {
+      render(<Preview job="docs" onDone={() => undefined} />)
+      const both = await screen.findByRole('button', { name: 'Keep both files' })
+      fireEvent.click(within(both).getByRole('img'))
+      expect(both.getAttribute('aria-pressed')).toBe('false')
+      fireEvent.click(both)
+      expect(both.getAttribute('aria-pressed')).toBe('true')
     } finally {
       planned = () => Promise.resolve(plan)
     }
@@ -273,12 +306,6 @@ describe('the sides of a plan', () => {
       },
     ],
   }
-  const lanes = (row: HTMLElement) =>
-    ['left', 'way', 'right'].map((lane) => {
-      const cell = row.querySelector(`[data-lane="${lane}"]`)
-      const words = [...(cell?.querySelectorAll('[data-word]') ?? [])].map((w) => w.textContent)
-      return words.length ? words.join(' / ') : (cell?.textContent ?? null)
-    })
 
   it('heads the rows with the names of both sides', async () => {
     planned = () => Promise.resolve(twoSides)
@@ -289,54 +316,58 @@ describe('the sides of a plan', () => {
         </Places.Provider>,
       )
       const heads = await screen.findByTestId('plan-sides')
-      expect(lanes(heads)).toEqual(['Phone', '', 'NAS'])
+      expect([...heads.children].map((c) => c.textContent)).toEqual(['Phone', 'NAS'])
     } finally {
       planned = () => Promise.resolve(plan)
     }
   })
 
-  it('makes the side columns wide enough for the longer side name', async () => {
+  it('shows every mark as a badge', async () => {
     planned = () => Promise.resolve(twoSides)
     try {
-      render(
-        <Places.Provider value={{ jobs: [{ name: 'docs', left: '/data/Dokumente', right: '/data/Laptop/Dokumente-Sicherung' }], drives: [], targets: [] }}>
-          <Preview job="docs" onDone={() => undefined} />
-        </Places.Provider>,
-      )
-      const heads = await screen.findByTestId('plan-sides')
-      expect(lanes(heads)).toEqual(['Dokumente', '', 'Dokumente-Sicherung'])
-      expect(heads.closest<HTMLElement>('[style*="--lane"]')?.style.getPropertyValue('--lane')).toBe('20ch')
+      render(<Preview job="docs" onDone={() => undefined} />)
+      await rowOf('new.txt')
+      const marks = [...document.querySelectorAll('[data-mark]')]
+      expect(marks.length).toBeGreaterThan(2)
+      for (const mark of marks) expect(mark.querySelector('.glim-badge')?.textContent).toBe(mark.textContent)
     } finally {
       planned = () => Promise.resolve(plan)
     }
   })
 
-  it('makes the side columns wide enough for the longest word that can stand in them', async () => {
+  it('says on the side that gives way what an answer to a conflict does there', async () => {
     planned = () => Promise.resolve(twoSides)
     try {
-      render(
-        <Places.Provider value={{ jobs: [{ name: 'docs', left: '/data/A', right: '/data/B' }], drives: [], targets: [] }}>
-          <Preview job="docs" onDone={() => undefined} />
-        </Places.Provider>,
-      )
-      const heads = await screen.findByTestId('plan-sides')
-      expect(heads.closest<HTMLElement>('[style*="--lane"]')?.style.getPropertyValue('--lane')).toBe(`${'goes to the trash'.length + 1}ch`)
+      render(<Preview job="docs" onDone={() => undefined} />)
+      const clash = await rowOf('report.docx')
+      fireEvent.click(within(clash).getByRole('button', { name: /^Keep left/ }))
+      expect(due(clash)).toEqual({ note: 'Both sides changed this file', right: 'will be updated' })
     } finally {
       planned = () => Promise.resolve(plan)
     }
   })
 
-  it('names the two versions of a conflict by their sides', async () => {
+  it('shows a conflict as one version on each side, the later one marked as newer', async () => {
     planned = () => Promise.resolve(twoSides)
     try {
-      render(
-        <Places.Provider value={{ jobs: [{ name: 'docs', left: '/mnt/user/Phone', right: '/mnt/user/NAS' }], drives: [], targets: [] }}>
-          <Preview job="docs" onDone={() => undefined} />
-        </Places.Provider>,
-      )
-      await screen.findByTestId('plan-sides')
-      expect(screen.getAllByText('Phone').length).toBe(2)
-      expect(screen.getAllByText('NAS').length).toBe(2)
+      render(<Preview job="docs" onDone={() => undefined} />)
+      const row = await rowOf('report.docx')
+      expect(part(row, 'left').textContent).toContain('5 B')
+      expect(part(row, 'left').textContent).not.toContain('Newer')
+      expect(part(row, 'right').textContent).toContain('6 B')
+      expect(part(row, 'right').textContent).toContain('Newer')
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+
+  it('says of a side that holds no such file that it is not there', async () => {
+    planned = () => Promise.resolve(twoSides)
+    try {
+      render(<Preview job="docs" onDone={() => undefined} />)
+      const row = await rowOf('new.txt')
+      expect(part(row, 'left').textContent).toBe('not therewill be copied')
+      expect(part(row, 'right').textContent).toContain('new.txt')
     } finally {
       planned = () => Promise.resolve(plan)
     }
@@ -348,7 +379,8 @@ describe('the sides of a plan', () => {
       render(<Preview job="docs" onDone={() => undefined} />)
       const group = await screen.findByRole('group', { name: 'Both sides changed this file: report.docx' })
       expect(within(group).getByRole('button', { name: 'Keep both files' })).toBeTruthy()
-      expect(within(group).getAllByText('report.docx').length).toBe(3)
+      expect(part(group, 'left').textContent).toContain('report.docx')
+      expect(part(group, 'right').textContent).toContain('report.docx')
       expect(within(group).queryByText('new.txt')).toBeNull()
       expect(group.className).not.toMatch(/(^|\s)border(\s|-)/)
     } finally {
@@ -356,14 +388,16 @@ describe('the sides of a plan', () => {
     }
   })
 
-  it('marks what happened on each side, points the way the file goes and says what it does there', async () => {
+  it('marks what happened on each side, points the way the file goes and says on the side it happens what the run does', async () => {
     planned = () => Promise.resolve(twoSides)
     try {
       render(<Preview job="docs" onDone={() => undefined} />)
-      const copied = (await screen.findByText('new.txt')).closest('li')!
-      expect(lanes(copied)).toEqual(['will be copied', '←', 'new'])
-      const clash = screen.getAllByText('report.docx')[0]!.closest('li')!
-      expect(lanes(clash)).toEqual(['changed', '?', 'changed'])
+      const copied = await rowOf('new.txt')
+      expect(lanes(copied)).toEqual(['', 'toLeft', 'new'])
+      expect(due(copied)).toEqual({ left: 'will be copied' })
+      const clash = await rowOf('report.docx')
+      expect(lanes(clash)).toEqual(['changed', 'conflict', 'changed'])
+      expect(due(clash)).toEqual({ note: 'Both sides changed this file' })
     } finally {
       planned = () => Promise.resolve(plan)
     }
@@ -386,12 +420,6 @@ describe('turning a row around', () => {
       },
     ],
   }
-  const lanes = (row: HTMLElement) =>
-    ['left', 'way', 'right'].map((lane) => {
-      const cell = row.querySelector(`[data-lane="${lane}"]`)
-      const words = [...(cell?.querySelectorAll('[data-word]') ?? [])].map((w) => w.textContent)
-      return words.length ? words.join(' / ') : (cell?.textContent ?? null)
-    })
   const turn = (path: string) => screen.getByRole('button', { name: `Turn ${path} around` })
   const pressed = (path: string) => turn(path).getAttribute('aria-pressed')
 
@@ -411,32 +439,48 @@ describe('turning a row around', () => {
 
   it('offers it on every row but a conflict', async () => {
     open()
-    await screen.findByText('new.txt')
+    await rowOf('new.txt')
     for (const path of ['new.txt', 'report.docx', 'gone.txt']) expect(pressed(path)).toBe('false')
     expect(screen.queryByRole('button', { name: 'Turn both.txt around' })).toBeNull()
   })
 
-  it('turns the arrow and says a new file goes to the trash', async () => {
+  it('turns the arrow and says once that a new file goes to the trash', async () => {
     open()
-    const row = (await screen.findByText('new.txt')).closest('li')!
-    expect(lanes(row)).toEqual(['will be copied', '←', 'new'])
+    const row = await rowOf('new.txt')
+    expect(lanes(row)).toEqual(['', 'toLeft', 'new'])
+    expect(due(row)).toEqual({ left: 'will be copied' })
     fireEvent.click(turn('new.txt'))
     expect(pressed('new.txt')).toBe('true')
-    expect(lanes(row)).toEqual(['', '→', 'new / goes to the trash'])
-    expect(row.textContent).toContain('Turned around: this file goes to the trash on NAS.')
+    expect(lanes(row)).toEqual(['', 'toRight', 'new'])
+    expect(due(row)).toEqual({ right: 'goes to the trash' })
+    expect(row.textContent).not.toContain('Turned around')
   })
 
   it('says a deleted file comes back', async () => {
     open()
-    const row = (await screen.findByText('gone.txt')).closest('li')!
+    const row = await rowOf('gone.txt')
     fireEvent.click(turn('gone.txt'))
-    expect(lanes(row)).toEqual(['deleted / will be restored', '←', ''])
-    expect(row.textContent).toContain('Turned around: this file is copied back to Phone.')
+    expect(lanes(row)).toEqual(['deleted', 'toLeft', ''])
+    expect(due(row)).toEqual({ left: 'will be restored' })
+  })
+
+  it('says of an unticked row that it stays as it is this time', async () => {
+    open()
+    const row = await rowOf('new.txt')
+    fireEvent.click(within(row).getByRole('checkbox', { name: 'Include new.txt' }))
+    expect(due(row)).toEqual({ note: 'stays as it is this time' })
+    expect(part(row, 'way').dataset.way).toBe('none')
+  })
+
+  it('keeps the arrow of a deletion that waits, since turning it answers it as well', async () => {
+    planned = () => Promise.resolve({ ...turnable, confirmDeletes: true })
+    render(<Preview job="docs" onDone={() => undefined} />)
+    expect(part(await rowOf('gone.txt'), 'way').dataset.way).toBe('toRight')
   })
 
   it('sends the turned rows with the run, still held to what they showed', async () => {
     open()
-    await screen.findByText('new.txt')
+    await rowOf('new.txt')
     fireEvent.click(turn('new.txt'))
     fireEvent.click(screen.getByRole('button', { name: /Run 4 of 4/ }))
     await waitFor(() => expect(run).toHaveBeenCalled())
@@ -446,7 +490,7 @@ describe('turning a row around', () => {
 
   it('lets one side win on every row still switched on', async () => {
     open()
-    await screen.findByText('new.txt')
+    await rowOf('new.txt')
     fireEvent.click(screen.getByRole('checkbox', { name: 'Include gone.txt' }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Phone wins for all' }))
@@ -456,21 +500,24 @@ describe('turning a row around', () => {
     expect([pressed('new.txt'), pressed('report.docx'), pressed('gone.txt')]).toEqual(['false', 'true', 'false'])
   })
 
-  it('keeps both answers for all rows and Run in the bar that stays at the top while the rows scroll', async () => {
+  it('keeps every button of the page in the bar at its bottom, in reach while the rows scroll', async () => {
     open()
-    await screen.findByText('new.txt')
+    await rowOf('new.txt')
     const bar = screen.getByTestId('plan-actions')
     expect(bar.className).toContain('sticky')
-    expect(bar.className).toContain('top-0')
-    for (const name of ['Phone wins for all', 'NAS wins for all', 'Run 4 of 4']) {
+    expect(bar.className).toContain('bottom-0')
+    expect(screen.getByTestId('plan-sides').className).toContain('top-0')
+    for (const name of ['Phone wins for all', 'NAS wins for all', 'Back', 'Run 4 of 4']) {
       expect(bar.contains(screen.getByRole('button', { name }))).toBe(true)
     }
-    expect(bar.contains(screen.getByText('new.txt'))).toBe(false)
+    const row = await rowOf('new.txt')
+    expect(bar.contains(row)).toBe(false)
+    expect(row.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('is not offered on a job that only writes one way', async () => {
     open('leftToRight')
-    await screen.findByText('new.txt')
+    await rowOf('new.txt')
     expect(screen.queryByRole('button', { name: 'Turn new.txt around' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Phone wins for all' })).toBeNull()
   })
@@ -499,7 +546,7 @@ describe('deletions to confirm', () => {
         <Preview job="docs" onDone={() => undefined} />
       </Places.Provider>,
     )
-    await screen.findByText('gone.txt')
+    await rowOf('gone.txt')
   }
   afterEach(() => {
     planned = () => Promise.resolve(plan)

@@ -2,7 +2,7 @@ import { useNavigation, useRoute, type RouteProp } from "@react-navigation/nativ
 import { useEffect, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { actionName } from "../../../web/src/lib/actionName";
-import { dueKey, laneLine, laneWords, markKey, type LaneKey, type Lanes } from "../../../web/src/lib/actionLanes";
+import { dueOnSideKey, dueSide, laneLine, markKey, takesAway, type Lanes } from "../../../web/src/lib/actionLanes";
 import { leftOut, passedBy, toConfirm } from "../../../web/src/lib/confirmDeletes";
 import { failureLine } from "../../../web/src/lib/failure";
 import { allTo } from "../../../web/src/lib/flip";
@@ -10,18 +10,19 @@ import { api, EngineError, type Job, type Plan as PlanType } from "../api";
 import { BUTTON_HEIGHT } from "../buttonShape";
 import { clock } from "../clock";
 import { mayRunJob } from "../fileAccess";
+import { Glyph } from "../glyphs";
 import { useT } from "../i18n";
 import { ListHead } from "../listHead";
 import type { JobsStack, Nav } from "../nav";
 import { flipRun, type Keep } from "../planFlip";
-import { previewRows, type PreviewRow } from "../previewRows";
+import { previewRows, stepRow, type PreviewRow } from "../previewRows";
 import { readingAfter, type Reading } from "../previewReading";
 import { sidePair } from "../sides";
 import { RunProgress } from "../progress";
 import { mixHex, space, text } from "../theme";
 import { bytes } from "../usage";
 import { useEngineStream } from "../useEngine";
-import { Button, Caption, Card, Choice, Empty, GlyphTile, ListEnd, ListPiece, ListTop, MovingList, Page, Press, SelectMark, useSideRoom, useTheme } from "../ui";
+import { Badge, Button, Caption, Card, Empty, GlyphTile, ListEnd, ListPiece, ListTop, MovingList, Page, Press, SelectMark, useSideRoom, useTheme } from "../ui";
 
 /**
  * Lists what a job would do without changing anything, as a table read from
@@ -104,7 +105,7 @@ export function Plan() {
   // A one-way job never writes to its source, and a turned row would. Until
   // the job is known nothing is offered.
   const twoWay = listed !== undefined && listed.direction !== "leftToRight" && listed.direction !== "rightToLeft";
-  const rows = previewRows(actions, flipped, twoWay, waiting);
+  const rows = previewRows(actions, flipped, twoWay, waiting, off);
   const turnable = rows.filter((row) => row.turnable).map((row) => row.action);
   const switched = (set: Set<string>, path: string) => {
     const next = new Set(set);
@@ -115,6 +116,12 @@ export function Plan() {
   const turnTo = (next: Set<string>) => {
     setOff(leftOut(waiting, flipped, next, off));
     setFlipped(next);
+  };
+  const goOn = ({ action, next }: PreviewRow) => {
+    if (!next) return;
+    const now = stepRow(action.path, next, flipped, off);
+    setOff(leftOut(waiting, flipped, now.flipped, now.off));
+    setFlipped(now.flipped);
   };
   const chosen = rows.length - off.size;
 
@@ -133,40 +140,6 @@ export function Plan() {
 
   return (
     <View style={[styles.screen, { backgroundColor: p.background }]}>
-      {/* Outside the list, so the answers for every row and Run now stay in
-          reach however far down the rows are read. */}
-      <View style={[styles.bar, { paddingHorizontal: room }]}>
-        {turnable.length > 0 ? (
-          <View style={styles.choices}>
-            <Button
-              label={t("preview.allLeft", { side: leftName })}
-              labelKey="preview.allLeft"
-              hint={t("preview.allHint", { side: leftName })}
-              snug
-              onPress={() => turnTo(allTo(turnable, "left", flipped, passedBy(waiting, off)))}
-            />
-            <Button
-              label={t("preview.allRight", { side: rightName })}
-              labelKey="preview.allRight"
-              hint={t("preview.allHint", { side: rightName })}
-              snug
-              onPress={() => turnTo(allTo(turnable, "right", flipped, passedBy(waiting, off)))}
-            />
-          </View>
-        ) : null}
-        {/* Only a deletion to confirm can be left out here. Without one the
-            desktop's "Run 5 of 12" would show the same number twice. */}
-        <Button
-          label={waiting.size > 0 ? t("preview.run", { chosen, total: rows.length }) : t("jobs.runNow")}
-          labelKey="jobs.runNow"
-          disabled={chosen === 0}
-          tone="accent"
-          hint={t("phone.previewExplain")}
-          busy={running}
-          onPress={() => void run()}
-        />
-      </View>
-
       <MovingList<PreviewRow>
         data={rows}
         keyExtractor={(row) => row.action.path}
@@ -197,7 +170,7 @@ export function Plan() {
               sideOf={sideOf}
               ticked={!off.has(action.path)}
               onTick={() => setOff(switched(off, action.path))}
-              onFlip={() => turnTo(switched(flipped, action.path))}
+              onStep={() => goOn(item)}
             />
           );
           return (
@@ -209,6 +182,7 @@ export function Plan() {
                   {action.kind === "conflict" ? (
                     <ConflictFrame
                       sideOf={sideOf}
+                      out={item.out}
                       keep={answers[action.path] ?? action.resolve ?? "both"}
                       onKeep={(keep) => setAnswers((was) => ({ ...was, [action.path]: keep }))}
                     >
@@ -229,6 +203,40 @@ export function Plan() {
           </>
         }
       />
+
+      {/* Outside the list, so the answers for every row and Run now stay in
+          reach however far down the rows are read. */}
+      <View style={[styles.bar, { paddingHorizontal: room }]}>
+        {turnable.length > 0 ? (
+          <View style={styles.choices}>
+            <Button
+              label={t("preview.allLeft", { side: leftName })}
+              labelKey="preview.allLeft"
+              hint={t("preview.allHint", { side: leftName })}
+              snug
+              onPress={() => turnTo(allTo(turnable, "left", flipped, passedBy(waiting, off)))}
+            />
+            <Button
+              label={t("preview.allRight", { side: rightName })}
+              labelKey="preview.allRight"
+              hint={t("preview.allHint", { side: rightName })}
+              snug
+              onPress={() => turnTo(allTo(turnable, "right", flipped, passedBy(waiting, off)))}
+            />
+          </View>
+        ) : null}
+        {/* With every row in the run the desktop's "Run 5 of 12" would show
+            the same number twice. */}
+        <Button
+          label={waiting.size > 0 || off.size > 0 ? t("preview.run", { chosen, total: rows.length }) : t("jobs.runNow")}
+          labelKey="jobs.runNow"
+          disabled={chosen === 0}
+          tone="accent"
+          hint={t("phone.previewExplain")}
+          busy={running}
+          onPress={() => void run()}
+        />
+      </View>
     </View>
   );
 }
@@ -240,23 +248,23 @@ const LANE = 72;
 /**
  * One planned change as a table row: what happened on each side in that
  * side's column with the way between them, as on the web, then the file with
- * its folder over the quiet line of time and size. Where the row can be
- * turned around the arrow is the button that turns it, and the words move
- * with it. A deletion to confirm has a tick before its file, and a tap on
- * either sets it.
+ * its folder over the quiet line of time and size and what the run does. The
+ * arrow is a button: a tap turns the row around, the next one leaves it out,
+ * and a third takes it back to the plan. A deletion to confirm has a tick
+ * before its file, and a tap on either sets it.
  */
 function PlanRow({
   row,
   sideOf,
   ticked,
   onTick,
-  onFlip,
+  onStep,
 }: {
   row: PreviewRow;
   sideOf: (side: string) => string;
   ticked: boolean;
   onTick: () => void;
-  onFlip: () => void;
+  onStep: () => void;
 }) {
   const { t, lang, rtl } = useT();
   const { p } = useTheme();
@@ -265,44 +273,54 @@ function PlanRow({
   const glyph =
     row.lanes.arrow === "conflict" ? "IconWarning" : (row.lanes.arrow === "toRight") !== rtl ? "IconToRight" : "IconToLeft";
   const lanes = laneLine(row.lanes, sideOf, (key) => t(key));
-  const quiet = row.versions
-    .map(({ side, version }) => {
-      const said = `${clock(version.mod, lang)} · ${bytes(version.size)}`;
-      return row.versions.length > 1 ? `${sideOf(side)} ${said}` : said;
-    })
-    .join("   ");
+  const { due } = row.lanes;
+  const at = dueSide(row.lanes);
+  const does = !ticked ? t("preview.due.skipped") : due && at ? t(dueOnSideKey[due], { side: sideOf(at) }) : "";
+  const pale = row.out ? styles.pale : null;
+  const tap =
+    row.next === "leaveOut"
+      ? t("preview.leaveOut", { path: actionName(action) })
+      : row.next === "plan"
+        ? t("preview.asPlanned", { path: actionName(action) })
+        : t("preview.flip", { path: actionName(action) });
+  const quiet = row.versions.map(({ side, version }) => {
+    const said = `${clock(version.mod, lang)} · ${bytes(version.size)}`;
+    return row.versions.length > 1 ? `${sideOf(side)}: ${said}` : said;
+  });
 
   const file = (
     <>
-      <Text style={[styles.name, { color: p.text }]} numberOfLines={2}>
+      <Text style={[styles.name, { color: p.text }, pale]} numberOfLines={2}>
         {row.name}
         {row.folder ? <Text style={{ color: p.textSub }}>{`  ${row.folder}`}</Text> : null}
       </Text>
-      {row.way ? <Text style={[styles.quiet, { color: p.textSub }]}>{row.way}</Text> : null}
-      {row.effect ? (
-        <Text style={[styles.quiet, { color: row.effect.effect === "trash" ? p.failInk : p.textSub }]}>
-          {row.effect.effect === "trash"
-            ? t("preview.flippedTrash", { side: sideOf(row.effect.side) })
-            : t("preview.flippedRestore", { side: sideOf(row.effect.side) })}
+      {row.way ? <Text style={[styles.quiet, { color: p.textSub }, pale]}>{row.way}</Text> : null}
+      {quiet.map((line) => (
+        <Text key={line} style={[styles.quiet, { color: p.textMuted }, pale]}>
+          {line}
         </Text>
+      ))}
+      {does ? (
+        <Text style={[styles.due, { color: ticked && takesAway(due) ? p.failInk : p.textSub }]}>{does}</Text>
       ) : null}
-      {quiet ? <Text style={[styles.quiet, { color: p.textMuted }]}>{quiet}</Text> : null}
     </>
   );
 
   return (
     <View style={styles.row}>
-      <Lane lanes={row.lanes} side="left" />
+      <Lane lanes={row.lanes} side="left" pale={row.out} />
       <View style={styles.way}>
-        {row.turnable ? (
+        {row.next ? (
           <Button
-            label={t("preview.flip", { path: actionName(action) })}
-            spoken={`${t("preview.flip", { path: actionName(action) })}, ${lanes}`}
+            label={tap}
+            spoken={`${tap}, ${lanes}`}
             glyph={glyph}
+            mark={row.out ? (ink) => <Glyph name="IconNotSynced" size={20} color={ink} /> : undefined}
             glyphOnly
             wide={false}
             tone={row.turned ? "accent" : "neutral"}
-            onPress={onFlip}
+            paint={row.lanes.arrow === "conflict" && !row.out ? { ground: p.surface2, ink: p.warnInk } : undefined}
+            onPress={onStep}
           />
         ) : (
           <GlyphTile
@@ -312,7 +330,7 @@ function PlanRow({
           />
         )}
       </View>
-      <Lane lanes={row.lanes} side="right" />
+      <Lane lanes={row.lanes} side="right" pale={row.out} />
       {row.waits ? (
         <Press
           onPress={onTick}
@@ -339,11 +357,14 @@ function PlanRow({
  */
 function ConflictFrame({
   sideOf,
+  out,
   keep,
   onKeep,
   children,
 }: {
   sideOf: (side: string) => string;
+  /** Left out of the run, which leaves nothing to answer. */
+  out: boolean;
   keep: Keep;
   onKeep: (keep: Keep) => void;
   children: ReactNode;
@@ -352,60 +373,54 @@ function ConflictFrame({
   const { p, corners, scheme } = useTheme();
   // The web's --status-warn-bg: a touch more of the hue on the dark ground.
   const tint = mixHex(p.surface, p.warnSolid, scheme === "dark" ? 0.12 : 0.08);
+  const answer = (value: Keep, label: string, glyph: string) => (
+    <Button
+      label={label}
+      glyph={glyph}
+      tone={keep === value ? "accent" : "neutral"}
+      selected={keep === value}
+      inWell
+      snug
+      onPress={() => onKeep(value)}
+    />
+  );
   return (
     <View style={[styles.frame, corners.card, { backgroundColor: tint }]}>
       {children}
-      <Choice<Keep>
-        options={[
-          { value: "left", label: t("conflict.keepSide", { side: sideOf("left") }), glyph: "IconKeepLeft" },
-          { value: "both", label: t("conflict.answerBoth"), glyph: "IconKeepBoth" },
-          { value: "right", label: t("conflict.keepSide", { side: sideOf("right") }), glyph: "IconKeepRight" },
-        ]}
-        value={keep}
-        onChange={onKeep}
-        byContent
-        style={styles.answer}
-      />
+      {out ? null : (
+        <View style={styles.answers}>
+          <View style={styles.choices}>
+            {answer("left", t("conflict.keepSide", { side: sideOf("left") }), "IconKeepLeft")}
+            {answer("right", t("conflict.keepSide", { side: sideOf("right") }), "IconKeepRight")}
+          </View>
+          {answer("both", t("conflict.answerBoth"), "IconKeepBoth")}
+        </View>
+      )}
     </View>
   );
 }
 
-/** The words that say a file goes away, which stand in the fail colour. */
-const GONE: readonly LaneKey[] = [markKey.deleted, dueKey.delete, dueKey.trash];
-
 /**
- * One side's column: what happened to the file there, and under it, a step
- * quieter, what the run will do there. A side with neither stays empty. The
- * arrow's spoken line already says both, so they are not read twice.
+ * One side's column: what happened to the file there. A side where nothing
+ * did stays empty. The arrow's spoken line already says both.
  */
-function Lane({ lanes, side }: { lanes: Lanes; side: "left" | "right" }) {
+function Lane({ lanes, side, pale }: { lanes: Lanes; side: "left" | "right"; pale: boolean }) {
   const { t } = useT();
-  const { p } = useTheme();
-  const { mark, due } = laneWords(lanes, side);
-  const lean = side === "left" ? styles.toWay : null;
-  const ink = (key: LaneKey, calm: string) => (GONE.includes(key) ? p.failInk : calm);
+  const mark = lanes[side];
   return (
-    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={styles.lane}>
-      {mark ? (
-        <Text
-          style={[styles.mark, lean, { color: ink(mark, lanes.arrow === "conflict" ? p.warnInk : p.textSub) }, GONE.includes(mark) ? styles.loud : null]}
-          numberOfLines={2}
-        >
-          {t(mark)}
-        </Text>
-      ) : null}
-      {due ? (
-        <Text style={[styles.due, lean, { color: ink(due, p.textSub) }]} numberOfLines={3}>
-          {t(due)}
-        </Text>
-      ) : null}
+    <View
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={[styles.lane, side === "left" ? styles.toWay : null, pale ? styles.pale : null]}
+    >
+      {mark ? <Badge label={t(markKey[mark])} tone={mark === "deleted" ? "fail" : "neutral"} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  bar: { gap: space.sm, paddingTop: space.xs, paddingBottom: space.sm },
+  bar: { gap: space.sm, paddingVertical: space.sm },
   choices: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -422,15 +437,14 @@ const styles = StyleSheet.create({
     marginVertical: space.xs,
     paddingBottom: space.sm,
   },
-  answer: { marginTop: space.xs },
+  answers: { gap: space.sm, marginTop: space.xs },
   row: { flexDirection: "row", alignItems: "center", gap: space.md, paddingTop: space.sm, paddingBottom: space.sm + 1 },
   way: { width: WAY, alignItems: "center", justifyContent: "center" },
-  lane: { width: LANE, gap: 2 },
-  mark: { fontSize: text.subline, fontWeight: "600" },
-  due: { fontSize: text.meta, lineHeight: 16 },
+  lane: { width: LANE },
+  due: { fontSize: text.meta },
+  pale: { opacity: 0.5 },
   // The left side's word leans on the arrow, as the right side's does from its side.
-  toWay: { textAlign: "right" },
-  loud: { fontWeight: "700" },
+  toWay: { alignItems: "flex-end" },
   file: { flex: 1, minWidth: 0, gap: 2 },
   tick: { flex: 1, minWidth: 0, minHeight: BUTTON_HEIGHT, flexDirection: "row", alignItems: "center", gap: space.sm },
   name: { fontSize: text.body, lineHeight: 20 },

@@ -360,14 +360,113 @@ body {
   box-shadow: var(--elevation), var(--hairline);
 }
 
-/* The preview's actions stick to the top of the scroller, on the fill of the
-   card they stand in, or on the page's ground where cards have none, so the
-   rows that scroll under them do not show through. */
-.al-plan-actions {
+/* The preview's headings stick to the top of the scroller and its buttons to
+   the bottom, on the fill of the card they stand in, or on the page's ground
+   where cards have none, so the rows that scroll under them do not show
+   through. */
+.al-plan-bar {
   background-color: var(--stone-surface);
 }
-:where(:root[data-layout="flat"]) .al-plan-actions {
+:where(:root[data-layout="flat"]) .al-plan-bar {
   background-color: var(--stone-ground);
+}
+
+/* A planned change as two sides with the way between them. The heading shares
+   the columns, and a narrow card puts the file's name above its two sides. */
+.al-plan-row,
+.al-plan-sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.25rem minmax(0, 1fr);
+  gap: 0.375rem 0.5rem;
+}
+.al-plan-sides > :last-child {
+  grid-column: 3;
+}
+.al-plan-row {
+  grid-template-areas: "pick pick pick" "left way right" "note note note";
+}
+.al-plan-row > [data-part="pick"] {
+  grid-area: pick;
+}
+.al-plan-row > [data-part="left"] {
+  grid-area: left;
+}
+.al-plan-row > [data-part="way"] {
+  grid-area: way;
+}
+.al-plan-row > [data-part="note"] {
+  grid-area: note;
+}
+.al-plan-row > [data-part="right"] {
+  grid-area: right;
+}
+@container (min-width: 48rem) {
+  .al-plan-row,
+  .al-plan-sides {
+    grid-template-columns: 1.125rem minmax(0, 1fr) minmax(9rem, 13rem) minmax(0, 1fr);
+    gap: 0.25rem 0.75rem;
+  }
+  .al-plan-sides > :first-child {
+    grid-column: 2;
+  }
+  .al-plan-sides > :last-child {
+    grid-column: 4;
+  }
+  .al-plan-row {
+    grid-template-areas: "pick left way right" "pick left note right";
+    grid-template-rows: 1fr auto;
+  }
+}
+
+/* A mark stands on its side's tile, whose fill a neutral badge shares. */
+.al-plan-mark .glim-badge--neutral {
+  background-color: var(--stone-surface3);
+}
+
+/* The buttons that speak for one side, each under or over that side. A narrow
+   card gives each half the row, without a glyph and on two lines, and what
+   speaks for both stands below them. */
+.al-plan-answers {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline-start: 1.875rem;
+}
+.al-plan-bar .al-plan-answers {
+  padding-inline-start: 0;
+}
+@container (width < 48rem) {
+  .al-plan-answers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline-start: 0;
+  }
+  .al-plan-bar .al-plan-answers {
+    flex: 1 1 100%;
+  }
+  .al-plan-answers .glim-btn {
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: var(--btn-h);
+    padding-block: 0.375rem;
+    --btn-pad-x: 0.625rem;
+  }
+  .al-plan-answers .glim-btn-label {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  .al-plan-answers .glim-btn:has(> .glim-btn-label) > .glim-btn-glyph {
+    display: none;
+  }
+  .al-plan-answers .al-plan-both {
+    grid-area: 2 / 1 / auto / span 2;
+    justify-self: center;
+    width: auto;
+  }
+  .al-plan-go .glim-btn {
+    min-width: var(--btn-w-xs);
+  }
 }
 
 /* A toast rises above the page actions, or it would lie on the button that
