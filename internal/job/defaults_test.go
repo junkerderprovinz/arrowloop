@@ -335,3 +335,14 @@ func TestThePhonesLanguageIsKeptWithTheSettings(t *testing.T) {
 		t.Errorf("the settings read back as %v (%v), want language fr", settings, err)
 	}
 }
+
+func TestThePhonesSpeedUnitIsKeptWithTheSettings(t *testing.T) {
+	cfg := write(t, `{"jobs": [{"name":"a",`+sides+`}]}`)
+	next, err := cfg.SaveSettings(map[string]any{"speedUnit": "bits"})
+	if err != nil {
+		t.Fatalf("save the unit: %v", err)
+	}
+	if settings, err := next.SettingsAsMap(); err != nil || settings["speedUnit"] != "bits" {
+		t.Errorf("the settings read back as %v (%v), want speedUnit bits", settings, err)
+	}
+}

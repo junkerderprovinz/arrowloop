@@ -76,6 +76,10 @@ type Config struct {
 	// backup carries this file. Empty means the phone's own.
 	Language string `json:"language,omitempty"`
 
+	// SpeedUnit is how the phone app shows a speed: "bits" for Mbit/s,
+	// "bytes" or empty for MB/s.
+	SpeedUnit string `json:"speedUnit,omitempty"`
+
 	// KeepJobOrder lists the jobs in the order the file holds them rather than
 	// by name. The interface sets it when somebody first moves a job.
 	KeepJobOrder bool `json:"keepJobOrder,omitempty"`
