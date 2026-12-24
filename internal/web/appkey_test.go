@@ -2,8 +2,13 @@ package web_test
 
 import (
 	"bytes"
+	"crypto/hmac"
+	"crypto/sha1"
+	"encoding/base32"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -11,6 +16,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/parleyport/kit/signin"
 
@@ -254,6 +260,99 @@ func TestAnAppWithoutASignInHasAPasswordOfItsOwn(t *testing.T) {
 		t.Errorf("removing it = %d %s", status, body)
 	}
 	box.Wait()
+}
+
+// The codes stand in for the password, so whoever only holds the unlocked
+// phone gets none.
+func TestAnAppWithoutASignInAsksForItsPasswordBeforeNewCodes(t *testing.T) {
+	h, box := boxServer(t, false)
+	c := sameSite()
+	if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/codes", ""); status != http.StatusConflict || !strings.Contains(body, "noPassword") {
+		t.Errorf("recovery codes without a password = %d %s", status, body)
+	}
+	if err := box.SetPassword(lockbox.AppAccount, "open sesame"); err != nil {
+		t.Fatal(err)
+	}
+	for _, sent := range []string{"", `{}`, `{"current":"wrong"}`} {
+		if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/codes", sent); status != http.StatusForbidden || !strings.Contains(body, "wrongPassword") {
+			t.Errorf("recovery codes for %q = %d %s", sent, status, body)
+		}
+	}
+	if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/codes", `{"current":"open sesame"}`); status != http.StatusOK || !strings.Contains(body, `"codes"`) {
+		t.Errorf("recovery codes with the password = %d %s", status, body)
+	}
+}
+
+// signedOff is a client nobody signed in on, on a server whose sign-in is
+// switched off while keyPassword stays set.
+func (h keyHarness) signedOff(t *testing.T, admin *http.Client) *http.Client {
+	t.Helper()
+	if status, body := sendKey(t, admin, h.srv, http.MethodPatch, signin.APIPrefix+"settings", `{"signIn":false}`); status != http.StatusOK {
+		t.Fatalf("switching the sign-in off = %d %s", status, body)
+	}
+	return sameSite()
+}
+
+func TestNewCodesAskForThePasswordWhileTheSignInIsOff(t *testing.T) {
+	h, _ := boxServer(t, true)
+	admin := sameSite()
+	if status, body := sendKey(t, admin, h.srv, http.MethodPut, signin.APIPrefix+"me/password", `{"next":"`+keyPassword+`"}`); status != http.StatusOK {
+		t.Fatalf("setting the password = %d %s", status, body)
+	}
+	c := h.signedOff(t, admin)
+	if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/codes", `{"current":"`+keyPassword+`"}`); status != http.StatusOK || !strings.Contains(body, `"codes"`) {
+		t.Errorf("recovery codes with the password = %d %s", status, body)
+	}
+	if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/codes", ""); status != http.StatusForbidden || !strings.Contains(body, "wrongPassword") {
+		t.Errorf("recovery codes without the password = %d %s", status, body)
+	}
+	for range 20 {
+		status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/codes", `{"current":"wrong"}`)
+		if status == http.StatusTooManyRequests && strings.Contains(body, "throttled") {
+			return
+		}
+		if status != http.StatusForbidden {
+			t.Fatalf("recovery codes with a wrong password = %d %s", status, body)
+		}
+	}
+	t.Error("guessing the password is never slowed down")
+}
+
+func TestNewCodesTakeThePasswordOfAnAccountWithTwoFactor(t *testing.T) {
+	h, _ := boxServer(t, true)
+	admin := sameSite()
+	if status, body := sendKey(t, admin, h.srv, http.MethodPut, signin.APIPrefix+"me/password", `{"next":"`+keyPassword+`"}`); status != http.StatusOK {
+		t.Fatalf("setting the password = %d %s", status, body)
+	}
+	_, body := sendKey(t, admin, h.srv, http.MethodPost, signin.APIPrefix+"me/totp", "{}")
+	var pending struct{ Secret string }
+	if err := json.Unmarshal([]byte(body), &pending); err != nil || pending.Secret == "" {
+		t.Fatalf("the second factor = %s, %v", body, err)
+	}
+	if status, body := sendKey(t, admin, h.srv, http.MethodPost, signin.APIPrefix+"me/totp/confirm", `{"code":"`+totpCode(t, pending.Secret)+`"}`); status != http.StatusOK {
+		t.Fatalf("confirming the second factor = %d %s", status, body)
+	}
+	c := h.signedOff(t, admin)
+	if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/codes", `{"current":"wrong"}`); status != http.StatusForbidden || !strings.Contains(body, "wrongPassword") {
+		t.Errorf("recovery codes with a wrong password = %d %s", status, body)
+	}
+	if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/codes", `{"current":"`+keyPassword+`"}`); status != http.StatusOK || !strings.Contains(body, `"codes"`) {
+		t.Errorf("recovery codes with the password = %d %s", status, body)
+	}
+}
+
+// totpCode is the code an authenticator app shows for secret (RFC 6238).
+func totpCode(t *testing.T, secret string) string {
+	t.Helper()
+	key, err := base32.StdEncoding.WithPadding(base32.NoPadding).DecodeString(strings.ReplaceAll(secret, " ", ""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	mac := hmac.New(sha1.New, key)
+	_ = binary.Write(mac, binary.BigEndian, time.Now().Unix()/30)
+	sum := mac.Sum(nil)
+	at := sum[len(sum)-1] & 0xf
+	return fmt.Sprintf("%06d", binary.BigEndian.Uint32(sum[at:at+4])&0x7fffffff%1000000)
 }
 
 func TestARestoreAsksForTheBackupsPassword(t *testing.T) {

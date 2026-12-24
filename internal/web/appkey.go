@@ -6,7 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/junkerderprovinz/arrowloop/internal/job"
@@ -15,6 +17,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
+	"github.com/junkerderprovinz/parleyport/kit/signin"
 )
 
 // The codes a backup with a password is refused with, so the interface can
@@ -77,7 +80,14 @@ func (s *Server) writeAppPassword(w http.ResponseWriter, r *http.Request) {
 // newRecoveryCodes answers with new codes in place of the ones before. Each
 // opens a copy of the settings once, like the password.
 func (s *Server) newRecoveryCodes(w http.ResponseWriter, r *http.Request) {
-	if !s.signedInMoments(w, r) {
+	var body struct {
+		Current string `json:"current"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 64<<10)).Decode(&body); err != nil && !errors.Is(err, io.EOF) {
+		writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
+		return
+	}
+	if !s.mayMakeCodes(w, r, body.Current) {
 		return
 	}
 	codes, err := s.Box.NewCodes()
@@ -91,6 +101,48 @@ func (s *Server) newRecoveryCodes(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusOK, map[string]any{"codes": codes})
+}
+
+// mayMakeCodes reports whether the visitor of r may have new recovery codes,
+// and answers when not. They open what the password opens, so where nobody
+// signs in the password itself is asked for.
+func (s *Server) mayMakeCodes(w http.ResponseWriter, r *http.Request, password string) bool {
+	if s.ownPassword() {
+		if !s.Box.AppPasswordFits(password) {
+			writeJSON(w, http.StatusForbidden, map[string]string{"code": "wrongPassword", "error": lockbox.ErrWrongPassword.Error()})
+			return false
+		}
+		return true
+	}
+	if v, ok := signin.From(r.Context()); !ok || v.Via != signin.ViaNoSignIn {
+		return s.signedInMoments(w, r)
+	}
+	return s.ownerPassword(w, r, password)
+}
+
+// ownerPassword checks the owner's password while the sign-in is off, and
+// answers when it is not the one.
+func (s *Server) ownerPassword(w http.ResponseWriter, r *http.Request, password string) bool {
+	_, err := s.SignIn.CheckPassword(r, "codes", "", password)
+	if err == nil {
+		return true
+	}
+	var no *signin.Refusal
+	if !errors.As(err, &no) {
+		writeError(w, http.StatusInternalServerError, err)
+		return false
+	}
+	if no.Code == "throttled" {
+		w.Header().Set("Retry-After", strconv.Itoa(int(math.Ceil(no.Retry.Seconds()))))
+		writeJSON(w, http.StatusTooManyRequests, map[string]string{"code": no.Code, "error": "too many wrong passwords, try again later"})
+		return false
+	}
+	// CheckPassword turns an account with two-factor down whatever the password.
+	if v, _ := signin.From(r.Context()); s.Box.Knows(v.Account, password) {
+		return true
+	}
+	writeJSON(w, http.StatusForbidden, map[string]string{"code": "wrongPassword", "error": lockbox.ErrWrongPassword.Error()})
+	return false
 }
 
 // downloadBackup hands out the setup as the automatic backups keep it: locked

@@ -168,7 +168,7 @@ func (b *Box) RemovePassword(account string) error {
 // ChangeAppPassword sets the password of an app without a sign-in, or removes
 // it when next is empty. current is the one in force, if there is one.
 func (b *Box) ChangeAppPassword(current, next string) error {
-	if !b.lock.Fits(AppAccount, current) {
+	if !b.AppPasswordFits(current) {
 		return ErrWrongPassword
 	}
 	if next == "" {
@@ -176,6 +176,13 @@ func (b *Box) ChangeAppPassword(current, next string) error {
 	}
 	return b.SetPassword(AppAccount, next)
 }
+
+// AppPasswordFits reports whether password is the one of an app without a
+// sign-in, as any is while there is none.
+func (b *Box) AppPasswordFits(password string) bool { return b.lock.Fits(AppAccount, password) }
+
+// Knows reports whether password is the one account set or signed in with last.
+func (b *Box) Knows(account, password string) bool { return b.lock.Is(account, password) }
 
 // NewCodes makes the recovery codes anew, as sealedkey does.
 func (b *Box) NewCodes() ([]string, error) { return b.key.NewCodes() }

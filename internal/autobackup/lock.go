@@ -112,6 +112,16 @@ func (l *Lock) Fits(account, password string) bool {
 	return err == nil && (!ok || have.Fits(password))
 }
 
+// Is reports whether password is the last one Set for account. Unlike Fits it
+// is false for an account that never set one.
+func (l *Lock) Is(account, password string) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	f, err := l.read()
+	have, ok := f.Locks[account]
+	return err == nil && ok && have.Fits(password)
+}
+
 // Lock locks doc, and returns it as it is while backups are not locked.
 func (l *Lock) Lock(doc []byte) ([]byte, error) {
 	l.mu.Lock()
