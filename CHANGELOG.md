@@ -34,6 +34,8 @@ The full notes for each release are in
 
 - **Changing the password of your `rclone.conf` while ArrowLoop runs no longer closes it.** It keeps working with the targets it knows and asks for the new password at the next start.
 - **New recovery codes ask for your password where nobody signs in.** The phone app and the desktop window handed them out without it, and with the sign-in switched off you couldn't make any.
+- **ArrowLoop asks for your password again after you sign out your other devices.** Doing that, changing the password or switching two-factor sign-in used to count as signing in anew, so the next protected step went through without the question.
+- **A stranger can't get in the way of your password reset.** Every reset code in the log stays valid for its ten minutes, even when someone asks for another one, and wrong codes only slow down the address they come from.
 - **A job name that is already taken shows up at the name field.** Pick the same folder twice on the phone, and the second job gets a number behind its name.
 - **Screen readers read the name of every text field on the phone.** They used to say only that there is a field.
 
