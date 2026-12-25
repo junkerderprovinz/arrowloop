@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { capitalized } from './capitalized'
+import { capitalized, uncapitalized } from './capitalized'
 
 describe('capitalized', () => {
   it('raises the first letter of a run count for a badge', () => {
@@ -14,5 +14,16 @@ describe('capitalized', () => {
 
   it('leaves a script without capitals as it is', () => {
     expect(capitalized('競合: 2', 'ja')).toBe('競合: 2')
+  })
+})
+
+describe('uncapitalized', () => {
+  it('lowers the first letter of a word for the middle of a line', () => {
+    expect(uncapitalized('Heute', 'de')).toBe('heute')
+    expect(uncapitalized('Σήμερα', 'el')).toBe('σήμερα')
+  })
+
+  it('leaves a script without capitals as it is', () => {
+    expect(uncapitalized('今日', 'ja')).toBe('今日')
   })
 })

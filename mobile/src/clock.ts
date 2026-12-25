@@ -2,7 +2,7 @@ import { getCalendars, getLocales } from "expo-localization";
 import { useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 
-import { capitalized } from "../../web/src/lib/capitalized";
+import { capitalized, uncapitalized } from "../../web/src/lib/capitalized";
 import { needsYear } from "../../web/src/lib/dayTime";
 import { dateLocale } from "../../web/src/lib/dateLocale";
 import { hourCycle } from "../../web/src/lib/hourCycle";
@@ -91,16 +91,26 @@ export function dayClock(iso: string, lang: string, t: T, now: Date = new Date()
   return t("list.when", { day, time });
 }
 
+/** dayClock for the middle of a line, as in "next run today, 18:13". */
+export function dayClockWithin(iso: string, lang: string, t: T, now: Date = new Date()): string {
+  if (Number.isNaN(new Date(iso).getTime())) return "-";
+  return t("list.when", { day: dayWithin(iso, lang, t, now), time: timeOf(iso, lang) });
+}
+
 /** The two halves of dayClock, for a place that shows the time apart from its day. */
 export function dayAndTime(iso: string, lang: string, t: T, now: Date = new Date()): { day: string; time: string } {
+  return { day: capitalized(dayWithin(iso, lang, t, now), lang), time: timeOf(iso, lang) };
+}
+
+/** A moment's day as it stands in the middle of a line. */
+function dayWithin(iso: string, lang: string, t: T, now: Date): string {
   const word = dayWord(new Date(iso), now);
-  const day =
-    word === "today"
-      ? t("list.today")
-      : word === "yesterday"
-        ? t("list.yesterday")
-        : capitalized(spelled(iso, lang, word === "weekday" ? { weekday: "long" } : dayDigits(new Date(iso), now)), lang);
-  return { day, time: spelled(iso, lang, { hour: "2-digit", minute: "2-digit" }) };
+  if (word === "today" || word === "yesterday") return uncapitalized(t(`list.${word}`), lang);
+  return spelled(iso, lang, word === "weekday" ? { weekday: "long" } : dayDigits(new Date(iso), now));
+}
+
+function timeOf(iso: string, lang: string): string {
+  return spelled(iso, lang, { hour: "2-digit", minute: "2-digit" });
 }
 
 /** A day as its number and short month, for the dates under a chart. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { dayTime } from './dayTime'
+import { dayTime, dayTimeWithin } from './dayTime'
 
 const now = new Date(2026, 9, 12, 9, 0)
 const en = ({ day, time }: { day: string; time: string }) => `${day}, ${time}`
@@ -28,5 +28,17 @@ describe('dayTime', () => {
 
   it('leaves the year out just after New Year', () => {
     expect(dayTime(new Date(2026, 11, 20, 3, 46), 'de', de, new Date(2027, 0, 3))).toBe('20.12., 03:46 Uhr')
+  })
+})
+
+describe('dayTimeWithin', () => {
+  it('writes the day as it stands in the middle of a line', () => {
+    expect(dayTimeWithin(new Date(2026, 9, 12, 3, 51), 'en-GB', en, now)).toBe('today, 03:51')
+    expect(dayTimeWithin(new Date(2026, 9, 11, 3, 48), 'de', de, now)).toBe('gestern, 03:48 Uhr')
+  })
+
+  it('leaves a weekday as the language writes it', () => {
+    expect(dayTimeWithin(new Date(2026, 9, 7, 4, 10), 'de', de, now)).toBe('Mittwoch, 04:10 Uhr')
+    expect(dayTimeWithin(new Date(2026, 9, 7, 4, 10), 'fr', en, now)).toBe('mercredi, 04:10')
   })
 })

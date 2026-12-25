@@ -21,7 +21,7 @@ import { openHistory } from './History'
 import { useEngineSettings } from './settings/engineSettings'
 import type { Finding } from '../lib/anomalies'
 import { api, type Job, type OpenConflict, type RunEvent, type Run } from '../lib/api'
-import { dayTime } from '../lib/dayTime'
+import { dayTime, dayTimeWithin } from '../lib/dayTime'
 import { useT, type TranslationKey } from '../lib/i18n'
 import { useNarrow } from '../lib/narrow'
 import { jobStatus } from '../lib/jobList'
@@ -219,7 +219,7 @@ function Summary({
 }) {
   const { t, locale } = useT()
   const { last, next } = lastAndNext(jobs)
-  const when = (at: string) => dayTime(at, locale, (p) => t('list.when', p))
+  const when = (at: string) => dayTimeWithin(at, locale, (p) => t('list.when', p))
   const go = (label: string, to: string) => ({ label, labelKey: null, onClick: () => navigate(to) })
   const needs: StatusNeed[] = [
     { count: failed, tone: 'fail', label: t('status.failed'), action: go(t('overview.need.show'), '/jobs') },
@@ -290,7 +290,7 @@ function JobLine({
   const narrow = useNarrow()
   const status = jobStatus(job, { held: !!held, conflict, notes: !!note })
   const startStop = useStartStop(job, onAnswered)
-  const when = (at: string) => dayTime(at, locale, (p) => t('list.when', p))
+  const when = (at: string) => dayTimeWithin(at, locale, (p) => t('list.when', p))
   // The status of a job that ran fine is already the time of that run.
   const last = status !== 'last' && job.recent[0]
   const next = job.nextRun && !job.disabled ? job.nextRun : ''

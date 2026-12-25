@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { capitalized } from "../../web/src/lib/capitalized";
 import { api, type DayCount } from "./api";
-import { dayClock, shortDay } from "./clock";
+import { dayClockWithin, shortDay } from "./clock";
 import { useT } from "./i18n";
 import { dayKey, runColumns } from "./runDays";
 import { softOn, space, text } from "./theme";
@@ -44,7 +44,7 @@ export function RunsBand({ job, latest }: { job?: string; latest?: string }) {
   const line = [
     t("stats.runs", { count: runs }),
     failed > 0 ? t("stats.failed", { count: failed }) : "",
-    latest ? t("jobs.lastRun", { when: dayClock(latest, lang, t) }) : "",
+    latest ? t("jobs.lastRun", { when: dayClockWithin(latest, lang, t) }) : "",
   ]
     .filter(Boolean)
     .join(" · ");

@@ -27,7 +27,7 @@ import { amount, type JobLearning } from '../lib/anomalies'
 import { useAnomaliesOn } from '../lib/anomalyModule'
 import { api, type Job, type Run, type RunEvent, type Touch } from '../lib/api'
 import { describeCadence, readCadence } from '../lib/cadence'
-import { dayTime } from '../lib/dayTime'
+import { dayTimeWithin } from '../lib/dayTime'
 import { sideName } from '../lib/entryLabel'
 import { useGoTo } from '../lib/goTo'
 import { useT } from '../lib/i18n'
@@ -295,7 +295,7 @@ export function JobHead({
   const { drives } = usePlaces()
   const narrow = useNarrow()
   const back = onBack ?? (() => goTo({ tab: 'jobs', job: '' }))
-  const when = (at: string) => dayTime(at, locale, (p) => t('list.when', p))
+  const when = (at: string) => dayTimeWithin(at, locale, (p) => t('list.when', p))
 
   return (
     <div data-new="job-page" className="al-key-row flex flex-wrap items-center gap-x-4 gap-y-3">

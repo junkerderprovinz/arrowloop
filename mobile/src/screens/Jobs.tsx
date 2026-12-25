@@ -15,7 +15,7 @@ import { api, type Config, type Job, type OtherInstance, type Remote, type Run }
 import { CardMenu, type CardAction, type CardEntry } from "../CardMenu";
 import { jobMenu } from "../jobMenu";
 import { ButtonRow } from "../buttonRow";
-import { clock, dayClock } from "../clock";
+import { clock, dayClockWithin } from "../clock";
 import { GLYPH, Glyph } from "../glyphs";
 import { markForSide } from "../jobMark";
 import { groupFindings, shortLine, type Finding } from "../../../web/src/lib/anomalies";
@@ -862,7 +862,7 @@ function JobCard({
   const hue = own ?? rowHue;
   const { p } = useTheme();
   const { wide } = useFrame();
-  const next = nextRunLine(job, (at) => dayClock(at, lang, t), t, lang);
+  const next = nextRunLine(job, (at) => dayClockWithin(at, lang, t), t, lang);
 
   const sides = (
     <>

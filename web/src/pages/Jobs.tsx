@@ -26,7 +26,7 @@ import type { Finding } from '../lib/anomalies'
 import { api, type Job, type OpenConflict, type OtherInstance, type Run, type RunEvent } from '../lib/api'
 import { hueVars } from '../lib/appearance'
 import { describeCadence, readCadence } from '../lib/cadence'
-import { dayTime } from '../lib/dayTime'
+import { dayTime, dayTimeWithin } from '../lib/dayTime'
 import { useReorder } from '../lib/dragLift'
 import { sideName } from '../lib/entryLabel'
 import { failureLine, sayFailure } from '../lib/failure'
@@ -586,7 +586,7 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
   const { drives } = usePlaces()
   const status = jobStatus(job, { held: !!held, conflict, notes: !!note })
   const cadence = readCadence(job.schedule ?? '', !!job.watch)
-  const next = nextRunLine(job, (at) => dayTime(at, locale, (p) => t('list.when', p)), t, locale)
+  const next = nextRunLine(job, (at) => dayTimeWithin(at, locale, (p) => t('list.when', p)), t, locale)
 
   return (
     <li
@@ -673,7 +673,7 @@ function JobRow({ job, hueIndex, own, held, note, conflict, event, onAnswered, m
       </span>
       {last && (
         <span className="glim-num hidden shrink-0 whitespace-nowrap text-subline text-stone-textSub sm:inline">
-          {t('jobs.lastRun', { when: dayTime(last.Finished, locale, (p) => t('list.when', p)) })}
+          {t('jobs.lastRun', { when: dayTimeWithin(last.Finished, locale, (p) => t('list.when', p)) })}
         </span>
       )}
       <JobButtons job={job} more={more} onAnswered={onAnswered} narrow={narrow} strip={<RunStrip runs={jobRunMarks(job, !!held)} text={runsText} />} />
@@ -741,7 +741,6 @@ function JobList({
   const { t, locale } = useT()
   const { drives } = usePlaces()
   const open = useOpenJob()
-  const when = (at: string) => dayTime(at, locale, (p) => t('list.when', p))
   const line = (job: Job, instance: string, other?: OtherInstance): Line => {
     const finished = job.recent[0]?.Finished
     return {
@@ -750,8 +749,8 @@ function JobList({
       name: job.name,
       way: `${sideName(job.left, drives)} ${ARROW[job.direction]} ${sideName(job.right, drives)}`,
       schedule: describeCadence(readCadence(job.schedule ?? '', !!job.watch), t),
-      next: job.nextRun && !job.disabled ? t('jobs.fact.next', { when: when(job.nextRun) }) : '',
-      last: finished ? when(finished) : '',
+      next: job.nextRun && !job.disabled ? t('jobs.fact.next', { when: dayTimeWithin(job.nextRun, locale, (p) => t('list.when', p)) }) : '',
+      last: finished ? dayTime(finished, locale, (p) => t('list.when', p)) : '',
       job,
       other,
     }
