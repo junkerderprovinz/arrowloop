@@ -20,4 +20,13 @@ describe('dayTime', () => {
   it('keeps the digits of an older date', () => {
     expect(dayTime(new Date(2026, 8, 28, 3, 46), 'de', de, now)).toBe('28.09., 03:46 Uhr')
   })
+
+  it('adds the year once the day alone could mean another one', () => {
+    expect(dayTime(new Date(2024, 9, 12, 3, 46), 'de', de, now)).toBe('12.10.2024, 03:46 Uhr')
+    expect(dayTime(new Date(2026, 1, 3, 3, 46), 'en-GB', en, now)).toBe('03/02/2026, 03:46')
+  })
+
+  it('leaves the year out just after New Year', () => {
+    expect(dayTime(new Date(2026, 11, 20, 3, 46), 'de', de, new Date(2027, 0, 3))).toBe('20.12., 03:46 Uhr')
+  })
 })

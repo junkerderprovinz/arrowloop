@@ -17,6 +17,7 @@ import { SubCard } from '../lib/glimstone/SubCard'
 import { actionName } from '../lib/actionName'
 import { actionLanes, dueKey, dueSide, markKey, takesAway, type Lanes, type Mark } from '../lib/actionLanes'
 import { leftOut, passedBy, toConfirm } from '../lib/confirmDeletes'
+import { bytes } from '../lib/bytes'
 import { dayTime } from '../lib/dayTime'
 import { allTo, canFlip, flippedLanes } from '../lib/flip'
 import {
@@ -439,7 +440,7 @@ function SideFile({
   losing: boolean
   faded: boolean
 }) {
-  const { t, locale } = useT()
+  const { t, lang, locale } = useT()
   const cut = file ? file.path.lastIndexOf('/') : -1
   const folder = file && cut > 0 ? file.path.slice(0, cut) : ''
   const ground = losing ? 'bg-statusFailBg' : 'bg-stone-surface2'
@@ -462,7 +463,7 @@ function SideFile({
           {folder && <span className="hidden @3xl:inline">{folder}{file?.version && ' · '}</span>}
           {file?.version && (
             <>
-              <Num>{bytes(file.version.size)}</Num>
+              <Num>{bytes(file.version.size, lang)}</Num>
               {' · '}
               <Num>{dayTime(file.version.mod, locale, (p) => t('list.when', p))}</Num>
             </>
@@ -566,7 +567,7 @@ function Answers({
 
 /** One side's version of a file both sides changed, as the preview and the conflicts tab show it. */
 export function Version({ side, version, newer }: { side: string; version?: SideVersion; newer: boolean }) {
-  const { t, locale } = useT()
+  const { t, lang, locale } = useT()
   if (!version) {
     return (
       <div className="text-subline text-stone-textMuted">
@@ -584,22 +585,10 @@ export function Version({ side, version, newer }: { side: string; version?: Side
         {version.path}
       </p>
       <p className="mt-0.5 text-subline text-stone-textMuted">
-        {t('conflict.size')}: <Num>{bytes(version.size)}</Num>
+        {t('conflict.size')}: <Num>{bytes(version.size, lang)}</Num>
         {' · '}
         {t('conflict.changed')}: <Num>{dayTime(version.mod, locale, (p) => t('list.when', p))}</Num>
       </p>
     </div>
   )
-}
-
-/** A readable size in binary steps, as file managers show it. */
-function bytes(n: number): string {
-  const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB']
-  let value = n
-  let unit = 0
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024
-    unit++
-  }
-  return `${unit === 0 ? value : value.toFixed(1)} ${units[unit]}`
 }

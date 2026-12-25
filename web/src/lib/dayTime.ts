@@ -1,10 +1,17 @@
 import { capitalized } from './capitalized'
 
+const HALF_A_YEAR = 182 * 86_400_000
+
+/** Whether a day and month alone could be read as the wrong year. */
+export function needsYear(at: Date, now: Date): boolean {
+  return Math.abs(now.getTime() - at.getTime()) > HALF_A_YEAR
+}
+
 /**
  * A moment as its day and time, spelled out where it is near: "Today, 03:51",
- * "Yesterday, 03:48", "Sunday, 04:10", and an older one with its digits. The
- * joining sentence comes from the table, since German adds "Uhr" and English
- * adds nothing.
+ * "Yesterday, 03:48", "Sunday, 04:10", and an older one with its digits, with
+ * the year when it is far off. The joining sentence comes from the table, since
+ * German adds "Uhr" and English adds nothing.
  */
 export function dayTime(
   when: string | Date,
@@ -23,7 +30,7 @@ export function dayTime(
   } else if (days > 1 && days < 7) {
     day = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(at)
   } else {
-    day = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' }).format(at)
+    day = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', ...(needsYear(at, now) && { year: 'numeric' }) }).format(at)
   }
   return join({ day: capitalized(day, locale), time })
 }

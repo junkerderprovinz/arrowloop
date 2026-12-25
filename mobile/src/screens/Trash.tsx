@@ -8,7 +8,7 @@ import { useT } from "../i18n";
 import type { JobsStack } from "../nav";
 import { space } from "../theme";
 import { Badge, Button, Caption, Card, Empty, Mono, Page, PickRow, Title } from "../ui";
-import { bytes } from "../usage";
+import { bytes } from "../../../web/src/lib/bytes";
 
 /**
  * Lists what a job moved into its bin and restores the rows tapped. Per-row
@@ -44,7 +44,7 @@ export function Trash() {
 
   // A large bin is answered with one page, so the count comes from `total`.
   const held = bin.total || items.length;
-  const size = bytes(items.reduce((n, e) => n + (e.size ?? 0), 0));
+  const size = bytes(items.reduce((n, e) => n + (e.size ?? 0), 0), lang);
 
   // Keyed by run and path, since one path can be in the bin once per run.
   const toggle = (id: string) =>

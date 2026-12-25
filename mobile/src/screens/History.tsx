@@ -39,7 +39,7 @@ import { clock } from "../clock";
 import { useFrame } from "../frame";
 import { FILE_COLUMNS, filesFit, RUN_COLUMNS, runsFit } from "../historyColumns";
 import { FileWay, RunSheet, type Opened } from "../runSheet";
-import { bytes } from "../usage";
+import { bytes } from "../../../web/src/lib/bytes";
 
 /**
  * The history tab: a list of runs, and a log of every file touched behind a
@@ -317,7 +317,7 @@ function FileLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void })
                     <Caption>{clock(item.When, lang)}</Caption>
                   </View>
                   <View style={{ width: FILE_COLUMNS.job }}>{item.Job ? <Caption>{item.Job}</Caption> : null}</View>
-                  <View style={{ width: FILE_COLUMNS.size }}>{item.Size ? <Caption>{bytes(item.Size)}</Caption> : null}</View>
+                  <View style={{ width: FILE_COLUMNS.size }}>{item.Size ? <Caption>{bytes(item.Size, lang)}</Caption> : null}</View>
                   <View style={styles.grow}>
                     <Mono>{item.Path}</Mono>
                     {note}
@@ -336,7 +336,7 @@ function FileLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void })
                     {way ? null : badge}
                     {item.Job ? <Caption>{item.Job}</Caption> : null}
                     <Caption>{clock(item.When, lang)}</Caption>
-                    {item.Size ? <Caption>{bytes(item.Size)}</Caption> : null}
+                    {item.Size ? <Caption>{bytes(item.Size, lang)}</Caption> : null}
                   </View>
                   {note}
                 </Press>

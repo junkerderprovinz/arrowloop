@@ -46,10 +46,10 @@ describe('the files a running log shows in transfer', () => {
 
 describe('how much of a file in transfer has arrived', () => {
   it('is its share of the size, beside the size', () => {
-    expect(arrived(photo('a.jpg', 3 * 1024 * 1024, 12 * 1024 * 1024), 'en')).toBe('25% · 12 MB')
+    expect(arrived(photo('a.jpg', 3 * 1024 * 1024, 12 * 1024 * 1024), 'en')).toBe('25% · 12\u00a0MB')
   })
 
   it('is the bytes so far where the service does not say how big the file is', () => {
-    expect(arrived(photo('a.jpg', 3 * 1024 * 1024, -1), 'en')).toBe('3.0 MB')
+    expect(arrived(photo('a.jpg', 3 * 1024 * 1024, -1), 'en')).toBe('3.0\u00a0MB')
   })
 })

@@ -20,7 +20,7 @@ import { readingAfter, type Reading } from "../previewReading";
 import { sidePair } from "../sides";
 import { RunProgress } from "../progress";
 import { mixHex, space, text } from "../theme";
-import { bytes } from "../usage";
+import { bytes } from "../../../web/src/lib/bytes";
 import { useEngineStream } from "../useEngine";
 import { Badge, Button, Caption, Card, Empty, GlyphTile, ListEnd, ListPiece, ListTop, MovingList, Page, Press, SelectMark, useSideRoom, useTheme } from "../ui";
 
@@ -286,7 +286,7 @@ function PlanRow({
         ? t("preview.asPlanned", { path: actionName(action) })
         : t("preview.flip", { path: actionName(action) });
   const quiet = row.versions.map(({ side, version }) => {
-    const said = `${clock(version.mod, lang)} · ${bytes(version.size)}`;
+    const said = `${clock(version.mod, lang)} · ${bytes(version.size, lang)}`;
     return row.versions.length > 1 ? `${sideOf(side)}: ${said}` : said;
   });
 

@@ -15,10 +15,10 @@ const space = { code: 'notEnoughSpace', params: { side: 'right', free: '16384', 
 describe('a failed run in words', () => {
   it('says why there was no room, with its figures in the language', () => {
     expect(sayFailure(tooFull, space, tIn(de), 'de')).toEqual({
-      said: 'Am Ziel (rechts) sind 16 KB frei, dieser Auftrag würde mindestens 29 GB schreiben.',
+      said: 'Am Ziel (rechts) sind 16\u00a0KB frei, dieser Auftrag würde mindestens 29\u00a0GB schreiben.',
     })
     expect(sayFailure(tooFull, space, tIn(en), 'en').said).toBe(
-      'The destination (right) has 16 KB free, and this job would write at least 29 GB.',
+      'The destination (right) has 16\u00a0KB free, and this job would write at least 29\u00a0GB.',
     )
   })
 

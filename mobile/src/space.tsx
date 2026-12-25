@@ -135,11 +135,11 @@ export function ReachBadge({ reach, inRow }: { reach: Reach | undefined; inRow?:
  * end, or nothing when the target gave no figure.
  */
 export function Room({ room, hue }: { room: Room; hue?: string }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { p } = useTheme();
   // An unreachable target already shows a badge on its card.
   if (!room || unreachable(room) || room === "gone") return null;
-  const shown = usageShown(room, t);
+  const shown = usageShown(room, t, lang);
   if (!shown) return null;
   const fill = { fine: hue, filling: p.warnSolid, full: p.failSolid };
   return (

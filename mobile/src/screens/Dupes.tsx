@@ -7,7 +7,7 @@ import { useT } from "../i18n";
 import type { JobsStack } from "../nav";
 import { space, text } from "../theme";
 import { Badge, Button, Caption, Card, Empty, Mono, Page, useTheme } from "../ui";
-import { bytes } from "../usage";
+import { bytes } from "../../../web/src/lib/bytes";
 
 /**
  * Lists content found in more than one place on one side of a job, as the
@@ -17,7 +17,7 @@ import { bytes } from "../usage";
  */
 export function Dupes() {
   const route = useRoute<RouteProp<JobsStack, "Dupes">>();
-  const { t } = useT();
+  const { t, lang } = useT();
   const { p } = useTheme();
   const { name: job, places } = route.params;
 
@@ -60,7 +60,7 @@ export function Dupes() {
       {found && found.groups.length === 0 ? <Empty art="nothing" title={t("dupes.none", { scanned: found.scanned })} /> : null}
 
       {found && found.groups.length > 0 ? (
-        <Caption>{t("dupes.summary", { sets: found.groups.length, wasted: bytes(found.wasted), scanned: found.scanned })}</Caption>
+        <Caption>{t("dupes.summary", { sets: found.groups.length, wasted: bytes(found.wasted, lang), scanned: found.scanned })}</Caption>
       ) : null}
 
       {/* Without this, a target that cannot hash would read as nothing more to find. */}
@@ -72,7 +72,7 @@ export function Dupes() {
         <Card key={group.hash}>
           <View style={styles.head}>
             <Badge label={`${group.paths.length}×`} tone="warn" />
-            <Caption>{t("dupes.each", { size: bytes(group.size), wasted: bytes(group.wasted) })}</Caption>
+            <Caption>{t("dupes.each", { size: bytes(group.size, lang), wasted: bytes(group.wasted, lang) })}</Caption>
           </View>
           {group.paths.map((path) => (
             <Mono key={path}>{path}</Mono>

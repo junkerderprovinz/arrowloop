@@ -34,7 +34,7 @@ function touchTone(e: Touch): 'warn' | 'fail' | 'neutral' {
  * `columns` lays the cells out in the order and widths of the list's head.
  */
 export function TouchRow({ touch: e, withJob, columns }: { touch: Touch; withJob?: boolean; columns?: Columns }) {
-  const { t, locale } = useT()
+  const { t, lang, locale } = useT()
   const spell = useSpelling()
   const { jobs, drives } = usePlaces()
   // The sides around it and the arrow say where, so the badge only says what.
@@ -110,7 +110,7 @@ export function TouchRow({ touch: e, withJob, columns }: { touch: Touch; withJob
         </span>
       )}
       <span style={columns?.cell('size')} className={`w-14 shrink-0 whitespace-nowrap tabular-nums text-stone-textMuted max-sm:hidden${grid}`}>
-        {e.Size > 0 ? bytes(e.Size) : ''}
+        {e.Size > 0 ? bytes(e.Size, lang) : ''}
       </span>
       {/* A long path wraps rather than losing its end outside the grid; in it
           the whole path is in the bubble. */}

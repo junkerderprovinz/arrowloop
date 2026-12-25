@@ -68,7 +68,7 @@ describe('runLog', () => {
       'Connection lost: 2',
       'Already the same on both sides: 120',
       'Files: 1,204',
-      'Transferred: 1.6 MB',
+      'Transferred: 1.6\u00a0MB',
     ])
   })
 

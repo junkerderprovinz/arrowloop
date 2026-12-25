@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 
 import { capitalized } from "../../web/src/lib/capitalized";
+import { needsYear } from "../../web/src/lib/dayTime";
 import { dateLocale } from "../../web/src/lib/dateLocale";
 import { hourCycle } from "../../web/src/lib/hourCycle";
 import { exactMoment } from "../../web/src/lib/reasonText";
@@ -50,6 +51,11 @@ export function useClockLayout(): string {
   return useSyncExternalStore(subscribe, () => `${uses24}/${region}`);
 }
 
+/** The digits of a date, with the year where the day and month alone could mean another one. */
+function dayDigits(at: Date, now: Date): Intl.DateTimeFormatOptions {
+  return { day: "2-digit", month: "2-digit", ...(needsYear(at, now) && { year: "numeric" }) };
+}
+
 /** A moment in the app's language, laid out the way the phone's region and clock show it. */
 function spelled(iso: string, lang: string, parts: Intl.DateTimeFormatOptions): string {
   const at = new Date(iso);
@@ -67,10 +73,10 @@ function spelled(iso: string, lang: string, parts: Intl.DateTimeFormatOptions): 
  * Formats a moment as an absolute date and time in the app's language. A
  * relative "5 minutes ago" would need each unit's plural forms, which Hermes'
  * Intl cannot supply, and it cannot express a time in the future such as the
- * next run.
+ * next run. A date that is far off carries its year.
  */
-export function clock(iso: string, lang: string): string {
-  return spelled(iso, lang, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+export function clock(iso: string, lang: string, now: Date = new Date()): string {
+  return spelled(iso, lang, { ...dayDigits(new Date(iso), now), hour: "2-digit", minute: "2-digit" });
 }
 
 /**
@@ -93,7 +99,7 @@ export function dayAndTime(iso: string, lang: string, t: T, now: Date = new Date
       ? t("list.today")
       : word === "yesterday"
         ? t("list.yesterday")
-        : capitalized(spelled(iso, lang, word === "weekday" ? { weekday: "long" } : { day: "2-digit", month: "2-digit" }), lang);
+        : capitalized(spelled(iso, lang, word === "weekday" ? { weekday: "long" } : dayDigits(new Date(iso), now)), lang);
   return { day, time: spelled(iso, lang, { hour: "2-digit", minute: "2-digit" }) };
 }
 

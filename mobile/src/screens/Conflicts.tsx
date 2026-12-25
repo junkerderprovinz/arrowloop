@@ -7,7 +7,7 @@ import { useT, type TranslationKey } from "../i18n";
 import { fullClock } from "../clock";
 import { sidePair } from "../sides";
 import { SideRow, sideMark } from "../sideRow";
-import { bytes } from "../usage";
+import { bytes } from "../../../web/src/lib/bytes";
 import { mixHex, softOn, space, text } from "../theme";
 import { useReadAgain } from "../useEngine";
 import { CONFLICT_KINDS, conflictKey, conflictKind, decisionsByJob, newerSide, type ConflictKind } from "../../../web/src/lib/conflicts";
@@ -172,7 +172,7 @@ export function Conflicts() {
                         {newer === side ? <Badge label={t("conflict.newer")} tone="accent" /> : null}
                       </View>
                       {job ? <SideRow path={job[side]} mark={sideMark(job[side], remotes)} /> : null}
-                      <Pair label={t("conflict.size")} value={marked(bytes(c[side].size), c.left.size !== c.right.size)} />
+                      <Pair label={t("conflict.size")} value={marked(bytes(c[side].size, lang), c.left.size !== c.right.size)} />
                       <Pair label={t("conflict.changed")} value={marked(fullClock(c[side].mod, lang), c.left.mod !== c.right.mod)} />
                       <Pair label={t("conflict.namedNow")} value={marked(nameOf(c[side].path), nameOf(c.left.path) !== nameOf(c.right.path))} />
                       <ButtonRow>

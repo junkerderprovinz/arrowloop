@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { bytes } from "../../web/src/lib/bytes";
 import { entryLabel, transferLabel } from "../../web/src/lib/entryLabel";
 import type { Job, Moving } from "./api";
 import { Glyph } from "./glyphs";
@@ -7,7 +8,6 @@ import { useT } from "./i18n";
 import { animateNext, useMotion } from "./motion";
 import { STEPS_KEPT, type Progress } from "./progress";
 import { remoteOf } from "./sides";
-import { bytes } from "./usage";
 import { space, text } from "./theme";
 import { Caption, Meter, Press, SubCard, useHue, useTheme } from "./ui";
 
@@ -134,7 +134,7 @@ function Row({ line, job, index, onOpen }: { line: Line; job: Job | undefined; i
   const facts = [label, line.job];
   // The share done stands beside the name; where the service did not say how
   // big the file is, what has arrived so far stands here instead.
-  if (moving) facts.push(bytes(sized ? moving.size : moving.bytes));
+  if (moving) facts.push(bytes(sized ? moving.size : moving.bytes, lang));
 
   return (
     <Press onPress={onOpen} accessibilityRole="button" style={styles.row}>

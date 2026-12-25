@@ -94,6 +94,29 @@ describe('the preview', () => {
     }
   })
 
+  it('gives a file its size in the units the rest of the app uses', async () => {
+    planned = () =>
+      Promise.resolve({
+        ...plan,
+        actions: [
+          {
+            path: 'plan.pdf',
+            kind: 'copy',
+            from: 'left',
+            to: 'right',
+            reason: { code: 'newOnSide' } as never,
+            left: { path: 'plan.pdf', size: 1200000, mod: '2026-12-01T10:00:00Z' },
+          },
+        ],
+      } as Plan)
+    try {
+      render(<Preview job="docs" onDone={() => undefined} />)
+      expect(part(await rowOf('plan.pdf'), 'left').textContent).toContain('1.1\u00a0MB')
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+
   it('keeps to its own job and leaves the runs to the job page', async () => {
     planned = () => new Promise(() => undefined)
     try {
@@ -352,9 +375,9 @@ describe('the sides of a plan', () => {
     try {
       render(<Preview job="docs" onDone={() => undefined} />)
       const row = await rowOf('report.docx')
-      expect(part(row, 'left').textContent).toContain('5 B')
+      expect(part(row, 'left').textContent).toContain('5\u00a0B')
       expect(part(row, 'left').textContent).not.toContain('Newer')
-      expect(part(row, 'right').textContent).toContain('6 B')
+      expect(part(row, 'right').textContent).toContain('6\u00a0B')
       expect(part(row, 'right').textContent).toContain('Newer')
     } finally {
       planned = () => Promise.resolve(plan)

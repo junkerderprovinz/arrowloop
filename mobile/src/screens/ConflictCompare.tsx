@@ -11,7 +11,7 @@ import { Glyph } from "../glyphs";
 import { useT } from "../i18n";
 import type { ConflictsStack, Nav } from "../nav";
 import { mixHex, softOn, space, text } from "../theme";
-import { bytes } from "../usage";
+import { bytes } from "../../../web/src/lib/bytes";
 import { Badge, Body, Button, Caption, Card, Choice, InfoBubble, Mono, Pair, Press, useSideRoom, useTheme } from "../ui";
 import { useWaiting } from "../waiting";
 
@@ -111,7 +111,7 @@ function Versions({ got, place, newer }: { got: Comparison; place: (side: Side) 
   if (view === "text") return <TextDiff left={got.left.text ?? ""} right={got.right.text ?? ""} place={place} />;
   if (view === "picture") return <Pictures got={got} place={place} newer={newer} />;
   const large = SIDES.map((s) => got[s]).find((v) => v.tooLarge);
-  const rows = detailRows(got, { size: bytes, when: (iso) => fullClock(iso, lang) });
+  const rows = detailRows(got, { size: (n) => bytes(n, lang), when: (iso) => fullClock(iso, lang) });
   return (
     <>
       <Card>
@@ -120,7 +120,7 @@ function Versions({ got, place, newer }: { got: Comparison; place: (side: Side) 
           <View style={styles.grow}>
             <Body>{large ? t("compare.tooLarge") : t("compare.noLines")}</Body>
           </View>
-          {large ? <InfoBubble tip={t("compare.limit", { size: bytes(large.limit) })} /> : null}
+          {large ? <InfoBubble tip={t("compare.limit", { size: bytes(large.limit ?? 0, lang) })} /> : null}
         </View>
       </Card>
       <Card>
@@ -170,7 +170,7 @@ function Pictures({ got, place, newer }: { got: Comparison; place: (side: Side) 
       />
       <Card>
         {newer === shown ? <Badge label={t("conflict.newer")} tone="accent" /> : null}
-        <Pair label={t("conflict.size")} value={<Marked value={bytes(v.size)} differs={got.left.size !== got.right.size} />} />
+        <Pair label={t("conflict.size")} value={<Marked value={bytes(v.size, lang)} differs={got.left.size !== got.right.size} />} />
         <Pair label={t("conflict.changed")} value={<Marked value={fullClock(v.mod, lang)} differs={got.left.mod !== got.right.mod} />} />
       </Card>
     </>

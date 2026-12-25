@@ -51,7 +51,7 @@ describe('the runs in History', () => {
     listed = [run({ Copied: 3, Moved: 1, Trashed: 2, Conflicts: 5, Skipped: 4, Bytes: 2.2 * 1024 ** 3 })]
     page()
     expect((await runButton('photos')).textContent).toContain(
-      '3 copied· 1 moved· 2 to the trash· 5 conflicts· 4 left for later· 2.2 GB transferred',
+      '3 copied· 1 moved· 2 to the trash· 5 conflicts· 4 left for later· 2.2\u00a0GB transferred',
     )
   })
 

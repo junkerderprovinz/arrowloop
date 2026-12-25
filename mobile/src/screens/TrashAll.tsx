@@ -4,7 +4,7 @@ import { ButtonRow } from "../buttonRow";
 import { dated } from "../clock";
 import { useT } from "../i18n";
 import { jobSides } from "../sides";
-import { bytes } from "../usage";
+import { bytes } from "../../../web/src/lib/bytes";
 import { useReadAgain } from "../useEngine";
 import { failureLine } from "../../../web/src/lib/failure";
 import { byJob, trashTotals } from "../../../web/src/lib/trashView";
@@ -95,7 +95,7 @@ export function TrashAll() {
         <Caption>
           {totals.entries === 0
             ? t(side ? "trash.empty" : "trash.nothing")
-            : t("trash.holding", { count: totals.entries, size: bytes(totals.bytes) })}
+            : t("trash.holding", { count: totals.entries, size: bytes(totals.bytes, lang) })}
         </Caption>
         {/* The job chips need two jobs to choose between. */}
         {names.length > 1 ? (
@@ -116,7 +116,7 @@ export function TrashAll() {
                 <Caption>{t("trash.unread", { error: failureLine(bin.error, bin.failure, t, lang) })}</Caption>
               ) : (
                 <>
-                  <Caption>{t("trash.holding", { count: bin.total, size: bytes(bin.bytes) })}</Caption>
+                  <Caption>{t("trash.holding", { count: bin.total, size: bytes(bin.bytes, lang) })}</Caption>
                   {bin.entries.slice(0, 200).map((item) => {
                     const key = itemKey(bin, item);
                     const on = chosen.has(key);
@@ -138,7 +138,7 @@ export function TrashAll() {
                         }
                       >
                         <Mono>{item.path}</Mono>
-                        <Caption>{`${bytes(item.size)} · ${item.filed ? dated(item.filed, lang) : t("trash.unknownAge")}`}</Caption>
+                        <Caption>{`${bytes(item.size, lang)} · ${item.filed ? dated(item.filed, lang) : t("trash.unknownAge")}`}</Caption>
                       </PickRow>
                     );
                   })}

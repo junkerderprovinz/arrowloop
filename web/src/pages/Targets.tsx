@@ -436,7 +436,7 @@ function RemoteRow({
           {notDeleted}
         </p>
       )}
-      {usage && <UsageBar usage={usage} label={space(usage, t)} />}
+      {usage && <UsageBar usage={usage} label={space(usage, t, lang)} />}
     </ConnectionRow>
   )
 }
@@ -461,13 +461,13 @@ function UsageBar({ usage, label }: { usage: Usage; label: string }) {
  * How full a target is, in words, as far as the target said. A bucket store
  * with no quota says nothing rather than a figure at zero.
  */
-function space(usage: Usage, t: ReturnType<typeof useT>['t']): string {
+function space(usage: Usage, t: ReturnType<typeof useT>['t'], lang: string): string {
   if (!usage.supported) return ''
   const total = usage.total
   const used = usage.used ?? (total !== undefined && usage.free !== undefined ? total - usage.free : undefined)
-  if (usage.free !== undefined && total !== undefined) return t('targets.spaceFree', { free: bytes(usage.free), total: bytes(total) })
-  if (used !== undefined) return t('targets.spaceUsed', { used: bytes(used) })
-  if (total !== undefined) return t('targets.spaceTotal', { total: bytes(total) })
+  if (usage.free !== undefined && total !== undefined) return t('targets.spaceFree', { free: bytes(usage.free, lang), total: bytes(total, lang) })
+  if (used !== undefined) return t('targets.spaceUsed', { used: bytes(used, lang) })
+  if (total !== undefined) return t('targets.spaceTotal', { total: bytes(total, lang) })
   return ''
 }
 

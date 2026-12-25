@@ -69,7 +69,7 @@ export function Trash({
   /** Reads a job's trash with its VPN brought up, for a side left unchecked. */
   onCheck: (job: string) => void
 }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const push = useToast()
   const [days, setDays] = useState(30)
   /** The sides whose old entries the window is about to delete. */
@@ -162,7 +162,7 @@ export function Trash({
     .filter((group) => group.sides.length > 0)
   const holding = (sides: TrashSide[]) => {
     const { entries, bytes: size } = trashTotals(sides)
-    return { count: entries, detail: entries === 0 ? t('trash.nothing') : t('trash.holding', { count: entries, size: bytes(size) }) }
+    return { count: entries, detail: entries === 0 ? t('trash.nothing') : t('trash.holding', { count: entries, size: bytes(size, lang) }) }
   }
   const jobHead: Head = {
     id: 'job',
@@ -342,7 +342,7 @@ function SideList({
         <h3 className="glim-eyebrow">{t(side.side === 'left' ? 'edit.left' : 'edit.right')}</h3>
         {!side.error && !side.unchecked && (
           <span className="glim-num text-meta text-stone-textMuted">
-            {t('trash.holding', { count: side.total, size: bytes(side.bytes) })}
+            {t('trash.holding', { count: side.total, size: bytes(side.bytes, lang) })}
           </span>
         )}
         {!side.error && !side.unchecked && (
@@ -386,7 +386,7 @@ function SideList({
                   />
                 </span>
                 <span className="w-20 shrink-0 whitespace-nowrap text-stone-textMuted max-sm:hidden">
-                  <Num>{bytes(e.size)}</Num>
+                  <Num>{bytes(e.size, lang)}</Num>
                 </span>
                 {/* No date when the run id cannot be read; such an entry is never
                     pruned by age. */}

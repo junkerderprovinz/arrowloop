@@ -19,7 +19,7 @@ const FIND_ON = { left: 'dupes.findOnLeft', right: 'dupes.findOnRight' } as cons
  * The search hashes much of the tree, so it runs only when asked.
  */
 export function DupesPanel({ job }: { job: string }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [side, setSide] = useState<'left' | 'right'>('left')
   const [found, setFound] = useState<Duplicates | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -64,7 +64,7 @@ export function DupesPanel({ job }: { job: string }) {
         <p className="text-subline text-stone-textMuted">
           {t('dupes.summary', {
             sets: found.groups.length,
-            wasted: bytes(found.wasted),
+            wasted: bytes(found.wasted, lang),
             scanned: found.scanned,
           })}
         </p>
@@ -83,7 +83,7 @@ export function DupesPanel({ job }: { job: string }) {
               <div className="flex items-baseline gap-2 text-subline">
                 <Badge tone="warn">{g.paths.length}&times;</Badge>
                 <span className="tabular-nums text-stone-textMuted">
-                  {t('dupes.each', { size: bytes(g.size), wasted: bytes(g.wasted) })}
+                  {t('dupes.each', { size: bytes(g.size, lang), wasted: bytes(g.wasted, lang) })}
                 </span>
               </div>
               <ul className="flex flex-col gap-0.5 ps-6">

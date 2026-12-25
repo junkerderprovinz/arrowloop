@@ -12,12 +12,12 @@ const run = (over: Partial<Run>): Run => ({
 
 test("a run's line says what it sent, written the way the reader's language writes numbers", () => {
   const line = runFigures(run({ Copied: 3, Bytes: 2.2 * 1024 ** 3 }), translator(de), "de");
-  assert.deepEqual(line, ["kopiert: 3", "übertragen: 2,2 GB"]);
+  assert.deepEqual(line, ["kopiert: 3", "übertragen: 2,2\u00a0GB"]);
 });
 
 test("a run's line reads the same in English", () => {
   const line = runFigures(run({ Copied: 1, Moved: 2, Bytes: 1536 }), translator(en), "en");
-  assert.deepEqual(line, ["copied: 1", "moved: 2", "transferred: 1.5 KB"]);
+  assert.deepEqual(line, ["copied: 1", "moved: 2", "transferred: 1.5\u00a0KB"]);
 });
 
 test("a run that sent nothing says nothing about bytes", () => {
