@@ -202,9 +202,9 @@ class StartJobActivity : Activity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     /**
-     * GlimStone's palette for the screens drawn without React Native, from
-     * src/theme.ts, with the look the app last handed over: the theme, OLED,
-     * the accent and its ink for either look, the card radius and the lock.
+     * GlimStone's palette for the screens drawn without React Native, as the
+     * app last handed it over (src/pluginLook.ts): the theme, OLED, the
+     * colours of either look, the card radius and the lock.
      */
     class Look(
         val light: Boolean,
@@ -242,12 +242,13 @@ class StartJobActivity : Activity() {
                 val radius = saved.optInt("radius", DEFAULT_RADIUS).coerceIn(0, 32)
                 val leaf = saved.optBoolean("leaf")
                 val lock = saved.optBoolean("lock")
-                // background, surface, hover, text, textSub
-                val ramp = when {
+                val plain = when {
                     light -> listOf("#f4f4f4", "#ffffff", "#e0e0e0", "#161616", "#525252")
                     saved.optBoolean("oled") -> listOf("#000000", "#161616", "#232323", "#f4f4f4", "#c6c6c6")
                     else -> listOf("#161616", "#262626", "#353535", "#f4f4f4", "#c6c6c6")
-                }.map(Color::parseColor)
+                }
+                val ramp = listOf("background", "surface", "hover", "text", "textSub")
+                    .zip(plain) { name, fallback -> color(tone?.optString(name), fallback) }
                 return Look(light, ramp[0], ramp[1], ramp[2], ramp[3], ramp[4], accent, ink, radius, leaf, lock)
             }
         }

@@ -1,13 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { pluginLook } from "./pluginLook.ts";
+import { RAMPS, stoneStep, type Step } from "./stone.ts";
 
-const base = { theme: "system", oled: false, accent: "#1D99F3", lock: false, shape: "soft" } as const;
+const base = {
+  theme: "system",
+  oled: false,
+  accent: "#1D99F3",
+  tone: undefined,
+  toneStrength: "soft",
+  lock: false,
+  shape: "soft",
+} as const;
 
 test("the picker gets the accent the screens show, with its ink, for either look", () => {
   const look = pluginLook(base, undefined, 8);
-  assert.deepEqual(look.light, { accent: "#1D99F3", ink: "#161616" });
-  assert.deepEqual(look.dark, { accent: "#1D99F3", ink: "#161616" });
+  for (const { accent, ink } of [look.light, look.dark]) assert.deepEqual([accent, ink], ["#1D99F3", "#161616"]);
 });
 
 test("the system's colour differs between the two looks", () => {
@@ -29,4 +37,14 @@ test("the theme, OLED, the lock and the shape come along", () => {
   assert.equal(look.lock, true);
   assert.equal(look.leaf, true);
   assert.equal(look.radius, 20);
+});
+
+test("the stone comes along in the ground tone, black under OLED", () => {
+  const { light, dark } = pluginLook(base, undefined, 8);
+  assert.equal(dark.background, stoneStep(RAMPS.dark.background as Step, "#1D99F3", undefined, "soft"));
+  assert.equal(light.surface, stoneStep(RAMPS.light.surface, "#1D99F3", undefined, "soft"));
+  const warm = pluginLook({ ...base, tone: "#FCC419", toneStrength: "strong", oled: true }, undefined, 8).dark;
+  assert.equal(warm.background, "#000000");
+  assert.equal(warm.surface, stoneStep(RAMPS.oled.surface, "#1D99F3", "#FCC419", "strong"));
+  for (const color of Object.values(warm)) assert.match(color, /^#[0-9a-fA-F]{6}$/);
 });

@@ -46,6 +46,7 @@ The full notes for each release are in
 - **The phone app passes on its network and power as soon as it opens.** The first report could get lost while ArrowLoop was still starting. Until the next one came, jobs waiting for wifi or power looked ready to run, and runs due at the start kept waiting.
 - **Jobs that stay off mobile data notice when the phone leaves its wifi.** ArrowLoop could take up to four minutes to see the change, and a job starting in between could run over mobile data.
 - **"Add the current wifi" works as soon as the phone has joined it.** If the phone connected while the page was already open, the button stayed greyed out.
+- **The bar above a remote control window takes the colors of the app.** On the phone it was plain gray whatever your ground tone, and so was the list where Tasker and other apps pick a job.
 
 ## 3.4.1 - 2026-12-24
 
