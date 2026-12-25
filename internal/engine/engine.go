@@ -159,60 +159,26 @@ func Configure(ctx context.Context, opt Options) context.Context {
 // brakes against.
 func Prepare(ctx context.Context, ends apply.Ends, db *state.DB, opt Options) (*plan.Plan, plan.Options, error) {
 	compare := opt.Compare
-	fold, err := findFoldCase(ctx, ends, db, opt)
+	fold, err := recordedFoldCase(ctx, ends, db, opt)
 	if err != nil {
 		return nil, compare, err
 	}
-	compare.FoldCase = fold
-	if err := db.MatchCase(ctx, fold); err != nil {
-		return nil, compare, err
-	}
-
-	// The record is filtered exactly as the sides are, or a newly excluded
-	// path would read as a deletion.
-	shown := func(e state.Entry) bool {
-		return !opt.Exclude.Excluded(e.LeftPath) && !opt.Exclude.Excluded(e.RightPath)
-	}
-	visible, err := db.Matching(ctx, shown)
+	withDirs := opt.EmptyDirs && canHoldEmptyDirs(ends, opt)
+	l, err := listSides(ctx, ends, db, opt, fold, withDirs)
 	if err != nil {
 		return nil, compare, err
 	}
-	// A destination a copy left while its source changed is measured against
-	// what the copy left there, not against the agreement before it.
-	inFlux, err := db.SentInFlux(ctx)
-	if err != nil {
-		return nil, compare, err
-	}
-	for key, entry := range inFlux {
-		if shown(entry) {
-			visible[key] = entry
-		} else {
-			delete(visible, key)
+	// The sides are asked once they are listed, so a server that never answers
+	// has ended the run by then.
+	if found := listedFoldCase(ctx, ends, l.left, l.right, fold, opt); found != fold {
+		fold = found
+		if l, err = listSides(ctx, ends, db, opt, fold, withDirs); err != nil {
+			return nil, compare, err
 		}
 	}
+	compare.FoldCase = fold
+	left, right, visible := l.left, l.right, l.visible
 
-	withDirs := opt.EmptyDirs && canHoldEmptyDirs(ends, opt)
-	scanOpt := scan.Options{FoldCase: compare.FoldCase, Exclude: opt.Exclude, Dirs: withDirs}
-	left, leftOdd, err := readSide(ctx, plan.Left, ends.Left, scanOpt, len(visible))
-	if err != nil {
-		return nil, compare, err
-	}
-	if err := away(plan.Left, ends.Left, left, len(visible)); err != nil {
-		return nil, compare, err
-	}
-	// On a first run there is no record to measure against, and the left side
-	// is the best guess at what the right one holds.
-	expect := len(visible)
-	if expect == 0 {
-		expect = len(left.Files)
-	}
-	right, rightOdd, err := readSide(ctx, plan.Right, ends.Right, scanOpt, expect)
-	if err != nil {
-		return nil, compare, err
-	}
-	if err := away(plan.Right, ends.Right, right, len(visible)); err != nil {
-		return nil, compare, err
-	}
 	excluded := scan.LeaveOutExcluded(compare.FoldCase, left, right)
 	for key, entry := range visible {
 		if excluded(entry.LeftPath) || excluded(entry.RightPath) {
@@ -256,10 +222,71 @@ func Prepare(ctx context.Context, ends apply.Ends, db *state.DB, opt Options) (*
 	}
 
 	// The unread folders go first, since a report names only the first few.
-	p.Skipped = slices.Concat(unread, p.Skipped, leftOdd, rightOdd)
+	p.Skipped = slices.Concat(unread, p.Skipped, l.leftOdd, l.rightOdd)
 	p.PassedOver = sealed
 
 	return p, compare, nil
+}
+
+// listed is what the two sides hold and what the record says they agreed on,
+// all under the same kind of key.
+type listed struct {
+	left, right *scan.Listing
+	// leftOdd and rightOdd name what a side holds that cannot be synced.
+	leftOdd, rightOdd []plan.Skip
+	visible           map[string]state.Entry
+}
+
+// listSides reads both sides and the record, keyed the way pathid.Key does
+// under fold.
+func listSides(ctx context.Context, ends apply.Ends, db *state.DB, opt Options, fold, withDirs bool) (*listed, error) {
+	if err := db.MatchCase(ctx, fold); err != nil {
+		return nil, err
+	}
+	// The record is filtered exactly as the sides are, or a newly excluded
+	// path would read as a deletion.
+	shown := func(e state.Entry) bool {
+		return !opt.Exclude.Excluded(e.LeftPath) && !opt.Exclude.Excluded(e.RightPath)
+	}
+	visible, err := db.Matching(ctx, shown)
+	if err != nil {
+		return nil, err
+	}
+	// A destination a copy left while its source changed is measured against
+	// what the copy left there, not against the agreement before it.
+	inFlux, err := db.SentInFlux(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for key, entry := range inFlux {
+		if shown(entry) {
+			visible[key] = entry
+		} else {
+			delete(visible, key)
+		}
+	}
+
+	l := &listed{visible: visible}
+	scanOpt := scan.Options{FoldCase: fold, Exclude: opt.Exclude, Dirs: withDirs}
+	if l.left, l.leftOdd, err = readSide(ctx, plan.Left, ends.Left, scanOpt, len(visible)); err != nil {
+		return nil, err
+	}
+	if err := away(plan.Left, ends.Left, l.left, len(visible)); err != nil {
+		return nil, err
+	}
+	// On a first run there is no record to measure against, and the left side
+	// is the best guess at what the right one holds.
+	expect := len(visible)
+	if expect == 0 {
+		expect = len(l.left.Files)
+	}
+	if l.right, l.rightOdd, err = readSide(ctx, plan.Right, ends.Right, scanOpt, expect); err != nil {
+		return nil, err
+	}
+	if err := away(plan.Right, ends.Right, l.right, len(visible)); err != nil {
+		return nil, err
+	}
+	return l, nil
 }
 
 // passOverSealed takes the folders one side will not open, sealed by the

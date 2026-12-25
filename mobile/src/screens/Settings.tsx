@@ -1430,7 +1430,7 @@ export function Settings() {
             <ConfirmButton
               label={t("danger.removeAll")}
               glyph="IconTrash"
-              hint={holdings ? t("danger.confirm", holdings) : undefined}
+              hint={holdings ? t("danger.confirm", { jobs: holdings.jobs, targets: holdings.targets }) : undefined}
               verb="remove"
               busy={removing}
               shake={removeFailed}

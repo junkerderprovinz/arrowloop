@@ -68,11 +68,14 @@ func newFluxJob(t *testing.T) *fluxJob {
 	t.Helper()
 	ctx := context.Background()
 	root := t.TempDir()
+	// Asking the sides whether case counts would use up the lookups that
+	// writtenMeanwhile counts.
+	fold := false
 	j := &fluxJob{
 		left:  filepath.Join(root, "left"),
 		right: filepath.Join(root, "right"),
 		when:  time.Now().Add(-time.Hour).Truncate(time.Second),
-		opt:   engine.Options{Compare: plan.Options{ModWindow: 2 * time.Second}},
+		opt:   engine.Options{Compare: plan.Options{ModWindow: 2 * time.Second}, ForceFoldCase: &fold},
 	}
 	for _, d := range []string{j.left, j.right} {
 		if err := os.MkdirAll(d, 0o755); err != nil {

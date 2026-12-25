@@ -33,29 +33,6 @@ func (d *DB) foldsCase(ctx context.Context) (fold, known bool, err error) {
 	return v == strconv.FormatBool(true), true, nil
 }
 
-// Names returns up to limit paths of recorded files as the left or the right
-// side spells them.
-func (d *DB) Names(ctx context.Context, left bool, limit int) ([]string, error) {
-	column := "right_path"
-	if left {
-		column = "left_path"
-	}
-	rows, err := d.sql.QueryContext(ctx, `SELECT `+column+` FROM entries WHERE `+column+` != '' LIMIT ?`, limit)
-	if err != nil {
-		return nil, fmt.Errorf("read the recorded names: %w", err)
-	}
-	defer func() { _ = rows.Close() }()
-	var names []string
-	for rows.Next() {
-		var name string
-		if err := rows.Scan(&name); err != nil {
-			return nil, fmt.Errorf("read the recorded names: %w", err)
-		}
-		names = append(names, name)
-	}
-	return names, rows.Err()
-}
-
 // MatchCase keys the record the way pathid.Key does under fold. Rows left
 // under the other kind of key would read as files gone from both sides. Rows
 // that come to share a key are dropped, since a side that ignores case held

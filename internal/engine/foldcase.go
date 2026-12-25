@@ -9,47 +9,13 @@ import (
 	"github.com/rclone/rclone/fs"
 
 	"github.com/junkerderprovinz/arrowloop/internal/apply"
-	"github.com/junkerderprovinz/arrowloop/internal/plan"
+	"github.com/junkerderprovinz/arrowloop/internal/pathid"
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
 	"github.com/junkerderprovinz/arrowloop/internal/state"
 )
 
-// findFoldCase decides whether names are matched case-insensitively, one
-// answer for the whole job (see pathid.Key). A Windows share mounted on Linux
-// says that case counts when it does not, and so do phone storage, SFTP and a
-// paired device, so a side that says so is asked for one of its files under
-// another spelling. Where that settles nothing the record's own answer stands.
-func findFoldCase(ctx context.Context, ends apply.Ends, db *state.DB, opt Options) (bool, error) {
-	if opt.ForceFoldCase != nil {
-		return *opt.ForceFoldCase, nil
-	}
-	if caseInsensitive(ends.Left) || caseInsensitive(ends.Right) {
-		return true, nil
-	}
-	settled := true
-	for _, side := range []plan.Side{plan.Left, plan.Right} {
-		f := ends.Left
-		if side == plan.Right {
-			f = ends.Right
-		}
-		names, err := db.Names(ctx, side == plan.Left, 20)
-		if err != nil {
-			return false, err
-		}
-		fold, sure := opensAnyCase(ctx, f, names)
-		if fold {
-			return true, nil
-		}
-		settled = settled && sure
-	}
-	if settled {
-		return false, nil
-	}
-	return db.FoldsCase(ctx)
-}
-
-// recordedFoldCase is the answer the job's record is keyed by, for a look at
-// the record outside a run.
+// recordedFoldCase is what is known without asking a side: the job's own
+// answer, what the sides say about themselves, or how the record is keyed.
 func recordedFoldCase(ctx context.Context, ends apply.Ends, db *state.DB, opt Options) (bool, error) {
 	if opt.ForceFoldCase != nil {
 		return *opt.ForceFoldCase, nil
@@ -68,62 +34,55 @@ func caseInsensitive(f fs.Fs) bool {
 	return features != nil && features.CaseInsensitive
 }
 
+// listedFoldCase decides whether names are matched case-insensitively, one
+// answer for the whole job (see pathid.Key). A Windows share mounted on Linux
+// says that case counts when it does not, and so do phone storage, SFTP and a
+// paired device, so a side that says so is asked for one of its files under
+// another spelling. The listings are keyed by recorded, which stands where
+// that settles nothing.
+func listedFoldCase(ctx context.Context, ends apply.Ends, left, right *scan.Listing, recorded bool, opt Options) bool {
+	if opt.ForceFoldCase != nil || caseInsensitive(ends.Left) || caseInsensitive(ends.Right) {
+		return recorded
+	}
+	leftFolds, leftSure := opensAnyCase(ctx, ends.Left, left.Files, recorded)
+	if leftFolds {
+		return true
+	}
+	rightFolds, rightSure := opensAnyCase(ctx, ends.Right, right.Files, recorded)
+	if rightFolds {
+		return true
+	}
+	return recorded && (!leftSure || !rightSure)
+}
+
 // opensAnyCase reports whether f opens a file whatever the case of its name,
-// and whether that could be found out. names are files f is known to have
-// held. Object stores, and drives that keep two files under one name, know
-// their own answer and are not asked.
-func opensAnyCase(ctx context.Context, f fs.Fs, names []string) (fold, sure bool) {
+// and whether that could be found out. files is what f lists, with keys that
+// ignore case if folded. Object stores, and drives that keep two files under
+// one name, know their own answer and are not asked.
+func opensAnyCase(ctx context.Context, f fs.Fs, files scan.Side, folded bool) (fold, sure bool) {
 	if features := f.Features(); features.BucketBased || features.DuplicateFiles {
 		return false, true
 	}
-	for _, name := range append(names, sample(ctx, f)...) {
-		other, ok := respelled(name)
+	for _, file := range files {
+		other, ok := respelled(file.Path)
 		if !ok {
 			continue
 		}
-		file, err := f.NewObject(ctx, name)
-		if err != nil {
-			continue
-		}
-		same, err := f.NewObject(ctx, other)
-		if errors.Is(err, fs.ErrorObjectNotFound) {
+		if twin, listed := files[pathid.Key(other, folded)]; listed && twin.Path == other {
 			return false, true
 		}
-		if err != nil {
-			continue
+		_, err := f.NewObject(ctx, other)
+		if err == nil {
+			return true, true
 		}
-		return same.Size() == file.Size() && same.ModTime(ctx).Equal(file.ModTime(ctx)), true
+		if !errors.Is(err, fs.ErrorObjectNotFound) {
+			return false, false
+		}
+		// A file deleted since the listing is not found under any spelling.
+		_, err = f.NewObject(ctx, file.Path)
+		return false, err == nil
 	}
 	return false, false
-}
-
-// sample returns a few files of f, from its root or the first folders below.
-func sample(ctx context.Context, f fs.Fs) []string {
-	dir := ""
-	for range 5 {
-		entries, err := f.List(ctx, dir)
-		if err != nil {
-			return nil
-		}
-		var names []string
-		next := ""
-		for _, e := range entries {
-			_, isFile := e.(fs.Object)
-			switch {
-			case isFile && len(names) < 5:
-				if _, ok := respelled(e.Remote()); ok {
-					names = append(names, e.Remote())
-				}
-			case !isFile && next == "" && e.Remote() != scan.MetaDir:
-				next = e.Remote()
-			}
-		}
-		if len(names) > 0 || next == "" {
-			return names
-		}
-		dir = next
-	}
-	return nil
 }
 
 // respelled returns p with the letters of its file name in alternating case,
