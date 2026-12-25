@@ -22,6 +22,7 @@ function refuse(target: object, name: string) {
 }
 
 afterEach(() => {
+  window.location.hash = ''
   for (const [target, name, d] of [
     [window, 'localStorage', kept.local],
     [window, 'sessionStorage', kept.session],
@@ -47,6 +48,14 @@ describe('a page in an origin of its own', () => {
     expect(window.localStorage.getItem('arrowloop-theme')).toBeNull()
   })
 
+  it('starts in the look its address names', () => {
+    window.location.hash = 'theme=dark&lang=de'
+    refuse(window, 'localStorage')
+    standInForRefusedStorage()
+    expect(window.localStorage.getItem('arrowloop.theme')).toBe('dark')
+    expect(window.localStorage.getItem('arrowloop.lang')).toBe('de')
+  })
+
   it('keeps cookies in memory and lets an expired one go', () => {
     refuse(document, 'cookie')
     standInForRefusedStorage()
@@ -58,11 +67,13 @@ describe('a page in an origin of its own', () => {
   })
 
   it('leaves storage that works alone', () => {
+    window.location.hash = 'theme=dark&lang=de'
     const before = window.localStorage
     before.setItem('kept', 'yes')
     standInForRefusedStorage()
     expect(window.localStorage).toBe(before)
     expect(window.localStorage.getItem('kept')).toBe('yes')
+    expect(window.localStorage.getItem('arrowloop.theme')).toBeNull()
     before.removeItem('kept')
   })
 })

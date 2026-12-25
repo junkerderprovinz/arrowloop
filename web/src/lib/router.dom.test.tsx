@@ -59,3 +59,10 @@ it('puts the page into the address where the browser takes it', () => {
   expect(window.location.pathname).toBe(`${WINDOW}jobs`)
   expect(result.current.pathname).toBe('/jobs')
 })
+
+it('keeps the look the address names, for a page that loads again', () => {
+  window.location.hash = 'theme=dark&lang=de'
+  act(() => navigate('/jobs'))
+  expect(window.location.pathname).toBe(`${WINDOW}jobs`)
+  expect(window.location.hash).toBe('#theme=dark&lang=de')
+})

@@ -173,11 +173,23 @@ describe('the other instances', () => {
     render(<OtherInstances firstHue={0} lead={here} />)
     const window_ = await openWindow()
     const frame = await waitFor(() => window_.querySelector('iframe')!)
-    expect(frame.getAttribute('src')).toBe(`/remote/${'c'.repeat(40)}/WINDOWKEY/`)
+    expect(frame.getAttribute('src')).toMatch(new RegExp(`^/remote/${'c'.repeat(40)}/WINDOWKEY/#`))
     expect(frame.title).toBe('Cellar')
     expect(openInstance).toHaveBeenCalledWith('c'.repeat(40))
     expect(window_.classList.contains('al-modal-full')).toBe(true)
     expect(within(window_).queryByRole('button', { name: 'Run now' })).toBeNull()
+  })
+
+  it('hands the window the look and language shown here', async () => {
+    document.documentElement.setAttribute('data-theme', 'dark')
+    localStorage.setItem('glim-oled', '1')
+    instances.mockResolvedValue([cellar])
+    openInstance.mockResolvedValue(`/remote/${'c'.repeat(40)}/WINDOWKEY/`)
+    render(<OtherInstances firstHue={0} lead={here} />)
+    const window_ = await openWindow()
+    const frame = await waitFor(() => window_.querySelector('iframe')!)
+    expect(new URL(frame.src).hash).toBe('#theme=dark&lang=en&oled=1')
+    document.documentElement.removeAttribute('data-theme')
   })
 
   it('rings the window in the accent, so it is never taken for this instance', async () => {

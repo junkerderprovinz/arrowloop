@@ -1,8 +1,10 @@
 // A page another app of the fortress opens runs sandboxed, in an origin of its
 // own, where the browser throws on localStorage, sessionStorage and
 // document.cookie. Memory stands in for them there, so the interface works
-// and forgets everything when the tab closes. Where storage works this
-// changes nothing.
+// and forgets everything when the tab closes. It starts with the look the
+// page's address names. Where storage works this changes nothing.
+
+import { handedLook } from './windowLook'
 
 /** A Storage that lives as long as the page. */
 class MemoryStorage implements Storage {
@@ -41,7 +43,11 @@ function refused(read: () => unknown): boolean {
 export function standInForRefusedStorage(): void {
   for (const name of ['localStorage', 'sessionStorage'] as const) {
     if (refused(() => window[name].length)) {
-      Object.defineProperty(window, name, { value: new MemoryStorage(), configurable: true })
+      const memory = new MemoryStorage()
+      if (name === 'localStorage') {
+        for (const [key, value] of Object.entries(handedLook(window.location.hash))) memory.setItem(key, value)
+      }
+      Object.defineProperty(window, name, { value: memory, configurable: true })
     }
   }
   if (refused(() => document.cookie)) {

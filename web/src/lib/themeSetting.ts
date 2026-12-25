@@ -3,16 +3,16 @@
 // stylesheet has one source rather than an attribute and a media query that
 // disagree.
 
-export type ThemeChoice = 'dark' | 'light' | 'system'
+import { THEME_KEY } from './windowLook'
 
-const KEY = 'arrowloop.theme'
+export type ThemeChoice = 'dark' | 'light' | 'system'
 
 const deviceQuery = () => window.matchMedia?.('(prefers-color-scheme: light)')
 
 /** Nothing stored means System, which is also where a new install starts. */
 export function storedTheme(): ThemeChoice {
   try {
-    const stored = localStorage.getItem(KEY)
+    const stored = localStorage.getItem(THEME_KEY)
     if (stored === 'dark' || stored === 'light') return stored
   } catch {
     // Storage turned off. The device setting still answers.
@@ -27,8 +27,8 @@ export function paintTheme(choice: ThemeChoice) {
 
 export function storeTheme(choice: ThemeChoice) {
   try {
-    if (choice === 'system') localStorage.removeItem(KEY)
-    else localStorage.setItem(KEY, choice)
+    if (choice === 'system') localStorage.removeItem(THEME_KEY)
+    else localStorage.setItem(THEME_KEY, choice)
   } catch {
     // A browser with storage disabled forgets the choice on reload.
   }

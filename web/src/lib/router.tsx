@@ -31,7 +31,9 @@ export function navigate(to: string, { replace = false }: { replace?: boolean } 
   if (to === here()) return
   const change = replace ? 'replaceState' : 'pushState'
   try {
-    window.history[change](null, '', at(to))
+    // The fragment is the look a window on another instance was given, which
+    // the page needs again when it is loaded once more.
+    window.history[change](null, '', at(to) + window.location.hash)
   } catch {
     // In a sandboxed window WebKit and older Chromium releases refuse another
     // address, but take an entry that keeps the old one.

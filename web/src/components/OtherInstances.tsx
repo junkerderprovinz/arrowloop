@@ -14,7 +14,7 @@ import { Empty } from './Shell'
 import { api, ApiError, type Job, type OtherInstance } from '../lib/api'
 import { inRemoteWindow } from '../lib/base'
 import { capitalized } from '../lib/capitalized'
-import { dayTime } from '../lib/dayTime'
+import { dayTimeWithin } from '../lib/dayTime'
 import { Badge } from '../lib/glimstone/Badge'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { SubCard } from '../lib/glimstone/SubCard'
@@ -27,7 +27,9 @@ import { lastAndNext } from '../lib/overviewHead'
 import { kindName, seenAgo } from '../lib/pairing'
 import { Link, navigate } from '../lib/router'
 import { remoteJobPath } from '../lib/routes'
+import { storedOled } from '../lib/theme'
 import { useToast } from '../lib/toast'
+import { lookFragment } from '../lib/windowLook'
 
 // How often the other instances are asked again. Their runs reach
 // this one only by asking.
@@ -160,7 +162,7 @@ function useNextRunLine(): (jobs: Job[]) => string {
   const { t, lang, locale } = useT()
   return (jobs) => {
     const { next } = lastAndNext(jobs)
-    return next ? capitalized(t('jobs.fact.next', { when: dayTime(next, locale, (p) => t('list.when', p)) }), lang) : ''
+    return next ? capitalized(t('jobs.fact.next', { when: dayTimeWithin(next, locale, (p) => t('list.when', p)) }), lang) : ''
   }
 }
 
@@ -209,7 +211,15 @@ const PHONE = { width: '390px', height: 'calc(100dvh - 8rem)', maxHeight: '844px
  * window rather than in a frame.
  */
 function RemoteWindow({ instance, onClose }: { instance: OtherInstance; onClose: () => void }) {
-  const { t } = useT()
+  const { t, lang } = useT()
+  // Read once, so that a language picked meanwhile does not reload the window.
+  const [look] = useState(() =>
+    lookFragment({
+      theme: document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark',
+      oled: storedOled(),
+      lang,
+    }),
+  )
   const [state, setState] = useState<{ src?: string; failure?: unknown }>({})
 
   useEffect(() => {
@@ -228,8 +238,8 @@ function RemoteWindow({ instance, onClose }: { instance: OtherInstance; onClose:
   return (
     <Dialog title={t('instances.remoteTitle', { name })} width={phone ? 'fit' : 'full'} framed closeOnBackdrop={false} onClose={onClose}>
       {state.failure !== undefined && <p className="text-subline text-stone-textSub">{openFailure(state.failure, t)}</p>}
-      {state.src && phone && <RemoteFrame name={name} src={state.src} className="max-w-full rounded-control border-0" style={PHONE} />}
-      {state.src && !phone && <RemoteFrame name={name} src={state.src} className="min-h-0 w-full flex-1 rounded-control border-0" />}
+      {state.src && phone && <RemoteFrame name={name} src={state.src + look} className="max-w-full rounded-control border-0" style={PHONE} />}
+      {state.src && !phone && <RemoteFrame name={name} src={state.src + look} className="min-h-0 w-full flex-1 rounded-control border-0" />}
     </Dialog>
   )
 }
@@ -351,7 +361,7 @@ function OtherJob({ instance, job, onChanged }: { instance: OtherInstance; job: 
   const narrow = useNarrow()
   const run = useRemoteRun(instance, job, onChanged)
   const status = jobStatus(job, { held: false, conflict: false, notes: false })
-  const when = (at: string) => dayTime(at, locale, (p) => t('list.when', p))
+  const when = (at: string) => dayTimeWithin(at, locale, (p) => t('list.when', p))
   // The status of a job that ran fine is already the time of that run.
   const last = status !== 'last' && job.recent[0]
   const next = job.nextRun && !job.disabled ? job.nextRun : ''

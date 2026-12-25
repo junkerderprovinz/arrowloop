@@ -39,6 +39,7 @@ import {
   type Translations,
 } from './i18n.data'
 import { dateLocale, regionOf } from './dateLocale'
+import { LANG_KEY } from './windowLook'
 import { exactMoment, reasonText, sideWord, type Reason, type Spelling } from './reasonText'
 
 // The tables live in i18n.data.ts, which the Android app shares.
@@ -47,7 +48,6 @@ export type { Language, TranslationKey, Translations }
 
 
 const DEFAULT_CODE = 'en'
-const STORAGE_KEY = 'arrowloop.lang'
 
 /**
  * The language in use, resolved from the browser when nobody has chosen one.
@@ -90,11 +90,11 @@ function browserRegion(): string | null {
  */
 function storedCode(): string {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY)
+    const stored = localStorage.getItem(LANG_KEY)
     if (stored && SUPPORTED.includes(stored)) return stored
     const installer = installerCode()
     if (installer) {
-      localStorage.setItem(STORAGE_KEY, installer)
+      localStorage.setItem(LANG_KEY, installer)
       return installer
     }
     return resolveCode(null)
@@ -164,7 +164,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const setLanguage = useCallback((code: string) => {
     if (!SUPPORTED.includes(code)) return
     try {
-      localStorage.setItem(STORAGE_KEY, code)
+      localStorage.setItem(LANG_KEY, code)
     } catch {
       // With storage off the choice is forgotten on reload, but still applies.
     }

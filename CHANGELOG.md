@@ -40,6 +40,8 @@ The full notes for each release are in
 - **Dates more than half a year away show their year.** A file from 2024 used to look as if it were from this year.
 - **A job name that is already taken shows up at the name field.** Pick the same folder twice on the phone, and the second job gets a number behind its name.
 - **Screen readers read the name of every text field on the phone.** They used to say only that there is a field.
+- **Remote control opens in your colors and your language.** The window takes dark or light, OLED and the language from the device you hold. It used to open in light and forget your choice every time. Update both devices for this. Thanks to @PONYATIN for spotting it ([#393](https://github.com/junkerderprovinz/arrowloop/issues/393)).
+- **Buttons on the phone look switched off when they are.** One you could tap a moment ago kept its full color, such as Add beside an empty field.
 
 ## 3.4.1 - 2026-12-24
 

@@ -8,6 +8,7 @@ import { failureLine } from "../../web/src/lib/failure";
 import { jobStatus, latestRuns } from "../../web/src/lib/jobList";
 import { LOGO_BOX, LOGO_SHAPES } from "../../web/src/lib/logoShapes";
 import { lastAndNext } from "../../web/src/lib/overviewHead";
+import { lookFragment } from "../../web/src/lib/windowLook";
 import { api, EngineError, failed, type Job, type OtherInstance, type Run } from "./api";
 import { clock } from "./clock";
 import { engine } from "./engine";
@@ -19,6 +20,7 @@ import { kindName, seenAt } from "./pairing";
 import { runButtonOff } from "./runButton";
 import { counters } from "./runLine";
 import { RunTile } from "./runTile";
+import { useAppearance } from "./settings";
 import { space, text } from "./theme";
 import { Badge, Body, Button, Caption, Disclosure, Empty, InstanceCard, Section, Sheet, SubCard, useTheme } from "./ui";
 
@@ -55,6 +57,8 @@ export function OtherInstances({
   lead: ReactNode;
 }) {
   const { t, lang } = useT();
+  const { scheme } = useTheme();
+  const { oled } = useAppearance();
   const text = componentText(lang).instanceCard;
   const { instances, error, load } = useOtherInstances();
   const [opened, setOpened] = useState("");
@@ -67,7 +71,7 @@ export function OtherInstances({
     if (other.state === "ok") {
       try {
         const { path } = await api.instanceWindow(other.id);
-        await engine.openRemote(path, t("instances.remoteTitle", { name: other.name || kindName(t, other.deployment) }), t("common.close"));
+        await engine.openRemote(path + lookFragment({ theme: scheme, oled, lang }), t("instances.remoteTitle", { name: other.name || kindName(t, other.deployment) }), t("common.close"));
         return;
       } catch (e) {
         setRefused(openFailure(e, t));
