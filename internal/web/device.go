@@ -29,7 +29,9 @@ func (s *Server) writeDevice(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
 		return
 	}
-	s.Hold.Report(body)
+	if s.Hold.Report(body) {
+		s.Runner.TellDeviceChanged()
+	}
 	writeJSON(w, http.StatusOK, s.Hold.State())
 }
 

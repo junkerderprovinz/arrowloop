@@ -48,6 +48,26 @@ func TestAnEmptyReportClearsTheHold(t *testing.T) {
 	}
 }
 
+func TestAReportSaysWhetherItCanChangeWhatIsHeld(t *testing.T) {
+	s, now := at(time.Now())
+	home := func() Device {
+		return Device{Wifi: Wifi{Name: "Home", Addresses: []netip.Addr{netip.MustParseAddr("192.168.1.23")}}}
+	}
+	if !s.Report(home()) {
+		t.Error("the first report changed nothing")
+	}
+	if s.Report(home()) {
+		t.Error("a renewed report counts as a change")
+	}
+	if !s.Report(Device{Mobile: true, Metered: true}) {
+		t.Error("leaving the wifi changed nothing")
+	}
+	*now = now.Add(2 * Stale)
+	if !s.Report(Device{Mobile: true, Metered: true}) {
+		t.Error("a report after one that had expired changed nothing")
+	}
+}
+
 // A killed app stops reporting, so its last hold must expire.
 func TestAStaleReportStopsHolding(t *testing.T) {
 	s, now := at(time.Now())

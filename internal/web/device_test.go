@@ -74,6 +74,37 @@ func TestAReportReachesTheConditionThatHoldsRuns(t *testing.T) {
 	}
 }
 
+func TestAReportThatChangesTheDeviceReachesTheOpenPages(t *testing.T) {
+	h := newHarness(t)
+	s := &web.Server{History: h.history, Runner: h.runner, Hold: hold.New()}
+	events, stop := h.runner.Subscribe()
+	defer stop()
+	heard := func(body string) bool {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		s.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/api/device", strings.NewReader(body)))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("PUT /api/device: %d", rec.Code)
+		}
+		select {
+		case ev := <-events:
+			return ev.Phase == "device"
+		default:
+			return false
+		}
+	}
+	const wifi = `{"wifi":{"name":"Home","addresses":["192.168.1.20"]}}`
+	if !heard(wifi) {
+		t.Error("the first report told nobody")
+	}
+	if heard(wifi) {
+		t.Error("the same report again told the pages to read the jobs again")
+	}
+	if !heard(`{"mobile":true,"metered":true}`) {
+		t.Error("going from wifi to mobile data told nobody")
+	}
+}
+
 func TestCapabilitiesSayWhetherTheInstanceIsAPhone(t *testing.T) {
 	h := newHarness(t)
 	for deployment, phone := range map[string]bool{"phone": true, "container": false, "server": false, "desktop": false} {

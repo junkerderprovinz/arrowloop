@@ -693,7 +693,7 @@ export type RunEvent = {
    *  See App.tsx. `group` names no job and says only that the pairing group
    *  changed. A preview sends how far it has read as `previewing`, with the
    *  fields of a progress event, and ends with `previewed`. */
-  phase: 'started' | 'progress' | 'finished' | 'moving' | 'anomaly' | 'group' | 'previewing' | 'previewed'
+  phase: 'started' | 'progress' | 'finished' | 'moving' | 'anomaly' | 'group' | 'previewing' | 'previewed' | 'device'
   error?: string
   /** On `finished`: a safety brake refused the run, which is a finding and no failure. */
   held?: boolean

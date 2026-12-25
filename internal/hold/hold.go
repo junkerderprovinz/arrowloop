@@ -11,6 +11,7 @@ import (
 	"context"
 	"errors"
 	"net/netip"
+	"reflect"
 	"slices"
 	"sync"
 	"time"
@@ -111,14 +112,17 @@ func (s *Store) CheckRoutes(routed func() bool) {
 	s.routed = routed
 }
 
-// Report records what a device says about itself. An empty reason on a device
-// with a network clears the hold.
-func (s *Store) Report(d Device) {
+// Report records what a device says about itself and tells whether that can
+// change what is held. An empty reason on a device with a network clears the
+// hold.
+func (s *Store) Report(d Device) (changed bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	changed = s.at.IsZero() || s.stale() || !reflect.DeepEqual(s.last, d)
 	s.last = d
 	s.at = s.clock()
 	s.once.Do(func() { close(s.reported) })
+	return changed
 }
 
 // Reported is closed once something has been reported, so a run that must

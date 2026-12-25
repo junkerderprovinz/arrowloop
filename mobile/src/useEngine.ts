@@ -128,11 +128,11 @@ export function useEngine() {
 }
 
 /** The events after which a list of jobs can show something else. */
-const LIST_PHASES = ["started", "finished", "anomaly"];
+const LIST_PHASES = ["started", "finished", "anomaly", "device"];
 
 /**
- * Calls onEvent when a run starts or ends or a note comes, at most once a
- * second, and whenever the stream connects, coming back to the front included.
+ * Calls onEvent when a run starts or ends, a note comes or the phone changes
+ * its network or power, at most once a second, and whenever the stream connects, coming back to the front included.
  * A run sends an event per file, and reading a whole list on each stalls the
  * phone.
  */

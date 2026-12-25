@@ -1573,7 +1573,7 @@ type Event struct {
 	// id it keeps; a screen that follows a run across a rename goes by the id.
 	Job   string       `json:"job"`
 	JobID string       `json:"jobId,omitempty"`
-	Phase string       `json:"phase"` // "started", "progress", "moving", "finished", "anomaly", "previewing" or "previewed"
+	Phase string       `json:"phase"` // "started", "progress", "moving", "finished", "anomaly", "previewing", "previewed" or "device"
 	Run   *history.Run `json:"run,omitempty"`
 	Error string       `json:"error,omitempty"`
 
@@ -1845,6 +1845,10 @@ func (r *Runner) Subscribe() (<-chan Event, func()) {
 		}
 	}
 }
+
+// TellDeviceChanged has the open screens read the jobs again, since the
+// device's network and power decide which of them are held.
+func (r *Runner) TellDeviceChanged() { r.publish(Event{Phase: "device"}) }
 
 func (r *Runner) publish(ev Event) {
 	r.mu.Lock()

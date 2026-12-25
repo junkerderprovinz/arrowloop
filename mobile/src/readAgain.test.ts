@@ -108,6 +108,10 @@ test("the job lists read again only when a run starts or ends, since they draw p
   assert.match(source("useEngine.ts"), /follow\(\{ stream: streamEngine \}, \(\) => latest\.current\(\), LIST_PHASES\)/);
 });
 
+test("the job lists read again when the phone changes its network", () => {
+  assert.match(source("useEngine.ts"), /const LIST_PHASES = \[[^\]]*"device"/);
+});
+
 test("a screen that follows every event reads a running run again as its files go by", () => {
   const { cues, fire, tick } = fake();
   let reads = 0;

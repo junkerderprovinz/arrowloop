@@ -133,6 +133,14 @@ describe('the app', () => {
     expect(jobs.mock.calls.length).toBe(asked)
   })
 
+  it('reads the jobs again when the device changes its network', async () => {
+    show()
+    await waitFor(() => expect(jobs).toHaveBeenCalled())
+    const asked = jobs.mock.calls.length
+    act(() => emit({ job: '', phase: 'device' }))
+    await waitFor(() => expect(jobs.mock.calls.length).toBeGreaterThan(asked))
+  })
+
   it('drops the unreachable banner once the engine answers again', async () => {
     jobs.mockImplementationOnce(() => Promise.reject(new Error('Failed to fetch')))
     show()
