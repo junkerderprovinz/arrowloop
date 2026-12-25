@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, AppState, PermissionsAndroid, StyleSheet, Text, View } from "react-native";
+import { Alert, PermissionsAndroid, StyleSheet, Text, View } from "react-native";
 import { ButtonRow } from "./buttonRow";
 import { engine, type WifiReading } from "./engine";
 import { Field } from "./fields";
 import { useT, type TranslationKey } from "./i18n";
 import { space, text } from "./theme";
 import { Body, Button, ConfirmButton, useTheme } from "./ui";
+import { useReadAgain } from "./useEngine";
 import { wifiAccessNote, type WifiStep, type WifiWords } from "./vpn";
 import { withWifi } from "../../web/src/lib/jobNetwork";
 
@@ -30,13 +31,10 @@ export function useWifi() {
     return now;
   }, []);
 
-  useEffect(() => {
-    void read();
-    // A permission or the location is changed in Android's settings, and the
-    // page is shown again on the way back.
-    const sub = AppState.addEventListener("change", (s) => s === "active" && void read());
-    return () => sub.remove();
-  }, [read]);
+  useEffect(() => void read(), [read]);
+  // The phone can join a wifi while the page is open, and a permission or the
+  // location is changed in Android's settings.
+  useReadAgain(read, ["device"]);
 
   // Android shows its own dialog only after ours has said why, and Google Play
   // asks for that before access in the background.

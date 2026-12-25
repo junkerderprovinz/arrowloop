@@ -138,3 +138,7 @@ test("a preview's reading reads nothing again, since a preview changes no list",
   fire.event("previewed");
   assert.equal(reads, 0);
 });
+
+test("the wifi the phone is on is read again when the network changes", () => {
+  assert.match(source("wifiPicker.tsx"), /useReadAgain\(read, \["device"\]\)/);
+});
