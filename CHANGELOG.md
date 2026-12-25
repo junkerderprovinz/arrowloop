@@ -42,6 +42,7 @@ The full notes for each release are in
 - **Screen readers read the name of every text field on the phone.** They used to say only that there is a field.
 - **Remote control opens in your colors and your language.** The window takes dark or light, OLED and the language from the device you hold. It used to open in light and forget your choice every time. Update both devices for this. Thanks to @PONYATIN for spotting it ([#393](https://github.com/junkerderprovinz/arrowloop/issues/393)).
 - **Buttons on the phone look switched off when they are.** One you could tap a moment ago kept its full color, such as Add beside an empty field.
+- **Twelve words are enough on a relay of your own too.** Where one of your ArrowLoop servers runs the relay, you still had to approve a new instance by hand, and the relay could turn its address away for a minute. Update the server that runs the relay for this.
 
 ## 3.4.1 - 2026-12-24
 

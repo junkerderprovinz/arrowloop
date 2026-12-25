@@ -826,9 +826,10 @@ type relayView struct {
 	ProjectRelayURL string `json:"projectRelayUrl"`
 	Connected       bool   `json:"connected"`
 	// Serve is whether this instance runs the relay of its group, and
-	// ServeClients how many instances are on it at the moment, this one
-	// included when it dials its own. CanServe is false where nobody else
-	// reaches the instance: on a phone and in the desktop app.
+	// ServeClients how many connections it holds at the moment, this
+	// instance's own included. An instance has one for the pairing and one
+	// for the fortress. CanServe is false where nobody else reaches the
+	// instance: on a phone and in the desktop app.
 	Serve        bool   `json:"serve"`
 	ServeURL     string `json:"serveUrl"`
 	ServeClients int    `json:"serveClients"`
@@ -1048,16 +1049,12 @@ func (s *Server) servedRelay() *relay.Server {
 	return s.served
 }
 
-// servedKeys are the relay keys of every group this instance dials: in a
-// fortress the fortress itself beside the pairing, the pairing under the app's
-// own phrase while its instances move in, and the fortress on its phrase
-// before a change while the kit still answers there.
+// servedKeys are the relay keys of every group the paired instances dial: the
+// pairing and the fortress of its phrase, the pairing under the app's own
+// phrase while its instances move in, and the fortress on its phrase before a
+// change while the kit still answers there.
 func servedKeys(st pairing.State) []string {
-	keys := []string{pairing.Domain.GroupKey(st.Secret)}
-	if !st.Fortress {
-		return keys
-	}
-	keys = append(keys, kitfortress.Domain.GroupKey(st.Secret))
+	keys := []string{pairing.Domain.GroupKey(st.Secret), kitfortress.Domain.GroupKey(st.Secret)}
 	if st.MoveFrom != nil {
 		keys = append(keys, pairing.Domain.GroupKey(st.MoveFrom))
 	}

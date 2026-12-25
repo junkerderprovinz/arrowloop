@@ -53,15 +53,18 @@ func TestTheServedRelayAdmitsEveryGroupAFortressMemberDials(t *testing.T) {
 	}
 }
 
-func TestTheServedRelayOfAPairingAdmitsThePairingAlone(t *testing.T) {
-	secret := bytes.Repeat([]byte{1}, 16)
+func TestTheServedRelayOfAPairingAdmitsTheFortressOfItsPhrase(t *testing.T) {
+	secret, other := bytes.Repeat([]byte{1}, 16), bytes.Repeat([]byte{9}, 16)
 	s := servingWith(t, pairing.State{Secret: secret, RelayServe: true})
 	admit := s.servedRelay().Admit
 	if !admit(pairing.Domain.GroupKey(secret)) {
 		t.Error("the served relay turns away its own pairing")
 	}
-	if admit(kitfortress.Domain.GroupKey(secret)) {
-		t.Error("the served relay of an instance in no fortress admits a fortress")
+	if !admit(kitfortress.Domain.GroupKey(secret)) {
+		t.Error("the served relay turns away the fortress every paired instance dials")
+	}
+	if admit(kitfortress.Domain.GroupKey(other)) {
+		t.Error("the served relay admits the fortress of another phrase")
 	}
 }
 

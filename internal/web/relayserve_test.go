@@ -169,9 +169,10 @@ func TestTwoInstancesPairThroughTheRelayOneOfThemServes(t *testing.T) {
 		rows := a.instances(t)
 		return len(rows) == 1 && rows[0].ID == bID && rows[0].State == "ok"
 	})
-	if v := a.relay(t); !v.Connected || v.ServeClients != 2 {
-		t.Errorf("the serving instance = %+v, want it connected to itself with both instances counted", v)
-	}
+	eventually(t, "the serving instance connected to itself, with the pairing and the fortress of both on its relay", func() bool {
+		v := a.relay(t)
+		return v.Connected && v.ServeClients == 4
+	})
 	if !b.relay(t).Connected {
 		t.Error("the other instance is not connected to the served relay")
 	}
@@ -211,7 +212,7 @@ func TestTheOthersFollowTheRelayAnInstanceServesAndComeBackWhenItStops(t *testin
 	if v := a.saveRelay(t, `{"serve":true,"serveUrl":"`+a.srv.URL+`"}`); v.ServeURL != a.srv.URL {
 		t.Fatalf("switching the relay on with its address = %+v, want the address kept", v)
 	}
-	eventually(t, "both instances on the relay the one serves", func() bool { return a.relay(t).ServeClients == 2 })
+	eventually(t, "both instances on the relay the one serves", func() bool { return a.relay(t).ServeClients == 4 })
 	if v := b.relay(t); v.Mode != "own" || v.RelayURL != r {
 		t.Errorf("the instance that follows = %+v, want its own setting left as it was", v)
 	}
