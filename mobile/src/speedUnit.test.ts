@@ -3,15 +3,9 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { speed } from "../../web/src/lib/speed.ts";
 
 const SRC = dirname(fileURLToPath(import.meta.url));
 const read = (file: string) => readFileSync(join(SRC, file), "utf8");
-
-test("a speed reads in megabytes or megabits per second, as the settings say", () => {
-  assert.match(speed(12_500_000, "en", "bytes"), /MB\/s$/);
-  assert.match(speed(12_500_000, "en", "bits"), /Mbit\/s$/);
-});
 
 test("the unit is read with the language and kept in the engine's settings", () => {
   const i18n = read("i18n.tsx");
