@@ -254,26 +254,33 @@ function useArrival() {
  */
 export const HELD = 0.6;
 
+/** How far a control that cannot be used is dimmed. */
+const SHUT = 0.45;
+
 /**
  * A scale that gives way under a finger and springs back, and an opacity that
  * dims while the finger stays. The dim is set rather than animated, since
  * opacity never rides a spring.
+ *
+ * `off` belongs in the same value: Android keeps the last opacity the native
+ * driver wrote and ignores a plain number that follows it.
  */
-export function usePress() {
+export function usePress(off = false) {
   const { ms } = useMotion();
   const scale = useRef(new Animated.Value(1)).current;
-  const dim = useRef(new Animated.Value(1)).current;
+  const held = useRef(new Animated.Value(1)).current;
+  const dim = useMemo(() => Animated.multiply(held, off ? SHUT : 1), [held, off]);
   const to = (value: number) =>
     Animated.spring(scale, { toValue: value, useNativeDriver: true, ...springOf(ms.bounce) }).start();
   return {
     scale,
     dim,
     onPressIn: () => {
-      dim.setValue(HELD);
+      held.setValue(HELD);
       if (ms.press < 1) to(ms.press);
     },
     onPressOut: () => {
-      dim.setValue(1);
+      held.setValue(1);
       to(1);
     },
   };
@@ -1340,7 +1347,8 @@ export function Button({
   // The wobble runs on the native driver, since it fires while the screen
   // re-renders with the result. At `off` its durations are zero.
   const wobble = useRef(new Animated.Value(0)).current;
-  const press = usePress();
+  const off = Boolean(disabled || busy);
+  const press = usePress(off);
   const swell = useConfirm();
   useEffect(() => {
     if (confirm) swell.confirm();
@@ -1357,7 +1365,6 @@ export function Button({
     press.onPressOut();
     setHeld(false);
   };
-  const off = Boolean(disabled || busy);
   useEffect(() => {
     if (off) letGo.current();
   }, [off]);
@@ -1407,7 +1414,7 @@ export function Button({
           boxShadow: tone === "accent" && !paint ? accentLight(light, fill) : undefined,
           ...corners.pill,
           overflow: under ? "hidden" : undefined,
-          opacity: disabled || busy ? 0.45 : press.dim,
+          opacity: press.dim,
           ...box,
           // Room for the (i) over the end, which would cover the word of a
           // button as wide as its word.
@@ -1831,7 +1838,7 @@ export function Switcher({
             // The fill dims rather than the whole switch, so the knob still
             // shows which way it stands.
             backgroundColor: refused ? mixHex(p.surface, fill, 0.5) : fill,
-            opacity: disabled ? 0.45 : 1,
+            opacity: disabled ? SHUT : 1,
           },
         ]}
       >
@@ -1951,6 +1958,7 @@ export function Choice<T extends string>({
 }) {
   const { p, corners, selection } = useTheme();
   const chosen = selection(hue);
+  const track = useContext(OnWell) ? p.surface3 : p.surface2;
   // A share of the row that leaves room for the gaps; growing fills the rest.
   const share: DimensionValue | undefined = perRow ? `${Math.floor(100 / perRow) - 4}%` : undefined;
   return (
@@ -1958,7 +1966,7 @@ export function Choice<T extends string>({
       pointerEvents={disabled ? "none" : "auto"}
       style={[
         styles.well,
-        { backgroundColor: p.surface2, ...corners.pill },
+        { backgroundColor: track, ...corners.pill },
         share || byContent ? styles.wrapped : null,
         disabled ? styles.dimmed : null,
         style,
@@ -1999,7 +2007,7 @@ function Segment({
   onPress: () => void;
 }) {
   const { p, corners, labels, scheme } = useTheme();
-  const press = usePress();
+  const press = usePress(option.disabled);
   const ink = on ? chosen.ink : p.textSub;
   const face = segmentFace(option, labels);
   const glyphInk = on ? chosen.glyph : ink;
@@ -2020,7 +2028,6 @@ function Segment({
         corners.pill,
         share ? [styles.segmentWrapped, { minWidth: share }] : byContent ? styles.segmentWrapped : styles.segmentShared,
         { opacity: press.dim, transform: [{ scale: press.scale }] },
-        option.disabled ? styles.dimmed : null,
       ]}
     >
       {on ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, corners.pill, chosen.fill]} /> : null}
@@ -2659,7 +2666,7 @@ const styles = StyleSheet.create({
   readmeMarkRoomy: { start: 16, top: 15, width: 48, height: 40 },
   readmeNameRoomy: { marginStart: 76 },
   readmeNameTextRoomy: { fontSize: text.title },
-  readmeMarkShut: { opacity: 0.45 },
+  readmeMarkShut: { opacity: SHUT },
   // GlimStone's wordmark box: 0.875rem in, and centred on the button or, with
   // a second line, on the name's line, 0.4375rem above the middle.
   readmeWordmark: { position: "absolute", start: 14, end: 14, top: (46.6 - WORDMARK) / 2, height: WORDMARK, alignItems: "flex-start", justifyContent: "center" },
