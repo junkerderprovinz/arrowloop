@@ -44,6 +44,7 @@ The full notes for each release are in
 - **Buttons on the phone look switched off when they are.** One you could tap a moment ago kept its full color, such as Add beside an empty field.
 - **Twelve words are enough on a relay of your own too.** Where one of your ArrowLoop servers runs the relay, you still had to approve a new instance by hand, and the relay could turn its address away for a minute. Update the server that runs the relay for this.
 - **The phone app passes on its network and power as soon as it opens.** The first report could get lost while ArrowLoop was still starting. Until the next one came, jobs waiting for wifi or power looked ready to run, and runs due at the start kept waiting.
+- **Jobs that stay off mobile data notice when the phone leaves its wifi.** ArrowLoop could take up to four minutes to see the change, and a job starting in between could run over mobile data.
 
 ## 3.4.1 - 2026-12-24
 

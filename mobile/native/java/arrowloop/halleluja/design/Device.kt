@@ -12,7 +12,6 @@ import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkInfo
-import android.net.NetworkRequest
 import android.net.wifi.WifiManager
 import android.os.BatteryManager
 import android.os.Build
@@ -61,6 +60,12 @@ object Device {
      * changes is otherwise sent only once.
      */
     private const val RENEW_MS = 4L * 60L * 1000L
+
+    /**
+     * How long after a network change the network is read once more. Android
+     * can still name the old one as active while it tells of the change.
+     */
+    private const val SETTLE_MS = 1000L
 
     private val main = Handler(Looper.getMainLooper())
     private var renew: Runnable? = null
@@ -395,17 +400,21 @@ object Device {
         if (network == null) {
             val manager = context.getSystemService(ConnectivityManager::class.java)
             if (manager != null) {
+                val settled = Runnable { wifiChanged(context) }
+                fun changed() {
+                    wifiChanged(context)
+                    main.removeCallbacks(settled)
+                    main.postDelayed(settled, SETTLE_MS)
+                }
                 val callback = object : ConnectivityManager.NetworkCallback() {
-                    override fun onAvailable(n: Network) = wifiChanged(context)
-                    override fun onLost(n: Network) = wifiChanged(context)
-                    override fun onCapabilitiesChanged(n: Network, c: NetworkCapabilities) =
-                        wifiChanged(context)
-                    override fun onLinkPropertiesChanged(n: Network, l: LinkProperties) =
-                        wifiChanged(context)
+                    override fun onAvailable(n: Network) = changed()
+                    override fun onLost(n: Network) = changed()
+                    override fun onCapabilitiesChanged(n: Network, c: NetworkCapabilities) = changed()
+                    override fun onLinkPropertiesChanged(n: Network, l: LinkProperties) = changed()
                     override fun onBlockedStatusChanged(n: Network, blocked: Boolean) =
                         report(context)
                 }
-                manager.registerNetworkCallback(NetworkRequest.Builder().build(), callback)
+                manager.registerDefaultNetworkCallback(callback)
                 network = callback
             }
         }
