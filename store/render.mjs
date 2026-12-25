@@ -1,24 +1,25 @@
 // Builds the Play and F-Droid images in fastlane/metadata/android from the
 // captures in store/captures/<locale>/: eight phone screenshots at 1080x1920
-// and the 1024x500 feature graphic. Each capture sits in a drawn phone on the
-// dark relief background, under a caption. The first picture has no capture:
-// it is a wall of the provider tiles, drawn from the app's own marks.
+// and the 1024x500 feature graphic. Each capture sits in the phone of
+// scripts/frame_screenshots.py on the dark relief background, under a caption.
+// The first picture has no capture: it is a wall of the provider tiles, drawn
+// from the app's own marks.
 //
-// The captures are plain screenshots of the app in dark mode, 1080x1920, with
+// The captures are plain screenshots of the app in dark mode, 1236x2718, with
 // the status bar in demo mode. Name them after the SHOTS below.
 //
 // Every page is rendered at twice the size and scaled down in a second page,
-// which keeps the text sharp through the phone's tilt.
+// which keeps the captions sharp.
 //
 // Captions are set in the house typeface, read as TTF from HOUSE_FONTS
 // (default %LOCALAPPDATA%\halleluja-fonts). The provider tiles keep the phone's
 // own face, fetched to the OS temp dir.
 //
-// Deps (global): playwright-core with its Chromium installed.
+// Deps: uv, and playwright-core installed globally with its Chromium.
 // Run: node store/render.mjs
 
-import { execSync } from 'node:child_process'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { execFileSync, execSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -48,7 +49,7 @@ const CAPTIONS = {
     targets: 'Dein Speicher. <em>Nicht unserer.</em>',
     history: 'Jede Datei hat <em>ein Alibi</em>',
     conflicts: 'Beide geändert? <em>Du entscheidest.</em>',
-    trash: 'Gelöscht? <em>Nur umgezogen.</em>',
+    trash: 'Gelöscht?<br><em>Nur umgezogen.</em>',
   },
   'en-US': {
     sub: 'ArrowLoop for Android',
@@ -67,22 +68,8 @@ const CAPTIONS = {
   },
 }
 
-// The order on the store page. `lift` is a card of the capture, in capture
-// pixels, drawn floating in front of the phone.
-const SHOTS = [
-  { name: 'everywhere', wall: true },
-  { name: 'overview' },
-  { name: 'plan', lift: { x: 42, y: 425, w: 996, h: 397 } },
-  { name: 'jobs' },
-  { name: 'conflicts' },
-  { name: 'history' },
-  { name: 'targets' },
-  { name: 'trash' },
-]
-
-// Height of the status bar in a capture, which the phone redraws with room
-// for its rounded corners.
-const STATUS_H = 63
+// The pages in the order of the store page, after the provider wall.
+const SHOTS = ['overview', 'plan', 'jobs', 'conflicts', 'history', 'targets', 'trash']
 
 // The provider wall, row by row, best known first. Every second row is shifted
 // right and the wall fades out to the right, so the lesser names go last.
@@ -101,6 +88,8 @@ const WALL = [
   [{ name: 'IONOS HiDrive', mark: 'IconIonos' }, { name: 'Azure Blob', mark: 'IconAzure' }, { name: 'Mail.ru Cloud', mark: 'IconMailru' }, { name: 'PikPak', mark: 'IconPikpak' }],
   [{ name: 'Google Cloud', mark: 'IconGoogleCloud' }, { name: 'DigitalOcean', mark: 'IconDigitalOcean' }, { name: 'OVHcloud', mark: 'IconOvh' }, { name: 'Zoho WorkDrive', mark: 'IconZoho' }],
   [{ name: 'Filen', mark: 'IconFilen' }, { name: 'IDrive e2', mark: 'IconIdrive' }, { name: 'Scaleway', mark: 'IconScaleway' }, { name: 'Pixeldrain', mark: 'IconPixeldrain' }],
+  [{ name: 'put.io', mark: 'IconPutio' }, { name: 'OpenDrive', mark: 'IconOpendrive' }, { name: 'SugarSync', mark: 'IconSugarsync' }, { name: 'Gofile', mark: 'IconGofile' }],
+  [{ name: '1Fichier', mark: 'IconFichier' }, { name: 'FileLu', mark: 'IconFilelu' }, { name: 'ShareFile', mark: 'IconCitrix' }, { name: 'Ulož.to', mark: 'IconUlozto' }],
 ]
 
 async function cached(file, url) {
@@ -131,92 +120,50 @@ body { position: relative; overflow: hidden; font: 300 16px Bree, sans-serif; ba
 .backdrop, .backdrop * { position: absolute; }
 .backdrop { inset: 0; overflow: hidden; }
 .wall { inset: 0; background: radial-gradient(55% 60% at 62% 35%, #26231d, #0f0e0c 72%); }
-.mark { transform: rotate(-10deg); opacity: .32;
+.mark { transform: rotate(-10deg); opacity: .2;
   filter: grayscale(1) brightness(.36) contrast(1.2) drop-shadow(-2px -2px 0 rgba(255,255,255,.16)) drop-shadow(12px 18px 26px rgba(0,0,0,.85)); }
 .vignette { inset: 0; box-shadow: inset 0 0 200px rgba(0,0,0,.6); }
 h1 { font-family: "Bree Serif", serif; font-weight: 400; color: #f4f4f4; text-wrap: balance; }
 h1 em { font-style: normal; color: #FCC419; }
 .sub { color: #9d9481; }
-
-.stage { position: absolute; perspective: 2400px; }
-.floor { position: absolute; left: 12%; right: 12%; bottom: -4%; height: 8%; border-radius: 50%; background: rgba(0,0,0,.8); filter: blur(30px); }
-.phone { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(-7deg) rotateX(3deg);
-  background: linear-gradient(135deg, #9a9a9a 0%, #4a4a4a 14%, #2c2c2c 45%, #3a3a3a 70%, #6e6e6e 100%);
-  box-shadow: -1px 1px 0 #262626, -2px 2px 0 #222, -3px 3px 0 #1e1e1e, -4px 4px 0 #1a1a1a, -5px 5px 0 #161616,
-    0 2px 4px rgba(0,0,0,.35), 0 18px 36px rgba(0,0,0,.45), 0 52px 100px rgba(0,0,0,.55); }
-.key { position: absolute; right: -4px; width: 5px; border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #2a2a2a, #6a6a6a); }
-.glass { position: absolute; background: #050505; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
-.screen { position: absolute; overflow: hidden; background: #161616; }
-.screen > img { position: absolute; left: 0; top: 0; width: 100%; }
-.status { position: absolute; left: 0; right: 0; top: 0; background: #161616; }
-.status i { position: absolute; top: 0; height: 100%; background-repeat: no-repeat; }
-.cam { position: absolute; left: 50%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2d3440, #050505 60%); box-shadow: 0 0 0 2px #0b0b0b; }
-.glare { position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(118deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.03) 28%, rgba(255,255,255,0) 42%); }
-.lift { position: absolute; overflow: hidden; transform: translateZ(70px); background-repeat: no-repeat;
-  box-shadow: 0 0 0 1px #474747, 0 4px 8px rgba(0,0,0,.35), 0 22px 44px rgba(0,0,0,.5), 0 50px 90px rgba(0,0,0,.45); }
+.phones { position: absolute; filter: drop-shadow(0 18px 30px rgba(0,0,0,.5)); }
 `
 
 const backdrop = (w, left, top) =>
   `<div class="backdrop"><div class="wall"></div><img class="mark" src="${logo}" style="width:${w};left:${left};top:${top}"><div class="vignette"></div></div>`
 
-/** A phone showing `capture` with its screen `sw` wide, its top left corner at (x, y). */
-function phone(capture, { x, y, sw, lift }) {
-  const k = sw / 1080
-  const sh = Math.round(1920 * k)
-  const rim = Math.max(2, Math.round(sw * 0.01))
-  const bezel = Math.round(sw * 0.024)
-  const r = Math.round(sw * 0.1)
-  const w = sw + 2 * (rim + bezel)
-  const h = sh + 2 * (rim + bezel)
-  const bar = STATUS_H * k
-  // The clock and the icons move inwards by this much, clear of the corners.
-  const inset = Math.round(sw * 0.045)
-  const bg = `url(${capture})`
-  const size = `${sw}px ${sh}px`
-  const cam = Math.round(sw * 0.028)
-
-  // The lifted card is drawn a tenth larger and reaches past the phone's left edge.
-  const z = k * 1.1
-  const floating = lift
-    ? `<div class="lift" style="left:${rim + bezel + lift.x * k - lift.w * k * 0.09}px;top:${rim + bezel + lift.y * k}px;width:${lift.w * z}px;height:${lift.h * z}px;border-radius:${40 * z}px;
-        background-image:${bg};background-size:${1080 * z}px ${1920 * z}px;background-position:${-lift.x * z}px ${-lift.y * z}px"></div>`
-    : ''
-
-  return `<div class="stage" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">
-  <div class="floor"></div>
-  <div class="phone" style="border-radius:${r + rim + bezel}px">
-    <i class="key" style="top:${h * 0.18}px;height:${h * 0.07}px"></i>
-    <i class="key" style="top:${h * 0.28}px;height:${h * 0.12}px"></i>
-    <div class="glass" style="inset:${rim}px;border-radius:${r + bezel}px">
-      <div class="screen" style="inset:${bezel}px;border-radius:${r}px">
-        <img src="${capture}">
-        <div class="status" style="height:${bar}px">
-          <i style="left:${inset}px;width:${sw * 0.2}px;background-image:${bg};background-size:${size};background-position:0 0"></i>
-          <i style="right:${inset}px;width:${sw * 0.2}px;background-image:${bg};background-size:${size};background-position:${-sw * 0.8}px 0"></i>
-        </div>
-        <div class="cam" style="top:${(bar - cam) / 2}px;width:${cam}px;height:${cam}px;margin-left:${-cam / 2}px"></div>
-        <div class="glare"></div>
-      </div>
-    </div>
-    ${floating}
-  </div>
-</div>`
+/** The phones showing `names`, side by side, as an image `h` tall centred on `x`. */
+function phones(locale, names, { x, y, h }) {
+  const folder = mkdtempSync(join(tmpdir(), 'phones-'))
+  try {
+    const file = join(folder, 'phones.png')
+    execFileSync('uv', [
+      'run', '--no-project', '--python', '3.13', '--with', 'bpy', '--with', 'pillow',
+      '--extra-index-url', 'https://download.blender.org/pypi/',
+      'python', join(root, 'scripts', 'frame_screenshots.py'), '--width', '3360',
+      'phones', ...names.map((name) => join(here, 'captures', locale, `${name}.png`)), file,
+    ])
+    return `<img class="phones" src="${dataUrl(readFileSync(file), 'image/png')}" style="left:${x}px;top:${y}px;height:${h}px;transform:translateX(-50%)">`
+  } finally {
+    rmSync(folder, { recursive: true })
+  }
 }
 
-function screenshot(capture, caption, sub, lift) {
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${STYLE}
+// The caption of a store picture, on top of a phone or the wall.
+const COPY_STYLE = `
 body { width: 1080px; height: 1920px; }
-.copy { position: absolute; left: 88px; right: 88px; top: 110px; display: flex; flex-direction: column; gap: 30px; }
-.copy img { width: 92px; }
+.copy { position: absolute; left: 88px; right: 88px; top: 84px; display: flex; flex-direction: column; gap: 24px; }
 h1 { font-size: 78px; line-height: 1.12; }
 .sub { font-size: 34px; }
-</style></head><body>
-${backdrop('78%', '-16%', '-5%')}
-<div class="copy"><img src="${logo}"><h1>${caption}</h1><p class="sub">${sub}</p></div>
-${phone(capture, { x: lift ? 232 : 196, y: 612, sw: 640, lift })}
+`
+
+const copy = (caption, sub) => `${backdrop('78%', '-16%', '-5%')}
+<div class="copy"><h1>${caption}</h1><p class="sub">${sub}</p></div>`
+
+const screenshot = (phone, caption, sub) => `<!doctype html><html><head><meta charset="utf-8"><style>${STYLE}${COPY_STYLE}</style></head><body>
+${copy(caption, sub)}
+${phone}
 </body></html>`
-}
 
 /**
  * A provider's mark as the phone draws it (`whole` and `Drawn` in
@@ -269,26 +216,19 @@ const WALL_STYLE = `
 const wallRows = (text) => WALL.map((row) => `<div class="row">${row.map((p) => tile(p, text)).join('')}</div>`).join('')
 
 function wallShot(text) {
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${STYLE}${WALL_STYLE}
-body { width: 1080px; height: 1920px; }
-.copy { position: absolute; left: 88px; right: 88px; top: 110px; display: flex; flex-direction: column; gap: 30px; }
-.copy img { width: 92px; }
-h1 { font-size: 78px; line-height: 1.12; }
-.sub { font-size: 34px; }
-
-.wallstage { position: absolute; left: 0; right: 0; top: 590px; bottom: 0; perspective: 2400px; perspective-origin: 0 30%;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${STYLE}${COPY_STYLE}${WALL_STYLE}
+.wallstage { position: absolute; left: 0; right: 0; top: 388px; bottom: 0; perspective: 2400px; perspective-origin: 0 30%;
   -webkit-mask-image: linear-gradient(to right, #000 72%, transparent 99%); }
 .fade { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 4%, #000 80%, transparent 99%); }
 .plane { position: absolute; left: 88px; top: 46px; display: flex; flex-direction: column; gap: 23px;
   transform-origin: 0 0; transform: rotateY(-16deg) rotateX(4deg); }
 </style></head><body>
-${backdrop('78%', '-16%', '-5%')}
-<div class="copy"><img src="${logo}"><h1>${text.everywhere}</h1><p class="sub">${text.everywhereSub}</p></div>
+${copy(text.everywhere, text.everywhereSub)}
 <div class="wallstage"><div class="fade"><div class="plane">${wallRows(text)}</div></div></div>
 </body></html>`
 }
 
-function featureGraphic(back, front, tagline) {
+function featureGraphic(pair, tagline) {
   return `<!doctype html><html><head><meta charset="utf-8"><style>${STYLE}
 body { width: 1024px; height: 500px; }
 .copy { position: absolute; left: 70px; top: 0; bottom: 0; width: 470px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
@@ -298,8 +238,7 @@ body { width: 1024px; height: 500px; }
 </style></head><body>
 ${backdrop('46%', '-9%', '-4%')}
 <div class="copy"><img src="${logo}"><div class="name">ArrowLoop</div><p class="sub">${tagline}</p></div>
-${phone(back, { x: 590, y: 76, sw: 196 })}
-${phone(front, { x: 758, y: 40, sw: 220 })}
+${pair}
 </body></html>`
 }
 
@@ -308,7 +247,7 @@ async function render(browser, html, width, height, file) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 })
   await page.setContent(html)
   await page.evaluate(() => document.fonts.load('400 1em "Bree Serif"'))
-  await page.evaluate(() => document.fonts.ready)
+  await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((img) => img.decode())]))
   // A name too long for its tile shrinks, as the phone's adjustsFontSizeToFit does.
   await page.evaluate(() => {
     for (const el of document.querySelectorAll('[data-fit]')) {
@@ -327,23 +266,19 @@ async function render(browser, html, width, height, file) {
   await small.close()
 }
 
-async function store(browser) {
-  for (const [locale, text] of Object.entries(CAPTIONS)) {
-    const capture = (name) => dataUrl(readFileSync(join(here, 'captures', locale, `${name}.png`)), 'image/png')
-    const images = join(metadata, locale, 'images')
-    for (const [i, { name, lift, wall }] of SHOTS.entries()) {
-      const html = wall ? wallShot(text) : screenshot(capture(name), text[name], text.sub, lift)
-      await render(browser, html, 1080, 1920, join(images, 'phoneScreenshots', `${i + 1}.png`))
-      console.log(`wrote ${locale}/images/phoneScreenshots/${i + 1}.png`)
-    }
-    await render(browser, featureGraphic(capture('overview'), capture('plan'), text.tagline), 1024, 500, join(images, 'featureGraphic.png'))
-    console.log(`wrote ${locale}/images/featureGraphic.png`)
-  }
-}
-
 const browser = await chromium.launch()
 try {
-  await store(browser)
+  for (const [locale, text] of Object.entries(CAPTIONS)) {
+    const images = join(metadata, locale, 'images')
+    await render(browser, wallShot(text), 1080, 1920, join(images, 'phoneScreenshots', '1.png'))
+    for (const [i, name] of SHOTS.entries()) {
+      const phone = phones(locale, [name], { x: 540, y: 388, h: 1476 })
+      await render(browser, screenshot(phone, text[name], text.sub), 1080, 1920, join(images, 'phoneScreenshots', `${i + 2}.png`))
+    }
+    const pair = phones(locale, ['overview', 'plan'], { x: 780, y: 34, h: 432 })
+    await render(browser, featureGraphic(pair, text.tagline), 1024, 500, join(images, 'featureGraphic.png'))
+    console.log(`wrote ${locale}`)
+  }
 } finally {
   await browser.close()
 }
