@@ -204,6 +204,15 @@ object Engine {
         false
     }
 
+    /** Waits up to thirty seconds for our engine to answer, and reports whether it did. */
+    fun awaitAnswer(context: Context): Boolean {
+        repeat(60) {
+            if (answers(context, 1000)) return true
+            Thread.sleep(500)
+        }
+        return false
+    }
+
     private fun proofOf(token: String, challenge: String): String {
         val mac = Mac.getInstance("HmacSHA256")
         mac.init(SecretKeySpec(token.toByteArray(), "HmacSHA256"))

@@ -373,8 +373,8 @@ object Device {
     }
 
     /**
-     * Starts listening and reports straight away, since a phone already on
-     * the charger sends no broadcast.
+     * Starts listening and reports once the engine answers, since a phone
+     * already on the charger sends no broadcast.
      */
     fun watch(caller: Context) {
         // Android drops a receiver along with the service that registered it,
@@ -421,7 +421,7 @@ object Device {
                 }
             }.also { main.postDelayed(it, RENEW_MS) }
         }
-        report(context)
+        Thread { if (Engine.awaitAnswer(context)) report(context) }.start()
     }
 
     /** Stops listening when the service goes down. */

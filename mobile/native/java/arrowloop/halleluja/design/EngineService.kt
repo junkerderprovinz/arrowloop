@@ -395,12 +395,8 @@ class EngineService : Service() {
         }
     }
 
-    /** Waits up to thirty seconds for our engine to answer. */
     private fun waitForEngine() {
-        repeat(60) {
-            if (Engine.answers(this, 1000)) return
-            Thread.sleep(500)
-        }
+        if (Engine.awaitAnswer(this)) return
         throw Silent(R.string.notify_failed_no_engine, "the engine did not answer within thirty seconds")
     }
 
