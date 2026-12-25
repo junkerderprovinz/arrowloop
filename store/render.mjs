@@ -7,23 +7,18 @@
 // The captures are plain screenshots of the app in dark mode, 1080x1920, with
 // the status bar in demo mode. Name them after the SHOTS below.
 //
-// `node store/render.mjs readme` builds the README's pictures instead, in
-// .github/assets/screenshots: the web interface from store/captures/web/,
-// 1440x700 at twice the pixels, in a desktop window and in a browser beside a
-// caption in the same style, and the Android app as wide as those two.
-//
 // Every page is rendered at twice the size and scaled down in a second page,
 // which keeps the text sharp through the phone's tilt.
 //
 // Captions are set in the house typeface, read as TTF from HOUSE_FONTS
-// (default %LOCALAPPDATA%\halleluja-fonts). The window bars and the provider
-// tiles keep the faces of the interfaces they draw, fetched to the OS temp dir.
+// (default %LOCALAPPDATA%\halleluja-fonts). The provider tiles keep the phone's
+// own face, fetched to the OS temp dir.
 //
 // Deps (global): playwright-core with its Chromium installed.
-// Run: node store/render.mjs [readme]
+// Run: node store/render.mjs
 
 import { execSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -71,12 +66,6 @@ const CAPTIONS = {
     trash: 'Deleted? <em>Just moved out.</em>',
   },
 }
-
-// The README's wide pictures, in English like the README.
-const WIDE = [
-  { name: 'desktop', capture: 'plan', frame: 'window', caption: 'See every arrow <em>before it flies</em>', sub: 'ArrowLoop for Windows, macOS and Linux' },
-  { name: 'container', capture: 'jobs', frame: 'browser', caption: 'On your server, <em>day and night</em>', sub: 'ArrowLoop in Docker, on Unraid or any other host' },
-]
 
 // The order on the store page. `lift` is a card of the capture, in capture
 // pixels, drawn floating in front of the phone.
@@ -129,8 +118,6 @@ const dataUrl = (buf, type) => `data:${type};base64,${buf.toString('base64')}`
 const fonts = process.env.HOUSE_FONTS ?? join(process.env.LOCALAPPDATA ?? tmpdir(), 'halleluja-fonts')
 const breeSerif = dataUrl(readFileSync(join(fonts, 'bree-serif-regular.ttf')), 'font/ttf')
 const bree = dataUrl(readFileSync(join(fonts, 'bree-light.ttf')), 'font/ttf')
-// The desktop window's and the browser's own face, for their bars.
-const lato = dataUrl(await cached('Lato-Regular.ttf', 'https://github.com/google/fonts/raw/main/ofl/lato/Lato-Regular.ttf'), 'font/ttf')
 // The phone's own face, for the provider tiles.
 const roboto = dataUrl(await cached('Roboto.ttf', 'https://github.com/google/fonts/raw/main/ofl/roboto/Roboto%5Bwdth%2Cwght%5D.ttf'), 'font/ttf')
 const logo = dataUrl(readFileSync(join(root, 'docs', 'assets', 'logo.svg')), 'image/svg+xml')
@@ -138,7 +125,6 @@ const logo = dataUrl(readFileSync(join(root, 'docs', 'assets', 'logo.svg')), 'im
 const STYLE = `
 @font-face { font-family: "Bree Serif"; src: url(${breeSerif}); font-weight: 400; }
 @font-face { font-family: Bree; src: url(${bree}); font-weight: 300; }
-@font-face { font-family: Lato; src: url(${lato}); }
 @font-face { font-family: Roboto; src: url(${roboto}); font-weight: 100 900; }
 * { box-sizing: border-box; margin: 0; }
 body { position: relative; overflow: hidden; font: 300 16px Bree, sans-serif; background: #0c0c0b; }
@@ -268,7 +254,6 @@ function tile({ name, key, sub, mark, lit }, text) {
   return `<div class="tile" style="${look}">${markSvg(mark, own && { ink: own.ink, cut: own.color })}<div class="name"><b data-fit>${key ? text[key] : name}</b>${second}</div></div>`
 }
 
-// The provider tiles, shared by the store's wall and the README's Android picture.
 const WALL_STYLE = `
 .row { display: flex; gap: 23px; }
 .row:nth-child(even) { margin-left: 156px; }
@@ -281,11 +266,7 @@ const WALL_STYLE = `
 .tile small { font: 400 20px/1.4 Roboto, sans-serif; }
 `
 
-// `wide` puts a second row of the wall beside each one, for a landscape picture.
-const wallRows = (text, wide = false) =>
-  WALL.map((row, i) => (wide ? [...row, ...WALL[(i + WALL.length / 2) % WALL.length]] : row))
-    .map((row) => `<div class="row">${row.map((p) => tile(p, text)).join('')}</div>`)
-    .join('')
+const wallRows = (text) => WALL.map((row) => `<div class="row">${row.map((p) => tile(p, text)).join('')}</div>`).join('')
 
 function wallShot(text) {
   return `<!doctype html><html><head><meta charset="utf-8"><style>${STYLE}${WALL_STYLE}
@@ -322,86 +303,6 @@ ${phone(front, { x: 758, y: 40, sw: 220 })}
 </body></html>`
 }
 
-const WINDOW_STYLE = `
-.win { position: absolute; inset: 0; transform: rotateY(-8deg) rotateX(2deg); border-radius: 14px; overflow: hidden; background: #161616;
-  box-shadow: 0 0 0 1px #3c3c3c, 0 2px 4px rgba(0,0,0,.35), 0 18px 36px rgba(0,0,0,.45), 0 52px 100px rgba(0,0,0,.55); }
-.win > img { display: block; }
-.bar { position: relative; display: flex; align-items: center; background: #242424; color: #d6d6d6; font: 400 17px/1 Lato, sans-serif; }
-.bar img { width: 22px; height: 22px; }
-.app { height: 44px; gap: 10px; padding-left: 16px; border-bottom: 1px solid #111; }
-.ctl { position: absolute; top: 0; width: 46px; height: 44px; }
-.ctl::before { content: ""; position: absolute; left: 17px; top: 21px; width: 12px; height: 1.5px; background: #bdbdbd; }
-.ctl.min { right: 92px; }
-.ctl.max { right: 46px; }
-.ctl.max::before { top: 16px; height: 12px; background: none; border: 1.5px solid #bdbdbd; box-sizing: border-box; }
-.ctl.close { right: 0; }
-.ctl.close::before, .ctl.close::after { content: ""; position: absolute; left: 16px; top: 21px; width: 14px; height: 1.5px; background: #bdbdbd; }
-.ctl.close::before { transform: rotate(45deg); }
-.ctl.close::after { transform: rotate(-45deg); }
-.tabs { height: 42px; padding: 7px 0 0 12px; background: #1c1c1c; align-items: flex-end; }
-.tab { display: flex; align-items: center; gap: 10px; height: 35px; padding: 0 70px 0 14px; border-radius: 10px 10px 0 0; background: #2c2c2c; font-size: 15px; }
-.tab img { width: 18px; height: 18px; }
-.address { height: 46px; gap: 14px; padding: 0 14px; background: #2c2c2c; border-bottom: 1px solid #111; }
-.nav { width: 10px; height: 10px; border-left: 2px solid #9a9a9a; border-bottom: 2px solid #9a9a9a; transform: rotate(45deg); margin: 0 4px; }
-.nav.fwd { transform: rotate(-135deg); border-color: #5a5a5a; }
-.url { flex: 1; height: 32px; border-radius: 16px; background: #1a1a1a; padding-left: 18px; display: flex; align-items: center; font-size: 15px; color: #c9c9c9; }
-`
-
-/** The web interface in a desktop window or a browser `w` wide, its top left corner at (x, y). */
-function windowed(capture, frame, { x, y, w }) {
-  const h = Math.round(700 * (w / 1440))
-  const chrome =
-    frame === 'browser'
-      ? `<div class="bar tabs"><div class="tab"><img src="${logo}"><span>ArrowLoop</span></div></div>
-         <div class="bar address"><i class="nav"></i><i class="nav fwd"></i><div class="url">nas.local:8422</div></div>`
-      : `<div class="bar app"><img src="${logo}"><span>ArrowLoop</span><i class="ctl min"></i><i class="ctl max"></i><i class="ctl close"></i></div>`
-  const bar = frame === 'browser' ? 89 : 45
-  return `<div class="stage" style="left:${x}px;top:${y}px;width:${w}px;height:${h + bar}px">
-  <div class="floor"></div>
-  <div class="win">${chrome}<img src="${capture}" style="width:${w}px;height:${h}px"><div class="glare"></div></div>
-</div>`
-}
-
-function wideShot(capture, frame, caption, sub) {
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${STYLE}${WINDOW_STYLE}
-body { width: 1920px; height: 1000px; }
-.copy { position: absolute; left: 84px; top: 0; bottom: 0; width: 470px; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
-.copy img { width: 92px; }
-h1 { font-size: 64px; line-height: 1.12; }
-.sub { font-size: 28px; line-height: 1.35; }
-</style></head><body>
-${backdrop('50%', '-9%', '-6%')}
-<div class="copy"><img src="${logo}"><h1>${caption}</h1><p class="sub">${sub}</p></div>
-${windowed(capture, frame, { x: 600, y: frame === 'browser' ? 148 : 170, w: 1270 })}
-</body></html>`
-}
-
-/**
- * The README's Android picture, as wide as the other two: three phones in
- * front of the provider wall, dimmed so the phones stay the subject.
- */
-function androidShot(left, middle, right, lift) {
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${STYLE}${WALL_STYLE}
-body { width: 1920px; height: 1000px; }
-.copy { position: absolute; left: 84px; top: 0; bottom: 0; width: 470px; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
-.copy img { width: 92px; }
-h1 { font-size: 64px; line-height: 1.12; }
-.sub { font-size: 28px; line-height: 1.35; }
-.wallstage { position: absolute; left: 560px; right: 0; top: 0; bottom: 0; perspective: 2400px; perspective-origin: 0 40%; opacity: .5;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 82%, transparent 100%); }
-.fade { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 86%, transparent 100%); }
-.plane { position: absolute; left: 20px; top: -20px; display: flex; flex-direction: column; gap: 23px;
-  transform-origin: 0 0; transform: rotateY(-16deg) rotateX(4deg) scale(.8); }
-</style></head><body>
-${backdrop('50%', '-9%', '-6%')}
-<div class="copy"><img src="${logo}"><h1>Phone to cloud <em>and back again</em></h1><p class="sub">ArrowLoop for Android, with over 60 clouds and servers</p></div>
-<div class="wallstage"><div class="fade"><div class="plane">${wallRows(CAPTIONS['en-US'], true)}</div></div></div>
-${phone(left, { x: 640, y: 230, sw: 330 })}
-${phone(right, { x: 1490, y: 230, sw: 330 })}
-${phone(middle, { x: 1040, y: 150, sw: 380, lift })}
-</body></html>`
-}
-
 /** Renders `html` at twice `width` x `height` and writes it scaled down to `file`. */
 async function render(browser, html, width, height, file) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 })
@@ -426,20 +327,6 @@ async function render(browser, html, width, height, file) {
   await small.close()
 }
 
-async function readme(browser) {
-  const out = join(root, '.github', 'assets', 'screenshots')
-  mkdirSync(out, { recursive: true })
-  for (const { name, capture, frame, caption, sub } of WIDE) {
-    const shot = dataUrl(readFileSync(join(here, 'captures', 'web', `${capture}.png`)), 'image/png')
-    await render(browser, wideShot(shot, frame, caption, sub), 1920, 1000, join(out, `${name}.png`))
-    console.log(`wrote .github/assets/screenshots/${name}.png`)
-  }
-  const phoneShot = (name) => dataUrl(readFileSync(join(here, 'captures', 'en-US', `${name}.png`)), 'image/png')
-  const lift = SHOTS.find((s) => s.name === 'plan').lift
-  await render(browser, androidShot(phoneShot('jobs'), phoneShot('plan'), phoneShot('targets'), lift), 1920, 1000, join(out, 'android.png'))
-  console.log('wrote .github/assets/screenshots/android.png')
-}
-
 async function store(browser) {
   for (const [locale, text] of Object.entries(CAPTIONS)) {
     const capture = (name) => dataUrl(readFileSync(join(here, 'captures', locale, `${name}.png`)), 'image/png')
@@ -456,7 +343,7 @@ async function store(browser) {
 
 const browser = await chromium.launch()
 try {
-  await (process.argv[2] === 'readme' ? readme : store)(browser)
+  await store(browser)
 } finally {
   await browser.close()
 }
