@@ -1,7 +1,6 @@
 import { StatusSummary } from '@glimstone/react/StatusSummary'
 
 import { instanceNote, useOtherInstances } from './OtherInstances'
-import { Button } from '../lib/glimstone/Button'
 import { Card } from '../lib/glimstone/Card'
 import { useT } from '../lib/i18n'
 import { sumInstances } from '../lib/instanceSum'
@@ -21,7 +20,11 @@ export function InstanceSummary({ hueIndex }: { hueIndex: number }) {
   return (
     <Card title={t('instances.title')} hueIndex={hueIndex}>
       <div className="flex flex-col gap-4">
-        <StatusSummary tone={tone} title={t('instances.connected', { count: connected, total: instances.length })} />
+        <StatusSummary
+          tone={tone}
+          title={t('instances.connected', { count: connected, total: instances.length })}
+          action={{ label: t('instances.showAll'), labelKey: 'instances.showAll', onClick: () => navigate('/instances') }}
+        />
         {others.length > 0 && (
           <ul className="flex flex-col gap-3">
             {others.map((other) => (
@@ -32,9 +35,6 @@ export function InstanceSummary({ hueIndex }: { hueIndex: number }) {
             ))}
           </ul>
         )}
-        <div className="flex justify-end">
-          <Button label={t('instances.showAll')} labelKey="instances.showAll" onClick={() => navigate('/instances')} />
-        </div>
       </div>
     </Card>
   )

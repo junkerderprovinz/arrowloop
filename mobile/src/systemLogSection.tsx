@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Share, StyleSheet, Text, View } from "react-native";
 
 import { api, type SystemLine } from "./api";
+import { ButtonRow } from "./buttonRow";
 import { clock, dayClock } from "./clock";
 import { engine, type EngineLogs } from "./engine";
 import { exitLine, exitSentence, logText, standingSentence, type Exit } from "./exits";
@@ -84,7 +85,7 @@ export function SystemLogSection({ hue, head, exits }: { hue: number; head: stri
       {lines === null ? (
         <Body muted>{error || t("engine.loading")}</Body>
       ) : lines.length === 0 ? (
-        <Empty nested glyph="IconTabGeneral" title={t("systemLog.empty")} />
+        <Empty nested art="log" title={t("systemLog.empty")} />
       ) : (
         logRows(lines, t).map((row, i) => (
           <View key={row.id} style={[styles.line, divided(i)]}>
@@ -99,7 +100,9 @@ export function SystemLogSection({ hue, head, exits }: { hue: number; head: stri
           </View>
         ))
       )}
-      <Button label={t("systemLog.details")} labelKey="systemLog.details" onPress={() => setOpen(true)} />
+      <ButtonRow>
+        <Button label={t("systemLog.details")} labelKey="systemLog.details" onPress={() => setOpen(true)} />
+      </ButtonRow>
 
       <Sheet
         open={open}
@@ -107,11 +110,10 @@ export function SystemLogSection({ hue, head, exits }: { hue: number; head: stri
         onClose={() => setOpen(false)}
         foot={
           <>
-            <Button label={t("common.close")} labelKey="common.close" wide={false} onPress={() => setOpen(false)} />
+            <Button label={t("common.close")} labelKey="common.close" onPress={() => setOpen(false)} />
             <Button
               label={copied ? t("common.copied") : t("common.copy")}
               labelKey={copied ? "common.copied" : "common.copy"}
-              wide={false}
               disabled={logs === null}
               onPress={() => void engine.copy(whole()).then(() => setCopied(true), () => {})}
             />
@@ -119,7 +121,6 @@ export function SystemLogSection({ hue, head, exits }: { hue: number; head: stri
             <Button
               label={t("history.share")}
               labelKey="history.share"
-              wide={false}
               disabled={logs === null}
               onPress={() => void Share.share({ message: whole(), title: t("systemLog.title") })}
             />

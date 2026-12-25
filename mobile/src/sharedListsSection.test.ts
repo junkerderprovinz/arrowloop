@@ -19,17 +19,17 @@ const at = (marker: string, from = 0) => {
 test("the card holds no field while there is no list, only the picture and the button for a new one", () => {
   const empty = at("<Empty nested");
   const button = at('labelKey="sets.new"');
-  const sheet = at("<Sheet");
-  assert.ok(empty < button && button < sheet);
+  assert.ok(empty < button && button < at("<NewListWindow"));
   assert.ok(at("{Object.keys(files.lists)", empty) < button);
-  assert.doesNotMatch(section.slice(0, sheet), /<Field\b/);
+  assert.doesNotMatch(section, /<Field\b/);
 });
 
-test("the name of a new list is asked for in a window", () => {
-  const sheet = section.slice(at("<Sheet"), at("</Sheet>"));
-  assert.match(sheet, /label=\{t\("sets\.newName"\)\}/);
-  assert.match(sheet, /labelKey="sets\.add"/);
-  assert.match(sheet, /disabled=\{!added\}/);
+test("the window for a new list asks for its name and its patterns at once", () => {
+  const window = readFileSync(join(SRC, "newList.tsx"), "utf8");
+  assert.match(window, /<Field label=\{t\("edit\.name"\)\}/);
+  assert.match(window, /<LinesField/);
+  assert.match(window, /disabled=\{!added\}/);
+  assert.match(readFileSync(join(SRC, "screens", "JobEdit.tsx"), "utf8"), /<NewListWindow/);
 });
 
 test("each list is a box of its own: its name with Delete at the end of that line, then its patterns", () => {
@@ -44,9 +44,8 @@ test("each list is a box of its own: its name with Delete at the end of that lin
 
 const fields = readFileSync(join(SRC, "fields.tsx"), "utf8");
 
-test("a list says above its box what goes in and how, with an example in an empty one", () => {
+test("a list says in its (i) what goes in and how, with an example in an empty one", () => {
   const box = section.slice(at("<SubCard", at("{names.map(")), at("</SubCard>"));
-  assert.match(box, /note=\{t\("sets\.patterns"\)\}/);
   assert.match(box, /placeholder=\{LIST_EXAMPLE\}/);
   assert.match(box, /hint=\{t\("sets\.patternsHint"\)\}/);
 });
@@ -85,13 +84,16 @@ test("a list goes on the second press, without a window that asks again", () => 
 });
 
 test("the confirm button asks GlimStone's question and does it on the second press", () => {
-  assert.match(confirm, /confirmPress\(armed\)/);
-  assert.match(confirm, /confirmLabel\(/);
-  assert.match(confirm, /CONFIRM_ARMED_MS/);
+  assert.match(confirm, /useAsking\(onConfirm,/);
+  const asking = /export function useAsking\([\s\S]*?\r?\n\}\r?\n/.exec(ui)?.[0] ?? "";
+  assert.match(asking, /pressConfirm\(phase, act, setPhase\)/);
+  assert.match(asking, /confirmLabel\(/);
+  assert.match(asking, /CONFIRM_ARMED_MS/);
   assert.match(ui, /from "@glimstone\/core\/confirmButton"/);
 });
 
-test("the confirm button keeps its word, rests grey and is as wide as what it shows", () => {
-  assert.doesNotMatch(confirm, /glyphOnly/);
-  assert.match(confirm, /tone = "neutral",\s+wide = false,/);
+test("the confirm button rests grey and says its question in words", () => {
+  assert.match(confirm, /tone = "neutral",/);
+  assert.match(confirm, /\basking\b/);
+  assert.match(ui, /const showWord = asking \|\|/);
 });

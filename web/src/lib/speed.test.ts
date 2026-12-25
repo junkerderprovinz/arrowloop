@@ -22,4 +22,20 @@ describe('a transfer speed', () => {
   it('stays in bytes below a kilobyte', () => {
     expect(spaced(speed(512, 'en'))).toBe('512 byte/s')
   })
+
+  it('reads in megabits a second where bits are chosen', () => {
+    expect(spaced(speed(5_452_595, 'de', 'bits'))).toBe('44 Mbit/s')
+    expect(spaced(speed(250_000, 'de', 'bits'))).toBe('2,0 Mbit/s')
+  })
+
+  it('steps by a thousand in bits', () => {
+    expect(spaced(speed(5_000, 'en', 'bits'))).toBe('40 Kbit/s')
+    expect(spaced(speed(100, 'en', 'bits'))).toBe('800 bit/s')
+  })
+
+  it('writes the kilobyte with a capital in every script', () => {
+    expect(spaced(speed(5_000, 'en'))).toBe('4.9 KB/s')
+    expect(spaced(speed(5_000, 'fr'))).toBe('4,9 Ko/s')
+    expect(spaced(speed(5_000, 'uk'))).toBe('4,9 КБ/с')
+  })
 })

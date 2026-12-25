@@ -1136,8 +1136,8 @@ export const api = {
   setAppPassword: (current: string, next: string) =>
     request<AppKey>('/api/key/password', { method: 'PUT', body: JSON.stringify({ current, password: next }) }),
 
-  /** Makes new recovery codes in place of the ones before. */
-  newKeyCodes: () => request<{ codes: string[] }>('/api/key/codes', { method: 'POST' }),
+  /** Makes new recovery codes in place of the ones before. Where nobody signs in, it takes the password. */
+  newKeyCodes: (current?: string) => post<{ codes: string[] }>('/api/key/codes', { current }),
 
   /** Types what an engine waits for before it starts. */
   openStart: (what: StartSecret, secret: string) => post<unknown>('/api/start-secret', { for: what, secret }),

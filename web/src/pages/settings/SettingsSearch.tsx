@@ -1,6 +1,7 @@
 // The search over all of Settings: the tile names, the card titles, the name of
 // each setting and the text behind its (i), in the reader's language. A result
 // opens its tile and marks the card or row there; it does not filter the page.
+import { componentText } from '@glimstone/core'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 
 import { IconClose, IconSearch } from '../../components/glyphs'
@@ -38,7 +39,8 @@ const SHOWN = 40
 /** Added to a match found only in explanations, so every name match ranks first. */
 const PROSE = 1000
 
-export function buildItems(t: (k: TranslationKey) => string, tiles: Tile[]): Item[] {
+export function buildItems(t: (k: TranslationKey) => string, tiles: Tile[], lang: string): Item[] {
+  const parts = componentText(lang)
   const items: Item[] = []
   for (const tile of tiles) {
     const tileName = t(tile.labelKey)
@@ -50,13 +52,10 @@ export function buildItems(t: (k: TranslationKey) => string, tiles: Tile[]): Ite
       const prose = [card.hint, ...(card.body ?? [])].map((k) => (k ? t(k) : '')).join(' ')
       add({ id: `card:${tile.id}:${title}`, name: title, tier: 1, foldedProse: fold(prose) })
       for (const row of card.rows) {
-        add({
-          id: `row:${tile.id}:${title}:${row.key}`,
-          name: t(row.key),
-          cardName: title,
-          tier: 2,
-          foldedProse: row.hint ? fold(t(row.hint)) : '',
-        })
+        const id = 'part' in row ? row.part : row.key
+        const name = 'part' in row ? parts[row.part].label : t(row.key)
+        const hint = 'part' in row ? parts[row.part].info : row.hint && t(row.hint)
+        add({ id: `row:${tile.id}:${title}:${id}`, name, cardName: title, tier: 2, foldedProse: fold(hint ?? '') })
       }
     }
   }
@@ -127,7 +126,7 @@ export function openSetting(tile: TileId, jump: SearchJump | null) {
 }
 
 export function SettingsSearch({ tiles, tile }: { tiles: Tile[]; tile: TileId | null }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -160,7 +159,7 @@ export function SettingsSearch({ tiles, tile }: { tiles: Tile[]; tile: TileId | 
     if (summoned > 0) field.current?.focus()
   }, [summoned, revealed])
 
-  const items = useMemo(() => buildItems(t, tiles), [t, tiles])
+  const items = useMemo(() => buildItems(t, tiles, lang), [t, tiles, lang])
   const hits = useMemo(() => search(items, query), [items, query])
   const shown = hits.slice(0, SHOWN)
   const showList = open && query.trim() !== ''
@@ -332,8 +331,8 @@ export function jumpTarget(root: ParentNode, jump: SearchJump): HTMLElement | nu
       )
     : undefined
   const row = jump.row
-    ? Array.from((card ?? root).querySelectorAll<HTMLElement>('[data-glim-label]')).find(
-        (el) => el.dataset.glimLabel === jump.row,
+    ? Array.from((card ?? root).querySelectorAll<HTMLElement>('[data-glim-label], .glim-field-row')).find(
+        (el) => (el.dataset.glimLabel ?? el.querySelector('.glim-field-row-label')?.textContent) === jump.row,
       )
     : undefined
   return row ?? card ?? null

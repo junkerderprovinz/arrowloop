@@ -1,3 +1,4 @@
+import { watchButtonRowFit } from '@glimstone/core'
 import { useEffect, useState } from 'react'
 
 import { Badge } from '../lib/glimstone/Badge'
@@ -11,6 +12,7 @@ import { acrossDays, lineClock } from '../lib/runLog'
 import { useSpelling, useT } from '../lib/i18n'
 import { Button } from '../lib/glimstone/Button'
 import { IconConflict } from './glyphs'
+import { Empty } from './Shell'
 
 /**
  * What one run did, path by path, fetched when the run is opened.
@@ -95,7 +97,7 @@ export function RunDetail({
 
   if (error) return <p className="py-2 text-subline text-statusFail">{error}</p>
   if (entries === null) return <p className="py-2 text-subline text-stone-textMuted">{t('history.loading')}</p>
-  const nothing = <p className="py-2 text-subline text-stone-textMuted">{t('history.nothing')}</p>
+  const nothing = <Empty art="history">{t('history.nothing')}</Empty>
   const flying = inTransfer(moving, entries)
   if (entries.length === 0 && flying.length === 0) return nothing
 
@@ -169,7 +171,7 @@ export function RunDetail({
       {/* Deciding happens in the conflicts tab, which knows which of these are
           still open; this run's record stays as it was. */}
       {keptBoth > 0 && (
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div ref={watchButtonRowFit} className="glim-button-row gap-2">
           <span className="flex items-center gap-1.5 text-subline text-stone-textMuted">
             {t('history.keptBoth', { count: keptBoth })}
             <InfoBubble tip={t('history.keptBothHint')} />

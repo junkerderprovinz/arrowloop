@@ -41,6 +41,7 @@ import {
   type RailCount,
   type RailPlace,
 } from "./src/nav";
+import { ButtonRow } from "./src/buttonRow";
 import { FrameProvider } from "./src/frame";
 import { GUTTER, railWidth, sceneBox, sceneWidth, sideBarShown, titleRow } from "./src/layout";
 import { openPlace, SettingsGear, SettingsLeave } from "./src/settingsGear";
@@ -707,7 +708,9 @@ function Waiting({ state, log, onRetry }: { state: string; log: string; onRetry:
         >
           {log}
         </Text>
-        <Button label={t("phone.engineStart")} labelKey="phone.engineStart" tone="accent" onPress={onRetry} />
+        <ButtonRow>
+          <Button label={t("phone.engineStart")} labelKey="phone.engineStart" tone="accent" onPress={onRetry} />
+        </ButtonRow>
       </ScrollView>
     </Screen>
   );

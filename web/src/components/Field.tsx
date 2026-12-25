@@ -1,9 +1,11 @@
+import { attachNumberSteppers } from '@glimstone/core'
+import { FieldRow as Row, type FieldRowProps } from '@glimstone/react/FieldRow'
 import { Select } from '@glimstone/react/Select'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { entries } from '../lib/lines'
-import { attachNumberSteppers } from '../lib/numberField'
+import { FieldRowContext, useFieldName } from '../lib/glimstone/fieldName'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { useT } from '../lib/i18n'
 import { Flag } from './Flag'
@@ -35,36 +37,34 @@ export function Field({
 }
 
 /**
- * A one-line field or a dropdown beside its name, the row a switch or a
- * selector stands in: the name at the start with its (i), the control at the
- * end in a width that suits it. Where the row is too narrow for both, the
- * control moves under the name and keeps the row's end. A list or a text area
- * needs the card's width and stays in a Field.
+ * One setting on a line, GlimStone's FieldRow with a mark the settings search
+ * scrolls to. The fields of a card take one width, and once one of them has no
+ * room beside its name they all go under theirs. A list or a long text needs
+ * the card's width and stays in a Field.
  */
 export function FieldRow({
   label,
   hint,
-  width = 'w-72',
-  children,
-}: {
-  label: string
-  hint?: string
-  /** A short one for a code or a number, the default for a line of text. */
-  width?: string
-  children: ReactNode
+  off = false,
+  rests,
+  ...rest
+}: Omit<FieldRowProps, 'drawn'> & {
+  /** Draws the name as that of a control that does nothing right now. */
+  off?: boolean
+  /** Why the setting has no effect right now, under its name. */
+  rests?: string
 }) {
+  const drawn = (off || rests) && (
+    <span className="text-off">
+      {label}
+      {rests && <span className="block text-subline text-stone-textSub">{rests}</span>}
+    </span>
+  )
+  // The package names its own controls after the row, and this the copied ones.
   return (
-    <label className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-      {/* data-glim-label is where the settings search scrolls to. */}
-      <span
-        data-glim-label={label}
-        className="flex min-w-0 flex-[1_1_12.5rem] items-center gap-1.5 text-body text-stone-text"
-      >
-        {label}
-        {hint && <InfoBubble tip={hint} />}
-      </span>
-      <span className={`flex ${width} max-w-full justify-end`}>{children}</span>
-    </label>
+    <FieldRowContext value={label}>
+      <Row data-glim-label={label} label={label} drawn={drawn || undefined} hint={hint} {...rest} />
+    </FieldRowContext>
   )
 }
 
@@ -98,10 +98,11 @@ export function Text({
   value: string
   onChange: (next: string) => void
   placeholder?: string
+  /** For an address, a key or a path, which also gets a wider field in a row. */
   mono?: boolean
   readOnly?: boolean
   maxLength?: number
-  /** The accessible name for a box that stands outside a Field. */
+  /** The accessible name for a box that stands outside a Field and a FieldRow. */
   label?: string
   /** The id of the line that says why the value cannot be taken. */
   problem?: string
@@ -112,13 +113,14 @@ export function Text({
    *  which would only stand in the way of typing. */
   hidePlaceholderOnFocus?: boolean
 }) {
+  const name = useFieldName(label)
   const [focused, setFocused] = useState(false)
   return (
     <input
       type="text"
       value={value}
       placeholder={hidePlaceholderOnFocus && focused ? undefined : placeholder}
-      aria-label={label}
+      aria-label={name}
       aria-invalid={problem ? true : undefined}
       aria-describedby={problem}
       readOnly={readOnly}
@@ -128,7 +130,7 @@ export function Text({
       onChange={(e) => onChange(e.target.value)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
-      className={`glim-input ${CONTROL_H} ${readOnly ? 'text-stone-textMuted' : ''} ${mono ? 'glim-input--mono' : ''}`}
+      className={`glim-input ${CONTROL_H} ${readOnly ? 'text-stone-textMuted' : ''} ${mono ? 'glim-input--mono glim-field--wide' : ''}`}
     />
   )
 }
@@ -149,12 +151,13 @@ export function Day({
   /** An upper bound, to stop a range being drawn into next year. */
   max?: string
 }) {
+  const name = useFieldName(label)
   return (
     <input
       type="date"
       value={value}
       max={max}
-      aria-label={label}
+      aria-label={name}
       onChange={(e) => onChange(e.target.value)}
       className={`glim-input w-auto ${CONTROL_H}`}
     />
@@ -178,6 +181,7 @@ export function NumberField({
   /** What the number counts, inside the field. */
   unit?: string
 }) {
+  const name = useFieldName(label)
   const box = useRef<HTMLInputElement>(null)
   const unitId = useId()
   useEffect(() => {
@@ -195,7 +199,7 @@ export function NumberField({
         value={value}
         min={min}
         max={max}
-        aria-label={label}
+        aria-label={name}
         aria-describedby={unit && unitId}
         onChange={(e) => {
           const next = parseInt(e.target.value, 10)
@@ -229,6 +233,7 @@ export function Lines({
   /** Names the box where no label around it does. */
   label?: string
 }) {
+  const name = useFieldName(label)
   const [text, setText] = useState(() => value.join('\n'))
   // A line just started is blank and so not in the list yet; the text is only
   // replaced when the list changed from somewhere else.
@@ -238,7 +243,7 @@ export function Lines({
       value={text}
       rows={rows}
       placeholder={placeholder}
-      aria-label={label}
+      aria-label={name}
       onChange={(e) => {
         setText(e.target.value)
         onChange(entries(e.target.value))
@@ -290,24 +295,25 @@ export function Secret({
   /** "current-password" or "new-password", so a password manager offers the
    *  right thing. */
   autoComplete?: string
-  /** The accessible name for a box whose row names it beside the field. */
+  /** As for Text. */
   label?: string
   /** As for Text. */
   hidePlaceholderOnFocus?: boolean
 }) {
+  const name = useFieldName(label)
   const [shown, setShown] = useState(false)
   const [focused, setFocused] = useState(false)
   const { t } = useT()
   const eye = shown ? t('secret.hide') : t('secret.show')
 
   return (
-    <div className="relative w-full">
+    <div className="glim-secret">
       <input
         type={shown ? 'text' : 'password'}
         value={value}
         placeholder={hidePlaceholderOnFocus && focused ? undefined : placeholder}
         autoComplete={autoComplete}
-        aria-label={label}
+        aria-label={name}
         onChange={(e) => onChange(e.target.value)}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}

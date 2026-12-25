@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const SRC = dirname(fileURLToPath(import.meta.url));
 const screen = readFileSync(join(SRC, "screens", "JobEdit.tsx"), "utf8");
-const actions = /<View style=\{styles\.actions\}>[\s\S]*?\n {6}<\/View>/.exec(screen)?.[0] ?? "";
+const actions = screen.slice(screen.indexOf("The control that goes ahead sits on the right"), screen.indexOf("function SideCard("));
 
 test("a saved job ends with Delete and Save beside it, Save on the right", () => {
   const remove = actions.indexOf('labelKey="action.delete"');

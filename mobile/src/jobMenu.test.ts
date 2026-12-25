@@ -48,6 +48,13 @@ test("a job not saved yet shows every action, each one off", () => {
   assert.ok(entries.every((e) => e === "-" || e.disabled));
 });
 
+test("Delete asks for a second press, with what follows from it in its (i)", () => {
+  const entries = jobMenu(t, sides, { ...act, removeHint: "The files stay" }, "card");
+  const asks = entries.filter((e) => e !== "-" && e.ask);
+  assert.deepEqual(rows(asks), ["action.delete"]);
+  assert.ok(asks.every((e) => e !== "-" && e.ask === "delete" && e.hint === "The files stay"));
+});
+
 test("a job that never ran offers its run log, but off", () => {
   const entries = jobMenu(t, sides, { ...act, log: undefined }, "card");
   assert.deepEqual(rows(entries.filter((e) => e !== "-" && e.disabled)), ["jobs.runLog"]);

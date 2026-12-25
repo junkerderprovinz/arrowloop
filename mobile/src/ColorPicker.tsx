@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { Modal, PanResponder, Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { hexToHsv, hsvToHex, normalizeHex } from "../../web/src/lib/colorMath";
+import { ButtonRow } from "./buttonRow";
 import { hexText } from "./hexField";
 import { useT } from "./i18n";
 import { contrastOn, space, startAlign, text } from "./theme";
@@ -208,11 +209,11 @@ export function ColorPicker({
             />
           </View>
 
-          <View style={styles.actions}>
+          <ButtonRow>
             {/* No hue, so the button wears the accent. "Close" rather than
                 "Done", since the colour is already applied during the drag. */}
             <Button label={t("common.close")} labelKey="common.close" tone="accent" onPress={onClose} />
-          </View>
+          </ButtonRow>
         </Pressable>
       </Pressable>
     </Modal>
@@ -342,7 +343,6 @@ const styles = StyleSheet.create({
     fontSize: text.meta,
     fontVariant: ["tabular-nums"],
   },
-  actions: { flexDirection: "row" },
 
   ring: { flex: 1, maxWidth: 32, aspectRatio: 1, alignItems: "center", justifyContent: "center" },
   gap: { width: "88%", height: "88%", alignItems: "center", justifyContent: "center" },

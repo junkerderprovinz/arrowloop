@@ -1,12 +1,13 @@
 import { NumberField } from '@glimstone/react/NumberField'
 
+import { FieldRow } from '../../components/Field'
 import { Stack } from '../../components/Shell'
 import { ToggleRow } from '../../components/ToggleRow'
 import type { Settings } from '../../lib/api'
 import { Card } from '../../lib/glimstone/Card'
 import { useT } from '../../lib/i18n'
 import { Reading, useEngineSettings } from './engineSettings'
-import { counter, SettingsRow, wholeNumber } from './rows'
+import { counter, wholeNumber } from './rows'
 
 /**
  * The anomaly notes, which tell about a job that keeps failing, runs late or
@@ -38,7 +39,7 @@ export function SafetyPage() {
               still told, since the brakes hold whatever the switch says. */}
           {on && (
             <>
-              <SettingsRow label={t('anomaly.failingAfter')} hint={t('anomaly.failingAfterHint')}>
+              <FieldRow label={t('anomaly.failingAfter')} hint={t('anomaly.failingAfterHint')}>
                 <NumberField
                   value={anomalies.failingAfter ?? 3}
                   min={0}
@@ -50,8 +51,8 @@ export function SafetyPage() {
                     if (v !== null) setAnomalies({ failingAfter: v })
                   }}
                 />
-              </SettingsRow>
-              <SettingsRow label={t('anomaly.overdueDays')} hint={t('anomaly.overdueDaysHint')}>
+              </FieldRow>
+              <FieldRow label={t('anomaly.overdueDays')} hint={t('anomaly.overdueDaysHint')}>
                 <NumberField
                   value={anomalies.overdueDays ?? 2}
                   min={0}
@@ -63,7 +64,7 @@ export function SafetyPage() {
                     if (v !== null) setAnomalies({ overdueDays: v })
                   }}
                 />
-              </SettingsRow>
+              </FieldRow>
               <ToggleRow
                 label={t('anomaly.unusual')}
                 hint={t('anomaly.unusualHint')}

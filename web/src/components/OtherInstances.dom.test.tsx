@@ -1,4 +1,8 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -65,6 +69,9 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
+const grid = () => document.querySelector<HTMLElement>('.glim-instance-grid')!
+const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'index.css'), 'utf8')
+
 describe('the other instances', () => {
   it('says so on the Instances page when no other instance is paired', async () => {
     instances.mockResolvedValue([])
@@ -77,7 +84,7 @@ describe('the other instances', () => {
     render(<OtherInstances firstHue={0} lead={here} />)
     await screen.findByText('Attic')
     expect(document.querySelector('[data-glim="Card"]')).toBeNull()
-    expect(screen.getByRole('region', { name: 'Instances' }).contains(screen.getByText('this one'))).toBe(true)
+    expect(grid().contains(screen.getByText('this one'))).toBe(true)
     expect(cards().map((c) => c.querySelectorAll('.glim-info-icon').length)).toEqual([1, 0])
   })
 
@@ -86,11 +93,24 @@ describe('the other instances', () => {
     instances.mockResolvedValue([cellar])
     render(<OtherInstances firstHue={0} lead={here} />)
     await screen.findByText('Cellar')
-    const section = document.querySelector<HTMLElement>('[data-glim="Card"][data-glim-title="Instances"]')!
+    const section = document.querySelector<HTMLElement>('[data-glim="InstanceGroup"]')!
     expect(section.contains(screen.getByText('this one'))).toBe(true)
     expect(section.contains(cards()[0])).toBe(true)
     expect(section.querySelectorAll('.glim-panel-heading .glim-info-icon')).toHaveLength(1)
     expect(section.querySelector('[data-glim="InstanceCard"] .glim-info-icon')).toBeNull()
+    vi.unstubAllGlobals()
+  })
+
+  it('opens an instance from anywhere on its card in a narrow window, and a job from its own row', async () => {
+    openInstance.mockResolvedValue('/remote/abc/')
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }))
+    instances.mockResolvedValue([cellar])
+    render(<OtherInstances firstHue={0} lead={here} />)
+    const card = await unfold()
+    fireEvent.click(await within(card).findByText('Photos', { selector: 'a' }).then((job) => job.closest('li')!))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(screen.getByText('Cellar'))
+    expect(await screen.findByRole('dialog')).toBeTruthy()
     vi.unstubAllGlobals()
   })
 
@@ -140,11 +160,11 @@ describe('the other instances', () => {
     instances.mockResolvedValue([cellar])
     render(<OtherInstances firstHue={0} lead={here} />)
     await screen.findByText('Cellar')
-    const grid = screen.getByRole('region', { name: 'Instances' })
-    expect(grid.style.gridAutoRows).toBe('')
+    const jobs = ".al-instance-jobs [aria-expanded='true']"
+    expect(grid().querySelector(jobs)).toBeNull()
     await unfold()
-    expect(grid.style.gridAutoRows).toBe('auto')
-    expect(grid.style.alignItems).toBe('start')
+    expect(grid().querySelector(jobs)).not.toBeNull()
+    expect(css).toMatch(new RegExp(`${jobs.replace(/[.[\]]/g, '\\$&')}\\) \\{\\s*grid-auto-rows: auto;\\s*align-items: start;`))
   })
 
   it('opens the whole interface of an instance that answers in a window as large as the page', async () => {
@@ -439,12 +459,12 @@ describe('every instance on its card', () => {
     expect(within(laptop.querySelector<HTMLElement>('.glim-instance-acts')!).getByRole('button', { name: 'Open' })).toBeTruthy()
   })
 
-  it('lays the cards in GlimStone\'s instance grid, every card as tall as the tallest', async () => {
-    instances.mockResolvedValue([cellar])
+  it('says in red why an instance answers with a fault', async () => {
+    instances.mockResolvedValue([{ id: 'a'.repeat(40), name: 'Laptop', deployment: 'desktop', state: 'error', error: 'no route' }])
     render(<OtherInstances firstHue={0} lead={here} />)
-    await screen.findByText('Cellar')
-    const grid = screen.getByRole('region', { name: 'Instances' })
-    expect(grid.classList.contains('glim-instance-grid')).toBe(true)
+    await screen.findByText('Laptop')
+    expect(cards()[0]!.querySelector('.glim-instance-problem')?.textContent).toContain('no route')
+    expect(cards()[0]!.querySelector('.glim-instance-note')).toBeNull()
   })
 
   it('says why an instance shows no jobs', async () => {

@@ -22,7 +22,7 @@ test("closing a saved job's screen writes the change still waiting", () => {
 });
 
 test("Delete and Save drop the change still waiting, so it brings nothing back", () => {
-  const remove = /const remove = \(\) => \{[\s\S]*?\n  \};/.exec(screen)?.[0] ?? "";
+  const remove = /const remove = async \(\) => \{[\s\S]*?\n  \};/.exec(screen)?.[0] ?? "";
   const create = /const create = async \(\) => \{[\s\S]*?\n  \};/.exec(screen)?.[0] ?? "";
   assert.ok(remove.indexOf("typed.drop()") >= 0 && remove.indexOf("typed.drop()") < remove.indexOf("writeConfig"));
   assert.ok(create.indexOf("typed.drop()") >= 0 && create.indexOf("typed.drop()") < create.indexOf("persist(job)"));

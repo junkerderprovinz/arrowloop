@@ -4,7 +4,6 @@ import { HueChoice } from '@glimstone/react/HueChoice'
 
 import { Dialog } from './Dialog'
 import { FieldRow, Text } from './Field'
-import { SettingRow } from './SettingRow'
 import { IconClose, IconSave } from './glyphs'
 import { Button } from '../lib/glimstone/Button'
 import { useT, type TranslationKey } from '../lib/i18n'
@@ -62,9 +61,9 @@ export function JobGroupWindow({
         <FieldRow label={t('groups.name')} hint={clash ? t('groups.nameTaken') : undefined}>
           <Text value={name} onChange={setName} placeholder={t('groups.namePlaceholder')} label={t('groups.name')} />
         </FieldRow>
-        <SettingRow label={t('edit.color')} hint={t('groups.colorHint')}>
+        <FieldRow label={t('edit.color')} hint={t('groups.colorHint')}>
           <HueChoice value={color} onChange={setColor} label={t('edit.color')} text={hues} />
-        </SettingRow>
+        </FieldRow>
       </div>
     </Dialog>
   )

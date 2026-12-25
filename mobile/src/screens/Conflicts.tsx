@@ -2,9 +2,10 @@ import { useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { api, EngineError, type Job, type Keep, type OpenConflict, type Remote } from "../api";
-import { useT, type T, type TranslationKey } from "../i18n";
+import { ButtonRow } from "../buttonRow";
+import { useT, type TranslationKey } from "../i18n";
 import { fullClock } from "../clock";
-import { remoteOf, sidePair } from "../sides";
+import { sidePair } from "../sides";
 import { SideRow, sideMark } from "../sideRow";
 import { bytes } from "../usage";
 import { mixHex, softOn, space, text } from "../theme";
@@ -15,7 +16,7 @@ import { jobNamesInOrder } from "../../../web/src/lib/jobOrder";
 import { JobChips } from "../jobChips";
 import { ListHead } from "../listHead";
 import { Tiles } from "../tiles";
-import { Badge, Body, Button, Caption, Card, Empty, Mono, OnWell, Page, Pair, Sheet, useConfirmWindow, useTheme } from "../ui";
+import { Badge, Body, Button, Caption, Card, ConfirmButton, Empty, Mono, OnWell, Page, Pair, Sheet, useTheme } from "../ui";
 import { useWaiting } from "../waiting";
 import { useFrame } from "../frame";
 import type { ConflictsStack, Nav } from "../nav";
@@ -33,19 +34,6 @@ const WHY: Record<string, TranslationKey> = {
   changedBoth: "conflict.why.changedBoth",
   appearedDiffer: "conflict.why.appearedDiffer",
 };
-
-/**
- * What keeping one side of every conflict does to which version. A side goes
- * by what it is, the way the job card names it: this phone, a target, or,
- * where both sides are folders on the phone, the folder.
- */
-function keepLabel(keep: "left" | "right", job: Job | undefined, t: T): string {
-  const path = (keep === "left" ? job?.left : job?.right) ?? "";
-  const name = sidePair(job?.left, job?.right, t)[keep === "left" ? 0 : 1];
-  if (remoteOf(path)) return t("conflict.keepOnPlace", { place: name });
-  if (name === t("side.onDevice")) return t("conflict.keepOnPhone");
-  return t("conflict.keepInFolder", { place: name });
-}
 
 /**
  * Every open conflict across the jobs, a card each, saying which file it is
@@ -71,7 +59,6 @@ export function Conflicts() {
   const [kind, setKind] = useState<ConflictKind | null>(null);
   const [job, setJob] = useState("");
   const [filtering, setFiltering] = useState(false);
-  const confirm = useConfirmWindow();
   const [error, setError] = useState("");
   const waiting = useWaiting();
 
@@ -156,13 +143,15 @@ export function Conflicts() {
             <Mono>{c.plain}</Mono>
             <Caption>{c.job}</Caption>
             <Body>{t(WHY[c.why ?? ""] ?? "conflict.why.unknown")}</Body>
-            <Button
-              label={t("compare.open")}
-              labelKey="compare.open"
-              glyph="IconPreview"
-              disabled={busy}
-              onPress={() => nav.navigate("ConflictCompare", { conflict: c, places: [leftPlace, rightPlace] })}
-            />
+            <ButtonRow>
+              <Button
+                label={t("compare.open")}
+                labelKey="compare.open"
+                glyph="IconPreview"
+                disabled={busy}
+                onPress={() => nav.navigate("ConflictCompare", { conflict: c, places: [leftPlace, rightPlace] })}
+              />
+            </ButtonRow>
             <View style={wide ? styles.sidesAcross : styles.sides}>
               {(["left", "right"] as const).map((side) => {
                 const place = side === "left" ? leftPlace : rightPlace;
@@ -186,22 +175,24 @@ export function Conflicts() {
                       <Pair label={t("conflict.size")} value={marked(bytes(c[side].size), c.left.size !== c.right.size)} />
                       <Pair label={t("conflict.changed")} value={marked(fullClock(c[side].mod, lang), c.left.mod !== c.right.mod)} />
                       <Pair label={t("conflict.namedNow")} value={marked(nameOf(c[side].path), nameOf(c.left.path) !== nameOf(c.right.path))} />
-                      <Button
-                        label={t("conflict.keepSide", { side: place })}
-                        glyph={GLYPH[side]}
-                        tone={newer === side ? "accent" : "neutral"}
-                        disabled={busy}
-                        onPress={() => void decide([c], side)}
-                      />
+                      <ButtonRow>
+                        <Button
+                          label={t("conflict.keepSide", { side: place })}
+                          glyph={GLYPH[side]}
+                          tone={newer === side ? "accent" : "neutral"}
+                          disabled={busy}
+                          onPress={() => void decide([c], side)}
+                        />
+                      </ButtonRow>
                     </OnWell.Provider>
                   </View>
                 );
               })}
             </View>
-            <View style={styles.both}>
-              <Button label={t("conflict.answerBoth")} glyph={GLYPH.both} wide={false} disabled={busy} onPress={() => void decide([c], "both")} />
-              <Caption>{t("conflict.otherToTrash")}</Caption>
-            </View>
+            <ButtonRow>
+              <Button label={t("conflict.answerBoth")} glyph={GLYPH.both} disabled={busy} onPress={() => void decide([c], "both")} />
+            </ButtonRow>
+            <Caption>{t("conflict.otherToTrash")}</Caption>
           </Card>
         );
       })}
@@ -214,36 +205,24 @@ export function Conflicts() {
       {shown.length > 1 ? (
         <Card>
           <Caption>{t("conflicts.allConfirm", { count: shown.length })}</Caption>
-          <View style={styles.choices}>
+          <ButtonRow>
             {CHOICES.filter((keep) => keep === "both" || single).map((keep) => {
               const label = keep === "both" ? t("conflicts.allBoth") : t("conflict.keepSide", { side: sidePair(single?.left, single?.right, t)[keep === "left" ? 0 : 1] });
-              return (
-                <Button
-                  key={keep}
-                  label={label}
-                  glyph={GLYPH[keep]}
-                  busy={busy}
-                  onPress={() =>
-                    confirm.ask({
-                      title: keep === "both" ? label : keepLabel(keep, single, t),
-                      message: `${t("conflicts.allConfirm", { count: shown.length })} ${t("conflicts.chooseHint")}`,
-                      confirmLabel: label,
-                      glyph: GLYPH[keep],
-                      verb: "overwrite",
-                      onConfirm: () => void decide(shown, keep),
-                    })
-                  }
-                />
+              const answer = { label, glyph: GLYPH[keep], busy };
+              // Keeping both loses no version, so only a side asks first.
+              return keep === "both" ? (
+                <Button key={keep} {...answer} onPress={() => void decide(shown, keep)} />
+              ) : (
+                <ConfirmButton key={keep} {...answer} verb="overwrite" onConfirm={() => decide(shown, keep)} />
               );
             })}
-          </View>
+          </ButtonRow>
           {single ? <Caption>{t("conflict.otherToTrash")}</Caption> : null}
         </Card>
       ) : null}
       <Sheet open={filtering} title={t("history.filter")} onClose={() => setFiltering(false)}>
         <JobChips names={names} job={shownJob} onJob={setJob} />
       </Sheet>
-      {confirm.window}
     </Page>
   );
 }
@@ -279,12 +258,5 @@ const styles = StyleSheet.create({
   },
   differs: {
     fontWeight: "600",
-  },
-  both: {
-    alignItems: "center",
-    gap: space.xs,
-  },
-  choices: {
-    gap: space.sm,
   },
 });

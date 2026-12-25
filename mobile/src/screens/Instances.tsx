@@ -18,7 +18,7 @@ export function Instances() {
         lead={<ThisInstance hue={0} />}
         reading={(reason) => (
           <Section title={t("instances.title")} hue={1}>
-            <Empty nested glyph="IconServer" title={t("history.working")} detail={reason || undefined} />
+            <Empty nested title={t("history.working")} detail={reason || undefined} />
           </Section>
         )}
         empty={

@@ -263,7 +263,7 @@ function FileLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void })
           <ListPiece>
             <Empty
               nested
-              glyph="IconHistory"
+              art={rows === null ? undefined : query ? "nothing" : "history"}
               title={
                 rows === null
                   ? t("history.working")
@@ -482,8 +482,7 @@ function RunLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void }) 
           <ListPiece>
             <Empty
               nested
-              glyph="IconHistory"
-              art={runs === null ? undefined : "history"}
+              art={runs === null ? undefined : runs.length === 0 ? "history" : "nothing"}
               title={runs === null ? t("history.loading") : runs.length === 0 ? t("history.empty") : t("history.noMatch")}
               detail={error || undefined}
             />
@@ -644,8 +643,7 @@ function FindingLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void
           <ListPiece>
             <Empty
               nested
-              glyph="IconAnomalies"
-              art={closed === null ? undefined : "anomalies"}
+              art={closed === null ? undefined : narrowing.length > 0 ? "nothing" : "anomalies"}
               title={closed === null ? t("history.working") : narrowing.length > 0 ? t("list.noneShown") : t("anomaly.noneClosed")}
               detail={error || undefined}
             />

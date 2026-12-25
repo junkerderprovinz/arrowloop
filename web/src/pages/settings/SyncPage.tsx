@@ -1,5 +1,6 @@
 import { NumberField } from '@glimstone/react/NumberField'
 
+import { FieldRow } from '../../components/Field'
 import { SharedListEditor, type Sets } from '../../components/SharedLists'
 import { Stack } from '../../components/Shell'
 import { ToggleRow } from '../../components/ToggleRow'
@@ -7,7 +8,7 @@ import type { Settings } from '../../lib/api'
 import { Card } from '../../lib/glimstone/Card'
 import { useT } from '../../lib/i18n'
 import { Reading, useEngineSettings, waitMinutes } from './engineSettings'
-import { counter, SettingsRow, wholeNumber } from './rows'
+import { counter, wholeNumber } from './rows'
 
 /**
  * What holds for every job alike: whether the schedules run at all, how often
@@ -34,7 +35,7 @@ export function SyncPage() {
         />
         {/* Engine-wide rather than per job: patience after a failure depends on
             the machine, not on a folder pair. */}
-        <SettingsRow label={t('retry.attempts')} hint={t('retry.hint')}>
+        <FieldRow label={t('retry.attempts')} hint={t('retry.hint')}>
           <NumberField
             value={retry.attempts ?? 3}
             min={0}
@@ -46,9 +47,9 @@ export function SyncPage() {
               if (v !== null) setRetry({ attempts: v })
             }}
           />
-        </SettingsRow>
+        </FieldRow>
         {/* Minutes, so nobody has to know the Go duration syntax. */}
-        <SettingsRow label={t('retry.wait')} hint={t('retry.waitHint')}>
+        <FieldRow label={t('retry.wait')} hint={t('retry.waitHint')}>
           <NumberField
             value={waitMinutes(retry.wait)}
             min={1}
@@ -60,7 +61,7 @@ export function SyncPage() {
               if (v !== null) setRetry({ wait: `${v}m` })
             }}
           />
-        </SettingsRow>
+        </FieldRow>
       </Card>
 
       <Card title={t('engine.sets')} hint={t('engine.setsHint')} hueIndex={cardHue()}>

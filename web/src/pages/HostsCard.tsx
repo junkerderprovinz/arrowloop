@@ -1,9 +1,8 @@
-import { ConnectionRow } from '@glimstone/react/ConnectionRow'
 import { useState } from 'react'
 
-import { ConfirmWindow } from '../components/ConfirmWindow'
+import { ConnectionRow } from '../components/ConnectionRow'
 import { Text } from '../components/Field'
-import { IconConfirm, IconLink, IconTrash } from '../components/glyphs'
+import { IconConfirm, IconLink } from '../components/glyphs'
 import { api, type HostNames } from '../lib/api'
 import { errorText } from '../lib/errorText'
 import { Button } from '../lib/glimstone/Button'
@@ -19,7 +18,6 @@ export function HostsCard({ hueIndex }: { hueIndex: number }) {
   const [names, setNames] = useHosts()
   const [typed, setTyped] = useState('')
   const [problem, setProblem] = useState('')
-  const [removing, setRemoving] = useState<string | null>(null)
 
   if (!names || (!names.asks && names.allowed.length === 0)) return null
 
@@ -46,7 +44,8 @@ export function HostsCard({ hueIndex }: { hueIndex: number }) {
                 mark={<IconLink />}
                 text={{ test: '', edit: '', remove: t('edit.remove') }}
                 labelKeys={{ remove: 'edit.remove' }}
-                onRemove={() => setRemoving(host)}
+                onRemove={() => save(api.dropHost(host))}
+                removeHint={t('hosts.removeStakes')}
               />
             ))}
           </div>
@@ -74,22 +73,6 @@ export function HostsCard({ hueIndex }: { hueIndex: number }) {
           <p id={PROBLEM} role="alert" className="text-subline text-statusFail">
             {problem}
           </p>
-        )}
-        {removing && (
-          <ConfirmWindow
-            title={t('hosts.removeTitle', { host: removing })}
-            message={t('hosts.removeStakes')}
-            confirmLabel={t('edit.remove')}
-            confirmLabelKey="edit.remove"
-            confirmGlyph={<IconTrash />}
-            cancelLabel={t('confirm.cancel')}
-            confirmAsk={{ verb: 'remove' }}
-            onCancel={() => setRemoving(null)}
-            onConfirm={() => {
-              setRemoving(null)
-              void save(api.dropHost(removing))
-            }}
-          />
         )}
       </Card>
     </div>

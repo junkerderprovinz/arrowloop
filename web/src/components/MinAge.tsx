@@ -20,7 +20,7 @@ export function MinAge({ value, onChange }: { value?: number; onChange: (days: n
   ]
 
   return (
-    <span className="flex max-w-full flex-wrap items-center justify-end gap-2">
+    <>
       <Selector<MinAgeChoice>
         scale="small"
         low
@@ -44,6 +44,6 @@ export function MinAge({ value, onChange }: { value?: number; onChange: (days: n
           unit={t('edit.minAgeUnit')}
         />
       )}
-    </span>
+    </>
   )
 }

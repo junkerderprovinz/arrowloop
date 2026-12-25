@@ -76,7 +76,6 @@ describe('the shared folders card', () => {
     render(<SharesCard hueIndex={0} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Remove' }))
     expect(save).not.toHaveBeenCalled()
-    fireEvent.click(await screen.findByRole('button', { name: 'Stop sharing' }))
     fireEvent.click(screen.getByRole('button', { name: /^Really / }))
     await waitFor(() => expect(sent(save)).toEqual([]))
   })

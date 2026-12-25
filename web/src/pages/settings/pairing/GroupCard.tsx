@@ -1,9 +1,8 @@
-import type { ConnectionAction } from '@glimstone/react/ConnectionRow'
 import { instanceKindOf, relayViaBadges } from '@glimstone/core'
 import { Notice } from '@glimstone/react/Notice'
 import { useMemo, useState, type ReactNode } from 'react'
 
-import { ConfirmWindow } from '../../../components/ConfirmWindow'
+import type { ConnectionAction } from '../../../components/ConnectionRow'
 import { IconClose, IconConfirm, IconKeyRevoke } from '../../../components/glyphs'
 import { api, type ConnectInfo, type GroupMember } from '../../../lib/api'
 import { Badge, type BadgeTone } from '../../../lib/glimstone/Badge'
@@ -40,7 +39,6 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh, childr
   const { t, lang } = useT()
   const push = useToast()
   const [busy, setBusy] = useState(false)
-  const [asked, setAsked] = useState<{ kind: 'refuse' | 'remove'; id: string; name: string } | null>(null)
   // The relay card's words, so a bar names a route as the card does.
   const words = useMemo(() => relayText(t), [t])
 
@@ -62,8 +60,9 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh, childr
     label: t('pairing.remove'),
     labelKey: 'pairing.remove',
     glyph: <IconKeyRevoke />,
+    title: t('pairing.removeConfirm', { name }),
     disabled: busy,
-    onClick: () => setAsked({ kind: 'remove', id, name }),
+    onClick: () => run(() => api.removeMember(id)),
   })
   const kind = (deployment: string | undefined) => ({ kind: kindName(t, deployment ?? ''), glyph: instanceKindOf(deployment ?? '') })
   const routeBadge = (m: GroupMember) => {
@@ -96,8 +95,10 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh, childr
                       label: t('pairing.refuse'),
                       labelKey: 'pairing.refuse',
                       glyph: <IconClose />,
+                      ask: { question: t('pairing.refuseTitle', { name: shownName(p.name) }) },
+                      title: t('pairing.refuseConfirm', { name: shownName(p.name) }),
                       disabled: busy,
-                      onClick: () => setAsked({ kind: 'refuse', id: p.id, name: shownName(p.name) }),
+                      onClick: () => run(() => api.refuseMember(p.id)),
                     },
                     {
                       id: 'approve',
@@ -168,23 +169,6 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh, childr
         </div>
         {children}
       </div>
-
-      {asked && (
-        <ConfirmWindow
-          title={asked.kind === 'refuse' ? t('pairing.refuseTitle', { name: asked.name }) : t('pairing.removeTitle', { name: asked.name })}
-          message={asked.kind === 'refuse' ? t('pairing.refuseConfirm', { name: asked.name }) : t('pairing.removeConfirm', { name: asked.name })}
-          confirmLabel={asked.kind === 'refuse' ? t('pairing.refuse') : t('pairing.remove')}
-          confirmLabelKey={asked.kind === 'refuse' ? 'pairing.refuse' : 'pairing.remove'}
-          cancelLabel={t('confirm.cancel')}
-          confirmAsk={asked.kind === 'remove' ? { verb: 'remove' } : undefined}
-          onCancel={() => setAsked(null)}
-          onConfirm={() => {
-            const { kind, id } = asked
-            setAsked(null)
-            void run(() => (kind === 'refuse' ? api.refuseMember(id) : api.removeMember(id)))
-          }}
-        />
-      )}
     </Card>
   )
 }

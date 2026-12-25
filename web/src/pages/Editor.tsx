@@ -7,7 +7,6 @@ import { Collapsible } from '@glimstone/react/Collapsible'
 
 import { Choice, Field, FieldRow, Lines, NumberField, Text } from '../components/Field'
 import { api, type Direction, type Mode, type RawJob, type Remote } from '../lib/api'
-import { SettingRow } from '../components/SettingRow'
 import { JobWay } from '../components/JobWay'
 import { MinAge } from '../components/MinAge'
 import { DurationField, QuietPeriod } from '../components/QuietPeriod'
@@ -349,9 +348,6 @@ export function useJobConfig(onSaved: () => void) {
   return { jobs, groups, known, remotes, newJob, error, saved, busy, patch, replace, save, add, remove, setDisabled, amend, duplicate, reorder, regroup, addGroup }
 }
 
-/** The state file's box, wide enough to read a path beside its name. */
-const PATH_W = 'w-[31rem]'
-
 /**
  * A job's two sides with the direction between them, which its window shows
  * above the card holding the rest.
@@ -444,7 +440,7 @@ export function JobForm({
     <div className="flex flex-col gap-6 pb-2">
       <div className="flex flex-col gap-4">
         {/* On a phone the field drops under its name and takes the line. */}
-        <FieldRow label={t('edit.name')} width="w-72 max-sm:grow">
+        <FieldRow label={t('edit.name')}>
           <Text value={job.name ?? ''} onChange={(v) => patch({ name: v })} label={t('edit.name')} />
         </FieldRow>
         {nameTaken(job, others) && (
@@ -452,28 +448,24 @@ export function JobForm({
             {t('edit.nameTaken')}
           </p>
         )}
-        <SettingRow label={t('edit.group')}>
-          <span className="grid w-72 max-w-full">
-            <Choice
-              value={job.group ?? ''}
-              onChange={(v) => (v === NEW_GROUP ? setMaking({ id: newGroupId(), name: '' }) : patch({ group: v || undefined }))}
-              label={t('edit.group')}
-              options={[
-                { value: '', label: t('edit.groupNone') },
-                ...groups.map((g) => ({ value: g.id, label: g.name })),
-                ...(onAddGroup ? [{ value: NEW_GROUP, label: t('groups.add') }] : []),
-              ]}
-            />
-          </span>
-        </SettingRow>
-        <SettingRow label={t('edit.color')}>
+        <FieldRow label={t('edit.group')}>
+          <Choice
+            value={job.group ?? ''}
+            onChange={(v) => (v === NEW_GROUP ? setMaking({ id: newGroupId(), name: '' }) : patch({ group: v || undefined }))}
+            label={t('edit.group')}
+            options={[
+              { value: '', label: t('edit.groupNone') },
+              ...groups.map((g) => ({ value: g.id, label: g.name })),
+              ...(onAddGroup ? [{ value: NEW_GROUP, label: t('groups.add') }] : []),
+            ]}
+          />
+        </FieldRow>
+        <FieldRow label={t('edit.color')}>
           <HueChoice value={job.color} onChange={(color) => patch({ color })} label={t('edit.color')} text={hues} />
-        </SettingRow>
-        <SettingRow label={t('edit.when')}>
-          <span data-new="schedule-hs" className="flex max-w-full">
-            <ScheduleKinds editor={schedule} />
-          </span>
-        </SettingRow>
+        </FieldRow>
+        <FieldRow label={t('edit.when')} data-new="schedule-hs">
+          <ScheduleKinds editor={schedule} />
+        </FieldRow>
         <ScheduleDetails editor={schedule} />
       </div>
 
@@ -499,25 +491,21 @@ export function JobForm({
         </Fold>
 
         <Fold label={t('edit.foldFiles')} shut={added}>
-          <SettingRow label={t('edit.emptyDirs')}>
+          <FieldRow label={t('edit.emptyDirs')}>
             <Toggle checked={!!job.emptyDirs} onChange={(v) => patch({ emptyDirs: v })} label={t('edit.emptyDirs')} hideLabel />
-          </SettingRow>
-          <div data-new="keep-links">
-            <SettingRow label={t('edit.links')} hint={t('edit.linksHint')}>
-              <Toggle checked={!!job.links} onChange={(v) => patch({ links: v })} label={t('edit.links')} hideLabel />
-            </SettingRow>
-          </div>
-          <SettingRow label={t('edit.metadata')} hint={t('edit.metadataHint')}>
+          </FieldRow>
+          <FieldRow label={t('edit.links')} hint={t('edit.linksHint')} data-new="keep-links">
+            <Toggle checked={!!job.links} onChange={(v) => patch({ links: v })} label={t('edit.links')} hideLabel />
+          </FieldRow>
+          <FieldRow label={t('edit.metadata')} hint={t('edit.metadataHint')}>
             <Toggle checked={!!job.metadata} onChange={(v) => patch({ metadata: v })} label={t('edit.metadata')} hideLabel />
-          </SettingRow>
-          <div data-new="ignore-denied">
-            <SettingRow label={t('edit.ignoreDenied')} hint={t('edit.ignoreDeniedHint')}>
-              <Toggle checked={!!job.ignoreDenied} onChange={(v) => patch({ ignoreDenied: v })} label={t('edit.ignoreDenied')} hideLabel />
-            </SettingRow>
-          </div>
+          </FieldRow>
+          <FieldRow label={t('edit.ignoreDenied')} hint={t('edit.ignoreDeniedHint')} data-new="ignore-denied">
+            <Toggle checked={!!job.ignoreDenied} onChange={(v) => patch({ ignoreDenied: v })} label={t('edit.ignoreDenied')} hideLabel />
+          </FieldRow>
           {/* Three answers rather than a switch, since asking the two sides
               differs from never folding. */}
-          <SettingRow label={t('engine.foldCase')} hint={t('engine.foldCaseHint')}>
+          <FieldRow label={t('engine.foldCase')} hint={t('engine.foldCaseHint')}>
             <Selector<'auto' | 'on' | 'off'>
               scale="small"
               low
@@ -531,26 +519,24 @@ export function JobForm({
                 { value: 'off', label: t('engine.foldOff') },
               ]}
             />
-          </SettingRow>
-          <div data-new="compare-by">
-            <SettingRow label={t('engine.compareBy')} hint={t('engine.compareByHint')}>
-              <Selector<'auto' | 'size' | 'content' | 'name'>
-                scale="small"
-                low
-                hug
-                label={t('engine.compareBy')}
-                value={job.compareBy ?? 'auto'}
-                onChange={(next) => patch({ compareBy: next === 'auto' ? undefined : next })}
-                options={[
-                  { value: 'auto', label: t('engine.compareAuto') },
-                  { value: 'size', label: t('engine.compareSize') },
-                  { value: 'content', label: t('engine.compareContent') },
-                  { value: 'name', label: t('engine.compareName') },
-                ]}
-              />
-            </SettingRow>
-          </div>
-          <SettingRow label={t('engine.modWindow')} hint={t('engine.modWindowHint')}>
+          </FieldRow>
+          <FieldRow label={t('engine.compareBy')} hint={t('engine.compareByHint')} data-new="compare-by">
+            <Selector<'auto' | 'size' | 'content' | 'name'>
+              scale="small"
+              low
+              hug
+              label={t('engine.compareBy')}
+              value={job.compareBy ?? 'auto'}
+              onChange={(next) => patch({ compareBy: next === 'auto' ? undefined : next })}
+              options={[
+                { value: 'auto', label: t('engine.compareAuto') },
+                { value: 'size', label: t('engine.compareSize') },
+                { value: 'content', label: t('engine.compareContent') },
+                { value: 'name', label: t('engine.compareName') },
+              ]}
+            />
+          </FieldRow>
+          <FieldRow label={t('engine.modWindow')} hint={t('engine.modWindowHint')}>
             <DurationField
               value={job.modWindow || MOD_WINDOW}
               onChange={(v) => patch({ modWindow: v || '0s' })}
@@ -558,93 +544,81 @@ export function JobForm({
               unitLabel={`${t('engine.modWindow')}: ${t('edit.quietUnit')}`}
               units={TOLERANCE_UNITS}
             />
-          </SettingRow>
+          </FieldRow>
         </Fold>
 
         <Fold label={t('edit.foldConflicts')} shut={added}>
           {/* The mode exists only once one side is the source, and a newer
               version can only win where both sides change. */}
           {direction !== 'both' && (
-            <div data-new="copy-once">
-              <SettingRow label={t('mode.label')}>
-                <span data-new="mode-hs" className="flex max-w-full">
-                  <Selector<Mode>
-                    scale="small"
-                    low
-                    hug
-                    label={t('mode.label')}
-                    hueOffset={HUE_OFFSET.mode}
-                    value={job.mode ?? 'sync'}
-                    onChange={(v) => patch({ mode: v })}
-                    options={MODES.map((m) => ({ value: m, label: t(`mode.${m}`), hint: t(`mode.${m}Hint`) }))}
-                  />
-                </span>
-              </SettingRow>
-            </div>
+            <FieldRow label={t('mode.label')} data-new="copy-once">
+              <span data-new="mode-hs" className="flex max-w-full">
+                <Selector<Mode>
+                  scale="small"
+                  low
+                  hug
+                  label={t('mode.label')}
+                  hueOffset={HUE_OFFSET.mode}
+                  value={job.mode ?? 'sync'}
+                  onChange={(v) => patch({ mode: v })}
+                  options={MODES.map((m) => ({ value: m, label: t(`mode.${m}`), hint: t(`mode.${m}Hint`) }))}
+                />
+              </span>
+            </FieldRow>
           )}
           {/* A file kept back on one side of a two-way job would look
               deleted there, so only a job with a source waits for a file
               to age. */}
           {direction !== 'both' && (
-            <div data-new="min-age">
-              <SettingRow label={t('edit.minAge')} hint={t('edit.minAgeHint')}>
-                <MinAge value={job.minAgeDays} onChange={(days) => patch({ minAgeDays: days })} />
-              </SettingRow>
-            </div>
+            <FieldRow label={t('edit.minAge')} hint={t('edit.minAgeHint')} data-new="min-age">
+              <MinAge value={job.minAgeDays} onChange={(days) => patch({ minAgeDays: days })} />
+            </FieldRow>
           )}
           {direction === 'both' && (
-            <div data-new="newer-wins">
-              <SettingRow label={t('edit.newerWins')} hint={t('edit.newerWinsHint')}>
-                <Toggle checked={!!job.newerWins} onChange={(v) => patch({ newerWins: v })} label={t('edit.newerWins')} hideLabel />
-              </SettingRow>
-            </div>
+            <FieldRow label={t('edit.newerWins')} hint={t('edit.newerWinsHint')} data-new="newer-wins">
+              <Toggle checked={!!job.newerWins} onChange={(v) => patch({ newerWins: v })} label={t('edit.newerWins')} hideLabel />
+            </FieldRow>
           )}
           {/* Inverted from the stored `noTrash`, since a switch labelled
               with a negative gets flipped the wrong way, and here that
               deletes files. Another instance keeps its trash as its owner
               set it. */}
           {!host.name && (
-            <SettingRow label={t('edit.trash')} hint={t('edit.trashHint')}>
+            <FieldRow label={t('edit.trash')} hint={t('edit.trashHint')}>
               <Toggle checked={!job.noTrash} onChange={(v) => patch({ noTrash: !v })} label={t('edit.trash')} hideLabel />
-            </SettingRow>
+            </FieldRow>
           )}
         </Fold>
 
         <Fold label={t('edit.foldTiming')} shut={added}>
           {/* Zero is written as 0s, since an empty quiet period would take
               the engine's own five seconds. */}
-          <SettingRow label={t('edit.quietPeriod')} hint={t('edit.quietHint')}>
+          <FieldRow label={t('edit.quietPeriod')} hint={t('edit.quietHint')}>
             <QuietPeriod value={job.quietPeriod ?? ''} onChange={(v) => patch({ quietPeriod: v || '0s' })} />
-          </SettingRow>
-          <SettingRow label={t('edit.runAtStart')}>
-            <span data-new="at-start-due" className="flex max-w-full">
-              <Selector<AtStartChoice>
-                scale="small"
-                low
-                hug
-                label={t('edit.runAtStart')}
-                hueOffset={HUE_OFFSET.atStart}
-                value={atStartOf(job.runAtStart)}
-                onChange={(v) => patch({ runAtStart: runAtStartFor(v) })}
-                options={AT_START.map((c) => ({ value: c, label: t(`atStart.${c}`), hint: t(`atStart.${c}Hint`) }))}
-              />
-            </span>
-          </SettingRow>
-          <div data-new="job-chain">
-            <SettingRow label={t('edit.then')} hint={t('edit.thenHint')}>
-              <span className="grid w-72 max-w-full">
-                <Choice
-                  value={job.then ?? ''}
-                  onChange={(v) => patch({ then: v || undefined })}
-                  label={t('edit.then')}
-                  options={[
-                    { value: '', label: t('edit.thenNone') },
-                    ...others.filter((o) => o.name).map((o) => ({ value: o.id ?? o.name!, label: o.name! })),
-                  ]}
-                />
-              </span>
-            </SettingRow>
-          </div>
+          </FieldRow>
+          <FieldRow label={t('edit.runAtStart')} data-new="at-start-due">
+            <Selector<AtStartChoice>
+              scale="small"
+              low
+              hug
+              label={t('edit.runAtStart')}
+              hueOffset={HUE_OFFSET.atStart}
+              value={atStartOf(job.runAtStart)}
+              onChange={(v) => patch({ runAtStart: runAtStartFor(v) })}
+              options={AT_START.map((c) => ({ value: c, label: t(`atStart.${c}`), hint: t(`atStart.${c}Hint`) }))}
+            />
+          </FieldRow>
+          <FieldRow label={t('edit.then')} hint={t('edit.thenHint')} data-new="job-chain">
+            <Choice
+              value={job.then ?? ''}
+              onChange={(v) => patch({ then: v || undefined })}
+              label={t('edit.then')}
+              options={[
+                { value: '', label: t('edit.thenNone') },
+                ...others.filter((o) => o.name).map((o) => ({ value: o.id ?? o.name!, label: o.name! })),
+              ]}
+            />
+          </FieldRow>
           {/* Shown and never edited: the server keeps what the file says,
               since a command set here would run with the rights of the
               process. Another instance keeps its own. */}
@@ -670,40 +644,36 @@ export function JobForm({
         </Fold>
 
         <Fold label={t('settings.transfer')} shut={added}>
-          <SettingRow label={t('engine.transfers')}>
+          <FieldRow label={t('engine.transfers')}>
             <NumberField value={job.transfers ?? 4} min={1} max={64} label={t('engine.transfers')} onChange={(v) => patch({ transfers: v })} />
-          </SettingRow>
-          <div data-new="reconnect-tries">
-            <SettingRow label={t('edit.reconnectTries')} hint={t('edit.reconnectTriesHint')}>
-              <NumberField
-                value={job.reconnectTries ?? RECONNECT_TRIES}
-                min={MIN_RECONNECT_TRIES}
-                max={MAX_RECONNECT_TRIES}
-                label={t('edit.reconnectTries')}
-                onChange={(v) => patch({ reconnectTries: reconnectTries(v) })}
-              />
-            </SettingRow>
-          </div>
+          </FieldRow>
+          <FieldRow label={t('edit.reconnectTries')} hint={t('edit.reconnectTriesHint')} data-new="reconnect-tries">
+            <NumberField
+              value={job.reconnectTries ?? RECONNECT_TRIES}
+              min={MIN_RECONNECT_TRIES}
+              max={MAX_RECONNECT_TRIES}
+              label={t('edit.reconnectTries')}
+              onChange={(v) => patch({ reconnectTries: reconnectTries(v) })}
+            />
+          </FieldRow>
           {/* Cleared, the pause leaves the file and the engine's own minute applies. */}
-          <SettingRow label={t('edit.reconnectPause')} hint={t('edit.reconnectPauseHint')}>
+          <FieldRow label={t('edit.reconnectPause')} hint={t('edit.reconnectPauseHint')}>
             <DurationField
               value={job.reconnectPause ?? RECONNECT_PAUSE}
               onChange={(v) => patch({ reconnectPause: v || undefined })}
               label={t('edit.reconnectPause')}
               unitLabel={`${t('edit.reconnectPause')}: ${t('edit.quietUnit')}`}
             />
-          </SettingRow>
-          <div data-new="check-after-run">
-            <SettingRow label={t('edit.checkAfterRun')} hint={t('edit.checkAfterRunHint')}>
-              <Toggle checked={!!job.checkAfterRun} onChange={(v) => patch({ checkAfterRun: v })} label={t('edit.checkAfterRun')} hideLabel />
-            </SettingRow>
-          </div>
+          </FieldRow>
+          <FieldRow label={t('edit.checkAfterRun')} hint={t('edit.checkAfterRunHint')} data-new="check-after-run">
+            <Toggle checked={!!job.checkAfterRun} onChange={(v) => patch({ checkAfterRun: v })} label={t('edit.checkAfterRun')} hideLabel />
+          </FieldRow>
         </Fold>
 
         {/* The state database stays as the other instance has it. */}
         {!host.name && (
           <Fold label={t('edit.foldState')} shut={added}>
-            <FieldRow label={t('edit.state')} hint={t('edit.stateHint')} width={PATH_W}>
+            <FieldRow label={t('edit.state')} hint={t('edit.stateHint')}>
               <Text value={job.state ?? ''} onChange={(v) => patch({ state: v })} label={t('edit.state')} mono />
             </FieldRow>
           </Fold>
@@ -801,14 +771,9 @@ export function VpnChoice({
   const note = vpnChoiceNote(vpn.offered, tunnels, value)
   return (
     <Fold label={t('edit.connection')} shut={shut}>
-      <div data-new="vpn">
-        <SettingRow label={t('edit.vpn')} hint={t('edit.vpnHint')}>
-          {/* The width of the editor's text fields, so a name and its place show in full. */}
-          <span className="grid w-72 max-w-full">
-            <Choice value={value} onChange={onChange} options={options} label={t('edit.vpn')} />
-          </span>
-        </SettingRow>
-      </div>
+      <FieldRow label={t('edit.vpn')} hint={t('edit.vpnHint')} data-new="vpn">
+        <Choice value={value} onChange={onChange} options={options} label={t('edit.vpn')} />
+      </FieldRow>
       {note && (
         <p role="status" className={`text-subline ${note.fails ? 'text-statusWarn' : 'text-stone-textSub'}`}>
           {t(note.said)}

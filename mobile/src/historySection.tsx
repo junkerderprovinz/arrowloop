@@ -6,40 +6,24 @@ import { NumberField } from "./fields";
 import { afterSwitch, keepOf, keepSetting } from "./historyKeep";
 import { useT } from "./i18n";
 import { useEngineSettings } from "./settings";
-import { Body, Button, Caption, Row, Section, Toggle, useConfirmWindow } from "./ui";
+import { Body, ConfirmButton, Row, Section, Toggle } from "./ui";
 
 /** How long the history keeps a run, and a way to drop the older ones now, as on the web's General tile. */
 export function HistorySection({ hue }: { hue: number }) {
   const { t, lang } = useT();
   const { settings, update, error } = useEngineSettings(true);
-  const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState("");
   // The days to go back to when Keep forever is switched off again.
   const before = useRef<number | null>(null);
-  const confirm = useConfirmWindow();
 
   if (!settings) return null;
   const { days, forever } = keepOf(settings.historyKeep);
 
   const remove = () =>
-    confirm.ask({
-      title: t("history.deleteOld"),
-      message: t("history.deleteOldQuestion", { days }),
-      confirmLabel: t("history.deleteOldButton"),
-      confirmLabelKey: "history.deleteOldButton",
-      glyph: "IconTrash",
-      verb: "delete",
-      onConfirm: () => {
-        setBusy(true);
-        api
-          .pruneHistory()
-          .then(
-            ({ runs }) => setSaid(t("history.deletedOld", { count: runs })),
-            (e: Error) => setSaid(e.message),
-          )
-          .finally(() => setBusy(false));
-      },
-    });
+    api.pruneHistory().then(
+      ({ runs }) => setSaid(t("history.deletedOld", { count: runs })),
+      (e: Error) => setSaid(e.message),
+    );
 
   return (
     <Section title={t("nav.history")} hue={hue}>
@@ -63,20 +47,17 @@ export function HistorySection({ hue }: { hue: number }) {
               if (Number.isFinite(next)) void update({ historyKeep: keepSetting(Math.min(Math.max(next, 0), 36500)) });
             }}
           />
-          <Row label={t("history.deleteOld")} />
-          <Button
-            label={t("history.deleteOldButton")}
-            labelKey="history.deleteOldButton"
-            glyph="IconTrash"
-            busy={busy}
-            onPress={remove}
+          <Row
+            label={t("history.deleteOld")}
+            hint={t("history.deleteOldStays")}
+            control={
+              <ConfirmButton label={t("history.deleteOldButton")} labelKey="history.deleteOldButton" glyph="IconTrash" onConfirm={remove} />
+            }
           />
-          <Caption>{t("history.deleteOldStays")}</Caption>
         </>
       )}
       {said ? <Body>{said}</Body> : null}
       {error ? <Body>{error}</Body> : null}
-      {confirm.window}
     </Section>
   );
 }

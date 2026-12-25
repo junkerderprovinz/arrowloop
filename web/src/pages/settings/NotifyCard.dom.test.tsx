@@ -82,17 +82,33 @@ describe('the channel chooser', () => {
     expect(item('Webhook').style.getPropertyValue('--provider-tile')).toBe('')
   })
 
-  it('adds the channel whose tile is chosen and closes', () => {
+  it('asks for everything the chosen service needs before it adds the channel', () => {
     const chooser = openChooser()
     fireEvent.click(within(chooser).getByRole('button', { name: 'Gotify' }))
-    expect(screen.getByRole('dialog').getAttribute('data-glim')).not.toBe('PickerWindow')
-    expect(screen.getByTestId('kinds').textContent).toBe('gotify')
+    const form = within(screen.getByRole('dialog', { name: 'Gotify' }))
+    for (const name of ['Name', 'Address', 'Token']) expect(form.getByLabelText(name)).toBeTruthy()
+    expect(screen.getByTestId('kinds').textContent).toBe('')
+    fireEvent.change(form.getByLabelText('Address'), { target: { value: 'https://push.example.org' } })
+    fireEvent.click(form.getByRole('button', { name: 'Save' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(JSON.parse(screen.getByTestId('channels').textContent!)).toMatchObject([
+      { kind: 'gotify', enabled: true, gotify: { url: 'https://push.example.org' } },
+    ])
+  })
+
+  it('goes back to the tiles without adding anything', () => {
+    const chooser = openChooser()
+    fireEvent.click(within(chooser).getByRole('button', { name: 'Gotify' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Slack' })).toBeTruthy()
+    expect(screen.getByTestId('kinds').textContent).toBe('')
   })
 
   it('adds a second channel of a service already there', () => {
     render(<Card start={{ channels: [{ id: 'slack', kind: 'slack', enabled: true, on: 'failure', slack: { url: '' } }] }} />)
     fireEvent.click(screen.getByRole('button', { name: 'Add a channel' }))
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Slack' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(screen.getByTestId('kinds').textContent).toBe('slack slack')
   })
 
@@ -153,16 +169,11 @@ describe('a channel', () => {
     expect(within(row).queryByRole('button', { name: 'Send a test' })).toBeNull()
   })
 
-  it('opens its settings as soon as it is added', () => {
-    render(<Card />)
-    fireEvent.click(screen.getByRole('button', { name: 'Add a channel' }))
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'ntfy' }))
-    expect(within(screen.getByRole('dialog')).getByRole('switch', { name: 'Send here' })).toBeTruthy()
-  })
-
   it('goes with its Remove button', () => {
     render(<Card start={{ channels: [{ id: 'phone', kind: 'ntfy', enabled: true, ntfy: { url: '********' } }] }} />)
     fireEvent.click(within(screen.getByRole('group', { name: 'ntfy' })).getByRole('button', { name: 'Remove' }))
+    expect(screen.getByRole('group', { name: 'ntfy' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Really remove?' }))
     expect(screen.getByTestId('kinds').textContent).toBe('')
   })
 })
@@ -175,6 +186,7 @@ describe('a Shoutrrr channel', () => {
     const field = screen.getByLabelText('Address')
     expect(field.getAttribute('type')).toBe('password')
     fireEvent.change(field, { target: { value: 'telegram://token@telegram?chats=1  pushover://shoutrrr:app@user ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     const [channel] = JSON.parse(screen.getByTestId('channels').textContent!)
     expect(channel).toMatchObject({
       kind: 'shoutrrr',
@@ -198,5 +210,37 @@ describe('a Shoutrrr channel', () => {
     fireEvent.click(within(screen.getByRole('group', { name: 'Shoutrrr' })).getByRole('button', { name: 'Edit' }))
     expect(screen.getByText('Saved')).toBeTruthy()
     expect(screen.queryByLabelText('Address')).toBeNull()
+  })
+})
+
+describe('the headers of a webhook', () => {
+  const open = () => {
+    render(
+      <Card
+        start={{ channels: [{ id: 'hook', kind: 'webhook', enabled: true, webhook: { url: '********', headers: { Accept: '********' } } }] }}
+      />,
+    )
+    fireEvent.click(within(screen.getByRole('group', { name: 'Webhook' })).getByRole('button', { name: 'Edit' }))
+    return within(screen.getByRole('dialog'))
+  }
+  const headers = () => JSON.parse(screen.getByTestId('channels').textContent!)[0].webhook.headers
+
+  it('take a name and a value together', () => {
+    const form = open()
+    const add = form.getByRole<HTMLButtonElement>('button', { name: 'Add a header' })
+    fireEvent.change(form.getByLabelText('New header'), { target: { value: 'Authorization' } })
+    expect(add.disabled).toBe(true)
+    fireEvent.change(form.getByLabelText('Value'), { target: { value: 'Bearer abc' } })
+    fireEvent.click(add)
+    expect(headers()).toEqual({ Accept: '********', Authorization: 'Bearer abc' })
+    expect((form.getByLabelText('New header') as HTMLInputElement).value).toBe('')
+  })
+
+  it('go on the second press', () => {
+    const form = open()
+    fireEvent.click(form.getByRole('button', { name: 'Remove' }))
+    expect(headers()).toEqual({ Accept: '********' })
+    fireEvent.click(form.getByRole('button', { name: 'Really remove?' }))
+    expect(headers()).toEqual({})
   })
 })

@@ -5,7 +5,7 @@
 // phone to colour, and with the point its pop and its idling turn about.
 // `npx vitest run -u src/components/emptyArt.phone.test.tsx` draws the phone's
 // copy afresh after a picture here changed.
-import { EMPTY_ART } from '@glimstone/core'
+import { EMPTY_ART, type EmptyArtName } from '@glimstone/core'
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 
@@ -14,7 +14,7 @@ import { EmptyPicture, type EmptyKind } from './emptyArt'
 afterEach(cleanup)
 
 /** The kinds the phone's empty cards show. */
-const PHONE: EmptyKind[] = ['anomalies', 'cloud', 'conflicts', 'history', 'instances', 'jobs', 'lists', 'preview', 'trash']
+const PHONE: EmptyKind[] = ['anomalies', 'cloud', 'conflicts', 'history', 'instances', 'jobs', 'lists', 'log', 'preview', 'shares', 'trash', 'vpn']
 
 type Box = [left: number, top: number, right: number, bottom: number]
 
@@ -97,19 +97,50 @@ function drawn(kind: EmptyKind) {
   }
 }
 
-/** GlimStone's own picture of a missing password, whose clip paths stand apart from the parts that use them. */
-function missingPassword() {
-  const svg = new DOMParser().parseFromString(EMPTY_ART['signin-password'], 'text/html').querySelector('svg')!
-  const of = (selector: string) => {
-    const el = svg.querySelector(selector)!
+const SHEET = [200, 150] as const
+
+/**
+ * One of GlimStone's own pictures, by the names of its parts. Its clip paths
+ * stand apart from the parts that use them, and a picture on a sheet of another
+ * size is scaled onto the phone's.
+ */
+function shipped(name: EmptyArtName, names: { body: string; detail?: string[]; add?: string; mark?: string }) {
+  const svg = new DOMParser().parseFromString(EMPTY_ART[name], 'text/html').querySelector('svg')!
+  const [x, y, width, height] = svg.getAttribute('viewBox')!.split(' ').map(Number) as [number, number, number, number]
+  const k = Math.min(SHEET[0] / width, SHEET[1] / height)
+  const fit = [round((SHEET[0] - width * k) / 2 - x * k), round((SHEET[1] - height * k) / 2 - y * k)] as const
+  const own = k === 1 && !fit[0] && !fit[1]
+  const of = (el: Element) => {
+    const turned = el.getAttribute('transform')
+    if (turned) el.innerHTML = `<g transform="${turned}">${el.innerHTML}</g>`
     for (const [, id] of el.innerHTML.matchAll(/url\(#([^)]+)\)/g)) el.prepend(svg.querySelector(`#${id}`)!)
-    return part(el)
+    const { markup, at } = part(el)
+    if (own) return { markup, at }
+    return {
+      markup: `<g transform="translate(${fit.join(' ')}) scale(${Math.round(k * 1e4) / 1e4})">${markup}</g>`,
+      at: [round(at[0]! * k + fit[0]), round(at[1]! * k + fit[1])],
+    }
   }
-  return { body: of('[data-part="field"]').markup, add: of('[data-part="plus"] .glim-art-pop'), motes: [] }
+  const named = (part: string) => svg.querySelector(`[data-part="${part}"]`)!
+  const pop = (part?: string) => (part ? of(named(part).querySelector('.glim-art-pop')!) : undefined)
+  return {
+    body: of(named(names.body)).markup,
+    detail: names.detail?.map((n) => of(named(n)).markup).join(''),
+    add: pop(names.add),
+    mark: pop(names.mark),
+    motes: [...svg.querySelectorAll('.glim-art-orbit')].map(of),
+  }
 }
 
 it('hands the phone the empty pictures it shows, part by part', async () => {
-  const drawings = { ...Object.fromEntries(PHONE.map((kind) => [kind, drawn(kind)])), password: missingPassword() }
+  const drawings = {
+    ...Object.fromEntries(PHONE.map((kind) => [kind, drawn(kind)])),
+    password: shipped('signin-password', { body: 'field', add: 'plus' }),
+    fortress: shipped('empty-fortress', { body: 'tower', mark: 'flag' }),
+    permissions: shipped('empty-permissions', { body: 'sheet' }),
+    // The lid lies behind the box, so it is the body the box stands over.
+    nothing: shipped('empty', { body: 'lid', detail: ['box-back', 'box-inside', 'box-front'] }),
+  }
   const file =
     '// Drawn by web/src/components/emptyArt.phone.test.tsx from the web\'s empty\n' +
     '// pictures; run it with -u there after a picture changed.\n' +

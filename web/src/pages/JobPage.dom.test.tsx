@@ -416,7 +416,7 @@ describe('a job page', () => {
   it('says off beside a brake at zero and switches the guard and the confirmed deletions', async () => {
     config.mockImplementation(() => Promise.resolve({ jobs: [{ ...pair()[0]!, brakePercent: 0, changePercent: 40, emptyGuard: false }, pair()[1]!] }))
     page()
-    const row = (name: string) => screen.getByRole('spinbutton', { name }).closest('.flex-wrap') as HTMLElement
+    const row = (name: string) => screen.getByRole('spinbutton', { name }).closest('.glim-field-row') as HTMLElement
     await screen.findByRole('spinbutton', { name: en['engine.brakePercent'] })
     expect(within(row(en['engine.brakePercent'])).getByText('off')).toBeTruthy()
     expect(within(row(en['engine.changePercent'])).queryByText('off')).toBeNull()
@@ -433,7 +433,7 @@ describe('a job page', () => {
     const brake = (await screen.findByRole('spinbutton', { name: en['engine.brakePercent'] })) as HTMLInputElement
     expect(brake.disabled).toBe(true)
     expect(brake.value).toBe('30')
-    expect(within(brake.closest('.flex-wrap') as HTMLElement).getByText('Off while "Confirm deletions first" is on')).toBeTruthy()
+    expect(within(brake.closest('.glim-field-row') as HTMLElement).getByText('Off while "Confirm deletions first" is on')).toBeTruthy()
     expect((screen.getByRole('spinbutton', { name: en['engine.changePercent'] }) as HTMLInputElement).disabled).toBe(false)
   })
 

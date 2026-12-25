@@ -96,7 +96,7 @@ export function Plan() {
 
   if (actions.length === 0) {
     const identical = t("preview.identical", { count: plan.unchanged });
-    return <Empty art="preview" title={t("preview.nothing")} detail={young ? `${identical} · ${young}` : identical} />;
+    return <Empty art="preview" title={t("preview.nothing")} hint={young ? `${identical} · ${young}` : identical} />;
   }
 
   // Which side a change happens on, by the names the job's sides go by.
@@ -213,6 +213,7 @@ export function Plan() {
               label={t("preview.allLeft", { side: leftName })}
               labelKey="preview.allLeft"
               hint={t("preview.allHint", { side: leftName })}
+              wide
               snug
               onPress={() => turnTo(allTo(turnable, "left", flipped, passedBy(waiting, off)))}
             />
@@ -220,6 +221,7 @@ export function Plan() {
               label={t("preview.allRight", { side: rightName })}
               labelKey="preview.allRight"
               hint={t("preview.allHint", { side: rightName })}
+              wide
               snug
               onPress={() => turnTo(allTo(turnable, "right", flipped, passedBy(waiting, off)))}
             />
@@ -317,7 +319,6 @@ function PlanRow({
             glyph={glyph}
             mark={row.out ? (ink) => <Glyph name="IconNotSynced" size={20} color={ink} /> : undefined}
             glyphOnly
-            wide={false}
             tone={row.turned ? "accent" : "neutral"}
             paint={row.lanes.arrow === "conflict" && !row.out ? { ground: p.surface2, ink: p.warnInk } : undefined}
             onPress={onStep}

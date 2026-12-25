@@ -128,15 +128,16 @@ export function leaveBehind(el: HTMLElement | null): () => void {
   };
 }
 
-/** leaveBehind for a framework that reports an element's removal as a null ref, as Vue's function refs do. */
-export function leavingRef(): (el: unknown) => void {
-  let leave: (() => void) | undefined;
+/** leaveBehind, or anything else that watches one element and returns its teardown, for a framework that reports an element's removal as a null ref, as Vue's function refs do. */
+export function leavingRef(how: (el: HTMLElement) => () => void = leaveBehind): (el: unknown) => void {
+  let held: HTMLElement | undefined;
+  let going: (() => void) | undefined;
   return (el) => {
-    if (el instanceof HTMLElement) leave = leaveBehind(el);
-    else {
-      leave?.();
-      leave = undefined;
-    }
+    // Vue hands the same element over again on every update.
+    if (el === held) return;
+    going?.();
+    held = el instanceof HTMLElement ? el : undefined;
+    going = held && how(held);
   };
 }
 

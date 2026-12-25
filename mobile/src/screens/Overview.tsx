@@ -8,6 +8,7 @@ import { entryLabel } from "../../../web/src/lib/entryLabel";
 import { failureLine } from "../../../web/src/lib/failure";
 import { Activity } from "../activity";
 import { api, failed, type Job, type Remote, type Run, type Tally } from "../api";
+import { ButtonRow } from "../buttonRow";
 import { clock, dayAndTime } from "../clock";
 import { AccessNotice, mayRunAll, useFileAccess } from "../fileAccess";
 import { useT } from "../i18n";
@@ -348,14 +349,13 @@ function InstanceSummary({ hue }: { hue: number }) {
           <Caption>{instanceNote(other, t, lang)}</Caption>
         </View>
       ))}
-      <View style={styles.toInstances}>
+      <ButtonRow>
         <Button
           label={t("instances.showAll")}
           labelKey="instances.showAll"
-          wide={false}
           onPress={() => nav.getParent()?.navigate("MoreTab", { screen: "Instances" })}
         />
-      </View>
+      </ButtonRow>
     </Section>
   );
 }
@@ -567,7 +567,6 @@ function Account({
 }
 
 const styles = StyleSheet.create({
-  toInstances: { alignItems: "flex-end" },
   summaryLine: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.xs },
   summaryMark: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   summaryText: { flex: 1, minWidth: 0, gap: 2 },

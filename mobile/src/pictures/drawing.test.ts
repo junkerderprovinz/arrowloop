@@ -3,7 +3,21 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { DRAWINGS } from "./drawings.ts";
-import { ART_MOTION, artPalette, deepenOklab, DRIFT, idleOf, layerOf, mixOklab, ORBIT_RADIUS, partXml, popDelay, type ArtPalette } from "./drawing.ts";
+import {
+  ART_MOTION,
+  artPalette,
+  deepenOklab,
+  DRIFT,
+  idleOf,
+  layerOf,
+  mixOklab,
+  ORBIT_RADIUS,
+  partXml,
+  PICTURE_HEIGHT,
+  popDelay,
+  SIGN_IN_PICTURE_HEIGHT,
+  type ArtPalette,
+} from "./drawing.ts";
 
 const css = readFileSync(createRequire(import.meta.url).resolve("@glimstone/core/tokens.css"), "utf8");
 
@@ -100,10 +114,10 @@ test("every colour the pictures use comes from the palette", () => {
   for (const role of roles) assert.ok(role in p, `no colour for ${role}`);
 });
 
-test("each picture has its body, an accent that pops, and two sparks at most", () => {
+test("each picture has its body, an accent that pops, and three sparks at most", () => {
   for (const [kind, d] of Object.entries(DRAWINGS)) {
     assert.ok(d.body.length > 0, kind);
-    assert.ok(d.motes.length <= 2, kind);
+    assert.ok(d.motes.length <= 3, kind);
     for (const m of [d.add, d.mark, ...d.motes]) {
       if (!m) continue;
       assert.ok(m.at[0] > 0 && m.at[0] < 200 && m.at[1] > 0 && m.at[1] < 150, `${kind} turns about a point outside the picture`);
@@ -111,6 +125,12 @@ test("each picture has its body, an accent that pops, and two sparks at most", (
   }
   assert.ok(DRAWINGS.cloud.add && !DRAWINGS.cloud.mark);
   assert.ok(DRAWINGS.history.mark && !DRAWINGS.history.add);
+});
+
+test("the pictures stand as tall as GlimStone's, smaller on a card about signing in", () => {
+  const tall = (selector: RegExp) => Number(selector.exec(css)![1]) * 16;
+  assert.equal(PICTURE_HEIGHT, tall(/\.glim-empty-art > svg[^{}]*\{[^}]*?height: ([\d.]+)rem/));
+  assert.equal(SIGN_IN_PICTURE_HEIGHT, tall(/\[data-signin-card\] \.glim-empty-art > svg \{ height: ([\d.]+)rem/));
 });
 
 test("the motion figures are GlimStone's art dials at every level", () => {

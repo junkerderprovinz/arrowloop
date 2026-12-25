@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { TrashSide } from '../lib/api'
 import { ToastProvider } from '../lib/toast'
 
-vi.mock('../lib/api', () => ({ ApiError: class extends Error {}, api: {} }))
+const deleteTrash = vi.fn((..._: unknown[]) => Promise.resolve())
+const emptyTrash = vi.fn(() => Promise.resolve())
+
+vi.mock('../lib/api', () => ({ ApiError: class extends Error {}, api: { deleteTrash, emptyTrash } }))
 
 const { Trash } = await import('./Trash')
 
@@ -47,5 +50,32 @@ describe('the trash tiles', () => {
       </ToastProvider>,
     )
     expect(screen.queryByText(/0 B/)).toBeNull()
+  })
+})
+
+describe('removing something for good', () => {
+  const show = () =>
+    render(
+      <ToastProvider>
+        <Trash sides={[side('left', ['a.txt'], 1024), side('right', ['b.txt'], 1024)]} job="" onJob={() => {}} onChanged={() => {}} onCheck={() => {}} />
+      </ToastProvider>,
+    )
+
+  it('asks on the button of the entry and opens no window', async () => {
+    show()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete for good' })[0]!)
+    expect(deleteTrash).not.toHaveBeenCalled()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Really delete?' }))
+    await waitFor(() => expect(deleteTrash).toHaveBeenCalledWith('docs', 'left', 'a.txt', 'r1'))
+  })
+
+  it('empties every side the page shows on the second press', async () => {
+    show()
+    const button = screen.getByRole('button', { name: 'Empty the trash' })
+    fireEvent.click(button)
+    expect(emptyTrash).not.toHaveBeenCalled()
+    fireEvent.click(button)
+    await waitFor(() => expect(emptyTrash).toHaveBeenCalledTimes(2))
   })
 })

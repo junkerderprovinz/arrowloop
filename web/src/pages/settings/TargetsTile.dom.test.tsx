@@ -45,7 +45,7 @@ describe('the Targets tile', () => {
 
   it('holds nothing but the switch until the page moves to the sidebar, and then the way there', () => {
     render(<TargetsTile page={<Page />} shares={false} />)
-    const card = () => screen.getByRole('switch').closest('[data-glim="Card"]') as HTMLElement
+    const card = () => screen.getByRole('switch').closest('[data-glim="SidebarCard"]') as HTMLElement
     expect(within(card()).queryByText(en['nav.targets'])).toBeNull()
     expect(within(card()).queryByText(en['targets.drives'])).toBeNull()
     act(() => setNavPin('targets', true))

@@ -550,7 +550,7 @@ body {
   transition: opacity 120ms ease;
 }
 .glim-row:is(:hover, :focus-within) .glim-row-actions,
-.glim-row-actions:has([aria-expanded='true']) {
+.glim-row-actions:has([aria-expanded='true'], .glim-confirm-button--armed) {
   opacity: 1;
 }
 
@@ -584,6 +584,12 @@ body {
   }
 }
 
+/* GlimStone's floor for a button that asks also widens one that rests as its
+   glyph alone, which is a square like its neighbours. */
+.glim-confirm-button.glim-btn-icon {
+  min-width: var(--btn-h);
+}
+
 /* Below the phone width a window stands on the bottom edge as a sheet, its
    button row stuck to the bottom, so the answer stays under the thumb however
    long the content (GlimStone, "Narrow windows"). The confirmation is a
@@ -591,7 +597,7 @@ body {
 @media (max-width: 639px) {
   /* A row's buttons are squares here, so the name keeps its room. A verdict
      keeps its colour and glyph, and its reason stands under the name. */
-  :is(.glim-row-actions, .glim-row-verdict) .glim-btn {
+  :is(.glim-row-actions, .glim-row-verdict) .glim-btn:not(.glim-confirm-button--armed) {
     gap: 0;
     width: var(--btn-h);
     min-width: 0;
@@ -600,7 +606,7 @@ body {
   :is(.glim-row-actions, .glim-row-verdict) .glim-btn-glyph {
     display: inline-flex;
   }
-  :is(.glim-row-actions, .glim-row-verdict) .glim-btn-label {
+  :is(.glim-row-actions, .glim-row-verdict) .glim-btn:not(.glim-confirm-button--armed) .glim-btn-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1063,4 +1069,11 @@ body {
   :root:not([data-motion='off']) .al-run-tile {
     animation: al-step-pop var(--motion-step-pop-dur) cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
+}
+
+/* Rows of one height would stretch every instance card to one whose jobs are
+   unfolded. */
+.glim-instance-grid:has(.al-instance-jobs [aria-expanded='true']) {
+  grid-auto-rows: auto;
+  align-items: start;
 }

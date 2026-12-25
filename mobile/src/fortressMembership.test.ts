@@ -60,12 +60,16 @@ test("a phone that stepped out says so and rejoins with one press", () => {
   assert.deepEqual(pressed(standing({ steppedOut: true })), ["rejoin"]);
 });
 
-test("a fortress joined with its own words is left for good behind its question window", () => {
+test("a fortress joined with its own words asks Really leave? and says in its (i) what follows", () => {
   const row = membershipRow(standing({ joined: true, phrase: true }), en, { leave() {}, stepOut() {}, rejoin() {} });
   assert.equal(row?.label, en.leaveRow);
   assert.equal(row?.badge, undefined);
   assert.equal(row?.button.label, en.leaveConfirm);
-  assert.equal(row?.button.ask, undefined);
+  assert.equal(row?.button.ask, "Really leave?");
+  assert.equal(row?.hint.endsWith(en.leaveBack), true);
+  assert.doesNotMatch(row?.hint ?? "", /Pixel/);
+  const moves = { leave() {}, stepOut() {}, rejoin() {} };
+  assert.match(membershipRow(standing({ joined: true, phrase: true }), en, moves, "Pixel, NAS")?.hint ?? "", /Pixel, NAS/);
   assert.deepEqual(pressed(standing({ joined: true, phrase: true })), ["leave"]);
 });
 
@@ -81,11 +85,11 @@ test("the row speaks German with du", () => {
   assert.equal(membershipRow(standing({ steppedOut: true }), de, moves)?.button.label, "Wieder beitreten");
 });
 
-test("the fortress card steps out and rejoins through the engine and keeps the leave window for its own words", () => {
-  assert.match(card, /membershipRow\(fortress, text, \{/);
+test("the fortress card leaves, steps out and rejoins through the engine without a window", () => {
   assert.match(card, /stepOut: \(\) => move\(api\.stepOutOfFortress\)/);
   assert.match(card, /rejoin: \(\) => move\(api\.rejoinFortress\)/);
-  assert.match(card, /leave,/);
+  assert.match(card, /leave: \(\) => move\(api\.leaveFortress\)/);
+  assert.doesNotMatch(card, /useConfirmWindow/);
   assert.match(card, /<ConfirmButton[^>]*question=\{row\.button\.ask\}/);
 });
 

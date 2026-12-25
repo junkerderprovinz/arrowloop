@@ -44,15 +44,13 @@ export function WrapPick({
   const wrapped = splitWrapped(value, targets)
   return (
     <>
-      <FieldRow label={label} hint={hint}>
-        <span data-new="wrap-pick" className="block w-full">
-          <Choice
-            value={wrapped.target}
-            onChange={(target) => onChange(joinWrapped({ ...wrapped, target }))}
-            label={label}
-            options={targetOptions(targets, t('targets.wrap.here'))}
-          />
-        </span>
+      <FieldRow label={label} hint={hint} data-new="wrap-pick">
+        <Choice
+          value={wrapped.target}
+          onChange={(target) => onChange(joinWrapped({ ...wrapped, target }))}
+          label={label}
+          options={targetOptions(targets, t('targets.wrap.here'))}
+        />
       </FieldRow>
       <FieldRow label={t('targets.wrap.folder')} hint={t('targets.wrap.folderHint')}>
         <Text

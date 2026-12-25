@@ -8,10 +8,10 @@ import type { WindowSettings } from '../../lib/api'
 import { Card } from '../../lib/glimstone/Card'
 import { useT } from '../../lib/i18n'
 import { formatRate, parseRate } from '../../lib/rate'
+import { useSpeedUnit } from '../../lib/speedUnit'
 import { AutoBackupCard } from './AutoBackupCard'
 import { Reading, useEngineSettings } from './engineSettings'
 import { HistoryCard } from './HistoryCard'
-import { SettingsRow } from './rows'
 import { SystemLogCard } from './SystemLogCard'
 
 /**
@@ -85,23 +85,25 @@ export function GeneralPage({
 /** How hard the engine may work and where it writes its log of runs. */
 function WorkloadCard({ hueIndex }: { hueIndex: number }) {
   const { t, lang } = useT()
+  const speed = useSpeedUnit()
   const { loaded, draft, patch, error } = useEngineSettings()
   if (!loaded) return <Reading title={t('settings.workload')} error={error} hueIndex={hueIndex} />
   const rate = parseRate(typeof draft.bwlimit === 'string' ? draft.bwlimit : '')
 
   return (
     <Card title={t('settings.workload')} hueIndex={hueIndex}>
-      <SettingsRow label={t('engine.bwlimit')}>
+      <FieldRow label={t('engine.bwlimit')}>
         <RateField
           value={'kb' in rate ? rate.kb : 0}
           onChange={(kb) => patch({ bwlimit: formatRate(kb) })}
+          speed={speed}
           timetable={'timetable' in rate ? rate.timetable : undefined}
           onPlain={() => patch({ bwlimit: '' })}
           text={componentText(lang).rateField}
           aria-label={t('engine.bwlimit')}
         />
-      </SettingsRow>
-      <SettingsRow label={t('engine.parallel')}>
+      </FieldRow>
+      <FieldRow label={t('engine.parallel')}>
         <NumberField
           value={typeof draft.parallelJobs === 'number' ? draft.parallelJobs : 1}
           min={1}
@@ -109,7 +111,7 @@ function WorkloadCard({ hueIndex }: { hueIndex: number }) {
           label={t('engine.parallel')}
           onChange={(v) => patch({ parallelJobs: v })}
         />
-      </SettingsRow>
+      </FieldRow>
       <FieldRow label={t('engine.history')} hint={t('engine.historyHint')}>
         <Text
           value={typeof draft.history === 'string' ? draft.history : ''}

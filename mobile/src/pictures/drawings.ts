@@ -2,7 +2,7 @@
 // pictures; run it with -u there after a picture changed.
 import type { Drawing } from "./drawing.ts";
 
-export const DRAWINGS: Record<"anomalies" | "cloud" | "conflicts" | "history" | "instances" | "jobs" | "lists" | "preview" | "trash" | "password", Drawing> = {
+export const DRAWINGS: Record<"anomalies" | "cloud" | "conflicts" | "history" | "instances" | "jobs" | "lists" | "log" | "preview" | "shares" | "trash" | "vpn" | "password" | "fortress" | "permissions" | "nothing", Drawing> = {
   "anomalies": {
     "body": "<clipPath id=\"_r_0_-c0\"><path d=\"M0 14Q0 0 14 0H112L160 48V192Q160 206 146 206H14Q0 206 0 192Z\"></path></clipPath><g transform=\"translate(42 19.349999999999994) scale(0.55) translate(0 0)\"><defs></defs><g data-kit=\"sheet-body\"><g clip-path=\"url(#_r_0_-c0)\"><path class=\"glim-art-fill-stone-shade\" d=\"M0 14Q0 0 14 0H112L160 48V192Q160 206 146 206H14Q0 206 0 192Z\"></path><path d=\"M0 0H160L0 206Z\" class=\"glim-art-fill-stone\"></path></g><path d=\"M112 0L160 48H126Q112 48 112 34Z\" class=\"glim-art-fill-detail\"></path></g></g>",
     "mark": {
@@ -142,11 +142,31 @@ export const DRAWINGS: Record<"anomalies" | "cloud" | "conflicts" | "history" | 
       }
     ]
   },
+  "log": {
+    "body": "<clipPath id=\"_r_d_-c0\"><path d=\"M0 14Q0 0 14 0H112L160 48V192Q160 206 146 206H14Q0 206 0 192Z\"></path></clipPath><g transform=\"translate(52 19.349999999999994) scale(0.55) translate(0 0)\"><defs></defs><g data-kit=\"sheet-body\"><g clip-path=\"url(#_r_d_-c0)\"><path class=\"glim-art-fill-stone-shade\" d=\"M0 14Q0 0 14 0H112L160 48V192Q160 206 146 206H14Q0 206 0 192Z\"></path><path d=\"M0 0H160L0 206Z\" class=\"glim-art-fill-stone\"></path></g><path d=\"M112 0L160 48H126Q112 48 112 34Z\" class=\"glim-art-fill-detail\"></path></g></g>",
+    "detail": "<rect class=\"glim-art-fill-accent\" x=\"68\" y=\"34\" width=\"30\" height=\"7\" rx=\"3.5\"></rect><rect class=\"glim-art-fill-detail\" x=\"68\" y=\"52\" width=\"48\" height=\"6\" rx=\"3\"></rect><rect class=\"glim-art-fill-detail\" x=\"68\" y=\"65\" width=\"40\" height=\"6\" rx=\"3\"></rect><rect class=\"glim-art-fill-detail\" x=\"68\" y=\"78\" width=\"50\" height=\"6\" rx=\"3\"></rect><rect class=\"glim-art-fill-detail\" x=\"68\" y=\"91\" width=\"34\" height=\"6\" rx=\"3\"></rect><rect class=\"glim-art-fill-detail\" x=\"68\" y=\"104\" width=\"44\" height=\"6\" rx=\"3\"></rect>",
+    "motes": [
+      {
+        "markup": "<circle cx=\"158\" cy=\"36\" r=\"4.5\" class=\"glim-art-fill-accent\"></circle><path d=\"M161.18198051533946 32.81801948466054A4.5 4.5 0 0 1 154.81801948466054 39.18198051533946Z\" class=\"glim-art-fill-accent-shade\"></path>",
+        "at": [
+          158,
+          36
+        ]
+      },
+      {
+        "markup": "<circle cx=\"38\" cy=\"44\" r=\"3.5\" class=\"glim-art-fill-accent\"></circle><path d=\"M40.474873734152915 41.525126265847085A3.5 3.5 0 0 1 35.525126265847085 46.474873734152915Z\" class=\"glim-art-fill-accent-shade\"></path>",
+        "at": [
+          38,
+          44
+        ]
+      }
+    ]
+  },
   "preview": {
-    "body": "<clipPath id=\"_r_d_-c0\"><path d=\"M0 14Q0 0 14 0H112L160 48V192Q160 206 146 206H14Q0 206 0 192Z\"></path></clipPath><g transform=\"translate(44 21.924999999999997) scale(0.525) translate(0 0)\"><defs></defs><g data-kit=\"sheet-body\"><g clip-path=\"url(#_r_d_-c0)\"><path class=\"glim-art-fill-stone-shade\" d=\"M0 14Q0 0 14 0H112L160 48V192Q160 206 146 206H14Q0 206 0 192Z\"></path><path d=\"M0 0H160L0 206Z\" class=\"glim-art-fill-stone\"></path></g><path d=\"M112 0L160 48H126Q112 48 112 34Z\" class=\"glim-art-fill-detail\"></path></g></g>",
+    "body": "<clipPath id=\"_r_e_-c0\"><path d=\"M0 14Q0 0 14 0H112L160 48V192Q160 206 146 206H14Q0 206 0 192Z\"></path></clipPath><g transform=\"translate(44 21.924999999999997) scale(0.525) translate(0 0)\"><defs></defs><g data-kit=\"sheet-body\"><g clip-path=\"url(#_r_e_-c0)\"><path class=\"glim-art-fill-stone-shade\" d=\"M0 14Q0 0 14 0H112L160 48V192Q160 206 146 206H14Q0 206 0 192Z\"></path><path d=\"M0 0H160L0 206Z\" class=\"glim-art-fill-stone\"></path></g><path d=\"M112 0L160 48H126Q112 48 112 34Z\" class=\"glim-art-fill-detail\"></path></g></g>",
     "detail": "<rect class=\"glim-art-fill-detail\" x=\"60\" y=\"44\" width=\"30\" height=\"6\" rx=\"3\"></rect><rect class=\"glim-art-fill-detail\" x=\"60\" y=\"58\" width=\"44\" height=\"6\" rx=\"3\"></rect><rect class=\"glim-art-fill-detail\" x=\"60\" y=\"72\" width=\"38\" height=\"6\" rx=\"3\"></rect>",
     "mark": {
-      "markup": "<clipPath id=\"_r_e_-c0\"><path d=\"M0 80Q120 -24 240 80Q120 184 0 80Z\"></path></clipPath><g transform=\"translate(90 88) scale(0.3333333333333333) translate(0 -26)\"><defs></defs><g data-kit=\"eye-white\"><g clip-path=\"url(#_r_e_-c0)\"><path class=\"glim-art-fill-stone-shade\" d=\"M0 80Q120 -24 240 80Q120 184 0 80Z\"></path><path d=\"M0 28H240L0 132Z\" class=\"glim-art-fill-stone\"></path></g></g><g data-kit=\"eye-iris\"><circle cx=\"120\" cy=\"80\" r=\"42\" class=\"glim-art-fill-accent-shade\"></circle><path d=\"M90.3 109.7A42 42 0 0 1 149.7 50.3Z\" class=\"glim-art-fill-accent\"></path><circle cx=\"120\" cy=\"80\" r=\"17\" class=\"glim-art-fill-deep\"></circle><circle cx=\"107\" cy=\"67\" r=\"6\" class=\"glim-art-fill-cut\"></circle></g></g>",
+      "markup": "<clipPath id=\"_r_f_-c0\"><path d=\"M0 80Q120 -24 240 80Q120 184 0 80Z\"></path></clipPath><g transform=\"translate(90 88) scale(0.3333333333333333) translate(0 -26)\"><defs></defs><g data-kit=\"eye-white\"><g clip-path=\"url(#_r_f_-c0)\"><path class=\"glim-art-fill-stone-shade\" d=\"M0 80Q120 -24 240 80Q120 184 0 80Z\"></path><path d=\"M0 28H240L0 132Z\" class=\"glim-art-fill-stone\"></path></g></g><g data-kit=\"eye-iris\"><circle cx=\"120\" cy=\"80\" r=\"42\" class=\"glim-art-fill-accent-shade\"></circle><path d=\"M90.3 109.7A42 42 0 0 1 149.7 50.3Z\" class=\"glim-art-fill-accent\"></path><circle cx=\"120\" cy=\"80\" r=\"17\" class=\"glim-art-fill-deep\"></circle><circle cx=\"107\" cy=\"67\" r=\"6\" class=\"glim-art-fill-cut\"></circle></g></g>",
       "at": [
         130,
         106
@@ -162,8 +182,27 @@ export const DRAWINGS: Record<"anomalies" | "cloud" | "conflicts" | "history" | 
       }
     ]
   },
+  "shares": {
+    "body": "<g transform=\"translate(41 49.69230769230769) scale(0.4230769230769231) translate(0 0)\"><g data-kit=\"folder-back\"><path d=\"M0 16Q0 0 16 0H86Q96 0 102 10L110 24H244Q260 24 260 40V184Q260 200 244 200H16Q0 200 0 184Z\" class=\"glim-art-fill-accent-shade\"></path></g><g data-kit=\"folder-papers\"><rect x=\"36\" y=\"30\" width=\"196\" height=\"120\" rx=\"8\" class=\"glim-art-fill-stone-shade\"></rect><path d=\"M229.06 31.8A8 8 0 0 0 224 30H44A8 8 0 0 0 36 38V142A8 8 0 0 0 38.94 148.2Z\" class=\"glim-art-fill-stone\"></path><rect x=\"22\" y=\"42\" width=\"200\" height=\"120\" rx=\"8\" class=\"glim-art-fill-stone-shade\"></rect><path d=\"M219.03 43.78A8 8 0 0 0 214 42H30A8 8 0 0 0 22 50V154A8 8 0 0 0 24.97 160.22Z\" class=\"glim-art-fill-stone\"></path><rect x=\"42\" y=\"60\" width=\"96\" height=\"8\" rx=\"4\" class=\"glim-art-fill-detail\"></rect><rect x=\"42\" y=\"76\" width=\"140\" height=\"8\" rx=\"4\" class=\"glim-art-fill-detail\"></rect></g><g data-kit=\"folder-front\"><rect x=\"0\" y=\"72\" width=\"260\" height=\"128\" rx=\"16\" class=\"glim-art-fill-accent-shade\"></rect><path d=\"M253.56 75.17A16 16 0 0 0 244 72H16A16 16 0 0 0 0 88V184A16 16 0 0 0 6.44 196.83Z\" class=\"glim-art-fill-accent\"></path><rect x=\"96\" y=\"116\" width=\"68\" height=\"10\" rx=\"5\" class=\"glim-art-fill-accent-shade\"></rect></g></g>",
+    "add": {
+      "markup": "<clipPath id=\"lit-_r_h_\"><path d=\"M153.5 21H162.5V29.5H171V38.5H162.5V47H153.5V38.5H145V29.5H153.5Z\"></path></clipPath><path d=\"M153.5 21H162.5V29.5H171V38.5H162.5V47H153.5V38.5H145V29.5H153.5Z\" class=\"glim-art-fill-accent-shade\"></path><path d=\"M145 21H171L145 47Z\" clip-path=\"url(#lit-_r_h_)\" class=\"glim-art-fill-accent\"></path>",
+      "at": [
+        158,
+        34
+      ]
+    },
+    "motes": [
+      {
+        "markup": "<circle cx=\"174\" cy=\"56\" r=\"4.5\" class=\"glim-art-fill-accent\"></circle><path d=\"M177.18198051533946 52.81801948466054A4.5 4.5 0 0 1 170.81801948466054 59.18198051533946Z\" class=\"glim-art-fill-accent-shade\"></path>",
+        "at": [
+          174,
+          56
+        ]
+      }
+    ]
+  },
   "trash": {
-    "body": "<clipPath id=\"_r_f_-c0\"><path d=\"M14 46H166L152 202Q150 216 136 216H44Q30 216 28 202Z\"></path></clipPath><g transform=\"translate(55 26) scale(0.5) translate(0 0)\"><defs></defs><g data-kit=\"bin-lid\"><rect x=\"66\" y=\"0\" width=\"48\" height=\"20\" rx=\"8\" class=\"glim-art-fill-detail\"></rect><rect x=\"0\" y=\"12\" width=\"180\" height=\"28\" rx=\"12\" class=\"glim-art-fill-stone-shade\"></rect><path d=\"M173 13.09A12 12 0 0 0 168 12H12A12 12 0 0 0 0 24V28A12 12 0 0 0 7 38.91Z\" class=\"glim-art-fill-stone\"></path></g><g data-kit=\"bin-body\"><g clip-path=\"url(#_r_f_-c0)\"><path class=\"glim-art-fill-stone-shade\" d=\"M14 46H166L152 202Q150 216 136 216H44Q30 216 28 202Z\"></path><path d=\"M14 46H166L14 216Z\" class=\"glim-art-fill-stone\"></path></g><rect x=\"60\" y=\"72\" width=\"8\" height=\"116\" rx=\"4\" class=\"glim-art-fill-detail\"></rect><rect x=\"86\" y=\"72\" width=\"8\" height=\"116\" rx=\"4\" class=\"glim-art-fill-detail\"></rect><rect x=\"112\" y=\"72\" width=\"8\" height=\"116\" rx=\"4\" class=\"glim-art-fill-detail\"></rect></g></g>",
+    "body": "<clipPath id=\"_r_i_-c0\"><path d=\"M14 46H166L152 202Q150 216 136 216H44Q30 216 28 202Z\"></path></clipPath><g transform=\"translate(55 26) scale(0.5) translate(0 0)\"><defs></defs><g data-kit=\"bin-lid\"><rect x=\"66\" y=\"0\" width=\"48\" height=\"20\" rx=\"8\" class=\"glim-art-fill-detail\"></rect><rect x=\"0\" y=\"12\" width=\"180\" height=\"28\" rx=\"12\" class=\"glim-art-fill-stone-shade\"></rect><path d=\"M173 13.09A12 12 0 0 0 168 12H12A12 12 0 0 0 0 24V28A12 12 0 0 0 7 38.91Z\" class=\"glim-art-fill-stone\"></path></g><g data-kit=\"bin-body\"><g clip-path=\"url(#_r_i_-c0)\"><path class=\"glim-art-fill-stone-shade\" d=\"M14 46H166L152 202Q150 216 136 216H44Q30 216 28 202Z\"></path><path d=\"M14 46H166L14 216Z\" class=\"glim-art-fill-stone\"></path></g><rect x=\"60\" y=\"72\" width=\"8\" height=\"116\" rx=\"4\" class=\"glim-art-fill-detail\"></rect><rect x=\"86\" y=\"72\" width=\"8\" height=\"116\" rx=\"4\" class=\"glim-art-fill-detail\"></rect><rect x=\"112\" y=\"72\" width=\"8\" height=\"116\" rx=\"4\" class=\"glim-art-fill-detail\"></rect></g></g>",
     "motes": [
       {
         "markup": "<circle cx=\"154\" cy=\"34\" r=\"4.5\" class=\"glim-art-fill-accent\"></circle><path d=\"M157.18198051533946 30.818019484660535A4.5 4.5 0 0 1 150.81801948466054 37.18198051533946Z\" class=\"glim-art-fill-accent-shade\"></path>",
@@ -181,6 +220,26 @@ export const DRAWINGS: Record<"anomalies" | "cloud" | "conflicts" | "history" | 
       }
     ]
   },
+  "vpn": {
+    "body": "<clipPath id=\"lit-_r_j_\"><path d=\"M100 22L148 38V76Q148 114 100 134Q52 114 52 76V38Z\"></path></clipPath><path d=\"M100 22L148 38V76Q148 114 100 134Q52 114 52 76V38Z\" class=\"glim-art-fill-stone-shade\"></path><path d=\"M52 22H148L52 134Z\" clip-path=\"url(#lit-_r_j_)\" class=\"glim-art-fill-stone\"></path>",
+    "detail": "<circle class=\"glim-art-fill-deep\" cx=\"100\" cy=\"70\" r=\"11\"></circle><rect class=\"glim-art-fill-deep\" x=\"95\" y=\"72\" width=\"10\" height=\"26\" rx=\"5\"></rect>",
+    "add": {
+      "markup": "<clipPath id=\"lit-_r_k_\"><path d=\"M153.5 19H162.5V27.5H171V36.5H162.5V45H153.5V36.5H145V27.5H153.5Z\"></path></clipPath><path d=\"M153.5 19H162.5V27.5H171V36.5H162.5V45H153.5V36.5H145V27.5H153.5Z\" class=\"glim-art-fill-accent-shade\"></path><path d=\"M145 19H171L145 45Z\" clip-path=\"url(#lit-_r_k_)\" class=\"glim-art-fill-accent\"></path>",
+      "at": [
+        158,
+        32
+      ]
+    },
+    "motes": [
+      {
+        "markup": "<circle cx=\"174\" cy=\"54\" r=\"4.5\" class=\"glim-art-fill-accent\"></circle><path d=\"M177.18198051533946 50.81801948466054A4.5 4.5 0 0 1 170.81801948466054 57.18198051533946Z\" class=\"glim-art-fill-accent-shade\"></path>",
+        "at": [
+          174,
+          54
+        ]
+      }
+    ]
+  },
   "password": {
     "body": "<clipPath id=\"signin-password-clip-1\"><rect x=\"36\" y=\"50\" width=\"128\" height=\"58\" rx=\"14\"></rect></clipPath><g clip-path=\"url(#signin-password-clip-1)\"><rect x=\"36\" y=\"50\" width=\"128\" height=\"58\" rx=\"14\" class=\"glim-art-fill-stone-shade\"></rect><polygon points=\"36,50 164,50 23,108 36,108\" class=\"glim-art-fill-stone\"></polygon></g><rect x=\"48\" y=\"64\" width=\"104\" height=\"30\" rx=\"9\" class=\"glim-art-fill-deep\"></rect><circle cx=\"66\" cy=\"79\" r=\"4.5\" class=\"glim-art-fill-detail\"></circle><circle cx=\"82\" cy=\"79\" r=\"4.5\" class=\"glim-art-fill-detail\"></circle><circle cx=\"98\" cy=\"79\" r=\"4.5\" class=\"glim-art-fill-detail\"></circle><circle cx=\"114\" cy=\"79\" r=\"4.5\" class=\"glim-art-fill-detail\"></circle><rect x=\"130\" y=\"70\" width=\"4\" height=\"18\" rx=\"2\" class=\"glim-art-fill-detail\"></rect>",
     "add": {
@@ -191,5 +250,77 @@ export const DRAWINGS: Record<"anomalies" | "cloud" | "conflicts" | "history" | 
       ]
     },
     "motes": []
+  },
+  "fortress": {
+    "body": "<clipPath id=\"empty-fortress-clip-1\"><rect x=\"66\" y=\"44\" width=\"68\" height=\"92\" rx=\"10\"></rect><rect x=\"66\" y=\"30\" width=\"16\" height=\"22\" rx=\"4\"></rect><rect x=\"92\" y=\"30\" width=\"16\" height=\"22\" rx=\"4\"></rect><rect x=\"118\" y=\"30\" width=\"16\" height=\"22\" rx=\"4\"></rect></clipPath><g clip-path=\"url(#empty-fortress-clip-1)\"><rect x=\"66\" y=\"44\" width=\"68\" height=\"92\" rx=\"10\" class=\"glim-art-fill-stone-shade\"></rect><rect x=\"66\" y=\"30\" width=\"16\" height=\"22\" rx=\"4\" class=\"glim-art-fill-stone-shade\"></rect><rect x=\"92\" y=\"30\" width=\"16\" height=\"22\" rx=\"4\" class=\"glim-art-fill-stone-shade\"></rect><rect x=\"118\" y=\"30\" width=\"16\" height=\"22\" rx=\"4\" class=\"glim-art-fill-stone-shade\"></rect><polygon points=\"66,30 134,30 59,136 66,136\" class=\"glim-art-fill-stone\"></polygon></g><rect x=\"93\" y=\"60\" width=\"14\" height=\"18\" rx=\"7\" class=\"glim-art-fill-deep\"></rect><path d=\"M 86 136 V 112 A 14 14 0 0 1 114 112 V 136 Z\" class=\"glim-art-fill-deep\"></path>",
+    "mark": {
+      "markup": "<clipPath id=\"empty-fortress-clip-2\"><path d=\"M 102 6 H 126 L 120 13 L 126 20 H 102 Z\"></path></clipPath><rect x=\"99\" y=\"4\" width=\"3\" height=\"28\" rx=\"1.5\" class=\"glim-art-fill-detail\"></rect><g clip-path=\"url(#empty-fortress-clip-2)\"><path d=\"M 102 6 H 126 L 120 13 L 126 20 H 102 Z\" class=\"glim-art-fill-accent-shade\"></path><polygon points=\"102,6 126,6 102,20\" class=\"glim-art-fill-accent\"></polygon></g>",
+      "at": [
+        112.5,
+        18
+      ]
+    },
+    "motes": [
+      {
+        "markup": "<circle cx=\"46\" cy=\"60\" r=\"4.5\" class=\"glim-art-fill-accent\"></circle><path d=\"M 49.18 56.82 A 4.5 4.5 0 0 1 42.82 63.18 Z\" class=\"glim-art-fill-accent-shade\"></path>",
+        "at": [
+          46,
+          60
+        ]
+      },
+      {
+        "markup": "<circle cx=\"154\" cy=\"96\" r=\"5.5\" class=\"glim-art-fill-accent\"></circle><path d=\"M 157.89 92.11 A 5.5 5.5 0 0 1 150.11 99.89 Z\" class=\"glim-art-fill-accent-shade\"></path>",
+        "at": [
+          154,
+          96
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "body": "<clipPath id=\"empty-permissions-clip-1\"><rect x=\"54\" y=\"18\" width=\"92\" height=\"118\" rx=\"12\"></rect></clipPath><g clip-path=\"url(#empty-permissions-clip-1)\"><rect x=\"54\" y=\"18\" width=\"92\" height=\"118\" rx=\"12\" class=\"glim-art-fill-stone-shade\"></rect><polygon points=\"54,18 146,18 45,136 54,136\" class=\"glim-art-fill-stone\"></polygon></g><rect x=\"66\" y=\"36\" width=\"14\" height=\"14\" rx=\"4\" class=\"glim-art-fill-deep\"></rect><rect x=\"88\" y=\"40\" width=\"44\" height=\"6\" rx=\"3\" class=\"glim-art-fill-detail\"></rect><rect x=\"66\" y=\"60\" width=\"14\" height=\"14\" rx=\"4\" class=\"glim-art-fill-deep\"></rect><rect x=\"88\" y=\"64\" width=\"32\" height=\"6\" rx=\"3\" class=\"glim-art-fill-detail\"></rect><rect x=\"66\" y=\"84\" width=\"14\" height=\"14\" rx=\"4\" class=\"glim-art-fill-deep\"></rect><rect x=\"88\" y=\"88\" width=\"40\" height=\"6\" rx=\"3\" class=\"glim-art-fill-detail\"></rect><rect x=\"66\" y=\"108\" width=\"14\" height=\"14\" rx=\"4\" class=\"glim-art-fill-deep\"></rect><rect x=\"88\" y=\"112\" width=\"28\" height=\"6\" rx=\"3\" class=\"glim-art-fill-detail\"></rect>",
+    "motes": [
+      {
+        "markup": "<circle cx=\"40\" cy=\"44\" r=\"4.5\" class=\"glim-art-fill-accent\"></circle><path d=\"M 43.18 40.82 A 4.5 4.5 0 0 1 36.82 47.18 Z\" class=\"glim-art-fill-accent-shade\"></path>",
+        "at": [
+          40,
+          44
+        ]
+      },
+      {
+        "markup": "<circle cx=\"160\" cy=\"100\" r=\"5.5\" class=\"glim-art-fill-accent\"></circle><path d=\"M 163.89 96.11 A 5.5 5.5 0 0 1 156.11 103.89 Z\" class=\"glim-art-fill-accent-shade\"></path>",
+        "at": [
+          160,
+          100
+        ]
+      }
+    ]
+  },
+  "nothing": {
+    "body": "<g transform=\"translate(-32.4 -51.7) scale(0.5172)\"><clipPath id=\"empty-clip-lid\">\n      <rect x=\"165\" y=\"192\" width=\"182\" height=\"32\" rx=\"10\"></rect>\n    </clipPath><g transform=\"rotate(-11 256 226)\">\n    <g clip-path=\"url(#empty-clip-lid)\">\n      <rect x=\"165\" y=\"192\" width=\"182\" height=\"32\" rx=\"10\" class=\"glim-art-fill-stone\"></rect>\n      <polygon points=\"165,224 347,198 347,224\" class=\"glim-art-fill-stone-shade\"></polygon>\n    </g>\n    <rect x=\"177\" y=\"199\" width=\"18\" height=\"4\" rx=\"2\" class=\"glim-art-fill-cut\"></rect>\n  </g></g>",
+    "detail": "<g transform=\"translate(-32.4 -51.7) scale(0.5172)\"><clipPath id=\"empty-clip-box-back\">\n      <rect x=\"174\" y=\"232\" width=\"164\" height=\"126\" rx=\"12\"></rect>\n    </clipPath>\n    <g clip-path=\"url(#empty-clip-box-back)\">\n      <rect x=\"174\" y=\"232\" width=\"164\" height=\"126\" rx=\"12\" class=\"glim-art-fill-stone\"></rect>\n      <rect x=\"266\" y=\"232\" width=\"72\" height=\"126\" class=\"glim-art-fill-stone-shade\"></rect>\n    </g>\n  </g><g transform=\"translate(-32.4 -51.7) scale(0.5172)\">\n    <rect x=\"184\" y=\"242\" width=\"144\" height=\"42\" rx=\"8\" class=\"glim-art-fill-deep\"></rect>\n  </g><g transform=\"translate(-32.4 -51.7) scale(0.5172)\"><clipPath id=\"empty-clip-box-front\">\n      <rect x=\"172\" y=\"264\" width=\"168\" height=\"100\" rx=\"12\"></rect>\n    </clipPath>\n    <g clip-path=\"url(#empty-clip-box-front)\">\n      <rect x=\"172\" y=\"264\" width=\"168\" height=\"100\" rx=\"12\" class=\"glim-art-fill-stone\"></rect>\n      <polygon points=\"340,264 340,364 196,364\" class=\"glim-art-fill-stone-shade\"></polygon>\n    </g>\n    <rect x=\"184\" y=\"274\" width=\"18\" height=\"4\" rx=\"2\" class=\"glim-art-fill-cut\"></rect>\n    <rect x=\"232\" y=\"294\" width=\"48\" height=\"10\" rx=\"5\" class=\"glim-art-fill-detail\"></rect>\n  </g>",
+    "motes": [
+      {
+        "markup": "<g transform=\"translate(-32.4 -51.7) scale(0.5172)\">\n      <circle cx=\"218\" cy=\"168\" r=\"6\" class=\"glim-art-fill-accent\"></circle>\n      <path d=\"M 222.24 163.76 A 6 6 0 0 1 213.76 172.24 Z\" class=\"glim-art-fill-accent-shade\"></path>\n    </g>",
+        "at": [
+          80.4,
+          35.2
+        ]
+      },
+      {
+        "markup": "<g transform=\"translate(-32.4 -51.7) scale(0.5172)\">\n      <circle cx=\"264\" cy=\"132\" r=\"7.5\" class=\"glim-art-fill-accent\"></circle>\n      <path d=\"M 269.30 126.70 A 7.5 7.5 0 0 1 258.70 137.30 Z\" class=\"glim-art-fill-accent-shade\"></path>\n    </g>",
+        "at": [
+          104.2,
+          16.6
+        ]
+      },
+      {
+        "markup": "<g transform=\"translate(-32.4 -51.7) scale(0.5172)\">\n      <circle cx=\"298\" cy=\"160\" r=\"5\" class=\"glim-art-fill-accent\"></circle>\n      <path d=\"M 301.54 156.46 A 5 5 0 0 1 294.46 163.54 Z\" class=\"glim-art-fill-accent-shade\"></path>\n    </g>",
+        "at": [
+          121.7,
+          31.1
+        ]
+      }
+    ]
   }
 };

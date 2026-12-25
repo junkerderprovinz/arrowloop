@@ -1,7 +1,9 @@
+import { watchButtonRowFit, type ConfirmVerb } from '@glimstone/core'
 import { useLayoutEffect, useRef, type ReactNode, type Ref, type RefObject } from 'react'
 
 import { Button } from '../lib/glimstone/Button'
 import { useNarrow } from '../lib/narrow'
+import { AskButton } from './AskButton'
 
 /** What the corner reports to index.css, so toasts rise above it. */
 const CLEARANCE = '--page-actions-clearance'
@@ -51,7 +53,7 @@ export function PageActions({ children }: { children: ReactNode }) {
       data-testid="page-actions"
       className="glim-page-actions pointer-events-none sticky bottom-0 z-10 mt-auto flex min-h-24 items-end justify-end pb-4"
     >
-      <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2.5">{children}</div>
+      <div ref={watchButtonRowFit} className="glim-button-row pointer-events-auto gap-2.5">{children}</div>
     </div>
   )
 }
@@ -71,6 +73,7 @@ export function PageAction({
   busy = false,
   title,
   panel,
+  ask,
   ref,
 }: {
   label: string
@@ -85,9 +88,29 @@ export function PageAction({
   title?: string
   /** Whether the panel the button opens stands open, for a button that opens one. */
   panel?: boolean
+  /** For an action that cannot be undone: the button asks this first and runs on the second press. */
+  ask?: ConfirmVerb
   ref?: Ref<HTMLButtonElement>
 }) {
   const narrow = useNarrow()
+  if (ask) {
+    return (
+      <AskButton
+        label={label}
+        labelKey={labelKey}
+        glyph={glyph}
+        tone={primary ? 'accent' : 'neutral'}
+        variant="icon"
+        verb={ask}
+        onConfirm={onClick}
+        disabled={disabled}
+        busy={busy}
+        title={title}
+        size={primary ? 'key' : 'normal'}
+        compact={narrow}
+      />
+    )
+  }
   return (
     <Button
       ref={ref}

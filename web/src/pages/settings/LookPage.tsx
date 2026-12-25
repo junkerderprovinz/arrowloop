@@ -1,9 +1,10 @@
 import { componentText, dismissedNoticeCount, restoreNotices, settingsNavReordered, subscribeNotices } from '@glimstone/core'
 import { AccentChoice } from '@glimstone/react/AccentChoice'
+import { SpeedUnitChoice } from '@glimstone/react/SpeedUnitChoice'
 import { ToneChoice } from '@glimstone/react/ToneChoice'
 import { useRef, useState, useSyncExternalStore } from 'react'
 
-import { Choice } from '../../components/Field'
+import { Choice, FieldRow } from '../../components/Field'
 import {
   IconCornerLeaf,
   IconCornerRound,
@@ -54,9 +55,10 @@ import { useT } from '../../lib/i18n'
 import { useJobView, type JobView } from '../../lib/jobView'
 import { MOTION_INTENSITIES, type MotionIntensity } from '../../lib/motion'
 import { setNavPin, useNavPins } from '../../lib/navPins'
+import { setSpeedUnit, useSpeedUnit } from '../../lib/speedUnit'
 import { applyOled, darkShowing, oledRefusal, storedOled, watchDarkShowing } from '../../lib/theme'
 import type { ThemeChoice } from '../../lib/themeSetting'
-import { counter, SettingsRow } from './rows'
+import { counter } from './rows'
 import { setTileOrder, useTileOrder } from './tiles'
 
 /** The house accent, the first preset. */
@@ -221,6 +223,7 @@ export function LookPage({
   const hues = useHueText()
   const hiddenNotices = useSyncExternalStore(subscribeNotices, dismissedNoticeCount)
   const pins = useNavPins()
+  const speedUnit = useSpeedUnit()
   const storm = useStormUnlock(motion, onMotion)
   const leaf = useLeafUnlock(shape, onShape)
   const stone = useStoneUnlock(light, onLight)
@@ -241,19 +244,18 @@ export function LookPage({
       <Card title={t('look.appearance')} hueIndex={0}>
         {/* First, because somebody who cannot read the screen comes looking
             for exactly this. */}
-        <SettingsRow label={t('look.language')}>
-          <div className="w-60 max-w-full">
-            <Choice
-              value={lang}
-              onChange={onLang}
-              label={t('look.language')}
-              options={languages.map((l) => ({ value: l.code, label: l.label, flag: l.flag }))}
-            />
-          </div>
-        </SettingsRow>
+        <FieldRow label={t('look.language')}>
+          <Choice
+            value={lang}
+            onChange={onLang}
+            label={t('look.language')}
+            options={languages.map((l) => ({ value: l.code, label: l.label, flag: l.flag }))}
+          />
+        </FieldRow>
+        <SpeedUnitChoice value={speedUnit} onChange={setSpeedUnit} text={words.speedUnit} />
         <ZoomRow lang={lang} />
 
-        <SettingsRow label={t('look.design')}>
+        <FieldRow label={t('look.design')}>
           <Selector<ThemeChoice>
             scale="small"
             low
@@ -268,9 +270,9 @@ export function LookPage({
               { value: 'system', label: t('look.system'), icon: <IconThemeSystem /> },
             ]}
           />
-        </SettingsRow>
+        </FieldRow>
         <OledRow theme={theme} />
-        <SettingsRow label={t('look.tone')} hint={t('look.toneHint')}>
+        <FieldRow label={t('look.tone')} hint={t('look.toneHint')}>
           <Selector<ToneStrength>
             scale="small"
             low
@@ -281,9 +283,9 @@ export function LookPage({
             onChange={onToneStrength}
             options={TONE_STRENGTHS.map((s) => ({ value: s, label: t(toneKey[s]), icon: toneGlyph[s] }))}
           />
-        </SettingsRow>
+        </FieldRow>
 
-        <SettingsRow label={t('look.corners')}>
+        <FieldRow label={t('look.corners')}>
           <Selector<Shape>
             scale="small"
             low
@@ -302,30 +304,28 @@ export function LookPage({
               ...(leaf.offered ? [{ value: 'leaf' as Shape, label: t('look.leaf'), icon: <IconCornerLeaf /> }] : []),
             ]}
           />
-        </SettingsRow>
+        </FieldRow>
 
-        <SettingsRow label={t('look.lighting')} hint={t('look.lightingHint')}>
-          <span data-new="look-light" className="flex">
-            <Selector<Light>
-              scale="small"
-              low
-              hug
-              label={t('look.lighting')}
-              hue={selectorHue()}
-              value={light}
-              onChange={(next) => {
-                onLight(next)
-                stone.click(next)
-              }}
-              options={[
-                ...LIGHT_LEVELS.map((l) => ({ value: l, label: t(lightKey[l]), icon: lightGlyph[l] })),
-                ...(stone.offered ? [{ value: 'stone' as Light, label: t(lightKey.stone), icon: lightGlyph.stone }] : []),
-              ]}
-            />
-          </span>
-        </SettingsRow>
+        <FieldRow label={t('look.lighting')} hint={t('look.lightingHint')} data-new="look-light">
+          <Selector<Light>
+            scale="small"
+            low
+            hug
+            label={t('look.lighting')}
+            hue={selectorHue()}
+            value={light}
+            onChange={(next) => {
+              onLight(next)
+              stone.click(next)
+            }}
+            options={[
+              ...LIGHT_LEVELS.map((l) => ({ value: l, label: t(lightKey[l]), icon: lightGlyph[l] })),
+              ...(stone.offered ? [{ value: 'stone' as Light, label: t(lightKey.stone), icon: lightGlyph.stone }] : []),
+            ]}
+          />
+        </FieldRow>
 
-        <SettingsRow label={t('look.glyphs')}>
+        <FieldRow label={t('look.glyphs')}>
           <Selector<GlyphStyle>
             scale="small"
             low
@@ -336,36 +336,32 @@ export function LookPage({
             onChange={onGlyphs}
             options={GLYPH_STYLES.map((g) => ({ value: g, label: t(glyphsKey[g]), icon: glyphsGlyph[g] }))}
           />
-        </SettingsRow>
+        </FieldRow>
 
-        <SettingsRow label={t('look.layout')} hint={t('look.layoutHint')}>
-          <span data-new="look-layout" className="flex">
-            <Selector<Layout>
-              scale="small"
-              low
-              hug
-              label={t('look.layout')}
-              hue={selectorHue()}
-              value={layout}
-              onChange={onLayout}
-              options={[
-                { value: 'cards', label: t('look.layoutCards'), icon: <IconLayoutCards /> },
-                { value: 'flat', label: t('look.layoutFlat'), icon: <IconLayoutFlat /> },
-              ]}
-            />
-          </span>
-        </SettingsRow>
+        <FieldRow label={t('look.layout')} hint={t('look.layoutHint')} data-new="look-layout">
+          <Selector<Layout>
+            scale="small"
+            low
+            hug
+            label={t('look.layout')}
+            hue={selectorHue()}
+            value={layout}
+            onChange={onLayout}
+            options={[
+              { value: 'cards', label: t('look.layoutCards'), icon: <IconLayoutCards /> },
+              { value: 'flat', label: t('look.layoutFlat'), icon: <IconLayoutFlat /> },
+            ]}
+          />
+        </FieldRow>
         {/* Only while there is an order of the person's to undo. Without cards
             the list keeps the app's order and the stored one waits. */}
         {reordered && (
-          <SettingsRow label={t('look.tileOrder')} hint={t('look.tileOrderHint')}>
-            <span data-new="tile-order" className="flex">
-              <Button label={t('look.orderReset')} labelKey="look.orderReset" onClick={() => setTileOrder(null)} />
-            </span>
-          </SettingsRow>
+          <FieldRow label={t('look.tileOrder')} hint={t('look.tileOrderHint')} data-new="tile-order">
+            <Button label={t('look.orderReset')} labelKey="look.orderReset" onClick={() => setTileOrder(null)} />
+          </FieldRow>
         )}
 
-        <SettingsRow label={t('look.motion')} hint={t('look.motionHint')}>
+        <FieldRow label={t('look.motion')} hint={t('look.motionHint')}>
           <Selector<MotionIntensity>
             scale="small"
             low
@@ -382,40 +378,38 @@ export function LookPage({
               ...(storm.offered ? [{ value: 'storm' as MotionIntensity, label: t(motionKey.storm), icon: motionGlyph.storm }] : []),
             ]}
           />
-        </SettingsRow>
+        </FieldRow>
 
-        <div data-new="jobs-view">
-          <SettingsRow label={t('look.jobView')}>
-            <Selector<JobView>
-              scale="small"
-              low
-              hug
-              label={t('look.jobView')}
-              hue={selectorHue()}
-              value={jobView}
-              onChange={setJobView}
-              options={[
-                { value: 'cards', label: t('jobs.view.cards'), icon: <IconRowComfortable /> },
-                { value: 'compact', label: t('jobs.view.compact'), icon: <IconRowCompact /> },
-                ...(byInstance ? [{ value: 'list' as const, label: t('jobs.view.list'), icon: <IconServer /> }] : []),
-              ]}
-            />
-          </SettingsRow>
-        </div>
-        <SettingsRow label={t('settings.hiddenNotices')} hint={t('settings.hiddenNoticesHint')}>
+        <FieldRow label={t('look.jobView')} data-new="jobs-view">
+          <Selector<JobView>
+            scale="small"
+            low
+            hug
+            label={t('look.jobView')}
+            hue={selectorHue()}
+            value={jobView}
+            onChange={setJobView}
+            options={[
+              { value: 'cards', label: t('jobs.view.cards'), icon: <IconRowComfortable /> },
+              { value: 'compact', label: t('jobs.view.compact'), icon: <IconRowCompact /> },
+              ...(byInstance ? [{ value: 'list' as const, label: t('jobs.view.list'), icon: <IconServer /> }] : []),
+            ]}
+          />
+        </FieldRow>
+        <FieldRow label={t('settings.hiddenNotices')} hint={t('settings.hiddenNoticesHint')}>
           <Button
             label={t('settings.hiddenNoticesShow')}
             labelKey="settings.hiddenNoticesShow"
             disabled={hiddenNotices === 0}
             onClick={restoreNotices}
           />
-        </SettingsRow>
+        </FieldRow>
       </Card>
 
       <Card title={t('look.labels')} hueIndex={1}>
         <div data-new="label-glyphs" className="flex flex-col gap-4">
           {CONTROL_AXES.map((axis) => (
-            <SettingsRow key={axis} label={t(axisKey[axis])}>
+            <FieldRow key={axis} label={t(axisKey[axis])}>
               <Selector<LabelMode>
                 scale="small"
                 low
@@ -427,7 +421,7 @@ export function LookPage({
                 onChange={(next) => onLabels(axis, next)}
                 options={LABEL_MODES.map((m) => ({ value: m, label: t(labelModeKey[m]), icon: labelModeGlyph[m] }))}
               />
-            </SettingsRow>
+            </FieldRow>
           ))}
         </div>
       </Card>
@@ -564,18 +558,14 @@ function ZoomRow({ lang }: { lang: string }) {
   if (!inDesktopWindow() || isActivityView()) return null
   const percent = new Intl.NumberFormat(lang, { style: 'percent' })
   return (
-    <div data-new="interface-zoom">
-      <SettingsRow label={t('look.zoom')} hint={t('look.zoomHint')}>
-        <div className="w-32 max-w-full">
-          <Choice
-            value={String(zoom)}
-            onChange={(next) => void setInterfaceZoom(Number(next)).catch(() => {})}
-            label={t('look.zoom')}
-            options={ZOOM_STEPS.map((step) => ({ value: String(step), label: percent.format(step) }))}
-          />
-        </div>
-      </SettingsRow>
-    </div>
+    <FieldRow label={t('look.zoom')} hint={t('look.zoomHint')} data-new="interface-zoom">
+      <Choice
+        value={String(zoom)}
+        onChange={(next) => void setInterfaceZoom(Number(next)).catch(() => {})}
+        label={t('look.zoom')}
+        options={ZOOM_STEPS.map((step) => ({ value: String(step), label: percent.format(step) }))}
+      />
+    </FieldRow>
   )
 }
 

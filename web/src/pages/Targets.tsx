@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { connectionPlace, copyText } from '@glimstone/core'
-import { ConnectionRow } from '@glimstone/react/ConnectionRow'
 import { Meter } from '@glimstone/react/Meter'
 import { Popover } from '@glimstone/react/Popover'
 
@@ -15,7 +14,8 @@ import { Card } from '../lib/glimstone/Card'
 import { Badge } from '../lib/glimstone/Badge'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { Button } from '../lib/glimstone/Button'
-import { ConfirmWindow } from '../components/ConfirmWindow'
+import { AskButton } from '../components/AskButton'
+import { ConnectionRow } from '../components/ConnectionRow'
 import {
   IconCheck,
   IconCheckDraw,
@@ -357,8 +357,6 @@ function RemoteRow({
   // How full the target is, fetched on the same press once the check has
   // succeeded.
   const [usage, setUsage] = useState<Usage | null>(null)
-  // Deleting a target takes its credentials, which nothing here can restore.
-  const [confirming, setConfirming] = useState(false)
   // Kept on the row rather than in a toast, which is gone in seconds while
   // the target it was about stays in the list.
   const [notDeleted, setNotDeleted] = useState('')
@@ -422,7 +420,15 @@ function RemoteRow({
         if (!checking) void check(true)
       }}
       onEdit={onEdit}
-      onRemove={() => setConfirming(true)}
+      onRemove={() => {
+        setNotDeleted('')
+        return api
+          .deleteRemote(remote.name)
+          .then(onChanged)
+          .catch((e: Error) => setNotDeleted(errorText(t, e)))
+      }}
+      removeAsk={{ verb: 'delete' }}
+      removeHint={t('confirm.deleteRemoteStakes', { name: label })}
     >
       {why && <p className="glim-connection-status">{why}</p>}
       {notDeleted && (
@@ -431,26 +437,6 @@ function RemoteRow({
         </p>
       )}
       {usage && <UsageBar usage={usage} label={space(usage, t)} />}
-
-      {confirming && (
-        <ConfirmWindow
-          title={t('confirm.deleteRemote')}
-          message={t('confirm.deleteRemoteStakes', { name: label })}
-          confirmLabel={t('confirm.delete')}
-          confirmGlyph={<IconTrash />}
-          cancelLabel={t('confirm.cancel')}
-          confirmAsk={{ verb: 'delete' }}
-          onCancel={() => setConfirming(false)}
-          onConfirm={() => {
-            setConfirming(false)
-            setNotDeleted('')
-            api
-              .deleteRemote(remote.name)
-              .then(onChanged)
-              .catch((e: Error) => setNotDeleted(errorText(t, e)))
-          }}
-        />
-      )}
     </ConnectionRow>
   )
 }
@@ -680,15 +666,13 @@ function useRemoteForm({
         onChange={(next) => setValues((prev) => ({ ...prev, root_folder_id: next }))}
       />
     ) : kind === 'ftp' && o.name === 'tls' ? (
-      <FieldRow key={o.name} label={t('targets.ftpTls')} hint={t('targets.ftpTlsHint')}>
-        <span data-new="target-switches" className="flex w-full">
-          <Choice
-            value={ftpTls(values)}
-            onChange={(mode) => setValues((prev) => withFtpTls(prev, mode))}
-            label={t('targets.ftpTls')}
-            options={FTP_TLS.map((mode) => ({ value: mode, label: t(`targets.ftpTls.${mode}`) }))}
-          />
-        </span>
+      <FieldRow key={o.name} label={t('targets.ftpTls')} hint={t('targets.ftpTlsHint')} data-new="target-switches">
+        <Choice
+          value={ftpTls(values)}
+          onChange={(mode) => setValues((prev) => withFtpTls(prev, mode))}
+          label={t('targets.ftpTls')}
+          options={FTP_TLS.map((mode) => ({ value: mode, label: t(`targets.ftpTls.${mode}`) }))}
+        />
       </FieldRow>
     ) : o.type === 'bool' ? (
       // Off is left unsaved where it is rclone's default, as an untouched
@@ -711,7 +695,12 @@ function useRemoteForm({
         hidePlaceholderOnFocus
       />
     ) : (
-      <FieldRow key={o.name} label={optionLabel(o.name, t, kind)} hint={optionHint(o, t, provider)}>
+      <FieldRow
+        key={o.name}
+        label={optionLabel(o.name, t, kind)}
+        hint={optionHint(o, t, provider)}
+        data-new={NEW_FIELDS[`${kind}.${o.name}`]}
+      >
         {kind === 'smb' && o.name === 'host' ? (
           <ShareHost
             label={optionLabel(o.name, t, kind)}
@@ -730,16 +719,14 @@ function useRemoteForm({
             }
           />
         ) : (
-          <span data-new={NEW_FIELDS[`${kind}.${o.name}`]} className="flex w-full">
-            <Text
-              value={values[o.name] ?? ''}
-              onChange={(next) => setValues((prev) => ({ ...prev, [o.name]: next }))}
-              placeholder={o.name}
-              hidePlaceholderOnFocus
-              label={optionLabel(o.name, t, kind)}
-              mono
-            />
-          </span>
+          <Text
+            value={values[o.name] ?? ''}
+            onChange={(next) => setValues((prev) => ({ ...prev, [o.name]: next }))}
+            placeholder={o.name}
+            hidePlaceholderOnFocus
+            label={optionLabel(o.name, t, kind)}
+            mono
+          />
         )}
       </FieldRow>
     )
@@ -810,28 +797,26 @@ function useRemoteForm({
       {existing && <TargetId id={existing.name} />}
       {first.map(field)}
       {question && (
-        <FieldRow label={t(questionLabel(question))} hint={t(questionHint(question))}>
-          <span data-new="target-setup-choice" className="flex w-full">
-            {typedAnswer(question) ? (
-              <Text
-                value={values[question.name] ?? ''}
-                onChange={(next) => setValues((prev) => ({ ...prev, [question.name]: next }))}
-                label={t(questionLabel(question))}
-                code={oneTimeCode(question)}
-                mono
-              />
-            ) : (
-              <Choice
-                value={values[question.name] ?? ''}
-                onChange={(next) => setValues((prev) => ({ ...prev, [question.name]: next }))}
-                label={t(questionLabel(question))}
-                options={[
-                  { value: '', label: t('targets.question.pick') },
-                  ...question.choices.map((c) => ({ value: c.value, label: c.help || c.value })),
-                ]}
-              />
-            )}
-          </span>
+        <FieldRow label={t(questionLabel(question))} hint={t(questionHint(question))} data-new="target-setup-choice">
+          {typedAnswer(question) ? (
+            <Text
+              value={values[question.name] ?? ''}
+              onChange={(next) => setValues((prev) => ({ ...prev, [question.name]: next }))}
+              label={t(questionLabel(question))}
+              code={oneTimeCode(question)}
+              mono
+            />
+          ) : (
+            <Choice
+              value={values[question.name] ?? ''}
+              onChange={(next) => setValues((prev) => ({ ...prev, [question.name]: next }))}
+              label={t(questionLabel(question))}
+              options={[
+                { value: '', label: t('targets.question.pick') },
+                ...question.choices.map((c) => ({ value: c.value, label: c.help || c.value })),
+              ]}
+            />
+          )}
         </FieldRow>
       )}
       {/* Shown to compare with the fingerprint the provider publishes:
@@ -889,15 +874,13 @@ function useRemoteForm({
           {moreShown && (
             <div role="region" aria-label={t('targets.moreSettings')} className="flex flex-col gap-4">
               {rest.map(field)}
-              <FieldRow label={t('targets.flags')} hint={t('targets.flagsHint')}>
-                <span data-new="target-flags" className="flex w-full">
-                  <Text
-                    value={values[FLAGS_KEY] ?? ''}
-                    onChange={setOption(FLAGS_KEY)}
-                    placeholder="--disable-http2"
-                    hidePlaceholderOnFocus
-                  />
-                </span>
+              <FieldRow label={t('targets.flags')} hint={t('targets.flagsHint')} data-new="target-flags">
+                <Text
+                  value={values[FLAGS_KEY] ?? ''}
+                  onChange={setOption(FLAGS_KEY)}
+                  placeholder="--disable-http2"
+                  hidePlaceholderOnFocus
+                />
               </FieldRow>
             </div>
           )}
@@ -1091,10 +1074,8 @@ function ShareHost({
   }
 
   return (
-    <div ref={row} className="flex w-full items-center gap-2">
-      <div className="min-w-0 flex-1">
-        <Text value={value} onChange={onChange} placeholder={placeholder} hidePlaceholderOnFocus label={label} mono />
-      </div>
+    <div ref={row} className="glim-path">
+      <Text value={value} onChange={onChange} placeholder={placeholder} hidePlaceholderOnFocus label={label} mono />
       <IconAction
         title={t('targets.pickShare')}
         labelKey="targets.pickShare"
@@ -1107,7 +1088,7 @@ function ShareHost({
         ) : !shares ? (
           <p className="px-3 py-2 text-subline text-stone-textMuted">{t('pick.loading')}</p>
         ) : shares.length === 0 ? (
-          <p className="px-3 py-2 text-subline text-stone-textMuted">{t('targets.noShares')}</p>
+          <Empty art="shares">{t('targets.noShares')}</Empty>
         ) : (
           shares.map((sh) => (
             <button
@@ -1158,8 +1139,6 @@ function DriveRow({ volume, onChanged }: { volume: Volume; onChanged: () => void
   useEffect(() => {
     if (copied) replay(copyButton.current, 'glim-confirm')
   }, [copied])
-  // Asks first, since deleting removes the identity file from the volume itself.
-  const [confirming, setConfirming] = useState(false)
 
   return (
     <li className="glim-row flex min-h-14 items-center gap-3 rounded-control px-2 py-2 hover:bg-hover">
@@ -1185,14 +1164,19 @@ function DriveRow({ volume, onChanged }: { volume: Volume; onChanged: () => void
         >
           {copied ? <IconCheckDraw className="glim-check-draw" /> : <IconCopy />}
         </IconAction>
-        <IconAction
-          title={t('targets.deleteDrive')}
+        <AskButton
+          variant="icon"
+          label={t('targets.deleteDrive')}
           labelKey="targets.deleteDrive"
-          hint={t('targets.deleteDriveHint')}
-          onClick={() => setConfirming(true)}
-        >
-          <IconTrash />
-        </IconAction>
+          glyph={<IconTrash />}
+          title={t('targets.deleteDriveHint')}
+          onConfirm={() =>
+            api
+              .forgetVolume(volume.id)
+              .then(onChanged)
+              .catch((e: Error) => push(e.message, 'fail'))
+          }
+        />
       </span>
       {!volume.attached && volume.lastSeen && (
         <span className="shrink-0 text-subline text-stone-textMuted max-sm:hidden">
@@ -1201,25 +1185,6 @@ function DriveRow({ volume, onChanged }: { volume: Volume; onChanged: () => void
       )}
       {/* Not the accent: an attached drive is a state, not activity. */}
       <Badge tone={volume.attached ? 'ok' : 'neutral'}>{volume.attached ? t('targets.attached') : t('targets.absent')}</Badge>
-
-      {confirming && (
-        <ConfirmWindow
-          title={t('confirm.deleteDrive')}
-          message={t('confirm.deleteDriveStakes', { name: volume.label })}
-          confirmLabel={t('confirm.delete')}
-          confirmGlyph={<IconTrash />}
-          cancelLabel={t('confirm.cancel')}
-          confirmAsk={{ verb: 'delete' }}
-          onCancel={() => setConfirming(false)}
-          onConfirm={() => {
-            setConfirming(false)
-            api
-              .forgetVolume(volume.id)
-              .then(onChanged)
-              .catch((e: Error) => push(e.message, 'fail'))
-          }}
-        />
-      )}
     </li>
   )
 }

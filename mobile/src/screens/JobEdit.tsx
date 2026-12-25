@@ -2,8 +2,10 @@ import { useFocusEffect, useNavigation, useRoute, type RouteProp } from "@react-
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { api, type JobConfig, type Remote } from "../api";
+import { ButtonRow } from "../buttonRow";
+import { NewListWindow } from "../newList";
 import { Field, LinesField, NumberField, Refusal, TimeField, UnitField } from "../fields";
-import { ChoiceRow, Dropdown } from "../choiceRow";
+import { ChoiceRow, Dropdown, SelectRow } from "../choiceRow";
 import { FolderPicker } from "../FolderPicker";
 import { JobLive } from "./JobLive";
 import { brandTile, Glyph, ProviderMark } from "../glyphs";
@@ -32,7 +34,7 @@ import {
   Body,
   Button,
   Card,
-  Choice,
+  ConfirmButton,
   Disclosure,
   Empty,
   Page,
@@ -44,13 +46,12 @@ import {
   Sheet,
   SubCard,
   Toggle,
-  useConfirmWindow,
   usePageScroll,
   useTheme,
 } from "../ui";
 import { WayButton } from "../way";
 import { amount, globalBrakes, type Brakes, type JobLearning } from "../../../web/src/lib/anomalies";
-import { addList, jobsUsing, LIST_EXAMPLE, offered, pickSet, takesNothing, type Way } from "../../../web/src/lib/sharedLists";
+import { jobsUsing, LIST_EXAMPLE, offered, pickSet, takesNothing, type Way } from "../../../web/src/lib/sharedLists";
 import {
   buildSchedule,
   chooseKind,
@@ -110,7 +111,6 @@ export function JobEdit() {
   // The group the editor is naming, to put the job in once it is saved.
   const [making, setMaking] = useState<JobGroup | null>(null);
   const [error, setError] = useState("");
-  const confirm = useConfirmWindow();
 
   const { settings: engineSettings, reload: reloadSettings } = useEngineSettings(true);
   // A new job starts from the engine's own values for one, so it waits for them.
@@ -292,29 +292,20 @@ export function JobEdit() {
     set({ ...patch, name: nameFromSides(sides.left, sides.right, namesBeside(jobs, savedAs.current)) ?? job.name });
   };
 
-  const remove = () => {
+  const remove = async () => {
     if (!editing) return;
     const gone = savedAs.current ?? editing;
-    confirm.ask({
-      title: t("edit.removeJob"),
-      message: t("edit.removeStakes", { name: gone }),
-      confirmLabel: t("confirm.delete"),
-      confirmLabelKey: "confirm.delete",
-      verb: "delete",
-      onConfirm: async () => {
-        // A typed change still waiting to be written would bring the job back.
-        typed.drop();
-        try {
-          // Read again, so a change made elsewhere since the screen opened
-          // is not written back.
-          const current = await api.config();
-          await api.writeConfig({ ...current, jobs: current.jobs.filter((j) => j.name !== gone) });
-          nav.popToTop();
-        } catch (e) {
-          setError((e as Error).message);
-        }
-      },
-    });
+    // A typed change still waiting to be written would bring the job back.
+    typed.drop();
+    try {
+      // Read again, so a change made elsewhere since the screen opened
+      // is not written back.
+      const current = await api.config();
+      await api.writeConfig({ ...current, jobs: current.jobs.filter((j) => j.name !== gone) });
+      nav.popToTop();
+    } catch (e) {
+      setError((e as Error).message);
+    }
   };
 
   // A group made here is saved at once and alone, so the job's own edits
@@ -374,7 +365,7 @@ export function JobEdit() {
           name={editing}
           check={route.params && "check" in route.params ? route.params.check : false}
           onHold={() => set({ disabled: !job.disabled }, true)}
-          onDelete={remove}
+          onDelete={() => void remove()}
         />
       ) : null}
       <PairedFilesNotice />
@@ -424,8 +415,7 @@ export function JobEdit() {
             error={reason("name")}
           />
         </View>
-        <AxisLabel>{t("edit.group")}</AxisLabel>
-        <Dropdown
+        <SelectRow
           label={t("edit.group")}
           value={job.group ?? ""}
           options={[
@@ -573,8 +563,7 @@ export function JobEdit() {
             onChange={(on) => set({ noTrash: !on }, true)}
           />
           {editing && !job.noTrash ? (
-            // One under the other, since a side's name needs the full width.
-            <View style={styles.stack}>
+            <ButtonRow>
               <Button
                 label={`${t("nav.trash")} · ${upper}`}
                 glyph="IconTrash"
@@ -585,7 +574,7 @@ export function JobEdit() {
                 glyph="IconTrash"
                 onPress={() => nav.navigate("Trash", { name: editing, side: "right", place: lower })}
               />
-            </View>
+            </ButtonRow>
           ) : null}
         </Card>
       </Disclosure>
@@ -607,9 +596,9 @@ export function JobEdit() {
               due, and a job's runAtStart from another machine is saved back
               as it came. */}
           <Body muted>{t("edit.atStartPhone")}</Body>
-          <AxisLabel hint={t("edit.thenHint")}>{t("edit.then")}</AxisLabel>
-          <Dropdown
+          <SelectRow
             label={t("edit.then")}
+            hint={t("edit.thenHint")}
             value={job.then ?? ""}
             options={nextJobOptions(jobs, job, t("edit.thenNone"))}
             onChange={(then) => set({ then: then || undefined }, true)}
@@ -703,13 +692,12 @@ export function JobEdit() {
           onClose={() => setMaking(null)}
         />
       ) : null}
-      {confirm.window}
 
       {/* The control that goes ahead sits on the right. A saved job writes
           itself, so its Save only writes what waits and closes the screen. */}
-      <View style={styles.actions}>
+      <ButtonRow>
         {editing ? (
-          <Button label={t("action.delete")} labelKey="action.delete" onPress={remove} />
+          <ConfirmButton label={t("action.delete")} labelKey="action.delete" hint={t("edit.removeStakes", { name: job.name })} onConfirm={remove} />
         ) : (
           <Button label={t("confirm.cancel")} labelKey="confirm.cancel" onPress={() => nav.goBack()} />
         )}
@@ -721,7 +709,7 @@ export function JobEdit() {
           shake={refused}
           onPress={create}
         />
-      </View>
+      </ButtonRow>
     </Page>
   );
 }
@@ -838,9 +826,10 @@ function SideCard({
           {name}
         </Text>
       </View>
-      <AxisLabel hint={t("side.whereHint")}>{t("side.where")}</AxisLabel>
+      <AxisLabel hint={startOnPhone || remotes.some(offPhone) ? t("side.whereHint") : `${t("side.noTargets")} ${t("side.whereHint")}`}>
+        {t("side.where")}
+      </AxisLabel>
       <ReadmeRow>{[PHONE, ...places].map(option)}</ReadmeRow>
-      {!startOnPhone && !remotes.some(offPhone) ? <Body muted>{t("side.noTargets")}</Body> : null}
       {where === null ? (
         error ? <Refusal text={error} /> : null
       ) : (
@@ -863,12 +852,14 @@ function SideCard({
             placeholder={inTarget ? "Photos" : "/storage/emulated/0/DCIM"}
             error={badFolder?.why ?? error}
           />
-          <Button
-            label={t("pick.title")}
-            labelKey="pick.title"
-            mark={(ink) => <Glyph name="IconFolder" color={ink} />}
-            onPress={() => setPicking(true)}
-          />
+          <ButtonRow>
+            <Button
+              label={t("pick.title")}
+              labelKey="pick.title"
+              mark={(ink) => <Glyph name="IconFolder" color={ink} />}
+              onPress={() => setPicking(true)}
+            />
+          </ButtonRow>
         </>
       )}
       <FolderPicker
@@ -989,7 +980,7 @@ function SharedListPicker({
 }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
-  const [naming, setNaming] = useState<string | null>(null);
+  const [naming, setNaming] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
   const chosen = (way === "include" ? job.includeSets : job.excludeSets) ?? [];
   const save = async (next: Record<string, string[]>) => {
@@ -1003,12 +994,9 @@ function SharedListPicker({
       return false;
     }
   };
-  const create = async () => {
-    const next = addList(lists, naming ?? "");
-    if (!next) return;
-    const name = (naming ?? "").trim();
+  const create = async (next: Record<string, string[]>, name: string) => {
     if (await save(next)) {
-      setNaming(null);
+      setNaming(false);
       set(pickSet(job, name, way, true), true);
     }
   };
@@ -1031,10 +1019,10 @@ function SharedListPicker({
         />
       ))}
       {refused ? <Refusal text={refused} /> : null}
-      <View style={[styles.end, styles.buttons]}>
-        <Button label={t("edit.pickLists")} glyph="IconPencil" wide={false} onPress={() => setOpen(true)} />
-        <Button label={t("sets.manage")} labelKey="sets.manage" glyph="IconGear" wide={false} onPress={onManage} />
-      </View>
+      <ButtonRow>
+        <Button label={t("edit.pickLists")} glyph="IconPencil" onPress={() => setOpen(true)} />
+        <Button label={t("sets.manage")} labelKey="sets.manage" glyph="IconGear" onPress={onManage} />
+      </ButtonRow>
       <Sheet open={open} title={way === "include" ? t("edit.inclusions") : t("edit.exclude")} onClose={() => setOpen(false)}>
         {offered(Object.keys(lists).sort(), job, way).map((name) => {
           const on = chosen.includes(name);
@@ -1044,23 +1032,12 @@ function SharedListPicker({
             </PickRow>
           );
         })}
-        {naming === null ? (
-          <Button label={t("sets.newList")} labelKey="sets.newList" glyph="IconAdd" onPress={() => setNaming("")} />
-        ) : (
-          <View style={styles.stack}>
-            <Field label={t("sets.newName")} value={naming} onChange={setNaming} />
-            <View style={styles.end}>
-              <Button
-                label={t("sets.add")}
-                labelKey="sets.add"
-                glyph="IconAdd"
-                wide={false}
-                disabled={!addList(lists, naming)}
-                onPress={() => void create()}
-              />
-            </View>
-          </View>
-        )}
+        <ButtonRow>
+          <Button label={t("sets.newList")} labelKey="sets.newList" glyph="IconAdd" onPress={() => setNaming(true)} />
+        </ButtonRow>
+        {naming ? (
+          <NewListWindow lists={lists} refused={refused} onSave={(next, name) => void create(next, name)} onClose={() => setNaming(false)} />
+        ) : null}
       </Sheet>
     </>
   );
@@ -1090,7 +1067,6 @@ function ListPatterns({
       <LinesField
         label={name}
         hint={t("sets.patternsHint")}
-        note={t("sets.patterns")}
         placeholder={LIST_EXAMPLE}
         value={draft ?? patterns}
         onChange={setDraft}
@@ -1098,14 +1074,13 @@ function ListPatterns({
       {edited ? (
         <>
           <Caption>{t("sets.usedBy", { count: jobs })}</Caption>
-          <View style={styles.end}>
+          <ButtonRow>
             <Button
               label={t("sets.saveList")}
               labelKey="sets.saveList"
-              wide={false}
               onPress={() => void onSave(draft!).then((ok) => ok && setDraft(null))}
             />
-          </View>
+          </ButtonRow>
         </>
       ) : null}
     </View>
@@ -1443,13 +1418,10 @@ function DayChip({ label, on, onPress }: { label: string; on: boolean; onPress: 
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: "row", gap: space.sm },
   sideHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
   sideName: { flex: 1, fontSize: text.title, fontWeight: "600" },
   stack: { gap: space.sm },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: space.xs },
-  buttons: { gap: space.sm, flexWrap: "wrap" },
-  end: { flexDirection: "row", justifyContent: "flex-end" },
   note: { fontSize: text.subline },
   days: { flexDirection: "row", flexWrap: "wrap", gap: space.xs },
   day: { flexGrow: 1, minWidth: 40, paddingVertical: 7, paddingHorizontal: space.sm, alignItems: "center" },

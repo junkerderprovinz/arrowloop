@@ -1,3 +1,4 @@
+import { watchButtonRowFit } from '@glimstone/core'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 import { FailureText } from '../components/FailureText'
@@ -285,7 +286,7 @@ function PlanActions({ children }: { children: ReactNode }) {
   useClearance(bar)
   return (
     <div ref={bar} data-testid="plan-actions" className="al-plan-bar sticky bottom-0 z-10 -mx-3 -mb-3 p-3">
-      <div className="flex flex-wrap items-center justify-end gap-2">{children}</div>
+      <div ref={watchButtonRowFit} className="glim-button-row gap-2">{children}</div>
     </div>
   )
 }

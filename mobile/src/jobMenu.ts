@@ -1,15 +1,17 @@
 import { jobActionGroups } from "../../web/src/lib/jobActions.data.ts";
+import type { ConfirmVerb } from "@glimstone/core/confirmButton";
 import type { TranslationKey } from "./i18n";
 
-/**
- * One row of a card's menu. There is no danger style: every delete asks
- * first, and the question is the warning.
- */
+/** One row of a card's menu. */
 export interface CardAction {
   label: string;
   glyph: string;
   onPress: () => void;
   disabled?: boolean;
+  /** Asks for a second press on the row, such as "Really delete?". */
+  ask?: ConfirmVerb;
+  /** What follows from it, in the row's (i). */
+  hint?: string;
 }
 
 /** A row, or "-" for the line between two groups. */
@@ -27,6 +29,7 @@ export interface JobMenuActions {
   dupes: () => void;
   trash: (side: "left" | "right", place: string) => void;
   remove: () => void;
+  removeHint: string;
 }
 
 /**
@@ -63,7 +66,7 @@ export function jobMenu(
       row(`${t("nav.trash")} · ${upper}`, "IconTrash", act ? () => act.trash("left", upper) : undefined),
       row(`${t("nav.trash")} · ${lower}`, "IconTrash", act ? () => act.trash("right", lower) : undefined),
     ],
-    remove: () => [row(t("action.delete"), "IconTrash", act?.remove)],
+    remove: (): CardAction[] => [{ ...row(t("action.delete"), "IconTrash", act?.remove), ask: "delete", hint: act?.removeHint }],
   };
   return jobActionGroups(place === "screen")
     .flat()

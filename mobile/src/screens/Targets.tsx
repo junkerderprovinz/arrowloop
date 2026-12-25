@@ -11,7 +11,7 @@ import { SharesSection } from "../sharedFolders";
 import { ReachBadge, Room, useReach, type Reach, useRoom, type Room as Space } from "../space";
 import { targetPlace, targetRows, type TargetRow } from "../targetList";
 import { softOn, space, text } from "../theme";
-import { Body, Button, Caption, Empty, Page, Press, Section, useConfirmWindow, useTheme } from "../ui";
+import { Body, Button, Caption, ConfirmButton, Empty, Page, Press, Section, useTheme } from "../ui";
 
 /** Rows in a list share one height, so the bars and badges line up. */
 const ROW_HEIGHT = 112;
@@ -145,29 +145,18 @@ function TargetLine({
 
   /** A failed delete. */
   const [detail, setDetail] = useState("");
-  const confirm = useConfirmWindow();
 
-  const remove = () => {
-    confirm.ask({
-      title: t("confirm.deleteRemote"),
-      message: t("confirm.deleteRemoteStakes", { name: remote.label || remote.name }),
-      confirmLabel: t("confirm.delete"),
-      confirmLabelKey: "confirm.delete",
-      glyph: "IconTrash",
-      verb: "delete",
-      onConfirm: async () => {
-        try {
-          await api.deleteRemote(remote.name);
-          onGone();
-        } catch (e) {
-          setDetail(
-            e instanceof EngineError && e.code === "target-in-use"
-              ? t("targets.inUse", { jobs: e.values?.jobs ?? "" })
-              : (e as Error).message,
-          );
-        }
-      },
-    });
+  const remove = async () => {
+    try {
+      await api.deleteRemote(remote.name);
+      onGone();
+    } catch (e) {
+      setDetail(
+        e instanceof EngineError && e.code === "target-in-use"
+          ? t("targets.inUse", { jobs: e.values?.jobs ?? "" })
+          : (e as Error).message,
+      );
+    }
   };
 
   // The engine identifies the product and its mark from the saved settings;
@@ -191,8 +180,8 @@ function TargetLine({
         badges={<ReachBadge reach={reach} inRow />}
         actions={
           <>
-            <Button label={t("action.edit")} labelKey="action.edit" glyph="IconPencil" glyphOnly inWell wide={false} onPress={onEdit} />
-            <Button label={t("action.delete")} labelKey="action.delete" glyph="IconTrash" glyphOnly inWell wide={false} onPress={remove} />
+            <Button label={t("action.edit")} labelKey="action.edit" glyph="IconPencil" glyphOnly inWell onPress={onEdit} />
+            <ConfirmButton label={t("action.delete")} labelKey="action.delete" glyph="IconTrash" glyphOnly inWell onConfirm={remove} />
           </>
         }
       >
@@ -206,7 +195,6 @@ function TargetLine({
         <Room room={room} />
         {detail ? <Body>{detail}</Body> : null}
       </ConnectionRow>
-      {confirm.window}
     </>
   );
 }

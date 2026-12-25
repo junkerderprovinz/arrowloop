@@ -525,6 +525,16 @@ describe('job groups', () => {
     expect(menu.getByRole('menuitem', { name: 'Delete group' })).toBeTruthy()
   })
 
+  it('deletes a group on the second press of its menu row', async () => {
+    grouped()
+    await screen.findByText('Backup')
+    fireEvent.click(headOf('backup').getByRole('button', { name: 'More' }))
+    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Delete group' }))
+    expect(saveGroups).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Really delete/ }))
+    await waitFor(() => expect(saveGroups).toHaveBeenCalledOnce())
+  })
+
   it('offers the groups in the job window', async () => {
     grouped()
     await screen.findByText('Backup')

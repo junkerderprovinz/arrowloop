@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
 import { api, type Job, type TrashItem, type TrashSide } from "../api";
+import { ButtonRow } from "../buttonRow";
 import { dated } from "../clock";
 import { useT } from "../i18n";
 import { jobSides } from "../sides";
 import { bytes } from "../usage";
-import { space } from "../theme";
 import { useReadAgain } from "../useEngine";
 import { failureLine } from "../../../web/src/lib/failure";
 import { byJob, trashTotals } from "../../../web/src/lib/trashView";
 import { JobChips } from "../jobChips";
 import { ListHead } from "../listHead";
 import { Tiles } from "../tiles";
-import { Body, Button, Caption, Card, Empty, Fab, Floating, Mono, Page, PickRow, Sheet, Title, useConfirmWindow } from "../ui";
+import { Body, Button, Caption, Card, ConfirmButton, Empty, Fab, Floating, Mono, Page, PickRow, Sheet, Title } from "../ui";
 
 /** Names one trashed file across every job and side. */
 function itemKey(bin: TrashSide, item: TrashItem): string {
@@ -37,7 +36,6 @@ export function TrashAll() {
   const [job, setJob] = useState("");
   const [filtering, setFiltering] = useState(false);
   const [error, setError] = useState("");
-  const confirm = useConfirmWindow();
 
   const load = useCallback(async () => {
     try {
@@ -67,16 +65,6 @@ export function TrashAll() {
     await load();
     setBusy(false);
   };
-
-  const ask = (title: string, message: string, confirmKey: "trash.emptyAll" | "confirm.delete", go: () => void) =>
-    confirm.ask({
-      title,
-      message,
-      confirmLabel: t(confirmKey),
-      confirmLabelKey: confirmKey,
-      verb: confirmKey === "trash.emptyAll" ? "wipe" : "delete",
-      onConfirm: go,
-    });
 
   if (!bins) return <Empty title={t("history.working")} detail={error || undefined} />;
 
@@ -157,26 +145,15 @@ export function TrashAll() {
                   {bin.entries.length > 200 ? (
                     <Caption>{t("trash.more", { total: bin.total, shown: 200 })}</Caption>
                   ) : null}
-                  <View style={styles.actions}>
-                    <Button
+                  <ButtonRow>
+                    <ConfirmButton
                       label={t("trash.emptySide")}
                       labelKey="trash.emptySide"
+                      verb="wipe"
                       disabled={busy}
-                      onPress={() =>
-                        ask(
-                          t("trash.emptyAll"),
-                          t("trash.emptySideConfirm", {
-                            job: bin.job,
-                            side: place,
-                            count: bin.total,
-                            size: bytes(bin.bytes),
-                          }),
-                          "trash.emptyAll",
-                          () => void run([() => api.emptyTrash(bin.job, bin.side, bin.mark)]),
-                        )
-                      }
+                      onConfirm={() => run([() => api.emptyTrash(bin.job, bin.side, bin.mark)])}
                     />
-                  </View>
+                  </ButtonRow>
                 </>
               )}
             </Card>
@@ -185,21 +162,12 @@ export function TrashAll() {
 
         {error ? <Body>{error}</Body> : null}
 
-        <View style={styles.actions}>
-          <Button
+        <ButtonRow>
+          <ConfirmButton
             label={t("trash.delete")}
             labelKey="trash.delete"
             disabled={busy || picked.length === 0}
-            onPress={() =>
-              ask(
-                t("trash.delete"),
-                picked.length === 1 && picked[0]
-                  ? t("trash.deleteConfirm", { path: picked[0].item.path })
-                  : t("trash.deleteManyConfirm", { count: picked.length }),
-                "confirm.delete",
-                () => void run(picked.map(({ bin, item }) => () => api.deleteTrash(bin.job, bin.side, item.path, item.runId))),
-              )
-            }
+            onConfirm={() => run(picked.map(({ bin, item }) => () => api.deleteTrash(bin.job, bin.side, item.path, item.runId)))}
           />
           <Button
             label={t("trash.restore")}
@@ -208,7 +176,7 @@ export function TrashAll() {
             disabled={picked.length === 0}
             onPress={() => void run(picked.map(({ bin, item }) => () => api.restoreTrash(bin.job, bin.side, item.path, item.runId)))}
           />
-        </View>
+        </ButtonRow>
       </Page>
       <Sheet open={filtering} title={t("history.filter")} onClose={() => setFiltering(false)}>
         <JobChips names={names} job={shownJob} onJob={setJob} />
@@ -217,26 +185,10 @@ export function TrashAll() {
         <Fab
           label={t("trash.emptyAll")}
           labelKey="trash.emptyAll"
-          onPress={() =>
-            ask(
-              t("trash.emptyAll"),
-              t("trash.emptyAllConfirm", { count: totals.entries, size: bytes(totals.bytes) }),
-              "trash.emptyAll",
-              () => void run(readable.filter((b) => b.total > 0).map((b) => () => api.emptyTrash(b.job, b.side, b.mark))),
-            )
-          }
+          ask="wipe"
+          onPress={() => void run(readable.filter((b) => b.total > 0).map((b) => () => api.emptyTrash(b.job, b.side, b.mark)))}
         />
       ) : null}
-      {confirm.window}
     </Floating>
   );
 }
-
-const styles = StyleSheet.create({
-  actions: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "flex-end",
-    gap: space.sm,
-  },
-});

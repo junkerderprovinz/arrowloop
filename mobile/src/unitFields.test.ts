@@ -50,7 +50,7 @@ test("the backup interval counts in days inside its field", () => {
 test("every short field of a card gives its size to the card before the first paint", () => {
   const row = read("fieldRow.tsx");
   assert.match(row, /useLayoutEffect\(measure\)/);
-  assert.match(row, /style=\{below \? null : \{ width \}\}/);
+  assert.match(row, /style=\{below \|\| own \? null : \{ width \}\}/);
   assert.equal(fields.match(/<FieldRow\b/g)?.length, 2);
   assert.equal(read("ui.tsx").match(/<FieldGroup>\{children\}/g)?.length, 2);
 });

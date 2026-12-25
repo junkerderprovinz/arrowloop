@@ -1,9 +1,9 @@
 // The small pieces the pairing cards share.
-import type { InstanceKind } from '@glimstone/core'
-import { ConnectionRow, type ConnectionAction } from '@glimstone/react/ConnectionRow'
+import { watchButtonRowFit, type InstanceKind } from '@glimstone/core'
 import { KindGlyph } from '@glimstone/react/KindGlyph'
 import type { CSSProperties, ReactNode } from 'react'
 
+import { ConnectionRow, type ConnectionAction } from '../../../components/ConnectionRow'
 import { LogoMark } from '../../../components/LogoMark'
 import { Badge } from '../../../lib/glimstone/Badge'
 
@@ -55,7 +55,7 @@ export function Instance({
 
 /** A card's own buttons, under its content at the end. */
 export function CardFoot({ children }: { children: ReactNode }) {
-  return <div className="mt-auto flex flex-wrap items-center justify-end gap-2">{children}</div>
+  return <div ref={watchButtonRowFit} className="glim-button-row mt-auto gap-2">{children}</div>
 }
 
 /** clock writes seconds as minutes and seconds, 75 as "1:15". */

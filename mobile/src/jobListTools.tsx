@@ -4,12 +4,13 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { ownColor } from "../../web/src/lib/jobGroups";
 import { filtering, JOB_SORTS, NO_FILTER, PLAIN_LOOK, readLook, type JobSort, type ListLook } from "../../web/src/lib/jobListView";
-import { Dropdown } from "./choiceRow";
+import { ButtonRow } from "./buttonRow";
+import { SelectRow } from "./choiceRow";
 import { Field } from "./fields";
 import { HeadIcon } from "./headIcon";
 import { useT, type TranslationKey } from "./i18n";
 import { space, text } from "./theme";
-import { AxisLabel, Badge, Body, Button, PickRow, Sheet, useTheme } from "./ui";
+import { Badge, Body, Button, PickRow, Sheet, useTheme } from "./ui";
 
 // Filter and Sort over the phone's job list, as the web's
 // components/JobListTools.tsx has them.
@@ -70,31 +71,27 @@ export function JobListTools({
   const sorted = look.sort !== "manual";
 
   return (
-    <View style={bare ? styles.bare : styles.buttons}>
+    <>
       {bare ? (
-        <>
+        <View style={styles.bare}>
           <HeadIcon glyph="IconFilter" label={t("list.filter")} active={filtered} onPress={() => setOpen("filter")} />
           <HeadIcon glyph="IconSort" label={t("list.sort")} active={sorted} onPress={() => setOpen("sort")} />
-        </>
+        </View>
       ) : (
-        <>
+        <ButtonRow>
           <Button
             label={t("list.filter")}
             labelKey="list.filter"
             tone={filtered ? "accent" : "neutral"}
-            wide={false}
-            snug
             onPress={() => setOpen("filter")}
           />
           <Button
             label={t("list.sort")}
             labelKey="list.sort"
             tone={sorted ? "accent" : "neutral"}
-            wide={false}
-            snug
             onPress={() => setOpen("sort")}
           />
-        </>
+        </ButtonRow>
       )}
 
       <Sheet open={open === "filter"} title={t("list.filter")} onClose={() => setOpen(null)}>
@@ -104,8 +101,7 @@ export function JobListTools({
           placeholder={t("jobs.filterTextPlaceholder")}
           onChange={(value) => onChange({ ...look, filter: { ...look.filter, text: value } })}
         />
-        <AxisLabel>{t("edit.color")}</AxisLabel>
-        <Dropdown
+        <SelectRow
           label={t("edit.color")}
           options={colors}
           value={look.filter.color}
@@ -127,7 +123,7 @@ export function JobListTools({
           </PickRow>
         ))}
       </Sheet>
-    </View>
+    </>
   );
 }
 
@@ -147,7 +143,6 @@ export function JobListNarrowed({ look, onChange }: { look: ListLook; onChange: 
       <Button
         label={t("list.showAll")}
         labelKey="list.showAll"
-        wide={false}
         snug
         onPress={() => onChange({ ...look, filter: NO_FILTER })}
       />
@@ -157,7 +152,6 @@ export function JobListNarrowed({ look, onChange }: { look: ListLook; onChange: 
 
 const styles = StyleSheet.create({
   bare: { flexDirection: "row" },
-  buttons: { flexDirection: "row", justifyContent: "flex-end", gap: space.sm },
   narrowed: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm },
   what: { fontSize: text.subline, flexGrow: 1, flexShrink: 1 },
 });

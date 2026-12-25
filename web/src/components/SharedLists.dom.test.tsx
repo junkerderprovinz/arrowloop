@@ -63,8 +63,8 @@ describe('a shared list in the editor', () => {
 describe('the patterns of a shared list', () => {
   it('say above the box what goes in and how, and show an example in an empty one', () => {
     render(<SharedListEditor sets={{ junk: [] }} onChange={vi.fn()} />)
-    expect(within(unit('junk')).getByText('Files and folders, one pattern per line')).toBeTruthy()
-    expect(within(unit('junk')).getByLabelText(/^\*\.tmp matches every file/)).toBeTruthy()
+    expect(within(unit('junk')).getByText('Patterns')).toBeTruthy()
+    expect(within(unit('junk')).getByLabelText(/^One pattern per line\. \*\.tmp matches every file/)).toBeTruthy()
     expect(screen.getByRole('textbox', { name: 'junk' }).getAttribute('placeholder')).toBe('*.tmp\n**/cache/**')
   })
 })
@@ -87,14 +87,15 @@ describe('starting a shared list', () => {
     expect(unit('Photos').compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('asks for the name in a window and adds the list', () => {
+  it('asks for the name and the patterns in one window and adds the list', () => {
     const onChange = vi.fn()
     render(<SharedListEditor sets={{ Photos: ['*.jpg'] }} onChange={onChange} />)
     fireEvent.click(screen.getByRole('button', { name: 'New list' }))
     const asked = within(screen.getByRole('dialog', { name: 'New list' }))
-    fireEvent.change(asked.getByRole('textbox', { name: 'Name for a new list' }), { target: { value: ' Videos ' } })
+    fireEvent.change(asked.getByRole('textbox', { name: 'Name' }), { target: { value: ' Videos ' } })
+    fireEvent.change(asked.getByRole('textbox', { name: 'Patterns' }), { target: { value: '*.mp4' } })
     fireEvent.click(asked.getByRole('button', { name: 'Add this list' }))
-    expect(onChange).toHaveBeenCalledWith({ Photos: ['*.jpg'], Videos: [] })
+    expect(onChange).toHaveBeenCalledWith({ Photos: ['*.jpg'], Videos: ['*.mp4'] })
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
@@ -105,7 +106,7 @@ describe('starting a shared list', () => {
     const add = asked.getByRole('button', { name: 'Add this list' }) as HTMLButtonElement
     expect(add.disabled).toBe(true)
     for (const [name, refused] of [['Photos', true], ['junk', true], ['Videos', false]] as const) {
-      fireEvent.change(asked.getByRole('textbox'), { target: { value: name } })
+      fireEvent.change(asked.getByRole('textbox', { name: 'Name' }), { target: { value: name } })
       expect(add.disabled, name).toBe(refused)
     }
   })

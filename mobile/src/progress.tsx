@@ -140,16 +140,16 @@ function stepped(steps: Step[], event: RunEvent): Step[] {
  * another job's run to finish, and one line says which.
  */
 export function RunProgress({ job, at, hue }: { job: Job; at?: Progress; hue?: string }) {
-  const { t, lang } = useT();
+  const { t, lang, speedUnit } = useT();
   if (!at) return <Caption>{t(job.queued ? "progress.queued" : "progress.opening")}</Caption>;
-  if (at.joined) return at.speed > 0 ? <Caption>{perSecond(at.speed, lang)}</Caption> : null;
+  if (at.joined) return at.speed > 0 ? <Caption>{perSecond(at.speed, lang, speedUnit)}</Caption> : null;
   const line = counted(at, t, lang);
   return (
     <>
       <Caption>{at.stage ? stageLine(at.stage, at.side, job, t) : t(stepKey(at.kind, at.speed > 0))}</Caption>
       {at.comparing ? <Mono lines={1}>{at.comparing}</Mono> : null}
       <Meter done={(progressShare(at.done, at.total, at.guess) ?? 0) * at.total} total={at.total} hue={hue} />
-      <Caption>{at.speed > 0 ? `${line} · ${perSecond(at.speed, lang)}` : line}</Caption>
+      <Caption>{at.speed > 0 ? `${line} · ${perSecond(at.speed, lang, speedUnit)}` : line}</Caption>
     </>
   );
 }

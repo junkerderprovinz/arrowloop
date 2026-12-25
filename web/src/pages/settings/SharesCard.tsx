@@ -1,12 +1,11 @@
+import { ListCard } from '@glimstone/react/ListCard'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { ConnectionRow } from '@glimstone/react/ConnectionRow'
 
-import { ConfirmWindow } from '../../components/ConfirmWindow'
+import { ConnectionRow } from '../../components/ConnectionRow'
 import { Dialog } from '../../components/Dialog'
 import { Choice, FieldRow, Text } from '../../components/Field'
 import { FolderPicker } from '../../components/FolderPicker'
-import { IconAdd, IconFolder, IconTrash } from '../../components/glyphs'
-import { Empty } from '../../components/Shell'
+import { IconFolder } from '../../components/glyphs'
 import { api, type SharedFolder } from '../../lib/api'
 import { errorText } from '../../lib/errorText'
 import { Button } from '../../lib/glimstone/Button'
@@ -34,7 +33,6 @@ function useSharedFolders(hueIndex: number): [SharedFolders, ReactNode] {
   const [shares, setShares] = useState<SharedFolder[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [editing, setEditing] = useState<SharedFolder | null>(null)
-  const [removing, setRemoving] = useState<SharedFolder | null>(null)
 
   useEffect(() => {
     api.settings().then(
@@ -55,7 +53,7 @@ function useSharedFolders(hueIndex: number): [SharedFolders, ReactNode] {
     error,
     add: () => setEditing({ id: newShareId((shares ?? []).map((s) => s.id)), name: '', path: '', write: false }),
     edit: setEditing,
-    remove: setRemoving,
+    remove: (gone) => void save(withoutShare(shares ?? [], gone.id)).catch((e) => setError(errorText(t, e))),
   }
 
   const windows = (
@@ -70,23 +68,6 @@ function useSharedFolders(hueIndex: number): [SharedFolders, ReactNode] {
             setEditing(null)
           }}
           onClose={() => setEditing(null)}
-        />
-      )}
-      {removing && shares && (
-        <ConfirmWindow
-          title={t('shares.removeTitle', { name: shareName(removing) })}
-          message={t('shares.removeStakes')}
-          confirmLabel={t('shares.stop')}
-          confirmLabelKey="shares.stop"
-          confirmGlyph={<IconTrash />}
-          cancelLabel={t('confirm.cancel')}
-          confirmAsk={{ verb: 'remove' }}
-          onCancel={() => setRemoving(null)}
-          onConfirm={() => {
-            const gone = removing
-            setRemoving(null)
-            save(withoutShare(shares, gone.id)).catch((e) => setError(errorText(t, e)))
-          }}
         />
       )}
     </>
@@ -119,28 +100,32 @@ export function SharesCard({ hueIndex }: { hueIndex: number }) {
 
   return (
     <div data-new="shared-folders">
-      <Card title={t('shares.title')} hint={t('shares.hint')} hueIndex={hueIndex}>
-        {shares === null ? (
-          error && <p className="text-subline text-statusFail">{error}</p>
-        ) : (
-          <>
-            {shares.length === 0 ? (
-              <Empty art="shares">{t('shares.none')}</Empty>
-            ) : (
-              <div className="flex flex-col gap-2">
-                {shares.map((share) => (
-                  <ShareRow key={share.id} share={share} onEdit={() => edit(share)} onRemove={() => remove(share)} />
-                ))}
-              </div>
-            )}
-            {error && <p className="text-subline text-statusFail">{error}</p>}
-            <div className="glim-empty-foot">
-              <Button label={t('shares.add')} labelKey="shares.add" glyph={<IconAdd />} onClick={add} />
+      {shares === null ? (
+        <Card title={t('shares.title')} hint={t('shares.hint')} hueIndex={hueIndex}>
+          {error && <p className="text-subline text-statusFail">{error}</p>}
+        </Card>
+      ) : (
+        <ListCard
+          title={t('shares.title')}
+          hint={t('shares.hint')}
+          empty={shares.length === 0 && !error}
+          emptyTitle={t('shares.none')}
+          art="empty-shares"
+          onAdd={add}
+          addLabel={t('shares.add')}
+          hueIndex={hueIndex}
+        >
+          {shares.length > 0 && (
+            <div className="flex flex-col gap-2">
+              {shares.map((share) => (
+                <ShareRow key={share.id} share={share} onEdit={() => edit(share)} onRemove={() => remove(share)} />
+              ))}
             </div>
-          </>
-        )}
-        {windows}
-      </Card>
+          )}
+          {error && <p className="text-subline text-statusFail">{error}</p>}
+        </ListCard>
+      )}
+      {windows}
     </div>
   )
 }
@@ -157,6 +142,7 @@ export function ShareRow({ share, onEdit, onRemove }: { share: SharedFolder; onE
       labelKeys={{ edit: 'shares.edit', remove: 'edit.remove' }}
       onEdit={onEdit}
       onRemove={onRemove}
+      removeHint={t('shares.removeStakes')}
     >
       <p className="glim-connection-status">{t(share.write ? 'shares.readWrite' : 'shares.readOnly')}</p>
     </ConnectionRow>
@@ -208,7 +194,6 @@ function ShareForm({
       footer={
         <>
           <Button label={t('confirm.cancel')} labelKey="confirm.cancel" onClick={onClose} />
-          <span className="flex-1" />
           <Button
             label={t('edit.save')}
             labelKey="edit.save"
@@ -224,33 +209,29 @@ function ShareForm({
         <FieldRow label={t('edit.name')} hint={t('shares.nameHint')}>
           <Text value={name} onChange={setName} label={t('edit.name')} />
         </FieldRow>
-        <FieldRow label={t('shares.folder')} width="w-[31rem]">
-          <span className="flex w-full flex-wrap items-center gap-2 [&>input]:min-w-[12rem] [&>input]:flex-1">
-            <Text value={path} onChange={setPath} label={t('shares.folder')} mono />
-            <Button label={t('pick.title')} labelKey="pick.title" glyph={<IconFolder />} onClick={() => setPicking(true)} />
-          </span>
-          <FolderPicker
-            open={picking}
-            start={path}
-            onClose={() => setPicking(false)}
-            onPick={(picked) => {
-              setPath(picked)
-              setPicking(false)
-            }}
-          />
+        <FieldRow label={t('shares.folder')}>
+          <Text value={path} onChange={setPath} label={t('shares.folder')} mono />
+          <Button label={t('pick.title')} labelKey="pick.title" glyph={<IconFolder />} onClick={() => setPicking(true)} />
         </FieldRow>
+        <FolderPicker
+          open={picking}
+          start={path}
+          onClose={() => setPicking(false)}
+          onPick={(picked) => {
+            setPath(picked)
+            setPicking(false)
+          }}
+        />
         <FieldRow label={t('shares.access')}>
-          <span className="block w-full">
-            <Choice
-              value={write ? 'write' : 'read'}
-              onChange={(next) => setWrite(next === 'write')}
-              label={t('shares.access')}
-              options={[
-                { value: 'read', label: t('shares.readOnly') },
-                { value: 'write', label: t('shares.readWrite') },
-              ]}
-            />
-          </span>
+          <Choice
+            value={write ? 'write' : 'read'}
+            onChange={(next) => setWrite(next === 'write')}
+            label={t('shares.access')}
+            options={[
+              { value: 'read', label: t('shares.readOnly') },
+              { value: 'write', label: t('shares.readWrite') },
+            ]}
+          />
         </FieldRow>
         {refused && (
           <p role="alert" className="text-subline text-statusFail">

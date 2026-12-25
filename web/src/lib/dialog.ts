@@ -28,6 +28,13 @@ export function keepTabInside(card: HTMLElement | null, e: KeyboardEvent): void 
   }
 }
 
+let trapped = 0;
+
+/** Whether a dialog holds the keys, so a window under it leaves them alone. */
+export function dialogIsOpen(): boolean {
+  return trapped > 0;
+}
+
 /**
  * Escape from anywhere and a Tab trap over the dialog's own controls, so focus
  * never reaches the page it covers. The listener sits on the document because
@@ -43,8 +50,12 @@ export function trapDialogKeys(dialog: () => HTMLElement | null, onCancel: () =>
     }
     if (e.key === "Tab") keepTabInside(dialog(), e);
   }
+  trapped++;
   document.addEventListener("keydown", onKeyDown);
-  return () => document.removeEventListener("keydown", onKeyDown);
+  return () => {
+    trapped--;
+    document.removeEventListener("keydown", onKeyDown);
+  };
 }
 
 /**

@@ -155,6 +155,8 @@ export interface FieldSize {
   room: number;
   name: number;
   box: number;
+  /** A selector's box, which keeps its own width beside the name. */
+  own?: boolean;
 }
 
 /**
@@ -164,6 +166,6 @@ export interface FieldSize {
  */
 export function fieldPlace(fields: FieldSize[]): { width: number; below: boolean } {
   const shown = fields.filter((f) => f.room > 0);
-  const width = Math.max(0, ...shown.map((f) => f.box));
-  return { width, below: shown.some((f) => f.name + FIELD_GAP + width > f.room) };
+  const width = Math.max(0, ...shown.filter((f) => !f.own).map((f) => f.box));
+  return { width, below: shown.some((f) => f.name + FIELD_GAP + (f.own ? f.box : width) > f.room) };
 }

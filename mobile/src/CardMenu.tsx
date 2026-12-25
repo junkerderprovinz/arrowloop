@@ -4,10 +4,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
-import type { CardEntry } from "./jobMenu";
+import type { CardAction, CardEntry } from "./jobMenu";
 import { menuPlace, menuRoom } from "./layout";
 import { endEdge, softOn, space, text, TOUCH } from "./theme";
-import { Button, Press, useTheme } from "./ui";
+import { Button, ConfirmButton, InfoBubble, Press, useAsking, useTheme } from "./ui";
 
 export type { CardAction, CardEntry } from "./jobMenu";
 
@@ -58,6 +58,9 @@ export function CardMenu({
     });
   };
 
+  if (only?.ask) {
+    return <ConfirmButton label={only.label} glyph={only.glyph} glyphOnly={glyphOnly} verb={only.ask} hint={glyphOnly ? undefined : only.hint} disabled={only.disabled} onConfirm={only.onPress} />;
+  }
   if (only) {
     return (
       <Button
@@ -65,7 +68,6 @@ export function CardMenu({
         glyph={only.glyph}
         glyphOnly={glyphOnly}
         snug={snug}
-        wide={false}
         disabled={only.disabled}
         onPress={only.onPress}
       />
@@ -76,7 +78,7 @@ export function CardMenu({
     <>
       {/* Measured through this view, since the button does not hand out its own. */}
       <View ref={button} collapsable={false}>
-        <Button label={t("more.title")} glyph="IconMore" glyphOnly snug={snug} wide={false} onPress={open} />
+        <Button label={t("more.title")} glyph="IconMore" glyphOnly snug={snug} onPress={open} />
       </View>
       <Modal
         visible={at !== null}
@@ -98,24 +100,15 @@ export function CardMenu({
                 item === "-" ? (
                   <View key={`-${i}`} style={[styles.separator, { backgroundColor: softOn(p.text, 0.14) }]} />
                 ) : (
-                  <Press
+                  <MenuRow
                     key={item.label}
-                    android_ripple={{ color: p.hover }}
-                    disabled={item.disabled}
-                    accessibilityState={{ disabled: !!item.disabled }}
-                    onPress={() => {
-                      // Closed first, so a delete's confirmation does not open
-                      // behind the sheet.
+                    item={item}
+                    onAct={() => {
+                      // Closed first, so what it opens does not stand behind the sheet.
                       setAt(null);
                       item.onPress();
                     }}
-                    style={[styles.row, corners.control, item.disabled ? styles.off : null]}
-                  >
-                    <Glyph name={item.glyph} color={p.textSub} size={18} />
-                    <Text style={[styles.rowText, { color: p.text }]} numberOfLines={2}>
-                      {item.label}
-                    </Text>
-                  </Press>
+                  />
                 ),
               )}
             </ScrollView>
@@ -123,6 +116,34 @@ export function CardMenu({
         </Pressable>
       </Modal>
     </>
+  );
+}
+
+/** A row of the menu. One that asks turns into its question and acts on the second press. */
+function MenuRow({ item, onAct }: { item: CardAction; onAct: () => void }) {
+  const { p, corners } = useTheme();
+  const { press, asked } = useAsking(onAct, { verb: item.ask });
+  return (
+    <Press
+      android_ripple={{ color: p.hover }}
+      disabled={item.disabled}
+      accessibilityLabel={asked?.spoken}
+      accessibilityState={{ disabled: !!item.disabled }}
+      onPress={item.ask ? press : onAct}
+      style={[
+        styles.row,
+        corners.control,
+        item.disabled ? styles.off : null,
+        asked ? { backgroundColor: asked.paint.ground, overflow: "hidden" } : null,
+      ]}
+    >
+      {asked?.drain}
+      <Glyph name={item.glyph} color={asked?.paint.ink ?? p.textSub} size={18} />
+      <Text style={[styles.rowText, { color: asked?.paint.ink ?? p.text }]} numberOfLines={2}>
+        {asked?.label ?? item.label}
+      </Text>
+      {item.hint && !asked ? <InfoBubble tip={item.hint} /> : null}
+    </Press>
   );
 }
 

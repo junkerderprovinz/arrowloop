@@ -2,6 +2,8 @@ import { useNavigation, useRoute, type RouteProp } from "@react-navigation/nativ
 import { useEffect, useMemo, useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { api, EngineError, type Backend, type Provider, type Remote, type SetupQuestion, type TryAnswer } from "../api";
+import { ButtonRow } from "../buttonRow";
+import { ChoiceRow } from "../choiceRow";
 import { Field, SecretField } from "../fields";
 import { useT } from "../i18n";
 import type { Nav, MoreStack } from "../nav";
@@ -22,7 +24,7 @@ import { withTargetIds } from "../../../web/src/lib/wrappedTarget";
 import { TargetIdRow, UpstreamsField, WrapField } from "../wrappedTarget";
 import { ProviderMark } from "../glyphs";
 import { space } from "../theme";
-import { Body, Button, Caption, Choice, Empty, Page, Pair, PickRow, Row, Section, Title, Toggle, useTheme } from "../ui";
+import { Body, Button, Caption, Empty, Page, Pair, PickRow, Section, Title, Toggle, useTheme } from "../ui";
 
 type Option = NonNullable<Backend["options"]>[number];
 
@@ -159,14 +161,14 @@ export function TargetEdit() {
     if (backendName === "ftp" && option.name === "explicit_tls") return null;
     if (backendName === "ftp" && option.name === "tls") {
       return (
-        <View key={option.name} style={styles.choice}>
-          <Row label={t("targets.ftpTls")} hint={t("targets.ftpTlsHint")} />
-          <Choice
-            value={ftpTls(values)}
-            onChange={(mode) => setValues((old) => withFtpTls(old, mode))}
-            options={FTP_TLS.map((mode) => ({ value: mode, label: t(`targets.ftpTls.${mode}`) }))}
-          />
-        </View>
+        <ChoiceRow
+          key={option.name}
+          label={t("targets.ftpTls")}
+          hint={t("targets.ftpTlsHint")}
+          value={ftpTls(values)}
+          onChange={(mode) => setValues((old) => withFtpTls(old, mode))}
+          options={FTP_TLS.map((mode) => ({ value: mode, label: t(`targets.ftpTls.${mode}`) }))}
+        />
       );
     }
     if (backendName === "kdrive" && option.name === "root_folder_id") {
@@ -309,14 +311,16 @@ export function TargetEdit() {
       {provider?.auth === "oauth" && provider.authUrl ? (
         // An OAuth backend needs a token from a browser round trip.
         <Section
-          title={t("targets.tokenNeeded", { backend: provider.name })}
-          hint={t("targets.tokenHowTo", { backend: provider.backend })}
+          title={optionLabel("token", t, backendName)}
+          hint={`${t("targets.tokenNeeded", { backend: provider.name })} ${t("targets.tokenHowTo", { backend: provider.backend })}`}
         >
-          <Button
-            label={t("help.authOauth")}
-            labelKey="help.authOauth"
-            onPress={() => Linking.openURL(provider.authUrl!)}
-          />
+          <ButtonRow>
+            <Button
+              label={t("login.submit")}
+              labelKey="login.submit"
+              onPress={() => Linking.openURL(provider.authUrl!)}
+            />
+          </ButtonRow>
         </Section>
       ) : null}
 
@@ -328,11 +332,13 @@ export function TargetEdit() {
       {/* Opens by itself where the saved target uses one of these, so a
           setting in use never hides behind the fold. */}
       <Section title={t("targets.moreSettings")}>
-        <Button
-          label={t(othersShown ? "anomaly.showLess" : "anomaly.showMore")}
-          labelKey={othersShown ? "anomaly.showLess" : "anomaly.showMore"}
-          onPress={() => setOthersOpen(!othersShown)}
-        />
+        <ButtonRow>
+          <Button
+            label={t(othersShown ? "anomaly.showLess" : "anomaly.showMore")}
+            labelKey={othersShown ? "anomaly.showLess" : "anomaly.showMore"}
+            onPress={() => setOthersOpen(!othersShown)}
+          />
+        </ButtonRow>
         {othersShown ? others.map(field) : null}
         {othersShown ? (
           <Field
@@ -393,55 +399,61 @@ export function TargetEdit() {
               value={new Date(refusedCert.notAfter).toLocaleDateString(lang)}
             />
           ) : null}
-          <Button
-            label={t("targets.certificate.trust")}
-            labelKey="targets.certificate.trust"
-            glyph="IconShieldOn"
-            busy={trying}
-            onPress={() => trust(refusedCert.fingerprint)}
-          />
+          <ButtonRow>
+            <Button
+              label={t("targets.certificate.trust")}
+              labelKey="targets.certificate.trust"
+              glyph="IconShieldOn"
+              busy={trying}
+              onPress={() => trust(refusedCert.fingerprint)}
+            />
+          </ButtonRow>
         </Section>
       ) : pinned ? (
         <Section title={t("targets.certificate.trusted")} hint={t("targets.certificate.trustedHint")}>
           <Body>{pinned}</Body>
-          <Button
-            label={t("targets.certificate.remove")}
-            labelKey="targets.certificate.remove"
-            glyph="IconShieldOff"
-            onPress={() => setValues((old) => ({ ...old, [CERTIFICATE_KEY]: "" }))}
-          />
+          <ButtonRow>
+            <Button
+              label={t("targets.certificate.remove")}
+              labelKey="targets.certificate.remove"
+              glyph="IconShieldOff"
+              onPress={() => setValues((old) => ({ ...old, [CERTIFICATE_KEY]: "" }))}
+            />
+          </ButtonRow>
         </Section>
       ) : null}
 
       {/* The test runs before anything is saved. The button's colour, word,
           glyph and shake all show the result of the last attempt, so colour is
           never the only signal. */}
-      <Button
-        label={
-          trying
-            ? t("targets.checking")
-            : !tried
-              ? t("targets.check")
-              : tried.ok
-                ? t("targets.checkOk")
-                : t("targets.checkFailed")
-        }
-        labelKey="targets.check"
-        // Named outright, since the key-to-glyph rule would give every state
-        // the magnifier.
-        glyph={!tried || trying ? undefined : tried.ok ? "IconCheck" : "IconClose"}
-        busy={trying}
-        tone={trying || !tried ? "neutral" : tried.ok ? "ok" : "fail"}
-        spoken={reason ? `${t("targets.checkFailed")}: ${reason}` : undefined}
-        shake={refused}
-        onPress={() => void tryIt()}
-      />
+      <ButtonRow>
+        <Button
+          label={
+            trying
+              ? t("targets.checking")
+              : !tried
+                ? t("targets.check")
+                : tried.ok
+                  ? t("targets.checkOk")
+                  : t("targets.checkFailed")
+          }
+          labelKey="targets.check"
+          // Named outright, since the key-to-glyph rule would give every state
+          // the magnifier.
+          glyph={!tried || trying ? undefined : tried.ok ? "IconCheck" : "IconClose"}
+          busy={trying}
+          tone={trying || !tried ? "neutral" : tried.ok ? "ok" : "fail"}
+          spoken={reason ? `${t("targets.checkFailed")}: ${reason}` : undefined}
+          shake={refused}
+          onPress={() => void tryIt()}
+        />
+      </ButtonRow>
 
       {/* The control that goes ahead sits on the right. */}
-      <View style={styles.actions}>
+      <ButtonRow>
         <Button label={t("targets.cancel")} labelKey="targets.cancel" onPress={() => nav.goBack()} />
         <Button label={t("targets.save")} labelKey="targets.save" tone="accent" busy={saving} onPress={save} />
-      </View>
+      </ButtonRow>
     </Page>
   );
 }
@@ -457,11 +469,9 @@ function KdriveRootField({ value, onChange }: { value: string; onChange: (next: 
   const mode = byId ? "id" : kdriveRoot(value);
   return (
     <View style={styles.choice}>
-      <Row
+      <ChoiceRow
         label={t("targets.kdriveRoot")}
         hint={[t("targets.kdriveRootHint"), t("help.rcloneName", { name: "root_folder_id" })].join(" ")}
-      />
-      <Choice
         value={mode}
         onChange={(next) => {
           setById(next === "id");
@@ -492,6 +502,5 @@ const MARK_H = 25;
 const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: space.md },
   headText: { flex: 1 },
-  actions: { flexDirection: "row", gap: space.sm },
   choice: { gap: space.sm },
 });

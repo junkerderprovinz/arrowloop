@@ -1,5 +1,5 @@
 import { UnitField } from '@glimstone/react/UnitField'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { DURATION_UNITS, readDuration, writeDuration, type DurationUnit } from '../lib/duration'
 import { useT } from '../lib/i18n'
@@ -44,26 +44,30 @@ export function DurationField({
   const [emptied, setEmptied] = useState<DurationUnit | null>(null)
   // No duration names no unit either, so the one picked first stands.
   const [picked, setPicked] = useState<DurationUnit | null>(null)
+  useEffect(() => {
+    if (emptied === null) return
+    const left = () => setEmptied(null)
+    document.addEventListener('focusout', left)
+    return () => document.removeEventListener('focusout', left)
+  }, [emptied])
   const unit = emptied ?? (amount === 0 ? picked : null) ?? stored
 
   return (
-    <span className="contents" onBlur={() => setEmptied(null)}>
-      <UnitField<DurationUnit>
-        value={amount}
-        onChange={(next) => {
-          setEmptied(next === 0 ? unit : null)
-          onChange(writeDuration(next, unit))
-        }}
-        unit={unit}
-        onUnitChange={(next) => {
-          setEmptied(null)
-          setPicked(next)
-          onChange(writeDuration(amount, next))
-        }}
-        units={units.map((u) => ({ value: u, label: t(`edit.quiet.${u}` as const) }))}
-        aria-label={label}
-        unitLabel={unitLabel}
-      />
-    </span>
+    <UnitField<DurationUnit>
+      value={amount}
+      onChange={(next) => {
+        setEmptied(next === 0 ? unit : null)
+        onChange(writeDuration(next, unit))
+      }}
+      unit={unit}
+      onUnitChange={(next) => {
+        setEmptied(null)
+        setPicked(next)
+        onChange(writeDuration(amount, next))
+      }}
+      units={units.map((u) => ({ value: u, label: t(`edit.quiet.${u}` as const) }))}
+      aria-label={label}
+      unitLabel={unitLabel}
+    />
   )
 }

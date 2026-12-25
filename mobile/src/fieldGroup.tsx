@@ -17,7 +17,7 @@ export function FieldGroup({ children }: { children: ReactNode }) {
   const report = useCallback((id: string, size: FieldSize | null) => {
     setSizes((was) => {
       const old = was[id];
-      if (size ? old && old.room === size.room && old.name === size.name && old.box === size.box : !old) return was;
+      if (size ? old && old.room === size.room && old.name === size.name && old.box === size.box && old.own === size.own : !old) return was;
       const { [id]: _, ...others } = was;
       return size ? { ...others, [id]: size } : others;
     });

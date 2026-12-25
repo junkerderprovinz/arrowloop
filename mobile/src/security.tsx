@@ -1,17 +1,26 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Keyboard, StyleSheet, Text, View } from "react-native";
 import { componentText } from "@glimstone/core/componentTexts";
-import { encryptionBand, encryptionCodesFile, encryptionCodesLeft } from "@glimstone/core/encryptionCard";
+import {
+  createEncryptionCardFlow,
+  encryptionBand,
+  type EncryptionCardOptions,
+  encryptionCodesFile,
+  encryptionCodesLeft,
+  encryptionPasswordError,
+} from "@glimstone/core/encryptionCard";
 import { signInShortHint } from "@glimstone/core/signIn";
 import { withApp } from "@glimstone/core/versionCards";
 
 import type { AppKey } from "../../web/src/lib/appKey";
 import { errorText } from "../../web/src/lib/errorText";
 import { api, EngineError } from "./api";
+import { ButtonRow } from "./buttonRow";
 import { engine } from "./engine";
 import { Field } from "./fields";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
+import { codesFor } from "./recoveryCodes";
 import { mixHex, space, text } from "./theme";
 import { Body, Button, Caption, ConfirmButton, Empty, Mono, OnWell, Pair, Section, Sheet, useTheme } from "./ui";
 
@@ -59,7 +68,7 @@ function PasswordSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key: 
   const differs = again !== "" && !next.startsWith(again);
 
   const show = (which: typeof form) => {
-    // Android leaves the keyboard up when the field it types into goes away.
+    // Android leaves the keyboard up when the field goes away.
     Keyboard.dismiss();
     setForm(which);
     setCurrent("");
@@ -91,15 +100,15 @@ function PasswordSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key: 
     <Section title={words.title} hint={withApp(words.hint, APP)} hue={hue}>
       {form === null ? (
         <>
-          {had ? <Pair label={words.title} value={words.set} /> : <Empty nested art="password" title={words.none} />}
-          <View style={styles.buttons}>
+          {had ? <Pair label={words.title} value={words.set} /> : <Empty nested signIn art="password" title={words.none} />}
+          <ButtonRow centred={!had}>
             {had ? <Button label={words.remove} glyph="IconKeyRevoke" onPress={() => show("remove")} /> : null}
             <Button
               label={had ? words.change : words.add}
               glyph={had ? "IconPencil" : "IconKey"}
               onPress={() => show("set")}
             />
-          </View>
+          </ButtonRow>
         </>
       ) : (
         <>
@@ -122,7 +131,7 @@ function PasswordSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key: 
             <Body>{withApp(words.removeText, APP)}</Body>
           )}
           {said ? <Body>{said}</Body> : null}
-          <View style={styles.buttons}>
+          <ButtonRow>
             <Button label={words.cancel} labelKey="confirm.cancel" onPress={() => show(null)} />
             {form === "set" ? (
               <Button
@@ -142,7 +151,7 @@ function PasswordSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key: 
                 onPress={() => send("")}
               />
             )}
-          </View>
+          </ButtonRow>
         </>
       )}
     </Section>
@@ -152,51 +161,75 @@ function PasswordSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key: 
 function EncryptionSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key: AppKey) => void; hue: number }) {
   const { t, lang } = useT();
   const words = componentText(lang).encryptionCard;
-  const [codes, setCodes] = useState<string[] | null>(null);
   const [copied, setCopied] = useState(0);
   const [said, setSaid] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const make = useCallback(() => {
-    setBusy(true);
-    setSaid("");
-    api
-      .newKeyCodes()
-      .then((made) => {
-        setCodes(made.codes);
+  const newCodes = codesFor(
+    (current) =>
+      api.newKeyCodes(current).then((made) => {
         onKey({ ...appKey, codes: made.codes.length });
-      })
-      .catch((e: unknown) => setSaid(errorText(t, e)))
-      .finally(() => setBusy(false));
-  }, [appKey, onKey, t]);
+        return made;
+      }),
+    (e) => errorText(t, e),
+  );
+  const options: EncryptionCardOptions = { text: words, app: APP, signedOff: true, onNewCodes: newCodes, notify: setSaid };
+  const latest = useRef(options);
+  latest.current = options;
+  const [flow] = useState(() => createEncryptionCardFlow(() => latest.current));
+  const s = useSyncExternalStore(flow.subscribe, flow.state);
 
-  const list = codes?.join("\n") ?? "";
+  const make = () => {
+    setSaid("");
+    void flow.make();
+  };
+  // Android leaves the keyboard up when the field it types into goes away.
+  useEffect(() => {
+    if (s.asking) return () => Keyboard.dismiss();
+  }, [s.asking]);
+  const list = s.codes?.join("\n") ?? "";
   return (
     <Section title={words.title} hint={withApp(words.hint, APP)} hue={hue}>
       <KeyBand appKey={appKey} />
       {appKey.sealed ? (
         <>
           <Pair label={words.codes} hint={words.codesHint} value={encryptionCodesLeft(appKey.codes, words)} />
-          <View style={styles.buttons}>
-            {appKey.codes > 0 ? (
-              <ConfirmButton label={words.codesAgain} labelKey="signIn.newCodes" verb="overwrite" wide onConfirm={make} />
-            ) : (
-              <Button label={words.codesNew} glyph="IconAdd" busy={busy} disabled={busy} onPress={make} />
-            )}
-          </View>
+          {s.asking ? (
+            <>
+              <Field label={words.current} secret value={s.password} onChange={flow.setPassword} error={encryptionPasswordError(s, words)} />
+              <ButtonRow>
+                <Button label={words.cancel} labelKey="confirm.cancel" onPress={flow.cancel} />
+                <Button
+                  label={words.codesNew}
+                  glyph="IconAdd"
+                  tone="accent"
+                  busy={s.busy}
+                  disabled={!s.password}
+                  shake={s.refusal?.count}
+                  onPress={make}
+                />
+              </ButtonRow>
+            </>
+          ) : (
+            <ButtonRow>
+              {appKey.codes > 0 ? (
+                <ConfirmButton label={words.codesAgain} labelKey="signIn.newCodes" verb="overwrite" onConfirm={make} />
+              ) : (
+                <Button label={words.codesNew} glyph="IconAdd" onPress={make} />
+              )}
+            </ButtonRow>
+          )}
         </>
       ) : null}
       {said ? <Body>{said}</Body> : null}
       <Sheet
-        open={codes !== null}
+        open={s.codes !== null}
         title={words.codes}
         centred
-        onClose={() => setCodes(null)}
-        foot={<Button label={words.saved} labelKey="signIn.confirm" tone="accent" wide={false} onPress={() => setCodes(null)} />}
+        onClose={flow.close}
+        foot={<Button label={words.saved} labelKey="signIn.confirm" tone="accent" onPress={flow.close} />}
       >
         <Body>{words.codesText}</Body>
         <Mono>{list}</Mono>
-        <View style={styles.buttons}>
+        <ButtonRow>
           <Button
             label={words.copy}
             labelKey="signIn.copy"
@@ -208,7 +241,7 @@ function EncryptionSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key
             glyph="IconDownload"
             onPress={() => void engine.saveText(encryptionCodesFile(APP), `${list}\n`).catch((e: Error) => setSaid(e.message))}
           />
-        </View>
+        </ButtonRow>
       </Sheet>
     </Section>
   );
@@ -237,5 +270,4 @@ const styles = StyleSheet.create({
   band: { gap: space.sm, padding: space.lg },
   bandHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
   bandTitle: { flexShrink: 1, fontSize: text.section, fontWeight: "600" },
-  buttons: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
 });

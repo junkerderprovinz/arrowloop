@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react'
 
 import { FieldRow, Secret } from '../../components/Field'
 import { Button } from '../../lib/glimstone/Button'
-import { InfoBubble } from '../../lib/glimstone/InfoBubble'
 import { useT } from '../../lib/i18n'
 
 /**
@@ -18,28 +17,6 @@ export function counter(start = 0): () => number {
 export function wholeNumber(raw: string): number | null {
   const n = parseInt(raw, 10)
   return Number.isFinite(n) ? n : null
-}
-
-/**
- * One setting on a line: its name at the start, the explanation behind an (i),
- * and a short control at the end. Where the row is too narrow for both, the
- * control moves under the name and keeps the row's end. A selector here hugs
- * its segments (`hug`), as a switch or a field keeps its own width.
- */
-export function SettingsRow({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-      {/* data-glim-label is where the settings search scrolls to. */}
-      <span
-        data-glim-label={label}
-        className="flex min-w-0 flex-[1_1_12.5rem] items-center gap-1.5 text-body text-stone-text"
-      >
-        {label}
-        {hint && <InfoBubble tip={hint} />}
-      </span>
-      <div className="inline-flex max-w-full shrink-0">{children}</div>
-    </div>
-  )
 }
 
 /** What the server sends in place of a secret it keeps. */
@@ -59,6 +36,7 @@ export function SecretRow({
   onChange,
   placeholder,
   hidePlaceholderOnFocus,
+  children,
 }: {
   label: string
   hint?: string
@@ -66,6 +44,8 @@ export function SecretRow({
   onChange: (next: string) => void
   placeholder?: string
   hidePlaceholderOnFocus?: boolean
+  /** A button that ends the row, such as Remove. */
+  children?: ReactNode
 }) {
   const { t } = useT()
   const [changing, setChanging] = useState(false)
@@ -73,39 +53,34 @@ export function SecretRow({
 
   if (stored && !changing) {
     return (
-      <SettingsRow label={label} hint={hint}>
-        <span className="flex items-center gap-3">
-          <span className="text-subline text-stone-textSub">{t('notify.saved')}</span>
-          <Button label={t('notify.change')} labelKey="notify.change" onClick={() => setChanging(true)} />
-        </span>
-      </SettingsRow>
+      <FieldRow label={label} hint={hint}>
+        <span className="text-subline text-stone-textSub">{t('notify.saved')}</span>
+        <Button label={t('notify.change')} labelKey="notify.change" onClick={() => setChanging(true)} />
+        {children}
+      </FieldRow>
     )
   }
-  const keep = changing && (
-    <Button
-      label={t('notify.keep')}
-      labelKey="notify.keep"
-      onClick={() => {
-        setChanging(false)
-        onChange(WITHHELD)
-      }}
-    />
-  )
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
-      <div className="min-w-0 flex-[1_1_24rem]">
-        <FieldRow label={label} hint={hint}>
-          <Secret
-            value={stored ? '' : value}
-            onChange={onChange}
-            placeholder={placeholder}
-            hidePlaceholderOnFocus={hidePlaceholderOnFocus}
-            autoComplete="off"
-            label={label}
-          />
-        </FieldRow>
-      </div>
-      {keep}
-    </div>
+    <FieldRow label={label} hint={hint}>
+      <Secret
+        value={stored ? '' : value}
+        onChange={onChange}
+        placeholder={placeholder}
+        hidePlaceholderOnFocus={hidePlaceholderOnFocus}
+        autoComplete="off"
+        label={label}
+      />
+      {changing && (
+        <Button
+          label={t('notify.keep')}
+          labelKey="notify.keep"
+          onClick={() => {
+            setChanging(false)
+            onChange(WITHHELD)
+          }}
+        />
+      )}
+      {children}
+    </FieldRow>
   )
 }

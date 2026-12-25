@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { HostNames } from '../lib/api'
@@ -50,11 +50,8 @@ describe('the card with the allowed names', () => {
   it('removes a name on the second press alone', async () => {
     render(<HostsCard hueIndex={0} />)
     fireEvent.click(await screen.findByRole('button', { name: /Remove/ }))
-    const ask = within(await screen.findByRole('dialog'))
-    expect(ask.getByText('Remove files.example.com?')).toBeTruthy()
-    fireEvent.click(ask.getByRole('button', { name: 'Remove' }))
     expect(dropHost).not.toHaveBeenCalled()
-    fireEvent.click(ask.getByRole('button', { name: 'Really remove?' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Really remove?' }))
     await waitFor(() => expect(dropHost).toHaveBeenCalledWith('files.example.com'))
     await waitFor(() => expect(screen.queryByText('files.example.com')).toBeNull())
   })

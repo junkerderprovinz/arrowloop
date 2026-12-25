@@ -67,7 +67,6 @@ export function PairedFilesNotice() {
         <Button
           label={t("job.pairedFilesHow")}
           labelKey="job.pairedFilesHow"
-          wide={false}
           onPress={() => void Linking.openURL(`${MANUAL}installing/#between-paired-devices`)}
         />
       }

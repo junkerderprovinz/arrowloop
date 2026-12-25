@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { AskButton } from '../components/AskButton'
 import { Empty, Num, Rows, Stack } from '../components/Shell'
-import { Field, NumberField } from '../components/Field'
+import { FieldRow, NumberField } from '../components/Field'
 import { IconAction } from '../components/IconAction'
 import { JobChip } from '../components/JobChip'
 import { FilterChoice, ListHead, ListSearch, Narrowed, type Head, type ListSort } from '../components/ListHead'
@@ -17,17 +18,10 @@ import { bytes } from '../lib/bytes'
 import { matchesQuery } from '../lib/fold'
 import { useRemembered } from '../lib/remember'
 import { byJob, trashTotals } from '../lib/trashView'
-import { translateSide, useT, type TranslationKey } from '../lib/i18n'
+import { useT } from '../lib/i18n'
 import { useToast } from '../lib/toast'
 import { errorText } from '../lib/errorText'
 import { failureLine } from '../lib/failure'
-
-/** What a confirmation is about to remove for good. */
-type Pending =
-  | { kind: 'entry'; side: TrashSide; entry: TrashEntry }
-  | { kind: 'side'; side: TrashSide }
-  | { kind: 'all'; sides: TrashSide[] }
-  | { kind: 'prune'; sides: TrashSide[] }
 
 const SORTS = ['path', 'size', 'age'] as const
 const isSort = (v: unknown): v is ListSort | null =>
@@ -51,8 +45,8 @@ function sorted(entries: TrashEntry[], sort: ListSort | null): TrashEntry[] {
 /**
  * Every job's trash on both sides, in a card per job under the tiles that
  * count it, which pick both sides or one; the heads pick the job. Restoring is
- * a click, since it only moves a file back; removing anything for good asks
- * first, because the trash is the last copy there is. Emptying it is the
+ * a click, since it only moves a file back; removing anything for good asks on
+ * its button first, because the trash is the last copy there is. Emptying it is the
  * corner's filled action, with deleting only the old entries beside it; both
  * act on the jobs the page shows. The lists sort from their heads, and typing
  * searches their paths.
@@ -78,7 +72,8 @@ export function Trash({
   const { t } = useT()
   const push = useToast()
   const [days, setDays] = useState(30)
-  const [pending, setPending] = useState<Pending | null>(null)
+  /** The sides whose old entries the window is about to delete. */
+  const [pruning, setPruning] = useState<TrashSide[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [sort, setSort] = useRemembered<ListSort | null>('arrowloop.trash.sort', null, isSort)
   const [query, setQuery] = useState('')
@@ -117,40 +112,29 @@ export function Trash({
     }
   }
 
-  function confirmed(p: Pending) {
-    setPending(null)
-    switch (p.kind) {
-      case 'entry':
-        void act(
-          [{ job: p.side.job, run: () => api.deleteTrash(p.side.job, p.side.side, p.entry.path, p.entry.runId) }],
-          () => t('trash.deleted', { path: p.entry.path }),
-        )
-        break
-      case 'side':
-        void act([{ job: p.side.job, run: () => api.emptyTrash(p.side.job, p.side.side, p.side.mark) }], () =>
-          t('trash.emptied', { count: p.side.total }),
-        )
-        break
-      case 'all':
-        void act(
-          p.sides.map((s) => ({ job: s.job, run: () => api.emptyTrash(s.job, s.side, s.mark) })),
-          () => t('trash.emptied', { count: trashTotals(p.sides).entries }),
-        )
-        break
-      case 'prune': {
-        let removed = 0
-        void act(
-          p.sides.map((s) => ({
-            job: s.job,
-            run: async () => {
-              removed += (await api.pruneTrash(s.job, s.side, days, s.mark)).entries
-            },
-          })),
-          () => t('trash.pruned', { entries: removed }),
-        )
-        break
-      }
-    }
+  const remove = (side: TrashSide, entry: TrashEntry) =>
+    act(
+      [{ job: side.job, run: () => api.deleteTrash(side.job, side.side, entry.path, entry.runId) }],
+      () => t('trash.deleted', { path: entry.path }),
+    )
+
+  const empty = (sides: TrashSide[]) =>
+    act(
+      sides.map((s) => ({ job: s.job, run: () => api.emptyTrash(s.job, s.side, s.mark) })),
+      () => t('trash.emptied', { count: trashTotals(sides).entries }),
+    )
+
+  function prune(sides: TrashSide[]) {
+    let removed = 0
+    return act(
+      sides.map((s) => ({
+        job: s.job,
+        run: async () => {
+          removed += (await api.pruneTrash(s.job, s.side, days, s.mark)).entries
+        },
+      })),
+      () => t('trash.pruned', { entries: removed }),
+    )
   }
 
   function restore(side: TrashSide, entry: TrashEntry) {
@@ -257,8 +241,8 @@ export function Trash({
                       tip={i === 0 && at === 0}
                       jobHead={i === 0 && at === 0 ? jobHead : undefined}
                       onRestore={(entry) => restore(s, entry)}
-                      onDelete={(entry) => setPending({ kind: 'entry', side: s, entry })}
-                      onEmpty={() => setPending({ kind: 'side', side: s })}
+                      onDelete={(entry) => remove(s, entry)}
+                      onEmpty={() => empty([s])}
                       onCheck={() => onCheck(s.job)}
                     />
                   ))}
@@ -269,24 +253,25 @@ export function Trash({
         </>
       )}
 
-      {pending && (
+      {pruning && (
         <ConfirmWindow
-          title={t(TITLES[pending.kind])}
-          message={stakes(pending, t)}
-          confirmLabel={pending.kind === 'entry' ? t('confirm.delete') : t(TITLES[pending.kind])}
-          confirmLabelKey={pending.kind === 'entry' ? 'confirm.delete' : TITLES[pending.kind]}
+          title={t('trash.prune')}
+          message={t('trash.pruneQuestion')}
+          confirmLabel={t('trash.prune')}
+          confirmLabelKey="trash.prune"
           cancelLabel={t('confirm.cancel')}
-          confirmAsk={{ verb: pending.kind === 'side' || pending.kind === 'all' ? 'wipe' : 'delete' }}
+          confirmAsk={{ verb: 'delete' }}
           // The age belongs to this one action, so it is asked here.
           extra={
-            pending.kind === 'prune' ? (
-              <Field label={t('trash.days')}>
-                <NumberField value={days} min={1} max={3650} label={t('trash.days')} unit={t('schedule.unit.day')} onChange={setDays} />
-              </Field>
-            ) : undefined
+            <FieldRow label={t('trash.days')}>
+              <NumberField value={days} min={1} max={3650} label={t('trash.days')} unit={t('schedule.unit.day')} onChange={setDays} />
+            </FieldRow>
           }
-          onCancel={() => setPending(null)}
-          onConfirm={() => confirmed(pending)}
+          onCancel={() => setPruning(null)}
+          onConfirm={() => {
+            setPruning(null)
+            void prune(pruning)
+          }}
         />
       )}
 
@@ -298,7 +283,7 @@ export function Trash({
             glyph={<IconPrune />}
             title={t('trash.pruneHint')}
             disabled={busy || totals.entries === 0}
-            onClick={() => setPending({ kind: 'prune', sides: full })}
+            onClick={() => setPruning(full)}
           />
         </span>
         <PageAction
@@ -307,40 +292,13 @@ export function Trash({
           labelKey="trash.emptyAll"
           glyph={<IconEmpty />}
           disabled={busy || totals.entries === 0}
-          onClick={() => setPending({ kind: 'all', sides: full })}
+          ask="wipe"
+          title={holding(full).detail}
+          onClick={() => empty(full)}
         />
       </PageActions>
     </Stack>
   )
-}
-
-/** A confirmation's title, which names the action that opened it. */
-const TITLES: Record<Pending['kind'], TranslationKey> = {
-  entry: 'trash.delete',
-  side: 'trash.emptySide',
-  all: 'trash.emptyAll',
-  prune: 'trash.prune',
-}
-
-/** The sentence a confirmation asks, with the count and size at stake. */
-function stakes(p: Pending, t: ReturnType<typeof useT>['t']): string {
-  switch (p.kind) {
-    case 'entry':
-      return t('trash.deleteConfirm', { path: p.entry.path })
-    case 'side':
-      return t('trash.emptySideConfirm', {
-        job: p.side.job,
-        side: translateSide(t, p.side.side as 'left' | 'right'),
-        count: p.side.total,
-        size: bytes(p.side.bytes),
-      })
-    case 'all': {
-      const { entries, bytes: size } = trashTotals(p.sides)
-      return t('trash.emptyAllConfirm', { count: entries, size: bytes(size) })
-    }
-    case 'prune':
-      return t('trash.pruneQuestion')
-  }
 }
 
 function SideList({
@@ -367,8 +325,8 @@ function SideList({
   /** The head that filters the page by job, which only the first list on the page carries. */
   jobHead?: Head
   onRestore: (entry: TrashEntry) => void
-  onDelete: (entry: TrashEntry) => void
-  onEmpty: () => void
+  onDelete: (entry: TrashEntry) => Promise<void>
+  onEmpty: () => Promise<void>
   onCheck: () => void
 }) {
   const { t, lang } = useT()
@@ -389,7 +347,7 @@ function SideList({
         )}
         {!side.error && !side.unchecked && (
           <span className="glim-row-actions ms-auto">
-            <IconAction title={t('trash.emptySide')} labelKey="trash.emptySide" disabled={busy} onClick={onEmpty} />
+            <AskButton variant="icon" label={t('trash.emptySide')} labelKey="trash.emptySide" verb="wipe" disabled={busy} onConfirm={onEmpty} />
           </span>
         )}
       </div>
@@ -413,11 +371,12 @@ function SideList({
                 {/* A file somebody put there by hand has no run, and the engine
                     names an entry by its run, so only emptying reaches it. */}
                 <span className="glim-row-actions flex shrink-0 items-center gap-1.5">
-                  <IconAction
-                    title={t('trash.delete')}
+                  <AskButton
+                    variant="icon"
+                    label={t('trash.delete')}
                     labelKey="trash.delete"
                     disabled={busy || !e.runId}
-                    onClick={() => onDelete(e)}
+                    onConfirm={() => onDelete(e)}
                   />
                   <IconAction
                     title={t('trash.restore')}

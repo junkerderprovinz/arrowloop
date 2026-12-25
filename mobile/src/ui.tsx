@@ -1,6 +1,19 @@
 import { INSTANCE_CARD_TEXT, instanceEyebrow, type InstanceCardText } from "@glimstone/core/instanceCard";
 import { NavigationContext, NavigationRouteContext } from "@react-navigation/native";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -53,7 +66,7 @@ import {
 import { DEEP_FIELD, FIELD_FOCUS } from "./stone";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { componentText } from "@glimstone/core/componentTexts";
-import { CONFIRM_ARMED_MS, confirmLabel, confirmPress, type ConfirmVerb } from "@glimstone/core/confirmButton";
+import { CONFIRM_ARMED_MS, confirmLabel, type ConfirmPhase, type ConfirmVerb, pressConfirm } from "@glimstone/core/confirmButton";
 import { splitQuestion } from "@glimstone/core/dialog";
 import { useT } from "./i18n";
 import { useAppearance, type LabelMode } from "./settings";
@@ -66,10 +79,14 @@ import { COLUMN, floatingInset, GUTTER, pageRoom, pageTop, panelWidth, titleRow 
 import { revealScroll } from "./reveal";
 import { useFrame } from "./frame";
 import { accentLight, selectionOf, type Selection } from "./selection";
+import { BUTTON_FIT, HINT_ROOM } from "./buttonFit";
+import { ButtonRow, ButtonRowContext } from "./buttonRow";
 import { buttonBox } from "./buttonShape";
+import { needOf, Ruler } from "./ruler";
 import { armedPaint } from "./confirmArmed";
-import { segmentFace } from "./segmentFace";
 import { NESTED_EMPTY } from "./emptyState";
+import { segmentFace } from "./segmentFace";
+import { PICTURE_HEIGHT, SIGN_IN_PICTURE_HEIGHT } from "./pictures/drawing";
 import { EmptyPicture, type PictureKind } from "./pictures/EmptyPicture";
 
 // GlimStone's controls for React Native, with the design language's shapes
@@ -649,7 +666,7 @@ export function Sheet({
             {children}
           </ScrollView>
           <View style={styles.sheetFoot}>
-            {foot ?? <Button label={t("common.close")} labelKey="common.close" wide={false} onPress={onClose} />}
+            <ButtonRow>{foot ?? <Button label={t("common.close")} labelKey="common.close" onPress={onClose} />}</ButtonRow>
           </View>
         </View>
       </View>
@@ -931,7 +948,7 @@ export function InstanceCard({
       <View style={styles.instanceActs}>
         {note ? <View style={styles.instanceNote}><Caption>{note}</Caption></View> : null}
         {actions}
-        {onOpen ? <Button label={text.open} labelKey="open" wide={false} onPress={onOpen} /> : null}
+        {onOpen ? <Button label={text.open} labelKey="open" onPress={onOpen} /> : null}
       </View>
     ) : null;
   return (
@@ -1242,6 +1259,7 @@ export function Button({
   selected,
   paint,
   under,
+  asking = false,
 }: {
   label: string;
   /** The translation key behind `label`, which picks the glyph. */
@@ -1261,6 +1279,7 @@ export function Button({
   hue?: number;
   busy?: boolean;
   disabled?: boolean;
+  /** Grows along its row, where the answers share the line evenly. */
   wide?: boolean;
   /** Half the side padding, for a row that shares a narrow screen between several buttons. */
   snug?: boolean;
@@ -1280,6 +1299,8 @@ export function Button({
   paint?: { ground: string; ink: string };
   /** Drawn across the button under its glyph and words, clipped to its shape. */
   under?: ReactNode;
+  /** Its label is the question of an armed ConfirmButton, said in words in every label mode. */
+  asking?: boolean;
 }) {
   const { p, corners, labels, accent, hueAt, scheme } = useTheme();
   const { ms } = useMotion();
@@ -1345,9 +1366,23 @@ export function Button({
 
   const name = named ?? (labelKey ? glyphNameForKey(labelKey) : undefined);
   const glyph = mark ? mark(ink) : name ? <Glyph name={name} color={tinted ? tint : ink} /> : null;
-  const showWord = !glyph || (!glyphOnly && (labels === "text" || labels === "textGlyph"));
+  const showWord = asking || !glyph || (!glyphOnly && (labels === "text" || labels === "textGlyph"));
   const showGlyph = Boolean(glyph) && (glyphOnly || labels !== "text");
-  const box = buttonBox({ glyphAlone: showGlyph && !showWord, snug, wide });
+  const row = useContext(ButtonRowContext);
+  const id = useId();
+  const word = useRef<View>(null);
+  const report = row?.report;
+  const fit = row?.fit ?? "roomy";
+  const covers = row?.over?.id === id;
+  // Hidden rather than gone, so it comes back with its state once the question over the row falls back.
+  const covered = Boolean(row?.over) && !covers;
+  const measure = () => {
+    if (covered) return;
+    report?.(id, { word: showWord ? needOf(word.current) : 0, glyph: showGlyph ? GLYPH : 0, hint: Boolean(hint), snug }, asking);
+  };
+  useLayoutEffect(measure);
+  useLayoutEffect(() => () => report?.(id, null, false), [id, report]);
+  const box = buttonBox({ glyphAlone: showGlyph && !showWord, snug, wide, fit });
 
   const button = (
     <AnimatedPressable
@@ -1377,6 +1412,9 @@ export function Button({
           // Room for the (i) over the end, which would cover the word of a
           // button as wide as its word.
           ...(hint ? { paddingEnd: HINT_ROOM } : null),
+          ...(showWord ? { gap: BUTTON_FIT[fit].gap } : null),
+          ...(covers ? { position: "absolute", top: 0, end: 0, width: row?.over?.width, minHeight: row?.over?.height } : null),
+          ...(covered && !hint ? { display: "none" } : null),
           transform: [
             { translateX: wobbleShift(wobble) },
             { scale: press.scale },
@@ -1386,9 +1424,18 @@ export function Button({
       ]}
     >
       {under}
-      {busy ? <ActivityIndicator color={ink} size="small" /> : showGlyph ? glyph : null}
+      {row && showWord ? (
+        <Ruler>
+          <View ref={word} onLayout={measure}>
+            <Text style={styles.buttonText} numberOfLines={1}>
+              {label}
+            </Text>
+          </View>
+        </Ruler>
+      ) : null}
+      {busy ? <ActivityIndicator color={ink} size="small" /> : showGlyph && !(showWord && fit === "words") ? glyph : null}
       {showWord ? (
-        <Text style={[styles.buttonText, { color: ink }]} numberOfLines={1}>
+        <Text style={[styles.buttonText, { color: ink }, covers ? styles.buttonAsks : null]} numberOfLines={covers ? 2 : 1}>
           {label}
         </Text>
       ) : null}
@@ -1398,7 +1445,7 @@ export function Button({
   // As on the README buttons, the (i) lies over the button's end as its
   // sibling, so tapping it opens the bubble and not what the button does.
   return (
-    <View style={{ flexGrow: box.flexGrow }}>
+    <View style={covered ? styles.covered : { flexGrow: box.flexGrow }}>
       {button}
       <View style={styles.readmeHint} pointerEvents="box-none">
         <InfoBubble tip={hint} on={tone === "neutral" || tone === "danger" ? undefined : ink} />
@@ -1407,85 +1454,95 @@ export function Button({
   );
 }
 
-/** A button's end with its (i): the bubble's offset and width and a gap before the word. */
-const HINT_ROOM = 10 + 18 + space.sm;
-
 /**
- * GlimStone's confirm button, for what cannot be undone: the first press turns
- * its words into the question, such as "Really delete?", in the fail hue, and
- * the second does it. Left alone it falls back after CONFIRM_ARMED_MS, which a
- * bar across it counts down, so a stray press later does nothing.
+ * What GlimStone's confirm button does: the first press asks, such as "Really
+ * delete?", and the second acts. Left alone it falls back after
+ * CONFIRM_ARMED_MS, which a bar across it counts down, so a stray press later
+ * does nothing. While a promise `act` returns is out, the question stays.
  */
-export function ConfirmButton({
-  label,
-  labelKey,
-  glyph,
-  verb = "delete",
-  question,
-  tone = "neutral",
-  wide = false,
-  onConfirm,
-}: {
-  label: string;
-  labelKey?: string;
-  /** A glyph name overriding the one `labelKey` would pick. */
-  glyph?: string;
-  verb?: ConfirmVerb;
-  /** A question of the caller's own, such as "Really leave?", in place of the verb's. */
-  question?: string;
-  tone?: "accent" | "neutral";
-  wide?: boolean;
-  onConfirm: () => void;
-}) {
+export function useAsking(act: () => unknown, { verb = "delete", question, busy = false }: { verb?: ConfirmVerb; question?: string; busy?: boolean }) {
   const { lang } = useT();
   const { p, scheme } = useTheme();
   const { intensity } = useMotion();
   const words = useMemo(() => componentText(lang).confirmButton, [lang]);
-  const [armed, setArmed] = useState(false);
+  const [phase, setPhase] = useState<ConfirmPhase>("rest");
+  if (phase === "done" && !busy) setPhase("rest");
+  const waits = phase === "asking";
   const left = useRef(new Animated.Value(1)).current;
   // As on the web, at the motion level off, which Android's reduce motion
-  // also gives, the button turns red without a bar.
-  const draining = intensity !== "off";
+  // also gives, it turns red without a bar.
+  const draining = waits && intensity !== "off";
   useEffect(() => {
-    if (!armed) return;
-    const timer = setTimeout(() => setArmed(false), CONFIRM_ARMED_MS);
+    if (!waits) return;
+    const timer = setTimeout(() => setPhase("rest"), CONFIRM_ARMED_MS);
     return () => clearTimeout(timer);
-  }, [armed]);
+  }, [waits]);
   useEffect(() => {
-    if (!armed || !draining) return;
+    if (!draining) return;
     left.setValue(1);
     // Width is a layout property, which the native driver cannot animate.
     const drain = Animated.timing(left, { toValue: 0, duration: CONFIRM_ARMED_MS, easing: Easing.linear, useNativeDriver: false });
     drain.start();
     return () => drain.stop();
-  }, [armed, draining, left]);
-  const asked = confirmLabel(words, verb, question);
-  const paint = armed ? armedPaint(p.failSolid, p.surface, scheme) : undefined;
+  }, [draining, left]);
+  const press = () => pressConfirm(phase, act, setPhase);
+  if (phase === "rest") return { press, asked: null };
+  const label = confirmLabel(words, verb, question);
+  const paint = armedPaint(p.failSolid, p.surface, scheme);
+  return {
+    press,
+    asked: {
+      label,
+      spoken: waits ? `${label} ${words.armed}` : label,
+      /** The second press is in, and what it started goes on. */
+      acting: !waits,
+      paint,
+      drain: draining ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.confirmDrain,
+            { backgroundColor: paint.drain, width: left.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) },
+          ]}
+        />
+      ) : undefined,
+    },
+  };
+}
+
+/** GlimStone's confirm button, for what cannot be undone. */
+export function ConfirmButton({
+  label,
+  verb,
+  question,
+  tone = "neutral",
+  busy,
+  onConfirm,
+  ...rest
+}: Pick<
+  Parameters<typeof Button>[0],
+  "label" | "labelKey" | "glyph" | "glyphOnly" | "hint" | "inWell" | "disabled" | "shake" | "spoken" | "busy"
+> & {
+  verb?: ConfirmVerb;
+  /** A question of the caller's own, such as "Really leave?", in place of the verb's. */
+  question?: string;
+  tone?: "accent" | "neutral";
+  onConfirm: () => unknown;
+}) {
+  const { press, asked } = useAsking(onConfirm, { verb, question, busy });
+  if (!asked) return <Button {...rest} label={label} tone={tone} busy={busy} onPress={press} />;
   return (
     <Button
-      label={armed ? asked : label}
-      labelKey={labelKey}
-      glyph={glyph}
-      tone={armed ? "accent" : tone}
-      wide={wide}
-      spoken={armed ? `${asked} ${words.armed}` : undefined}
-      paint={paint}
-      under={
-        paint && draining ? (
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              styles.confirmDrain,
-              { backgroundColor: paint.drain, width: left.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) },
-            ]}
-          />
-        ) : undefined
-      }
-      onPress={() => {
-        const next = confirmPress(armed);
-        setArmed(next.armed);
-        if (next.fire) onConfirm();
-      }}
+      {...rest}
+      asking
+      label={asked.label}
+      hint={undefined}
+      busy={asked.acting}
+      tone="accent"
+      spoken={asked.spoken}
+      paint={asked.paint}
+      under={asked.drain}
+      onPress={press}
     />
   );
 }
@@ -1524,11 +1581,11 @@ export function ConfirmWindow({ ask, onClose }: { ask: ConfirmAsk | null; onClos
       onClose={onClose}
       foot={
         <>
-          <Button label={t("confirm.cancel")} labelKey="confirm.cancel" wide={false} onPress={onClose} />
+          <Button label={t("confirm.cancel")} labelKey="confirm.cancel" onPress={onClose} />
           {ask.verb ? (
             <ConfirmButton label={ask.confirmLabel} labelKey={ask.confirmLabelKey} glyph={ask.glyph} verb={ask.verb} tone="accent" onConfirm={confirm} />
           ) : (
-            <Button label={ask.confirmLabel} labelKey={ask.confirmLabelKey} glyph={ask.glyph} wide={false} onPress={confirm} />
+            <Button label={ask.confirmLabel} labelKey={ask.confirmLabelKey} glyph={ask.glyph} onPress={confirm} />
           )}
         </>
       }
@@ -2124,34 +2181,37 @@ export function Disclosure({
 }
 
 /**
- * GlimStone's empty state, in place of a list or a card that holds nothing, or
- * one still loading, so it does not look broken: the place's glyph, or the
- * house picture of what is missing where there is one, what is missing and one
- * quiet line in the muted grey. On a page it is a card of
- * its own, standing in for a whole screen it brings the page, and `nested` in a
- * card it takes that card's surface and its compact height.
+ * GlimStone's empty state, in place of a list or a card that holds nothing:
+ * its picture and what is missing, with anything more in the (i). Without a
+ * picture it stands for a page that still waits or could not read, and
+ * `detail` says why. `nested` sits inside a card, otherwise it is one.
  */
 export function Empty({
   title,
   detail,
-  glyph,
+  hint,
   art,
+  signIn = false,
   nested = false,
 }: {
   title: string;
   detail?: string;
-  /** The glyph of the place it stands on. */
-  glyph?: string;
-  /** The picture of what is missing, the web's own, in the glyph's place. */
+  hint?: string;
+  /** The picture of what is missing, the web's own. */
   art?: PictureKind;
+  /** On a card about signing in, whose pictures stand smaller. */
+  signIn?: boolean;
   nested?: boolean;
 }) {
   const theme = useTheme();
   const { p } = theme;
   const body = (
     <View style={[styles.empty, nested ? styles.emptyNested : null]}>
-      {art ? <EmptyPicture kind={art} theme={theme} /> : glyph ? <Glyph name={glyph} color={p.textMuted} size={20} /> : null}
-      <Text style={[styles.emptyTitle, { color: p.textMuted }]}>{title}</Text>
+      {art ? <EmptyPicture kind={art} height={signIn ? SIGN_IN_PICTURE_HEIGHT : PICTURE_HEIGHT} theme={theme} /> : null}
+      <View style={styles.emptyName}>
+        <Text style={[styles.emptyTitle, { color: p.textMuted }]}>{title}</Text>
+        {hint ? <InfoBubble tip={hint} /> : null}
+      </View>
       {detail ? <Text style={[styles.emptyHint, { color: p.textMuted }]}>{detail}</Text> : null}
     </View>
   );
@@ -2350,32 +2410,37 @@ export const FAB_ROOM = 96;
 export function Fab({
   label,
   labelKey,
+  ask,
   onPress,
 }: {
   label: string;
   /** The translation key behind `label`, which picks the glyph. */
   labelKey?: string;
+  /** Asks for a second press, for what cannot be undone. */
+  ask?: ConfirmVerb;
   onPress: () => void;
 }) {
   const { p, corners, accent } = useTheme();
   const press = usePress();
   const inset = floatingInset(useFrame());
-  const ink = contrastOn(accent);
-  const name = labelKey ? glyphNameForKey(labelKey) : undefined;
+  const { press: confirm, asked } = useAsking(onPress, { verb: ask });
+  const ink = asked?.paint.ink ?? contrastOn(accent);
+  const name = labelKey && !asked ? glyphNameForKey(labelKey) : undefined;
 
   return (
     <View style={[styles.fabSpot, { right: inset.end, bottom: inset.bottom }]} pointerEvents="box-none">
       <AnimatedPressable
-        onPress={onPress}
+        onPress={ask ? confirm : onPress}
         onPressIn={press.onPressIn}
         onPressOut={press.onPressOut}
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={asked?.spoken ?? label}
         android_ripple={{ color: p.hover, borderless: false }}
         style={[
           styles.fab,
           {
-            backgroundColor: accent,
+            backgroundColor: asked?.paint.ground ?? accent,
+            overflow: asked ? "hidden" : undefined,
             // A pill radius on a square box is a circle.
             ...corners.pill,
             paddingHorizontal: name ? 0 : space.lg,
@@ -2385,11 +2450,12 @@ export function Fab({
           },
         ]}
       >
+        {asked?.drain}
         {name ? (
           <Glyph name={name} color={ink} size={22} />
         ) : (
           <Text numberOfLines={1} style={[styles.fabText, { color: ink }]}>
-            {label}
+            {asked?.label ?? label}
           </Text>
         )}
       </AnimatedPressable>
@@ -2576,6 +2642,8 @@ const styles = StyleSheet.create({
     paddingVertical: space.md,
   },
   buttonText: { fontSize: text.body, fontWeight: "600", flexShrink: 1 },
+  buttonAsks: { textAlign: "center" },
+  covered: { display: "none" },
   confirmDrain: { position: "absolute", top: 0, bottom: 0, start: 0 },
   // The README's proportions: the mark 24 in from the start, the name from 63.
   readmeRow: { flexDirection: "row", flexWrap: "wrap", gap: README_GAP },
@@ -2654,16 +2722,16 @@ const styles = StyleSheet.create({
   dialogGround: { flex: 1, alignItems: "center", justifyContent: "center" },
   dialog: { width: "100%", maxWidth: COLUMN, maxHeight: "100%", overflow: "hidden", elevation: 8 },
   sheetBody: { padding: space.lg, gap: space.md },
-  sheetFoot: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: space.sm, padding: space.lg, paddingTop: 0 },
+  sheetFoot: { padding: space.lg, paddingTop: 0 },
   mark: { width: 20, height: 20, alignItems: "center", justifyContent: "center" },
   pickRow: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md },
   pickBody: { flex: 1, minWidth: 0, gap: space.xs },
-  // GlimStone's empty state: 24 round it, 12 between its parts, the glyph's
-  // well 40 square.
+  // GlimStone's empty state: 24 round it and 12 between its parts.
   empty: { padding: space.xl, gap: space.md, alignItems: "center" },
   emptyNested: { ...NESTED_EMPTY, justifyContent: "center" },
   emptyCard: { padding: 0 },
-  emptyTitle: { fontSize: text.body, lineHeight: 20, textAlign: "center" },
+  emptyName: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.xs, maxWidth: "100%" },
+  emptyTitle: { flexShrink: 1, fontSize: text.body, lineHeight: 20, textAlign: "center" },
   emptyHint: { fontSize: text.subline, lineHeight: 20, textAlign: "center", maxWidth: 520 },
 });
 

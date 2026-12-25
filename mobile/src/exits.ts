@@ -127,7 +127,7 @@ export function logText(parts: LogParts): string {
     blocks.push([
       "Exits, newest first",
       ...parts.exits.flatMap((exit) => {
-        const memory = exit.pss > 0 ? `, pss ${exit.pss} kB, rss ${exit.rss} kB` : "";
+        const memory = exit.pss > 0 ? `, pss ${exit.pss} KB, rss ${exit.rss} KB` : "";
         return [
           exitLine(exit),
           `  process ${exit.process}, pid ${exit.pid}${memory}`,

@@ -94,7 +94,7 @@ test("each answer to a conflict is a button of its own, and the one in force is 
   assert.match(frame, /<Button/);
   assert.match(frame, /selected=\{keep === value\}/);
   assert.match(frame, /inWell/);
-  const button = between(readFileSync(join(SRC, "ui.tsx"), "utf8"), "export function Button(", "\n/** A button's end");
+  const button = between(readFileSync(join(SRC, "ui.tsx"), "utf8"), "export function Button(", "\n/**\n * What GlimStone's confirm button does");
   assert.match(button, /accessibilityState=\{\{ selected, disabled: off \}\}/);
 });
 

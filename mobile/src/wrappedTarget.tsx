@@ -10,6 +10,7 @@ import {
   type KnownTarget,
   type Upstream,
 } from "../../web/src/lib/wrappedTarget";
+import { ButtonRow } from "./buttonRow";
 import { ChoiceRow } from "./choiceRow";
 import { engine } from "./engine";
 import { Field } from "./fields";
@@ -109,19 +110,23 @@ export function UpstreamsField({
             hidePlaceholderOnFocus
           />
           {rows.length > 1 ? (
-            <Button
-              label={t("targets.wrap.remove")}
-              labelKey="targets.wrap.remove"
-              onPress={() => change(rows.filter((_, j) => j !== i))}
-            />
+            <ButtonRow>
+              <Button
+                label={t("targets.wrap.remove")}
+                labelKey="targets.wrap.remove"
+                onPress={() => change(rows.filter((_, j) => j !== i))}
+              />
+            </ButtonRow>
           ) : null}
         </View>
       ))}
-      <Button
-        label={t("targets.wrap.add")}
-        labelKey="targets.wrap.add"
-        onPress={() => setRows([...rows, blank(combine)])}
-      />
+      <ButtonRow>
+        <Button
+          label={t("targets.wrap.add")}
+          labelKey="targets.wrap.add"
+          onPress={() => setRows([...rows, blank(combine)])}
+        />
+      </ButtonRow>
     </View>
   );
 }

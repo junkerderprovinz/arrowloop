@@ -161,10 +161,9 @@ test("a refusal opens the part that holds its field before pointing there", () =
   for (const spot of ["name", "left", "right", "schedule"] as const) assert.equal(foldOf(spot), undefined);
 });
 
-test("a side's lists are picked and managed from one row, which wraps on a narrow screen", () => {
+test("a side's lists are picked and managed from one row", () => {
   const picker = at("function SharedListPicker(");
-  const row = at("<View style={[styles.end, styles.buttons]}>", picker);
-  const end = at("</View>", row);
+  const row = at("<ButtonRow>", picker);
+  const end = at("</ButtonRow>", row);
   ascending([row, at('label={t("edit.pickLists")}', row), at('label={t("sets.manage")}', row), end]);
-  assert.match(form, /buttons: \{[^}]*flexWrap: "wrap"/);
 });

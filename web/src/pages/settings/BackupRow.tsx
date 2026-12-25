@@ -13,7 +13,6 @@ import { errorText } from '../../lib/errorText'
 import { useT } from '../../lib/i18n'
 import { importSections, type ImportPlan, type ImportSection } from '../../lib/importPlan'
 import { wantsSignIn, withPassword } from '../../lib/signIn'
-import { SettingsRow } from './rows'
 
 /**
  * Exports the whole setup, every job and setting, to a file and imports it
@@ -135,9 +134,9 @@ export function BackupRow({ bare = false }: { bare?: boolean }) {
       {bare ? (
         buttons
       ) : (
-        <SettingsRow label={t('backup.title')} hint={t('backup.hint') + ' ' + t('backup.importOthers')}>
+        <FieldRow label={t('backup.title')} hint={t('backup.hint') + ' ' + t('backup.importOthers')}>
           {buttons}
-        </SettingsRow>
+        </FieldRow>
       )}
       {error && (
         <div key={refused} className="glim-shake text-subline">
@@ -157,7 +156,7 @@ export function BackupRow({ bare = false }: { bare?: boolean }) {
           cancelLabel={t('confirm.cancel')}
           extra={
             picked.locked ? (
-              <FieldRow label={t('backup.password')} hint={t('backup.locked')} width="w-full">
+              <FieldRow label={t('backup.password')} hint={t('backup.locked')}>
                 <PasswordField
                   value={password}
                   text={eye}

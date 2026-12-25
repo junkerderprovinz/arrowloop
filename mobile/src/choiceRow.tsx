@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   Modal,
   Pressable,
@@ -13,41 +13,24 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
-import { FieldRow, needOf, Ruler, widthOf } from "./fieldRow";
+import { besideWidth, choiceFit, WELL_GAP, WELL_PAD } from "./choiceFit";
+import { FieldGroup, Group } from "./fieldGroup";
+import { FieldRow } from "./fieldRow";
 import { Glyph, GLYPH } from "./glyphs";
 import { menuPlace, menuRoom } from "./layout";
+import { needOf, Ruler, widthOf } from "./ruler";
 import { segmentFace } from "./segmentFace";
 import { endEdge, space, text, TOUCH } from "./theme";
-import { AxisLabel, Choice, InfoBubble, Press, Row, useTheme } from "./ui";
+import { AxisLabel, Choice, InfoBubble, Press, useTheme } from "./ui";
 import { perRowFor } from "../../web/src/lib/segmentLayout";
 
-type Option<T extends string> = { value: T; label: string; hint?: string; glyph?: string };
+type Option<T extends string> = { value: T; label: string; hint?: string; glyph?: string; disabled?: boolean };
 
-/** The groove and segment sizes of Choice, which the ruler has to repeat to measure it. */
-const WELL_PAD = 2;
-const WELL_GAP = 2;
+/** The sizes of a segment of Choice, which the ruler has to repeat to measure it. */
 const SEGMENT_PAD = 6;
 const BUBBLE = 18;
 
-/**
- * A choice beside its name. The segments stand at the row's end where they
- * fit there; otherwise the row holds a dropdown, since a strip under its name
- * would break the card's edge of controls (GlimStone rule 35). A `bar` keeps
- * its segments in sight instead: under its name and across the card, or in
- * even rows where one row is too narrow. A `full` bar always stands under its
- * name.
- */
-export function ChoiceRow<T extends string>({
-  label,
-  hint,
-  options,
-  value,
-  onChange,
-  hue,
-  disabled,
-  bar = false,
-  full = false,
-}: {
+interface ChoiceRowProps<T extends string> {
   label: string;
   hint?: string;
   options: Option<T>[];
@@ -55,29 +38,50 @@ export function ChoiceRow<T extends string>({
   onChange: (next: T) => void;
   hue?: number;
   disabled?: boolean;
+  /** Keeps every segment in sight, in even rows where one line is too narrow, and never becomes a list. */
   bar?: boolean;
+  /** Always under its name. */
   full?: boolean;
-}) {
+}
+
+/**
+ * A choice beside its name, as GlimStone's rule 35 places it: the segments
+ * stand at the row's end where they fit there. Otherwise they go under the
+ * name and over the whole line, and take the card's other fields under theirs.
+ * Too many for a line, they become a list that opens.
+ */
+export function ChoiceRow<T extends string>(props: ChoiceRowProps<T>) {
+  const row = <PlacedChoice {...props} />;
+  return useContext(Group) ? row : <FieldGroup>{row}</FieldGroup>;
+}
+
+function PlacedChoice<T extends string>({ label, hint, options, value, onChange, hue, disabled, bar, full }: ChoiceRowProps<T>) {
   const { labels } = useTheme();
+  const below = useContext(Group)!.below || full;
   const row = useRef<View>(null);
   const line = useRef<View>(null);
-  const segments = useRef<View>(null);
-  const [{ room, name, widest }, setSizes] = useState({ room: 0, name: 0, widest: 0 });
+  const segments = useRef(new Map<T, View>());
+  const [{ room, name, widths }, setSizes] = useState({ room: 0, name: 0, widths: [0] });
   const measure = () => {
-    const next = { room: widthOf(row.current), name: needOf(line.current), widest: needOf(segments.current) };
-    if (next.room !== room || next.name !== name || next.widest !== widest) setSizes(next);
+    const next = { room: widthOf(row.current), name: needOf(line.current), widths: options.map((o) => needOf(segments.current.get(o.value) ?? null)) };
+    if (next.room !== room || next.name !== name || next.widths.join() !== widths.join()) setSizes(next);
   };
   useLayoutEffect(measure);
 
-  // Choice shares its width evenly, so the widest segment sets every one.
-  const measured = room > 0;
-  const strip = options.length * widest + (options.length - 1) * WELL_GAP + 2 * WELL_PAD;
-  const fits = measured && name + space.md + strip <= room;
-  const perRow = measured ? perRowFor(options.length, room - 2 * WELL_PAD, widest, WELL_GAP) : options.length;
-  // Even shares on one row only once the labels are known to fit them; until
-  // then the segments wrap around their labels.
-  const shared = measured && perRow === options.length;
-  const wrapped = perRow * widest + (perRow - 1) * WELL_GAP + 2 * WELL_PAD;
+  const fit = choiceFit(widths, room);
+  const perRow = perRowFor(options.length, room - 2 * WELL_PAD, Math.max(...widths), WELL_GAP);
+  const choice = (
+    <Choice
+      hue={hue}
+      value={value}
+      onChange={onChange}
+      options={options}
+      disabled={disabled}
+      byContent={below ? fit.shown === "content" : fit.content === besideWidth(fit, room, name)}
+      perRow={below && fit.shown === "list" ? perRow : undefined}
+      style={below ? null : { width: besideWidth(fit, room, name) }}
+    />
+  );
 
   return (
     <View ref={row} onLayout={measure}>
@@ -88,48 +92,50 @@ export function ChoiceRow<T extends string>({
           </Text>
           {hint ? <View style={styles.bubble} /> : null}
         </View>
-        <View ref={segments}>
-          {options.map((o) => {
-            const face = segmentFace(o, labels);
-            return (
-              <View key={o.value} style={styles.rulerSegment}>
-                {face.glyph ? <View style={styles.glyph} /> : null}
-                {face.word ? (
-                  <Text style={styles.segmentText} numberOfLines={1}>
-                    {o.label}
-                  </Text>
-                ) : null}
-                {o.hint ? <View style={styles.bubble} /> : null}
-              </View>
-            );
-          })}
-        </View>
+        {options.map((o) => {
+          const face = segmentFace(o, labels);
+          return (
+            <View
+              key={o.value}
+              ref={(view) => {
+                if (view) segments.current.set(o.value, view);
+                else segments.current.delete(o.value);
+              }}
+              style={styles.rulerSegment}
+            >
+              {face.glyph ? <View style={styles.glyph} /> : null}
+              {face.word ? (
+                <Text style={styles.segmentText} numberOfLines={1}>
+                  {o.label}
+                </Text>
+              ) : null}
+              {o.hint ? <View style={styles.bubble} /> : null}
+            </View>
+          );
+        })}
       </Ruler>
-      {full || (bar && !fits) ? (
-        <View style={styles.bar}>
+      {full ? (
+        <View style={styles.full}>
           <AxisLabel hint={hint}>{label}</AxisLabel>
-          <Choice
-            hue={hue}
-            value={value}
-            onChange={onChange}
-            options={options}
-            disabled={disabled}
-            perRow={shared ? undefined : perRow}
-            style={full || shared ? { alignSelf: "stretch" } : measured ? { width: Math.min(wrapped, room), alignSelf: "flex-start" } : null}
-          />
+          {choice}
         </View>
-      ) : fits ? (
-        <Row
-          label={label}
-          hint={hint}
-          control={<Choice hue={hue} value={value} onChange={onChange} options={options} disabled={disabled} style={{ width: strip }} />}
-        />
+      ) : room > 0 && fit.shown === "list" && !bar ? (
+        <SelectRow label={label} hint={hint} hue={hue} value={value} onChange={onChange} options={options} disabled={disabled} />
       ) : (
-        <FieldRow label={label} hint={hint} gauge={<DropGauge options={options} />}>
-          <Dropdown label={label} hue={hue} value={value} onChange={onChange} options={options} disabled={disabled} />
+        <FieldRow label={label} hint={hint} own gauge={<View style={{ width: fit.content }} />}>
+          {choice}
         </FieldRow>
       )}
     </View>
+  );
+}
+
+/** A list that opens, beside its name and as wide as the card's other fields. */
+export function SelectRow<T extends string>({ hint, ...props }: Omit<ChoiceRowProps<T>, "bar" | "full">) {
+  return (
+    <FieldRow label={props.label} hint={hint} gauge={<DropGauge options={props.options} />}>
+      <Dropdown {...props} />
+    </FieldRow>
   );
 }
 
@@ -227,11 +233,12 @@ export function Dropdown<T extends string>({
                     accessibilityRole="menuitem"
                     accessibilityState={{ selected: on }}
                     android_ripple={{ color: p.hover }}
+                    disabled={o.disabled}
                     onPress={() => {
                       setAt(null);
                       if (!on) onChange(o.value);
                     }}
-                    style={[styles.option, on ? chosen.fill : null, corners.control]}
+                    style={[styles.option, on ? chosen.fill : null, corners.control, o.disabled ? styles.dimmed : null]}
                   >
                     <Text style={[styles.optionText, { color: ink }, on ? styles.chosenText : null]} numberOfLines={2}>
                       {o.label}
@@ -313,7 +320,7 @@ const styles = StyleSheet.create({
   bubble: { width: BUBBLE, height: BUBBLE },
   glyph: { width: GLYPH, height: GLYPH },
 
-  bar: { gap: space.xs },
+  full: { gap: space.xs },
   button: {
     flexDirection: "row",
     alignItems: "center",

@@ -74,8 +74,6 @@ function show() {
 async function deleteFirst() {
   await screen.findByText('home')
   fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0])
-  const dialog = await screen.findByRole('dialog')
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Delete it' }))
   fireEvent.click(screen.getByRole('button', { name: /^Really / }))
 }
 
@@ -188,8 +186,6 @@ describe('Targets', () => {
     await screen.findByText('Backup drive')
     const row = screen.getByText('Backup drive').closest('li') as HTMLElement
     fireEvent.click(within(row).getByRole('button', { name: 'Delete' }))
-    const dialog = await screen.findByRole('dialog')
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete it' }))
     fireEvent.click(screen.getByRole('button', { name: /^Really / }))
     expect(await screen.findByText('Failed to fetch')).toBeTruthy()
   })

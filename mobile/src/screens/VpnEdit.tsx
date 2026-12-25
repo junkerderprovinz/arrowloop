@@ -2,13 +2,14 @@ import { useNavigation, useRoute, type RouteProp } from "@react-navigation/nativ
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { api, EngineError } from "../api";
+import { ButtonRow } from "../buttonRow";
 import { engine } from "../engine";
 import { Field, Refusal } from "../fields";
 import { VpnMark } from "../glyphs";
 import { useT } from "../i18n";
 import type { MoreStack, Nav } from "../nav";
 import { space } from "../theme";
-import { Body, Button, Caption, Empty, Page, Section, Title, useTheme } from "../ui";
+import { Body, Button, Empty, Page, Section, Title, useTheme } from "../ui";
 import { errorText } from "../../../web/src/lib/errorText";
 import {
   tunnelName,
@@ -101,11 +102,12 @@ export function VpnEdit() {
           <Title>{name}</Title>
         </View>
       </View>
-      <Caption>{t("vpn.formHint", { name })}</Caption>
       {note ? <Body>{t(note, { name })}</Body> : null}
-      {tunnel ? <Body muted>{vpnKeepHint(t, provider.fields)}</Body> : null}
 
-      <Section title={provider.name}>
+      <Section
+        title={provider.name}
+        hint={[t("vpn.formHint", { name }), tunnel && vpnKeepHint(t, provider.fields)].filter(Boolean).join(" ")}
+      >
         {provider.fields.map((f) => (
           <View key={f} style={styles.field}>
             <Field
@@ -120,12 +122,14 @@ export function VpnEdit() {
               error={missing === f ? t("vpn.field.missing") : undefined}
             />
             {f === "config" ? (
-              <Button
-                label={t("vpn.field.chooseFile")}
-                labelKey="vpn.field.chooseFile"
-                glyph="IconFolder"
-                onPress={() => void chooseFile()}
-              />
+              <ButtonRow>
+                <Button
+                  label={t("vpn.field.chooseFile")}
+                  labelKey="vpn.field.chooseFile"
+                  glyph="IconFolder"
+                  onPress={() => void chooseFile()}
+                />
+              </ButtonRow>
             ) : null}
           </View>
         ))}
@@ -135,7 +139,7 @@ export function VpnEdit() {
       <View accessibilityLiveRegion="polite">{refusal ? <Refusal text={refusal} /> : null}</View>
 
       {/* The control that goes ahead sits on the right. */}
-      <View style={styles.actions}>
+      <ButtonRow>
         {editing ? (
           <Button label={t("vpn.cancel")} labelKey="vpn.cancel" onPress={() => nav.goBack()} />
         ) : (
@@ -149,7 +153,7 @@ export function VpnEdit() {
           disabled={!vpnFilled(provider.fields, values, Boolean(tunnel))}
           onPress={() => void save()}
         />
-      </View>
+      </ButtonRow>
     </Page>
   );
 }
@@ -160,5 +164,4 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: space.md },
   headText: { flex: 1 },
   field: { gap: space.sm },
-  actions: { flexDirection: "row", gap: space.sm },
 });

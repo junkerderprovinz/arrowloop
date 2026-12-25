@@ -3,6 +3,7 @@ import { fitTextArea, textFieldClass, type FieldWidth } from "../field.ts";
 import { fieldErrorView } from "../fieldError.ts";
 import { FieldErrorLine } from "./fieldErrorLine.tsx";
 import { useFieldName } from "./fieldName.ts";
+import { InfoBubble } from "./InfoBubble.tsx";
 
 export type { FieldWidth } from "../field.ts";
 
@@ -49,13 +50,15 @@ export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   /** Sets the text in monospace. */
   mono?: boolean;
   width?: FieldWidth;
+  /** What goes in and what it does. The label then stands over the field with this as an "(i)" beside it. A FieldRow takes the hint itself. */
+  hint?: string;
   /** Why the value cannot stand, as a line under the field until it is fixed. */
   error?: string;
   className?: string;
   ref?: Ref<HTMLTextAreaElement>;
 }
 
-export function TextArea({ label, mono, width, error, className, id, ref, onInput, "aria-describedby": describedBy, ...rest }: TextAreaProps) {
+export function TextArea({ label, mono, width, hint, error, className, id, ref, onInput, "aria-describedby": describedBy, ...rest }: TextAreaProps) {
   const name = useFieldName(label);
   const own = useId();
   const err = fieldErrorView(error, id ?? own, describedBy);
@@ -63,6 +66,14 @@ export function TextArea({ label, mono, width, error, className, id, ref, onInpu
   useLayoutEffect(() => fitTextArea(area.current), [rest.value]);
   return (
     <>
+      {hint && (
+        <span className="glim-field-head">
+          <label htmlFor={id ?? own} className="glim-field-label">
+            {label}
+          </label>
+          <InfoBubble tip={hint} />
+        </span>
+      )}
       <textarea
         data-glim="TextArea"
         aria-label={name}
@@ -76,7 +87,7 @@ export function TextArea({ label, mono, width, error, className, id, ref, onInpu
           fitTextArea(e.currentTarget);
           onInput?.(e);
         }}
-        id={id}
+        id={id ?? (hint && own)}
         aria-invalid={err.invalid}
         aria-describedby={err.describedBy}
         className={`${textFieldClass({ width, mono, area: true })} ${className ?? ""}`.trim()}

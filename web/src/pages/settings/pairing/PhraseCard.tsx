@@ -3,7 +3,7 @@ import { Notice } from '@glimstone/react/Notice'
 import { useDismissed } from '@glimstone/react/useDismissed'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
-import { ConfirmWindow } from '../../../components/ConfirmWindow'
+import { AskButton } from '../../../components/AskButton'
 import { Dialog } from '../../../components/Dialog'
 import { IconCheck, IconClose, IconCopy, IconEye, IconSignOut } from '../../../components/glyphs'
 import { api, type ConnectInfo } from '../../../lib/api'
@@ -50,7 +50,6 @@ export function PhraseCard({
   const [phrase, setPhrase] = useState<{ phrase: string; code: string } | null>(null)
   // The window over the card: the words to read out, or the field for the words of a first instance.
   const [shown, setShown] = useState<'words' | 'enter' | null>(null)
-  const [leaving, setLeaving] = useState(false)
   const [busy, setBusy] = useState(false)
   const [shake, setShake] = useState(0)
   const [copied, setCopied] = useState(false)
@@ -199,7 +198,15 @@ export function PhraseCard({
     foot = (
       <>
         <Button label={t('pairing.show')} labelKey="pairing.show" glyph={<IconEye />} disabled={busy} onClick={openWords} />
-        <Button label={t('pairing.leave')} labelKey="pairing.leave" glyph={<IconSignOut />} disabled={busy} onClick={() => setLeaving(true)} />
+        <AskButton
+          label={t('pairing.leave')}
+          labelKey="pairing.leave"
+          glyph={<IconSignOut />}
+          question={t('pairing.leaveTitle')}
+          title={t('pairing.leaveStakes')}
+          disabled={busy}
+          onConfirm={() => leave()}
+        />
       </>
     )
   }
@@ -239,21 +246,6 @@ export function PhraseCard({
         </Dialog>
       )}
       {shown === 'enter' && <JoinWindow hint={`${t('pairing.enterSub')} ${tip}`} hueIndex={hueIndex} busy={busy} onPair={join} onClose={close} />}
-
-      {leaving && (
-        <ConfirmWindow
-          title={t('pairing.leaveTitle')}
-          message={t('pairing.leaveStakes')}
-          confirmLabel={t('pairing.leave')}
-          confirmLabelKey="pairing.leave"
-          cancelLabel={t('confirm.cancel')}
-          onCancel={() => setLeaving(false)}
-          onConfirm={() => {
-            setLeaving(false)
-            void leave()
-          }}
-        />
-      )}
     </Card>
   )
 }

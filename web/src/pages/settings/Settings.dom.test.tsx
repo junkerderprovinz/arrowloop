@@ -184,6 +184,7 @@ describe('the notification channels', () => {
     const { unmount } = render(<NotificationsPage />)
     fireEvent.click(await screen.findByRole('button', { name: 'Add a channel' }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Discord' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' }))
     unmount()
 
     const channels = saveSettings.mock.calls.at(-1)?.[0].notify?.channels

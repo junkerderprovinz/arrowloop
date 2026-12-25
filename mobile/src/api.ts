@@ -804,8 +804,9 @@ export const api = {
   /** Sets or changes the app's password, or removes it when next is empty. */
   setAppPassword: (current: string, next: string) =>
     call<AppKey>("/api/key/password", { method: "PUT", body: JSON.stringify({ current, password: next }) }),
-  /** Makes new recovery codes in place of the ones before. */
-  newKeyCodes: () => call<{ codes: string[] }>("/api/key/codes", { method: "POST" }),
+  /** Makes new recovery codes in place of the ones before, for the app's password. */
+  newKeyCodes: (current?: string) =>
+    call<{ codes: string[] }>("/api/key/codes", { method: "POST", body: JSON.stringify({ current }) }),
   /** The password the engine waits for before it starts, or null once it runs. */
   waitsFor: () =>
     call<{ waitsFor?: StartSecret }>("/api/signin/v1/options").then(

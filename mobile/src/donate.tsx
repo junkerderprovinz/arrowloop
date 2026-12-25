@@ -4,6 +4,7 @@ import Svg, { Path, Rect, SvgXml } from "react-native-svg";
 
 import { CRYPTO_COINS, type CryptoCoin, type CryptoNetwork } from "../../web/src/lib/donate";
 import { buildQR } from "../../web/src/lib/qr";
+import { ButtonRow } from "./buttonRow";
 import { coinMarkXml, coinTile } from "./coinMarks";
 import { useT } from "./i18n";
 import { engine } from "./engine";
@@ -123,7 +124,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
 
               {/* Takes the coin's position, so in rainbow mode the button
                   matches the picked tile. */}
-              <View style={styles.copyRow}>
+              <ButtonRow centred style={{ alignSelf: "stretch" }}>
                 <Button
                   label={copied ? t("common.copied") : t("common.copy")}
                   labelKey="common.copy"
@@ -142,7 +143,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
                     }
                   }}
                 />
-              </View>
+              </ButtonRow>
             </View>
 
             {/* The coin marks show in every label mode, since the grid is
@@ -203,9 +204,9 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
             </View>
           </ScrollView>
 
-          <View style={styles.footer}>
+          <ButtonRow style={styles.footer}>
             <Button label={t("common.close")} labelKey="common.close" onPress={onClose} />
-          </View>
+          </ButtonRow>
         </Pressable>
       </Pressable>
     </Modal>
@@ -261,7 +262,6 @@ const styles = StyleSheet.create({
   chain: { paddingHorizontal: space.md, paddingVertical: 6 },
   chainText: { fontSize: DENSE, fontWeight: "500" },
   note: { fontSize: DENSE, textAlign: "center" },
-  copyRow: { flexDirection: "row", alignSelf: "stretch" },
 
   // Four across at any width, each as tall as it is wide. The tiles wait for
   // the grid's width and take their side from it: a percentage basis set on
@@ -277,5 +277,5 @@ const styles = StyleSheet.create({
   },
   ticker: { fontSize: CAPTION, fontWeight: "500" },
 
-  footer: { flexDirection: "row", justifyContent: "flex-end", padding: space.lg, paddingTop: 0 },
+  footer: { padding: space.lg, paddingTop: 0 },
 });

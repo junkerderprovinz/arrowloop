@@ -207,7 +207,6 @@ export function ListSearch({
       <Button
         label={t("common.close")}
         labelKey="common.close"
-        wide={false}
         onPress={() => {
           onChange("");
           onClose();
@@ -226,7 +225,7 @@ export function Narrowed({ what, onClear }: { what: string[]; onClear: () => voi
     <View style={styles.narrowed}>
       <Badge label={t("list.filtered")} tone="accent" />
       <Text style={[styles.narrowedText, { color: p.textSub }]}>{what.join(" · ")}</Text>
-      <Button label={t("list.showAll")} labelKey="list.showAll" wide={false} onPress={onClear} />
+      <Button label={t("list.showAll")} labelKey="list.showAll" onPress={onClear} />
     </View>
   );
 }

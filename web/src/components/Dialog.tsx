@@ -1,3 +1,4 @@
+import { watchButtonRowFit } from '@glimstone/core'
 import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -166,7 +167,7 @@ export function Dialog({
       ) : (
         <>
           <div className="min-h-0 flex-1 overflow-y-auto px-5 py-2">{children}</div>
-          <div className="glim-modal-foot flex flex-wrap items-center justify-end gap-2 px-5 py-4">
+          <div ref={watchButtonRowFit} className="glim-button-row glim-modal-foot gap-2 px-5 py-4">
             {footer ?? <Button label={t('common.close')} labelKey="common.close" glyph={<IconClose />} onClick={onClose} />}
           </div>
         </>

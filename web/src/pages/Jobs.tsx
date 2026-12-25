@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
-import { groupRows, groupState, moveRows, type ListGroupText } from '@glimstone/core'
+import { componentText, groupRows, groupState, moveRows, type ListGroupText } from '@glimstone/core'
 import { ListGroupHead } from '@glimstone/react/ListGroupHead'
 import { ListTable, type ListColumn } from '@glimstone/react/ListTable'
 
@@ -38,7 +38,6 @@ import { arrange, arrangedItems, headingOf, itemState, moveGroup, rowId, type Ar
 import { chosenColor } from '../lib/jobColor'
 import { colorsInUse, filtering, listShown, NO_FILTER, passes, PLAIN_LOOK, readLook, type Facts, type ListLook } from '../lib/jobListView'
 import { JobGroupWindow, newGroupId } from '../components/JobGroupWindow'
-import { ConfirmWindow } from '../components/ConfirmWindow'
 import { useJobView } from '../lib/jobView'
 import { useKeptSet } from '../lib/keptSet'
 import { useOpenJob } from '../lib/openJob'
@@ -271,9 +270,10 @@ export function Jobs({
     })
   }
 
-  // The group in the window, new or to change, and the one waiting for a yes to its deletion.
+  // The group in the window, new or to change.
   const [editing, setEditing] = useState<JobGroup | null>(null)
-  const [deleting, setDeleting] = useState<JobGroup | null>(null)
+
+  const confirmWords = useMemo(() => componentText(lang).confirmButton, [lang])
 
   function saveGroup(group: JobGroup) {
     const next = groups.some((g) => g.id === group.id) ? groups.map((g) => (g.id === group.id ? group : g)) : [...groups, group]
@@ -285,7 +285,7 @@ export function Jobs({
     void config.regroup(
       groups.filter((g) => g.id !== group.id),
       placed,
-    ).then(() => setDeleting(null))
+    )
   }
 
   function runGroup(group: JobGroup) {
@@ -350,7 +350,7 @@ export function Jobs({
           label: t('list.more'),
           items: [
             { label: t('groups.edit'), glyph: <IconPencil />, onSelect: () => setEditing(group) },
-            { label: t('groups.delete'), glyph: <IconTrash />, onSelect: () => setDeleting(group) },
+            { label: t('groups.delete'), glyph: <IconTrash />, ask: { verb: 'delete', text: confirmWords }, onSelect: () => deleteGroup(group) },
             { label: t('jobs.moveUp'), glyph: <IconMoveUp />, disabled: rank === 0, onSelect: () => shift(-1) },
             { label: t('jobs.moveDown'), glyph: <IconMoveDown />, disabled: rank === groups.length - 1, onSelect: () => shift(1) },
           ],
@@ -445,19 +445,6 @@ export function Jobs({
           taken={groups.filter((g) => g.id !== editing.id).map((g) => g.name)}
           onSave={saveGroup}
           onClose={() => setEditing(null)}
-        />
-      )}
-      {deleting && (
-        <ConfirmWindow
-          title={t('groups.delete')}
-          message={t('groups.deleteAsk', { group: deleting.name })}
-          confirmLabel={t('groups.delete')}
-          confirmLabelKey="groups.delete"
-          confirmGlyph={<IconTrash />}
-          cancelLabel={t('confirm.cancel')}
-          confirmAsk={{ verb: 'delete' }}
-          onConfirm={() => deleteGroup(deleting)}
-          onCancel={() => setDeleting(null)}
         />
       )}
 

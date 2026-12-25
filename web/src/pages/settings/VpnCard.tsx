@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type HTMLAttributes } from 'react'
 import type { TileMark } from '@glimstone/core'
 import { VPN_PROVIDERS as CATALOG } from '@glimstone/core/vpnProviders'
-import { ConnectionRow } from '@glimstone/react/ConnectionRow'
 import { PickerWindow, type PickerItem } from '@glimstone/react/PickerWindow'
 
-import { ConfirmWindow } from '../../components/ConfirmWindow'
+import { ConnectionRow } from '../../components/ConnectionRow'
 import { Dialog } from '../../components/Dialog'
 import { FieldRow, Secret, Text } from '../../components/Field'
 import { IconAdd } from '../../components/glyphs'
@@ -63,7 +62,6 @@ export function VpnCard({ hueIndex }: { hueIndex: number }) {
   const [picking, setPicking] = useState(false)
   const [editing, setEditing] = useState<Editing | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null)
 
   useEffect(() => {
     api
@@ -113,26 +111,9 @@ export function VpnCard({ hueIndex }: { hueIndex: number }) {
             jobs={jobs.filter((j) => j.vpn === tunnel.id).map((j) => j.name)}
             onState={setVpn}
             onEdit={() => setEditing({ provider: tunnel.provider, tunnel })}
-            onRemove={() => setRemoving({ id: tunnel.id, name: tunnelName(tunnel, vpn.providers) })}
+            onRemove={() => void api.forgetVpn(tunnel.id).then(setVpn, (e) => setError(errorText(t, e)))}
           />
         ))
-      )}
-
-      {removing && (
-        <ConfirmWindow
-          title={t('vpn.removeAsk', { name: removing.name })}
-          message={t('vpn.removeStakes')}
-          confirmLabel={t('edit.remove')}
-          confirmLabelKey="edit.remove"
-          cancelLabel={t('confirm.cancel')}
-          confirmAsk={{ verb: 'remove' }}
-          onCancel={() => setRemoving(null)}
-          onConfirm={() => {
-            const gone = removing.id
-            setRemoving(null)
-            void api.forgetVpn(gone).then(setVpn, (e) => setError(errorText(t, e)))
-          }}
-        />
       )}
 
       <div className="glim-empty-foot" data-new="vpn">
@@ -248,6 +229,7 @@ function TunnelRow({
       }}
       onEdit={onEdit}
       onRemove={onRemove}
+      removeHint={t('vpn.removeStakes')}
     >
       {line}
       <span className="flex min-w-0 items-center gap-1.5 text-meta">
@@ -333,6 +315,8 @@ function VpnForm({
   const [busy, setBusy] = useState(false)
   const filled = vpnFilled(p.fields, values, !!tunnel)
   const note = NOTES[p.id]
+  // What a provider's login needs said first stands with the first field.
+  const hintOf = (f: VpnField, i: number) => [i === 0 && note && t(note, { name }), vpnFieldHint(t, p.id, f, name)].filter(Boolean).join(' ')
 
   const set = (f: VpnField, v: string) => {
     setValues((was) => ({ ...was, [f]: v }))
@@ -356,7 +340,7 @@ function VpnForm({
   return (
     <Dialog
       title={name}
-      hint={t('vpn.formHint', { name })}
+      hint={[t('vpn.formHint', { name }), tunnel && vpnKeepHint(t, p.fields)].filter(Boolean).join(' ')}
       hueIndex={hueIndex}
       width="wide"
       closeOnBackdrop={false}
@@ -368,7 +352,6 @@ function VpnForm({
           ) : (
             <Button label={t('vpn.cancel')} labelKey="vpn.cancel" onClick={onClose} />
           )}
-          <span className="flex-1" />
           <Button
             label={t('edit.save')}
             labelKey="edit.save"
@@ -382,34 +365,38 @@ function VpnForm({
     >
       <div className="flex flex-col gap-4">
         <PickedBrand mark={<VpnMark id={p.id} />} name={name} />
-        {note && <p className="text-subline text-stone-textSub">{t(note, { name })}</p>}
-        {tunnel && <p className="text-meta text-stone-textSub">{vpnKeepHint(t, p.fields)}</p>}
-        {p.fields.map((f) => (
-          <div key={f} className="flex flex-col gap-1.5">
-            {f === 'config' ? (
-              <ConfigField
-                hint={vpnFieldHint(t, p.id, 'config', name) ?? ''}
-                saved={!!tunnel}
-                value={values.config ?? ''}
-                onValue={(v) => set('config', v)}
-              />
-            ) : (
-              <FieldRow label={t(FIELDS[f].label)} hint={vpnFieldHint(t, p.id, f, name)}>
-                {FIELDS[f].secret ? (
-                  <Secret value={values[f] ?? ''} onChange={(v) => set(f, v)} autoComplete="off" label={t(FIELDS[f].label)} />
-                ) : (
-                  <Text
-                    value={values[f] ?? (f === 'location' ? (tunnel?.place ?? '') : '')}
-                    onChange={(v) => set(f, v)}
-                    label={t(FIELDS[f].label)}
-                    mono
-                  />
-                )}
-              </FieldRow>
-            )}
-            {missing === f && <p className="text-meta text-statusFail">{t('vpn.field.missing')}</p>}
-          </div>
-        ))}
+        {p.fields.map((f, i) => {
+          const gone = missing === f && <p className="basis-full text-meta text-statusFail">{t('vpn.field.missing')}</p>
+          if (f === 'config') {
+            return (
+              <div key={f} className="flex flex-col gap-1.5">
+                <ConfigField hint={hintOf(f, i)} saved={!!tunnel} value={values.config ?? ''} onValue={(v) => set('config', v)} />
+                {gone}
+              </div>
+            )
+          }
+          return (
+            <FieldRow key={f} label={t(FIELDS[f].label)} hint={hintOf(f, i)}>
+              {FIELDS[f].secret ? (
+                <Secret
+                  value={values[f] ?? ''}
+                  onChange={(v) => set(f, v)}
+                  autoComplete="off"
+                  placeholder={tunnel && t('vpn.field.configSaved')}
+                  label={t(FIELDS[f].label)}
+                />
+              ) : (
+                <Text
+                  value={values[f] ?? (f === 'location' ? (tunnel?.place ?? '') : '')}
+                  onChange={(v) => set(f, v)}
+                  label={t(FIELDS[f].label)}
+                  mono
+                />
+              )}
+              {gone}
+            </FieldRow>
+          )
+        })}
         {refusal && <FailedBecause {...refusal} role="alert" className="text-subline text-statusFail" />}
       </div>
     </Dialog>

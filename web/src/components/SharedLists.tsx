@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { componentText } from '@glimstone/core'
+import { componentText, watchButtonRowFit } from '@glimstone/core'
 import { ConfirmButton } from '@glimstone/react/ConfirmButton'
 import { MultiSelect } from '@glimstone/react/MultiSelect'
 
 import { Dialog } from './Dialog'
-import { Field, Lines, Text } from './Field'
-import { IconAdd, IconTrash } from './glyphs'
-import { IconAction } from './IconAction'
+import { Field, FieldRow, Lines, Text } from './Field'
+import { IconTrash } from './glyphs'
 import { Empty } from './Shell'
 import { api } from '../lib/api'
 import { Button } from '../lib/glimstone/Button'
@@ -54,18 +53,11 @@ export function SharedListEditor({
 }) {
   const { t, lang } = useT()
   const push = useToast()
-  const [naming, setNaming] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
   const [refused, setRefused] = useState<{ name: string; text: string } | null>(null)
   const confirmWords = useMemo(() => componentText(lang).confirmButton, [lang])
 
   const names = Object.keys(sets).sort()
-  const typed = naming ?? ''
-  const added = typed.trim() in files ? null : addList(sets, typed)
-  const add = () => {
-    if (!added) return
-    onChange(added)
-    setNaming(null)
-  }
   // A list still named by a job would make the engine refuse the settings,
   // so the jobs take over its patterns first, which changes nothing for them.
   // An empty list a job takes all its files from cannot go: the job would be
@@ -118,30 +110,71 @@ export function SharedListEditor({
           </SubCard>
         ))}
       <div className="glim-empty-foot">
-        <Button label={t('sets.new')} labelKey="sets.new" onClick={() => setNaming('')} />
+        <Button label={t('sets.new')} labelKey="sets.new" onClick={() => setAdding(true)} />
       </div>
-      {naming !== null && (
-        <Dialog
-          title={t('sets.new')}
-          onClose={() => setNaming(null)}
-          footer={
-            <>
-              <Button label={t('confirm.cancel')} labelKey="confirm.cancel" onClick={() => setNaming(null)} />
-              <Button label={t('sets.add')} labelKey="sets.add" tone="accent" disabled={!added} onClick={add} />
-            </>
-          }
-        >
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              add()
-            }}
-          >
-            <Text label={t('sets.newName')} value={naming} onChange={setNaming} placeholder={t('sets.newName')} mono hidePlaceholderOnFocus />
-          </form>
-        </Dialog>
+      {adding && (
+        <NewListWindow
+          sets={sets}
+          files={files}
+          onAdd={(next) => {
+            onChange(next)
+            setAdding(false)
+          }}
+          onClose={() => setAdding(false)}
+        />
       )}
     </div>
+  )
+}
+
+/** Asks a new list's name and patterns, and hands back the lists with it among them. */
+function NewListWindow({
+  sets,
+  files = {},
+  refused,
+  onAdd,
+  onClose,
+}: {
+  sets: Sets
+  files?: Sets
+  /** Why the list could not be saved. */
+  refused?: string | null
+  onAdd: (next: Sets, name: string) => void
+  onClose: () => void
+}) {
+  const { t } = useT()
+  const [typed, setTyped] = useState('')
+  const [patterns, setPatterns] = useState<string[]>([])
+  const name = typed.trim()
+  const added = name in files ? null : addList(sets, name)
+  const add = () => added && onAdd({ ...added, [name]: patterns }, name)
+
+  return (
+    <Dialog
+      title={t('sets.new')}
+      closeOnBackdrop={false}
+      onClose={onClose}
+      footer={
+        <>
+          <Button label={t('confirm.cancel')} labelKey="confirm.cancel" onClick={onClose} />
+          <Button label={t('sets.add')} labelKey="sets.add" tone="accent" disabled={!added} onClick={add} />
+        </>
+      }
+    >
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault()
+          add()
+        }}
+      >
+        <FieldRow label={t('edit.name')}>
+          <Text value={typed} onChange={setTyped} label={t('edit.name')} mono />
+        </FieldRow>
+        <Patterns name={t('sets.patterns')} value={patterns} rows={6} onChange={setPatterns} />
+        {refused && <p className="text-subline text-statusFail">{refused}</p>}
+      </form>
+    </Dialog>
   )
 }
 
@@ -174,7 +207,7 @@ export function SharedListField({
   const { t, lang } = useT()
   const host = useHost()
   const [names, setNames] = useState<string[] | null>(null)
-  const [naming, setNaming] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
   const [refused, setRefused] = useState<string | null>(null)
   const [managing, setManaging] = useState<Sets | null>(null)
   const words = useMemo(() => componentText(lang).multiSelect, [lang])
@@ -190,7 +223,7 @@ export function SharedListField({
   const available = lists ? listNames(lists) : names
   if (available === null) return null
   if (available.length === 0 && !editable) {
-    return <p className="text-subline text-stone-textMuted">{t('sets.noneYet')}</p>
+    return <Empty art="lists">{t('sets.none')}</Empty>
   }
 
   const picked = (way === 'include' ? job.includeSets : job.excludeSets) ?? []
@@ -218,12 +251,9 @@ export function SharedListField({
       setRefused(errorText(t, e))
     }
   }
-  const create = async () => {
-    const next = (naming ?? '').trim() in (lists!.files ?? {}) ? null : addList(lists!.sets, naming ?? '')
-    if (!next) return
-    const name = (naming ?? '').trim()
-    if (await save(next)) {
-      setNaming(null)
+  const create = async (sets: Sets, name: string) => {
+    if (await save(sets)) {
+      setAdding(false)
       onChange(setSide(job, way, [...picked, name]))
     }
   }
@@ -242,7 +272,7 @@ export function SharedListField({
             ]}
             value={picked}
             onChange={(next) => {
-              if (next.includes(NEW_LIST)) setNaming('')
+              if (next.includes(NEW_LIST)) setAdding(true)
               else onChange(setSide(job, way, next))
             }}
             placeholder={t('edit.pickLists')}
@@ -263,15 +293,17 @@ export function SharedListField({
           </div>
         )}
       </div>
-      {naming !== null && (
-        <div className="flex items-center gap-2">
-          <div className="min-w-0 flex-1">
-            <Text value={naming} onChange={setNaming} placeholder={t('sets.newName')} mono />
-          </div>
-          <IconAction title={t('sets.add')} labelKey="sets.add" onClick={() => void create()}>
-            <IconAdd />
-          </IconAction>
-        </div>
+      {adding && (
+        <NewListWindow
+          sets={lists!.sets}
+          files={lists!.files}
+          refused={refused}
+          onAdd={(next, name) => void create(next, name)}
+          onClose={() => {
+            setAdding(false)
+            setRefused(null)
+          }}
+        />
       )}
       {editable &&
         picked.map((name) =>
@@ -287,7 +319,7 @@ export function SharedListField({
             />
           ),
         )}
-      {refused && <p className="text-subline text-statusFail">{refused}</p>}
+      {refused && !adding && !managing && <p className="text-subline text-statusFail">{refused}</p>}
       {managing && (
         <Dialog
           title={t('engine.sets')}
@@ -402,7 +434,7 @@ function FileList({
       )}
       {refused && <p className="text-subline text-statusFail">{refused.text}</p>}
       {draft !== null && (
-        <div className="flex flex-wrap justify-end gap-2">
+        <div ref={watchButtonRowFit} className="glim-button-row gap-2">
           <Button label={t('confirm.cancel')} labelKey="confirm.cancel" tone="subtle" onClick={cancel} />
           <Button label={t('edit.save')} labelKey="edit.save" busy={busy} onClick={() => void save()} />
         </div>

@@ -14,6 +14,7 @@ import {
 import Constants from "expo-constants";
 import { api, EngineError } from "../api";
 import { AutoBackupSection } from "../autoBackup";
+import { ButtonRow } from "../buttonRow";
 import { HistorySection } from "../historySection";
 import { SecuritySections } from "../security";
 import { SystemLogSection } from "../systemLogSection";
@@ -60,6 +61,7 @@ import { GLIMSTONE_VERSION } from "../glimstone/version";
 import { toolRows, type Built } from "../toolRows";
 import { COFFEE, DISCORD, PAYPAL, REPO } from "../../../web/src/lib/donate";
 import { componentText } from "@glimstone/core/componentTexts";
+import { speedUnitItems, type SpeedUnit } from "@glimstone/core/speedUnit";
 import { toneChecked, toneChoices, toneOwn } from "@glimstone/core/toneChoice";
 import { TONE_STRENGTHS, type ToneStrength } from "../../../web/src/lib/appearance";
 import { ComponentsSection, VersionSection } from "../infoCards";
@@ -94,6 +96,7 @@ import {
   Button,
   Caption,
   Choice,
+  ConfirmButton,
   Page,
   InfoBubble,
   Pair,
@@ -120,7 +123,7 @@ export function Settings() {
   const nav = useNavigation<Nav<MoreStack>>();
   const route = useRoute<RouteProp<MoreStack, "SettingsHome" | "SettingsPage">>();
   const opened = route.name === "SettingsPage" ? (route.params as MoreStack["SettingsPage"]).tile : null;
-  const { t, lang } = useT();
+  const { t, lang, speedUnit, setSpeedUnit } = useT();
   const frame = useFrame();
   const [picked, setPicked] = useState<TileId | null>(null);
   const look = useAppearance();
@@ -333,6 +336,15 @@ export function Settings() {
     }
   };
 
+  // How much Remove all would take out, for its (i).
+  const [holdings, setHoldings] = useState<{ jobs: number; targets: number } | null>(null);
+  const readHoldings = useCallback(() => {
+    Promise.all([api.config(), api.storage()]).then(
+      ([config, storage]) => setHoldings({ jobs: config.jobs.length, targets: storage.remotes.length }),
+      () => {},
+    );
+  }, []);
+
   const refresh = useCallback(async () => {
     const [access, can, alive, exempt] = await Promise.all([
       engine.storageGranted(),
@@ -373,7 +385,8 @@ export function Settings() {
       () => {},
     );
     engine.exits().then(setExits, () => {});
-  }, []);
+    readHoldings();
+  }, [readHoldings]);
 
   useEffect(() => {
     refresh();
@@ -434,37 +447,23 @@ export function Settings() {
   ].join("\n");
 
   /**
-   * Asks before taking every job and every storage location out of the app,
-   * naming how many of each. The files themselves stay where they are. What
-   * runs once the answer is given is stopped, and the jobs go only after those
-   * runs have ended, so nothing writes after its job is gone.
+   * Takes every job and every storage location out of the app. The files
+   * themselves stay where they are. What still runs is stopped, and the jobs go
+   * only after those runs have ended, so nothing writes after its job is gone.
    */
   const removeAll = async () => {
+    setRemoving(true);
     try {
-      const [config, storage] = await Promise.all([api.config(), api.storage()]);
-      const targets = storage.remotes;
-      confirm.ask({
-        title: t("danger.removeAll"),
-        message: t("danger.confirm", { jobs: config.jobs.length, targets: targets.length }),
-        confirmLabel: t("danger.confirmButton"),
-        confirmLabelKey: "danger.confirmButton",
-        verb: "remove",
-        onConfirm: async () => {
-          setRemoving(true);
-          try {
-            if (!(await stopEvery(api, { within: 30_000, every: 500 }))) throw new Error("a run did not stop");
-            await api.writeConfig({ ...(await api.config()), jobs: [] });
-            for (const target of targets) await api.deleteRemote(target.name);
-          } catch {
-            setRemoveFailed((n) => n + 1);
-          } finally {
-            setRemoving(false);
-            waiting.refresh();
-          }
-        },
-      });
+      const targets = (await api.storage()).remotes;
+      if (!(await stopEvery(api, { within: 30_000, every: 500 }))) throw new Error("a run did not stop");
+      await api.writeConfig({ ...(await api.config()), jobs: [] });
+      for (const target of targets) await api.deleteRemote(target.name);
     } catch {
       setRemoveFailed((n) => n + 1);
+    } finally {
+      setRemoving(false);
+      waiting.refresh();
+      readHoldings();
     }
   };
 
@@ -490,6 +489,14 @@ export function Settings() {
               {langName(lang)}
             </Text>
           </DropButton>
+          <ChoiceRow<SpeedUnit>
+            label={words.speedUnit.label}
+            hint={words.speedUnit.info}
+            hue={0}
+            value={speedUnit}
+            onChange={setSpeedUnit}
+            options={speedUnitItems(words.speedUnit).map(({ id, label }) => ({ value: id, label }))}
+          />
         </Section>
       </OnTile>
 
@@ -515,32 +522,34 @@ export function Settings() {
             disabled={!possible}
             onChange={() => void askFileAccess().then(refresh)}
           />
-          {/* What an app offers in Android's file picker needs neither root
-              nor Shizuku, so it stands apart from Android/data. */}
-          <Button
-            label={t("phone.sharedAdd")}
-            glyph="IconFolderAdd"
-            hint={t("phone.sharedAddHint")}
-            busy={sharedBusy === "add"}
-            disabled={sharedBusy !== null}
-            onPress={() => changeShared("add", engine.addSharedFolder)}
-          />
           {shared.map((folder) => (
             <Row
               key={folder.uri}
               label={`${folder.name} · ${folder.app}`}
               control={
-                <Button
+                <ConfirmButton
                   label={t("phone.sharedRemove")}
                   glyph="IconTrash"
-                  wide={false}
+                  verb="remove"
                   busy={sharedBusy === folder.uri}
                   disabled={sharedBusy !== null}
-                  onPress={() => changeShared(folder.uri, () => engine.removeSharedFolder(folder.uri))}
+                  onConfirm={() => changeShared(folder.uri, () => engine.removeSharedFolder(folder.uri))}
                 />
               }
             />
           ))}
+          {/* What an app offers in Android's file picker needs neither root
+              nor Shizuku, so it stands apart from Android/data. */}
+          <ButtonRow>
+            <Button
+              label={t("phone.sharedAdd")}
+              glyph="IconFolderAdd"
+              hint={t("phone.sharedAddHint")}
+              busy={sharedBusy === "add"}
+              disabled={sharedBusy !== null}
+              onPress={() => changeShared("add", engine.addSharedFolder)}
+            />
+          </ButtonRow>
           <Toggle
             label={t("phone.notify")}
             hint={t("phone.permissionHint")}
@@ -559,12 +568,14 @@ export function Settings() {
             onChange={() => engine.openBatterySettings().catch(() => engine.openAppSettings())}
           />
           {makerRules ? (
-            <Button
-              label={t("phone.makerRules")}
-              glyph="IconPhone"
-              hint={t("phone.makerRulesHint")}
-              onPress={() => void engine.openMakerRules()}
-            />
+            <ButtonRow>
+              <Button
+                label={t("phone.makerRules")}
+                glyph="IconPhone"
+                hint={t("phone.makerRulesHint")}
+                onPress={() => void engine.openMakerRules()}
+              />
+            </ButtonRow>
           ) : null}
           {/* The phone's own lock rather than an app PIN, so there is no second
               secret to forget. */}
@@ -608,14 +619,14 @@ export function Settings() {
                 error={suValid ? undefined : t("phone.appDataSuBad")}
               />
               {appData.rootAnswer !== "granted" ? (
-                <View style={styles.actions}>
+                <ButtonRow>
                   <Button
                     label={t("phone.appDataRequestRoot")}
                     glyph="IconUnlock"
                     busy={appDataWanted !== null}
                     onPress={() => changeAppData({}, engine.requestRoot)}
                   />
-                </View>
+                </ButtonRow>
               ) : null}
               <ShizukuRow appData={appData} onChange={setAppData} />
             </>
@@ -668,8 +679,8 @@ export function Settings() {
           Layout, the two label rows, the job list, then Motion. */}
       <OnTile section="appearance">
         <Section title={t("phone.appearance")} hue={1}>
-          <AxisLabel>{t("phone.design")}</AxisLabel>
-          <Choice<ThemeChoice>
+          <ChoiceRow<ThemeChoice>
+            label={t("phone.design")}
             hue={1}
             value={look.theme}
             onChange={(theme) => setAppearance({ theme })}
@@ -695,15 +706,14 @@ export function Settings() {
               colours stand under the accent, since the row starts with it. */}
           <ChoiceRow<ToneStrength>
             label={t("look.toneStrength")}
-            bar
             hue={1}
             value={look.toneStrength}
             onChange={(toneStrength) => setAppearance({ toneStrength })}
             options={TONE_STRENGTHS.map((s) => ({ value: s, label: t(TONE_KEY[s]), glyph: TONE_GLYPH[s] }))}
           />
 
-          <AxisLabel>{t("look.corners")}</AxisLabel>
-          <Choice<Shape>
+          <ChoiceRow<Shape>
+            label={t("look.corners")}
             hue={2}
             value={look.shape}
             onChange={(shape) => {
@@ -718,8 +728,9 @@ export function Settings() {
             ]}
           />
 
-          <AxisLabel hint={t("look.lightingHint")}>{t("look.lighting")}</AxisLabel>
-          <Choice<Light>
+          <ChoiceRow<Light>
+            label={t("look.lighting")}
+            hint={t("look.lightingHint")}
             hue={4}
             value={look.light}
             onChange={(light) => {
@@ -734,8 +745,8 @@ export function Settings() {
             ]}
           />
 
-          <AxisLabel>{t("look.glyphs")}</AxisLabel>
-          <Choice<GlyphStyle>
+          <ChoiceRow<GlyphStyle>
+            label={t("look.glyphs")}
             hue={5}
             value={look.glyphs}
             onChange={(glyphs) => setAppearance({ glyphs })}
@@ -745,10 +756,11 @@ export function Settings() {
             ]}
           />
 
-          {/* Reset tile order stands beside the layout, since only the tiles
+          {/* Reset tile order stands under the layout, since only the tiles
               that come with cards can be moved. */}
-          <AxisLabel hint={words.layout.hint}>{words.layout.label}</AxisLabel>
-          <Choice<Layout>
+          <ChoiceRow<Layout>
+            label={words.layout.label}
+            hint={words.layout.hint}
             hue={6}
             value={look.layout}
             onChange={(layout) => setAppearance({ layout })}
@@ -758,17 +770,16 @@ export function Settings() {
             ]}
           />
           {look.layout === "cards" && tilesReordered(groups, look.settingsOrder) ? (
-            <View style={styles.resetOrder}>
+            <ButtonRow>
               <Button label={words.settingsNav.resetOrder} labelKey="look.orderReset" onPress={() => setAppearance({ settingsOrder: [] })} />
-            </View>
+            </ButtonRow>
           ) : null}
 
           {/* Three modes, without the web's pointer-based `reactive`. The bottom
               bar has its own setting, since it fits five words across the width. */}
-          <AxisLabel>{t("look.labels")}</AxisLabel>
-          <Choice<LabelMode>
+          <ChoiceRow<LabelMode>
+            label={t("look.labels")}
             hue={3}
-            byContent
             // A stored `reactive` shows as symbols, which is how it rendered.
             value={look.labels === "reactive" ? "glyph" : look.labels}
             onChange={(labels) => setAppearance({ labels })}
@@ -796,8 +807,8 @@ export function Settings() {
           {/* The list by instance only says more than the other two once a
               second instance answers, so it waits for one. Until then a
               stored choice of it shows as the layout's view it falls back to. */}
-          <AxisLabel>{t("look.jobView")}</AxisLabel>
-          <Choice<JobView>
+          <ChoiceRow<JobView>
+            label={t("look.jobView")}
             hue={5}
             value={shownJobView(look.pickedJobView, look.layout, byInstance)}
             onChange={(pickedJobView) => setAppearance({ pickedJobView })}
@@ -976,7 +987,6 @@ export function Settings() {
               <Button
                 label={t("settings.hiddenNoticesShow")}
                 labelKey="settings.hiddenNoticesShow"
-                wide={false}
                 disabled={look.closedNotices.length === 0}
                 onPress={reopenNotices}
               />
@@ -1019,7 +1029,7 @@ export function Settings() {
       <OnTile section="engine">
         <Section title={t("phone.syncEngine")} hint={t("phone.engineHint")} hue={9}>
           <Body>{running ? t("phone.engineOn") : t("phone.engineOff")}</Body>
-          <View style={styles.actions}>
+          <ButtonRow>
             {running ? (
               <Button
                 label={t("phone.engineStop")}
@@ -1033,7 +1043,7 @@ export function Settings() {
                 onPress={() => engine.start().then(refresh)}
               />
             )}
-          </View>
+          </ButtonRow>
         </Section>
       </OnTile>
 
@@ -1048,7 +1058,9 @@ export function Settings() {
             onChange={setBackupFile}
             placeholder="/storage/emulated/0/Download"
           />
-          <Button label={t("pick.title")} labelKey="pick.title" onPress={() => setBackupFolder(true)} />
+          <ButtonRow>
+            <Button label={t("pick.title")} labelKey="pick.title" onPress={() => setBackupFolder(true)} />
+          </ButtonRow>
           {/* A folder takes the backup under its fixed name. */}
           <FolderPicker
             visible={backupFolder}
@@ -1062,7 +1074,7 @@ export function Settings() {
           {/* Both side by side in one row, as on the web, and what they cover in
               the card's (i). They share the row, so its edges are the edges of
               the buttons above and below. */}
-          <View style={styles.actions}>
+          <ButtonRow>
             <Button
               label={t("settings.export")}
               labelKey="settings.export"
@@ -1079,15 +1091,33 @@ export function Settings() {
                 void confirmImport(async () => ({ name: backupFile, text: await engine.importSettings(backupFile) }))
               }
             />
-          </View>
-          <Button
-            label={t("settings.importPick")}
-            labelKey="settings.importPick"
-            busy={backupBusy}
-            onPress={() => void confirmImport(engine.pickBackup)}
-          />
+          </ButtonRow>
+          <ButtonRow>
+            <Button
+              label={t("settings.importPick")}
+              labelKey="settings.importPick"
+              busy={backupBusy}
+              onPress={() => void confirmImport(engine.pickBackup)}
+            />
+          </ButtonRow>
           {backupSaid ? <Body>{backupSaid}</Body> : null}
-          <Sheet open={lock !== null} title={t("backup.import")} centred onClose={() => setLock(null)}>
+          <Sheet
+            open={lock !== null}
+            title={t("backup.import")}
+            centred
+            onClose={() => setLock(null)}
+            foot={
+              <Button
+                label={t("backup.import")}
+                labelKey="backup.import"
+                onPress={() => {
+                  if (lock === null) return;
+                  setLock(null);
+                  void restore(lock, password);
+                }}
+              />
+            }
+          >
             <Body>{t("backup.locked")}</Body>
             <Field
               label={t("backup.password")}
@@ -1098,15 +1128,6 @@ export function Settings() {
                 setLockSaid("");
               }}
               error={lockSaid || undefined}
-            />
-            <Button
-              label={t("backup.import")}
-              labelKey="backup.import"
-              onPress={() => {
-                if (lock === null) return;
-                setLock(null);
-                void restore(lock, password);
-              }}
             />
           </Sheet>
         </Section>
@@ -1382,18 +1403,19 @@ export function Settings() {
         </Section>
       </OnTile>
 
-      {/* Quiet, with a glyph and no red: the question it asks is the warning. */}
       <OnTile section="danger">
         <Section title={t("danger.title")} hue={6}>
-          <View style={styles.actions}>
-            <Button
+          <ButtonRow>
+            <ConfirmButton
               label={t("danger.removeAll")}
               glyph="IconTrash"
+              hint={holdings ? t("danger.confirm", holdings) : undefined}
+              verb="remove"
               busy={removing}
               shake={removeFailed}
-              onPress={() => void removeAll()}
+              onConfirm={removeAll}
             />
-          </View>
+          </ButtonRow>
         </Section>
       </OnTile>
 
@@ -1594,13 +1616,10 @@ function langFlag(code: string): string {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   besideNav: { flex: 1, flexDirection: "row" },
-  // Wraps, or a row of three buttons clips the last one on a narrow phone.
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   axisRow: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.sm },
   axisName: { flexDirection: "row", alignItems: "center", gap: space.sm },
   axisRowInner: { flexDirection: "row", alignItems: "center", gap: space.md, flex: 1 },
   dimmed: { opacity: 0.4 },
-  resetOrder: { flexDirection: "row" },
   // The key-control height, as the fields and buttons further down.
   language: { minHeight: TOUCH, gap: space.md },
   languageName: { flex: 1, fontSize: text.body },

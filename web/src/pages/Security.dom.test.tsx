@@ -64,54 +64,54 @@ function show() {
   )
 }
 
+const row = (name: string) => document.querySelector<HTMLElement>(`[data-signin-row="${name}"]`)
 const card = (name: string) => document.querySelector<HTMLElement>(`[data-signin-card="${name}"]`)
 
 describe('the Security tile', () => {
   it('lets the password be changed and removed where the interface sets it', async () => {
     show()
-    await waitFor(() => expect(card('password')).not.toBeNull())
-    const password = within(card('password')!)
+    await waitFor(() => expect(row('password')).not.toBeNull())
+    const password = within(row('password')!)
     expect(await password.findByRole('button', { name: 'Change' })).toBeTruthy()
     expect(password.getByRole('button', { name: 'Remove password' })).toBeTruthy()
-    expect(card('twoFactor')).not.toBeNull()
+    expect(row('twoFactor')).not.toBeNull()
     expect(card('accounts')).toBeNull()
   })
 
   it('says where the password comes from while ARROWLOOP_PASSWORD_HASH sets it', async () => {
     fromEnv = true
     show()
-    await waitFor(() => expect(card('password')).not.toBeNull())
-    const password = card('password')!
-    expect(password.textContent).toContain('Set through ARROWLOOP_PASSWORD_HASH.')
-    expect(within(password).queryByRole('button')).toBeNull()
-    await waitFor(() => expect(card('twoFactor')).not.toBeNull())
-    expect(document.querySelectorAll('[data-signin-card="password"]')).toHaveLength(1)
+    expect(await screen.findByText(/^Set through ARROWLOOP_PASSWORD_HASH/)).toBeTruthy()
+    expect(row('password')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Remove password' })).toBeNull()
+    expect(row('twoFactor')).not.toBeNull()
   })
 
   it('keeps a greyed button on two-factor, passkeys and sessions until there is a password', async () => {
     ANSWERS.me = { role: 'admin', via: 'open', owner: true, password: false, twoFactor: false, recoveryLeft: 0, fresh: true }
     show()
-    const waiting = { twoFactor: 'Set up', passkeys: 'Add a passkey', sessions: 'Sign out all others' }
-    for (const [name, label] of Object.entries(waiting)) {
-      await waitFor(() => expect(card(name)).not.toBeNull())
-      const button = within(card(name)!).getByRole('button', { name: label })
-      expect(button.hasAttribute('disabled')).toBe(true)
-      expect(card(name)!.textContent).toContain("Ready once there's a password")
+    await waitFor(() => expect(card('sessions')).not.toBeNull())
+    const waiting = [
+      [row('twoFactor')!, 'Set up'],
+      [row('passkeys')!, 'Add a passkey'],
+      [card('sessions')!, 'Sign out all others'],
+    ] as const
+    for (const [place, label] of waiting) {
+      expect(within(place).getByRole('button', { name: label }).hasAttribute('disabled')).toBe(true)
+      expect(place.textContent).toContain("Ready once there's a password")
     }
-    expect(await within(card('password')!).findByRole('button', { name: 'Set a password' })).toBeTruthy()
+    expect(within(row('password')!).getByRole('button', { name: 'Set a password' })).toBeTruthy()
     expect(within(card('tokens')!).getByRole('button', { name: 'Create a token' })).toBeTruthy()
   })
 
   it('shows the house picture of a card that waits for a password', async () => {
     ANSWERS.me = { role: 'admin', via: 'open', owner: true, password: false, twoFactor: false, recoveryLeft: 0, fresh: true }
     show()
-    const pictures = { twoFactor: 'signin-two-factor-waiting', passkeys: 'signin-passkeys-waiting', sessions: 'signin-sessions-waiting' } as const
-    for (const [name, art] of Object.entries(pictures)) {
-      await waitFor(() => expect(card(name)).not.toBeNull())
-      expect(EMPTY_ART[art]).toContain(`id="${art}-`)
-      expect(card(name)!.querySelector(`.glim-empty-art svg [id^="${art}-"]`)).not.toBeNull()
-      expect(card(name)!.querySelector('.glim-empty-glyph')).toBeNull()
-    }
+    await waitFor(() => expect(card('sessions')).not.toBeNull())
+    const art = 'signin-sessions-waiting'
+    expect(EMPTY_ART[art]).toContain(`id="${art}-`)
+    expect(card('sessions')!.querySelector(`.glim-empty-art svg [id^="${art}-"]`)).not.toBeNull()
+    expect(card('sessions')!.querySelector('.glim-empty-glyph')).toBeNull()
   })
 
   it.each(['open', 'noSignIn'])('lists the allowed names while anyone comes in as %s', async (via) => {

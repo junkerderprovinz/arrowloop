@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { useNavigation } from "@react-navigation/native";
 
 import { api, type ConnectInfo } from "./api";
+import { ButtonRow } from "./buttonRow";
 import { ChoiceRow } from "./choiceRow";
 import { Field, Refusal } from "./fields";
 import { FolderPicker } from "./FolderPicker";
 import { Glyph } from "./glyphs";
 import { useT, type TranslationKey } from "./i18n";
+import type { MoreStack, Nav } from "./nav";
 import { space } from "./theme";
-import { Body, Button, Caption, Choice, Empty, Row, Section, SubCard, useConfirmWindow } from "./ui";
+import { Body, Button, Caption, ConfirmButton, Empty, Section, Sheet, SubCard } from "./ui";
 import { optionLabel } from "../../web/src/lib/optionNames";
 import {
   newShareId,
@@ -39,6 +42,8 @@ export function PeerField({
   const { t } = useT();
   const member = values.member ?? "";
   const share = values.share ?? "";
+  const nav = useNavigation<Nav<MoreStack>>();
+  const [asked, setAsked] = useState(0);
   const [group, setGroup] = useState<ConnectInfo | null>(null);
   const [listed, setListed] = useState<{ member: string; shares: Shared[] | null; failed?: TranslationKey }>({
     member: "",
@@ -59,7 +64,7 @@ export function PeerField({
     return () => {
       current = false;
     };
-  }, [member]);
+  }, [member, asked]);
 
   const devices = pairedDevices(group);
   const pairing = t("settings.pairing");
@@ -74,27 +79,51 @@ export function PeerField({
   const shareOptions = (shares ?? []).map((s) => ({ value: s.id, label: shareChoice(s, t) }));
   if (share && !shareOptions.some((o) => o.value === share)) shareOptions.push({ value: share, label: share });
 
-  if (group && !deviceOptions.length) return <Body muted>{t("targets.peer.noDevices", { pairing })}</Body>;
+  // A folder saved before keeps its selector, which still names it.
+  const bare = shares?.length === 0 && !share;
+
+  if (group && !deviceOptions.length) {
+    return (
+      <>
+        <Empty nested art="instances" title={t("targets.peer.noDevices")} />
+        <ButtonRow centred>
+          <Button
+            label={pairing}
+            labelKey="settings.pairing"
+            glyph="IconLink"
+            tone="accent"
+            onPress={() => nav.navigate("Pairing")}
+          />
+        </ButtonRow>
+      </>
+    );
+  }
 
   return (
     <View style={styles.group}>
       <ChoiceRow
         label={optionLabel("member", t, PEER)}
+        hint={bare ? t("targets.peer.noShares", { pairing }) : undefined}
         value={member}
         onChange={(next) => onChange({ member: next, share: "" })}
         options={[{ value: "", label: t("targets.peer.pickDevice") }, ...deviceOptions]}
       />
-      {member ? (
+      {member && !bare ? (
+        <ChoiceRow
+          label={t("targets.peer.share")}
+          hint={t("targets.peer.shareHint")}
+          value={share}
+          onChange={(next) => onChange({ member, share: next })}
+          options={[{ value: "", label: t("targets.peer.pickShare") }, ...shareOptions]}
+        />
+      ) : null}
+      {shares === null && listed.failed ? <Caption>{t(listed.failed)}</Caption> : null}
+      {bare ? (
         <>
-          <ChoiceRow
-            label={t("targets.peer.share")}
-            hint={t("targets.peer.shareHint")}
-            value={share}
-            onChange={(next) => onChange({ member, share: next })}
-            options={[{ value: "", label: t("targets.peer.pickShare") }, ...shareOptions]}
-          />
-          {shares === null && listed.failed ? <Caption>{t(listed.failed)}</Caption> : null}
-          {shares?.length === 0 ? <Caption>{t("targets.peer.noShares", { pairing })}</Caption> : null}
+          <Empty nested art="shares" title={t("targets.peer.sharesNone")} />
+          <ButtonRow centred>
+            <Button label={t("relay.checkAgain")} labelKey="relay.checkAgain" onPress={() => setAsked((n) => n + 1)} />
+          </ButtonRow>
         </>
       ) : null}
     </View>
@@ -111,7 +140,6 @@ export function SharesSection({ hue }: { hue: number }) {
   const [shares, setShares] = useState<SharedFolder[] | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<SharedFolder | null>(null);
-  const confirm = useConfirmWindow();
 
   const load = useCallback(() => {
     api.readSettings().then(
@@ -127,33 +155,38 @@ export function SharesSection({ hue }: { hue: number }) {
     load();
   };
 
-  const remove = (share: SharedFolder) =>
-    confirm.ask({
-      title: t("shares.removeTitle", { name: shareName(share) }),
-      message: t("shares.removeStakes"),
-      confirmLabel: t("shares.stop"),
-      confirmLabelKey: "shares.stop",
-      verb: "remove",
-      onConfirm: () => void save(withoutShare(shares ?? [], share.id)).catch((e: Error) => setError(e.message)),
-    });
-
   return (
     <Section title={t("shares.title")} hint={t("shares.hint")} hue={hue}>
-      {shares?.length === 0 && !editing ? <Empty nested glyph="IconFolder" title={t("shares.none")} /> : null}
-      {(shares ?? []).map((share) =>
-        editing?.id === share.id ? null : (
-          <SubCard key={share.id} title={shareName(share)}>
-            <Body>{share.path}</Body>
-            <Caption>{t(share.write ? "shares.readWrite" : "shares.readOnly")}</Caption>
-            <View style={styles.actions}>
-              <Button label={t("edit.remove")} labelKey="edit.remove" glyph="IconTrash" onPress={() => remove(share)} />
-              <Button label={t("shares.edit")} labelKey="shares.edit" glyph="IconPencil" onPress={() => setEditing(share)} />
-            </View>
-          </SubCard>
-        ),
-      )}
+      {shares?.length === 0 ? <Empty nested art="shares" title={t("shares.none")} /> : null}
+      {(shares ?? []).map((share) => (
+        <SubCard key={share.id} title={shareName(share)}>
+          <Body>{share.path}</Body>
+          <Caption>{t(share.write ? "shares.readWrite" : "shares.readOnly")}</Caption>
+          <ButtonRow>
+            <ConfirmButton
+              label={t("edit.remove")}
+              labelKey="edit.remove"
+              glyph="IconTrash"
+              hint={t("shares.removeStakes")}
+              verb="remove"
+              onConfirm={() => save(withoutShare(shares ?? [], share.id)).catch((e: Error) => setError(e.message))}
+            />
+            <Button label={t("shares.edit")} labelKey="shares.edit" glyph="IconPencil" onPress={() => setEditing(share)} />
+          </ButtonRow>
+        </SubCard>
+      ))}
+      {shares ? (
+        <ButtonRow centred={shares.length === 0}>
+          <Button
+            label={t("shares.add")}
+            labelKey="shares.add"
+            glyph="IconAdd"
+            onPress={() => setEditing({ id: newShareId(shares.map((s) => s.id)), name: "", path: "", write: false })}
+          />
+        </ButtonRow>
+      ) : null}
       {editing ? (
-        <ShareForm
+        <ShareWindow
           share={editing}
           isNew={!(shares ?? []).some((s) => s.id === editing.id)}
           onSave={async (share) => {
@@ -162,24 +195,14 @@ export function SharesSection({ hue }: { hue: number }) {
           }}
           onClose={() => setEditing(null)}
         />
-      ) : shares ? (
-        <View style={styles.actions}>
-          <Button
-            label={t("shares.add")}
-            labelKey="shares.add"
-            glyph="IconAdd"
-            onPress={() => setEditing({ id: newShareId(shares.map((s) => s.id)), name: "", path: "", write: false })}
-          />
-        </View>
       ) : null}
       {error ? <Refusal text={error} /> : null}
-      {confirm.window}
     </Section>
   );
 }
 
-/** One shared folder's name, place and access, for a new one or one shared already. */
-function ShareForm({
+/** The window for one shared folder's name, place and access, a new one or one shared already. */
+function ShareWindow({
   share,
   isNew,
   onSave,
@@ -211,15 +234,35 @@ function ShareForm({
   };
 
   return (
-    <SubCard title={isNew ? t("shares.add") : shareName(share)}>
+    <Sheet
+      open
+      centred
+      title={isNew ? t("shares.add") : shareName(share)}
+      onClose={onClose}
+      foot={
+        <>
+          <Button label={t("confirm.cancel")} labelKey="confirm.cancel" onPress={onClose} />
+          <Button
+            label={t("edit.save")}
+            labelKey="edit.save"
+            tone="accent"
+            busy={busy}
+            disabled={busy || !name.trim() || !path.trim()}
+            onPress={() => void save()}
+          />
+        </>
+      }
+    >
       <Field label={t("edit.name")} hint={t("shares.nameHint")} value={name} onChange={setName} />
       <Field label={t("shares.folder")} value={path} onChange={setPath} />
-      <Button
-        label={t("pick.title")}
-        labelKey="pick.title"
-        mark={(ink) => <Glyph name="IconFolder" color={ink} />}
-        onPress={() => setPicking(true)}
-      />
+      <ButtonRow>
+        <Button
+          label={t("pick.title")}
+          labelKey="pick.title"
+          mark={(ink) => <Glyph name="IconFolder" color={ink} />}
+          onPress={() => setPicking(true)}
+        />
+      </ButtonRow>
       <FolderPicker
         visible={picking}
         start={path}
@@ -229,8 +272,8 @@ function ShareForm({
         }}
         onClose={() => setPicking(false)}
       />
-      <Row label={t("shares.access")} />
-      <Choice
+      <ChoiceRow
+        label={t("shares.access")}
         value={write ? "write" : "read"}
         onChange={(next) => setWrite(next === "write")}
         options={[
@@ -239,23 +282,10 @@ function ShareForm({
         ]}
       />
       {refused ? <Refusal text={refused} /> : null}
-      <View style={styles.actions}>
-        <Button label={t("confirm.cancel")} labelKey="confirm.cancel" onPress={onClose} />
-        <Button
-          label={t("edit.save")}
-          labelKey="edit.save"
-          tone="accent"
-          busy={busy}
-          disabled={busy || !name.trim() || !path.trim()}
-          onPress={() => void save()}
-        />
-      </View>
-    </SubCard>
+    </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
   group: { gap: space.sm },
-  // Wraps, or two long labels clip on a narrow phone.
-  actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: space.sm },
 });

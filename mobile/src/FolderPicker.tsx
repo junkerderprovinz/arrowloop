@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { api } from "./api";
+import { ButtonRow } from "./buttonRow";
 import { engine } from "./engine";
 import { useT } from "./i18n";
 import { Glyph } from "./glyphs";
@@ -205,13 +206,14 @@ export function FolderPicker({
               <Text style={[styles.silentText, { color: p.text }]}>
                 {t("pick.noAnswer", { target: targetLabel(silent.id) })}
               </Text>
-              <Button
-                label={t("pick.retry")}
-                labelKey="pick.retry"
-                wide={false}
-                glyph="IconRetry"
-                onPress={() => void go(silent.path)}
-              />
+              <ButtonRow>
+                <Button
+                  label={t("pick.retry")}
+                  labelKey="pick.retry"
+                  glyph="IconRetry"
+                  onPress={() => void go(silent.path)}
+                />
+              </ButtonRow>
             </View>
           ) : null}
 
@@ -263,7 +265,7 @@ export function FolderPicker({
                     "IconFolder",
                   ),
                 )}
-                {!entries.length && !error ? <Empty nested glyph="IconFolder" title={t("pick.empty")} /> : null}
+                {!entries.length && !error ? <Empty nested art="nothing" title={t("pick.empty")} /> : null}
                 {entries.length > 0 && listedEntries.length === 0 ? (
                   <View style={styles.row}>
                     <Caption>{t("pick.noMatch")}</Caption>
@@ -308,14 +310,13 @@ export function FolderPicker({
                 label={t("pick.create")}
                 labelKey="pick.create"
                 tone="accent"
-                wide={false}
                 disabled={!naming.trim() || busy}
                 onPress={() => void make()}
               />
             </View>
           ) : null}
 
-          <View style={styles.actions}>
+          <ButtonRow>
             <Button label={t("pick.cancel")} labelKey="pick.cancel" onPress={onClose} />
             {/* Chooses the folder currently open, so there is none at the top. */}
             {at ? (
@@ -327,7 +328,7 @@ export function FolderPicker({
                 onPress={() => onPick(at)}
               />
             ) : null}
-          </View>
+          </ButtonRow>
         </Pressable>
       </Pressable>
     </Modal>
@@ -353,7 +354,7 @@ const styles = StyleSheet.create({
   rowName: { fontWeight: "500" },
   arrow: { flex: 0 },
   busy: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: TOUCH, paddingHorizontal: space.md },
-  silent: { gap: space.sm, padding: space.md, alignItems: "flex-start" },
+  silent: { gap: space.sm, padding: space.md },
   silentText: { fontSize: text.body },
   row: {
     flexDirection: "row",
@@ -363,7 +364,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
   },
   rowText: { flex: 1, fontSize: text.body },
-  actions: { flexDirection: "row", gap: space.sm, justifyContent: "flex-end" },
   naming: { flexDirection: "row", gap: space.sm, alignItems: "center" },
   name: { flex: 1, minHeight: TOUCH, paddingHorizontal: space.md, fontSize: text.body },
 });

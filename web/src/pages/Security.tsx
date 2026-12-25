@@ -1,9 +1,9 @@
 import type { SignInTileCard } from '@glimstone/core'
 import { IDENTITY_PROVIDERS } from '@glimstone/core/identityProviders'
-import { Card } from '@glimstone/react/Card'
 import { SignInTile } from '@glimstone/react/SignInTile'
 import { useEffect, useMemo, useState } from 'react'
 
+import { FieldRow } from '../components/Field'
 import { api } from '../lib/api'
 import { useT } from '../lib/i18n'
 import { NO_SIGN_IN, arrivalCode, dropArrival, signIn } from '../lib/signIn'
@@ -12,8 +12,10 @@ import { useToast } from '../lib/toast'
 import { AppPassword, Encryption, useAppKey } from './Encryption'
 import { HostsCard } from './HostsCard'
 
+const ROWS: SignInTileCard[] = ['askPassword', 'twoFactor', 'passkeys', 'signIn']
+
 // One account with one role, so the accounts card stays out.
-const CARDS: SignInTileCard[] = ['askPassword', 'twoFactor', 'passkeys', 'sessions', 'tokens']
+const LISTS: SignInTileCard[] = ['sessions', 'tokens']
 
 // Keys the glyph rules know, by what each of the tile's buttons does.
 const LABEL_KEYS = {
@@ -52,9 +54,9 @@ const LABEL_KEYS = {
 /**
  * The ways in, as GlimStone's sign-in tile draws them on the kit's sign-in.
  * While ARROWLOOP_PASSWORD_HASH sets the password, the interface neither
- * changes nor removes it, so its card says where it comes from instead. With
+ * changes nor removes it, so its row says where it comes from instead. With
  * the sign-in turned off the password still opens what is encrypted, so its
- * card stays while the other ways in are gone.
+ * row stays while the other ways in are gone.
  */
 export function Security() {
   const { t, lang } = useT()
@@ -80,7 +82,7 @@ export function Security() {
       appKey && (
         <div className="glim-signin-tile text-body">
           <AppPassword appKey={appKey} onKey={setAppKey} hueIndex={0} />
-          <Encryption appKey={appKey} onKey={setAppKey} passwordSet={appKey.sealed} hueIndex={1} />
+          <Encryption appKey={appKey} onKey={setAppKey} passwordSet={appKey.sealed} signedOff hueIndex={1} />
         </div>
       )
     )
@@ -90,39 +92,33 @@ export function Security() {
   const { via, hasServices } = access
   const open = via === 'open'
   const signedOff = via === NO_SIGN_IN
-  const encryption = (hueIndex: number) =>
-    appKey && <Encryption appKey={appKey} onKey={setAppKey} passwordSet={!open} signedOff={signedOff} hueIndex={hueIndex} />
-  const tile = (cards: SignInTileCard[], hueStart: number) => (
-    <SignInTile
-      api={signIn}
-      text={text}
-      lang={lang}
-      app="ArrowLoop"
-      providers={IDENTITY_PROVIDERS}
-      cards={cards}
-      scopes={['read', 'all']}
-      notify={push}
-      arrived={arrived}
-      labelKeys={LABEL_KEYS}
-      hueStart={hueStart}
-    />
-  )
-  const cards: SignInTileCard[] = hasServices ? [...CARDS, 'services'] : CARDS
-  const signInSwitch = (hueIndex: number) => <div data-new="sign-in-switch">{tile(['signIn'], hueIndex)}</div>
+  // With one account nobody needs a sign-in service, but one that is set up can only be turned off here.
+  const lists: SignInTileCard[] = signedOff ? [] : hasServices ? [...LISTS, 'services'] : LISTS
   return (
     <div className="glim-signin-tile text-body" data-new="login-reset">
-      {fromEnv && (
-        <Card title={text.password.title} hueIndex={0} data-signin-card="password">
-          <p className="glim-signin-tile-text">{t('password.env')}</p>
-        </Card>
-      )}
       <div className="glim-signin-tile" data-new="sign-in">
-        {!fromEnv && tile(['password'], 0)}
-        {!open && signInSwitch(1)}
-        {encryption(2)}
-        {/* With one account nobody needs a sign-in service, but one that is set up can only be turned off here. */}
-        {!signedOff && tile(cards, 3)}
-        <HostsCard hueIndex={signedOff ? 3 : 3 + cards.length} />
+        <div data-new="sign-in-switch">
+          <SignInTile
+            api={signIn}
+            text={text}
+            lang={lang}
+            app="ArrowLoop"
+            providers={IDENTITY_PROVIDERS}
+            cards={[...(fromEnv ? ROWS : (['password', ...ROWS] as const)), ...lists]}
+            scopes={['read', 'all']}
+            notify={push}
+            arrived={arrived}
+            labelKeys={LABEL_KEYS}
+            belowSignIn={appKey && <Encryption appKey={appKey} onKey={setAppKey} passwordSet={!open} signedOff={signedOff} hueIndex={1} />}
+          >
+            {fromEnv && (
+              <FieldRow label={text.password.title}>
+                <span className="text-stone-textSub">{t('password.env')}</span>
+              </FieldRow>
+            )}
+          </SignInTile>
+        </div>
+        <HostsCard hueIndex={(appKey ? 2 : 1) + lists.length} />
       </div>
     </div>
   )

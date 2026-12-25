@@ -1,7 +1,7 @@
 import { NumberField } from '@glimstone/react/NumberField'
 import { useEffect, useRef, useState } from 'react'
 
-import { SettingRow } from './SettingRow'
+import { FieldRow } from './Field'
 import { ToggleRow } from './ToggleRow'
 import { Card } from '../lib/glimstone/Card'
 import type { RawJob } from '../lib/api'
@@ -82,29 +82,26 @@ export function BrakesCard({
           // The engine leaves a brake on deletions out while they wait to be confirmed.
           const rests = setting === 'brakePercent' && (saved.confirmDeletes ?? false)
           return (
-            <SettingRow
+            <FieldRow
               key={setting}
               label={t(label)}
               hint={t(hint)}
               rests={rests ? t('engine.brakeRests', { option: t('job.confirmDeletes') }) : undefined}
             >
-              <span className="flex items-center gap-2">
-                {share && value === 0 && !rests && <span className="text-subline text-stone-textMuted">{t('engine.off')}</span>}
-                <NumberField
-                  value={value}
-                  min={0}
-                  max={max}
-                  aria-label={t(label)}
-                  unit={share ? '%' : undefined}
-                  className="w-36"
-                  disabled={rests}
-                  onChange={(e) => {
-                    const v = wholeNumber(e.currentTarget.value)
-                    if (v !== null) type(setting, v)
-                  }}
-                />
-              </span>
-            </SettingRow>
+              {share && value === 0 && !rests && <span className="text-subline text-stone-textMuted">{t('engine.off')}</span>}
+              <NumberField
+                value={value}
+                min={0}
+                max={max}
+                aria-label={t(label)}
+                unit={share ? '%' : undefined}
+                disabled={rests}
+                onChange={(e) => {
+                  const v = wholeNumber(e.currentTarget.value)
+                  if (v !== null) type(setting, v)
+                }}
+              />
+            </FieldRow>
           )
         })}
         <ToggleRow

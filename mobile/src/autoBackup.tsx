@@ -4,6 +4,7 @@ import { backupCredentialsRow, backupSlots, nextBackup, type BackupSlot } from "
 import { componentText } from "@glimstone/core/componentTexts";
 
 import { api, type AutoBackups } from "./api";
+import { ButtonRow } from "./buttonRow";
 import { dayClock } from "./clock";
 import { engine } from "./engine";
 import { Field, NumberField, TimeField } from "./fields";
@@ -115,12 +116,14 @@ export function AutoBackupSection({ hue }: { hue: number }) {
             }}
             placeholder={state?.folder}
           />
-          <Button
-            label={t("pick.title")}
-            labelKey="pick.title"
-            mark={(ink) => <Glyph name="IconFolder" color={ink} />}
-            onPress={() => setPicking(true)}
-          />
+          <ButtonRow>
+            <Button
+              label={t("pick.title")}
+              labelKey="pick.title"
+              mark={(ink) => <Glyph name="IconFolder" color={ink} />}
+              onPress={() => setPicking(true)}
+            />
+          </ButtonRow>
           {/* Starts from what is typed, which may not be saved yet, and
               replaces it: the field can still be focused, and leaving it
               would otherwise save the typed path over the chosen one. */}

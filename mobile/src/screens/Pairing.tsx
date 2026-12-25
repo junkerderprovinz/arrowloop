@@ -21,8 +21,9 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Alert, Image, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import Svg, { Path, SvgXml } from "react-native-svg";
+import { ButtonRow } from "../buttonRow";
 import { SettingsBack } from "../settingsNav";
 import { ConnectionRow, MARK as MARK_SIZE } from "../connectionRow";
 import { api, EngineError, type ConnectInfo, type GroupMember, type RelayConfig, type RelayMode } from "../api";
@@ -50,7 +51,28 @@ import {
   type FortressInfo,
 } from "../../../web/src/lib/fortress";
 import { contrastOn, softOn, space, text, TOUCH } from "../theme";
-import { AxisLabel, Badge, Body, Button, Caption, ConfirmButton, Empty, InfoBubble, Meter, Mono, Page, Press, Row, Section, Sheet, SubCard, Title, Toggle, useConfirmWindow, useTheme, type Tone } from "../ui";
+import {
+  AxisLabel,
+  Badge,
+  Body,
+  Button,
+  Caption,
+  ConfirmButton,
+  Empty,
+  InfoBubble,
+  Meter,
+  Mono,
+  Page,
+  Press,
+  Row,
+  Section,
+  Sheet,
+  SubCard,
+  Title,
+  Toggle,
+  useTheme,
+  type Tone,
+} from "../ui";
 
 /** How long typing has to pause before a name or an address is saved. */
 const SETTLE_MS = 800;
@@ -216,12 +238,6 @@ function FortressPhraseCard({ fortress, onRefresh }: { fortress: FortressInfo; o
     });
   }
 
-  const askChange = () =>
-    Alert.alert(text.changeTitle, `${text.changeBody}\n\n${text.changeAway}`, [
-      { text: text.cancel, style: "cancel" },
-      { text: text.changeConfirm, onPress: () => start("change") },
-    ]);
-
   const copy = (phrase: string) =>
     void engine.copy(phrase).then(
       () => setCopied(true),
@@ -280,17 +296,20 @@ function FortressPhraseCard({ fortress, onRefresh }: { fortress: FortressInfo; o
       </>
     );
   } else {
-    body = (
-      <Row
-        label={text.phraseTitle}
-        hint={text.changePhraseAbout}
-        control={
-          <View style={[styles.actions, styles.end, styles.shrink]}>
-            <Button label={text.showPhrase} labelKey="pairing.show" glyph="IconEye" disabled={busy} onPress={() => start("show")} />
-            <Button label={text.change} labelKey="fortress.changePhrase" glyph="IconRefresh" disabled={busy} onPress={askChange} />
-          </View>
-        }
-      />
+    body = <Row label={text.phraseTitle} hint={text.changePhraseAbout} />;
+    foot = (
+      <>
+        <Button label={text.showPhrase} labelKey="pairing.show" glyph="IconEye" disabled={busy} onPress={() => start("show")} />
+        <ConfirmButton
+          label={text.change}
+          labelKey="fortress.changePhrase"
+          glyph="IconRefresh"
+          hint={`${text.changeBody}\n\n${text.changeAway}`}
+          question={text.changeTitle}
+          disabled={busy}
+          onConfirm={() => start("change")}
+        />
+      </>
     );
   }
 
@@ -299,7 +318,7 @@ function FortressPhraseCard({ fortress, onRefresh }: { fortress: FortressInfo; o
       {said && said.ok ? <Said>{said.text}</Said> : null}
       {body}
       {said && !said.ok ? <Refusal text={said.text} /> : null}
-      {foot ? <View style={[styles.actions, styles.end]}>{foot}</View> : null}
+      {foot ? <ButtonRow>{foot}</ButtonRow> : null}
     </Section>
   );
 }
@@ -412,12 +431,6 @@ function PhraseCard({
       onRefresh();
     });
 
-  const leave = () =>
-    Alert.alert(t("pairing.leaveTitle"), t("pairing.leaveStakes"), [
-      { text: t("confirm.cancel"), style: "cancel" },
-      { text: t("pairing.leave"), onPress: () => void quit() },
-    ]);
-
   const copy = (phrase: string) =>
     void engine.copy(phrase).then(
       () => setCopied(true),
@@ -430,7 +443,7 @@ function PhraseCard({
     const tip = t("pairing.enterTip", { path: [t("nav.settings"), t("settings.pairing"), t("pairing.show")].join(", ") });
     body = (
       <PhraseEntry
-        label={t("pairing.enterLabel")}
+        label={t("pairing.wordsLabel")}
         hint={tip}
         join={{ label: t("pairing.join"), key: "pairing.join" }}
         onBack={() => setEntering(false)}
@@ -485,8 +498,8 @@ function PhraseCard({
     body =
       stage === "new" ? (
         <>
-          <View style={[styles.line, styles.end]}>
-            <Caption>{t("pairing.notFirst")}</Caption>
+          <Caption>{t("pairing.notFirst")}</Caption>
+          <ButtonRow>
             <Button
               label={t("pairing.enter")}
               labelKey="pairing.enter"
@@ -494,7 +507,7 @@ function PhraseCard({
               disabled={busy}
               onPress={() => void quit(() => setEntering(true))}
             />
-          </View>
+          </ButtonRow>
           <NextStep />
         </>
       ) : (
@@ -503,7 +516,15 @@ function PhraseCard({
     foot = (
       <>
         <Button label={t("pairing.show")} labelKey="pairing.show" glyph="IconEye" disabled={busy} onPress={() => void reveal()} />
-        <Button label={t("pairing.leave")} labelKey="pairing.leave" glyph="IconSignOut" disabled={busy} onPress={leave} />
+        <ConfirmButton
+          label={t("pairing.leave")}
+          labelKey="pairing.leave"
+          glyph="IconSignOut"
+          hint={t("pairing.leaveStakes")}
+          question={t("pairing.leaveTitle")}
+          disabled={busy}
+          onConfirm={() => quit()}
+        />
       </>
     );
   }
@@ -513,7 +534,7 @@ function PhraseCard({
       {said && said.ok ? <Said>{said.text}</Said> : null}
       {body}
       {said && !said.ok ? <Refusal text={said.text} /> : null}
-      {foot ? <View style={[styles.actions, styles.end]}>{foot}</View> : null}
+      {foot ? <ButtonRow>{foot}</ButtonRow> : null}
     </Section>
   );
 }
@@ -677,7 +698,7 @@ function PhraseEntry({
       </Text>
       <WordSlots words={words} unknown={unknown} />
       {problem ? <Refusal text={problem} /> : null}
-      <View style={[styles.actions, styles.end]}>
+      <ButtonRow>
         <Button label={t("preview.back")} labelKey="preview.back" onPress={onBack} />
         <Button
           label={join.label}
@@ -688,7 +709,7 @@ function PhraseEntry({
           disabled={!complete}
           onPress={() => void pair()}
         />
-      </View>
+      </ButtonRow>
     </>
   );
 }
@@ -804,30 +825,21 @@ function FortressCard({
   }
 
   const move = (call: () => Promise<FortressInfo>) =>
-    void run(async () => {
+    run(async () => {
       onFortress(await call());
       onRefresh();
     });
 
-  const leave = () =>
-    Alert.alert(
-      text.leaveTitle,
-      [fill(text.leaveBody, app), paired.length > 0 ? fill(text.leavePairing, { devices }) : "", text.leaveBack].filter(Boolean).join("\n\n"),
-      [
-        { text: text.cancel, style: "cancel" },
-        {
-          text: text.leaveConfirm,
-          // Not "destructive": GlimStone paints no delete red, dialogs included.
-          onPress: () => move(api.leaveFortress),
-        },
-      ],
-    );
-
-  const row = membershipRow(fortress, text, {
-    leave,
-    stepOut: () => move(api.stepOutOfFortress),
-    rejoin: () => move(api.rejoinFortress),
-  });
+  const row = membershipRow(
+    fortress,
+    text,
+    {
+      leave: () => move(api.leaveFortress),
+      stepOut: () => move(api.stepOutOfFortress),
+      rejoin: () => move(api.rejoinFortress),
+    },
+    devices,
+  );
   const membership = row ? (
     <Row
       label={row.label}
@@ -838,7 +850,7 @@ function FortressCard({
           {row.button.ask ? (
             <ConfirmButton label={row.button.label} labelKey={row.button.labelKey} question={row.button.ask} onConfirm={row.button.onPress} />
           ) : (
-            <Button label={row.button.label} labelKey={row.button.labelKey} disabled={busy} onPress={row.button.onPress} />
+            <Button label={row.button.label} labelKey={row.button.labelKey} disabled={busy} onPress={() => void row.button.onPress()} />
           )}
         </View>
       }
@@ -886,7 +898,7 @@ function FortressCard({
     about = fill(text.steppedOutHint, app);
     body = (
       <>
-        <Empty nested glyph="IconLink" title={text.steppedOutTitle} />
+        <Empty nested art="fortress" title={text.steppedOutTitle} />
         {membership}
       </>
     );
@@ -897,7 +909,7 @@ function FortressCard({
         <PhraseEntry label={text.phraseTitle} hint={t("fortress.phraseWhere")} join={{ label: text.join, key: "pairing.join" }} onBack={() => setEntering(false)} onJoin={join} />
       </>
     ) : (
-      <Empty nested glyph="IconLink" title={fortress.removedHere ? text.removedHereTitle : text.outTitle} />
+      <Empty nested art="fortress" title={fortress.removedHere ? text.removedHereTitle : text.outTitle} />
     );
     // Outside a fortress the card is an empty one, with what joining brings in its (i).
     if (!entering) {
@@ -922,9 +934,9 @@ function FortressCard({
           <>
             <Text style={[styles.strong, { color: p.text }]}>{text.changedTitle}</Text>
             <Body>{fill(text.phraseMoved, app)}</Body>
-            <View style={[styles.actions, styles.end]}>
+            <ButtonRow>
               <Button label={text.enterPhrase} labelKey="pairing.join" tone="accent" disabled={busy} onPress={() => setFollowing(true)} />
-            </View>
+            </ButtonRow>
           </>
         ) : null}
         {membership}
@@ -956,7 +968,7 @@ function FortressCard({
             </Section>
           ))}
           <Section title={text.permissions} hint={text.permissionsAbout} hue={hue + 1 + apps.length}>
-            {permissions.length === 0 ? <Caption>{text.noPermissions}</Caption> : null}
+            {permissions.length === 0 ? <Empty nested art="permissions" title={text.noPermissions} /> : null}
             {permissions.map((perm) => (
               <Toggle key={perm.id} label={perm.title} hint={perm.detail} value={perm.on} onChange={(on) => flip(perm.id, on)} />
             ))}
@@ -977,7 +989,7 @@ function FortressCard({
         ) : null}
         {body}
         {said && !said.ok ? <Refusal text={said.text} /> : null}
-        {foot ? <View style={[styles.actions, styles.end]}>{foot}</View> : null}
+        {foot ? <ButtonRow centred={!fortress.joined}>{foot}</ButtonRow> : null}
       </Section>
       {others}
     </>
@@ -1015,7 +1027,6 @@ function GroupCard({
   const { p, corners, accentContrast } = useTheme();
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
-  const confirm = useConfirmWindow();
   // The relay card's words, so a row names a route as the card does.
   const words = useMemo(() => relayText(t), [t]);
 
@@ -1032,31 +1043,18 @@ function GroupCard({
     }
   }
 
-  const ask = (kind: "refuse" | "remove", id: string, who: string) => {
-    const refuse = kind === "refuse";
-    confirm.ask({
-      title: refuse ? t("pairing.refuseTitle", { name: who }) : t("pairing.removeTitle", { name: who }),
-      message: refuse ? t("pairing.refuseConfirm", { name: who }) : t("pairing.removeConfirm", { name: who }),
-      confirmLabel: refuse ? t("pairing.refuse") : t("pairing.remove"),
-      confirmLabelKey: refuse ? "pairing.refuse" : "pairing.remove",
-      glyph: refuse ? "IconClose" : "IconKeyRevoke",
-      // As on the web, turning a request away asks once and removing a member twice.
-      verb: refuse ? undefined : "remove",
-      onConfirm: () => void run(() => (refuse ? api.refuseMember(id) : api.removeMember(id))),
-    });
-  };
-
   const shownName = (n: string) => n || t("pairing.thisInstance");
   const remove = (id: string, who: string) => (
-    <Button
+    <ConfirmButton
       label={t("pairing.remove")}
       labelKey="pairing.remove"
       glyph="IconKeyRevoke"
       glyphOnly
       inWell
-      wide={false}
+      verb="remove"
+      spoken={`${t("pairing.remove")}: ${who}`}
       disabled={busy}
-      onPress={() => ask("remove", id, who)}
+      onConfirm={() => run(() => api.removeMember(id))}
     />
   );
   // The rings take the tile's ink, since the gold of the drawing would vanish on the default yellow accent.
@@ -1101,15 +1099,15 @@ function GroupCard({
               mark={markOf(group.members.find((other) => other.id === m.id)?.deployment)}
               actions={
                 <>
-                  <Button
+                  <ConfirmButton
                     label={t("pairing.refuse")}
                     labelKey="pairing.refuse"
                     glyph="IconClose"
                     glyphOnly
                     inWell
-                    wide={false}
+                    question={t("pairing.refuseTitle", { name: shownName(m.name) })}
                     disabled={busy}
-                    onPress={() => ask("refuse", m.id, shownName(m.name))}
+                    onConfirm={() => run(() => api.refuseMember(m.id))}
                   />
                   <Button
                     label={t("pairing.approve")}
@@ -1117,7 +1115,6 @@ function GroupCard({
                     glyph="IconConfirm"
                     glyphOnly
                     inWell
-                    wide={false}
                     disabled={busy}
                     onPress={() => void run(() => api.approveMember(m.id))}
                   />
@@ -1166,7 +1163,6 @@ function GroupCard({
       {stage === "searching" || stage === "alone" || stage === "gone" ? <WaitRow text={t("pairing.searching")} /> : null}
       {refusal ? <Refusal text={refusal} /> : null}
       {children}
-      {confirm.window}
     </Section>
   );
 }
@@ -1354,10 +1350,10 @@ function RelayCard({
           error={proxy.error}
         />
       ) : null}
-      <View style={[styles.actions, styles.end]}>
+      <ButtonRow>
         <Button label={words.checkAgain} labelKey="relay.checkAgain" glyph="IconRetry" onPress={onRefresh} />
         <Button label={words.more} labelKey="relay.more" glyph="IconInfo" onPress={() => setOpen(true)} />
-      </View>
+      </ButtonRow>
       <RelayWindow open={open} mode={mode} words={words} onClose={() => setOpen(false)} />
     </Section>
   );
@@ -1422,7 +1418,6 @@ function RelayWindow({ open, mode, words, onClose }: { open: boolean; mode: Rela
                     label={copied ? words.copied : words.copy}
                     labelKey={copied ? "common.copied" : "common.copy"}
                     glyph={copied ? "IconCheck" : "IconCopy"}
-                    wide={false}
                     onPress={copy}
                   />
                 </View>
@@ -1452,7 +1447,6 @@ function RelayGroup({ title, children }: { title: string; children: ReactNode })
 const styles = StyleSheet.create({
   line: { flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" },
   grow: { flex: 1, minWidth: 0 },
-  shrink: { flexShrink: 1 },
   end: { justifyContent: "flex-end" },
   center: { alignItems: "center" },
   // Wraps, or two long labels clip on a narrow phone.

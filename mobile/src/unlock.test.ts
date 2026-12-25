@@ -44,6 +44,6 @@ test("the cards and the rows of the job list offer the unlock through the bridge
 
 test("on a phone the card's unlock stands under the reason, where it leaves the status its width", () => {
   const jobs = readFileSync(join(SRC, "screens/Jobs.tsx"), "utf8");
-  assert.match(jobs, /\{why\}\s*<UnlockButton job=\{job\} wide \/>\s*\{found\}/);
+  assert.match(jobs, /\{why\}\s*\{unlockOf\(job\) \? \(\s*<ButtonRow>\s*<UnlockButton job=\{job\} \/>\s*<\/ButtonRow>\s*\) : null\}\s*\{found\}/);
   assert.doesNotMatch(/<View style=\{styles\.foot\}>.*?\{why\}/s.exec(jobs)![0], /UnlockButton/);
 });

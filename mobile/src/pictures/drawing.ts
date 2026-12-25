@@ -21,8 +21,9 @@ export interface Drawing {
 /** The picture's own units, as the web draws it. */
 export const VIEW = { width: 200, height: 150 } as const;
 
-/** How wide the phone draws a picture, as the gallery showed it: 4.5rem. */
-export const PICTURE_WIDTH = 72;
+/** How tall the picture of an empty card stands, 10rem, and on a card about signing in, 4.5rem. */
+export const PICTURE_HEIGHT = 160;
+export const SIGN_IN_PICTURE_HEIGHT = 72;
 
 export type ArtRole = "accent" | "accent-shade" | "stone" | "stone-shade" | "deep" | "detail" | "cut" | "ok" | "ok-shade";
 

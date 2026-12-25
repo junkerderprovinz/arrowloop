@@ -1,3 +1,4 @@
+import { watchButtonRowFit } from '@glimstone/core'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { FailureText } from './FailureText'
@@ -266,7 +267,7 @@ export function FindingCard({
             />
           )}
         </span>
-        <span className="flex flex-wrap items-center justify-end gap-2">
+        <span ref={watchButtonRowFit} className="glim-button-row gap-2">
           {onJobPage ? end.filter((button) => button.key !== 'open') : end}
         </span>
       </div>

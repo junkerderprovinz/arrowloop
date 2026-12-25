@@ -136,7 +136,7 @@ test("the phone's instance card has the anatomy of GlimStone's", () => {
   assert.match(card, /const brow = instanceEyebrow\(eyebrow, system\);/);
   assert.match(ui, /eyebrow: \{ fontSize: text\.meta, fontWeight: "500" \},/);
   // The foot: the note first, the card's own buttons, then Open last.
-  assert.match(card, /\{note \? <View style=\{styles\.instanceNote\}><Caption>\{note\}<\/Caption><\/View> : null\}\s*\{actions\}\s*\{onOpen \? <Button label=\{text\.open\} labelKey="open" wide=\{false\} onPress=\{onOpen\} \/> : null\}/);
+  assert.match(card, /\{note \? <View style=\{styles\.instanceNote\}><Caption>\{note\}<\/Caption><\/View> : null\}\s*\{actions\}\s*\{onOpen \? <Button label=\{text\.open\} labelKey="open" onPress=\{onOpen\} \/> : null\}/);
 });
 
 test("a failed read of the paired instances keeps the ones read before", () => {

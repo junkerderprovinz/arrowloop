@@ -237,6 +237,17 @@ describe('the tile order', () => {
   })
 })
 
+describe('the unit speeds are shown in', () => {
+  it('stands right under the language and is kept in this browser', () => {
+    render(<LookPage {...props()} />)
+    const rows = [...document.querySelectorAll('.glim-field-row-label')].map((el) => el.textContent)
+    expect(rows.indexOf('Show speeds in')).toBe(rows.indexOf('Language') + 1)
+    fireEvent.click(screen.getByRole('radio', { name: 'Mbit/s' }))
+    expect(localStorage.getItem('arrowloop.speedUnit')).toBe('bits')
+    expect(screen.getByRole('radio', { name: 'Mbit/s' }).getAttribute('aria-checked')).toBe('true')
+  })
+})
+
 describe('the OLED switch', () => {
   it('stands right under Design', () => {
     render(<LookPage {...props()} />)
@@ -264,13 +275,13 @@ describe('the OLED switch', () => {
   it('stays in reach but steps back while the light look shows', async () => {
     render(<LookPage {...props()} />)
     const name = () => document.querySelector('[data-glim-label="OLED"]') as HTMLElement
-    expect(name().className).not.toContain('text-off')
+    expect(name().querySelector('.text-off')).toBeNull()
 
     await act(async () => {
       document.documentElement.setAttribute('data-theme', 'light')
       await Promise.resolve()
     })
-    expect(name().className).toContain('text-off')
+    expect(name().querySelector('.text-off')).not.toBeNull()
     expect((screen.getByRole('switch', { name: 'OLED' }) as HTMLButtonElement).disabled).toBe(false)
   })
 

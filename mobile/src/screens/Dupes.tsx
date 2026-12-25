@@ -2,6 +2,7 @@ import { useRoute, type RouteProp } from "@react-navigation/native";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { api, type Duplicates } from "../api";
+import { ButtonRow } from "../buttonRow";
 import { useT } from "../i18n";
 import type { JobsStack } from "../nav";
 import { space, text } from "../theme";
@@ -41,8 +42,7 @@ export function Dupes() {
 
   return (
     <Page spread>
-      {/* One under the other, since a side's name needs the full width. */}
-      <View style={styles.stack}>
+      <ButtonRow>
         {(["left", "right"] as const).map((which, i) => (
           <Button
             key={which}
@@ -53,11 +53,11 @@ export function Dupes() {
             onPress={() => void look(which)}
           />
         ))}
-      </View>
+      </ButtonRow>
 
       {error ? <Caption>{error}</Caption> : null}
 
-      {found && found.groups.length === 0 ? <Empty glyph="IconSearch" title={t("dupes.none", { scanned: found.scanned })} /> : null}
+      {found && found.groups.length === 0 ? <Empty art="nothing" title={t("dupes.none", { scanned: found.scanned })} /> : null}
 
       {found && found.groups.length > 0 ? (
         <Caption>{t("dupes.summary", { sets: found.groups.length, wasted: bytes(found.wasted), scanned: found.scanned })}</Caption>
@@ -84,7 +84,6 @@ export function Dupes() {
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: space.sm },
   head: { flexDirection: "row", alignItems: "center", gap: space.sm },
   warn: { fontSize: text.subline, lineHeight: 18 },
 });

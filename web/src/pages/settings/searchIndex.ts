@@ -6,10 +6,8 @@
 import type { TranslationKey } from '../../lib/i18n'
 import type { TileId } from '../../lib/routes'
 
-export interface SearchRow {
-  key: TranslationKey
-  hint?: TranslationKey
-}
+/** A row by its keys, or by the GlimStone part that draws it in words of its own. */
+export type SearchRow = { key: TranslationKey; hint?: TranslationKey } | { part: 'speedUnit' }
 
 export interface SearchCard {
   title: TranslationKey
@@ -69,6 +67,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
       title: 'look.appearance',
       rows: [
         { key: 'look.language' },
+        { part: 'speedUnit' },
         { key: 'look.zoom', hint: 'look.zoomHint' },
         { key: 'look.design' },
         { key: 'look.corners' },
@@ -152,7 +151,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
     { title: 'targets.pageCard', rows: [SIDEBAR_ROW, { key: 'nav.targets' }] },
     { title: 'shares.title', hint: 'shares.hint', rows: [{ key: 'shares.add' }] },
   ],
-  instances: [{ title: 'targets.pageCard', rows: [SIDEBAR_ROW, { key: 'instances.title' }] }],
+  instances: [{ title: 'targets.pageCard', rows: [SIDEBAR_ROW, { key: 'nav.instances' }] }],
   integrations: [
     {
       title: 'vpn.title',

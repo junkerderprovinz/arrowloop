@@ -57,7 +57,6 @@ export function AccessNotice() {
       <Button
         label={t(button)}
         labelKey={button}
-        wide={false}
         onPress={() => void askFileAccess()}
       />
     </View>

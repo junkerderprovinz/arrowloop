@@ -1,22 +1,23 @@
 import { fortressStanding, SELF, type FortressInfo } from "../../web/src/lib/fortress.ts";
 import { fill, type FortressText } from "./glimstone/fortressText.ts";
 
-export type MembershipMoves = { leave: () => void; stepOut: () => void; rejoin: () => void };
+export type MembershipMoves = { leave: () => unknown; stepOut: () => unknown; rejoin: () => unknown };
 
 export type MembershipRow = {
   label: string;
   hint: string;
   badge?: { label: string; tone: "ok" | "neutral" };
   /** `ask` makes it a confirm button that asks this on the first press. */
-  button: { label: string; labelKey: string; ask?: string; onPress: () => void };
+  button: { label: string; labelKey: string; ask?: string; onPress: () => unknown };
 };
 
 /**
  * The row of the phone's fortress card that says how ArrowLoop stands and
  * takes it out or back, as GlimStone's FortressPairing does on the web. Outside
- * a fortress there is none, since the card offers the phrase there.
+ * a fortress there is none, since the card offers the phrase there. `paired`
+ * names the devices whose pairing ends with a fortress joined by its own words.
  */
-export function membershipRow(f: FortressInfo, text: FortressText, moves: MembershipMoves): MembershipRow | null {
+export function membershipRow(f: FortressInfo, text: FortressText, moves: MembershipMoves, paired = ""): MembershipRow | null {
   const app = { app: SELF.name };
   switch (fortressStanding(f)) {
     case "outside":
@@ -24,8 +25,8 @@ export function membershipRow(f: FortressInfo, text: FortressText, moves: Member
     case "ownPhrase":
       return {
         label: text.leaveRow,
-        hint: fill(text.leaveAbout, app),
-        button: { label: text.leaveConfirm, labelKey: "pairing.leave", onPress: moves.leave },
+        hint: [fill(text.leaveBody, app), paired ? fill(text.leavePairing, { devices: paired }) : "", text.leaveBack].filter(Boolean).join("\n\n"),
+        button: { label: text.leaveConfirm, labelKey: "pairing.leave", ask: text.stepOutAsk, onPress: moves.leave },
       };
     case "in":
       return {

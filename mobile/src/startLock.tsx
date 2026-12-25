@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { errorText } from "../../web/src/lib/errorText";
 import { api, type EngineError, type StartSecret } from "./api";
+import { ButtonRow } from "./buttonRow";
 import { Field } from "./fields";
 import { useT, type TranslationKey } from "./i18n";
 import { space } from "./theme";
@@ -56,7 +57,7 @@ export function StartLock({ what, onOpen }: { what: StartSecret; onOpen: () => v
           }}
           error={refused || undefined}
         />
-        <View style={styles.foot}>
+        <ButtonRow style={styles.foot}>
           <Button
             label={t(busy ? words.opening : words.open)}
             labelKey={words.open}
@@ -65,7 +66,7 @@ export function StartLock({ what, onOpen }: { what: StartSecret; onOpen: () => v
             disabled={busy || !secret}
             onPress={() => void open()}
           />
-        </View>
+        </ButtonRow>
       </ScrollView>
     </Screen>
   );

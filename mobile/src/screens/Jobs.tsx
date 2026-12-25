@@ -14,6 +14,7 @@ import {
 import { api, type Config, type Job, type OtherInstance, type Remote, type Run } from "../api";
 import { CardMenu, type CardAction, type CardEntry } from "../CardMenu";
 import { jobMenu } from "../jobMenu";
+import { ButtonRow } from "../buttonRow";
 import { clock, dayClock } from "../clock";
 import { GLYPH, Glyph } from "../glyphs";
 import { markForSide } from "../jobMark";
@@ -52,7 +53,7 @@ import { TitleBar } from "../titleBar";
 import { useEngineEvents } from "../useEngine";
 import { newestRead } from "../newest";
 import { runButtonOff } from "../runButton";
-import { UnlockButton } from "../unlockButton";
+import { UnlockButton, unlockOf } from "../unlockButton";
 import { useWaiting } from "../waiting";
 import { WayGlyph, wayLabel, wayOf } from "../way";
 import {
@@ -70,7 +71,6 @@ import {
   MovingList,
   Press,
   Tip,
-  useConfirmWindow,
   useHue,
   useSideRoom,
   useTheme,
@@ -128,7 +128,6 @@ export function Jobs() {
   const [config, setConfig] = useState<Config | null>(null);
   /** The targets behind the sides, for the cards' logos. */
   const [remotes, setRemotes] = useState<Remote[]>([]);
-  const confirm = useConfirmWindow();
   useEffect(() => {
     // Refetched on focus, so a target created in another tab gets its logo.
     const stop = nav.addListener("focus", () => {
@@ -220,26 +219,17 @@ export function Jobs() {
     }
   };
 
-  const remove = (job: Job) => {
-    confirm.ask({
-      title: t("edit.removeJob"),
-      message: t("edit.removeStakes", { name: job.name }),
-      confirmLabel: t("confirm.delete"),
-      confirmLabelKey: "confirm.delete",
-      verb: "delete",
-      onConfirm: async () => {
-        try {
-          const config = await api.config();
-          await api.writeConfig({
-            ...config,
-            jobs: config.jobs.filter((j) => j.name !== job.name),
-          });
-          await load();
-        } catch (e) {
-          setError((e as Error).message);
-        }
-      },
-    });
+  const remove = async (job: Job) => {
+    try {
+      const config = await api.config();
+      await api.writeConfig({
+        ...config,
+        jobs: config.jobs.filter((j) => j.name !== job.name),
+      });
+      await load();
+    } catch (e) {
+      setError((e as Error).message);
+    }
   };
 
   const shown = useMemo(() => {
@@ -412,27 +402,17 @@ export function Jobs() {
     }
   };
 
-  const deleteGroup = (group: JobGroup) => {
-    confirm.ask({
-      title: t("groups.delete"),
-      message: t("groups.deleteAsk", { group: group.name }),
-      confirmLabel: t("groups.delete"),
-      confirmLabelKey: "groups.delete",
-      glyph: "IconTrash",
-      verb: "delete",
-      onConfirm: async () => {
-        try {
-          const placed = placesIn(groups).map((at) => (at.group === group.id ? { ...at, group: "" } : at));
-          await api.saveGroups(
-            groups.filter((g) => g.id !== group.id),
-            placed,
-          );
-          await load();
-        } catch (e) {
-          setError((e as Error).message);
-        }
-      },
-    });
+  const deleteGroup = async (group: JobGroup) => {
+    try {
+      const placed = placesIn(groups).map((at) => (at.group === group.id ? { ...at, group: "" } : at));
+      await api.saveGroups(
+        groups.filter((g) => g.id !== group.id),
+        placed,
+      );
+      await load();
+    } catch (e) {
+      setError((e as Error).message);
+    }
   };
 
   const runGroup = (group: JobGroup) => {
@@ -473,7 +453,8 @@ export function Jobs() {
           check: () => nav.navigate("JobDetail", { name: job.name, check: true }),
           dupes: () => nav.navigate("Dupes", { name: job.name, places }),
           trash: (side, place) => nav.navigate("Trash", { name: job.name, side, place }),
-          remove: () => remove(job),
+          remove: () => void remove(job),
+          removeHint: t("edit.removeStakes", { name: job.name }),
         },
         "card",
       ),
@@ -611,7 +592,13 @@ export function Jobs() {
           targeted={drag.target === item.key}
           menu={[
             { label: t("groups.edit"), glyph: "IconPencil", onPress: () => setEditing(item.group) },
-            { label: t("groups.delete"), glyph: "IconTrash", onPress: () => deleteGroup(item.group) },
+            {
+              label: t("groups.delete"),
+              glyph: "IconTrash",
+              ask: "delete",
+              hint: t("groups.deleteHint"),
+              onPress: () => void deleteGroup(item.group),
+            },
             { label: t("jobs.moveUp"), glyph: "IconMoveUp", disabled: locked || place === 0, onPress: () => shiftGroup(item.group.id, -1) },
             {
               label: t("jobs.moveDown"),
@@ -713,15 +700,14 @@ export function Jobs() {
                 </ListPiece>
               ) : jobs.length > 0 && narrowed ? (
                 <Card>
-                  <Empty nested art="jobs" title={t("list.noneShown")} />
-                  <View style={styles.clear}>
+                  <Empty nested art="nothing" title={t("list.noneShown")} />
+                  <ButtonRow centred>
                     <Button
                       label={t("list.showAll")}
                       labelKey="list.showAll"
-                      wide={false}
                       onPress={() => setLook({ ...look, filter: NO_FILTER })}
                     />
-                  </View>
+                  </ButtonRow>
                 </Card>
               ) : (
                 <Empty art="jobs" title={t("jobs.none")} />
@@ -731,9 +717,9 @@ export function Jobs() {
               <>
                 {listed ? <ListEnd /> : null}
                 {!listed && jobs.length > 0 ? (
-                  <View style={styles.addGroup}>
-                    <Button label={t("groups.add")} glyph="IconAdd" wide={false} onPress={() => setEditing({ id: newGroupId(), name: "" })} />
-                  </View>
+                  <ButtonRow>
+                    <Button label={t("groups.add")} glyph="IconAdd" onPress={() => setEditing({ id: newGroupId(), name: "" })} />
+                  </ButtonRow>
                 ) : null}
                 {error ? <Caption>{error}</Caption> : null}
               </>
@@ -753,7 +739,6 @@ export function Jobs() {
           onClose={() => setEditing(null)}
         />
       ) : null}
-      {confirm.window}
     </Floating>
   );
 }
@@ -815,7 +800,6 @@ function JobsBar({ buttons, onPress }: { buttons: BarButton[]; onPress: (id: Bar
               glyphOnly={fit === "glyphs"}
               tone={b.tone}
               disabled={b.disabled}
-              wide={false}
               snug
               onPress={() => onPress(b.id)}
             />
@@ -936,7 +920,6 @@ function JobCard({
   // hold and the rest are in More at the card's top.
   const run = (
     <Button
-      wide={false}
       label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
       labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
       busy={busy}
@@ -965,10 +948,10 @@ function JobCard({
           <View style={styles.state}>
             {status}
             {why}
-            <View style={styles.actions}>
+            <ButtonRow style={styles.actions}>
               <UnlockButton job={job} />
               {run}
-            </View>
+            </ButtonRow>
           </View>
         </View>
       ) : (
@@ -982,7 +965,11 @@ function JobCard({
             {run}
           </View>
           {why}
-          <UnlockButton job={job} wide />
+          {unlockOf(job) ? (
+            <ButtonRow>
+              <UnlockButton job={job} />
+            </ButtonRow>
+          ) : null}
           {found}
         </>
       )}
@@ -1092,7 +1079,6 @@ function JobRow({
         label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
         labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
         glyphOnly
-        wide={false}
         busy={busy}
         onPress={onAct}
       />
@@ -1145,7 +1131,6 @@ function ListedRow({
             labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
             glyphOnly
             snug
-            wide={false}
             busy={busy}
             onPress={onAct}
           />
@@ -1176,7 +1161,6 @@ function RemoteRow({ instance, job, index, onChanged }: { instance: OtherInstanc
             labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
             glyphOnly
             snug
-            wide={false}
             busy={busy}
             disabled={runButtonOff(job)}
             onPress={() => void press()}
@@ -1379,8 +1363,6 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   // A group's jobs stand in from its heading.
   nested: { marginStart: space.lg },
-  addGroup: { flexDirection: "row", justifyContent: "flex-end", marginTop: space.sm },
-  clear: { flexDirection: "row", justifyContent: "flex-end", paddingBottom: space.md },
   tools: { gap: space.sm },
   menuSlot: { marginStart: "auto" },
   headEnd: { flexDirection: "row", alignItems: "center", gap: space.md },

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useT } from '../lib/i18n'
 import type { RunEvent } from '../lib/api'
 import { speed as perSecond } from '../lib/speed'
+import { useSpeedUnit } from '../lib/speedUnit'
 
 /**
  * How fast a run is going and how long it has left. The count itself is on
@@ -23,6 +24,7 @@ type Sample = { at: number; done: number }
 
 export function Pace({ event, speed = 0 }: { event: RunEvent | undefined; speed?: number }) {
   const { t, lang } = useT()
+  const unit = useSpeedUnit()
   const samples = useRef<Sample[]>([])
   const stage = useRef('')
   const [, tick] = useState(0)
@@ -75,7 +77,7 @@ export function Pace({ event, speed = 0 }: { event: RunEvent | undefined; speed?
       {moving && (
         <span className="font-medium text-stone-textSub" title={t('progress.speed')}>
           <span className="sr-only">{t('progress.speed')} </span>
-          {perSecond(speed, lang)}
+          {perSecond(speed, lang, unit)}
         </span>
       )}
       {rate !== null && <span>{t('progress.rate', { rate: files.format(rate) })}</span>}

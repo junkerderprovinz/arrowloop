@@ -7,6 +7,7 @@ import {
   numberLink,
   updateAction,
   updateLine,
+  watchButtonRowFit,
   whatsNewLabel,
   withApp,
   type ComponentRow,
@@ -203,7 +204,7 @@ export function InfoVersionCard({
           <span className="glim-version-line">{face.line}</span>
           {face.note && <span className="glim-version-note">{face.note}</span>}
         </p>
-        <div className="glim-version-actions">
+        <div ref={watchButtonRowFit} className="glim-version-actions">
           <Button
             label={whatsNewLabel(text, unseen)}
             labelKey="version.whatsNew"

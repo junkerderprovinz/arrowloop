@@ -17,7 +17,7 @@ vi.mock('../lib/api', async (actual) => ({
     capabilities: () => Promise.resolve({ window: ownPassword, security: !ownPassword, ownPassword, version: 'test' }),
     key: () => Promise.resolve(key),
     setAppPassword: (current: string, next: string) => setAppPassword(current, next),
-    newKeyCodes: () => newKeyCodes(),
+    newKeyCodes: (current?: string) => newKeyCodes(current),
   },
 }))
 vi.mock('../lib/download', () => ({ download: (name: string, body: string) => downloaded(name, body) }))
@@ -66,6 +66,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+const row = (name: string) => document.querySelector<HTMLElement>(`[data-signin-row="${name}"]`)
 const card = (name: string) => document.querySelector<HTMLElement>(`[data-signin-card="${name}"]`)
 async function show(name: string) {
   render(
@@ -119,6 +120,36 @@ describe('the encryption card', () => {
     expect(encryption.getByText('Sign out and in again once, and ArrowLoop encrypts everything with your password.')).toBeTruthy()
   })
 
+  it('stands right under the sign-in card', async () => {
+    await show('encryption')
+    expect([...document.querySelectorAll('[data-signin-card]')].map((el) => el.getAttribute('data-signin-card')).slice(0, 2)).toEqual(['signIn', 'encryption'])
+  })
+
+  it('takes the password for new codes while the sign-in is off, and says when it is wrong', async () => {
+    answers.me = { role: 'admin', via: 'noSignIn', owner: true, password: true, twoFactor: false, recoveryLeft: 0, fresh: false }
+    answers.settings = { askPassword: true, signIn: false }
+    newKeyCodes.mockRejectedValueOnce(new ApiError('wrong', 403, 'wrongPassword'))
+    const encryption = await show('encryption')
+    fireEvent.click(encryption.getByRole('button', { name: 'Create codes' }))
+    expect(newKeyCodes).not.toHaveBeenCalled()
+    const field = await encryption.findByLabelText('Current password')
+    const send = (value: string) => {
+      fireEvent.change(field, { target: { value } })
+      fireEvent.click(encryption.getByRole('button', { name: 'Create codes' }))
+    }
+    send('guess')
+    await waitFor(() => expect(field.getAttribute('aria-invalid')).toBe('true'))
+    send('open sesame')
+    await waitFor(() => expect(newKeyCodes).toHaveBeenLastCalledWith('open sesame'))
+    expect(within(await screen.findByRole('dialog')).getByText(CODES[0]!)).toBeTruthy()
+  })
+
+  it('sends no password while somebody is signed in', async () => {
+    const encryption = await show('encryption')
+    fireEvent.click(encryption.getByRole('button', { name: 'Create codes' }))
+    await waitFor(() => expect(newKeyCodes).toHaveBeenCalledWith(undefined))
+  })
+
   it('warns while the key can be read on this machine', async () => {
     key = { ...key, readable: true }
     const encryption = await show('encryption')
@@ -140,15 +171,16 @@ describe('the sign-in switch', () => {
     answers.settings = { askPassword: true, signIn: false }
     const box = await show('signIn')
     expect(box.getByRole('switch', { name: 'Require sign-in' }).getAttribute('aria-checked')).toBe('false')
-    expect(within(card('password')!).getByRole('button', { name: 'Change' })).toBeTruthy()
+    expect(within(row('password')!).getByRole('button', { name: 'Change' })).toBeTruthy()
+    expect(row('twoFactor')).toBeNull()
     expect(card('tokens')).toBeNull()
-    expect(within(card('encryption')!).getByRole<HTMLButtonElement>('button', { name: 'Create codes' }).disabled).toBe(true)
   })
 
   it('stays away until there is a password', async () => {
     answers.me = { role: 'admin', via: 'open', owner: true, password: false, twoFactor: false, recoveryLeft: 0, fresh: true }
-    await show('password')
-    expect(card('signIn')).toBeNull()
+    const box = await show('signIn')
+    expect(row('password')).not.toBeNull()
+    expect(box.queryByRole('switch', { name: 'Require sign-in' })).toBeNull()
   })
 })
 
@@ -186,5 +218,15 @@ describe('the password of an app without a sign-in', () => {
     await send('open sesame')
     await waitFor(() => expect(setAppPassword).toHaveBeenLastCalledWith('open sesame', ''))
     expect(await password.findByText('No password yet')).toBeTruthy()
+  })
+
+  it('is asked for before new recovery codes', async () => {
+    key = { ...key, sealed: true }
+    const encryption = await show('encryption')
+    fireEvent.click(encryption.getByRole('button', { name: 'Create codes' }))
+    fireEvent.change(await encryption.findByLabelText('Current password'), { target: { value: 'open sesame' } })
+    fireEvent.click(encryption.getByRole('button', { name: 'Create codes' }))
+    await waitFor(() => expect(newKeyCodes).toHaveBeenCalledWith('open sesame'))
+    expect(within(await screen.findByRole('dialog')).getByText(CODES[0]!)).toBeTruthy()
   })
 })

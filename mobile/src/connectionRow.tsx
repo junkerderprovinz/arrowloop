@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { ButtonRow } from "./buttonRow";
 import { space, text } from "./theme";
 import { OnWell, useTheme } from "./ui";
 
@@ -45,7 +46,7 @@ export function ConnectionRow({
           </View>
           <View style={styles.foot}>
             {children ? <View style={styles.about}>{children}</View> : null}
-            {actions ? <View style={styles.actions}>{actions}</View> : null}
+            {actions ? <ButtonRow style={styles.actions}>{actions}</ButtonRow> : null}
           </View>
         </View>
       </OnWell.Provider>
@@ -66,5 +67,5 @@ const styles = StyleSheet.create({
   // under it once it would be narrower than 12rem.
   foot: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", rowGap: space.sm, columnGap: space.md },
   about: { flexGrow: 1, flexShrink: 1, flexBasis: 192, minWidth: 0, gap: space.xs },
-  actions: { flexDirection: "row", justifyContent: "flex-end", gap: space.sm, marginStart: "auto" },
+  actions: { marginStart: "auto" },
 });

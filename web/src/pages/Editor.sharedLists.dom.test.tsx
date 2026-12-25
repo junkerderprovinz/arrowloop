@@ -126,10 +126,11 @@ describe('shared lists in the job form', () => {
       await waitFor(() => expect(field.getAttribute('aria-activedescendant')).not.toBe(was))
     }
     fireEvent.keyDown(field, { key: 'Enter' })
-    const name = await screen.findByPlaceholderText('Name for a new list')
-    fireEvent.change(name, { target: { value: 'Raw' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Add this list' }))
-    await waitFor(() => expect(saved).toHaveBeenCalledWith({ ...LISTS, Raw: [] }))
+    const asked = within(await screen.findByRole('dialog', { name: 'New list' }))
+    fireEvent.change(asked.getByRole('textbox', { name: 'Name' }), { target: { value: 'Raw' } })
+    fireEvent.change(asked.getByRole('textbox', { name: 'Patterns' }), { target: { value: '*.cr3' } })
+    fireEvent.click(asked.getByRole('button', { name: 'Add this list' }))
+    await waitFor(() => expect(saved).toHaveBeenCalledWith({ ...LISTS, Raw: ['*.cr3'] }))
     await waitFor(() => expect(patch).toHaveBeenCalledWith({ includeSets: ['Raw'], excludeSets: undefined }))
   })
 

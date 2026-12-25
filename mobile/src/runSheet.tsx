@@ -141,9 +141,9 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
       centred
       foot={
         <>
-          <Button label={t("common.close")} labelKey="common.close" wide={false} snug onPress={onClose} />
-          <Button label={t("history.share")} labelKey="history.share" wide={false} snug disabled={!run || !entries} onPress={() => void share()} />
-          <Button label={t("history.download")} labelKey="history.download" wide={false} snug disabled={!run || !entries} onPress={() => void save()} />
+          <Button label={t("common.close")} labelKey="common.close" onPress={onClose} />
+          <Button label={t("history.share")} labelKey="history.share" disabled={!run || !entries} onPress={() => void share()} />
+          <Button label={t("history.download")} labelKey="history.download" disabled={!run || !entries} onPress={() => void save()} />
         </>
       }
     >

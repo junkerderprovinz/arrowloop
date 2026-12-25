@@ -1,11 +1,13 @@
+import { componentText } from '@glimstone/core'
+import { IconButton } from '@glimstone/react/IconButton'
+import { PageHead } from '@glimstone/react/PageHead'
 import { useEffect, useRef } from 'react'
 
 import { useT } from '../lib/i18n'
 import { barDestinations, destinations, type NavExtras } from '../lib/navModel'
 import { navigate } from '../lib/router'
 import { signOutHere } from '../lib/signIn'
-import { IconBack, IconGear, IconSignOut } from './glyphs'
-import { HeadIcon } from './HeadIcon'
+import { IconGear, IconSignOut } from './glyphs'
 import { LOGO_GOLD, LogoMark } from './LogoMark'
 
 /**
@@ -15,7 +17,7 @@ import { LOGO_GOLD, LogoMark } from './LogoMark'
  * with a head of its own gets no row.
  */
 export function TopBar({ extras, pathname, signOut }: { extras: NavExtras; pathname: string; signOut: boolean }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const onBar = barDestinations(extras).some((d) => d.to === pathname)
   const settings = pathname === '/settings'
   const place = destinations(extras).find((d) => d.to === pathname)
@@ -31,27 +33,19 @@ export function TopBar({ extras, pathname, signOut }: { extras: NavExtras; pathn
 
   if (!place) return null
   return (
-    <header className="mb-[var(--page-gutter)] flex h-12 shrink-0 items-center gap-3">
-      {onBar ? (
-        <LogoMark size={36} style={{ color: LOGO_GOLD }} className="shrink-0" />
-      ) : (
-        <HeadIcon label={t('preview.back')} edge="start" onClick={() => navigate(settings ? lastPlace.current : opener.current)}>
-          <IconBack />
-        </HeadIcon>
-      )}
-      <h1 className="min-w-0 flex-1 truncate text-status font-semibold text-stone-text">{t(place.labelKey)}</h1>
-      {onBar && (
-        <span data-new-way="settings" className="flex">
-          <HeadIcon label={t('nav.settings')} edge="end" onClick={() => navigate('/settings')}>
-            <IconGear />
-          </HeadIcon>
-        </span>
-      )}
-      {settings && signOut && (
-        <HeadIcon label={t('login.logout')} edge="end" onClick={signOutHere}>
-          <IconSignOut />
-        </HeadIcon>
-      )}
-    </header>
+    <div className="mb-[var(--page-gutter)] shrink-0">
+      <PageHead
+        title={t(place.labelKey)}
+        logo={onBar ? <LogoMark size={36} style={{ color: LOGO_GOLD }} /> : undefined}
+        onBack={onBar ? undefined : () => navigate(settings ? lastPlace.current : opener.current)}
+        onSettings={onBar ? () => navigate('/settings') : undefined}
+        settingsGlyph={<IconGear />}
+        settingsAttrs={{ 'data-new-way': 'settings' }}
+        sidebar={false}
+        text={componentText(lang).pageHead}
+      >
+        {settings && signOut && <IconButton tip={t('login.logout')} glyph={<IconSignOut />} onClick={signOutHere} />}
+      </PageHead>
+    </div>
   )
 }

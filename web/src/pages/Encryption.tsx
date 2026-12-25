@@ -38,19 +38,20 @@ interface KeyCard {
  * open it beside the password.
  *
  * @param passwordSet a password is set, though it may not have encrypted anything yet.
- * @param signedOff nobody signed in, since the sign-in is off, so the codes wait for it.
+ * @param signedOff nobody signs in here, so new codes ask for the password.
  */
 export function Encryption({ appKey, onKey, hueIndex, passwordSet, signedOff }: KeyCard & { passwordSet: boolean; signedOff?: boolean }) {
   const { t, lang } = useT()
   const push = useToast()
 
-  async function newCodes() {
+  async function newCodes(password?: string) {
     try {
-      const { codes } = await withPassword(() => api.newKeyCodes())
+      const { codes } = await withPassword(() => api.newKeyCodes(password))
       onKey({ ...appKey, codes: codes.length })
       return codes
     } catch (e) {
       if (wantsSignIn(e)) return null
+      if (e instanceof ApiError && (e.code === 'wrongPassword' || e.code === 'throttled')) return e.code
       throw new Error(errorText(t, e))
     }
   }

@@ -1,15 +1,11 @@
 import type { CSSProperties } from 'react'
 
 import { hueVars } from '../lib/appearance'
-import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { Toggle } from '../lib/glimstone/Toggle'
+import { FieldRow } from './Field'
 import { useRainbow } from './Shell'
 
-/**
- * GlimStone's Toggle on a row of its own, name left and switch right, laid out
- * like BombVault's ToggleRow. `items-start` keeps the switch beside the first
- * line of a wrapping label.
- */
+/** A switch at the end of its row, which a press anywhere on the row flips. */
 export function ToggleRow({
   label,
   hint,
@@ -40,21 +36,15 @@ export function ToggleRow({
   useRainbow()
   const hued = hueIndex !== undefined
   return (
-    <div
-      // The reason line under the row needs room to wrap onto a touch screen.
-      className={`flex items-start justify-between gap-4${refused ? ' flex-wrap' : ''}${hued ? ' glim-hue' : ''}`}
+    <FieldRow
+      label={label}
+      hint={hint}
+      off={disabled || resting || !!refused}
+      className={hued ? 'glim-hue' : undefined}
       style={hued ? (hueVars(hueIndex) as CSSProperties) : undefined}
     >
-      {/* data-glim-label is where the settings search scrolls to. */}
-      <span
-        data-glim-label={label}
-        className={`flex items-center gap-1.5 text-body ${disabled || resting || refused ? 'text-off' : 'text-stone-text'}`}
-      >
-        {label}
-        {hint && <InfoBubble tip={hint} />}
-      </span>
       {/* The row draws the name, so the control must not draw it again. */}
       <Toggle checked={checked} onChange={onChange} label={label} hideLabel disabled={disabled} refused={refused} />
-    </div>
+    </FieldRow>
   )
 }

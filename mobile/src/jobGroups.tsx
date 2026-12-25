@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { I18nManager, StyleSheet, Text, View, type AccessibilityActionEvent, type GestureResponderEvent } from "react-native";
 
 import { JOB_COLORS, ownColor, type JobGroup } from "../../web/src/lib/jobGroups";
@@ -103,9 +103,9 @@ export function GroupHead({
           )}
         </View>
         <CardMenu items={menu} glyphOnly snug />
-        <Button label={t("groups.run")} glyph="IconPlay" glyphOnly snug wide={false} disabled={!runnable} onPress={onRun} />
+        <Button label={t("groups.run")} glyph="IconPlay" glyphOnly snug disabled={!runnable} onPress={onRun} />
       </View>
-      {empty && !folded ? <Empty nested title={said} /> : null}
+      {empty && !folded ? <Empty nested art="jobs" title={said} /> : null}
     </Press>
   );
 }
@@ -181,13 +181,12 @@ export function GroupWindow({
       onClose={onClose}
       foot={
         <>
-          <Button label={t("confirm.cancel")} labelKey="confirm.cancel" wide={false} onPress={onClose} />
+          <Button label={t("confirm.cancel")} labelKey="confirm.cancel" onPress={onClose} />
           <Button
             label={t("edit.save")}
             labelKey="edit.save"
             glyph="IconSave"
             tone="accent"
-            wide={false}
             disabled={!trimmed || clash}
             onPress={() => onSave({ ...group, name: trimmed, color })}
           />

@@ -328,7 +328,6 @@ function OtherJob({ instance, job, onChanged }: { instance: OtherInstance; job: 
           label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
           labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
           glyphOnly
-          wide={false}
           busy={busy}
           disabled={runButtonOff(job)}
           onPress={() => void press()}

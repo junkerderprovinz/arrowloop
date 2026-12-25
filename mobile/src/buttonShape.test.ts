@@ -8,29 +8,29 @@ import { BUTTON_HEIGHT, buttonBox } from "./buttonShape.ts";
 const SRC = dirname(fileURLToPath(import.meta.url));
 
 test("a button with its glyph alone is a square as tall as the others", () => {
-  assert.deepEqual(buttonBox({ glyphAlone: true }), { width: BUTTON_HEIGHT, paddingHorizontal: 0, flexGrow: 0 });
-  assert.deepEqual(buttonBox({ glyphAlone: true, wide: true }), { width: BUTTON_HEIGHT, paddingHorizontal: 0, flexGrow: 0 });
+  assert.deepEqual(buttonBox({ glyphAlone: true }), { width: BUTTON_HEIGHT, paddingHorizontal: 0 });
+  assert.deepEqual(buttonBox({ glyphAlone: true, wide: true }), { width: BUTTON_HEIGHT, paddingHorizontal: 0 });
 });
 
-test("a worded button keeps its padding and grows unless it may not", () => {
-  assert.deepEqual(buttonBox({ glyphAlone: false }), { paddingHorizontal: 16, flexGrow: 1 });
-  assert.deepEqual(buttonBox({ glyphAlone: false, wide: false }), { paddingHorizontal: 16, flexGrow: 0 });
+test("a worded button is as wide as its words, with less padding where its row is short of room", () => {
+  assert.deepEqual(buttonBox({ glyphAlone: false }), { paddingHorizontal: 16, flexGrow: undefined });
+  assert.deepEqual(buttonBox({ glyphAlone: false, fit: "tight" }), { paddingHorizontal: 8, flexGrow: undefined });
+});
+
+test("only the answers of the preview grow along their row", () => {
+  assert.equal(buttonBox({ glyphAlone: false, wide: true }).flexGrow, 1);
+  const growing = sources(SRC).filter((file) => /<(Confirm)?Button\b[^>]*\swide\b/.test(readFileSync(file, "utf8")));
+  assert.deepEqual(growing.map((file) => file.slice(SRC.length + 1)), [join("screens", "Plan.tsx")]);
 });
 
 test("a snug row keeps its narrow buttons", () => {
-  assert.deepEqual(buttonBox({ glyphAlone: true, snug: true, wide: false }), { paddingHorizontal: 8, flexGrow: 0 });
+  assert.deepEqual(buttonBox({ glyphAlone: true, snug: true }), { paddingHorizontal: 8, flexGrow: undefined });
 });
 
 test("More is always the glyph alone, whatever the card passes", () => {
   const menu = readFileSync(join(SRC, "CardMenu.tsx"), "utf8");
   const more = /<Button label=\{t\("more\.title"\)\}[^>]*\/>/.exec(menu)?.[0] ?? "";
   assert.match(more, /\bglyphOnly(?!=)/);
-});
-
-test("on the job page Run now stands at its own width beside More", () => {
-  const page = readFileSync(join(SRC, "screens", "JobLive.tsx"), "utf8");
-  const run = page.slice(page.indexOf('label={job.running ? t("jobs.cancelRun")'), page.indexOf("<CardMenu items={menu} />"));
-  assert.match(run, /wide=\{false\}/);
 });
 
 function sources(dir: string): string[] {

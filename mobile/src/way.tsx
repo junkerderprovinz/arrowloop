@@ -215,7 +215,6 @@ export function WayButton({
       <Button
         label={name}
         hue={0}
-        wide={false}
         mark={() => <WayGlyph way={way} color={lit} />}
         onPress={() => onChange(NEXT[way])}
       />

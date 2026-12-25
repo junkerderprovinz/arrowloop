@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
-    "@glimstone/core": "5.3.5",
+    "@glimstone/core": "5.3.6",
     "@react-native-async-storage/async-storage": "^3.1.1",
     "@react-native-community/datetimepicker": "9.1.0",
     "@react-navigation/bottom-tabs": "^7.18.18",
@@ -40,6 +40,7 @@
     "zod": "4.6.7",
     "glob": "15.0.5",
     "minimatch": "11.0.13",
-    "plist": "5.0.1"
+    "plist": "5.0.1",
+    "css-select": "7.0.0"
   }
 }

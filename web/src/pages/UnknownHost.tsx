@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { IconRetry } from '../components/glyphs'
 import { LOGO_GOLD, LogoMark } from '../components/LogoMark'
 import { Button } from '../lib/glimstone/Button'
+import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { useT } from '../lib/i18n'
 import { cardText } from '../lib/signInWords'
 import { followDevice, storedTheme } from '../lib/themeSetting'
@@ -53,7 +54,10 @@ export function UnknownHost({ host, onAgain }: { host: string; onAgain: () => Pr
           <p className="text-body text-stone-text">{t('hosts.why')}</p>
           <p className="break-words text-body text-stone-text">{t('hosts.how', { host })}</p>
           <div className="flex flex-col gap-1.5">
-            <p className="text-subline text-stone-textSub">{t('hosts.command')}</p>
+            <span className="glim-eyebrow flex items-center gap-1.5">
+              {t('hosts.command')}
+              <InfoBubble tip={t('hosts.commandHint')} />
+            </span>
             <CopyField
               value={`arrowloop allow-host ${host}`}
               label={t('hosts.command')}

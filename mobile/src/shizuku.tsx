@@ -90,18 +90,17 @@ function Step({ step, getting, onPress }: { step: ShizukuStep; getting: string; 
     case "connected":
       return <Badge label={t(shizukuStatus("ready"))} tone="ok" />;
     case "get":
-      return <Button label={getting} glyph="IconDownload" wide={false} onPress={onPress} />;
+      return <Button label={getting} glyph="IconDownload" onPress={onPress} />;
     case "open":
       return (
         <Button
           label={t("action.open")}
           mark={(ink) => <Pointing forward color={ink} size={GLYPH} />}
-          wide={false}
           onPress={onPress}
         />
       );
     default:
-      return <Button label={t("phone.shizukuConnect")} glyph="IconLink" wide={false} onPress={onPress} />;
+      return <Button label={t("phone.shizukuConnect")} glyph="IconLink" onPress={onPress} />;
   }
 }
 

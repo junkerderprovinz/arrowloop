@@ -2,12 +2,13 @@ import { useRoute, type RouteProp } from "@react-navigation/native";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, AppState, PermissionsAndroid, StyleSheet, Text, View } from "react-native";
 import { api } from "../api";
+import { ButtonRow } from "../buttonRow";
 import { engine, type WifiReading } from "../engine";
 import { Field, Refusal } from "../fields";
 import { useT, type TranslationKey } from "../i18n";
 import type { MoreStack } from "../nav";
 import { space, text } from "../theme";
-import { Body, Button, Caption, Empty, Page, Section, useTheme } from "../ui";
+import { Body, Button, Caption, ConfirmButton, Empty, Page, Section, useTheme } from "../ui";
 import { wifiAccessNote, withWifi, type WifiStep } from "../vpn";
 import { errorText } from "../../../web/src/lib/errorText";
 import { tunnelName, type VpnState } from "../../../web/src/lib/vpn";
@@ -114,7 +115,9 @@ export function VpnWifi() {
       <View accessibilityLiveRegion="polite" style={styles.note}>
         {note ? <Body>{note.said}</Body> : null}
         {note?.step ? (
-          <Button label={t(note.step.label)} labelKey={note.step.label} onPress={() => void take(note.step!)} />
+          <ButtonRow>
+            <Button label={t(note.step.label)} labelKey={note.step.label} onPress={() => void take(note.step!)} />
+          </ButtonRow>
         ) : null}
       </View>
 
@@ -124,19 +127,19 @@ export function VpnWifi() {
             <Text style={[styles.name, { color: p.text }]} numberOfLines={1}>
               {wifi}
             </Text>
-            <Button
+            <ConfirmButton
               label={t("edit.remove")}
               labelKey="edit.remove"
               glyphOnly
-              wide={false}
+              verb="remove"
               spoken={`${t("edit.remove")}: ${wifi}`}
-              onPress={() => void save(list.filter((x) => x !== wifi))}
+              onConfirm={() => save(list.filter((x) => x !== wifi))}
             />
           </View>
         ))}
         <Field label={t("vpn.wifi.field")} hint={t("vpn.wifi.fieldHint")} value={typed} onChange={setTyped} />
         {/* The control that goes ahead sits on the right. */}
-        <View style={styles.actions}>
+        <ButtonRow>
           <Button
             label={t("vpn.wifi.addCurrent")}
             labelKey="vpn.wifi.addCurrent"
@@ -150,7 +153,7 @@ export function VpnWifi() {
             disabled={typed.trim() === "" || list.includes(typed.trim())}
             onPress={() => void add(typed)}
           />
-        </View>
+        </ButtonRow>
       </Section>
 
       <View accessibilityLiveRegion="polite">{error ? <Refusal text={error} /> : null}</View>
@@ -162,5 +165,4 @@ const styles = StyleSheet.create({
   note: { gap: space.sm },
   row: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingVertical: space.xs },
   name: { flex: 1, minWidth: 0, fontSize: text.body },
-  actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: space.sm },
 });

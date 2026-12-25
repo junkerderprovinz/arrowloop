@@ -1,3 +1,4 @@
+import { watchButtonRowFit } from '@glimstone/core'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { CheckPanel } from '../components/CheckPanel'
@@ -302,7 +303,7 @@ export function JobHead({
         {/* The jobs page rather than history.back(), which leaves the app when
             the page was opened from a bookmark. */}
         {narrow ? (
-          <HeadIcon label={t('preview.back')} edge="start" onClick={back}>
+          <HeadIcon label={t('preview.back')} onClick={back}>
             <IconBack />
           </HeadIcon>
         ) : (
@@ -347,7 +348,7 @@ export function JobHead({
       <span className="flex shrink-0 items-center">
         <JobStatusLine job={job} status={status} heldFinding={heldFinding} noteFinding={noteFinding} />
       </span>
-      <span className="flex max-w-full flex-wrap items-center justify-end gap-2">{actions}</span>
+      <span ref={watchButtonRowFit} className="glim-button-row max-w-full gap-2">{actions}</span>
     </div>
   )
 }

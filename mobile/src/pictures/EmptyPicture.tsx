@@ -4,15 +4,10 @@ import { SvgXml } from "react-native-svg";
 import { useMotion } from "../motion";
 import { useAppearance } from "../settings";
 import type { Theme } from "../ui";
-import { ART_MOTION, artPalette, DRIFT, idleOf, layerOf, ORBIT_RADIUS, partXml, PICTURE_WIDTH, popDelay, VIEW, type ArtMotion, type Moving } from "./drawing";
+import { ART_MOTION, artPalette, DRIFT, idleOf, layerOf, ORBIT_RADIUS, partXml, popDelay, VIEW, type ArtMotion, type Moving } from "./drawing";
 import { DRAWINGS } from "./drawings";
 
 export type PictureKind = keyof typeof DRAWINGS;
-
-const WIDTH = PICTURE_WIDTH;
-const HEIGHT = (PICTURE_WIDTH * VIEW.height) / VIEW.width;
-/** Points per unit of the picture. */
-const K = WIDTH / VIEW.width;
 
 // GlimStone's ease for a picture coming together, cubic-bezier(.16, 1, .3, 1).
 const SETTLE = Easing.bezier(0.16, 1, 0.3, 1);
@@ -24,7 +19,10 @@ const SWAY = Easing.bezier(0.37, 0, 0.63, 1);
  * the yellow plus or mark and the sparks pop on later layers, then the plus
  * drifts and the sparks circle. At off it stands still.
  */
-export function EmptyPicture({ kind, theme: t }: { kind: PictureKind; theme: Theme }) {
+export function EmptyPicture({ kind, height, theme: t }: { kind: PictureKind; height: number; theme: Theme }) {
+  /** Points per unit of the picture. */
+  const k = height / VIEW.height;
+  const width = k * VIEW.width;
   const { intensity } = useMotion();
   const oled = useAppearance().oled && t.scheme === "dark";
   const m = ART_MOTION[intensity];
@@ -67,30 +65,30 @@ export function EmptyPicture({ kind, theme: t }: { kind: PictureKind; theme: The
     : [];
 
   return (
-    <View style={styles.box} accessible={false} importantForAccessibility="no-hide-descendants">
+    <View style={{ width, height }} accessible={false} importantForAccessibility="no-hide-descendants">
       <Animated.View style={[StyleSheet.absoluteFill, { transform: scene }]}>
-        <Depth layer={layerOf("body")} clock={clock} m={m}>
-          <SvgXml xml={xml(d.body)} width={WIDTH} height={HEIGHT} />
+        <Depth layer={layerOf("body")} clock={clock} m={m} k={k}>
+          <SvgXml xml={xml(d.body)} width={width} height={height} />
         </Depth>
         {d.detail ? (
-          <Depth layer={layerOf("detail")} clock={clock} m={m}>
-            <SvgXml xml={xml(d.detail)} width={WIDTH} height={HEIGHT} />
+          <Depth layer={layerOf("detail")} clock={clock} m={m} k={k}>
+            <SvgXml xml={xml(d.detail)} width={width} height={height} />
           </Depth>
         ) : null}
         {accent ? (
-          <Depth layer={layerOf("accent")} clock={clock} m={m}>
-            <Pop part={accent} layer={layerOf("accent")} clock={clock} m={m}>
-              <Idle part={accent} layer={layerOf("accent")} m={m} kind="drift">
-                <SvgXml xml={xml(accent.markup)} width={WIDTH} height={HEIGHT} />
+          <Depth layer={layerOf("accent")} clock={clock} m={m} k={k}>
+            <Pop part={accent} layer={layerOf("accent")} clock={clock} m={m} k={k}>
+              <Idle part={accent} layer={layerOf("accent")} m={m} k={k} kind="drift">
+                <SvgXml xml={xml(accent.markup)} width={width} height={height} />
               </Idle>
             </Pop>
           </Depth>
         ) : null}
-        {d.motes.map((mote, k) => (
-          <Depth key={k} layer={layerOf("mote", k)} clock={clock} m={m}>
-            <Pop part={mote} layer={layerOf("mote", k)} clock={clock} m={m}>
-              <Idle part={mote} layer={layerOf("mote", k)} m={m} kind="orbit">
-                <SvgXml xml={xml(mote.markup)} width={WIDTH} height={HEIGHT} />
+        {d.motes.map((mote, i) => (
+          <Depth key={i} layer={layerOf("mote", i)} clock={clock} m={m} k={k}>
+            <Pop part={mote} layer={layerOf("mote", i)} clock={clock} m={m} k={k}>
+              <Idle part={mote} layer={layerOf("mote", i)} m={m} k={k} kind="orbit">
+                <SvgXml xml={xml(mote.markup)} width={width} height={height} />
               </Idle>
             </Pop>
           </Depth>
@@ -111,34 +109,34 @@ function span<T extends number | string>(clock: Animated.Value, from: number, to
 }
 
 /** A part rising from its depth, deeper layers from further, as GlimStone's glim-art-depth. */
-function Depth({ layer, clock, m, children }: { layer: number; clock: Animated.Value; m: ArtMotion; children: ReactNode }) {
+function Depth({ layer, clock, m, k, children }: { layer: number; clock: Animated.Value; m: ArtMotion; k: number; children: ReactNode }) {
   if (!m.dur) return <View style={StyleSheet.absoluteFill}>{children}</View>;
   const end = m.dur * 2;
   const style = {
     opacity: span(clock, 0, end * 0.4, [0, 1], Easing.linear),
     transform: [
-      { translateX: span(clock, 0, end, [-layer * m.depth * WIDTH, 0], SETTLE) },
-      { translateY: span(clock, 0, end, [layer * m.depth * 0.7 * HEIGHT, 0], SETTLE) },
+      { translateX: span(clock, 0, end, [-layer * m.depth * k * VIEW.width, 0], SETTLE) },
+      { translateY: span(clock, 0, end, [layer * m.depth * 0.7 * k * VIEW.height, 0], SETTLE) },
     ],
   };
   return <Animated.View style={[StyleSheet.absoluteFill, style]}>{children}</Animated.View>;
 }
 
 /** A part springing up from small about its own middle once the picture has mostly landed. */
-function Pop({ part, layer, clock, m, children }: { part: Moving; layer: number; clock: Animated.Value; m: ArtMotion; children: ReactNode }) {
+function Pop({ part, layer, clock, m, k, children }: { part: Moving; layer: number; clock: Animated.Value; m: ArtMotion; k: number; children: ReactNode }) {
   if (!m.dur) return <View style={StyleSheet.absoluteFill}>{children}</View>;
   const from = popDelay(layer, m);
   const spring = m.idle >= 1 ? Easing.out(Easing.back(1.7)) : SETTLE;
   const style = {
     opacity: span(clock, from, from + m.dur / 3, [0, 1], Easing.out(Easing.quad)),
-    transformOrigin: [part.at[0] * K, part.at[1] * K, 0],
+    transformOrigin: [part.at[0] * k, part.at[1] * k, 0],
     transform: [{ scale: span(clock, from, from + m.dur, [0.4, 1], spring) }],
   };
   return <Animated.View style={[StyleSheet.absoluteFill, style]}>{children}</Animated.View>;
 }
 
 /** The plus or mark drifting round a small ellipse, or a spark circling a point below it. */
-function Idle({ part, layer, m, kind, children }: { part: Moving; layer: number; m: ArtMotion; kind: "drift" | "orbit"; children: ReactNode }) {
+function Idle({ part, layer, m, k, kind, children }: { part: Moving; layer: number; m: ArtMotion; k: number; kind: "drift" | "orbit"; children: ReactNode }) {
   const phase = useRef(new Animated.Value(0)).current;
   const { from, round } = idleOf(layer, m, kind);
   const moving = m.dur > 0 && m.idle > 0;
@@ -157,17 +155,13 @@ function Idle({ part, layer, m, kind, children }: { part: Moving; layer: number;
     kind === "drift"
       ? {
           transform: [
-            { translateX: phase.interpolate({ inputRange: [0, 0.25, 0.75, 1], outputRange: [0, 1, -1, 0].map((v) => v * DRIFT.x * m.idle * K) }) },
-            { translateY: phase.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, DRIFT.y * m.idle * K, 0], easing: SWAY }) },
+            { translateX: phase.interpolate({ inputRange: [0, 0.25, 0.75, 1], outputRange: [0, 1, -1, 0].map((v) => v * DRIFT.x * m.idle * k) }) },
+            { translateY: phase.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, DRIFT.y * m.idle * k, 0], easing: SWAY }) },
           ],
         }
       : {
-          transformOrigin: [part.at[0] * K, (part.at[1] + ORBIT_RADIUS * m.idle) * K, 0],
+          transformOrigin: [part.at[0] * k, (part.at[1] + ORBIT_RADIUS * m.idle) * k, 0],
           transform: [{ rotate: phase.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] }) }],
         };
   return <Animated.View style={[StyleSheet.absoluteFill, style]}>{children}</Animated.View>;
 }
-
-const styles = StyleSheet.create({
-  box: { width: WIDTH, height: HEIGHT },
-});

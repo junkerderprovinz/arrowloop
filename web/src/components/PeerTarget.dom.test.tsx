@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { useState } from 'react'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { api, type ConnectInfo } from '../lib/api'
@@ -63,16 +63,20 @@ describe('the paired-device target form', () => {
     expect(screen.queryByText(/cannot be reached right now/)).toBeNull()
   })
 
-  it('says how to pair when there is no other device', async () => {
+  it('leads to the pairing page when there is no other device', async () => {
     vi.spyOn(api, 'connect').mockResolvedValue({ ...group, members: [], away: [] })
     render(<Form />)
-    expect(await screen.findByText(/No other device is paired with this one yet/)).toBeTruthy()
+    expect(await screen.findByText('No other device is paired yet')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Pairing' }))
+    expect(window.location.pathname).toBe('/settings/pairing')
   })
 
-  it('says so when the device shares no folder', async () => {
+  it('asks a device that shares no folder again', async () => {
     vi.spyOn(api, 'connect').mockResolvedValue(group)
-    vi.spyOn(api, 'instanceShares').mockResolvedValue([])
+    vi.spyOn(api, 'instanceShares').mockResolvedValueOnce([]).mockResolvedValue([{ id: 'photos', name: 'Photos' }])
     render(<Form start={{ member: 'bravo-id' }} />)
-    expect(await screen.findByText(/This device shares no folder yet/)).toBeTruthy()
+    expect(await screen.findByText('This device shares no folder yet')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }))
+    expect(await screen.findByRole('combobox', { name: 'Shared folder' })).toBeTruthy()
   })
 })

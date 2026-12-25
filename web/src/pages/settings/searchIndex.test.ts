@@ -32,43 +32,43 @@ describe('the settings search', () => {
   })
 
   it('finds a page by the name it carried before', () => {
-    const [first] = search(buildItems(t, settingsTiles(true)), 'engine')
+    const [first] = search(buildItems(t, settingsTiles(true), 'en'), 'engine')
     expect(first?.item).toMatchObject({ tile: 'sync', former: true })
   })
 
   it('finds the Apps tile by the name App it carried before', () => {
-    const hits = search(buildItems(t, settingsTiles(true)), 'App')
+    const hits = search(buildItems(t, settingsTiles(true), 'en'), 'App')
     expect(hits.some((h) => h.item.tile === 'apps' && h.item.former)).toBe(true)
   })
 
   it('finds a card by the title it carried before and leads to it', () => {
-    const [first] = search(buildItems(t, settingsTiles(true)), 'back up your settings')
+    const [first] = search(buildItems(t, settingsTiles(true), 'en'), 'back up your settings')
     expect(first?.item).toMatchObject({ tile: 'general', former: true, cardName: 'Automatic backups' })
   })
 
   it('finds the shared lists under the name they carried as exclude lists', () => {
-    const [first] = search(buildItems(t, settingsTiles(true)), 'shared exclude lists')
+    const [first] = search(buildItems(t, settingsTiles(true), 'en'), 'shared exclude lists')
     expect(first?.item).toMatchObject({ tile: 'sync', former: true, cardName: 'Shared lists' })
   })
 
   it('finds a setting by a word that only its explanation holds', () => {
-    const hits = search(buildItems(t, settingsTiles(true)), 'relative name')
+    const hits = search(buildItems(t, settingsTiles(true), 'en'), 'relative name')
     expect(hits[0]).toMatchObject({ inHint: true, item: { name: 'Run log file', tile: 'general' } })
   })
 
   it('finds the VPN under Integrations', () => {
-    const [first] = search(buildItems(t, settingsTiles(true, true, true)), 'WireGuard')
+    const [first] = search(buildItems(t, settingsTiles(true, true, true), 'en'), 'WireGuard')
     expect(first?.item).toMatchObject({ tile: 'integrations', name: 'VPN' })
   })
 
   it('finds the fortress under Pairing and the shared folders under Targets', () => {
-    const items = buildItems(t, settingsTiles(true, true, false))
+    const items = buildItems(t, settingsTiles(true, true, false), 'en')
     expect(search(items, 'fortress')[0]?.item).toMatchObject({ tile: 'pairing', name: 'Fortress' })
     expect(search(items, 'shared folders')[0]?.item).toMatchObject({ tile: 'targets', name: 'Shared folders' })
   })
 
   it('leaves out the tiles this build does not offer', () => {
-    const tiles = new Set(buildItems(t, settingsTiles(false)).map((i) => i.tile))
+    const tiles = new Set(buildItems(t, settingsTiles(false), 'en').map((i) => i.tile))
     expect(tiles.has('security')).toBe(false)
   })
 })

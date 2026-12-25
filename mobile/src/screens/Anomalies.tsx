@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { api, type Job } from "../api";
+import { ButtonRow } from "../buttonRow";
 import { LearningRings } from "../learningRings";
 import { Tiles } from "../tiles";
 import { clock } from "../clock";
@@ -158,7 +159,7 @@ export function Anomalies() {
       {job ? (
         <View style={styles.chip}>
           <Caption>{t("list.onlyJob", { job })}</Caption>
-          <Button label={t("list.everyJob")} glyph="IconClose" wide={false} onPress={() => setJob("")} />
+          <Button label={t("list.everyJob")} glyph="IconClose" onPress={() => setJob("")} />
         </View>
       ) : null}
 
@@ -173,7 +174,7 @@ export function Anomalies() {
       {open.length === 0 ? (
         <Empty art="anomalies" title={t("anomaly.none")} />
       ) : shown.length === 0 ? (
-        <Empty art="anomalies" title={t("anomaly.noneShown")} />
+        <Empty art="nothing" title={t("anomaly.noneShown")} />
       ) : null}
 
       {shown.map((f) => (
@@ -197,12 +198,14 @@ export function Anomalies() {
 
       {/* What was closed lives in History, which logs what happened. */}
       {closed.length > 0 ? (
-        <Button
-          label={t("anomalies.closedInHistory")}
-          labelKey="anomalies.closedInHistory"
-          glyph="IconHistory"
-          onPress={() => nav.getParent()?.navigate("HistoryTab", { screen: "RunList", params: { mode: "findings" } })}
-        />
+        <ButtonRow>
+          <Button
+            label={t("anomalies.closedInHistory")}
+            labelKey="anomalies.closedInHistory"
+            glyph="IconHistory"
+            onPress={() => nav.getParent()?.navigate("HistoryTab", { screen: "RunList", params: { mode: "findings" } })}
+          />
+        </ButtonRow>
       ) : null}
     </Page>
   );
@@ -334,7 +337,7 @@ function FindingCard({
           ) : null}
         </>
       ) : null}
-      <View style={styles.answers}>
+      <ButtonRow>
         {more ? (
           <Button
             label={t(expanded ? "anomaly.showLess" : "anomaly.showMore")}
@@ -343,7 +346,7 @@ function FindingCard({
           />
         ) : null}
         {answers}
-      </View>
+      </ButtonRow>
       <View style={styles.hints}>
         {f.held ? (
           <InfoBubble tip={`${t("anomaly.run")}: ${t("anomaly.runHint")}\n\n${t("anomaly.restore")}: ${t("anomaly.restoreHint")}`} />
@@ -387,12 +390,6 @@ const styles = StyleSheet.create({
   },
   files: {
     gap: 2,
-  },
-  answers: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "flex-end",
-    gap: space.sm,
   },
   hints: {
     flexDirection: "row",

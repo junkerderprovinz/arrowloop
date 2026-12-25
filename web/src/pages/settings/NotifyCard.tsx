@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { watchButtonRowFit } from '@glimstone/core'
 import { SERVICE_MARKS } from '@glimstone/core/serviceMarks'
-import { ConnectionRow } from '@glimstone/react/ConnectionRow'
 import { PickerWindow, type PickerItem } from '@glimstone/react/PickerWindow'
 
+import { AskButton } from '../../components/AskButton'
 import { BRAND_TILES, IconShoutrrr } from '../../components/brandGlyphs'
 import { newOnMark, tileMark } from '../../components/brandMarks'
+import { ConnectionRow } from '../../components/ConnectionRow'
 import { Dialog } from '../../components/Dialog'
 import { Choice, FieldRow, Lines, NumberField, Text } from '../../components/Field'
 import { IconAdd, IconLink, IconMail } from '../../components/glyphs'
@@ -17,7 +19,7 @@ import { Button } from '../../lib/glimstone/Button'
 import { Card } from '../../lib/glimstone/Card'
 import { useT, type TranslationKey } from '../../lib/i18n'
 import { KINDS, newChannel, sends, type Channel, type Kind, type Notify, type When } from '../../lib/notify'
-import { SecretRow, SettingsRow } from './rows'
+import { SecretRow } from './rows'
 
 /** The services' own names, which no language translates. */
 const BRANDS: Partial<Record<Kind, string>> = {
@@ -104,11 +106,11 @@ const WHEN: Record<When, TranslationKey> = {
 }
 
 /**
- * Where messages go: one connection row per channel, as many as somebody
- * wants, each saying when it sends, with a test and its settings in a window
- * of their own: its switch, its "when" and its fields, which fold away while
- * it is off. A channel just added opens there. The secrets stay on the server
- * and show as Saved.
+ * Where messages go: one tile per channel, as many as somebody wants, each
+ * saying when it sends, with a test and its settings in a window of their own:
+ * its switch, its "when" and its fields, which fold away while it is off. A
+ * new channel fills in the same window before it joins the others. The secrets
+ * stay on the server and show as Saved.
  */
 export function NotifyCard({
   notify,
@@ -123,6 +125,7 @@ export function NotifyCard({
   const [jobs, setJobs] = useState<string[]>([])
   const [choosing, setChoosing] = useState(false)
   const [editing, setEditing] = useState<string | null>(null)
+  const [added, setAdded] = useState<Channel | null>(null)
   useEffect(() => {
     api
       .jobs()
@@ -138,21 +141,25 @@ export function NotifyCard({
     <Card title={t('settings.notifications')} hueIndex={hueIndex}>
       {channels.length === 0 && <Empty art="notify">{t('notify.empty')}</Empty>}
 
-      {channels.map((c, i) => (
-        <ChannelRow
-          key={c.id}
-          channel={c}
-          label={c.name?.trim() || kindLabel(c.kind)}
-          hue={i}
-          hueIndex={hueIndex}
-          jobs={jobs}
-          editing={editing === c.id}
-          onEdit={() => setEditing(c.id)}
-          onClose={() => setEditing(null)}
-          onChange={(next) => setChannels(channels.map((other) => (other.id === c.id ? next : other)))}
-          onRemove={() => setChannels(channels.filter((other) => other.id !== c.id))}
-        />
-      ))}
+      {channels.length > 0 && (
+        <div className="glim-notify-tiles">
+          {channels.map((c, i) => (
+            <ChannelRow
+              key={c.id}
+              channel={c}
+              label={c.name?.trim() || kindLabel(c.kind)}
+              hue={i}
+              hueIndex={hueIndex}
+              jobs={jobs}
+              editing={editing === c.id}
+              onEdit={() => setEditing(c.id)}
+              onClose={() => setEditing(null)}
+              onChange={(next) => setChannels(channels.map((other) => (other.id === c.id ? next : other)))}
+              onRemove={() => setChannels(channels.filter((other) => other.id !== c.id))}
+            />
+          ))}
+        </div>
+      )}
 
       <div className="glim-empty-foot" data-new="notify-tiles" data-new-way="notify-add">
         <Button label={t('notify.add')} labelKey="notify.add" glyph={<IconAdd />} onClick={() => setChoosing(true)} />
@@ -161,12 +168,42 @@ export function NotifyCard({
         <ChannelPicker
           kindLabel={kindLabel}
           onPick={(kind) => {
-            const added = newChannel(kind, channels)
             setChoosing(false)
-            setChannels([...channels, added])
-            setEditing(added.id)
+            setAdded(newChannel(kind, channels))
           }}
           onClose={() => setChoosing(false)}
+        />
+      )}
+      {added && (
+        <ChannelWindow
+          channel={added}
+          label={added.name?.trim() || kindLabel(added.kind)}
+          hue={channels.length}
+          hueIndex={hueIndex}
+          jobs={jobs}
+          onChange={setAdded}
+          onClose={() => setAdded(null)}
+          footer={
+            <>
+              <Button
+                label={t('preview.back')}
+                labelKey="preview.back"
+                onClick={() => {
+                  setAdded(null)
+                  setChoosing(true)
+                }}
+              />
+              <Button
+                label={t('edit.save')}
+                labelKey="edit.save"
+                tone="accent"
+                onClick={() => {
+                  setChannels([...channels, added])
+                  setAdded(null)
+                }}
+              />
+            </>
+          }
         />
       )}
     </Card>
@@ -242,10 +279,6 @@ function ChannelRow({
   onRemove: () => void
 }) {
   const { t } = useT()
-  const set = (next: Partial<Channel>) => onChange({ ...c, ...next })
-  const check = c.kind === 'healthchecks'
-  // A check has no "when" of its own beyond never, so its switch is both.
-  const on = check ? sends(c) : c.enabled
   const test = useChannelTest(c)
 
   return (
@@ -256,49 +289,83 @@ function ChannelRow({
       test={test.state}
       text={{ test: t('notify.test'), edit: t('action.edit'), remove: t('edit.remove') }}
       labelKeys={{ test: 'notify.test', edit: 'action.edit', remove: 'edit.remove' }}
-      onTest={on ? test.send : undefined}
+      onTest={switchedOn(c) ? test.send : undefined}
       onEdit={onEdit}
       onRemove={onRemove}
     >
       {test.reason && <p className="glim-connection-status">{test.reason}</p>}
-      {editing && (
-        <Dialog title={label} hint={t(HINTS[c.kind])} hueIndex={hueIndex} width="wide" onClose={onClose}>
-          <div className="flex flex-col gap-4">
-            <ToggleRow
-              label={t('notify.use')}
-              checked={on}
-              onChange={(next) => set(check ? { enabled: next, on: next ? 'always' : c.on } : { enabled: next })}
-              hueIndex={hue}
-            />
-            {on && (
-              <>
-                <FieldRow label={t('notify.name')}>
-                  <Text value={c.name ?? ''} onChange={(name) => set({ name })} placeholder={label} label={t('notify.name')} />
-                </FieldRow>
-                {!check && (
-                  <SettingsRow label={t('notify.when')} hint={t('notify.onHint')}>
-                    <Selector<When>
-                      scale="small"
-                      low
-                      hug
-                      label={t('notify.when')}
-                      value={c.on ?? 'failure'}
-                      onChange={(on) => set({ on })}
-                      options={[
-                        { value: 'never', label: t('notify.whenNever') },
-                        { value: 'failure', label: t('notify.whenFailure') },
-                        { value: 'always', label: t('notify.whenAlways') },
-                      ]}
-                    />
-                  </SettingsRow>
-                )}
-                <Fields channel={c} set={set} jobs={jobs} />
-              </>
-            )}
-          </div>
-        </Dialog>
-      )}
+      {editing && <ChannelWindow channel={c} label={label} hue={hue} hueIndex={hueIndex} jobs={jobs} onChange={onChange} onClose={onClose} />}
     </ConnectionRow>
+  )
+}
+
+/** Whether a channel is on. A check has no "when" of its own beyond never, so its switch is both. */
+function switchedOn(c: Channel): boolean {
+  return c.kind === 'healthchecks' ? sends(c) : c.enabled
+}
+
+/** A channel's switch, "when" and fields, for one that is there or one about to join. */
+function ChannelWindow({
+  channel: c,
+  label,
+  hue,
+  hueIndex,
+  jobs,
+  onChange,
+  onClose,
+  footer,
+}: {
+  channel: Channel
+  label: string
+  hue: number
+  hueIndex: number
+  jobs: string[]
+  onChange: (next: Channel) => void
+  onClose: () => void
+  /** Left out where every change is kept as it is made. */
+  footer?: ReactNode
+}) {
+  const { t } = useT()
+  const set = (next: Partial<Channel>) => onChange({ ...c, ...next })
+  const check = c.kind === 'healthchecks'
+  const on = switchedOn(c)
+
+  return (
+    <Dialog title={label} hint={t(HINTS[c.kind])} hueIndex={hueIndex} width="wide" closeOnBackdrop={!footer} onClose={onClose} footer={footer}>
+      <div className="flex flex-col gap-4">
+        <ToggleRow
+          label={t('notify.use')}
+          checked={on}
+          onChange={(next) => set(check ? { enabled: next, on: next ? 'always' : c.on } : { enabled: next })}
+          hueIndex={hue}
+        />
+        {on && (
+          <>
+            <FieldRow label={t('notify.name')}>
+              <Text value={c.name ?? ''} onChange={(name) => set({ name })} placeholder={label} label={t('notify.name')} />
+            </FieldRow>
+            {!check && (
+              <FieldRow label={t('notify.when')} hint={t('notify.onHint')}>
+                <Selector<When>
+                  scale="small"
+                  low
+                  hug
+                  label={t('notify.when')}
+                  value={c.on ?? 'failure'}
+                  onChange={(on) => set({ on })}
+                  options={[
+                    { value: 'never', label: t('notify.whenNever') },
+                    { value: 'failure', label: t('notify.whenFailure') },
+                    { value: 'always', label: t('notify.whenAlways') },
+                  ]}
+                />
+              </FieldRow>
+            )}
+            <Fields channel={c} set={set} jobs={jobs} />
+          </>
+        )}
+      </div>
+    </Dialog>
   )
 }
 
@@ -339,12 +406,12 @@ function Fields({ channel: c, set, jobs }: { channel: Channel; set: (next: Parti
         <>
           <SecretRow label={t('notify.address')} value={g.url} onChange={(url) => set({ gotify: { ...g, url } })} placeholder="https://gotify.example.org" />
           <SecretRow label={t('notify.token')} hint={t('notify.tokenHint')} value={g.token ?? ''} onChange={(token) => set({ gotify: { ...g, token } })} />
-          <SettingsRow label={t('notify.priorityFailure')}>
+          <FieldRow label={t('notify.priorityFailure')}>
             <NumberField value={g.priorityFailure ?? 8} min={0} max={10} label={t('notify.priorityFailure')} onChange={(v) => set({ gotify: { ...g, priorityFailure: v } })} />
-          </SettingsRow>
-          <SettingsRow label={t('notify.prioritySuccess')}>
+          </FieldRow>
+          <FieldRow label={t('notify.prioritySuccess')}>
             <NumberField value={g.prioritySuccess ?? 5} min={0} max={10} label={t('notify.prioritySuccess')} onChange={(v) => set({ gotify: { ...g, prioritySuccess: v } })} />
-          </SettingsRow>
+          </FieldRow>
         </>
       )
     }
@@ -444,7 +511,7 @@ function MailFields({ channel: c, set }: { channel: Channel; set: (next: Partial
       <FieldRow label={t('notify.smtpHost')}>
         <Text value={s.host} onChange={(host) => setSmtp({ host })} placeholder="mail.example.org" label={t('notify.smtpHost')} mono />
       </FieldRow>
-      <SettingsRow label={t('notify.smtpTls')}>
+      <FieldRow label={t('notify.smtpTls')}>
         <Selector<'starttls' | 'tls' | 'none'>
           scale="small"
           low
@@ -458,8 +525,8 @@ function MailFields({ channel: c, set }: { channel: Channel; set: (next: Partial
             { value: 'none', label: t('notify.tlsNone') },
           ]}
         />
-      </SettingsRow>
-      <SettingsRow label={t('notify.smtpPort')}>
+      </FieldRow>
+      <FieldRow label={t('notify.smtpPort')}>
         <NumberField
           value={s.port || (s.tls === 'tls' ? 465 : 587)}
           min={1}
@@ -467,7 +534,7 @@ function MailFields({ channel: c, set }: { channel: Channel; set: (next: Partial
           label={t('notify.smtpPort')}
           onChange={(port) => setSmtp({ port })}
         />
-      </SettingsRow>
+      </FieldRow>
       <FieldRow label={t('notify.smtpUser')}>
         <Text value={s.username ?? ''} onChange={(username) => setSmtp({ username })} label={t('notify.smtpUser')} mono />
       </FieldRow>
@@ -491,7 +558,7 @@ function WebhookFields({ channel: c, set }: { channel: Channel; set: (next: Part
   return (
     <>
       <SecretRow label={t('notify.address')} value={w.url} onChange={(url) => setHook({ url })} placeholder="https://hooks.example.org/in" />
-      <SettingsRow label={t('notify.method')}>
+      <FieldRow label={t('notify.method')}>
         <Selector<'POST' | 'PUT' | 'GET'>
           scale="small"
           low
@@ -505,47 +572,88 @@ function WebhookFields({ channel: c, set }: { channel: Channel; set: (next: Part
             { value: 'GET', label: 'GET' },
           ]}
         />
-      </SettingsRow>
+      </FieldRow>
+      {/* A header often carries a key, so every value is kept like a token. */}
       {Object.keys(headers)
         .sort()
         .map((name) => (
-          <div key={name} className="flex items-end gap-2">
-            <div className="min-w-0 flex-1">
-              {/* A header often carries a key, so every value is kept like a token. */}
-              <SecretRow label={name} value={headers[name]} onChange={(v) => setHook({ headers: { ...headers, [name]: v } })} />
-            </div>
-            <Button
-              label={t('edit.remove')}
-              labelKey="edit.remove"
-              onClick={() => {
+          <SecretRow key={name} label={name} value={headers[name]} onChange={(v) => setHook({ headers: { ...headers, [name]: v } })}>
+            <RemoveEntry
+              onRemove={() => {
                 const rest = { ...headers }
                 delete rest[name]
                 setHook({ headers: rest })
               }}
             />
-          </div>
+          </SecretRow>
         ))}
-      <div className="flex flex-wrap items-end justify-end gap-2">
-        <div className="min-w-0 flex-[1_1_16rem]">
-          <FieldRow label={t('notify.headerName')}>
-            <Text value={adding} onChange={setAdding} placeholder="Authorization" label={t('notify.headerName')} mono />
-          </FieldRow>
-        </div>
-        <Button
-          label={t('notify.addHeader')}
-          labelKey="notify.addHeader"
-          disabled={adding.trim() === '' || adding.trim() in headers}
-          onClick={() => {
-            setHook({ headers: { ...headers, [adding.trim()]: '' } })
-            setAdding('')
-          }}
-        />
-      </div>
+      <NewEntry
+        value={t('notify.headerValue')}
+        button={t('notify.addHeader')}
+        buttonKey="notify.addHeader"
+        ready={adding.trim() !== '' && !(adding.trim() in headers)}
+        onAdd={(value) => {
+          setHook({ headers: { ...headers, [adding.trim()]: value } })
+          setAdding('')
+        }}
+      >
+        <FieldRow label={t('notify.headerName')}>
+          <Text value={adding} onChange={setAdding} placeholder="Authorization" label={t('notify.headerName')} mono />
+        </FieldRow>
+      </NewEntry>
       {w.method?.toUpperCase() !== 'GET' && (
         <FieldRow label={t('notify.body')} hint={t('notify.bodyHint')}>
           <Lines value={(w.body ?? '').split('\n')} onChange={(lines) => setHook({ body: lines.join('\n') })} rows={3} />
         </FieldRow>
       )}
+    </>
+  )
+}
+
+/** The span gives the button a box, which the row needs to measure what stands beside its field. */
+function RemoveEntry({ onRemove }: { onRemove: () => void }) {
+  const { t } = useT()
+  return (
+    <span className="flex">
+      <AskButton label={t('edit.remove')} labelKey="edit.remove" verb="remove" onConfirm={onRemove} />
+    </span>
+  )
+}
+
+/** A name, given by the row inside, and what belongs to it, which join the list together. */
+function NewEntry({
+  children,
+  value: label,
+  placeholder,
+  button,
+  buttonKey,
+  ready,
+  onAdd,
+}: {
+  children: ReactNode
+  value: string
+  placeholder?: string
+  button: string
+  buttonKey: TranslationKey
+  ready: boolean
+  onAdd: (value: string) => void
+}) {
+  const [value, setValue] = useState('')
+  return (
+    <>
+      {children}
+      <SecretRow label={label} value={value} onChange={setValue} placeholder={placeholder} />
+      <div ref={watchButtonRowFit} className="glim-button-row">
+        <Button
+          label={button}
+          labelKey={buttonKey}
+          disabled={!ready || value.trim() === ''}
+          onClick={() => {
+            onAdd(value.trim())
+            setValue('')
+          }}
+        />
+      </div>
     </>
   )
 }
@@ -556,36 +664,44 @@ function CheckFields({ channel: c, set, jobs }: { channel: Channel; set: (next: 
   const own = h.byKey ?? {}
   const setOwn = (byKey: Record<string, string>) => set({ healthchecks: { ...h, byKey } })
   const unlisted = jobs.filter((name) => !(name in own))
+  const [job, setJob] = useState('')
   return (
     <>
       <SecretRow label={t('notify.hcShared')} value={h.url ?? ''} onChange={(url) => set({ healthchecks: { ...h, url } })} placeholder="https://hc-ping.com/..." />
       {Object.keys(own)
         .sort()
         .map((name) => (
-          <div key={name} className="flex items-end gap-2">
-            <div className="min-w-0 flex-1">
-              <SecretRow label={name} value={own[name]} onChange={(url) => setOwn({ ...own, [name]: url })} placeholder="https://hc-ping.com/..." />
-            </div>
-            <Button
-              label={t('edit.remove')}
-              labelKey="edit.remove"
-              onClick={() => {
+          <SecretRow key={name} label={name} value={own[name]} onChange={(url) => setOwn({ ...own, [name]: url })} placeholder="https://hc-ping.com/...">
+            <RemoveEntry
+              onRemove={() => {
                 const rest = { ...own }
                 delete rest[name]
                 setOwn(rest)
               }}
             />
-          </div>
+          </SecretRow>
         ))}
       {unlisted.length > 0 && (
-        <SettingsRow label={t('notify.hcJobs')} hint={t('notify.hcJobsHint')}>
-          <Choice
-            label={t('notify.hcJobs')}
-            value=""
-            onChange={(name) => name && setOwn({ ...own, [name]: '' })}
-            options={[{ value: '', label: t('notify.hcAddJob') }, ...unlisted.map((name) => ({ value: name, label: name }))]}
-          />
-        </SettingsRow>
+        <NewEntry
+          value={t('notify.address')}
+          placeholder="https://hc-ping.com/..."
+          button={t('import.add')}
+          buttonKey="import.add"
+          ready={job !== ''}
+          onAdd={(url) => {
+            setOwn({ ...own, [job]: url })
+            setJob('')
+          }}
+        >
+          <FieldRow label={t('notify.hcJobs')} hint={t('notify.hcJobsHint')}>
+            <Choice
+              label={t('notify.hcJobs')}
+              value={job}
+              onChange={setJob}
+              options={[{ value: '', label: t('notify.hcAddJob') }, ...unlisted.map((name) => ({ value: name, label: name }))]}
+            />
+          </FieldRow>
+        </NewEntry>
       )}
     </>
   )

@@ -1,7 +1,9 @@
+import { watchButtonRowFit } from '@glimstone/core'
 import { useState } from 'react'
 
 import { Badge } from '../lib/glimstone/Badge'
 import { Button } from '../lib/glimstone/Button'
+import { Empty } from './Shell'
 import { api, type Duplicates } from '../lib/api'
 import { bytes } from '../lib/bytes'
 import { useT } from '../lib/i18n'
@@ -39,7 +41,7 @@ export function DupesPanel({ job }: { job: string }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap justify-end gap-2">
+      <div ref={watchButtonRowFit} className="glim-button-row gap-2">
         {(['left', 'right'] as const).map((which) => (
           <Button
             key={which}
@@ -55,9 +57,7 @@ export function DupesPanel({ job }: { job: string }) {
       {error && <p className="text-subline text-statusFail">{error}</p>}
 
       {found && found.groups.length === 0 && (
-        <p className={`text-subline ${found.unhashable > 0 ? 'text-stone-textMuted' : 'text-statusOk'}`}>
-          {t('dupes.none', { scanned: found.scanned })}
-        </p>
+        <Empty art="preview">{t('dupes.none', { scanned: found.scanned })}</Empty>
       )}
 
       {found && found.groups.length > 0 && (

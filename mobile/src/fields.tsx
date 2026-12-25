@@ -4,6 +4,7 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import { unitAmount, type UnitChoice } from "@glimstone/core/unitField";
 
 import { entries } from "../../web/src/lib/lines";
+import { ButtonRow } from "./buttonRow";
 import { DropGauge, Dropdown } from "./choiceRow";
 import { timeOfDay } from "./clock";
 import { FieldRow } from "./fieldRow";
@@ -30,7 +31,6 @@ export function Field({
   hidePlaceholderOnFocus,
   maxLength,
   rests,
-  note,
   end,
 }: {
   label: string;
@@ -58,8 +58,6 @@ export function Field({
   maxLength?: number;
   /** Why the setting has no effect right now, said under the field, which takes no input then. */
   rests?: string;
-  /** What goes into the box, said between its name and the box. */
-  note?: string;
   /** What belongs to the field, such as a button, at the end of its name's line. */
   end?: ReactNode;
 }) {
@@ -151,7 +149,6 @@ export function Field({
             {hint ? <InfoBubble tip={hint} /> : null}
             {end ? <View style={styles.labelEnd}>{end}</View> : null}
           </View>
-          {note ? <Text style={[styles.reason, { color: p.textSub }]}>{note}</Text> : null}
           {box}
         </View>
       )}
@@ -246,14 +243,16 @@ export function SecretField({
         error={error}
       />
       {changing ? (
-        <Button
-          label={t("notify.keep")}
-          labelKey="notify.keep"
-          onPress={() => {
-            setChanging(false);
-            onChange(WITHHELD);
-          }}
-        />
+        <ButtonRow>
+          <Button
+            label={t("notify.keep")}
+            labelKey="notify.keep"
+            onPress={() => {
+              setChanging(false);
+              onChange(WITHHELD);
+            }}
+          />
+        </ButtonRow>
       ) : null}
     </View>
   );

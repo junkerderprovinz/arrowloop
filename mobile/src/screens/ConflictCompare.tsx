@@ -4,6 +4,7 @@ import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { compareView, lineDiff, type Comparison } from "../../../web/src/lib/compare";
 import { newerSide } from "../../../web/src/lib/conflicts";
 import { api, EngineError, type Keep } from "../api";
+import { ButtonRow } from "../buttonRow";
 import { fullClock } from "../clock";
 import { detailRows, phoneRows } from "../compareView";
 import { Glyph } from "../glyphs";
@@ -83,22 +84,21 @@ export function ConflictCompare() {
       {/* Outside the scroll, so the answers stay in reach however far the versions are read. */}
       <View style={[styles.bar, { paddingHorizontal: room, backgroundColor: p.surface }]}>
         <Caption>{t("compare.whichStays")}</Caption>
-        <View style={styles.keeps}>
+        <ButtonRow>
           {KEEPS.map(({ keep, glyph }) => (
-            <View key={keep} style={styles.keep}>
-              <Button
-                label={keep === "both" ? t("compare.both") : place(keep)}
-                labelKey={keep === "both" ? "conflict.answerBoth" : keep === "left" ? "conflict.answerLeft" : "conflict.answerRight"}
-                glyph={glyph}
-                spoken={keep === "both" ? t("conflict.answerBoth") : t("conflict.keepSide", { side: place(keep) })}
-                tone={keep === newer ? "accent" : "neutral"}
-                busy={busy}
-                disabled={busy || (!got && !error)}
-                onPress={() => void decide(keep)}
-              />
-            </View>
+            <Button
+              key={keep}
+              label={keep === "both" ? t("compare.both") : place(keep)}
+              labelKey={keep === "both" ? "conflict.answerBoth" : keep === "left" ? "conflict.answerLeft" : "conflict.answerRight"}
+              glyph={glyph}
+              spoken={keep === "both" ? t("conflict.answerBoth") : t("conflict.keepSide", { side: place(keep) })}
+              tone={keep === newer ? "accent" : "neutral"}
+              busy={busy}
+              disabled={busy || (!got && !error)}
+              onPress={() => void decide(keep)}
+            />
           ))}
-        </View>
+        </ButtonRow>
       </View>
     </View>
   );
@@ -241,8 +241,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   page: { paddingTop: space.lg, paddingBottom: space.lg, gap: space.md },
   bar: { gap: space.xs, paddingTop: space.sm, paddingBottom: space.md },
-  keeps: { flexDirection: "row", gap: space.sm },
-  keep: { flex: 1, minWidth: 0 },
   grow: { flex: 1, minWidth: 0 },
   notice: { flexDirection: "row", alignItems: "center", gap: space.sm },
   small: { fontSize: text.subline },

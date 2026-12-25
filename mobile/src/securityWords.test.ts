@@ -32,5 +32,5 @@ test("the recovery codes are saved under the app's name", () => {
 
 test("without a password the card shows an empty state in place of a row", () => {
   const card = sources.find(([file]) => file === "security.tsx")![1];
-  assert.match(card, /<Empty nested art="password" title=\{words\.none\} \/>/);
+  assert.match(card, /<Empty nested signIn art="password" title=\{words\.none\} \/>/);
 });

@@ -1,6 +1,7 @@
 import { componentText } from '@glimstone/core'
 import { Collapsible } from '@glimstone/react/Collapsible'
 import { InstanceCard, type InstanceFigure } from '@glimstone/react/InstanceCard'
+import { InstanceGroup } from '@glimstone/react/InstanceGroup'
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { Dialog } from './Dialog'
@@ -15,7 +16,6 @@ import { inRemoteWindow } from '../lib/base'
 import { capitalized } from '../lib/capitalized'
 import { dayTime } from '../lib/dayTime'
 import { Badge } from '../lib/glimstone/Badge'
-import { Card } from '../lib/glimstone/Card'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { useT, type Translate, type TranslationKey } from '../lib/i18n'
@@ -57,60 +57,48 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
   const narrow = useNarrow()
 
   const open = instances.findIndex((other) => other.id === opened)
-  const title = t('nav.instances')
-  const grid = (
-    <section
-      className="glim-instance-grid"
-      // Rows of one height would stretch every card to the unfolded one.
-      style={instances.some((other) => unfolded.has(other.id) && answeredJobs(other).length > 0) ? { gridAutoRows: 'auto', alignItems: 'start' } : undefined}
-      aria-label={title}
-    >
-      {lead}
-      {instances.map((other, i) => {
-        const kind = kindName(t, other.deployment)
-        const jobs = answeredJobs(other)
-        return (
-          <InstanceCard
-            key={other.id}
-            logo={<LogoMono className="h-full w-full" />}
-            name={other.name || kind}
-            // An unnamed instance already goes by its kind.
-            eyebrow={other.name ? kind : undefined}
-            system={other.system}
-            badges={
-              <>
-                <StateBadge state={other.state} />
-                {!narrow && i === 0 && <InfoBubble tip={t('instances.hintOpen')} />}
-              </>
-            }
-            facts={[other.version, other.address]}
-            figures={other.state === 'ok' ? jobFigures(other.jobs ?? [], t) : undefined}
-            note={instanceNote(other, t, lang) || next(other.jobs ?? [])}
-            onOpen={() => setOpened(other.id)}
-            text={text}
-            hueIndex={firstHue + 1 + i}
-          >
-            {jobs.length > 0 && (
-              <div data-new="instance-jobs">
-                <Collapsible label={t('nav.jobs')} open={unfolded.has(other.id)} onOpenChange={() => toggle(other.id)}>
-                  <JobRows instance={other} jobs={jobs} onChanged={load} />
-                </Collapsible>
-              </div>
-            )}
-          </InstanceCard>
-        )
-      })}
-    </section>
-  )
   return (
     <>
-      {narrow ? (
-        <Card title={title} hint={instances.length > 0 ? t('instances.hintOpen') : undefined} hueIndex={firstHue}>
-          {grid}
-        </Card>
-      ) : (
-        grid
-      )}
+      <InstanceGroup title={t('nav.instances')} hint={instances.length > 0 ? t('instances.hintOpen') : undefined} sidebar={!narrow} hueIndex={firstHue}>
+        {lead}
+        {instances.map((other, i) => {
+          const kind = kindName(t, other.deployment)
+          const jobs = answeredJobs(other)
+          return (
+            <InstanceCard
+              key={other.id}
+              logo={<LogoMono className="h-full w-full" />}
+              name={other.name || kind}
+              // An unnamed instance already goes by its kind.
+              eyebrow={other.name ? kind : undefined}
+              system={other.system}
+              badges={
+                <>
+                  <StateBadge state={other.state} />
+                  {!narrow && i === 0 && <InfoBubble tip={t('instances.hintOpen')} />}
+                </>
+              }
+              facts={[other.version, other.address]}
+              figures={other.state === 'ok' ? jobFigures(other.jobs ?? [], t) : undefined}
+              problem={other.state === 'error' ? instanceNote(other, t, lang) : undefined}
+              note={other.state === 'error' ? undefined : instanceNote(other, t, lang) || next(other.jobs ?? [])}
+              onOpen={() => setOpened(other.id)}
+              opensWhole={narrow}
+              text={text}
+              hueIndex={firstHue + 1 + i}
+            >
+              {jobs.length > 0 && (
+                // A press on a job leads to it, not into the instance.
+                <div data-new="instance-jobs" className="al-instance-jobs" onClick={(e) => e.stopPropagation()}>
+                  <Collapsible label={t('nav.jobs')} open={unfolded.has(other.id)} onOpenChange={() => toggle(other.id)}>
+                    <JobRows instance={other} jobs={jobs} onChanged={load} />
+                  </Collapsible>
+                </div>
+              )}
+            </InstanceCard>
+          )
+        })}
+      </InstanceGroup>
       {instances.length === 0 && empty}
       {open >= 0 &&
         (instances[open].state === 'ok' && !inRemoteWindow() ? (
@@ -130,6 +118,7 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
 export function ThisInstance({ hueIndex }: { hueIndex: number }) {
   const { t, lang } = useT()
   const { jobs } = useLive()
+  const narrow = useNarrow()
   const next = useNextRunLine()
   const [self, setSelf] = useState<{ name: string; deployment: string; system: string; version: string }>()
 
@@ -159,6 +148,7 @@ export function ThisInstance({ hueIndex }: { hueIndex: number }) {
       figures={jobFigures(jobs, t)}
       note={next(jobs)}
       onOpen={() => navigate('/jobs')}
+      opensWhole={narrow}
       text={componentText(lang).instanceCard}
       hueIndex={hueIndex}
     />

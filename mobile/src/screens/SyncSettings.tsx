@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { ButtonRow } from "../buttonRow";
+import { NewListWindow } from "../newList";
 import { SettingsBack } from "../settingsNav";
 import { heldKey } from "../deviceConditions";
 import { engine, type DeviceConditions, type DevicePolicy } from "../engine";
@@ -10,8 +12,8 @@ import { useWaiting } from "../waiting";
 import { Field, LinesField, NumberField, Refusal } from "../fields";
 import { api } from "../api";
 import { space } from "../theme";
-import { AxisLabel, Body, Button, Caption, ConfirmButton, Empty, Mono, Page, Section, Sheet, SubCard, Toggle } from "../ui";
-import { addList, handOver, jobsUsing, LIST_EXAMPLE, stranded } from "../../../web/src/lib/sharedLists";
+import { AxisLabel, Body, Button, Caption, ConfirmButton, Empty, Mono, Page, Section, SubCard, Toggle } from "../ui";
+import { handOver, jobsUsing, LIST_EXAMPLE, stranded } from "../../../web/src/lib/sharedLists";
 
 /** What concerns every job: the anomaly notes, the phone's run conditions, retries and the shared lists. */
 export function SyncSettings() {
@@ -176,7 +178,7 @@ function SharedListsSection({ hue }: { hue: number }) {
   const [sets, setSets] = useState<Sets | null>(null);
   const [files, setFiles] = useState<{ lists: Sets; folder?: string }>({ lists: {} });
   const [drafts, setDrafts] = useState<Sets>({});
-  const [naming, setNaming] = useState<string | null>(null);
+  const [naming, setNaming] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
   // What a deletion did to the jobs that used the list.
   const [told, setTold] = useState<string | null>(null);
@@ -207,6 +209,7 @@ function SharedListsSection({ hue }: { hue: number }) {
 
   if (!sets) return null;
   const names = Object.keys(sets).sort();
+  const none = names.length === 0 && Object.keys(files.lists).length === 0;
   // A list still named by a job would make the engine refuse the settings,
   // so the jobs take over its patterns first, which changes nothing for them.
   // An empty list a job takes all its files from cannot go: the job would be
@@ -227,25 +230,14 @@ function SharedListsSection({ hue }: { hue: number }) {
     setTold(count > 0 ? t("sets.removeUsed", { count }) : null);
     void save(rest);
   };
-  const typed = naming ?? "";
-  const added = typed.trim() in files.lists ? null : addList(sets, typed);
-  const add = () => {
-    if (!added) return;
-    setNaming(null);
-    void save(added);
-  };
-
   return (
     <Section title={t("engine.sets")} hint={t("engine.setsHint")} hue={hue}>
-      {names.length === 0 && Object.keys(files.lists).length === 0 ? (
-        <Empty nested art="lists" title={t("sets.none")} />
-      ) : null}
+      {none ? <Empty nested art="lists" title={t("sets.none")} /> : null}
       {names.map((name) => (
         <SubCard key={name}>
           <LinesField
             label={name}
             hint={t("sets.patternsHint")}
-            note={t("sets.patterns")}
             placeholder={LIST_EXAMPLE}
             value={drafts[name] ?? sets[name]!}
             onChange={(list) => setDrafts((was) => ({ ...was, [name]: list }))}
@@ -268,21 +260,20 @@ function SharedListsSection({ hue }: { hue: number }) {
         ))}
       {told ? <Caption>{told}</Caption> : null}
       {refused ? <Refusal text={refused} /> : null}
-      <Button label={t("sets.new")} labelKey="sets.new" onPress={() => setNaming("")} />
-      <Sheet
-        open={naming !== null}
-        centred
-        title={t("sets.new")}
-        onClose={() => setNaming(null)}
-        foot={
-          <>
-            <Button label={t("confirm.cancel")} labelKey="confirm.cancel" wide={false} onPress={() => setNaming(null)} />
-            <Button label={t("sets.add")} labelKey="sets.add" tone="accent" wide={false} disabled={!added} onPress={add} />
-          </>
-        }
-      >
-        <Field label={t("sets.newName")} value={typed} onChange={setNaming} />
-      </Sheet>
+      <ButtonRow centred={none}>
+        <Button label={t("sets.new")} labelKey="sets.new" onPress={() => setNaming(true)} />
+      </ButtonRow>
+      {naming ? (
+        <NewListWindow
+          lists={sets}
+          files={files.lists}
+          onSave={(next) => {
+            setNaming(false);
+            void save(next);
+          }}
+          onClose={() => setNaming(false)}
+        />
+      ) : null}
     </Section>
   );
 }
@@ -344,16 +335,16 @@ function FileList({ name, patterns, folder = "lists" }: { name: string; patterns
       {draft === null && refused ? <Refusal text={refused} /> : null}
       {saved ? <Body muted>{t("sets.fileSaved", { name })}</Body> : null}
       <Body muted>{t("sets.fromFile", { file: `${folder}/${name}.txt` })}</Body>
-      <View style={styles.end}>
+      <ButtonRow>
         {draft === null ? (
-          <Button label={t("action.edit")} labelKey="action.edit" wide={false} onPress={open} />
+          <Button label={t("action.edit")} labelKey="action.edit" onPress={open} />
         ) : (
           <>
-            <Button label={t("confirm.cancel")} labelKey="confirm.cancel" wide={false} onPress={cancel} />
-            <Button label={t("edit.save")} labelKey="edit.save" tone="accent" wide={false} busy={busy} onPress={() => void save()} />
+            <Button label={t("confirm.cancel")} labelKey="confirm.cancel" onPress={cancel} />
+            <Button label={t("edit.save")} labelKey="edit.save" tone="accent" busy={busy} onPress={() => void save()} />
           </>
         )}
-      </View>
+      </ButtonRow>
     </View>
   );
 }
@@ -381,5 +372,4 @@ function clamp(text: string, low: number, high: number): number | undefined {
 
 const styles = StyleSheet.create({
   list: { gap: space.xs },
-  end: { flexDirection: "row", justifyContent: "flex-end", gap: space.sm },
 });

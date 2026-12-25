@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import type { SpeedUnit } from "@glimstone/core/speedUnit";
 import * as Localization from "expo-localization";
 import { I18nManager } from "react-native";
 import {
@@ -36,6 +37,9 @@ interface I18n {
   t: T;
   lang: string;
   setLang: (code: string) => void;
+  /** What speeds are counted in, kept with the language so another device reads it too. */
+  speedUnit: SpeedUnit;
+  setSpeedUnit: (unit: SpeedUnit) => void;
   rtl: boolean;
   /** How the numbers and moments a reason holds are written, for reasonText and entryNote. */
   spell: Spelling;
@@ -57,6 +61,7 @@ function fromDevice(): string {
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState(fromDevice);
+  const [speedUnit, setSpeedUnitState] = useState<SpeedUnit>("bytes");
   const [settled, setSettled] = useState(false);
   // Every screen that shows a time asks for the language, so rendering here
   // when the clock or region changes redraws the times already on screen.
@@ -68,8 +73,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   // rather than holding the app on its start screen.
   const load = useCallback(async () => {
     try {
-      const stored = (await api.readSettings()).language;
-      if (stored && SUPPORTED.includes(stored)) setLangState(stored);
+      const { language, speedUnit: unit } = await api.readSettings();
+      if (language && SUPPORTED.includes(language)) setLangState(language);
+      if (unit === "bits") setSpeedUnitState(unit);
     } finally {
       setSettled(true);
     }
@@ -78,6 +84,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const setLang = useCallback((code: string) => {
     setLangState(code);
     void api.writeSettings({ language: code }).catch(() => {});
+  }, []);
+  const setSpeedUnit = useCallback((unit: SpeedUnit) => {
+    setSpeedUnitState(unit);
+    void api.writeSettings({ speedUnit: unit }).catch(() => {});
   }, []);
 
   const t = useMemo(
@@ -95,7 +105,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     if (I18nManager.isRTL !== rtl) I18nManager.forceRTL(rtl);
   }, [rtl]);
 
-  return <Ctx.Provider value={{ t, lang, setLang, rtl, settled, load, spell }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ t, lang, setLang, speedUnit, setSpeedUnit, rtl, settled, load, spell }}>{children}</Ctx.Provider>;
 }
 
 export function useT(): I18n {

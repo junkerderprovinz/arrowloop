@@ -2,12 +2,13 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { api } from "./api";
+import { ButtonRow } from "./buttonRow";
 import { ConnectionRow, MARK, TILE } from "./connectionRow";
 import { VpnMark, vpnTile } from "./glyphs";
 import { useT } from "./i18n";
 import type { MoreStack, Nav } from "./nav";
 import { space, text } from "./theme";
-import { Badge, Body, Button, Empty, InfoBubble, Section, useConfirmWindow, useTheme } from "./ui";
+import { Badge, Body, Button, ConfirmButton, Empty, InfoBubble, Section, useTheme } from "./ui";
 import { directOn, jobsThrough, testVerdict, tunnelLine, vpnWordmark, type Verdict } from "./vpn";
 import { errorText } from "../../web/src/lib/errorText";
 import { tunnelName, VPN_STATUS, type VpnState, type VpnTunnelState } from "../../web/src/lib/vpn";
@@ -24,7 +25,6 @@ export function IntegrationsSection({ hue }: { hue: number }) {
   const [vpn, setVpn] = useState<VpnState | null>(null);
   const [jobs, setJobs] = useState<{ name: string; vpn?: string | true }[]>([]);
   const [error, setError] = useState("");
-  const confirm = useConfirmWindow();
 
   useFocusEffect(
     useCallback(() => {
@@ -46,20 +46,10 @@ export function IntegrationsSection({ hue }: { hue: number }) {
     }, [t]),
   );
 
-  const remove = (tunnel: VpnTunnelState, name: string) =>
-    confirm.ask({
-      title: t("vpn.removeAsk", { name }),
-      message: t("vpn.removeStakes"),
-      confirmLabel: t("edit.remove"),
-      confirmLabelKey: "edit.remove",
-      verb: "remove",
-      onConfirm: () => void api.forgetVpn(tunnel.id).then(setVpn, (e) => setError(errorText(t, e))),
-    });
-
   return (
     <Section title={t("settings.integrations")} hint={t("vpn.hint")} hue={hue}>
       {!vpn ? <Body>{error || t("vpn.reading")}</Body> : null}
-      {vpn?.tunnels.length === 0 ? <Empty nested glyph="IconPlug" title={t("vpn.none")} /> : null}
+      {vpn?.tunnels.length === 0 ? <Empty nested art="vpn" title={t("vpn.none")} /> : null}
       {vpn?.tunnels.map((tunnel) => {
         const name = tunnelName(tunnel, vpn.providers);
         return (
@@ -71,13 +61,14 @@ export function IntegrationsSection({ hue }: { hue: number }) {
             onState={setVpn}
             onEdit={() => nav.navigate("VpnEdit", { provider: tunnel.provider, id: tunnel.id })}
             onWifi={() => nav.navigate("VpnWifi", { id: tunnel.id })}
-            onRemove={() => remove(tunnel, name)}
+            onRemove={() => api.forgetVpn(tunnel.id).then(setVpn, (e) => setError(errorText(t, e)))}
           />
         );
       })}
       {vpn && error ? <Body>{error}</Body> : null}
-      <Button label={t("vpn.setUp")} labelKey="vpn.setUp" onPress={() => nav.navigate("VpnPick")} />
-      {confirm.window}
+      <ButtonRow centred={vpn?.tunnels.length === 0}>
+        <Button label={t("vpn.setUp")} labelKey="vpn.setUp" onPress={() => nav.navigate("VpnPick")} />
+      </ButtonRow>
     </Section>
   );
 }
@@ -103,7 +94,7 @@ function TunnelRow({
   onState: (next: VpnState) => void;
   onEdit: () => void;
   onWifi: () => void;
-  onRemove: () => void;
+  onRemove: () => Promise<void>;
 }) {
   const { t } = useT();
   const { p, scheme, accent, accentContrast } = useTheme();
@@ -156,7 +147,6 @@ function TunnelRow({
             labelKey="vpn.test"
             glyphOnly
             inWell
-            wide={false}
             glyph={testing || !verdict ? undefined : verdict.ok ? "IconCheck" : "IconClose"}
             tone={testing || !verdict ? "neutral" : verdict.ok ? "ok" : "fail"}
             busy={testing}
@@ -164,9 +154,9 @@ function TunnelRow({
             spoken={verdict?.said ? `${t("vpn.test")}: ${verdict.said}` : undefined}
             onPress={() => void test()}
           />
-          <Button label={t("vpn.edit")} labelKey="vpn.edit" glyphOnly inWell wide={false} onPress={onEdit} />
-          <Button label={t("vpn.wifi.title")} labelKey="vpn.wifi.title" glyphOnly inWell wide={false} onPress={onWifi} />
-          <Button label={t("edit.remove")} labelKey="edit.remove" glyphOnly inWell wide={false} onPress={onRemove} />
+          <Button label={t("vpn.edit")} labelKey="vpn.edit" glyphOnly inWell onPress={onEdit} />
+          <Button label={t("vpn.wifi.title")} labelKey="vpn.wifi.title" glyphOnly inWell onPress={onWifi} />
+          <ConfirmButton label={t("edit.remove")} labelKey="edit.remove" glyphOnly inWell verb="remove" onConfirm={onRemove} />
         </>
       }
     >

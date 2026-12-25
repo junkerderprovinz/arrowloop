@@ -2,6 +2,7 @@ import { useRoute, type RouteProp } from "@react-navigation/native";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { api, type Bin } from "../api";
+import { ButtonRow } from "../buttonRow";
 import { dated } from "../clock";
 import { useT } from "../i18n";
 import type { JobsStack } from "../nav";
@@ -39,7 +40,7 @@ export function Trash() {
 
   if (!bin) return <Empty title={t("history.working")} detail={error || undefined} />;
   const items = bin.entries ?? [];
-  if (items.length === 0) return <Empty art="trash" title={t("trash.empty")} detail={bin.dir} />;
+  if (items.length === 0) return <Empty art="trash" title={t("trash.empty")} hint={bin.dir} />;
 
   // A large bin is answered with one page, so the count comes from `total`.
   const held = bin.total || items.length;
@@ -78,29 +79,31 @@ export function Trash() {
 
       {error ? <Caption>{error}</Caption> : null}
 
-      <Button
-        label={t("trash.restore")}
-        labelKey="trash.restore"
-        tone="accent"
-        busy={busy}
-        disabled={chosen.size === 0}
-        onPress={async () => {
-          setBusy(true);
-          // The engine restores one file per request, and the first failure
-          // stops the rest.
-          try {
-            for (const item of items) {
-              if (!chosen.has(`${item.runId}/${item.path}`)) continue;
-              await api.restoreTrash(job, side, item.path, item.runId);
+      <ButtonRow>
+        <Button
+          label={t("trash.restore")}
+          labelKey="trash.restore"
+          tone="accent"
+          busy={busy}
+          disabled={chosen.size === 0}
+          onPress={async () => {
+            setBusy(true);
+            // The engine restores one file per request, and the first failure
+            // stops the rest.
+            try {
+              for (const item of items) {
+                if (!chosen.has(`${item.runId}/${item.path}`)) continue;
+                await api.restoreTrash(job, side, item.path, item.runId);
+              }
+              await load();
+            } catch (e) {
+              setError((e as Error).message);
+            } finally {
+              setBusy(false);
             }
-            await load();
-          } catch (e) {
-            setError((e as Error).message);
-          } finally {
-            setBusy(false);
-          }
-        }}
-      />
+          }}
+        />
+      </ButtonRow>
     </Page>
   );
 }

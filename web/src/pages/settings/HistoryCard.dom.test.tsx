@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Settings } from '../../lib/api'
@@ -81,22 +81,12 @@ describe('how long the history keeps runs', () => {
 })
 
 describe('deleting the older runs', () => {
-  it('says the last run of every job stays', async () => {
-    stored = {}
-    render(<HistoryCard hueIndex={0} />)
-    await days()
-    expect(screen.getByText('The last run of every job stays.')).toBeTruthy()
-  })
-
   it('asks first and then deletes', async () => {
     stored = { historyKeep: '720h' }
     render(<HistoryCard hueIndex={0} />)
     await days()
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByText(/older than 30 days/)).toBeTruthy()
     expect(pruneHistory).not.toHaveBeenCalled()
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }))
     fireEvent.click(screen.getByRole('button', { name: /^Really / }))
     await waitFor(() => expect(pruneHistory).toHaveBeenCalledTimes(1))
     await waitFor(() => expect(toast).toHaveBeenCalledWith('Runs deleted: 12'))

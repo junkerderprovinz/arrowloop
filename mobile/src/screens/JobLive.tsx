@@ -1,11 +1,11 @@
-import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { api, failed, type Job, type Run } from "../api";
-import { describeCadence, readCadence } from "../../../web/src/lib/cadence";
 import { failureLine } from "../../../web/src/lib/failure";
 import { unreachedLine } from "../../../web/src/lib/outOfReach";
 import { stoppedText } from "../../../web/src/lib/runLog";
+import { ButtonRow } from "../buttonRow";
 import { mayRun } from "../fileAccess";
 import { findingText, useT } from "../i18n";
 import type { JobsStack, Nav } from "../nav";
@@ -16,7 +16,7 @@ import { runButtonOff } from "../runButton";
 import { Badge, Body, Button, Caption, Empty, Press, Section, useTheme } from "../ui";
 import { counters } from "../runLine";
 import { clock } from "../clock";
-import { arrow, duplicateJob } from "./Jobs";
+import { duplicateJob } from "./Jobs";
 import { CardMenu, type CardAction, type CardEntry } from "../CardMenu";
 import { jobMenu } from "../jobMenu";
 import { sidePair } from "../sides";
@@ -135,6 +135,7 @@ export function JobLive({
         dupes: () => nav.navigate("Dupes", { name: job.name, places: [upper, lower] }),
         trash: (side, place) => nav.navigate("Trash", { name: job.name, side, place }),
         remove: onDelete,
+        removeHint: t("edit.removeStakes", { name: job.name }),
       },
       "screen",
     ),
@@ -143,13 +144,12 @@ export function JobLive({
     <>
       <Section title={t("job.runCard")} hint={t("jobs.runNowHint")}>
         {!job.running && last && failed(last) ? <FailedBecause run={last} job={job} /> : null}
-        <View style={styles.actions}>
+        <ButtonRow>
           <Button
             // Cancel rather than pause, since "pause" is the word for holding
             // the schedule as well.
             label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
             labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
-            wide={false}
             busy={busy === "run"}
             disabled={runButtonOff(job)}
             onPress={() =>
@@ -160,7 +160,7 @@ export function JobLive({
             }
           />
           <CardMenu items={menu} />
-        </View>
+        </ButtonRow>
 
         {found !== null && found.length === 0 ? <Body>{t("check.healthy")}</Body> : null}
         {/* Capped, since hundreds of rows stall the scroll. */}
@@ -241,7 +241,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: space.sm,
   },
-  actions: { flexDirection: "row", alignItems: "center", gap: space.sm },
   finding: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
   mark: { width: 28, alignItems: "center" },
   findingText: { flex: 1 },

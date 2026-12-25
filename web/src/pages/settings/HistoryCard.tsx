@@ -1,25 +1,24 @@
 import { NumberField } from '@glimstone/react/NumberField'
 import { useRef, useState } from 'react'
 
-import { ConfirmWindow } from '../../components/ConfirmWindow'
+import { AskButton } from '../../components/AskButton'
+import { FieldRow } from '../../components/Field'
 import { IconTrash } from '../../components/glyphs'
 import { ToggleRow } from '../../components/ToggleRow'
 import { api } from '../../lib/api'
 import { errorText } from '../../lib/errorText'
-import { Button } from '../../lib/glimstone/Button'
 import { Card } from '../../lib/glimstone/Card'
 import { keepDays, keepSetting } from '../../lib/historyKeep'
 import { useT } from '../../lib/i18n'
 import { useToast } from '../../lib/toast'
 import { Reading, useEngineSettings } from './engineSettings'
-import { SettingsRow, wholeNumber } from './rows'
+import { wholeNumber } from './rows'
 
 /** How long the history keeps a run, and a way to drop the older ones now. */
 export function HistoryCard({ hueIndex }: { hueIndex: number }) {
   const { t } = useT()
   const push = useToast()
   const { loaded, draft, patch, error } = useEngineSettings()
-  const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   // The days to go back to when the switch is turned off again.
   const before = useRef<number | null>(null)
@@ -29,7 +28,6 @@ export function HistoryCard({ hueIndex }: { hueIndex: number }) {
   const forever = days === 0
 
   async function remove() {
-    setAsking(false)
     setBusy(true)
     try {
       const { runs } = await api.pruneHistory()
@@ -54,7 +52,7 @@ export function HistoryCard({ hueIndex }: { hueIndex: number }) {
       {/* Absent rather than dimmed while every run is kept, as the other switches do it. */}
       {!forever && (
         <>
-          <SettingsRow label={t('history.keepFor')}>
+          <FieldRow label={t('history.keepFor')}>
             <NumberField
               value={days}
               min={0}
@@ -66,32 +64,17 @@ export function HistoryCard({ hueIndex }: { hueIndex: number }) {
                 if (next !== null) patch({ historyKeep: keepSetting(next) })
               }}
             />
-          </SettingsRow>
-          <SettingsRow label={t('history.deleteOld')}>
-            <span className="flex flex-col items-end gap-1">
-              <Button
-                label={t('history.deleteOldButton')}
-                labelKey="history.deleteOldButton"
-                glyph={<IconTrash />}
-                disabled={busy}
-                onClick={() => setAsking(true)}
-              />
-              <span className="text-meta text-stone-textMuted">{t('history.deleteOldStays')}</span>
-            </span>
-          </SettingsRow>
+          </FieldRow>
+          <FieldRow label={t('history.deleteOld')} hint={t('history.deleteOldStays')}>
+            <AskButton
+              label={t('history.deleteOldButton')}
+              labelKey="history.deleteOldButton"
+              glyph={<IconTrash />}
+              disabled={busy}
+              onConfirm={remove}
+            />
+          </FieldRow>
         </>
-      )}
-      {asking && (
-        <ConfirmWindow
-          title={t('history.deleteOld')}
-          message={t('history.deleteOldQuestion', { days })}
-          confirmLabel={t('history.deleteOldButton')}
-          confirmLabelKey="history.deleteOldButton"
-          cancelLabel={t('confirm.cancel')}
-          confirmAsk={{ verb: 'delete' }}
-          onCancel={() => setAsking(false)}
-          onConfirm={() => void remove()}
-        />
       )}
     </Card>
   )

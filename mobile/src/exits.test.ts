@@ -98,7 +98,7 @@ test("the shared log holds the exits, the system log and both engine logs, in th
       "",
       "Exits, newest first",
       "1970-01-01 00:00:04 UTC  anr, foreground_service",
-      "  process arrowloop.halleluja.design, pid 4242, pss 2048 kB, rss 4096 kB",
+      "  process arrowloop.halleluja.design, pid 4242, pss 2048 KB, rss 4096 KB",
       "  Input dispatching timed out",
       "  \"main\" prio=5 tid=1 Blocked",
       "1970-01-01 00:00:03 UTC  low_memory, cached",

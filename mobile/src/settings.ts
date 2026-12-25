@@ -13,6 +13,7 @@ import {
 } from "../../web/src/lib/appearance";
 import { validHex } from "../../web/src/lib/contrast";
 import { DEFAULT_LAYOUT, LAYOUTS, type Layout } from "@glimstone/core/appearance";
+import type { SpeedUnit } from "@glimstone/core/speedUnit";
 import { DEFAULT_GLYPHS, GLYPH_STYLES, type GlyphStyle } from "../../web/src/lib/glyphStyle";
 import { api } from "./api";
 import { storedJobView } from "./jobView";
@@ -196,6 +197,7 @@ export interface EngineSettings {
   notOnMetered?: boolean;
   /** Holds every job's automatic runs; a job still runs when started by hand. */
   pauseAutomatic?: boolean;
+  speedUnit?: SpeedUnit;
   [key: string]: unknown;
 }
 
