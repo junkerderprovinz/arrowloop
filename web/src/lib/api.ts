@@ -938,7 +938,7 @@ export type RelayConfig = {
   serve: boolean
   /** Where the others reach this instance from outside, which it tells them while it serves. */
   serveUrl: string
-  /** How many instances are on that relay at the moment, this one included when it dials its own. */
+  /** How many connections that relay holds at the moment, this instance's own included. */
   serveClients: number
   /** False on a phone and in the desktop app, which nobody else reaches. */
   canServe: boolean
