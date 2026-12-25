@@ -74,26 +74,19 @@ func TestAReportReachesTheConditionThatHoldsRuns(t *testing.T) {
 	}
 }
 
-func TestCapabilitiesSayWhetherAnythingCanReport(t *testing.T) {
+func TestCapabilitiesSayWhetherTheInstanceIsAPhone(t *testing.T) {
 	h := newHarness(t)
-	var plain map[string]any
-	h.get(t, "/api/capabilities", &plain)
-	if plain["device"] != false {
-		t.Fatalf("a container claimed something could report to it: %v", plain["device"])
-	}
-
-	srv, _ := deviceServer(t)
-	resp, err := srv.Client().Get(srv.URL + "/api/capabilities")
-	if err != nil {
-		t.Fatalf("GET: %v", err)
-	}
-	defer resp.Body.Close()
-	var phone map[string]any
-	if err := json.NewDecoder(resp.Body).Decode(&phone); err != nil {
-		t.Fatalf("decode: %v", err)
-	}
-	if phone["device"] != true {
-		t.Fatalf("a build with a hold store denied it: %v", phone["device"])
+	for deployment, phone := range map[string]bool{"phone": true, "container": false, "server": false, "desktop": false} {
+		s := &web.Server{History: h.history, Runner: h.runner, Hold: hold.New(), Deployment: deployment}
+		rec := httptest.NewRecorder()
+		s.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/capabilities", nil))
+		var can map[string]any
+		if err := json.NewDecoder(rec.Body).Decode(&can); err != nil {
+			t.Fatalf("decode: %v", err)
+		}
+		if can["device"] != phone {
+			t.Errorf("a %s answers %v, want %v", deployment, can["device"], phone)
+		}
 	}
 }
 

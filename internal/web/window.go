@@ -20,9 +20,8 @@ func (s *Server) capabilities(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		// Only the desktop shell has window settings.
 		"window": s.Window != nil,
-		// Whether the device can report that now is a bad moment, as a phone
-		// on battery can.
-		"device": s.Hold != nil,
+		// Whether this is a phone, which reports its battery and its network.
+		"device": s.Deployment == "phone",
 		// Whether anyone can sign in here. The desktop window has no sign-in,
 		// since nobody else reaches it.
 		"security": s.SignIn != nil,
