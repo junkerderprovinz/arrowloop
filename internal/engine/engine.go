@@ -44,7 +44,7 @@ type Options struct {
 	// opened under Configure for it to apply.
 	Links bool
 
-	// ForceFoldCase overrides what the backends report about case sensitivity,
+	// ForceFoldCase overrides what the two sides show about case sensitivity,
 	// for tests.
 	ForceFoldCase *bool
 
@@ -159,7 +159,14 @@ func Configure(ctx context.Context, opt Options) context.Context {
 // brakes against.
 func Prepare(ctx context.Context, ends apply.Ends, db *state.DB, opt Options) (*plan.Plan, plan.Options, error) {
 	compare := opt.Compare
-	compare.FoldCase = foldCase(ends, opt)
+	fold, err := findFoldCase(ctx, ends, db, opt)
+	if err != nil {
+		return nil, compare, err
+	}
+	compare.FoldCase = fold
+	if err := db.MatchCase(ctx, fold); err != nil {
+		return nil, compare, err
+	}
 
 	// The record is filtered exactly as the sides are, or a newly excluded
 	// path would read as a deletion.
@@ -473,23 +480,6 @@ func away(side plan.Side, f fs.Fs, listing *scan.Listing, known int) error {
 	return &plan.GoneError{Side: side, Root: root}
 }
 
-// foldCase decides whether names are matched case-insensitively, one answer
-// for the whole job (see pathid.Key).
-func foldCase(ends apply.Ends, opt Options) bool {
-	if opt.ForceFoldCase != nil {
-		return *opt.ForceFoldCase
-	}
-	return caseInsensitive(ends.Left) || caseInsensitive(ends.Right)
-}
-
-func caseInsensitive(f fs.Fs) bool {
-	if f == nil {
-		return false
-	}
-	features := f.Features()
-	return features != nil && features.CaseInsensitive
-}
-
 // canHoldEmptyDirs reports whether both ends have real directories. On a bucket
 // backend such as S3 a folder is only a key prefix, so an empty one would be
 // created again on every run.
@@ -536,19 +526,31 @@ func OnceWatched(ctx context.Context, ends apply.Ends, db *state.DB, opt Options
 // Conflicts lists the conflicts a run kept both versions of that are still
 // waiting for somebody to choose.
 func Conflicts(ctx context.Context, ends apply.Ends, db *state.DB, opt Options) ([]apply.Open, error) {
-	return apply.OpenConflicts(ctx, ends, db, foldCase(ends, opt))
+	fold, err := recordedFoldCase(ctx, ends, db, opt)
+	if err != nil {
+		return nil, err
+	}
+	return apply.OpenConflicts(ctx, ends, db, fold)
 }
 
 // Conflict opens the two versions of the open conflict that set the copy
 // called name aside.
 func Conflict(ctx context.Context, ends apply.Ends, db *state.DB, name string, opt Options) (apply.Open, [2]fs.Object, error) {
-	return apply.OpenConflict(ctx, ends, db, name, foldCase(ends, opt))
+	fold, err := recordedFoldCase(ctx, ends, db, opt)
+	if err != nil {
+		return apply.Open{}, [2]fs.Object{}, err
+	}
+	return apply.OpenConflict(ctx, ends, db, name, fold)
 }
 
 // Decide carries out the choices somebody made on those conflicts.
 func Decide(ctx context.Context, ends apply.Ends, db *state.DB, decisions []apply.Decision, opt Options, watcher apply.Progress) (apply.Result, error) {
 	compare := opt.Compare
-	compare.FoldCase = foldCase(ends, opt)
+	fold, err := recordedFoldCase(ctx, ends, db, opt)
+	if err != nil {
+		return apply.Result{}, err
+	}
+	compare.FoldCase = fold
 	return apply.Decide(ctx, ends, db, decisions, compare, watcher)
 }
 

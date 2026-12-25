@@ -149,7 +149,7 @@ func Check(ctx context.Context, j job.Job, opt Opts) (Report, error) {
 	// The sides are opened with the job's settings, as a run opens them.
 	ctx = engine.Configure(ctx, settings)
 
-	prev, err := recordOf(ctx, j.State)
+	prev, folds, err := recordOf(ctx, j.State)
 	if err != nil {
 		return rep, err
 	}
@@ -174,7 +174,7 @@ func Check(ctx context.Context, j job.Job, opt Opts) (Report, error) {
 
 	// Names are matched exactly as a run matches them, or files would be
 	// reported missing that the engine sees fine.
-	scanOpt := scan.Options{FoldCase: foldCase(ends, settings), Exclude: settings.Exclude}
+	scanOpt := scan.Options{FoldCase: foldCase(ends, settings, folds), Exclude: settings.Exclude}
 	listings := map[plan.Side]*scan.Listing{}
 	for _, side := range sides {
 		listing, err := scan.List(ctx, ends[side], scanOpt)
@@ -406,29 +406,33 @@ func describe(a, b plan.Facts) []string {
 
 // recordOf reads the job's record. It refuses a missing one rather than let
 // state.Open create it: an empty record would report every file on both sides.
-func recordOf(ctx context.Context, path string) (map[string]state.Entry, error) {
+// folds is whether its keys ignore case.
+func recordOf(ctx context.Context, path string) (prev map[string]state.Entry, folds bool, err error) {
 	if _, err := os.Stat(path); err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return nil, fmt.Errorf("this job has no record yet at %s, so there is nothing to hold the two sides up against; it has never run", path)
+			return nil, false, fmt.Errorf("this job has no record yet at %s, so there is nothing to hold the two sides up against; it has never run", path)
 		}
-		return nil, fmt.Errorf("the record at %s cannot be read: %w", path, err)
+		return nil, false, fmt.Errorf("the record at %s cannot be read: %w", path, err)
 	}
 	db, err := state.Open(ctx, path)
 	if err != nil {
-		return nil, fmt.Errorf("the record at %s cannot be read: %w", path, err)
+		return nil, false, fmt.Errorf("the record at %s cannot be read: %w", path, err)
 	}
 	defer db.Close()
 
-	prev, err := db.All(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("the record at %s cannot be read: %w", path, err)
+	prev, err = db.All(ctx)
+	if err == nil {
+		folds, err = db.FoldsCase(ctx)
 	}
-	return prev, nil
+	if err != nil {
+		return nil, false, fmt.Errorf("the record at %s cannot be read: %w", path, err)
+	}
+	return prev, folds, nil
 }
 
 // foldCase decides whether names are matched case-insensitively, the same way
-// the engine's unexported foldCase does.
-func foldCase(ends map[plan.Side]rclonefs.Fs, opt engine.Options) bool {
+// the engine's unexported recordedFoldCase does.
+func foldCase(ends map[plan.Side]rclonefs.Fs, opt engine.Options, folds bool) bool {
 	if opt.ForceFoldCase != nil {
 		return *opt.ForceFoldCase
 	}
@@ -441,7 +445,7 @@ func foldCase(ends map[plan.Side]rclonefs.Fs, opt engine.Options) bool {
 			return true
 		}
 	}
-	return false
+	return folds
 }
 
 func sideOf(j job.Job, s plan.Side) string {
