@@ -612,7 +612,7 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
             <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-subline text-stone-textSub">
               {inGroup && <span className="min-w-0 truncate text-body font-medium text-stone-text">{job.name}</span>}
               {/* The sides and the facts share one line and wrap as one. */}
-              <span className="flex min-w-0 flex-wrap items-center gap-x-2">
+              <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                 {/* Left and right keep their places in every language, so the
                     arrow between them points the way its name says. */}
                 <span className="flex min-w-0 flex-wrap items-center gap-x-2 [direction:ltr]">

@@ -332,7 +332,7 @@ export function JobHead({
             </button>
           )}
         </span>
-        <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-0.5 text-subline text-stone-textSub">
+        <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-subline text-stone-textSub">
           {/* Left and right keep their places in every language, so the
               arrow between them points the way its name says. */}
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 [direction:ltr]">
