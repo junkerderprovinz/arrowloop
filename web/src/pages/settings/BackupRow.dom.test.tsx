@@ -10,6 +10,9 @@ const checkImport = vi.fn()
 const applyImport = vi.fn()
 const restoreConfig = vi.fn()
 const backup = vi.fn()
+const config = vi.fn()
+const saveConfig = vi.fn()
+let phone = false
 vi.mock('../../lib/api', async (original) => ({
   ...(await original<typeof import('../../lib/api')>()),
   api: {
@@ -17,6 +20,9 @@ vi.mock('../../lib/api', async (original) => ({
     applyImport: (file: unknown) => applyImport(file),
     restoreConfig: (doc: string, password: string) => restoreConfig(doc, password),
     backup: () => backup(),
+    capabilities: () => Promise.resolve({ window: false, device: phone, version: 'test' }),
+    config: () => config(),
+    saveConfig: (jobs: unknown) => saveConfig(jobs),
   },
 }))
 
@@ -43,7 +49,9 @@ const plan: ImportPlan = {
 }
 
 beforeEach(() => {
-  for (const f of [checkImport, applyImport, restoreConfig, backup, picked, downloaded]) f.mockReset()
+  for (const f of [checkImport, applyImport, restoreConfig, backup, config, saveConfig, picked, downloaded]) f.mockReset()
+  phone = false
+  sessionStorage.clear()
 })
 afterEach(cleanup)
 
@@ -196,6 +204,95 @@ describe('a backup locked with a password', () => {
     const dialog = await screen.findByRole('dialog')
     expect(await within(dialog).findByText(en['backup.wrongPassword'])).toBeTruthy()
     expect(dialog.querySelector('input')?.value).toBe('')
+  })
+})
+
+describe('the network limits of the jobs on a phone', () => {
+  const limited = { name: 'Photos', noMobile: true }
+  const own = { name: 'arrowloop-2026-11-07.json', text: '{"jobs":[]}' }
+  const asFile = (jobs: object[]) => config.mockResolvedValueOnce({ jobs })
+
+  async function restoreOwn() {
+    picked.mockResolvedValue(own)
+    checkImport.mockResolvedValue({ source: 'ArrowLoop', jobs: [], targets: [], fillIn: [], skipped: [] })
+    restoreConfig.mockResolvedValue({ jobs: 1 })
+    await importFile()
+    await confirmImport()
+    await waitFor(() => expect(restoreConfig).toHaveBeenCalled())
+  }
+  async function addProfile() {
+    picked.mockResolvedValue(profile)
+    checkImport.mockResolvedValue(plan)
+    applyImport.mockResolvedValue(plan)
+    await importFile()
+    await screen.findByRole('dialog')
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${en['import.add']}$`) }))
+    })
+    await waitFor(() => expect(applyImport).toHaveBeenCalled())
+  }
+  /** The row as it stands once the page has loaded again. */
+  const reloaded = () => {
+    cleanup()
+    render(<BackupRow />)
+  }
+
+  beforeEach(() => {
+    phone = true
+  })
+
+  it('go over to the jobs of a backup that names none, which is said once', async () => {
+    asFile([limited])
+    asFile([{ name: 'Documents' }])
+    await restoreOwn()
+    await waitFor(() => expect(saveConfig).toHaveBeenCalledWith([{ name: 'Documents', noMobile: true }]))
+    reloaded()
+    expect(screen.getByRole('status').textContent).toBe(en['settings.importedLimits'])
+    reloaded()
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('leave a backup alone that names its own', async () => {
+    asFile([limited])
+    asFile([{ name: 'Documents', wifis: ['Home'] }])
+    await restoreOwn()
+    await waitFor(() => expect(config).toHaveBeenCalledTimes(2))
+    expect(saveConfig).not.toHaveBeenCalled()
+    reloaded()
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('do not keep a backup from being restored when the jobs before cannot be read', async () => {
+    config.mockRejectedValue(new Error('broken file'))
+    await restoreOwn()
+    expect(saveConfig).not.toHaveBeenCalled()
+    expect(screen.queryByText('broken file')).toBeNull()
+  })
+
+  it('are named as not carried over when saving them fails, with the backup in place', async () => {
+    asFile([limited])
+    asFile([{ name: 'Documents' }])
+    saveConfig.mockRejectedValue(new Error('disk full'))
+    await restoreOwn()
+    await waitFor(() => expect(saveConfig).toHaveBeenCalled())
+    reloaded()
+    expect(screen.getByRole('status').textContent).toBe(`${en['settings.imported']}\ndisk full`)
+  })
+
+  it('go over to the jobs another program brings, beside the ones already here', async () => {
+    asFile([limited])
+    asFile([limited, { name: 'Documents' }])
+    await addProfile()
+    await waitFor(() => expect(saveConfig).toHaveBeenCalledWith([limited, { name: 'Documents', noMobile: true }]))
+  })
+
+  it('are not asked about on an instance that is no phone', async () => {
+    phone = false
+    await restoreOwn()
+    cleanup()
+    await addProfile()
+    expect(config).not.toHaveBeenCalled()
+    expect(saveConfig).not.toHaveBeenCalled()
   })
 })
 

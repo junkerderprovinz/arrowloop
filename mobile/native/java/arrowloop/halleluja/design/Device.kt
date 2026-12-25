@@ -25,7 +25,7 @@ import android.provider.Settings
  * automatic runs; runs started by hand are never held. It lives in Kotlin,
  * with its settings in SharedPreferences, because it has to keep working
  * after React Native's context is gone. The engine gets a sentence for its
- * log rather than flags.
+ * log, and the network as it is, since each job says which ones it uses.
  */
 object Device {
 
@@ -325,7 +325,7 @@ object Device {
     @Synchronized
     fun report(context: Context) {
         val why = reason(context)
-        val now = verdict(why, offline(context), wifiNow(context, fresh = false))
+        val now = verdict(why, link(context), wifiNow(context, fresh = false))
         if (now == sent || now == inFlight) return
         // Claimed before the thread starts, since a cable going in fires
         // several broadcasts a second.
@@ -334,13 +334,9 @@ object Device {
         Thread { send(context, now) }.start()
     }
 
-    /** The body the engine gets, which is also what tells a new verdict from the last. */
-    private fun verdict(reason: String, offline: Boolean, wifi: Wifi?): String {
-        val on = wifi?.let { w ->
-            val addresses = w.addresses.joinToString(",") { quote(it) }
-            ""","wifi":{"name":${quote(w.name)},"addresses":[$addresses]}"""
-        }.orEmpty()
-        return """{"reason":${quote(reason)},"offline":$offline$on}"""
+    private fun link(context: Context): Link {
+        val on = !offline(context)
+        return Link(!on, on && !onWifi(context), on && metered(context), on && roaming(context))
     }
 
     /**
@@ -349,7 +345,7 @@ object Device {
      * read again, since a wake-up can come long after the last network change.
      */
     fun reportNow(context: Context): Boolean =
-        send(context, verdict(reason(context), offline(context), wifiNow(context, fresh = true)))
+        send(context, verdict(reason(context), link(context), wifiNow(context, fresh = true)))
 
     private fun send(context: Context, now: String): Boolean {
         return try {
@@ -467,6 +463,19 @@ internal fun ssidOf(raw: String): String? = when {
     raw == WifiManager.UNKNOWN_SSID || raw.isEmpty() -> null
     raw.length >= 2 && raw.startsWith('"') && raw.endsWith('"') -> raw.substring(1, raw.length - 1).ifEmpty { null }
     else -> raw
+}
+
+/** What the phone's network is to a job that uses only some of them. */
+internal data class Link(val offline: Boolean, val mobile: Boolean, val metered: Boolean, val roaming: Boolean)
+
+/** The body the engine gets (hold.Device), which also tells a new verdict from the last. */
+internal fun verdict(reason: String, link: Link, wifi: Device.Wifi?): String {
+    val on = wifi?.let { w ->
+        val addresses = w.addresses.joinToString(",") { quote(it) }
+        ""","wifi":{"name":${quote(w.name)},"addresses":[$addresses]}"""
+    }.orEmpty()
+    val network = """"offline":${link.offline},"mobile":${link.mobile},"metered":${link.metered},"roaming":${link.roaming}"""
+    return """{"reason":${quote(reason)},$network$on}"""
 }
 
 /**

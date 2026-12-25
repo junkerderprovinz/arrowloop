@@ -74,6 +74,7 @@ import { flagEmoji } from "../../../web/src/lib/flagEmoji";
 import { oledRefusal } from "../../../web/src/lib/theme";
 import { errorText } from "../../../web/src/lib/errorText";
 import { importSections } from "../../../web/src/lib/importPlan";
+import { limitsAfterImport, limitsAfterRestore } from "../../../web/src/lib/jobNetwork";
 import { backupLocked } from "../../../web/src/lib/backupKey";
 import { useClosingLoop, useDiscoUnlock, useLeafUnlock, useStoneUnlock, useStormUnlock } from "../eggs";
 import { animateNext, useMotion, useSystemReduced, type MotionIntensity } from "../motion";
@@ -307,8 +308,17 @@ export function Settings() {
   const addImported = async (file: PickedFile) => {
     setBackupBusy(true);
     try {
+      const before = await api.config();
       await api.applyImport(file);
-      setBackupSaid(t("import.added"));
+      try {
+        const after = await api.config();
+        const jobs = limitsAfterImport(before.jobs, after.jobs);
+        if (jobs) await api.writeConfig({ ...after, jobs });
+        setBackupSaid(t("import.added"));
+      } catch (e) {
+        // The jobs are added all the same, so both are said.
+        setBackupSaid(`${t("import.added")}\n\n${errorText(t, e)}`);
+      }
       setImported((n) => n + 1);
     } catch (e) {
       setBackupSaid(errorText(t, e));
@@ -321,8 +331,19 @@ export function Settings() {
     setBackupBusy(true);
     setBackupSaid("");
     try {
+      // A broken configuration is when a restore is needed most, so one that
+      // cannot be read only means there are no limits to keep.
+      const before = await api.config().then((c) => c.jobs, () => []);
       await api.restoreConfig(backup, password);
-      setBackupSaid(t("settings.imported"));
+      try {
+        const restored = await api.config();
+        const jobs = limitsAfterRestore(before, restored.jobs);
+        if (jobs) await api.writeConfig({ ...restored, jobs });
+        setBackupSaid(t(jobs ? "settings.importedLimits" : "settings.imported"));
+      } catch (e) {
+        // The backup is in place all the same, so both are said.
+        setBackupSaid(`${t("settings.imported")}\n\n${errorText(t, e)}`);
+      }
       setImported((n) => n + 1);
       await refresh();
     } catch (e) {

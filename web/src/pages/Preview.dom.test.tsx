@@ -444,6 +444,17 @@ describe('turning a row around', () => {
     expect(screen.queryByRole('button', { name: 'Turn both.txt around' })).toBeNull()
   })
 
+  it('is pointed out as new on the first arrow that can be pressed', async () => {
+    open()
+    await rowOf('new.txt')
+    const marked = document.querySelectorAll('[data-new="preview-arrow"]')
+    expect([...marked]).toEqual([turn('new.txt')])
+    cleanup()
+    open('leftToRight')
+    await rowOf('new.txt')
+    expect(document.querySelector('[data-new="preview-arrow"]')).toBeNull()
+  })
+
   it('turns the arrow and says once that a new file goes to the trash', async () => {
     open()
     const row = await rowOf('new.txt')

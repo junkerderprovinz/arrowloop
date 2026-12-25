@@ -98,12 +98,12 @@ export function pickGroups(vpn: VpnState, t: Translate): { title: string; tiles:
 }
 
 /**
- * Whether a job shows its choice of VPN: on an engine that has VPNs, for a
- * job with a side across the network. A job that names one where it does
- * nothing keeps the choice, so it can be set to none.
+ * Whether a job shows its choice of VPN: once one is set up, for a job with a
+ * side across the network. A job that names one where it does nothing keeps
+ * the choice, so it can be set to none.
  */
-export function vpnChoiceShown(offered: boolean, value: string, network: boolean): boolean {
-  return value !== "" || (offered && network);
+export function vpnChoiceShown(tunnels: readonly unknown[], value: string, network: boolean): boolean {
+  return value !== "" || (tunnels.length > 0 && network);
 }
 
 /** The options of a job's choice: none first, then every VPN by its provider and place. */
@@ -157,12 +157,6 @@ export function jobsThrough(jobs: readonly { name: string; vpn?: string | true }
   return jobs.filter((j) => j.vpn === id).map((j) => j.name);
 }
 
-/** A list of wifi names with one more, as the engine keeps it: trimmed, once each, in the order added. */
-export function withWifi(list: readonly string[], name: string): string[] {
-  const n = name.trim();
-  return n === "" || list.includes(n) ? [...list] : [...list, n];
-}
-
 /** What a VPN row says about the wifi networks its jobs connect directly on, or "" for none. */
 export function directOn(tunnel: VpnTunnelState, t: Translate): string {
   const names = tunnel.trustedWifi ?? [];
@@ -172,17 +166,42 @@ export function directOn(tunnel: VpnTunnelState, t: Translate): string {
 /** The step that lets the phone name the wifi: the permission, access all the time, or the location. */
 export type WifiStep = { label: TranslationKey; act: "grant" | "always" | "location" };
 
+/** What it means for a list of wifis that the phone cannot name the one it is on. */
+export interface WifiWords {
+  noAccess: TranslationKey;
+  locationOff: TranslationKey;
+  foreground: TranslationKey;
+}
+
+/** On a VPN's list: every run goes through the VPN. */
+const VPN_WIFIS: WifiWords = {
+  noAccess: "vpn.wifi.noAccess",
+  locationOff: "vpn.wifi.locationOff",
+  foreground: "vpn.wifi.foreground",
+};
+
+/** On a job's own list: its timed runs wait. */
+export const JOB_WIFIS: WifiWords = {
+  noAccess: "edit.wifisAccess",
+  locationOff: "edit.wifisLocationOff",
+  foreground: "edit.wifisForeground",
+};
+
 /**
- * The line over a VPN's wifi list: what keeps the phone from naming the wifi,
- * with the step that helps, or else the wifi it is on. While the phone cannot
- * name it, every run goes through the VPN, and the line says so. Before a
- * wifi is listed there is nothing to say, since the access is only asked for
- * once someone fills the list.
+ * The line over a list of wifis: what keeps the phone from naming the wifi,
+ * with the step that helps, or else the wifi it is on. Before a wifi is listed
+ * there is nothing to say, since the access is only asked for once someone
+ * fills the list.
  */
-export function wifiAccessNote(r: WifiReading, listed: boolean, t: Translate): { said: string; step?: WifiStep } | null {
+export function wifiAccessNote(
+  r: WifiReading,
+  listed: boolean,
+  t: Translate,
+  words: WifiWords = VPN_WIFIS,
+): { said: string; step?: WifiStep } | null {
   if (!listed) return null;
-  if (r.access === "none") return { said: t("vpn.wifi.noAccess"), step: { label: "vpn.wifi.grant", act: "grant" } };
-  if (!r.locationOn) return { said: t("vpn.wifi.locationOff"), step: { label: "vpn.wifi.locationOpen", act: "location" } };
-  if (r.access === "foreground") return { said: t("vpn.wifi.foreground"), step: { label: "vpn.wifi.always", act: "always" } };
+  if (r.access === "none") return { said: t(words.noAccess), step: { label: "vpn.wifi.grant", act: "grant" } };
+  if (!r.locationOn) return { said: t(words.locationOff), step: { label: "vpn.wifi.locationOpen", act: "location" } };
+  if (r.access === "foreground") return { said: t(words.foreground), step: { label: "vpn.wifi.always", act: "always" } };
   return { said: r.name ? t("vpn.wifi.now", { wifi: r.name }) : t("vpn.wifi.nowNone") };
 }

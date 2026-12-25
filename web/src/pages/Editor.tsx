@@ -1,5 +1,5 @@
 import { Children, Fragment, isValidElement, useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
-import { jobCopy, nameTaken, uniqueName } from '../lib/jobCopy.data'
+import { jobCopy, nameTaken, stateFor, uniqueName } from '../lib/jobCopy.data'
 import { mergeJobs } from '../lib/jobMerge'
 import { byJobOrder } from '../lib/jobOrder'
 
@@ -7,6 +7,7 @@ import { Collapsible } from '@glimstone/react/Collapsible'
 
 import { Choice, Field, FieldRow, Lines, NumberField, Text } from '../components/Field'
 import { api, type Direction, type Mode, type RawJob, type Remote } from '../lib/api'
+import { JobNetwork } from '../components/JobNetwork'
 import { JobWay } from '../components/JobWay'
 import { MinAge } from '../components/MinAge'
 import { DurationField, QuietPeriod } from '../components/QuietPeriod'
@@ -17,14 +18,14 @@ import { HUE_OFFSET, Selector } from '../components/Selector'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { Toggle } from '../lib/glimstone/Toggle'
 import { MODES } from '../lib/modes'
-import { MAX_RECONNECT_TRIES, MIN_RECONNECT_TRIES, RECONNECT_PAUSE, RECONNECT_TRIES, reconnectTries } from '../lib/reconnect.data'
+import { RECONNECT_FOR, reconnectForWritten } from '../lib/reconnect.data'
 import { AT_START, atStartOf, runAtStartFor, type AtStartChoice } from '../lib/atStart'
 import { errorText } from '../lib/errorText'
 import { useHost, type SharedLists } from '../lib/host'
 import { takesNothing } from '../lib/sharedLists'
+import { networkWritten, sharedLimits } from '../lib/jobNetwork'
 import { overNetwork } from '../lib/localTarget'
-import { tunnelName, vpnChoiceNote, type VpnState } from '../lib/vpn'
-import { MOD_WINDOW, TOLERANCE_UNITS } from '../lib/duration'
+import { MOD_WINDOW, ownTolerance, TOLERANCE_UNITS } from '../lib/duration'
 import { useT } from '../lib/i18n'
 import type { JobGroup } from '../lib/jobGroups'
 import { HueChoice } from '@glimstone/react/HueChoice'
@@ -72,6 +73,7 @@ export function useJobConfig(onSaved: () => void) {
   const [known, setKnown] = useState<Known[]>([])
   const [remotes, setRemotes] = useState<Remote[]>([])
   const [newJob, setNewJob] = useState<Partial<RawJob>>({})
+  const [phone, setPhone] = useState(false)
   // The file as this page last read or wrote it, which tells the edits made
   // here from changes made elsewhere since.
   const base = useRef<RawJob[]>([])
@@ -92,6 +94,10 @@ export function useJobConfig(onSaved: () => void) {
       .settings()
       .then((got) => setNewJob(got.newJob ?? {}))
       .catch(() => setNewJob({}))
+    api
+      .capabilities()
+      .then((c) => setPhone(!!c.device))
+      .catch(() => setPhone(false))
   }, [])
 
   // Registered drives and configured targets, offered so nobody has to retype
@@ -128,7 +134,8 @@ export function useJobConfig(onSaved: () => void) {
     setError(null)
     try {
       const { jobs: file } = await api.config()
-      const result = await api.saveConfig(mergeJobs(base.current, jobs, file))
+      const mine = jobs.map((j) => (base.current.includes(j) ? j : networkWritten(j)))
+      const result = await api.saveConfig(mergeJobs(base.current, mine, file))
       base.current = result.jobs
       setJobs(result.jobs)
       setSaved(true)
@@ -185,15 +192,16 @@ export function useJobConfig(onSaved: () => void) {
     const name = uniqueName(t('edit.newJob'), jobs.map((j) => j.name ?? ''))
     const next: RawJob = {
       ...newJob,
+      ...(phone && sharedLimits(jobs)),
       name,
       left: '',
       right: '',
-      state: `state/${name}.db`,
+      state: stateFor(name, jobs),
       exclude: newJob.exclude ?? [...DEFAULT_EXCLUDES],
     }
     setJobs([...jobs, next])
     return jobs.length
-  }, [jobs, newJob, t])
+  }, [jobs, newJob, phone, t])
 
   /**
    * Removes the entry at `at` from this tab's list. A saved job, named by
@@ -331,7 +339,7 @@ export function useJobConfig(onSaved: () => void) {
       if (!source) return at
       const copy = jobCopy<RawJob>(
         source,
-        current.map((j) => j.name ?? ''),
+        current,
         t('edit.copySuffix'),
         t('edit.newJob'),
       )
@@ -387,10 +395,11 @@ export function JobSides({
 /**
  * One job's settings besides its sides: its name, where it stands in the list
  * and when it runs, which with the sides is all a new job needs, then every
- * other setting in parts of its own: what it syncs, how it syncs and the
- * connection it takes. Those parts open in place, the one exception to
- * GlimStone's rule 26 the job window makes, so a new job stays short. They are
- * shut for a new job and open for one that is edited.
+ * other setting in parts of its own: what it syncs, how it does and over which
+ * network, what a conflict and a deletion do, and its timing. Those parts open
+ * in place, the one exception to GlimStone's rule 26 the job window makes, so a
+ * new job stays short. They are shut for a new job and open for one that is
+ * edited.
  */
 export function JobForm({
   job,
@@ -428,6 +437,9 @@ export function JobForm({
     : []
   const direction: Direction = job.direction ?? 'both'
   const [making, setMaking] = useState<JobGroup | null>(null)
+  // One set back to the engine's own stays in view until the window closes.
+  const [hadTolerance] = useState(() => ownTolerance(job.modWindow))
+  const tolerance = hadTolerance || ownTolerance(job.modWindow)
   const schedule = useSchedule({
     value: job.schedule ?? '',
     watch: !!job.watch,
@@ -469,7 +481,7 @@ export function JobForm({
         <ScheduleDetails editor={schedule} />
       </div>
 
-      <div data-new="job-advanced" className="flex flex-col gap-2">
+      <div data-new="job-parts" className="flex flex-col gap-2">
         <Fold label={t('edit.whatToSync')} shut={added} boxes>
           <SubCard title={t('edit.inclusions')}>
             <Field label={t('engine.sets')} hint={t('edit.includeSetsHint')} plain>
@@ -488,63 +500,79 @@ export function JobForm({
               <Lines value={job.exclude ?? []} onChange={(v) => patch({ exclude: v })} placeholder={'*.tmp\n**/node_modules/**'} />
             </Field>
           </SubCard>
+          <SubCard>
+            <div className="flex flex-col gap-4">
+              <FieldRow label={t('edit.emptyDirs')}>
+                <Toggle checked={!!job.emptyDirs} onChange={(v) => patch({ emptyDirs: v })} label={t('edit.emptyDirs')} hideLabel />
+              </FieldRow>
+              <FieldRow label={t('edit.metadata')} hint={t('edit.metadataHint')}>
+                <Toggle checked={!!job.metadata} onChange={(v) => patch({ metadata: v })} label={t('edit.metadata')} hideLabel />
+              </FieldRow>
+              <FieldRow label={t('edit.links')} hint={t('edit.linksHint')} data-new="keep-links">
+                <Toggle checked={!!job.links} onChange={(v) => patch({ links: v })} label={t('edit.links')} hideLabel />
+              </FieldRow>
+            </div>
+          </SubCard>
         </Fold>
 
-        <Fold label={t('edit.foldFiles')} shut={added}>
-          <FieldRow label={t('edit.emptyDirs')}>
-            <Toggle checked={!!job.emptyDirs} onChange={(v) => patch({ emptyDirs: v })} label={t('edit.emptyDirs')} hideLabel />
-          </FieldRow>
-          <FieldRow label={t('edit.links')} hint={t('edit.linksHint')} data-new="keep-links">
-            <Toggle checked={!!job.links} onChange={(v) => patch({ links: v })} label={t('edit.links')} hideLabel />
-          </FieldRow>
-          <FieldRow label={t('edit.metadata')} hint={t('edit.metadataHint')}>
-            <Toggle checked={!!job.metadata} onChange={(v) => patch({ metadata: v })} label={t('edit.metadata')} hideLabel />
-          </FieldRow>
-          <FieldRow label={t('edit.ignoreDenied')} hint={t('edit.ignoreDeniedHint')} data-new="ignore-denied">
-            <Toggle checked={!!job.ignoreDenied} onChange={(v) => patch({ ignoreDenied: v })} label={t('edit.ignoreDenied')} hideLabel />
-          </FieldRow>
-          {/* Three answers rather than a switch, since asking the two sides
-              differs from never folding. */}
-          <FieldRow label={t('engine.foldCase')} hint={t('engine.foldCaseHint')}>
-            <Selector<'auto' | 'on' | 'off'>
-              scale="small"
-              low
-              hug
-              label={t('engine.foldCase')}
-              value={job.foldCase === undefined ? 'auto' : job.foldCase ? 'on' : 'off'}
-              onChange={(next) => patch({ foldCase: next === 'auto' ? undefined : next === 'on' })}
-              options={[
-                { value: 'auto', label: t('engine.foldAuto') },
-                { value: 'on', label: t('engine.foldOn') },
-                { value: 'off', label: t('engine.foldOff') },
-              ]}
+        <Fold label={t('edit.how')} shut={added} boxes>
+          <SubCard>
+            <div className="flex flex-col gap-4">
+              <FieldRow label={t('engine.compareBy')} hint={t('engine.compareByHint')} data-new="compare-by">
+                <Selector<'auto' | 'size' | 'content' | 'name'>
+                  scale="small"
+                  low
+                  hug
+                  label={t('engine.compareBy')}
+                  value={job.compareBy ?? 'auto'}
+                  onChange={(next) => patch({ compareBy: next === 'auto' ? undefined : next })}
+                  options={[
+                    { value: 'auto', label: t('engine.compareAuto') },
+                    { value: 'size', label: t('engine.compareSize') },
+                    { value: 'content', label: t('engine.compareContent') },
+                    { value: 'name', label: t('engine.compareName') },
+                  ]}
+                />
+              </FieldRow>
+              {tolerance && (
+                <FieldRow label={t('engine.modWindow')} hint={t('engine.modWindowHint')}>
+                  <DurationField
+                    value={job.modWindow || MOD_WINDOW}
+                    onChange={(v) => patch({ modWindow: v || '0s' })}
+                    label={t('engine.modWindow')}
+                    unitLabel={`${t('engine.modWindow')}: ${t('edit.quietUnit')}`}
+                    units={TOLERANCE_UNITS}
+                  />
+                </FieldRow>
+              )}
+              <FieldRow label={t('edit.ignoreDenied')} hint={t('edit.ignoreDeniedHint')} data-new="ignore-denied">
+                <Toggle checked={!!job.ignoreDenied} onChange={(v) => patch({ ignoreDenied: v })} label={t('edit.ignoreDenied')} hideLabel />
+              </FieldRow>
+              <FieldRow label={t('engine.transfers')}>
+                <NumberField value={job.transfers ?? 4} min={1} max={64} label={t('engine.transfers')} onChange={(v) => patch({ transfers: v })} />
+              </FieldRow>
+              <FieldRow label={t('edit.reconnectFor')} hint={t('edit.reconnectForHint')} data-new="reconnect-for">
+                <DurationField
+                  value={job.reconnectFor || RECONNECT_FOR}
+                  onChange={(v) => patch({ reconnectFor: reconnectForWritten(v) })}
+                  label={t('edit.reconnectFor')}
+                  unitLabel={`${t('edit.reconnectFor')}: ${t('edit.quietUnit')}`}
+                />
+              </FieldRow>
+              <FieldRow label={t('edit.checkAfterRun')} hint={t('edit.checkAfterRunHint')} data-new="check-after-run">
+                <Toggle checked={!!job.checkAfterRun} onChange={(v) => patch({ checkAfterRun: v })} label={t('edit.checkAfterRun')} hideLabel />
+              </FieldRow>
+            </div>
+          </SubCard>
+          {/* Another instance has networks and VPNs of its own, and keeps
+              what its owner chose. */}
+          {!host.name && (
+            <JobNetwork
+              job={job}
+              across={overNetwork(job.left ?? '', remotes) || overNetwork(job.right ?? '', remotes)}
+              patch={patch}
             />
-          </FieldRow>
-          <FieldRow label={t('engine.compareBy')} hint={t('engine.compareByHint')} data-new="compare-by">
-            <Selector<'auto' | 'size' | 'content' | 'name'>
-              scale="small"
-              low
-              hug
-              label={t('engine.compareBy')}
-              value={job.compareBy ?? 'auto'}
-              onChange={(next) => patch({ compareBy: next === 'auto' ? undefined : next })}
-              options={[
-                { value: 'auto', label: t('engine.compareAuto') },
-                { value: 'size', label: t('engine.compareSize') },
-                { value: 'content', label: t('engine.compareContent') },
-                { value: 'name', label: t('engine.compareName') },
-              ]}
-            />
-          </FieldRow>
-          <FieldRow label={t('engine.modWindow')} hint={t('engine.modWindowHint')}>
-            <DurationField
-              value={job.modWindow || MOD_WINDOW}
-              onChange={(v) => patch({ modWindow: v || '0s' })}
-              label={t('engine.modWindow')}
-              unitLabel={`${t('engine.modWindow')}: ${t('edit.quietUnit')}`}
-              units={TOLERANCE_UNITS}
-            />
-          </FieldRow>
+          )}
         </Fold>
 
         <Fold label={t('edit.foldConflicts')} shut={added}>
@@ -643,52 +671,6 @@ export function JobForm({
           )}
         </Fold>
 
-        <Fold label={t('settings.transfer')} shut={added}>
-          <FieldRow label={t('engine.transfers')}>
-            <NumberField value={job.transfers ?? 4} min={1} max={64} label={t('engine.transfers')} onChange={(v) => patch({ transfers: v })} />
-          </FieldRow>
-          <FieldRow label={t('edit.reconnectTries')} hint={t('edit.reconnectTriesHint')} data-new="reconnect-tries">
-            <NumberField
-              value={job.reconnectTries ?? RECONNECT_TRIES}
-              min={MIN_RECONNECT_TRIES}
-              max={MAX_RECONNECT_TRIES}
-              label={t('edit.reconnectTries')}
-              onChange={(v) => patch({ reconnectTries: reconnectTries(v) })}
-            />
-          </FieldRow>
-          {/* Cleared, the pause leaves the file and the engine's own minute applies. */}
-          <FieldRow label={t('edit.reconnectPause')} hint={t('edit.reconnectPauseHint')}>
-            <DurationField
-              value={job.reconnectPause ?? RECONNECT_PAUSE}
-              onChange={(v) => patch({ reconnectPause: v || undefined })}
-              label={t('edit.reconnectPause')}
-              unitLabel={`${t('edit.reconnectPause')}: ${t('edit.quietUnit')}`}
-            />
-          </FieldRow>
-          <FieldRow label={t('edit.checkAfterRun')} hint={t('edit.checkAfterRunHint')} data-new="check-after-run">
-            <Toggle checked={!!job.checkAfterRun} onChange={(v) => patch({ checkAfterRun: v })} label={t('edit.checkAfterRun')} hideLabel />
-          </FieldRow>
-        </Fold>
-
-        {/* The state database stays as the other instance has it. */}
-        {!host.name && (
-          <Fold label={t('edit.foldState')} shut={added}>
-            <FieldRow label={t('edit.state')} hint={t('edit.stateHint')}>
-              <Text value={job.state ?? ''} onChange={(v) => patch({ state: v })} label={t('edit.state')} mono />
-            </FieldRow>
-          </Fold>
-        )}
-
-        {/* Another instance has VPNs of its own or none, and keeps the
-            choice as its owner made it. */}
-        {!host.name && (
-          <VpnChoice
-            value={typeof job.vpn === 'string' ? job.vpn : ''}
-            network={overNetwork(job.left ?? '', remotes) || overNetwork(job.right ?? '', remotes)}
-            onChange={(vpn) => patch({ vpn: vpn || undefined })}
-            shut={added}
-          />
-        )}
       </div>
       {making && onAddGroup && (
         <JobGroupWindow
@@ -722,7 +704,7 @@ function Fold({ label, shut, boxes = false, children }: { label: string; shut: b
   const rows = (
     <div className="flex flex-col gap-4">
       {Children.toArray(children).map((child, i) => (
-        <div key={isValidElement(child) ? child.key : i} className="glim-stagger-row" style={{ '--row-i': i } as CSSProperties}>
+        <div key={isValidElement(child) ? child.key : i} className="glim-stagger-row empty:hidden" style={{ '--row-i': i } as CSSProperties}>
           {child}
         </div>
       ))}
@@ -732,53 +714,5 @@ function Fold({ label, shut, boxes = false, children }: { label: string; shut: b
     <Collapsible label={label} defaultOpen={!shut}>
       <div className="pt-2">{boxes ? rows : <SubCard>{rows}</SubCard>}</div>
     </Collapsible>
-  )
-}
-
-/**
- * The VPN of the settings the job's runs go through, or none, on an engine
- * that has VPNs and for a job with a side across the network, since folders
- * on this device never touch one. A job that names a VPN where it does
- * nothing, or one that is gone, as a job brought over from another machine,
- * keeps the choice, so it can be set to none.
- */
-export function VpnChoice({
-  value,
-  network,
-  onChange,
-  shut = false,
-}: {
-  value: string
-  network: boolean
-  onChange: (next: string) => void
-  /** Starts folded, as the other parts of a new job's window do. */
-  shut?: boolean
-}) {
-  const { t } = useT()
-  const [vpn, setVpn] = useState<{ offered: boolean; state?: VpnState } | null>(null)
-  useEffect(() => {
-    api
-      .capabilities()
-      .then(async (c) => setVpn(c.vpn ? { offered: true, state: await api.vpn() } : { offered: false }))
-      .catch(() => setVpn(null))
-  }, [])
-  if (!vpn || (!value && (!vpn.offered || !network))) return null
-  const tunnels = vpn.state?.tunnels ?? []
-  const options = [
-    { value: '', label: t('edit.vpnOff') },
-    ...tunnels.map((x) => ({ value: x.id, label: tunnelName(x, vpn.state!.providers) })),
-  ]
-  const note = vpnChoiceNote(vpn.offered, tunnels, value)
-  return (
-    <Fold label={t('edit.connection')} shut={shut}>
-      <FieldRow label={t('edit.vpn')} hint={t('edit.vpnHint')} data-new="vpn">
-        <Choice value={value} onChange={onChange} options={options} label={t('edit.vpn')} />
-      </FieldRow>
-      {note && (
-        <p role="status" className={`text-subline ${note.fails ? 'text-statusWarn' : 'text-stone-textSub'}`}>
-          {t(note.said)}
-        </p>
-      )}
-    </Fold>
   )
 }

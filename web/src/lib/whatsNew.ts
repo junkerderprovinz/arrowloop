@@ -66,6 +66,60 @@ const OVERVIEW: TranslationKey[] = ['nav.overview']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '3.4.1',
+    changes: [
+      {
+        id: 'preview-sides',
+        at: ['/jobs/:name'],
+        via: 'job-preview',
+        go: '/jobs',
+        where: ['nav.jobs', 'new.where.jobPage'],
+        text: 'new.change.previewSides',
+      },
+      {
+        id: 'preview-arrow',
+        at: ['/jobs/:name'],
+        via: 'job-preview',
+        go: '/jobs',
+        where: ['nav.jobs', 'new.where.jobPage'],
+        text: 'new.change.previewArrow',
+      },
+      {
+        id: 'speed-unit',
+        at: ['/settings/look'],
+        where: ['nav.settings', 'settings.look'],
+        text: 'new.change.speedUnit',
+        names: { look: 'settings.look' },
+      },
+      {
+        id: 'job-network',
+        at: ['/jobs/:name'],
+        via: 'edit-job',
+        go: '/jobs',
+        where: ['nav.jobs', 'new.where.jobPage'],
+        text: 'new.change.jobNetwork',
+        names: { network: 'edit.network' },
+      },
+      {
+        id: 'reconnect-for',
+        at: ['/jobs/:name'],
+        via: 'edit-job',
+        go: '/jobs',
+        where: ['nav.jobs', 'new.where.jobPage'],
+        text: 'new.change.reconnectFor',
+        names: { wait: 'edit.reconnectFor' },
+      },
+      {
+        id: 'job-parts',
+        at: ['/jobs/:name'],
+        via: 'edit-job',
+        go: '/jobs',
+        where: ['nav.jobs', 'new.where.jobPage'],
+        text: 'new.change.jobGroups',
+      },
+    ],
+  },
+  {
     after: '3.4.0',
     changes: [
       {
@@ -240,15 +294,8 @@ export const RELEASES: Release[] = [
         text: 'new.change.groundTone',
         names: { tone: 'look.tone', look: 'settings.look', neutral: 'look.toneNeutral', strong: 'look.toneStrong' },
       },
-      {
-        id: 'reconnect-tries',
-        at: ['/jobs/:name'],
-        via: 'edit-job',
-        go: '/jobs',
-        where: ['nav.jobs', 'new.where.jobPage'],
-        text: 'new.change.reconnectTries',
-        names: { transfer: 'settings.transfer', tries: 'edit.reconnectTries', pause: 'edit.reconnectPause' },
-      },
+      // No page draws the two fields it names, so it stands in the list only.
+      { id: 'reconnect-tries', text: 'new.change.reconnectTries' },
       // Only the desktop app updates itself, and the list reaches it from a browser too.
       { id: 'update-restart', text: 'new.change.updateRestart', names: { restart: 'update.restartNow' } },
       // A dot on a give button would read as a request, so this one stands in the list only.

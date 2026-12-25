@@ -23,10 +23,9 @@ test("a typed tolerance is written as the engine spells it", () => {
   assert.equal(durationWritten(" 2s "), "2s");
 });
 
-test("a refused wait for a lost connection is said at its fields, in the transfer part", () => {
-  assert.equal(spotOf('job "Photos": reconnectTries 500: it has to be a number of tries from 1 to 100'), "reconnect");
-  assert.equal(spotOf('job "Photos": reconnectPause "2h": it has to be from 5s to 1h0m0s'), "reconnect");
-  assert.equal(foldOf("reconnect"), "transfer");
+test("a refused wait for a lost connection is said at its field, in the part on how files are synced", () => {
+  assert.equal(spotOf('job "Photos": reconnectFor "1s": it has to be from 5s to 100h0m0s'), "reconnect");
+  assert.equal(foldOf("reconnect"), "how");
 });
 
 test("a name another job has is said at the name, whatever it reads", () => {

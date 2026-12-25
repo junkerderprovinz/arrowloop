@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -115,6 +116,58 @@ func TestAReportedWifiReachesTheRunner(t *testing.T) {
 	}
 	if got := held.Wifi(); got != "Home" {
 		t.Fatalf("the runner hears of the wifi %q, want Home", got)
+	}
+}
+
+func TestTheReportedNetworkReachesTheCondition(t *testing.T) {
+	srv, held := deviceServer(t)
+	req, _ := http.NewRequest(http.MethodPut, srv.URL+"/api/device",
+		strings.NewReader(`{"reason":"","mobile":true,"metered":true,"roaming":true}`))
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := srv.Client().Do(req)
+	if err != nil {
+		t.Fatalf("PUT: %v", err)
+	}
+	_ = resp.Body.Close()
+	ask := func(j job.Job) error {
+		j.Left, j.Right = t.TempDir(), "cloud:photos"
+		return held.Condition()(context.Background(), j)
+	}
+	if err := ask(job.Job{NoMobile: true}); !errors.Is(err, job.HeldMobile) {
+		t.Errorf("a job kept off mobile data came to %v, want HeldMobile", err)
+	}
+	if err := ask(job.Job{NoRoaming: true}); !errors.Is(err, job.HeldRoaming) {
+		t.Errorf("a job kept from roaming came to %v, want HeldRoaming", err)
+	}
+}
+
+func TestTheJobListSaysWhichJobsWaitForAnotherNetwork(t *testing.T) {
+	h := engineFor(t, `{"jobs":[
+		{"name":"photos","left":"%[1]s/left","right":"cloud:photos","state":"%[1]s/a.db","schedule":"@hourly","noMobile":true},
+		{"name":"notes","left":"%[1]s/left","right":"cloud:notes","state":"%[1]s/b.db","schedule":"@hourly"},
+		{"name":"by hand","left":"%[1]s/left","right":"cloud:hand","state":"%[1]s/c.db","noMobile":true}]}`)
+	held := hold.New()
+	held.Report(hold.Device{Mobile: true, Metered: true})
+	srv := httptest.NewServer((&web.Server{History: h.history, Runner: h.runner, Hold: held}).Handler())
+	defer srv.Close()
+
+	resp, err := srv.Client().Get(srv.URL + "/api/jobs")
+	if err != nil {
+		t.Fatalf("GET: %v", err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	var jobs []struct{ Name, Held string }
+	if err := json.NewDecoder(resp.Body).Decode(&jobs); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	want := map[string]string{"photos": "mobile", "notes": "", "by hand": ""}
+	if len(jobs) != len(want) {
+		t.Fatalf("the list has %d jobs, want %d", len(jobs), len(want))
+	}
+	for _, j := range jobs {
+		if j.Held != want[j.Name] {
+			t.Errorf("%s is held for %q, want %q", j.Name, j.Held, want[j.Name])
+		}
 	}
 }
 

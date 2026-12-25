@@ -12,7 +12,7 @@ import { IconBack, IconPreview } from '../components/glyphs'
 import { BrakesCard } from '../components/JobBrakes'
 import { JobEditor, RemoveJobDialog, useConfigErrors } from '../components/JobEditor'
 import { JobProgress } from '../components/JobProgress'
-import { JobStatusLine } from '../components/JobStatusLine'
+import { HeldBadge, JobStatusLine } from '../components/JobStatusLine'
 import { ColumnScroll, ListHead, ListSearch, type Head } from '../components/ListHead'
 import { Menu } from '../components/Menu'
 import { NewestRunSheet, RunSheet } from '../components/RunSheet'
@@ -342,6 +342,7 @@ export function JobHead({
           </span>
           <span>{t('jobs.runs', { cadence: describeCadence(readCadence(job.schedule ?? '', !!job.watch), t) })}</span>
           {job.nextRun && !job.disabled && <span>{t('jobs.fact.next', { when: when(job.nextRun) })}</span>}
+          <HeldBadge job={job} />
           {job.minAgeDays ? <span>{t('jobs.fact.minAge', { days: job.minAgeDays })}</span> : null}
         </span>
       </div>
@@ -581,7 +582,13 @@ function PreviewCard({ job, start, onDone }: { job: string; start: boolean; onDo
         />
       ) : (
         <div className="flex justify-end">
-          <Button label={t('job.previewStart')} labelKey="job.previewStart" glyph={<IconPreview />} onClick={() => setOpen(true)} />
+          <Button
+            data-new-way="job-preview"
+            label={t('job.previewStart')}
+            labelKey="job.previewStart"
+            glyph={<IconPreview />}
+            onClick={() => setOpen(true)}
+          />
         </div>
       )}
     </Card>

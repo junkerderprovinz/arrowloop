@@ -1,10 +1,10 @@
 // Package hold carries a reason, reported from outside, to stop automatic runs.
 //
 // A phone knows whether it is charging and whether its connection is metered,
-// but only through Android APIs in Kotlin, so the app reports it here. The
-// reason is a sentence rather than a flag: the engine only needs to know
-// whether an automatic run may go ahead and what to write in the log. Manual
-// runs are never held; the runner only asks before an automatic run.
+// but only through Android APIs in Kotlin, so the app reports it here. What
+// holds every job comes as a sentence for the log, and the network as facts,
+// since each job says for itself which networks it uses. Manual runs are never
+// held; the runner only asks before an automatic run.
 package hold
 
 import (
@@ -51,14 +51,29 @@ type Wifi struct {
 	Addresses []netip.Addr `json:"addresses"`
 }
 
+// Device is one report.
+type Device struct {
+	// Reason holds every automatic run while it is set.
+	Reason string `json:"reason"`
+
+	// Offline is set when the device has no network at all.
+	Offline bool `json:"offline"`
+
+	// Mobile is set on mobile data, Metered on any connection that costs, such
+	// as another phone's hotspot, and Roaming on a foreign network.
+	Mobile  bool `json:"mobile"`
+	Metered bool `json:"metered"`
+	Roaming bool `json:"roaming"`
+
+	Wifi Wifi `json:"wifi"`
+}
+
 // Store is the last report. The HTTP handler and the runner use it from
 // different goroutines.
 type Store struct {
-	mu      sync.RWMutex
-	reason  string
-	offline bool
-	wifi    Wifi
-	at      time.Time
+	mu   sync.RWMutex
+	last Device
+	at   time.Time
 
 	// reported is closed by the first report.
 	reported chan struct{}
@@ -96,14 +111,12 @@ func (s *Store) CheckRoutes(routed func() bool) {
 	s.routed = routed
 }
 
-// Report records a reason, whether the device is offline and the wifi it is
-// on. An empty reason on a device with a network clears the hold.
-func (s *Store) Report(reason string, offline bool, wifi Wifi) {
+// Report records what a device says about itself. An empty reason on a device
+// with a network clears the hold.
+func (s *Store) Report(d Device) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.reason = reason
-	s.offline = offline
-	s.wifi = wifi
+	s.last = d
 	s.at = s.clock()
 	s.once.Do(func() { close(s.reported) })
 }
@@ -119,7 +132,7 @@ func (s *Store) Reported() <-chan struct{} { return s.reported }
 // network it describes, as CheckRoutes explains.
 func (s *Store) Wifi() string {
 	s.mu.RLock()
-	wifi, stale, leaves := s.wifi, s.stale(), s.leaves
+	wifi, stale, leaves := s.last.Wifi, s.stale(), s.leaves
 	s.mu.RUnlock()
 	if wifi.Name == "" || stale {
 		return ""
@@ -147,7 +160,7 @@ func bare(a netip.Addr) netip.Addr { return a.Unmap().WithZone("") }
 func (s *Store) State() State {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return State{Reason: s.reason, Offline: s.offline, At: s.at, Stale: s.stale()}
+	return State{Reason: s.last.Reason, Offline: s.last.Offline, At: s.at, Stale: s.stale()}
 }
 
 // stale reports whether the last report is too old to act on. The caller holds
@@ -168,17 +181,46 @@ func (s *Store) stale() bool {
 func (s *Store) Condition() func(context.Context, job.Job) error {
 	return func(_ context.Context, j job.Job) error {
 		s.mu.RLock()
-		reason, offline, routed := s.reason, s.offline, s.routed
-		if s.stale() {
-			reason, offline = "", false
+		d, routed := s.last, s.routed
+		known := !s.at.IsZero() && !s.stale()
+		if !known {
+			d = Device{}
 		}
 		s.mu.RUnlock()
-		if reason != "" {
-			return errors.New(reason)
+		if d.Reason != "" {
+			return errors.New(d.Reason)
 		}
-		if j.OnNetwork() && (offline || routed != nil && !routed()) {
+		if !j.OnNetwork() {
+			return nil
+		}
+		if d.Offline || routed != nil && !routed() {
 			return job.ErrNoNetwork
+		}
+		if known && j.LimitsNetwork() {
+			return s.wrongNetwork(d, j)
 		}
 		return nil
 	}
+}
+
+// wrongNetwork says which of the job's settings keeps it off the network d
+// describes, or nil. A wifi the job names is never mobile data to it, metered
+// or not.
+func (s *Store) wrongNetwork(d Device, j job.Job) error {
+	if d.Roaming && j.NoRoaming {
+		return job.HeldRoaming
+	}
+	if !d.Mobile && len(j.Wifis) > 0 {
+		switch wifi := s.Wifi(); {
+		case wifi == "":
+			return job.HeldUnknownWifi
+		case !slices.Contains(j.Wifis, wifi):
+			return job.HeldOtherWifi
+		}
+		return nil
+	}
+	if j.NoMobile && (d.Mobile || d.Metered) {
+		return job.HeldMobile
+	}
+	return nil
 }

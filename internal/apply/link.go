@@ -29,27 +29,27 @@ import (
 const KindConnection = "connection"
 
 // reconnectLadder is how the pauses before each try at a lost connection
-// grow. With the default six tries up to a minute apart they are long enough
-// for a phone to walk from one network into another, and short enough that a
-// run does not hang on for long once the network is gone for good.
+// grow, short enough at first for a phone that walks from one network into
+// another.
 var reconnectLadder = []time.Duration{
 	5 * time.Second, 10 * time.Second, 20 * time.Second, 30 * time.Second, time.Minute,
 	2 * time.Minute, 5 * time.Minute, 10 * time.Minute, 20 * time.Minute, 30 * time.Minute, time.Hour,
 }
 
-// reconnectWaits is the pause before each try at a lost connection for a job
-// that allows that many tries up to longest apart: up the ladder, none longer
-// than longest, and longest once the ladder runs out. Zero takes the default
-// for either.
-func reconnectWaits(tries int, longest time.Duration) []time.Duration {
-	d := plan.DefaultOptions()
-	tries, longest = cmp.Or(tries, d.ReconnectTries), cmp.Or(longest, d.ReconnectPause)
-	waits := make([]time.Duration, tries)
-	for i := range waits {
-		waits[i] = longest
-		if i < len(reconnectLadder) {
-			waits[i] = min(reconnectLadder[i], longest)
-		}
+// reconnectFor is the wait of a job that does not set one.
+var reconnectFor = plan.DefaultOptions().ReconnectFor
+
+// reconnectWaits splits total into the pause before each try at a lost
+// connection. They go up the ladder, but past a minute none takes more than a
+// tenth of total, so a connection that comes back is not left waiting long.
+func reconnectWaits(total time.Duration) []time.Duration {
+	left := cmp.Or(total, reconnectFor)
+	longest := max(time.Minute, left/10)
+	var waits []time.Duration
+	for left > 0 {
+		step := reconnectLadder[min(len(waits), len(reconnectLadder)-1)]
+		waits = append(waits, min(step, longest, left))
+		left -= waits[len(waits)-1]
 	}
 	return waits
 }

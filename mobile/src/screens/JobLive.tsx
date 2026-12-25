@@ -5,6 +5,7 @@ import { api, failed, type Job, type Run } from "../api";
 import { failureLine } from "../../../web/src/lib/failure";
 import { unreachedLine } from "../../../web/src/lib/outOfReach";
 import { stoppedText } from "../../../web/src/lib/runLog";
+import { nextRunLine } from "../../../web/src/lib/timeLeft";
 import { ButtonRow } from "../buttonRow";
 import { mayRun } from "../fileAccess";
 import { findingText, useT } from "../i18n";
@@ -15,7 +16,7 @@ import { newestRead } from "../newest";
 import { runButtonOff } from "../runButton";
 import { Badge, Body, Button, Caption, Empty, Press, Section, useTheme } from "../ui";
 import { counters } from "../runLine";
-import { clock } from "../clock";
+import { clock, dayClock } from "../clock";
 import { duplicateJob } from "./Jobs";
 import { CardMenu, type CardAction, type CardEntry } from "../CardMenu";
 import { jobMenu } from "../jobMenu";
@@ -116,6 +117,7 @@ export function JobLive({
 
   if (!job) return null;
   const last = job.recent[0];
+  const next = nextRunLine(job, (at) => dayClock(at, lang, t), t, lang);
   const [upper, lower] = sidePair(job.left, job.right, t);
   const holdRow: CardAction = {
     label: job.disabled ? t("jobs.resume") : t("jobs.pause"),
@@ -144,6 +146,8 @@ export function JobLive({
     <>
       <Section title={t("job.runCard")} hint={t("jobs.runNowHint")}>
         {!job.running && last && failed(last) ? <FailedBecause run={last} job={job} /> : null}
+        {next ? <Caption>{next}</Caption> : null}
+        {job.held ? <Badge label={t(`jobs.held.${job.held}`)} /> : null}
         <ButtonRow>
           <Button
             // Cancel rather than pause, since "pause" is the word for holding

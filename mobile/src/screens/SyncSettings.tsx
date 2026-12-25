@@ -15,7 +15,7 @@ import { space } from "../theme";
 import { AxisLabel, Body, Button, Caption, ConfirmButton, Empty, Mono, Page, Section, SubCard, Toggle } from "../ui";
 import { handOver, jobsUsing, LIST_EXAMPLE, stranded } from "../../../web/src/lib/sharedLists";
 
-/** What concerns every job: the anomaly notes, the phone's run conditions, retries and the shared lists. */
+/** What concerns every job: the anomaly notes, the power runs wait for, retries and the shared lists. */
 export function SyncSettings() {
   const { t } = useT();
   const [policy, setPolicy] = useState<DevicePolicy | null>(null);
@@ -118,34 +118,11 @@ export function SyncSettings() {
           value={policy?.minBattery ? String(policy.minBattery) : ""}
           onChange={(v) => setConditions({ minBattery: clamp(v, 0, 95) ?? 0 })}
         />
-      </Section>
-
-      {/* Wifi and metered are separate questions: a wifi network marked
-          metered passes the first and fails the second. */}
-      <Section title={t("sync.network")} hue={2}>
-        <Toggle
-          label={t("phone.wifi")}
-          hint={t("phone.wifiHint")}
-          value={Boolean(policy?.onlyWifi)}
-          onChange={(onlyWifi) => setConditions({ onlyWifi })}
-        />
-        <Toggle
-          label={t("phone.metered")}
-          hint={t("phone.meteredHint")}
-          value={Boolean(policy?.notMetered)}
-          onChange={(notMetered) => setConditions({ notMetered })}
-        />
-        <Toggle
-          label={t("phone.roaming")}
-          hint={t("phone.roamingHint")}
-          value={Boolean(policy?.notRoaming)}
-          onChange={(notRoaming) => setConditions({ notRoaming })}
-        />
         {/* The condition the engine is holding runs on right now, if any. */}
         {held ? <Body>{held}</Body> : null}
       </Section>
 
-      <Section title={t("settings.retry")} hint={t("retry.hint")} hue={3}>
+      <Section title={t("settings.retry")} hint={t("retry.hint")} hue={2}>
         <NumberField
           label={t("retry.attempts")}
           value={retry.attempts === undefined ? "3" : String(retry.attempts)}
@@ -161,7 +138,7 @@ export function SyncSettings() {
         />
       </Section>
 
-      <SharedListsSection hue={4} />
+      <SharedListsSection hue={3} />
     </Page>
   );
 }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '../../lib/glimstone/Button'
 import { PasswordField } from '../../lib/glimstone/PasswordField'
@@ -6,13 +6,26 @@ import { ConfirmWindow } from '../../components/ConfirmWindow'
 import { FieldRow } from '../../components/Field'
 import { IconExport, IconImport } from '../../components/glyphs'
 import { replay } from '../../lib/animate'
-import { api, ApiError } from '../../lib/api'
+import { api, ApiError, type RawJob } from '../../lib/api'
 import { backupLocked } from '../../lib/backupKey'
 import { download, pickFile, type PickedFile } from '../../lib/download'
 import { errorText } from '../../lib/errorText'
-import { useT } from '../../lib/i18n'
+import { useT, type TranslationKey } from '../../lib/i18n'
 import { importSections, type ImportPlan, type ImportSection } from '../../lib/importPlan'
+import { limitsAfterImport, limitsAfterRestore } from '../../lib/jobNetwork'
 import { wantsSignIn, withPassword } from '../../lib/signIn'
+
+/** What became of the jobs' network limits, kept over the reload that follows an import. */
+const LIMITS_SAID = 'arrowloop.importedLimits'
+
+/** The jobs as they stand on a phone, and none where nothing limits their networks or they cannot be read. */
+async function jobsOnPhone(): Promise<RawJob[]> {
+  try {
+    return (await api.capabilities()).device ? (await api.config()).jobs : []
+  } catch {
+    return []
+  }
+}
 
 /**
  * Exports the whole setup, every job and setting, to a file and imports it
@@ -37,6 +50,8 @@ export function BackupRow({ bare = false }: { bare?: boolean }) {
   const exportButton = useRef<HTMLButtonElement>(null)
   // Keys the error, so each refused import remounts it and shakes again.
   const [refused, setRefused] = useState(0)
+  const [limitsSaid] = useState(() => sessionStorage.getItem(LIMITS_SAID))
+  useEffect(() => sessionStorage.removeItem(LIMITS_SAID), [])
 
   function fail(message: string, sections: ImportSection[] = []) {
     setError(message)
@@ -53,11 +68,28 @@ export function BackupRow({ bare = false }: { bare?: boolean }) {
     setPicked(next)
   }
 
+  /**
+   * Makes the change, and on a phone gives the jobs it brought the limits every
+   * job had before. A save that fails is told as well, since the change stands.
+   */
+  async function bring(change: () => Promise<unknown>, limited: typeof limitsAfterImport<RawJob>, done: TranslationKey, carried?: TranslationKey) {
+    const before = await jobsOnPhone()
+    await change()
+    if (before.length === 0) return
+    try {
+      const jobs = limited(before, (await api.config()).jobs)
+      if (!jobs) return
+      await api.saveConfig(jobs)
+      if (carried) sessionStorage.setItem(LIMITS_SAID, t(carried))
+    } catch (e) {
+      sessionStorage.setItem(LIMITS_SAID, `${t(done)}\n${errorText(t, e)}`)
+    }
+  }
+
   function replace(file: PickedFile, key: string) {
     setRestoring(true)
     setError(null)
-    api
-      .restoreConfig(file.text, key)
+    bring(() => api.restoreConfig(file.text, key), limitsAfterRestore, 'settings.imported', 'settings.importedLimits')
       .then(landed)
       .catch((e: Error) => {
         // Nothing was replaced, so the window comes back for another try.
@@ -86,8 +118,7 @@ export function BackupRow({ bare = false }: { bare?: boolean }) {
   function add(file: PickedFile) {
     setRestoring(true)
     setError(null)
-    api
-      .applyImport(file)
+    bring(() => api.applyImport(file), limitsAfterImport, 'import.added')
       .then(landed)
       .catch((e: Error) => fail(errorText(t, e)))
       .finally(() => setRestoring(false))
@@ -137,6 +168,11 @@ export function BackupRow({ bare = false }: { bare?: boolean }) {
         <FieldRow label={t('backup.title')} hint={t('backup.hint') + ' ' + t('backup.importOthers')}>
           {buttons}
         </FieldRow>
+      )}
+      {limitsSaid && (
+        <p role="status" className="whitespace-pre-line text-subline text-stone-textSub">
+          {limitsSaid}
+        </p>
       )}
       {error && (
         <div key={refused} className="glim-shake text-subline">

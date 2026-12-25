@@ -1,26 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { reconnectTries } from './reconnect.data'
+import { reconnectForWritten } from './reconnect.data'
 
-describe('the tries a job makes at a lost connection', () => {
-  it('takes a number the engine accepts as it is', () => {
-    expect(reconnectTries('1')).toBe(1)
-    expect(reconnectTries('12')).toBe(12)
-    expect(reconnectTries('100')).toBe(100)
+describe('the wait for a lost connection a job keeps', () => {
+  it('is left out when cleared or as long as the one the engine has anyway', () => {
+    for (const typed of ['', '3m', '180s', '3m0s']) expect(reconnectForWritten(typed), typed).toBeUndefined()
   })
 
-  it('holds a number past the limits at the nearest one', () => {
-    expect(reconnectTries('0')).toBe(1)
-    expect(reconnectTries('250')).toBe(100)
-  })
-
-  it('reads only the digits of what was typed', () => {
-    expect(reconnectTries(' 8 ')).toBe(8)
-    expect(reconnectTries('-3')).toBe(3)
-  })
-
-  it('has nothing to write for text without a digit', () => {
-    expect(reconnectTries('')).toBeUndefined()
-    expect(reconnectTries('many')).toBeUndefined()
+  it('is written as typed otherwise', () => {
+    expect(reconnectForWritten('10m')).toBe('10m')
+    expect(reconnectForWritten('5s')).toBe('5s')
   })
 })

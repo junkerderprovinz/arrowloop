@@ -15,38 +15,33 @@ function form(job: RawJob) {
   return patch
 }
 
-const tries = () => screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Tries after a lost connection' })
-const pause = () => screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Longest pause between tries' })
+const wait = () => screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Wait after a lost connection' })
+const unit = () => screen.getByRole('combobox', { name: /Wait after a lost connection/ }).textContent
 
 describe('how long a run waits for a lost connection', () => {
-  it('shows six tries up to a minute apart for a job that says nothing', () => {
+  it('shows the three minutes of the engine for a job that says nothing', () => {
     form(phone)
-    expect(tries().value).toBe('6')
-    expect(pause().value).toBe('1')
-    expect(screen.getByRole('combobox', { name: /Longest pause between tries/ }).textContent).toContain('minutes')
+    expect(wait().value).toBe('3')
+    expect(unit()).toContain('minutes')
   })
 
   it('shows what the job says', () => {
-    form({ ...phone, reconnectTries: 20, reconnectPause: '10m0s' })
-    expect(tries().value).toBe('20')
-    expect(pause().value).toBe('10')
+    form({ ...phone, reconnectFor: '12h0m0s' })
+    expect(wait().value).toBe('12')
+    expect(unit()).toContain('hours')
   })
 
-  it('writes the tries typed', () => {
+  it('writes the wait as the duration the engine reads', () => {
     const patch = form(phone)
-    fireEvent.change(tries(), { target: { value: '3' } })
-    expect(patch).toHaveBeenLastCalledWith({ reconnectTries: 3 })
+    fireEvent.change(wait(), { target: { value: '10' } })
+    expect(patch).toHaveBeenLastCalledWith({ reconnectFor: '10m' })
   })
 
-  it('writes the longest pause as the duration the engine reads', () => {
-    const patch = form(phone)
-    fireEvent.change(pause(), { target: { value: '10' } })
-    expect(patch).toHaveBeenLastCalledWith({ reconnectPause: '10m' })
-  })
-
-  it('leaves a cleared pause to the engine', () => {
-    const patch = form({ ...phone, reconnectPause: '5m' })
-    fireEvent.change(pause(), { target: { value: '0' } })
-    expect(patch).toHaveBeenLastCalledWith({ reconnectPause: undefined })
+  it('leaves the engine its own wait when cleared or set to the same length', () => {
+    const patch = form({ ...phone, reconnectFor: '5m' })
+    fireEvent.change(wait(), { target: { value: '' } })
+    expect(patch).toHaveBeenLastCalledWith({ reconnectFor: undefined })
+    fireEvent.change(wait(), { target: { value: '3' } })
+    expect(patch).toHaveBeenLastCalledWith({ reconnectFor: undefined })
   })
 })

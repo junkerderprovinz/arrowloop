@@ -56,6 +56,8 @@ export interface Job {
    * schedule, a held job, or an unparsable expression (internal/web/api.go).
    */
   nextRun?: string;
+  /** Which of the job's network settings keeps that run waiting on this phone's network. */
+  held?: "mobile" | "roaming" | "otherWifi" | "unknownWifi";
   /** Since when the job has waited for a drive or folder that is not there. */
   away?: string;
   /** Its last runs, newest first. */
@@ -217,9 +219,8 @@ export interface JobConfig {
   ignoreDenied?: boolean;
   /** Lists both sides again after a run and carries what is still to do in one more pass. */
   checkAfterRun?: boolean;
-  /** How many times a run tries again once a connection is lost, and the longest pause between two tries as a Go duration. */
-  reconnectTries?: number;
-  reconnectPause?: string;
+  /** How long a run waits for a lost connection, as a Go duration. Missing means the engine's own. */
+  reconnectFor?: string;
   exclude?: string[];
   include?: string[];
   noDefaultExcludes?: boolean;
@@ -243,6 +244,8 @@ export interface JobConfig {
   links?: boolean;
   brakePercent?: number;
   changePercent?: number;
+  /** The number of files on a side below which neither brake holds a run. */
+  brakeFloor?: number;
   /** Holds a run when a side lists nothing. Missing means on. */
   emptyGuard?: boolean;
   /** Leaves every deletion until somebody ticks it in the preview. */
@@ -252,6 +255,11 @@ export interface JobConfig {
    * by its id. A file from before there could be several says true.
    */
   vpn?: string | true;
+  /** Keep the job's timed runs off mobile data and off a foreign network. */
+  noMobile?: boolean;
+  noRoaming?: boolean;
+  /** The only wifis its timed runs start on. Missing means any. */
+  wifis?: string[];
 }
 
 export interface Config {

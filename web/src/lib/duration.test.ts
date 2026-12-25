@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { readDuration, TOLERANCE_UNITS, writeDuration } from './duration'
+import { ownTolerance, readDuration, sameDuration, TOLERANCE_UNITS, writeDuration } from './duration'
 
 describe('reading a stored duration', () => {
   it.each([
@@ -40,5 +40,18 @@ describe('writing one back', () => {
     expect(writeDuration(30, 's')).toBe('30s')
     expect(writeDuration(250, 'ms')).toBe('250ms')
     expect(writeDuration(0, 'h')).toBe('')
+  })
+})
+
+describe('comparing two', () => {
+  it('goes by the length and not by the spelling', () => {
+    expect(sameDuration('3m', '3m0s')).toBe(true)
+    expect(sameDuration('1500ms', '1.5s')).toBe(true)
+    expect(sameDuration('3m', '3h')).toBe(false)
+  })
+
+  it('finds a tolerance of its own only in a job that differs from the engine', () => {
+    for (const none of [undefined, '', '2s', '2000ms']) expect(ownTolerance(none), none).toBe(false)
+    for (const own of ['0s', '1s', '1h']) expect(ownTolerance(own), own).toBe(true)
   })
 })

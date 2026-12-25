@@ -115,3 +115,9 @@ export function JobStatusLine({
       )
   }
 }
+
+/** What a job's next run waits for on the network the phone is on, beside the line that says when it is due. */
+export function HeldBadge({ job }: { job: Job }) {
+  const { t } = useT()
+  return job.held ? <Badge tone="neutral">{t(`jobs.held.${job.held}`)}</Badge> : null
+}

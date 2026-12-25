@@ -474,6 +474,9 @@ type jobView struct {
 	// Away is since when the job has waited for a drive or a folder that is
 	// not there. It runs by itself once that is back.
 	Away *string `json:"away,omitempty"`
+	// Held is which of the job's network settings keeps its next run waiting
+	// on the network the phone is on.
+	Held job.NetworkHold `json:"held,omitempty"`
 	// MinAgeDays is how old a file has to be before a one-way job sends it.
 	MinAgeDays int `json:"minAgeDays,omitempty"`
 	// IncludesNothing is a job whose shared include lists are all empty, so
@@ -554,6 +557,9 @@ func (s *Server) listJobs(w http.ResponseWriter, r *http.Request) {
 		if since, ok := s.Runner.WaitingFor(key); ok {
 			stamp := since.UTC().Format(time.RFC3339)
 			v.Away = &stamp
+		}
+		if s.Hold != nil && v.NextRun != nil && j.LimitsNetwork() {
+			errors.As(s.Hold.Condition()(r.Context(), j), &v.Held)
 		}
 		out = append(out, v)
 	}

@@ -102,7 +102,7 @@ export async function duplicateJob(name: string, t: T): Promise<string | undefin
   const config = await api.config();
   const source = config.jobs.find((j) => j.name === name);
   if (!source) return undefined;
-  const copy = jobCopy(source, config.jobs.map((j) => j.name), t("edit.copySuffix"), t("edit.newJob"));
+  const copy = jobCopy(source, config.jobs, t("edit.copySuffix"), t("edit.newJob"));
   await api.writeConfig({ ...config, jobs: [...config.jobs, copy] });
   return copy.name;
 }
@@ -884,6 +884,7 @@ function JobCard({
     <>
       <Caption>{t("jobs.runs", { cadence: describeCadence(readCadence(job.schedule, job.watch), t) })}</Caption>
       {next ? <Caption>{next}</Caption> : null}
+      {job.held ? <Badge label={t(`jobs.held.${job.held}`)} /> : null}
       {job.minAgeDays ? <Caption>{t("jobs.fact.minAge", { days: job.minAgeDays })}</Caption> : null}
     </>
   );

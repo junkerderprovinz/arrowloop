@@ -1,7 +1,6 @@
 package job
 
 import (
-	"encoding/json"
 	"strings"
 
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
@@ -37,8 +36,7 @@ type Starting struct {
 	BrakeFloor        int    `json:"brakeFloor"`
 	EmptyGuard        bool   `json:"emptyGuard"`
 	ConfirmDeletes    bool   `json:"confirmDeletes"`
-	ReconnectTries    int    `json:"reconnectTries"`
-	ReconnectPause    string `json:"reconnectPause"`
+	ReconnectFor      string `json:"reconnectFor"`
 	FoldCase          *bool  `json:"foldCase"`
 }
 
@@ -46,16 +44,15 @@ type Starting struct {
 func StartingValues() Starting {
 	o := plan.DefaultOptions()
 	return Starting{
-		Direction:      "both",
-		Mode:           "sync",
-		WatchSettle:    defaultWatchSettle.String(),
-		QuietPeriod:    o.QuietPeriod.String(),
-		ModWindow:      o.ModWindow.String(),
-		CompareBy:      "auto",
-		Transfers:      o.Transfers,
-		BrakeFloor:     o.BrakeFloor,
-		ReconnectTries: o.ReconnectTries,
-		ReconnectPause: o.ReconnectPause.String(),
+		Direction:    "both",
+		Mode:         "sync",
+		WatchSettle:  defaultWatchSettle.String(),
+		QuietPeriod:  o.QuietPeriod.String(),
+		ModWindow:    o.ModWindow.String(),
+		CompareBy:    "auto",
+		Transfers:    o.Transfers,
+		BrakeFloor:   o.BrakeFloor,
+		ReconnectFor: o.ReconnectFor.String(),
 	}
 }
 
@@ -104,21 +101,6 @@ var (
 	zeroInherits = []string{"modWindow", "quietPeriod", "transfers", "keepVersions"}
 	nilInherits  = []string{"schedule", "emptyDirs", "metadata", "brakePercent", "changePercent", "brakeFloor", "foldCase"}
 )
-
-// withoutDefaults writes the defaults block of a raw configuration into its
-// jobs and drops it, and reports whether there was one. An unparseable
-// document comes back untouched, so the decoder reports the real error.
-func withoutDefaults(data []byte) ([]byte, bool) {
-	var doc map[string]any
-	if err := json.Unmarshal(data, &doc); err != nil || !inheritDefaults(doc) {
-		return data, false
-	}
-	out, err := json.Marshal(doc)
-	if err != nil {
-		return data, false
-	}
-	return out, true
-}
 
 // inheritDefaults writes the defaults block of doc into its jobs, removes it
 // and reports whether there was one.

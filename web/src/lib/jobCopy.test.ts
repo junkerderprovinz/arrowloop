@@ -1,22 +1,28 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { jobCopy, type CopyableJob } from './jobCopy.data'
+import { jobCopy, stateFor, type CopyableJob } from './jobCopy.data'
 
 describe('jobCopy', () => {
   it('names the first copy without a number', () => {
-    const copy = jobCopy({ name: 'Fotos' }, ['Fotos'], 'Kopie', 'Neuer Auftrag')
+    const copy = jobCopy({ name: 'Fotos' }, [{ name: 'Fotos' }], 'Kopie', 'Neuer Auftrag')
     expect(copy.name).toBe('Fotos-Kopie')
   })
 
   it('counts up from 2, so a lone copy never carries a 1', () => {
-    const taken = ['Fotos', 'Fotos-Kopie', 'Fotos-Kopie-2']
-    expect(jobCopy({ name: 'Fotos' }, taken, 'Kopie', 'x').name).toBe('Fotos-Kopie-3')
+    const jobs = [{ name: 'Fotos' }, { name: 'Fotos-Kopie' }, { name: 'Fotos-Kopie-2' }]
+    expect(jobCopy({ name: 'Fotos' }, jobs, 'Kopie', 'x').name).toBe('Fotos-Kopie-3')
   })
 
   it('gives the copy its own state database', () => {
     const copy = jobCopy({ name: 'Fotos', state: 'state/Fotos.db' }, [], 'Kopie', 'x')
     expect(copy.state).toBe('state/Fotos-Kopie.db')
+  })
+
+  it('keeps off the record of a job that had the name of the copy before a rename', () => {
+    const jobs = [{ name: 'Fotos' }, { name: 'Archiv', state: 'state/Fotos-Kopie.db' }]
+    const copy = jobCopy({ name: 'Fotos' }, jobs, 'Kopie', 'x')
+    expect(copy).toMatchObject({ name: 'Fotos-Kopie', state: 'state/Fotos-Kopie-2.db' })
   })
 
   // Running beside its original, the copy would undo the original's work.
@@ -29,7 +35,7 @@ describe('jobCopy', () => {
 
   // The id carries the original's history, which the copy has none of.
   it('leaves the id behind for the engine to give the copy its own', () => {
-    const copy = jobCopy({ id: 'aaaaaaaaaaaa', name: 'Fotos' }, ['Fotos'], 'Kopie', 'x')
+    const copy = jobCopy({ id: 'aaaaaaaaaaaa', name: 'Fotos' }, [{ name: 'Fotos' }], 'Kopie', 'x')
     expect(copy.id).toBeUndefined()
   })
 
@@ -57,5 +63,24 @@ describe('jobCopy', () => {
     expect(source).toContain(importLine)
     // Nor a naming rule of its own.
     expect(source).not.toMatch(/\$\{base\}-\$\{n\}/)
+  })
+})
+
+describe('the record a job starts with', () => {
+  it('is named after the job', () => {
+    expect(stateFor(' Photos ', [])).toBe('state/Photos.db')
+  })
+
+  it('is one no other job has', () => {
+    expect(stateFor('Photos', [{ state: 'state/Photos.db' }, { state: 'state/Photos-2.db' }, {}])).toBe('state/Photos-3.db')
+  })
+
+  it('is no other one on a disk that reads upper and lower case alike', () => {
+    expect(stateFor('photos', [{ state: 'state/Photos.db' }])).toBe('state/photos-2.db')
+    expect(stateFor('PHOTOS', [{ state: 'state/photos.db' }, { state: 'state/Photos-2.DB' }])).toBe('state/PHOTOS-3.db')
+  })
+
+  it('takes nothing from the name that a file name cannot hold', () => {
+    expect(stateFor('NAS/Photos: 2026?', [])).toBe('state/NAS-Photos- 2026-.db')
   })
 })

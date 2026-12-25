@@ -22,11 +22,9 @@ const card = (title: string) => document.querySelector(`[data-glim="SubCard"][da
 /** The sections under the job card that open on their own, by their labels, in their order. */
 const FOLDS = [
   en['edit.whatToSync'],
-  en['edit.foldFiles'],
+  en['edit.how'],
   en['edit.foldConflicts'],
   en['edit.foldTiming'],
-  en['settings.transfer'],
-  en['edit.foldState'],
 ]
 
 /** The body a fold opens, found through the button that opens it. */
@@ -95,7 +93,7 @@ describe('the sections under the job card', () => {
     form()
     const what = fold(en['edit.whatToSync'])
     const titles = Array.from(what.querySelectorAll('[data-glim="SubCard"]'), (c) => c.getAttribute('data-glim-title'))
-    expect(titles).toEqual([en['edit.inclusions'], en['edit.exclude']])
+    expect(titles).toEqual([en['edit.inclusions'], en['edit.exclude'], null])
     const inclusions = what.querySelector(`[data-glim-title="${en['edit.inclusions']}"]`) as HTMLElement
     const exclusions = what.querySelector(`[data-glim-title="${en['edit.exclude']}"]`) as HTMLElement
     expect(within(inclusions).getByText(en['edit.ownInclude'])).toBeTruthy()
@@ -104,15 +102,15 @@ describe('the sections under the job card', () => {
   })
 
   it.each([
-    ['edit.foldFiles', ['edit.emptyDirs', 'edit.links', 'edit.metadata', 'edit.ignoreDenied', 'engine.foldCase', 'engine.compareBy', 'engine.modWindow']],
+    ['edit.whatToSync', ['edit.inclusions', 'edit.exclude', 'edit.emptyDirs', 'edit.metadata', 'edit.links']],
+    ['edit.how', ['engine.compareBy', 'edit.ignoreDenied', 'engine.transfers', 'edit.reconnectFor', 'edit.checkAfterRun']],
     ['edit.foldConflicts', ['edit.newerWins', 'edit.trash']],
     ['edit.foldTiming', ['edit.quietPeriod', 'edit.runAtStart', 'edit.then']],
-    ['settings.transfer', ['engine.transfers', 'edit.reconnectTries', 'edit.reconnectPause', 'edit.checkAfterRun']],
-    ['edit.foldState', ['edit.state']],
-  ] as const)('keep together under %s what belongs there', (label, fields) => {
+  ] as const)('keep under %s what belongs there, in that order', (label, fields) => {
     form()
     const part = fold(en[label])
-    for (const field of fields) expect(within(part).getAllByText(en[field]).length).toBeGreaterThan(0)
+    const at = fields.map((field) => within(part).getAllByText(en[field])[0]!)
+    for (let i = 1; i < at.length; i++) expect(before(at[i - 1]!, at[i]!), fields[i]).toBe(true)
   })
 
   it('ask a job with a source for its mode and how old a file must be, under conflicts and deleting', () => {
@@ -135,9 +133,9 @@ describe('the sections under the job card', () => {
     }
   })
 
-  it('carry empty folders in "Files and folders" alone', () => {
-    form()
-    expect(screen.getAllByRole('switch', { name: en['edit.emptyDirs'] })).toHaveLength(1)
-    expect(within(fold(en['edit.foldFiles'])).getByRole('switch', { name: en['edit.emptyDirs'] })).toBeTruthy()
+  it('show no field for the letter case and the state file', () => {
+    render(<JobForm job={{ ...photos, foldCase: true }} remotes={[]} added={false} patch={vi.fn()} />)
+    expect(screen.queryByDisplayValue('photos.db')).toBeNull()
+    expect(screen.queryByText('Upper and lower case in names')).toBeNull()
   })
 })

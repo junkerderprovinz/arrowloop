@@ -48,6 +48,8 @@ export type Job = {
   /** Since when the job has waited for a drive or folder that is not there.
    *  It runs by itself once that is back. */
   away?: string
+  /** Which of its network settings keeps the next run waiting on the network the phone is on. */
+  held?: 'mobile' | 'roaming' | 'otherWifi' | 'unknownWifi'
   /** The last stored runs, newest first, at most fourteen. */
   recent: Run[]
   /** How many days old a file has to be before a one-way job sends it. */
@@ -391,9 +393,8 @@ export type RawJob = {
   ignoreDenied?: boolean
   /** Lists both sides again after a run and carries what is still to do in one more pass. */
   checkAfterRun?: boolean
-  /** How many times a run tries again once a connection is lost, and the longest pause between two tries as a Go duration. */
-  reconnectTries?: number
-  reconnectPause?: string
+  /** How long a run waits for a lost connection before it stops, as a Go duration. */
+  reconnectFor?: string
   exclude?: string[]
   /** Narrows the job to the files these patterns match; empty takes every file. */
   include?: string[]
@@ -422,6 +423,11 @@ export type RawJob = {
    * by its id. A file from before there could be several says true.
    */
   vpn?: string | true
+  /** Keep the timed runs off mobile data and off a foreign network, where the engine runs on a phone. */
+  noMobile?: boolean
+  noRoaming?: boolean
+  /** The only wifis the timed runs use. Missing means any. */
+  wifis?: string[]
   /** Shell commands around every run. Only the file sets them; a save keeps them. */
   before?: string
   after?: string
@@ -1302,7 +1308,7 @@ export const api = {
 
   /** What this build can do. Every build answers, so asking never fails. */
   capabilities: () =>
-    request<{ window: boolean; security?: boolean; passwordFromEnv?: boolean; ownPassword?: boolean; pairing?: boolean; vpn?: boolean; version: string }>('/api/capabilities'),
+    request<{ window: boolean; security?: boolean; passwordFromEnv?: boolean; ownPassword?: boolean; pairing?: boolean; vpn?: boolean; device?: boolean; version: string }>('/api/capabilities'),
 
   /**
    * The versions this build is made of, for the Info tile. `newRelease` is the

@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import type { Job } from '../lib/api'
-import { JobStatusLine } from './JobStatusLine'
+import { HeldBadge, JobStatusLine } from './JobStatusLine'
 
 afterEach(cleanup)
 
@@ -26,5 +26,22 @@ describe('JobStatusLine', () => {
     render(<JobStatusLine job={camera} status="empty" />)
     const badge = screen.getByText('Takes no files')
     expect(badge.closest('[title]')?.getAttribute('title')).toMatch(/shared lists this job includes are empty/)
+  })
+})
+
+describe('HeldBadge', () => {
+  it.each([
+    ['mobile', 'Waits for wifi'],
+    ['roaming', 'Waits until roaming ends'],
+    ['otherWifi', 'Waits for one of its wifis'],
+    ['unknownWifi', "Can't tell which wifi this is"],
+  ] as const)('says what a job held as %s waits for', (held, said) => {
+    render(<HeldBadge job={{ ...camera, held }} />)
+    expect(screen.getByText(said)).toBeTruthy()
+  })
+
+  it('is not there for a job nothing holds', () => {
+    const { container } = render(<HeldBadge job={camera} />)
+    expect(container.textContent).toBe('')
   })
 })

@@ -11,9 +11,9 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/hold"
 )
 
-// The phone decides whether its state should hold scheduled runs and sends the
-// verdict with a sentence for the log, rather than raw flags this layer would
-// have to interpret.
+// The phone decides whether its power should hold scheduled runs and sends the
+// verdict with a sentence for the log. The network it is on comes as it is,
+// since each job says which ones it uses.
 
 // readDevice says what was last reported, and whether it is still believed: a
 // killed reporter's hold expires, and a client can say the app has not
@@ -24,16 +24,12 @@ func (s *Server) readDevice(w http.ResponseWriter, r *http.Request) {
 
 // writeDevice records a report. An empty reason clears the hold.
 func (s *Server) writeDevice(w http.ResponseWriter, r *http.Request) {
-	var body struct {
-		Reason  string    `json:"reason"`
-		Offline bool      `json:"offline"`
-		Wifi    hold.Wifi `json:"wifi"`
-	}
+	var body hold.Device
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
 		return
 	}
-	s.Hold.Report(body.Reason, body.Offline, body.Wifi)
+	s.Hold.Report(body)
 	writeJSON(w, http.StatusOK, s.Hold.State())
 }
 

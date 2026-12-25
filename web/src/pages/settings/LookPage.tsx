@@ -252,7 +252,9 @@ export function LookPage({
             options={languages.map((l) => ({ value: l.code, label: l.label, flag: l.flag }))}
           />
         </FieldRow>
-        <SpeedUnitChoice value={speedUnit} onChange={setSpeedUnit} text={words.speedUnit} />
+        <div data-new="speed-unit">
+          <SpeedUnitChoice value={speedUnit} onChange={setSpeedUnit} text={words.speedUnit} />
+        </div>
         <ZoomRow lang={lang} />
 
         <FieldRow label={t('look.design')}>

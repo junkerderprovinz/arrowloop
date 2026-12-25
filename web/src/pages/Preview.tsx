@@ -202,6 +202,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
       {!nothingToDo && (
         <div
           data-testid="plan-sides"
+          data-new="preview-sides"
           className="al-plan-bar al-plan-sides sticky top-0 z-10 -mx-3 -my-2 px-3 py-2 text-subline font-semibold"
         >
           <span className="truncate" title={leftName}>{leftName}</span>
@@ -223,6 +224,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
                 onResolve={(next) => setResolutions((prev) => ({ ...prev, [a.path]: next }))}
                 flipped={flipped.has(a.path)}
                 onFlip={turnable.includes(a) ? () => flip(a.path) : undefined}
+                firstFlip={a === turnable[0]}
                 sides={[leftName, rightName]}
               />
             </li>
@@ -334,6 +336,7 @@ function Row({
   onResolve,
   flipped,
   onFlip,
+  firstFlip,
   sides,
 }: {
   action: Action
@@ -346,6 +349,8 @@ function Row({
   flipped: boolean
   /** Turns the row around; absent where it has no direction to turn. */
   onFlip?: () => void
+  /** The first row of the plan that turns, whose arrow carries the dot of what is new. */
+  firstFlip: boolean
   sides: [string, string]
 }) {
   const { t } = useT()
@@ -401,6 +406,7 @@ function Row({
         <Way
           arrow={ticked || waits ? lanes.arrow : 'none'}
           flip={onFlip && { name: t('preview.flip', { path: name }), on: turn, disabled: !ticked && !waits, onClick: onFlip }}
+          isNew={firstFlip}
         />
         {(between || !told) && (
           <div data-part="note" className="text-center text-meta text-stone-textMuted [overflow-wrap:anywhere]">
@@ -486,9 +492,11 @@ function SideFile({
 function Way({
   arrow,
   flip,
+  isNew,
 }: {
   arrow: Lanes['arrow'] | 'none'
   flip?: { name: string; on: boolean; disabled: boolean; onClick: () => void }
+  isNew: boolean
 }) {
   const glyph = {
     toRight: <IconToRight className="h-4 w-4" />,
@@ -501,6 +509,7 @@ function Way({
     <div data-part="way" data-way={arrow} className="grid place-items-center">
       {flip ? (
         <IconTipButton
+          data-new={isNew ? 'preview-arrow' : undefined}
           tip={flip.name}
           ariaPressed={flip.on}
           disabled={flip.disabled}

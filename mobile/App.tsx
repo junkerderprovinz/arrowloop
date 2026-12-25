@@ -79,6 +79,8 @@ import { Glyph } from "./src/glyphs";
 import { Body, Button, Heading, Press, Screen, usePress, useSideRoom, useTheme } from "./src/ui";
 import { engine } from "./src/engine";
 import { StartLock } from "./src/startLock";
+import { api } from "./src/api";
+import { moveNetworkLimits } from "./src/networkMove";
 import { useEngine } from "./src/useEngine";
 import { useWaiting, WaitingProvider } from "./src/waiting";
 
@@ -120,6 +122,20 @@ function Shell() {
   useEffect(() => {
     if (state === "ready" && !settled) void load().catch(() => {});
   }, [state, settled, load]);
+
+  // The jobs hold the network limits. Those the phone still keeps for all of
+  // them move over once the engine can save, and a failure waits for the next start.
+  const moved = useRef(false);
+  useEffect(() => {
+    if (state !== "ready" || moved.current) return;
+    moved.current = true;
+    moveNetworkLimits({
+      limits: engine.devicePolicy,
+      clear: engine.setDevicePolicy,
+      config: api.config,
+      writeConfig: api.writeConfig,
+    }).catch(() => {});
+  }, [state]);
   const look = useAppearance();
   useDiscoWalk();
   useEffect(() => watchSystemAccent(), []);

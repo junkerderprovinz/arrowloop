@@ -12,7 +12,7 @@ import { IconAdd, IconMoveDown, IconMoveUp, IconPencil, IconPlay, IconTrash } fr
 import { useConfigErrors } from '../components/JobEditor'
 import { useJobMenu } from '../components/JobMenu'
 import { PageAction, PageActions } from '../components/PageActions'
-import { JobStatusLine } from '../components/JobStatusLine'
+import { HeldBadge, JobStatusLine } from '../components/JobStatusLine'
 import { RunLegend } from '@glimstone/react/RunLegend'
 import { RunStrip } from '@glimstone/react/RunStrip'
 import { remoteMore, useOtherInstances, useRemoteRun } from '../components/OtherInstances'
@@ -626,6 +626,7 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
                   </span>
                 </Fact>
                 {next && <Fact>{next}</Fact>}
+                <HeldBadge job={job} />
                 {job.minAgeDays ? <Fact>{t('jobs.fact.minAge', { days: job.minAgeDays })}</Fact> : null}
               </span>
               {status === 'failed' && <FailedBecause run={job.recent[0]} job={job} />}
@@ -769,6 +770,14 @@ function JobList({
 
   function cell(row: Line, column: ListColumn): ReactNode {
     if (column.key === 'name') return <span className="font-medium text-stone-text">{row.name}</span>
+    if (column.key === 'schedule' && row.job.held) {
+      return (
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {row.schedule}
+          <HeldBadge job={row.job} />
+        </span>
+      )
+    }
     if (column.key === 'last') {
       const held = row.other ? undefined : findings.find((f) => f.held && f.job === row.name)
       const note = row.other ? undefined : findings.find((f) => !f.held && f.job === row.name)

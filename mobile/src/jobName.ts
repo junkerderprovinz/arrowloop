@@ -18,9 +18,10 @@ export function nameFromSides(left: string, right: string, taken: readonly strin
 
 /**
  * A new job: the engine's values for one, from the settings' `newJob`, with
- * no sides yet. An older engine sends none, and the job then starts empty.
+ * no sides yet, and the network limits the other jobs share. An older engine
+ * sends no values, and the job then starts empty.
  */
-export function startingJob(newJob: unknown, name: string): JobConfig {
+export function startingJob(newJob: unknown, name: string, limits: Partial<JobConfig> = {}): JobConfig {
   const values = newJob && typeof newJob === "object" ? (newJob as Partial<JobConfig>) : {};
-  return { ...values, name, left: "", right: "", state: "" };
+  return { ...values, ...limits, name, left: "", right: "", state: "" };
 }

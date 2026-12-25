@@ -27,7 +27,7 @@ test("the card holds no field while there is no list, only the picture and the b
 test("the window for a new list asks for its name and its patterns at once", () => {
   const window = readFileSync(join(SRC, "newList.tsx"), "utf8");
   assert.match(window, /<Field label=\{t\("edit\.name"\)\}/);
-  assert.match(window, /<LinesField/);
+  assert.match(window, /<LinesField\s+label=\{t\("sets\.patterns"\)\}/);
   assert.match(window, /disabled=\{!added\}/);
   assert.match(readFileSync(join(SRC, "screens", "JobEdit.tsx"), "utf8"), /<NewListWindow/);
 });

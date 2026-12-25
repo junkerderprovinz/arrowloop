@@ -5,7 +5,7 @@ import { api, type JobConfig, type Remote } from "../api";
 import { ButtonRow } from "../buttonRow";
 import { NewListWindow } from "../newList";
 import { Field, LinesField, NumberField, Refusal, TimeField, UnitField } from "../fields";
-import { ChoiceRow, Dropdown, SelectRow } from "../choiceRow";
+import { ChoiceRow, SelectRow } from "../choiceRow";
 import { FolderPicker } from "../FolderPicker";
 import { JobLive } from "./JobLive";
 import { brandTile, Glyph, ProviderMark } from "../glyphs";
@@ -24,8 +24,9 @@ import { isAccount } from "../space";
 import { animateNext, useMotion } from "../motion";
 import { durationWritten, foldOf, foldsAt, spotOf, type Fold, type Spot } from "../jobSpot";
 import { nameFromSides, startingJob } from "../jobName";
+import { jobWritten } from "../jobWritten";
+import { NetworkPart } from "../networkPart";
 import { rootWritten } from "../rootTarget";
-import { vpnChoiceShown, vpnOptions } from "../vpn";
 import { nextJobOptions } from "../nextJob";
 import {
   AxisLabel,
@@ -65,8 +66,8 @@ import {
 } from "../../../web/src/lib/schedule.data";
 import { wakesLater } from "../wakeFloor";
 import { phoneFolder } from "../../../web/src/lib/side.data";
+import { sharedLimits } from "../../../web/src/lib/jobNetwork";
 import { overNetwork } from "../../../web/src/lib/localTarget";
-import { vpnChoiceNote, type VpnState } from "../../../web/src/lib/vpn";
 import type { JobGroup } from "../../../web/src/lib/jobGroups";
 import {
   MAX_MIN_AGE,
@@ -78,12 +79,13 @@ import {
 import {
   DURATION_UNITS,
   MOD_WINDOW,
+  ownTolerance,
   readDuration,
   TOLERANCE_UNITS,
   writeDuration,
   type DurationUnit,
 } from "../../../web/src/lib/duration";
-import { RECONNECT_PAUSE, RECONNECT_TRIES, reconnectTries } from "../../../web/src/lib/reconnect.data";
+import { RECONNECT_FOR } from "../../../web/src/lib/reconnect.data";
 import { targetLabel } from "../../../web/src/lib/targetLabels";
 import { nameAndKind, providerName } from "../../../web/src/lib/optionHint";
 import { sideClash } from "../../../web/src/lib/sideClash";
@@ -128,7 +130,7 @@ export function JobEdit() {
         setJobs(c.jobs);
         setGroups(c.groups ?? []);
         const found = c.jobs.find((j) => j.name === savedAs.current);
-        setJob((was) => was ?? (found ? { ...found } : startingJob(engineSettings?.newJob, t("edit.newJob"))));
+        setJob((was) => was ?? (found ? { ...found } : startingJob(engineSettings?.newJob, t("edit.newJob"), sharedLimits(c.jobs))));
       },
       (e: Error) => setError(e.message),
     );
@@ -170,11 +172,7 @@ export function JobEdit() {
         const current = await api.config();
         const jobs = [...current.jobs];
         const at = jobs.findIndex((j) => j.name === savedAs.current);
-        const complete: JobConfig = {
-          ...next,
-          name,
-          state: next.state?.trim() || `state/${name}.db`,
-        };
+        const complete = jobWritten(next, jobs.filter((_, i) => i !== at));
         if (at >= 0) jobs[at] = complete;
         else jobs.push(complete);
         await api.writeConfig({ ...current, jobs });
@@ -270,6 +268,11 @@ export function JobEdit() {
     reconnect: reconnectRef,
     exclude: excludeRef,
   };
+
+  // A tolerance set back to the engine's own stays in view until the screen
+  // closes, so it does not go from under the finger.
+  const showsTolerance = useRef(false);
+  if (ownTolerance(job?.modWindow)) showsTolerance.current = true;
 
   // A new job shows only what it needs to run, a saved one everything.
   const [opened, setOpened] = useState(() => foldsAt(Boolean(editing)));
@@ -471,11 +474,6 @@ export function JobEdit() {
               />
             </View>
           </SubCard>
-        </Card>
-      </Disclosure>
-
-      <Disclosure label={t("edit.foldFiles")} open={opened.files} onToggle={toggle("files")}>
-        <Card>
           <Toggle
             label={t("edit.emptyDirs")}
             value={Boolean(job.emptyDirs)}
@@ -493,12 +491,11 @@ export function JobEdit() {
             value={Boolean(job.links)}
             onChange={(links) => set({ links }, true)}
           />
-          <Toggle
-            label={t("edit.ignoreDenied")}
-            hint={t("edit.ignoreDeniedHint")}
-            value={Boolean(job.ignoreDenied)}
-            onChange={(ignoreDenied) => set({ ignoreDenied }, true)}
-          />
+        </Card>
+      </Disclosure>
+
+      <Disclosure label={t("edit.how")} open={opened.how} onToggle={toggle("how")}>
+        <Card>
           <View ref={compareByRef} collapsable={false}>
             <ChoiceRow
               label={t("engine.compareBy")}
@@ -514,16 +511,44 @@ export function JobEdit() {
               ]}
             />
           </View>
-          <View ref={modWindowRef} collapsable={false}>
+          {showsTolerance.current ? (
+            <View ref={modWindowRef} collapsable={false}>
+              <DurationField
+                label={t("engine.modWindow")}
+                hint={t("engine.modWindowHint")}
+                value={job.modWindow || MOD_WINDOW}
+                onChange={(modWindow) => set({ modWindow: durationWritten(modWindow) })}
+                units={TOLERANCE_UNITS}
+                error={reason("modWindow")}
+              />
+            </View>
+          ) : null}
+          <Toggle
+            label={t("edit.ignoreDenied")}
+            hint={t("edit.ignoreDeniedHint")}
+            value={Boolean(job.ignoreDenied)}
+            onChange={(ignoreDenied) => set({ ignoreDenied }, true)}
+          />
+          <View ref={reconnectRef} collapsable={false}>
             <DurationField
-              label={t("engine.modWindow")}
-              hint={t("engine.modWindowHint")}
-              value={job.modWindow || MOD_WINDOW}
-              onChange={(modWindow) => set({ modWindow: durationWritten(modWindow) })}
-              units={TOLERANCE_UNITS}
-              error={reason("modWindow")}
+              label={t("edit.reconnectFor")}
+              hint={t("edit.reconnectForHint")}
+              value={job.reconnectFor || RECONNECT_FOR}
+              onChange={(reconnectFor) => set({ reconnectFor: reconnectFor || undefined })}
+              error={reason("reconnect")}
             />
           </View>
+          <Toggle
+            label={t("edit.checkAfterRun")}
+            hint={t("edit.checkAfterRunHint")}
+            value={Boolean(job.checkAfterRun)}
+            onChange={(checkAfterRun) => set({ checkAfterRun }, true)}
+          />
+          <NetworkPart
+            job={job}
+            across={acrossNetwork(job.left, remotes) || acrossNetwork(job.right, remotes)}
+            set={set}
+          />
         </Card>
       </Disclosure>
 
@@ -606,50 +631,12 @@ export function JobEdit() {
         </Card>
       </Disclosure>
 
-      <Disclosure label={t("settings.transfer")} open={opened.transfer} onToggle={toggle("transfer")}>
-        <Card>
-          <View ref={reconnectRef} collapsable={false} style={styles.stack}>
-            <NumberField
-              label={t("edit.reconnectTries")}
-              hint={t("edit.reconnectTriesHint")}
-              value={String(job.reconnectTries ?? RECONNECT_TRIES)}
-              onChange={(typed) => {
-                const tries = reconnectTries(typed);
-                if (tries !== undefined) set({ reconnectTries: tries });
-              }}
-            />
-            {/* Cleared, the pause leaves the file and the engine's own minute applies. */}
-            <DurationField
-              label={t("edit.reconnectPause")}
-              hint={t("edit.reconnectPauseHint")}
-              value={job.reconnectPause ?? RECONNECT_PAUSE}
-              onChange={(reconnectPause) => set({ reconnectPause: reconnectPause || undefined })}
-              error={reason("reconnect")}
-            />
-          </View>
-          <Toggle
-            label={t("edit.checkAfterRun")}
-            hint={t("edit.checkAfterRunHint")}
-            value={Boolean(job.checkAfterRun)}
-            onChange={(checkAfterRun) => set({ checkAfterRun }, true)}
-          />
-        </Card>
-      </Disclosure>
-
-      <ConnectionSection
-        value={typeof job.vpn === "string" ? job.vpn : ""}
-        network={acrossNetwork(job.left, remotes) || acrossNetwork(job.right, remotes)}
-        onChange={(vpn) => set({ vpn: vpn || undefined }, true)}
-        open={opened.connection}
-        onToggle={toggle("connection")}
-      />
-
       {/* The brakes hold a run whether or not the anomaly notes are on, so
           they are the job's own setting rather than the Anomalies screen's. */}
       <Disclosure label={t("job.brakes")} hint={t("job.brakesHint")} open={opened.brakes} onToggle={toggle("brakes")}>
         <Card>
-          {BRAKES.map(({ setting, label, hint }) => {
-            const share = job[setting] ?? brakes[setting];
+          {BRAKES.map(({ setting, label, hint, max, share }) => {
+            const value = job[setting] ?? brakes[setting];
             // The engine leaves a brake on deletions out while they wait to be confirmed.
             const rests = setting === "brakePercent" && Boolean(job.confirmDeletes);
             return (
@@ -657,13 +644,13 @@ export function JobEdit() {
                 key={setting}
                 label={t(label)}
                 hint={t(hint)}
-                unit="%"
+                unit={share ? "%" : undefined}
                 rests={rests ? t("engine.brakeRests", { option: t("job.confirmDeletes") }) : undefined}
-                end={share === 0 && !rests ? <Caption>{t("engine.off")}</Caption> : null}
-                value={String(share)}
+                end={share && value === 0 && !rests ? <Caption>{t("engine.off")}</Caption> : null}
+                value={String(value)}
                 onChange={(v) => {
-                  const value = Number(v.replace(/[^\d]/g, ""));
-                  if (!Number.isNaN(value)) set({ [setting]: Math.min(100, value) });
+                  const count = Number(v.replace(/[^\d]/g, ""));
+                  if (!Number.isNaN(count)) set({ [setting]: Math.min(max, count) });
                 }}
               />
             );
@@ -903,56 +890,6 @@ function acrossNetwork(side: string, remotes: Remote[]): boolean {
   if (!overNetwork(side, remotes)) return false;
   const target = remotes.find((r) => r.name === remoteOf(side));
   return !target || !onLoopback(target);
-}
-
-/**
- * The VPN of the settings the job's runs go through, or none, on an engine
- * that has VPNs and for a job with a side across the network, since folders
- * on the phone never touch one. A job that names a VPN where it does nothing,
- * or one that is gone, as a job brought over from another machine, keeps the
- * choice, so it can be set to none. The list stands under its name across the
- * card, so a provider's name and its place show in full.
- */
-function ConnectionSection({
-  value,
-  network,
-  onChange,
-  open,
-  onToggle,
-}: {
-  value: string;
-  network: boolean;
-  onChange: (next: string) => void;
-  open: boolean;
-  onToggle: (open: boolean) => void;
-}) {
-  const { t } = useT();
-  const { p } = useTheme();
-  const [vpn, setVpn] = useState<{ offered: boolean; state: VpnState | null } | null>(null);
-  // Read on every visit, so a VPN just set up in Settings is there to choose.
-  useFocusEffect(
-    useCallback(() => {
-      api
-        .capabilities()
-        .then(async (c) => setVpn(c.vpn ? { offered: true, state: await api.vpn() } : { offered: false, state: null }))
-        .catch(() => setVpn(null));
-    }, []),
-  );
-  if (!vpn || !vpnChoiceShown(vpn.offered, value, network)) return null;
-  const note = vpnChoiceNote(vpn.offered, vpn.state?.tunnels ?? [], value);
-  return (
-    <Disclosure label={t("edit.connection")} open={open} onToggle={onToggle}>
-      <Card>
-        <AxisLabel hint={t("edit.vpnHint")}>{t("edit.vpn")}</AxisLabel>
-        <Dropdown label={t("edit.vpn")} value={value} options={vpnOptions(vpn.state, t)} onChange={onChange} />
-        {note ? (
-          <View accessibilityLiveRegion="polite">
-            <Text style={[styles.note, { color: note.fails ? p.warnInk : p.textSub }]}>{t(note.said)}</Text>
-          </View>
-        ) : null}
-      </Card>
-    </Disclosure>
-  );
 }
 
 /**
@@ -1201,8 +1138,9 @@ function MinAgeField({
 }
 
 const BRAKES = [
-  { setting: "brakePercent", label: "engine.brakePercent", hint: "engine.brakePercentHint" },
-  { setting: "changePercent", label: "engine.changePercent", hint: "engine.changePercentHint" },
+  { setting: "brakePercent", label: "engine.brakePercent", hint: "engine.brakePercentHint", max: 100, share: true },
+  { setting: "changePercent", label: "engine.changePercent", hint: "engine.changePercentHint", max: 100, share: true },
+  { setting: "brakeFloor", label: "engine.brakeFloor", hint: "engine.brakeFloorHint", max: 100_000, share: false },
 ] as const;
 
 /** What a run of the job usually does, once enough runs were learned from to say. */

@@ -17,6 +17,7 @@ const pair = (): RawJob[] => [
   { name: 'photos', left: 'D:/Photos', right: 'nas:photos', state: 'state/photos.db' },
   { name: 'music', left: 'D:/Music', right: 'nas:music', state: 'state/music.db' },
 ]
+let phone = false
 const config = vi.fn(() => Promise.resolve({ jobs: pair() }))
 const saveConfig = vi.fn((jobs: RawJob[]) => Promise.resolve({ jobs }))
 const run = vi.fn((name: string) => Promise.resolve({ job: name, status: 'started' }))
@@ -30,7 +31,7 @@ const runOnInstance = vi.fn((_id: string, job: string) => Promise.resolve({ job,
 
 vi.mock('../lib/api', () => ({
   api: {
-    capabilities: () => Promise.resolve({ window: false, version: 'test' }),
+    capabilities: () => Promise.resolve({ window: false, version: 'test', device: phone }),
     connect: () => Promise.resolve({ members: [], away: [] }),
     config: () => config(),
     saveConfig: (jobs: RawJob[]) => saveConfig(jobs),
@@ -164,6 +165,14 @@ describe('the jobs page', () => {
     await screen.findAllByTestId('job-row')
     expect(within(row('photos')).getByText(/next run .*\(in 2\.5 h\)/)).toBeTruthy()
     expect(within(row('music')).queryByText(/in 2\.5 h/)).toBeNull()
+  })
+
+  it('says after the next run which network the job waits for', async () => {
+    page({ jobs: [job('photos', { schedule: '@every 6h', nextRun: '2099-03-04T18:00:00Z', held: 'mobile' }), job('music')] })
+    await screen.findAllByTestId('job-row')
+    const badge = within(row('photos')).getByText(en['jobs.held.mobile'])
+    expect(within(row('photos')).getByText(/next run/).compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(row('music')).queryByText(en['jobs.held.mobile'])).toBeNull()
   })
 })
 
@@ -1108,7 +1117,7 @@ describe('adding a job', () => {
       Promise.resolve({ newJob: { direction: 'both', mode: 'sync', schedule: '', quietPeriod: '5s', transfers: 4, brakePercent: 50, emptyDirs: false } }),
     )
     const window = await open()
-    for (const label of [en['edit.whatToSync'], en['edit.foldFiles'], en['edit.foldConflicts'], en['edit.foldTiming'], en['settings.transfer'], en['edit.foldState']]) {
+    for (const label of [en['edit.whatToSync'], en['edit.how'], en['edit.foldConflicts'], en['edit.foldTiming']]) {
       expect(within(window).getByRole('button', { name: label }).getAttribute('aria-expanded')).toBe('false')
     }
     expect(within(window).getByRole('tablist', { name: 'Schedule' })).toBeTruthy()
@@ -1134,6 +1143,26 @@ describe('adding a job', () => {
     expect(within(window).getByDisplayValue('holidays')).toBeTruthy()
     expect(within(window).queryByDisplayValue('Camera')).toBeNull()
   })
+
+  it.each([true, false])('starts with the network limits all jobs share where the engine runs on a phone: %s', async (onPhone) => {
+    phone = onPhone
+    config.mockImplementation(() => Promise.resolve({ jobs: pair().map((j) => ({ ...j, noMobile: true })) }))
+    const window = await open()
+    fireEvent.click(within(window).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(saveConfig).toHaveBeenCalled())
+    expect(saveConfig.mock.calls[0][0].at(-1)?.noMobile).toBe(onPhone ? true : undefined)
+    phone = false
+  })
+
+  it('keeps a record of its own under a name another job had before', async () => {
+    config.mockImplementation(() => Promise.resolve({ jobs: [...pair(), { name: 'renamed', left: '/a', right: '/b', state: 'state/holidays.db' }] }))
+    const window = await open()
+    fireEvent.change(within(window).getByRole('textbox', { name: en['edit.name'] }), { target: { value: 'holidays' } })
+    fireEvent.click(within(window).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(saveConfig).toHaveBeenCalled())
+    expect(saveConfig.mock.calls[0][0].at(-1)).toMatchObject({ name: 'holidays', state: 'state/holidays-2.db' })
+  })
+
   it('is the one filled button on the page', async () => {
     page()
     const add = await screen.findByRole('button', { name: 'Add a job' })

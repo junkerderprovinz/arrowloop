@@ -70,12 +70,12 @@ function job(name: string): Job {
 const went = vi.fn((_place: unknown) => undefined)
 const saved = vi.fn()
 
-function page(name = 'photos', conflicted: string[] = [], findings: Finding[] = []) {
+function page(name = 'photos', conflicted: string[] = [], findings: Finding[] = [], over: Partial<Job> = {}) {
   render(
     <ToastProvider>
       <GoTo.Provider value={went}>
         <LiveJobs.Provider
-          value={{ jobs: [job('photos'), job('music')], findings, conflicted, progress: {}, speeds: {}, moving: {}, onSaved: saved }}
+          value={{ jobs: [{ ...job('photos'), ...over }, job('music')], findings, conflicted, progress: {}, speeds: {}, moving: {}, onSaved: saved }}
         >
           <JobPage name={name} />
         </LiveJobs.Provider>
@@ -98,6 +98,11 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('a job page', () => {
+  it('says beside the next run which network the job waits for', async () => {
+    page('photos', [], [], { nextRun: '2099-03-04T18:00:00Z', held: 'otherWifi' })
+    expect((await screen.findByText(/next run/)).nextElementSibling?.textContent).toBe(en['jobs.held.otherWifi'])
+  })
+
   it('opens with a flat head whose one filled button runs the job', async () => {
     page()
     expect(await screen.findByRole('heading', { level: 1, name: 'photos' })).toBeTruthy()
@@ -452,7 +457,7 @@ describe('a job page', () => {
     const editor = await screen.findByRole('dialog')
     expect(within(editor).queryByRole('switch', { name: 'Use global settings' })).toBeNull()
     expect(within(editor).queryByText('global')).toBeNull()
-    for (const label of [en['edit.whatToSync'], en['edit.foldFiles'], en['edit.foldConflicts'], en['edit.foldTiming'], en['settings.transfer'], en['edit.foldState']]) {
+    for (const label of [en['edit.whatToSync'], en['edit.how'], en['edit.foldConflicts'], en['edit.foldTiming']]) {
       expect(within(editor).getByRole('button', { name: label }).getAttribute('aria-expanded')).toBe('true')
     }
     expect(within(editor).getByRole('switch', { name: 'Keep a trash on each side' })).toBeTruthy()
@@ -464,7 +469,7 @@ describe('a job page', () => {
 
   it('shows and saves the values the job carries, with nothing filled in from elsewhere', async () => {
     config.mockImplementation(() =>
-      Promise.resolve({ jobs: [{ ...pair()[0]!, schedule: '0 3 * * *', metadata: true, transfers: 8, foldCase: false }, pair()[1]!] }),
+      Promise.resolve({ jobs: [{ ...pair()[0]!, schedule: '0 3 * * *', metadata: true, transfers: 8 }, pair()[1]!] }),
     )
     page()
     await openEditor()
@@ -474,7 +479,33 @@ describe('a job page', () => {
     expect((within(editor).getByRole('spinbutton', { name: en['engine.transfers'] }) as HTMLInputElement).value).toBe('8')
     fireEvent.click(within(editor).getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(saveConfig).toHaveBeenCalled())
-    expect(saveConfig.mock.calls[0][0].find((j) => j.name === 'photos')).toMatchObject({ schedule: '0 3 * * *', metadata: true, transfers: 8, foldCase: false })
+    expect(saveConfig.mock.calls[0][0].find((j) => j.name === 'photos')).toMatchObject({ schedule: '0 3 * * *', metadata: true, transfers: 8 })
+  })
+
+  it.each([true, false])('keeps the letter case and the state file of a job, which the window does not show, with foldCase %s', async (foldCase) => {
+    config.mockImplementation(() => Promise.resolve({ jobs: [{ ...pair()[0]!, foldCase, state: 'elsewhere/old.db' }, pair()[1]!] }))
+    page()
+    await openEditor()
+    const editor = await screen.findByRole('dialog')
+    fireEvent.change(within(editor).getByRole('textbox', { name: en['edit.name'] }), { target: { value: 'pictures' } })
+    fireEvent.click(within(editor).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(saveConfig).toHaveBeenCalled())
+    expect(saveConfig.mock.calls[0][0].find((j) => j.name === 'pictures')).toMatchObject({ foldCase, state: 'elsewhere/old.db' })
+  })
+
+  it('leaves out of an edited job what limits no network', async () => {
+    config.mockImplementation(() =>
+      Promise.resolve({ jobs: [{ ...pair()[0]!, noMobile: false, wifis: [], reconnectFor: '3m0s' }, { ...pair()[1]!, noRoaming: false }] }),
+    )
+    page()
+    await openEditor()
+    const editor = await screen.findByRole('dialog')
+    fireEvent.click(within(editor).getByRole('switch', { name: en['edit.metadata'] }))
+    fireEvent.click(within(editor).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(saveConfig).toHaveBeenCalled())
+    const [photos, music] = JSON.parse(JSON.stringify(saveConfig.mock.calls[0][0])) as RawJob[]
+    expect(Object.keys(photos)).toEqual(expect.not.arrayContaining(['noMobile', 'wifis', 'reconnectFor']))
+    expect(music.noRoaming).toBe(false)
   })
   it('stacks the two sides and turns the arrow once the window is narrow', async () => {
     const real = globalThis.ResizeObserver

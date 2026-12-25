@@ -10,12 +10,25 @@ The full notes for each release are in
 
 ## Unreleased
 
+## ✨ Added
+
+- **Each job picks its own network on the phone.** Allow or refuse mobile data and roaming, and name the wifis a job may run on, such as the one at home. Its timed runs wait until the phone is on the right network, and the job says what it waits for. The three switches in the phone's settings are gone, and your jobs take over what you had set there. Thanks to @PankoPavel for the idea ([#406](https://github.com/junkerderprovinz/arrowloop/issues/406), [#407](https://github.com/junkerderprovinz/arrowloop/issues/407)).
+- **Speeds in MB/s or Mbit/s.** Choose the unit next to the language.
+
 ## 🎨 Design
 
 - **The preview shows both sides of every file.** Left and right each have their name, date and size, with the arrow between them, and what the run does stands on the side where it happens. New, changed and deleted are always a badge.
 - **The arrow decides the way.** Click it to send a file the other way. On the phone, tapping it once more leaves the file out of this run.
 - **The buttons stay at the bottom.** The ones for the whole list and Run are always in reach, however long the list is.
+- **The job window has four groups instead of up to seven.** Everything about what gets synced stands together, and so does everything about how. The VPN choice only shows once you have set up a VPN ([#408](https://github.com/junkerderprovinz/arrowloop/issues/408), [#409](https://github.com/junkerderprovinz/arrowloop/issues/409), [#410](https://github.com/junkerderprovinz/arrowloop/issues/410)).
+- **Deleting asks on the button itself.** The first click turns it red, the second one deletes, and no extra window opens for a plain question.
 - **The phone's navigation bar follows the theme.** Its buttons stay readable when ArrowLoop and your phone don't use the same one.
+
+## ⚡ Improved
+
+- **One waiting time after a lost connection.** You set how long a run waits, three minutes unless you change it, in place of a number of tries and a longest pause. Your own values carry over.
+- **ArrowLoop finds out by itself whether upper and lower case matter.** It tests that on both sides, so the setting is gone from the job window. If you had picked an answer yourself, it still counts.
+- **The brake's lower limit is on the phone too.** Until now you could only change it in the browser.
 
 ## 🐛 Fixed
 

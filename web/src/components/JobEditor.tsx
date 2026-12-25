@@ -8,7 +8,7 @@ import { ConfirmWindow } from './ConfirmWindow'
 import { PairedFilesNotice } from './PairingNotice'
 import type { RawJob } from '../lib/api'
 import { useHost } from '../lib/host'
-import { nameTaken, uniqueName } from '../lib/jobCopy.data'
+import { nameTaken, stateFor, uniqueName } from '../lib/jobCopy.data'
 import { folderName } from '../lib/jobName'
 import { useT } from '../lib/i18n'
 import { sideClash } from '../lib/sideClash'
@@ -63,6 +63,7 @@ export function JobEditor({
   // sides are still being typed. A saved job says so at once.
   const [tried, setTried] = useState(!added)
   const job = config.jobs?.[at]
+  const others = (config.jobs ?? []).filter((_, i) => i !== at)
 
   function patch(next: Partial<RawJob>) {
     if ('name' in next) setNamed(true)
@@ -70,13 +71,11 @@ export function JobEditor({
       const sides = { ...job, ...next }
       const folder = folderName(sides.left ?? '') || folderName(sides.right ?? '')
       if (folder) {
-        const others = (config.jobs ?? []).filter((_, i) => i !== at).map((j) => j.name ?? '')
-        const name = uniqueName(folder, others)
-        // The state database was named after the placeholder, so it follows.
-        const state = job.state === `state/${job.name}.db` ? { state: `state/${name}.db` } : {}
-        next = { ...next, name, ...state }
+        next = { ...next, name: uniqueName(folder, others.map((j) => j.name ?? '')) }
       }
     }
+    // A saved job keeps its record under any name.
+    if (added && next.name?.trim()) next = { ...next, state: stateFor(next.name, others) }
     config.patch(at, next)
   }
 
@@ -87,7 +86,6 @@ export function JobEditor({
   }
 
   if (!job) return null
-  const others = (config.jobs ?? []).filter((_, i) => i !== at)
   // The engine refuses these too, but in English.
   const clash = sideClash(job)
   const problem = clash && tried ? { side: clash.spot, text: t(clash.key, clash.vars) } : undefined

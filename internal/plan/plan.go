@@ -437,24 +437,21 @@ type Options struct {
 	// ModWindow of each other cannot be told apart and keep both.
 	NewerWins bool
 
-	// ReconnectTries is how many times a run tries a lost connection again
-	// before it stops, and ReconnectPause the longest it waits between two
-	// tries. Zero takes the default.
-	ReconnectTries int
-	ReconnectPause time.Duration
+	// ReconnectFor is how long a run waits for a lost connection, trying it
+	// again meanwhile, before it stops. Zero takes the default.
+	ReconnectFor time.Duration
 }
 
 // DefaultOptions is what the command line uses when nothing is given.
 func DefaultOptions() Options {
 	return Options{
-		Transfers:      4,
-		ModWindow:      2 * time.Second,
-		QuietPeriod:    5 * time.Second,
-		BrakePercent:   50,
-		ChangePercent:  50,
-		BrakeFloor:     10,
-		ReconnectTries: 6,
-		ReconnectPause: time.Minute,
+		Transfers:     4,
+		ModWindow:     2 * time.Second,
+		QuietPeriod:   5 * time.Second,
+		BrakePercent:  50,
+		ChangePercent: 50,
+		BrakeFloor:    10,
+		ReconnectFor:  3 * time.Minute,
 	}
 }
 

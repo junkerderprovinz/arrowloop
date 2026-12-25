@@ -14,7 +14,7 @@ const theme = read("theme.ts");
 const field = (label: string) => new RegExp(`<(\\w+)\\s+label=\\{t\\("${label}"\\)\\}[\\s\\S]*?/>`).exec(editor);
 
 test("every duration of a job picks its unit inside the field", () => {
-  for (const label of ["edit.quietPeriod", "schedule.settle", "edit.reconnectPause", "engine.modWindow"]) assert.equal(field(label)?.[1], "DurationField", label);
+  for (const label of ["edit.quietPeriod", "schedule.settle", "edit.reconnectFor", "engine.modWindow"]) assert.equal(field(label)?.[1], "DurationField", label);
   assert.match(editor, /<UnitField<DurationUnit>/);
 });
 

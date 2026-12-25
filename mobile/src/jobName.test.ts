@@ -36,6 +36,13 @@ test("a new job starts from the engine's values for one, with no sides", () => {
   assert.equal(job.name, "New job");
 });
 
+test("a new job starts with the network limits the other jobs share", () => {
+  const job = startingJob({ schedule: "@every 1h" }, "New job", { noMobile: true, noRoaming: true });
+  assert.equal(job.noMobile, true);
+  assert.equal(job.noRoaming, true);
+  assert.match(form, /startingJob\(engineSettings\?\.newJob, t\("edit\.newJob"\), sharedLimits\(c\.jobs\)\)/);
+});
+
 test("an engine that sends no values for a new job leaves it empty", () => {
   assert.deepEqual(startingJob(undefined, "New job"), { name: "New job", left: "", right: "", state: "" });
 });
@@ -74,10 +81,9 @@ test("no single Advanced holds the rest", () => {
 /** The parts under the job card, by the key of their label and the fold that keeps them open. */
 const PARTS = [
   ["edit.whatToSync", "what"],
-  ["edit.foldFiles", "files"],
+  ["edit.how", "how"],
   ["edit.foldConflicts", "conflicts"],
   ["edit.foldTiming", "timing"],
-  ["settings.transfer", "transfer"],
 ] as const;
 
 /** The source of one part, from its Disclosure to the Disclosure's end. */
@@ -92,16 +98,14 @@ const holds = (key: string, markers: string[]) => {
   ascending([from, ...markers.map((m) => at(m, from)), end]);
 };
 
-test("after the job card each part opens on its own: what is synced, files and folders, conflicts, timing, transfer, the connection, the brakes and the usual run", () => {
+test("after the job card each part opens on its own: what is synced, how, conflicts, timing, the brakes and the usual run", () => {
   const card = at('<Section title={t("phone.job")}');
   ascending([
     card,
     ...PARTS.map(([key]) => at(`<Disclosure label={t("${key}")}`, card)),
-    at("<ConnectionSection", card),
     at('<Disclosure label={t("job.brakes")}', card),
     at("<UsualSection", card),
   ]);
-  at('<Disclosure label={t("edit.connection")}');
   at('<Disclosure label={t("job.usual")}');
   assert.doesNotMatch(form, /edit\.cardSync/);
 });
@@ -109,11 +113,10 @@ test("after the job card each part opens on its own: what is synced, files and f
 test("each part opens and shuts by itself", () => {
   for (const [, fold] of PARTS) assert.match(form, new RegExp(`open=\\{opened\\.${fold}\\}`));
   assert.match(form, /open=\{opened\.brakes\}/);
-  assert.match(form, /<ConnectionSection[\s\S]*?open=\{opened\.connection\}/);
   assert.match(form, /<UsualSection[\s\S]*?open=\{opened\.usual\}/);
 });
 
-test("what is synced holds a box for the inclusions and one for the exclusions, each with its lists and own patterns", () => {
+test("what is synced holds the inclusions and the exclusions, each with its lists and own patterns, then empty folders, permissions and links", () => {
   holds("edit.whatToSync", [
     '<SubCard title={t("edit.inclusions")}',
     'way="include"',
@@ -121,12 +124,18 @@ test("what is synced holds a box for the inclusions and one for the exclusions, 
     '<SubCard title={t("edit.exclude")}',
     'way="exclude"',
     'label={t("edit.ownExclude")}',
+    'label={t("edit.emptyDirs")}',
+    'label={t("edit.metadata")}',
+    'label={t("edit.links")}',
   ]);
 });
 
-test("files and folders holds empty folders, permissions, links, denied files, how files are compared and the timestamp tolerance", () => {
-  holds("edit.foldFiles", ['label={t("edit.emptyDirs")}', 'label={t("edit.metadata")}', 'label={t("edit.links")}', 'label={t("edit.ignoreDenied")}', 'label={t("engine.compareBy")}', 'label={t("engine.modWindow")}']);
-  assert.equal(form.split('label={t("edit.emptyDirs")}').length, 2);
+test("how to sync holds the comparison, the denied files, the wait for a lost connection, the check after a run and the network", () => {
+  holds("edit.how", ['label={t("engine.compareBy")}', 'label={t("edit.ignoreDenied")}', 'label={t("edit.reconnectFor")}', 'label={t("edit.checkAfterRun")}', "<NetworkPart"]);
+});
+
+test("the timestamp tolerance shows only for a job that has one of its own", () => {
+  assert.match(form, /\{showsTolerance\.current \? \(\s*<View ref=\{modWindowRef\}/);
 });
 
 test("conflicts and deleting holds the conflict rule or the mode, and the trash", () => {
@@ -137,27 +146,23 @@ test("timing holds the quiet period, the program start and the next job", () => 
   holds("edit.foldTiming", ['label={t("edit.quietPeriod")}', 't("edit.atStartPhone")', 'label={t("edit.then")}']);
 });
 
-test("transfer holds the tries and the pause after a lost connection, and the check after a run", () => {
-  holds("settings.transfer", ['label={t("edit.reconnectTries")}', 'label={t("edit.reconnectPause")}', 'label={t("edit.checkAfterRun")}']);
-});
-
 test("the list's group and colour have no card of their own", () => {
   assert.doesNotMatch(form, /edit\.cardList/);
 });
 
 test("every part starts shut for a new job and open for a saved one", () => {
   assert.match(form, /useState\(\(\) => foldsAt\(Boolean\(editing\)\)\)/);
-  const folds = ["what", "files", "conflicts", "timing", "transfer", "connection", "brakes", "usual"];
+  const folds = ["what", "how", "conflicts", "timing", "brakes", "usual"];
   assert.deepEqual(foldsAt(false), Object.fromEntries(folds.map((f) => [f, false])));
   assert.deepEqual(foldsAt(true), Object.fromEntries(folds.map((f) => [f, true])));
 });
 
 test("a refusal opens the part that holds its field before pointing there", () => {
   assert.equal(foldOf("exclude"), "what");
-  assert.equal(foldOf("modWindow"), "files");
-  assert.equal(foldOf("compareBy"), "files");
+  assert.equal(foldOf("modWindow"), "how");
+  assert.equal(foldOf("compareBy"), "how");
   assert.equal(foldOf("quiet"), "timing");
-  assert.equal(foldOf("reconnect"), "transfer");
+  assert.equal(foldOf("reconnect"), "how");
   for (const spot of ["name", "left", "right", "schedule"] as const) assert.equal(foldOf(spot), undefined);
 });
 

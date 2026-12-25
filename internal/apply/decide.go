@@ -223,7 +223,7 @@ func Decide(ctx context.Context, ends Ends, db *state.DB, decisions []Decision, 
 	t := &tally{progress: watcher}
 	t.logger, _ = watcher.(Logger)
 	t.link.log = t.logged
-	t.link.waits = reconnectWaits(opt.ReconnectTries, opt.ReconnectPause)
+	t.link.waits = reconnectWaits(opt.ReconnectFor)
 	t.total = len(decisions)
 	if watcher != nil {
 		watcher.Starting(t.total)

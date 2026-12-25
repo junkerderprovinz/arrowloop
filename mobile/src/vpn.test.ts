@@ -9,12 +9,12 @@ import {
   testVerdict,
   tunnelLine,
   directOn,
+  JOB_WIFIS,
   vpnChoiceShown,
   vpnMark,
   vpnOptions,
   vpnWordmark,
   wifiAccessNote,
-  withWifi,
   wordmarkWidth,
 } from "./vpn.ts";
 
@@ -89,13 +89,16 @@ test("a job choosing its VPN sees none first, then each VPN by provider and plac
 });
 
 test("only a job with a side across the network is offered a VPN", () => {
-  assert.equal(vpnChoiceShown(true, "", true), true);
-  assert.equal(vpnChoiceShown(true, "", false), false);
-  assert.equal(vpnChoiceShown(false, "", true), false);
+  assert.equal(vpnChoiceShown([home], "", true), true);
+  assert.equal(vpnChoiceShown([home], "", false), false);
+});
+
+test("without a VPN set up a job is not asked for one", () => {
+  assert.equal(vpnChoiceShown([], "", true), false);
 });
 
 test("a job that names a VPN keeps the choice so it can be set to none", () => {
-  assert.equal(vpnChoiceShown(false, "custom", false), true);
+  assert.equal(vpnChoiceShown([], "custom", false), true);
 });
 
 test("a test that fails to connect says why in the reader's words", () => {
@@ -159,14 +162,6 @@ test("a VPN set up from a .conf says its configuration stays until another repla
   assert.equal(vpnKeepHint(t, ["accountNumber", "location"]), en["vpn.keepSaved"]);
 });
 
-test("a wifi joins the list once, trimmed, after those there are", () => {
-  assert.deepEqual(withWifi(["Home"], "  Office "), ["Home", "Office"]);
-  assert.deepEqual(withWifi(["Home"], "Home"), ["Home"]);
-  assert.deepEqual(withWifi(["Home"], "   "), ["Home"]);
-  // A name differs by its case, as the phone reports it.
-  assert.deepEqual(withWifi(["Home"], "home"), ["Home", "home"]);
-});
-
 test("the list says what keeps the phone from naming the wifi, and the step that helps", () => {
   const reading = { name: "", access: "always", locationOn: true } as const;
   assert.equal(wifiAccessNote({ ...reading, access: "none" }, false, t), null, "nothing to say before a wifi is listed");
@@ -184,6 +179,13 @@ test("the list says what keeps the phone from naming the wifi, and the step that
   });
   assert.deepEqual(wifiAccessNote({ ...reading, name: "Home" }, true, t), { said: t("vpn.wifi.now", { wifi: "Home" }) });
   assert.deepEqual(wifiAccessNote(reading, true, t), { said: en["vpn.wifi.nowNone"] });
+});
+
+test("a job's own wifis say that its runs wait, not that they go through a VPN", () => {
+  const reading = { name: "", access: "always" as const, locationOn: true };
+  assert.equal(wifiAccessNote({ ...reading, access: "none" }, true, t, JOB_WIFIS)?.said, en["edit.wifisAccess"]);
+  assert.equal(wifiAccessNote({ ...reading, locationOn: false }, true, t, JOB_WIFIS)?.said, en["edit.wifisLocationOff"]);
+  assert.equal(wifiAccessNote({ ...reading, access: "foreground" }, true, t, JOB_WIFIS)?.said, en["edit.wifisForeground"]);
 });
 
 test("a VPN row names the wifi networks its jobs connect directly on", () => {

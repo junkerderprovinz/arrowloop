@@ -37,3 +37,18 @@ export function readDuration(written: string, units = DURATION_UNITS): { amount:
 export function writeDuration(amount: number, unit: DurationUnit): string {
   return amount > 0 ? `${amount}${unit}` : ''
 }
+
+/** Whether two durations are equally long, however each is spelled, such as "3m" and "3m0s". */
+export function sameDuration(a: string, b: string): boolean {
+  return length(a) === length(b)
+}
+
+function length(written: string): number {
+  const { amount, unit } = readDuration(written, TOLERANCE_UNITS)
+  return amount * MS[unit]
+}
+
+/** Whether a job's timestamp tolerance is another than the engine's, which every new job's file names. */
+export function ownTolerance(modWindow?: string): boolean {
+  return !!modWindow && !sameDuration(modWindow, MOD_WINDOW)
+}

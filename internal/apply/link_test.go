@@ -114,10 +114,14 @@ func quickly(t *testing.T) {
 		stall  time.Duration
 		pause  time.Duration
 		ladder []time.Duration
-	}{stallAfter, retryPause, reconnectLadder}
+		total  time.Duration
+	}{stallAfter, retryPause, reconnectLadder, reconnectFor}
 	stallAfter, retryPause = 300*time.Millisecond, time.Millisecond
 	reconnectLadder = slices.Repeat([]time.Duration{10 * time.Millisecond}, len(was.ladder))
-	t.Cleanup(func() { stallAfter, retryPause, reconnectLadder = was.stall, was.pause, was.ladder })
+	reconnectFor = 60 * time.Millisecond
+	t.Cleanup(func() {
+		stallAfter, retryPause, reconnectLadder, reconnectFor = was.stall, was.pause, was.ladder, was.total
+	})
 }
 
 // films writes n files on the left and the plan that copies them right.
@@ -277,32 +281,42 @@ func TestARunStopsOnceTheConnectionStaysAway(t *testing.T) {
 	if n := skips(res); n != 0 {
 		t.Errorf("the run reported %d files as failed, each for the same lost connection", n)
 	}
-	want := "connectionLost " + strings.Repeat("connectionRetry ", plan.DefaultOptions().ReconnectTries) + "connectionGone"
+	want := "connectionLost " + strings.Repeat("connectionRetry ", 6) + "connectionGone"
 	if got := strings.Join(connection(res), " "); got != want {
 		t.Errorf("the log says %q about the connection, want %q", got, want)
 	}
 }
 
-func TestALostConnectionIsTriedSixTimesUpToAMinuteApartUnlessTheJobSaysOtherwise(t *testing.T) {
-	s := time.Second
+func TestTheTriesAtALostConnectionFillTheWaitTheJobAllows(t *testing.T) {
+	s, m := time.Second, time.Minute
 	for _, c := range []struct {
-		tries   int
-		longest time.Duration
-		want    []time.Duration
+		total time.Duration
+		want  []time.Duration
 	}{
-		{0, 0, []time.Duration{5 * s, 10 * s, 20 * s, 30 * s, time.Minute, time.Minute}},
-		{6, time.Minute, []time.Duration{5 * s, 10 * s, 20 * s, 30 * s, time.Minute, time.Minute}},
-		{3, 10 * s, []time.Duration{5 * s, 10 * s, 10 * s}},
-		{8, 3 * time.Minute, []time.Duration{5 * s, 10 * s, 20 * s, 30 * s, time.Minute, 2 * time.Minute, 3 * time.Minute, 3 * time.Minute}},
-		{1, time.Hour, []time.Duration{5 * s}},
+		{0, []time.Duration{5 * s, 10 * s, 20 * s, 30 * s, m, 55 * s}},
+		{3 * m, []time.Duration{5 * s, 10 * s, 20 * s, 30 * s, m, 55 * s}},
+		{5 * s, []time.Duration{5 * s}},
+		{40 * s, []time.Duration{5 * s, 10 * s, 20 * s, 5 * s}},
+		{30 * m, []time.Duration{5 * s, 10 * s, 20 * s, 30 * s, m, 2 * m, 3 * m, 3 * m, 3 * m, 3 * m, 3 * m, 3 * m, 3 * m, 3 * m, 115 * s}},
 	} {
-		if got := reconnectWaits(c.tries, c.longest); !slices.Equal(got, c.want) {
-			t.Errorf("%d tries up to %s apart wait %v, want %v", c.tries, c.longest, got, c.want)
+		if got := reconnectWaits(c.total); !slices.Equal(got, c.want) {
+			t.Errorf("a wait of %s is split into %v, want %v", c.total, got, c.want)
 		}
 	}
 }
 
-func TestARunTriesALostConnectionAsOftenAsTheJobAllows(t *testing.T) {
+func TestALongWaitTriesAtLeastOnceAnHour(t *testing.T) {
+	waits := reconnectWaits(100 * time.Hour)
+	var sum time.Duration
+	for _, w := range waits {
+		sum += w
+	}
+	if longest := slices.Max(waits); longest != time.Hour || sum != 100*time.Hour {
+		t.Errorf("the pauses go up to %s and add up to %s, want 1h0m0s and 100h0m0s", longest, sum)
+	}
+}
+
+func TestARunWaitsForALostConnectionAsLongAsTheJobAllows(t *testing.T) {
 	quickly(t)
 	reconnectLadder = []time.Duration{10 * time.Millisecond, 20 * time.Millisecond, 40 * time.Millisecond}
 	j := newCopyJob(t)
@@ -310,7 +324,7 @@ func TestARunTriesALostConnectionAsOftenAsTheJobAllows(t *testing.T) {
 	dst.down.Store(true)
 	j.ends.Right = dst
 
-	opt := plan.Options{ModWindow: 2 * time.Second, Transfers: 2, ReconnectTries: 4, ReconnectPause: 20 * time.Millisecond}
+	opt := plan.Options{ModWindow: 2 * time.Second, Transfers: 2, ReconnectFor: 90 * time.Millisecond}
 	res, err := Run(context.Background(), j.ends, j.db, j.films(t, 3), opt)
 	var lost *LostError
 	if !errors.As(err, &lost) || lost.Tries != 4 {
@@ -326,8 +340,8 @@ func TestARunTriesALostConnectionAsOftenAsTheJobAllows(t *testing.T) {
 			gone = e
 		}
 	}
-	if got := strings.Join(periods, " "); got != "10ms 20ms 20ms 20ms" {
-		t.Errorf("the run waited %s, want 10ms 20ms 20ms 20ms", got)
+	if got := strings.Join(periods, " "); got != "10ms 20ms 40ms 20ms" {
+		t.Errorf("the run waited %s, want 10ms 20ms 40ms 20ms", got)
 	}
 	if gone.Vars["attempts"] != "4" || !strings.Contains(gone.Note, "attempt 4 of 4, the most this job allows") {
 		t.Errorf("the run says it stopped with %q, want the job's 4 tries named", gone.Note)

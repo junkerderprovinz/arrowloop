@@ -19,22 +19,22 @@ export interface CopyableJob {
 /**
  * The copy of `source` that belongs beside it.
  *
- * `taken` is every name already in use. `suffix` is the translated word for a
- * copy and `fallback` the translated name for a job with none, passed in
- * because this file cannot reach a translator.
+ * `jobs` are all there are, whose names and records are taken. `suffix` is the
+ * translated word for a copy and `fallback` the translated name for a job with
+ * none, passed in because this file cannot reach a translator.
  */
 export function jobCopy<T extends CopyableJob>(
   source: T,
-  taken: readonly string[],
+  jobs: readonly { name?: string; state?: string }[],
   suffix: string,
   fallback: string,
 ): T {
-  const name = uniqueName(`${source.name || fallback}-${suffix}`, taken);
+  const name = uniqueName(`${source.name || fallback}-${suffix}`, jobs.map((j) => j.name ?? ''));
   const copy: T = {
     ...source,
     name,
     // Its own database; two jobs writing one record would delete each other's files.
-    state: `state/${name}.db`,
+    state: stateFor(name, jobs),
     disabled: true,
   };
   // A job of its own, with its own history, under the id the engine gives it.
@@ -50,6 +50,19 @@ export function uniqueName(base: string, taken: readonly string[]): string {
   let name = base;
   for (let n = 2; taken.includes(name); n++) name = `${base}-${n}`;
   return name;
+}
+
+/**
+ * The state database a job called `name` starts with. No editor shows it, and
+ * the engine runs no two jobs on one, so it steers clear of every one in use,
+ * such as that of a job which had the name before a rename. Case does not tell
+ * two apart, since the disks of Windows and macOS do not either.
+ */
+export function stateFor(name: string, others: readonly { state?: string }[]): string {
+  const file = `state/${name.trim().replace(/[\\/:*?"<>|]/g, '-')}`;
+  const taken = others.map((o) => (o.state ?? '').toLowerCase().replace(/\.db$/, ''));
+  const number = uniqueName(file.toLowerCase(), taken).slice(file.toLowerCase().length);
+  return `${file}${number}.db`;
 }
 
 /** Whether another job already has this one's name, which the engine refuses. */

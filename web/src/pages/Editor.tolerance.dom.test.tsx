@@ -19,10 +19,15 @@ const tolerance = () => screen.getByRole<HTMLInputElement>('spinbutton', { name:
 const unit = () => screen.getByRole('combobox', { name: /Timestamp tolerance/ }).textContent
 
 describe('how far two timestamps may differ', () => {
-  it('shows the two seconds the engine allows a job that says nothing', () => {
-    form(photos)
+  it.each([undefined, '2s'])('is left out for a job with the two seconds of the engine, given as %s', (modWindow) => {
+    form({ ...photos, modWindow })
+    expect(screen.queryByRole('spinbutton', { name: 'Timestamp tolerance' })).toBeNull()
+  })
+
+  it('stays in view when it is set back to two seconds', () => {
+    const { rerender } = render(<JobForm job={{ ...photos, modWindow: '3s' }} remotes={[]} added={false} patch={vi.fn()} />)
+    rerender(<JobForm job={{ ...photos, modWindow: '2s' }} remotes={[]} added={false} patch={vi.fn()} />)
     expect(tolerance().value).toBe('2')
-    expect(unit()).toContain('seconds')
   })
 
   it('shows a fraction of a second in milliseconds', () => {

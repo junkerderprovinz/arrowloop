@@ -12,7 +12,7 @@ test("a renamed job's screen goes on under the new name, so its run card, trash 
 });
 
 test("a brake the job leaves unset shows the engine's default, not zero", () => {
-  const field = /BRAKES\.map\([\s\S]*?const share = (.*);/.exec(screen)?.[1] ?? "";
+  const field = /BRAKES\.map\([\s\S]*?const value = (.*);/.exec(screen)?.[1] ?? "";
   assert.match(field, /brakes\[setting\]/);
   assert.doesNotMatch(field, /\?\? 0\b/);
 });
@@ -37,16 +37,14 @@ test("a rename does not read the job back over the field being typed", () => {
   assert.match(focus, /savedAs\.current/);
 });
 
-test("a job's tries and longest pause after a lost connection can be set on the phone", () => {
-  assert.match(screen, /t\("edit\.reconnectTries"\)/);
-  assert.match(screen, /t\("edit\.reconnectPause"\)/);
-  assert.match(screen, /reconnectTries\(/);
+test("a job that says nothing of a lost connection shows the engine's wait for one", () => {
+  const field = /label=\{t\("edit\.reconnectFor"\)\}[\s\S]*?\/>/.exec(screen)?.[0] ?? "";
+  assert.match(field, /value=\{job\.reconnectFor \|\| RECONNECT_FOR\}/);
+  assert.match(field, /reconnectFor: reconnectFor \|\| undefined/);
 });
 
-test("a cleared longest pause leaves the engine's own rather than writing zero", () => {
-  const field = /label=\{t\("edit\.reconnectPause"\)\}[\s\S]*?\/>/.exec(screen)?.[0] ?? "";
-  assert.match(field, /value=\{job\.reconnectPause \?\? RECONNECT_PAUSE\}/);
-  assert.match(field, /reconnectPause: reconnectPause \|\| undefined/);
+test("a job is written through the one place that keeps what the form does not show", () => {
+  assert.match(screen, /const complete = jobWritten\(next, jobs\.filter\(\(_, i\) => i !== at\)\);/);
 });
 
 test("the mass-delete brake rests while deletions wait to be confirmed, and says why", () => {
@@ -54,9 +52,10 @@ test("the mass-delete brake rests while deletions wait to be confirmed, and says
   assert.match(screen, /rests=\{rests \? t\("engine\.brakeRests", \{ option: t\("job\.confirmDeletes"\) \}\) : undefined\}/);
 });
 
-test("a brake counts in per cent", () => {
+test("the two brakes on a share count in per cent, and the smallest number of files does not", () => {
   const field = /BRAKES\.map\([\s\S]*?\/>/.exec(screen)?.[0] ?? "";
-  assert.match(field, /unit="%"/);
+  assert.match(field, /unit=\{share \? "%" : undefined\}/);
+  assert.match(screen, /setting: "brakeFloor", label: "engine\.brakeFloor", hint: "engine\.brakeFloorHint", max: 100_000, share: false/);
 });
 
 test("the confirmed deletions stand below the brakes and above the guard", () => {

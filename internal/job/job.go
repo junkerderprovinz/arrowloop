@@ -126,9 +126,9 @@ type Config struct {
 	// Backdate may move to an earlier first run.
 	guessed map[string]bool
 
-	// inherited is set when the file still has a defaults block, which load
-	// has written into the jobs and Load writes back without it.
-	inherited bool
+	// converted is set when the file holds settings in the shape of an older
+	// version, which load reads in today's and Load writes back that way.
+	converted bool
 }
 
 // Retry is what a scheduled run does after it fails: a few more tries, each
@@ -309,14 +309,11 @@ const (
 // far short of the days a time.Duration can count.
 const maxMinAgeDays = 36500
 
-// A run that loses a connection tries again from once to a hundred times.
-// Its first pause is five seconds, so a shorter longest pause could not be
-// kept, and a pause past an hour outlasts any outage worth waiting out.
+// A run waits for a lost connection for at least as long as the pause before
+// its first try, and for up to four days, which covers a long weekend.
 const (
-	minReconnectTries = 1
-	maxReconnectTries = 100
-	minReconnectPause = 5 * time.Second
-	maxReconnectPause = time.Hour
+	minReconnectFor = 5 * time.Second
+	maxReconnectFor = 100 * time.Hour
 )
 
 // On reports whether automatic backups are made.
@@ -641,12 +638,9 @@ type Job struct {
 	// preview, while a run carries everything else.
 	ConfirmDeletes bool `json:"confirmDeletes,omitempty"`
 
-	// ReconnectTries is how many times a run tries again once the connection
-	// to a side is lost, and ReconnectPause the longest wait between two
-	// tries, as a duration. Either left out takes the engine's own, six tries
-	// up to a minute apart. See apply's reconnectWaits.
-	ReconnectTries int    `json:"reconnectTries,omitempty"`
-	ReconnectPause string `json:"reconnectPause,omitempty"`
+	// ReconnectFor is how long a run waits for a lost connection to a side
+	// before it stops. Left out, it takes the engine's own, three minutes.
+	ReconnectFor string `json:"reconnectFor,omitempty"`
 
 	// FoldCase overrides what the two backends say about case sensitivity.
 	// The engine folds when either side cannot tell "Bild.jpg" from
@@ -661,6 +655,14 @@ type Job struct {
 	// and goes down after the last run that needs it. A run whose tunnel does
 	// not come up fails rather than syncing over the machine's own network.
 	VPN VPNTunnel `json:"vpn,omitempty"`
+
+	// NoMobile and NoRoaming keep the automatic runs off mobile data, which a
+	// metered hotspot counts as, and off a foreign network. Wifis names the
+	// only wifis they use, empty for any. All three wait for what a phone
+	// reports, so they hold nothing on a server.
+	NoMobile  bool     `json:"noMobile,omitempty"`
+	NoRoaming bool     `json:"noRoaming,omitempty"`
+	Wifis     []string `json:"wifis,omitempty"`
 
 	// Before and After are shell commands run around every run of the job.
 	// Before failing cancels the run. They can only be written in the file
@@ -746,24 +748,24 @@ func (c *Config) Retired() []string { return c.retired }
 // Load reads and validates a configuration file. Everything is checked here,
 // so a bad cron expression fails at start rather than when the job first runs.
 // Notifications in the shape from before the channel list are written back
-// as channels, and a defaults block is written into the jobs, after the file
-// as it was has gone into the automatic backups.
+// as channels, and settings in the shape of an older version in today's, after
+// the file as it was has gone into the automatic backups.
 func Load(path string) (*Config, error) {
 	cfg, err := load(path)
-	if err != nil || !cfg.Notify.older && !cfg.unsettled && !cfg.inherited {
+	if err != nil || !cfg.Notify.older && !cfg.unsettled && !cfg.converted {
 		return cfg, err
 	}
 	// The older shapes and the ids load derives read the same way every time,
 	// so a file that cannot be written, or backed up first, loses nothing and
 	// is converted on a later start.
-	if cfg.inherited {
+	if cfg.converted {
 		if _, _, err := autobackup.Save(cfg.BackupDir(), cfg.raw, time.Now(), cfg.AutoBackup.KeepCount()); err != nil {
 			return cfg, nil
 		}
 	}
 	// save writes every job's id on the way.
 	saved, err := cfg.save(func(doc map[string]any) {
-		inheritDefaults(doc)
+		convert(doc)
 		if !cfg.Notify.older {
 			return
 		}
@@ -786,14 +788,14 @@ func load(path string) (*Config, error) {
 	}
 	var cfg Config
 	cleaned, dropped := withoutRetired(data)
-	cleaned, inherited := withoutDefaults(cleaned)
+	cleaned, converted := inTodaysShape(cleaned)
 	dec := json.NewDecoder(strings.NewReader(string(cleaned)))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&cfg); err != nil {
 		return nil, fmt.Errorf("parse %s: %w", path, err)
 	}
 	cfg.retired = dropped
-	cfg.inherited = inherited
+	cfg.converted = converted
 	abs, err := filepath.Abs(path)
 	if err != nil {
 		return nil, err
@@ -1226,21 +1228,15 @@ func (j Job) Options() (engine.Options, error) {
 	}
 	compare.AllowEmpty = j.EmptyGuard != nil && !*j.EmptyGuard
 	compare.ConfirmDeletes = j.ConfirmDeletes
-	if j.ReconnectTries != 0 {
-		if j.ReconnectTries < minReconnectTries || j.ReconnectTries > maxReconnectTries {
-			return engine.Options{}, fmt.Errorf("reconnectTries %d: it has to be a number of tries from %d to %d", j.ReconnectTries, minReconnectTries, maxReconnectTries)
-		}
-		compare.ReconnectTries = j.ReconnectTries
-	}
-	if j.ReconnectPause != "" {
-		d, err := time.ParseDuration(j.ReconnectPause)
+	if j.ReconnectFor != "" {
+		d, err := time.ParseDuration(j.ReconnectFor)
 		if err != nil {
-			return engine.Options{}, fmt.Errorf("reconnectPause %q: %w", j.ReconnectPause, err)
+			return engine.Options{}, fmt.Errorf("reconnectFor %q: %w", j.ReconnectFor, err)
 		}
-		if d < minReconnectPause || d > maxReconnectPause {
-			return engine.Options{}, fmt.Errorf("reconnectPause %q: it has to be from %s to %s", j.ReconnectPause, minReconnectPause, maxReconnectPause)
+		if d < minReconnectFor || d > maxReconnectFor {
+			return engine.Options{}, fmt.Errorf("reconnectFor %q: it has to be from %s to %s", j.ReconnectFor, minReconnectFor, maxReconnectFor)
 		}
-		compare.ReconnectPause = d
+		compare.ReconnectFor = d
 	}
 
 	// Shared lists were merged into Exclude and Include at load, so this also
@@ -1430,7 +1426,7 @@ func (c *Config) replace(doc []byte, settle func(map[string]any)) (*Config, erro
 			into[k] = v
 		}
 		// A defaults block holds the brakes of the jobs that leave them out.
-		inheritDefaults(into)
+		convert(into)
 		for _, j := range docJobs(into) {
 			giveBrakes(j, unsetBrakes())
 		}

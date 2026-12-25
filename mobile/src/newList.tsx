@@ -49,7 +49,7 @@ export function NewListWindow({
     >
       <Field label={t("edit.name")} value={name} onChange={setName} />
       <LinesField
-        label={t("edit.foldFiles")}
+        label={t("sets.patterns")}
         hint={t("sets.patternsHint")}
         placeholder={LIST_EXAMPLE}
         value={patterns}
