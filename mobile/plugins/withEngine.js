@@ -149,20 +149,28 @@ function withPackageRegistered(config) {
   });
 }
 
-/** Gives the app the HTTP client from EngineHttp, before anything builds one. */
-function withEngineHttp(config) {
-  return withMainApplication(config, (cfg) => {
-    const marker = "setOkHttpClientFactory(EngineHttp)";
-    if (cfg.modResults.contents.includes(marker)) return cfg;
-    cfg.modResults.contents = cfg.modResults.contents.replace(
-      /(override fun onCreate\(\)\s*\{\s*super\.onCreate\(\))/,
-      `$1\n    com.facebook.react.modules.network.OkHttpClientProvider.${marker}`,
+/**
+ * Sets the HTTP client before anything builds one, and the theme before the
+ * first activity is made.
+ */
+function addStart(contents) {
+  const marker = "applyTheme(this)";
+  if (contents.includes(marker)) return contents;
+  const out = contents.replace(
+    /(override fun onCreate\(\)\s*\{\s*super\.onCreate\(\))/,
+    `$1\n    com.facebook.react.modules.network.OkHttpClientProvider.setOkHttpClientFactory(EngineHttp)\n    ${marker}`,
+  );
+  if (out === contents) {
+    throw new Error(
+      "withEngine: could not find onCreate in MainApplication; the Expo template changed shape, and without it the app runs five requests to the engine at a time and draws the bars under a window by the phone's theme",
     );
-    if (!cfg.modResults.contents.includes(marker)) {
-      throw new Error(
-        "withEngine: could not find onCreate in MainApplication; the Expo template changed shape, and without the client the app runs five requests to the engine at a time",
-      );
-    }
+  }
+  return out;
+}
+
+function withStart(config) {
+  return withMainApplication(config, (cfg) => {
+    cfg.modResults.contents = addStart(cfg.modResults.contents);
     return cfg;
   });
 }
@@ -791,7 +799,7 @@ module.exports = function withEngine(config) {
   config = withKeptAppDir(config);
   config = withNativeSources(config);
   config = withPackageRegistered(config);
-  config = withEngineHttp(config);
+  config = withStart(config);
   config = withRotation(config);
   config = withEngineManifest(config);
   config = withNetworkConfig(config);
@@ -803,6 +811,7 @@ module.exports = function withEngine(config) {
 };
 
 module.exports.addRotation = addRotation;
+module.exports.addStart = addStart;
 module.exports.addStartJob = addStartJob;
 module.exports.addRemote = addRemote;
 module.exports.addUnlock = addUnlock;

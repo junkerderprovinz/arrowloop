@@ -9,6 +9,7 @@ const {
   addRemote,
   addRotation,
   addShizukuQueries,
+  addStart,
   addStartJob,
   addUnlock,
   leaveOutDependencyInfo,
@@ -72,6 +73,26 @@ test("a second prebuild over the same file changes nothing", () => {
 
 test("a template of another shape fails the build", () => {
   assert.throws(() => addRotation("class MainActivity : ReactActivity() {}"), /MainActivity/);
+});
+
+// The part of Expo's MainApplication template the plugin edits.
+const APPLICATION = `class MainApplication : Application(), ReactApplication {
+  override fun onCreate() {
+    super.onCreate()
+    loadReactNative(this)
+  }
+}
+`;
+
+test("the application sets the client and the theme before React Native loads", () => {
+  const out = addStart(APPLICATION);
+  const order = ["super.onCreate()", "setOkHttpClientFactory(EngineHttp)", "applyTheme(this)", "loadReactNative(this)"].map((x) => out.indexOf(x));
+  assert.ok(order.every((at, i) => at > (order[i - 1] ?? 0)), String(order));
+  assert.equal(addStart(out), out);
+});
+
+test("an application of another shape fails the build", () => {
+  assert.throws(() => addStart("class MainApplication : Application() {}"), /MainApplication/);
 });
 
 const EDIT = "com.twofortyfouram.locale.intent.action.EDIT_SETTING";
