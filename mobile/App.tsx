@@ -15,6 +15,7 @@ import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Animated,
+  Appearance,
   AppState,
   I18nManager,
   Image,
@@ -140,6 +141,8 @@ function Shell() {
   useDiscoWalk();
   useEffect(() => watchSystemAccent(), []);
   useEffect(() => engine.lightNavigationBar(scheme === "light"), [scheme]);
+  // Android draws the bars under a Modal by its night mode, whatever the app shows.
+  useEffect(() => Appearance.setColorScheme(look.theme === "system" ? "unspecified" : look.theme), [look.theme]);
   const tones = useSystemTones();
   const handed = JSON.stringify(pluginLook(look, tones, radiusFor(look.shape).card));
   useEffect(() => {

@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Color
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
@@ -377,6 +378,9 @@ class EngineModule(private val context: ReactApplicationContext) :
         val window = context.currentActivity?.window ?: return
         context.runOnUiQueueThread {
             WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightNavigationBars = light
+            // Before Android 10 React Native paints the bar once at the start, by the phone's theme.
+            @Suppress("DEPRECATION")
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) window.navigationBarColor = Color.TRANSPARENT
         }
     }
 
