@@ -54,8 +54,7 @@
         }
       ],
       "./plugins/withEngine.js",
-      "./plugins/withNativeBuildCheck.js",
-      "@react-native-community/datetimepicker"
+      "./plugins/withNativeBuildCheck.js"
     ],
     "experiments": {
       "typedRoutes": false
