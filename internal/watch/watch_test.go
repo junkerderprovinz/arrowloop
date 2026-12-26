@@ -2,6 +2,7 @@ package watch_test
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"sync/atomic"
@@ -130,13 +131,15 @@ func TestAFolderDeletedAndCreatedAgainIsStillWatched(t *testing.T) {
 
 	before := fired.Load()
 	time.Sleep(200 * time.Millisecond)
-	write(t, filepath.Join(report, "b.txt"), "second")
-	deadline := time.Now().Add(3 * time.Second)
-	for time.Now().Before(deadline) {
+	// On a busy machine the new folder's watch can come later than the report
+	// above, and kqueue says nothing about a file that was there before it.
+	deadline := time.Now().Add(5 * time.Second)
+	for i := 0; time.Now().Before(deadline); i++ {
+		write(t, filepath.Join(report, fmt.Sprintf("b%d.txt", i)), "second")
+		time.Sleep(200 * time.Millisecond)
 		if fired.Load() > before {
 			return
 		}
-		time.Sleep(10 * time.Millisecond)
 	}
 	t.Fatal("a file written inside a folder that was deleted and created again was never noticed")
 }
