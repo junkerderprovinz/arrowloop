@@ -1,5 +1,4 @@
-import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes } from "react";
-import { shake } from "../selectModel.ts";
+import { useId, useRef, type ButtonHTMLAttributes } from "react";
 import { useFieldName } from "./fieldName.ts";
 import { useTipBubble } from "./useTipBubble.tsx";
 
@@ -35,8 +34,6 @@ export interface ToggleProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
 export function Toggle({ checked, onChange, label, hideLabel = false, disabled, refused, className, style, onClick, ...rest }: ToggleProps) {
   const name = useFieldName(label);
   const frame = useRef<HTMLSpanElement>(null);
-  const [shakes, setShakes] = useState(0);
-  useEffect(() => (shakes > 0 ? shake(frame.current!) : undefined), [shakes]);
   const tip = useTipBubble(refused);
   const reason = useId();
   return (
@@ -63,8 +60,7 @@ export function Toggle({ checked, onChange, label, hideLabel = false, disabled, 
           disabled={disabled}
           onClick={(e) => {
             onClick?.(e);
-            if (refused) setShakes((n) => n + 1);
-            else onChange(!checked);
+            if (!refused) onChange(!checked);
           }}
           className="glim-toggle-track"
         >

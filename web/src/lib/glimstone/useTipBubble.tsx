@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { shakeDisabledControls } from "@glimstone/core";
 import { dismissBubbleOn, placeBubble, restTimer, type BubbleKind } from "../tipBubble.ts";
 import { pointerWasLast, trackInputModality } from "../inputModality.ts";
 import { portalTarget } from "../overlay.ts";
@@ -86,7 +87,10 @@ export function useTipBubble(tip?: string, disabled = false, { kind = "tip", sho
     setOpen(false);
   }
   useEffect(() => timer.cancel, [timer]);
-  useEffect(trackInputModality, []);
+  useEffect(() => {
+    trackInputModality();
+    shakeDisabledControls();
+  }, []);
   function showOnFocus() {
     if (tip && !pointerWasLast()) setOpen(true);
   }

@@ -11,7 +11,7 @@ import { DEEP_FIELD, FLAT_SURFACE2, HOVER_CHROMA, RAMPS, stoneStep, type Ramp, t
 
 export { ACCENTS, DEFAULT_ACCENT, RAINBOW, SYSTEM_ACCENT, contrastOn, rainbowAt, resolveAccent } from "../../web/src/lib/appearance";
 
-export { BRAND, glyphFor, inkFor, type Scheme } from "./inks";
+export { BRAND, glyphFor, glyphLitFor, inkFor, type Scheme } from "./inks";
 
 export interface Palette {
   background: string;

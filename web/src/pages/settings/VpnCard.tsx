@@ -256,7 +256,7 @@ function VpnPicker({ vpn, onPick, onClose }: { vpn: VpnState; onPick: (id: strin
     mark: vpnTileMark(p.id),
     group: p.id === CUSTOM ? 'own' : 'providers',
     ...(p.id === CUSTOM && { hint: t('vpn.customHint') }),
-    sub: vpn.tunnels.some((x) => x.provider === p.id) ? t('vpn.saved') : undefined,
+    tip: vpn.tunnels.some((x) => x.provider === p.id) ? t('vpn.saved') : undefined,
   }))
 
   return (

@@ -253,7 +253,9 @@ export function shake(el: HTMLElement): () => void {
     inner = requestAnimationFrame(() => el.classList.add("glim-shake"));
   });
   const done = (e: AnimationEvent) => {
-    if (e.target === el) el.classList.remove("glim-shake");
+    if (e.target !== el) return;
+    el.classList.remove("glim-shake");
+    el.removeEventListener("animationend", done);
   };
   el.addEventListener("animationend", done);
   return () => {

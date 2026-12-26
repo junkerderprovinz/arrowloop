@@ -3,7 +3,7 @@ import { Animated, Easing, StyleSheet, View, type StyleProp, type ViewStyle } fr
 import { Glyph, glyphParts, glyphSpan } from "./glyphs";
 import { useT } from "./i18n";
 import { useMotion, useSystemReduced, type MotionIntensity } from "./motion";
-import { glyphFor, space } from "./theme";
+import { glyphFor, glyphLitFor, space } from "./theme";
 import { Button, Caption, Choice, useTheme } from "./ui";
 
 // The phone stacks a job's two sides, so "to the right" names nothing on it.
@@ -208,14 +208,15 @@ export function WayButton({
   const { p, accent, hueAt, scheme } = useTheme();
   const way = wayOf(value);
   const name = wayLabel(way, upper, lower, t("direction.both"));
-  const lit = glyphFor(hueAt(0) ?? accent, scheme);
+  const hue = hueAt(0) ?? accent;
+  const lit = glyphFor(hue, scheme);
   return (
     <View style={styles.way}>
       <Rail end="upper" way={way} lit={lit} line={p.textMuted} />
       <Button
         label={name}
         hue={0}
-        mark={() => <WayGlyph way={way} color={lit} />}
+        mark={(_ink, held) => <WayGlyph way={way} color={held ? glyphLitFor(hue, scheme) : lit} />}
         onPress={() => onChange(NEXT[way])}
       />
       <Rail end="lower" way={way} lit={lit} line={p.textMuted} />

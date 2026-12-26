@@ -8,7 +8,7 @@ import type { AppKey } from '../lib/appKey'
 import { download } from '../lib/download'
 import { errorText } from '../lib/errorText'
 import { useT } from '../lib/i18n'
-import { signIn, wantsSignIn, withPassword } from '../lib/signIn'
+import { signIn, signInSettled, withPassword } from '../lib/signIn'
 import { useToast } from '../lib/toast'
 
 /** How the install's key is kept, read again after every change of a password. Null until read, and where the engine does not say. */
@@ -50,7 +50,7 @@ export function Encryption({ appKey, onKey, hueIndex, passwordSet, signedOff }: 
       onKey({ ...appKey, codes: codes.length })
       return codes
     } catch (e) {
-      if (wantsSignIn(e)) return null
+      if (signInSettled(e)) return null
       if (e instanceof ApiError && (e.code === 'wrongPassword' || e.code === 'throttled')) return e.code
       throw new Error(errorText(t, e))
     }

@@ -37,6 +37,7 @@ vi.mock('../../lib/download', async (original) => ({
 import { ApiError } from '../../lib/api'
 import { en } from '../../lib/i18n'
 import type { ImportPlan } from '../../lib/importPlan'
+import { reauthClient } from '../../lib/signIn'
 import { BackupRow } from './BackupRow'
 
 const profile = { name: 'home.profile', text: '***** luckyBackup *****' }
@@ -297,6 +298,18 @@ describe('the network limits of the jobs on a phone', () => {
 })
 
 describe('the export', () => {
+  it('stays silent when the password question is cancelled', async () => {
+    backup.mockRejectedValue(Object.assign(new ApiError('signInAgain', 403, 'signInAgain'), { askPassword: true }))
+    const stop = reauthClient.reauth.subscribe(() => {})
+    render(<BackupRow />)
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(en['backup.export']) }))
+    await waitFor(() => expect(reauthClient.reauth.state().asking).toBe(true))
+    await act(async () => reauthClient.reauth.cancel())
+    stop()
+    expect(downloaded).not.toHaveBeenCalled()
+    expect(document.querySelector('.glim-shake')).toBeNull()
+  })
+
   it('downloads the file right away, without a window', async () => {
     backup.mockResolvedValue('{"jobs":[]}')
     render(<BackupRow />)

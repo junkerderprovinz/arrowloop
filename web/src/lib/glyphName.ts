@@ -37,9 +37,10 @@ const RULES: Rule[] = [
   [/^autoBackup\.passwordRemove$/i, 'IconKeyRevoke'],
   [/^(start|targets)Lock\.open$/i, 'IconUnlock'],
   // The buttons of GlimStone's sign-in, by the keys Security.tsx and
-  // SignIn.tsx hand them. A passkey and a token are keys, whatever the
-  // label says they unlock.
-  [/^signIn\.(passkey|token)$/, 'IconKey'],
+  // SignIn.tsx hand them. A token is a key, whatever the label says it
+  // unlocks.
+  [/^signIn\.passkey$/, 'IconPasskey'],
+  [/^signIn\.token$/, 'IconKey'],
   [/^signIn\.revoke$/, 'IconKeyRevoke'],
   [/^signIn\.setUp$/, 'IconShieldOn'],
   [/^signIn\.turnOff$/, 'IconShieldOff'],

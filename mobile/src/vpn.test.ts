@@ -76,9 +76,8 @@ test("the picker puts the providers first and a server of one's own after them",
   assert.equal(groups[1]!.tiles[0]!.hint, en["vpn.customHint"]);
 });
 
-test("a provider that already has a VPN says it is set up", () => {
-  const own = pickGroups(state([home]), t)[1]!.tiles[0]!;
-  assert.equal(own.sub, "Set up");
+test("a tile carries its name alone, also once its provider has a VPN", () => {
+  assert.deepEqual(pickGroups(state([home]), t), pickGroups(state(), t));
 });
 
 test("a job choosing its VPN sees none first, then each VPN by provider and place", () => {

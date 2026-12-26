@@ -62,7 +62,7 @@ describe('a meaning with a glyph of its own in GlimStone', () => {
     ['conflicts.allLeft', 'IconKeepLeft'],
     ['conflict.answerRight', 'IconKeepRight'],
     ['login.submit', 'IconSignIn'],
-    ['signIn.passkey', 'IconKey'],
+    ['signIn.passkey', 'IconPasskey'],
     ['reset.link', 'IconForgotPassword'],
     ['version.whatsNew', 'IconWhatsNew'],
     ['version.check', 'IconSync'],

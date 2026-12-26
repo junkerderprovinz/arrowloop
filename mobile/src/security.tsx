@@ -250,14 +250,14 @@ function EncryptionSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key
 /** What the lock says about the key: a title and a line, on the accent's ground as on the backups card. */
 function KeyBand({ appKey }: { appKey: AppKey }) {
   const { lang } = useT();
-  const { p, corners, accent, accentGlyph } = useTheme();
+  const { p, corners, accent, accentGlyphLit } = useTheme();
   const band = encryptionBand(appKey, appKey.sealed, componentText(lang).encryptionCard, APP);
   const warn = band.tone === "warn";
   return (
     <View style={[styles.band, { backgroundColor: mixHex(p.surface, warn ? p.warnSolid : accent, 0.12), ...corners.control }]}>
       <OnWell.Provider value>
         <View style={styles.bandHead}>
-          <Glyph name={warn ? "IconUnlock" : "IconLock"} color={warn ? p.warnInk : accentGlyph} size={22} />
+          <Glyph name={warn ? "IconUnlock" : "IconLock"} color={warn ? p.warnInk : accentGlyphLit} size={22} />
           <Text style={[styles.bandTitle, { color: p.text }]}>{band.title}</Text>
         </View>
         <Body>{band.line}</Body>

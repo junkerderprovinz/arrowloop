@@ -23,6 +23,14 @@ The full notes for each release are in
 - **The job window has four groups instead of up to seven.** Everything about what gets synced stands together, and so does everything about how. The VPN choice only shows once you have set up a VPN ([#408](https://github.com/junkerderprovinz/arrowloop/issues/408), [#409](https://github.com/junkerderprovinz/arrowloop/issues/409), [#410](https://github.com/junkerderprovinz/arrowloop/issues/410)).
 - **Deleting asks on the button itself.** The first click turns it red, the second one deletes, and no extra window opens for a plain question.
 - **The phone's navigation bar follows the theme.** Its buttons stay readable when ArrowLoop and your phone don't use the same one.
+- **Settings stay readable on a wide screen.** They grow to 1100 px and leave the rest free, so a switch stands near its name. Lists still use the whole width. Thanks to @danpeig for the idea ([#405](https://github.com/junkerderprovinz/arrowloop/issues/405)).
+- **Set a time with two wheels.** On the phone and in a narrow browser window you turn one wheel for the hours and one for the minutes, and the new time counts once you press Apply.
+- **The sign-in card starts empty.** It has three buttons, for a password, two-factor sign-in and a passkey. Each one gets its own row once you set it up.
+- **A greyed control shakes when you press it,** so you can tell that ArrowLoop noticed.
+- **Long page titles wrap** in a narrow window and on the phone.
+- **Tiles show only a logo and a name** when you pick storage, a VPN or a folder. The (i) on a protocol such as SMB says what it is.
+- **Groups inside a card have a plain title** instead of a colored badge on their edge.
+- **Notification channels stand one below the other,** each as wide as the card.
 
 ## ⚡ Improved
 
@@ -47,6 +55,10 @@ The full notes for each release are in
 - **Jobs that stay off mobile data notice when the phone leaves its wifi.** ArrowLoop could take up to four minutes to see the change, and a job starting in between could run over mobile data.
 - **"Add the current wifi" works as soon as the phone has joined it.** If the phone connected while the page was already open, the button stayed greyed out.
 - **The bar above a remote control window takes the colors of the app.** On the phone it was plain gray whatever your ground tone, and so was the list where Tasker and other apps pick a job.
+- **Cancel in the password question closes it without an error.**
+- **Adding a passkey on a device that already has one says so.**
+- **Two-factor sign-in can be turned off with a recovery code.** The field has room for one, and its label says you can use it.
+- **The icon under the pointer stands out in the light theme** with every accent color, and so does the one under your finger on the phone.
 
 ## 3.4.1 - 2026-12-24
 

@@ -931,6 +931,7 @@ body {
   --color-accentRaised: var(--accent-raised);
   --color-hover: var(--hover);
   --color-hoverRaised: var(--hover-raised);
+  --color-accentGlyphLit: var(--accent-glyph-lit);
 }
 
 /* Local addition, bound for GlimStone: the choices in a filter panel are list

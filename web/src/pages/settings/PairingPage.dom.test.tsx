@@ -216,6 +216,18 @@ describe('the Pairing tile', () => {
     expect(revealPhrase).toHaveBeenCalledTimes(2)
   })
 
+  it('stays silent when the password question is cancelled', async () => {
+    connect.mockResolvedValue({ ...outside, active: true, joinedAgo: 600, memberSeen: true })
+    revealPhrase.mockRejectedValue(Object.assign(new ApiError('signInAgain', 403, 'signInAgain'), { askPassword: true }))
+    render(<WithQuestion />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Show phrase' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Your password, please' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Show phrase' }) as HTMLButtonElement).disabled).toBe(false))
+    expect(document.querySelector('.glim-shake')).toBeNull()
+  })
+
   it('shows the words again at once after a recent sign-in', async () => {
     connect.mockResolvedValue({ ...outside, active: true, joinedAgo: 600, memberSeen: true })
     revealPhrase.mockResolvedValue({ phrase: WORDS, code: WORDS })

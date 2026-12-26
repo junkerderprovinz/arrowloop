@@ -45,7 +45,7 @@ import { ButtonRow } from "./src/buttonRow";
 import { FrameProvider } from "./src/frame";
 import { GUTTER, railWidth, sceneBox, sceneWidth, sideBarShown, titleRow } from "./src/layout";
 import { openPlace, SettingsGear, SettingsLeave } from "./src/settingsGear";
-import { FIRST_TITLE, TitleMark } from "./src/titleBar";
+import { FIRST_TITLE, RowTitle, TitleMark } from "./src/titleBar";
 import { History } from "./src/screens/History";
 import { Instances } from "./src/screens/Instances";
 import { Dupes } from "./src/screens/Dupes";
@@ -229,11 +229,13 @@ function Shell() {
     const settings = first && route.name === "SettingsHome";
     const linkedBack = !wide && routes[at - 1]?.name === "SettingsHome" && !settingsHead(true).some((place) => place.screen === route.name);
     const title = titleRow(wide, first, inset.top);
+    const size = first && !settings ? FIRST_TITLE.size : text.status;
     return {
       headerShown: title.shown,
       headerBackVisible: linkedBack ? false : undefined,
       headerStyle: { backgroundColor: p.background },
-      headerTitleStyle: { color: p.text, fontSize: first && !settings ? FIRST_TITLE.size : text.status, fontWeight: "600" },
+      headerTitleStyle: { color: p.text, fontSize: size, fontWeight: "600" },
+      headerTitle: ({ children }: { children: string }) => <RowTitle size={size}>{children}</RowTitle>,
       headerTintColor: p.text,
       headerShadowVisible: false,
       headerLeft: wide

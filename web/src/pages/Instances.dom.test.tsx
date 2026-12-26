@@ -95,7 +95,7 @@ describe('the Instances page', () => {
   it('stands this instance in the grid of the others, where every card is as tall as the tallest', async () => {
     page()
     await waitFor(() => expect(cards()).toHaveLength(2))
-    const grid = screen.getByRole('heading', { name: 'Instances' }).parentElement!
+    const grid = cards()[0].parentElement!
     expect(grid.classList.contains('glim-instance-grid')).toBe(true)
     expect(cards().every((card) => card.parentElement === grid)).toBe(true)
   })

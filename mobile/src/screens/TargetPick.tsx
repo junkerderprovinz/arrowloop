@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { api, type Provider } from "../api";
 import { useT, type TranslationKey } from "../i18n";
 import type { AddGroup, Nav, MoreStack } from "../nav";
-import { nameAndKind, providerHint, providerName } from "../../../web/src/lib/optionHint";
+import { providerHint, providerName, shortName } from "../../../web/src/lib/optionHint";
 import { space } from "../theme";
 import { brandTile, ProviderMark } from "../glyphs";
 import { Caption, Empty, Page, ReadmeButton, ReadmeRow, Title, useTheme } from "../ui";
@@ -53,12 +53,10 @@ export function TargetPick() {
   const button = (provider: Provider) => {
     // A protocol wears one of the app's own glyphs and lights in the accent.
     const tile = brandTile(provider.mark) ?? { color: accent, ink: accentContrast };
-    const { name, sub } = nameAndKind(providerName(provider, t));
     return (
       <ReadmeButton
         key={provider.id}
-        label={name}
-        sub={sub}
+        label={shortName(providerName(provider, t))}
         tile={tile}
         roomy
         hint={provider.group === "protocol" || provider.group === "layered" ? providerHint(provider.id, t) : undefined}

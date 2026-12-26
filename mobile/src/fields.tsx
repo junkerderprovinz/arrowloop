@@ -1,6 +1,6 @@
-import DateTimePicker from "@react-native-community/datetimepicker";
 import { useState, type ReactNode } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { Animated, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { parseTime } from "@glimstone/core/timePicker";
 import { unitAmount, type UnitChoice } from "@glimstone/core/unitField";
 
 import { entries } from "../../web/src/lib/lines";
@@ -11,7 +11,9 @@ import { FieldRow } from "./fieldRow";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { radiusFor, space, startAlign, text, TOUCH } from "./theme";
+import { TimeSheet } from "./timeSheet";
 import { Body, Button, InfoBubble, Press, useFieldFill, useTheme } from "./ui";
+import { useShake } from "./useShake";
 
 export function Field({
   label,
@@ -66,14 +68,16 @@ export function Field({
   const [hidden, setHidden] = useState(Boolean(secret));
   const [focused, setFocused] = useState(false);
   const fill = useFieldFill(focused);
+  const shaking = useShake();
   const counted = Boolean(unit || unitPicker);
   const box = (
-    <View
+    <Animated.View
       style={[
         styles.row,
         counted ? [styles.withUnit, { backgroundColor: fill, ...corners.control }] : null,
         unitPicker ? styles.withPicker : null,
         rests ? styles.resting : null,
+        { transform: [{ translateX: shaking.shift }] },
       ]}
     >
       <TextInput
@@ -123,7 +127,9 @@ export function Field({
           <Glyph name={hidden ? "IconEye" : "IconEyeOff"} color={p.text} size={18} />
         </Press>
       ) : null}
-    </View>
+      {/* A text field that takes no input swallows a press on it. */}
+      {rests ? <Pressable accessible={false} focusable={false} style={StyleSheet.absoluteFill} onPress={shaking.shake} /> : null}
+    </Animated.View>
   );
   return (
     <View style={styles.field}>
@@ -377,7 +383,7 @@ export function UnitField<U extends string>({
 }
 
 /**
- * A time field that opens Android's clock picker. The value stays an HH:MM
+ * A time of day that opens GlimStone's wheels. The value stays an HH:MM
  * string, since the schedule it feeds is a cron expression with no date or
  * timezone.
  */
@@ -396,7 +402,7 @@ export function TimeField({
   const fill = useFieldFill(false);
   const { lang } = useT();
   const [open, setOpen] = useState(false);
-  const { hour, minute } = readTime(value);
+  const [hour, minute] = readTime(value);
 
   return (
     <FieldRow
@@ -415,42 +421,15 @@ export function TimeField({
       >
         <Text style={[styles.timeText, { color: p.text }]}>{timeOfDay(hour, minute, lang)}</Text>
       </Press>
-      {open ? (
-        <DateTimePicker
-          // The picker takes a Date; only its hour and minute are read back.
-          // Without is24Hour it follows the phone's clock setting.
-          value={dateAt(hour, minute)}
-          mode="time"
-          display="clock"
-          onChange={(event, picked) => {
-            // Android reports a cancel as an event type, not as a missing date.
-            setOpen(false);
-            if (event.type !== "set" || !picked) return;
-            onChange(formatTime(picked.getHours(), picked.getMinutes()));
-          }}
-        />
-      ) : null}
+      {open ? <TimeSheet title={label} time={[hour, minute]} onApply={onChange} onClose={() => setOpen(false)} /> : null}
     </FieldRow>
   );
 }
 
 /** Parses HH:MM, falling back to 03:00 like the shared schedule parser. */
-function readTime(raw: string): { hour: number; minute: number } {
-  const m = /^(\d{1,2}):(\d{2})$/.exec((raw ?? "").trim());
-  if (!m) return { hour: 3, minute: 0 };
-  const hour = Math.min(23, Math.max(0, parseInt(m[1] ?? "3", 10)));
-  const minute = Math.min(59, Math.max(0, parseInt(m[2] ?? "0", 10)));
-  return { hour, minute };
-}
-
-function formatTime(hour: number, minute: number): string {
-  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-}
-
-function dateAt(hour: number, minute: number): Date {
-  const d = new Date();
-  d.setHours(hour, minute, 0, 0);
-  return d;
+function readTime(raw: string): [number, number] {
+  const [hour, minute] = parseTime(raw.trim());
+  return hour === null || minute === null ? [3, 0] : [hour, minute];
 }
 
 const styles = StyleSheet.create({

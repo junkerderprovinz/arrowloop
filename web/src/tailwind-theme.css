@@ -108,6 +108,10 @@
 
   /* The hover of a control that rests on surface3: hover:bg-hoverRaised. */
   --color-hoverRaised: var(--hover-raised);
+
+  /* The glyph of whatever the pointer is over: group-hover:text-accentGlyphLit
+     beside hover:bg-hover. */
+  --color-accentGlyphLit: var(--accent-glyph-lit);
 }
 /* tokens:theme end */
 
@@ -125,6 +129,7 @@
   --color-accentRaised: var(--accent-raised);
   --color-hover: var(--hover);
   --color-hoverRaised: var(--hover-raised);
+  --color-accentGlyphLit: var(--accent-glyph-lit);
 }
 [data-rainbow='reactive'] .glim-hue {
   --color-accent: var(--stone-text-muted);

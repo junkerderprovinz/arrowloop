@@ -13,7 +13,7 @@ import { errorText } from '../../lib/errorText'
 import { useT, type TranslationKey } from '../../lib/i18n'
 import { importSections, type ImportPlan, type ImportSection } from '../../lib/importPlan'
 import { limitsAfterImport, limitsAfterRestore } from '../../lib/jobNetwork'
-import { wantsSignIn, withPassword } from '../../lib/signIn'
+import { signInSettled, withPassword } from '../../lib/signIn'
 
 /** What became of the jobs' network limits, kept over the reload that follows an import. */
 const LIMITS_SAID = 'arrowloop.importedLimits'
@@ -107,9 +107,8 @@ export function BackupRow({ bare = false }: { bare?: boolean }) {
         download(`arrowloop-${day}.json`, doc, 'application/json')
         replay(exportButton.current, 'glim-confirm')
       })
-      // The password question was closed, or the page went to the sign-in.
       .catch((e: Error) => {
-        if (!wantsSignIn(e)) fail(errorText(t, e))
+        if (!signInSettled(e)) fail(errorText(t, e))
       })
   }
 

@@ -21,7 +21,7 @@ import { menuPlace, menuRoom } from "./layout";
 import { needOf, Ruler, widthOf } from "./ruler";
 import { segmentFace } from "./segmentFace";
 import { endEdge, space, text, TOUCH } from "./theme";
-import { AxisLabel, Choice, InfoBubble, Press, useTheme } from "./ui";
+import { Choice, GreyPress, InfoBubble, RowLabel, useTheme } from "./ui";
 import { perRowFor } from "../../web/src/lib/segmentLayout";
 
 type Option<T extends string> = { value: T; label: string; hint?: string; glyph?: string; disabled?: boolean };
@@ -116,7 +116,7 @@ function PlacedChoice<T extends string>({ label, hint, options, value, onChange,
       </Ruler>
       {full ? (
         <View style={styles.full}>
-          <AxisLabel hint={hint}>{label}</AxisLabel>
+          <RowLabel hint={hint}>{label}</RowLabel>
           {choice}
         </View>
       ) : room > 0 && fit.shown === "list" && !bar ? (
@@ -228,12 +228,12 @@ export function Dropdown<T extends string>({
                 const on = o.value === value;
                 const ink = on ? chosen.ink : p.text;
                 return (
-                  <Press
+                  <GreyPress
                     key={o.value}
                     accessibilityRole="menuitem"
                     accessibilityState={{ selected: on }}
                     android_ripple={{ color: p.hover }}
-                    disabled={o.disabled}
+                    grey={o.disabled}
                     onPress={() => {
                       setAt(null);
                       if (!on) onChange(o.value);
@@ -245,7 +245,7 @@ export function Dropdown<T extends string>({
                     </Text>
                     {o.hint ? <InfoBubble tip={o.hint} /> : null}
                     {on ? <Glyph name="IconCheck" color={chosen.glyph} /> : null}
-                  </Press>
+                  </GreyPress>
                 );
               })}
             </ScrollView>
@@ -294,12 +294,12 @@ export function DropButton({
 }) {
   const { p, corners } = useTheme();
   return (
-    <Press
+    <GreyPress
       onPress={onPress}
-      disabled={disabled}
+      grey={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: !!disabled, expanded }}
+      accessibilityState={{ expanded }}
       android_ripple={{ color: p.hover }}
       style={[styles.button, { backgroundColor: p.surface2, ...corners.control }, disabled ? styles.dimmed : null, style]}
     >
@@ -307,7 +307,7 @@ export function DropButton({
       <Svg width={10} height={10} viewBox="0 0 10 10">
         <Path d="M2 4l3 3 3-3" stroke={p.textMuted} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </Svg>
-    </Press>
+    </GreyPress>
   );
 }
 

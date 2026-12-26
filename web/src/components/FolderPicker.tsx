@@ -7,18 +7,17 @@ import { IconAction } from './IconAction'
 import { IconFolder, IconTabStorage } from './glyphs'
 import { errorText } from '../lib/errorText'
 import { useHost } from '../lib/host'
-import { useT, type Translate } from '../lib/i18n'
-import { nameAndKind, providerName } from '../lib/optionHint'
+import { useT } from '../lib/i18n'
 import { pickTrouble, silentTarget, withPatience } from '../lib/outOfReach'
 import { useRemembered } from '../lib/remember'
 import { labelledSide } from '../lib/targetLabels'
 
 /**
  * A place the picker offers as a tile above the folders, with the logo of
- * where it lies and what kind of place it is. A registered drive is taken as
- * it is; a target opens, so a folder on it can be chosen or made.
+ * where it lies. A registered drive is taken as it is; a target opens, so a
+ * folder on it can be chosen or made.
  */
-export type Known = { value: string; label: string; sub?: string; mark?: TileMark | ReactNode; browse?: boolean }
+export type Known = { value: string; label: string; mark?: TileMark | ReactNode; browse?: boolean }
 
 const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean'
 
@@ -28,17 +27,14 @@ const isBoolean = (value: unknown): value is boolean => typeof value === 'boolea
  */
 export function placeOffers(
   drives: { path: string; label: string; attached: boolean }[],
-  targets: { name: string; label?: string; type?: string; provider?: string; mark?: string }[],
-  t: Translate,
+  targets: { name: string; label?: string; type?: string; mark?: string }[],
 ): Known[] {
   return [
-    ...drives.map((d) => ({ value: `${d.path}/`, label: d.label, sub: t('edit.pickDrive'), mark: <IconTabStorage />, browse: d.attached })),
-    // Offered by label and opened by id, which is what the side keeps. A
-    // paired device's tile names it as the source of the shared folder.
+    ...drives.map((d) => ({ value: `${d.path}/`, label: d.label, mark: <IconTabStorage />, browse: d.attached })),
+    // Offered by label and opened by id, which is what the side keeps.
     ...targets.map((r) => ({
       value: `${r.name}:`,
       label: r.label || r.name,
-      sub: r.provider ? nameAndKind(providerName({ id: r.provider, name: r.type ?? r.provider }, t)).name : undefined,
       mark: r.type === 'local' ? <IconFolder /> : (pickMark(r.mark) ?? <IconTabStorage />),
       browse: true,
     })),
@@ -122,7 +118,7 @@ export function FolderPicker({
       path={start}
       browse={browse}
       makeFolder={makeFolder}
-      places={known.map((k) => ({ path: k.value, label: k.label, sub: k.sub, mark: k.mark, whole: !k.browse }))}
+      places={known.map((k) => ({ path: k.value, label: k.label, mark: k.mark, whole: !k.browse }))}
       showHidden={hidden}
       onShowHiddenChange={setHidden}
       title={host.name ? t('pick.titleOn', { name: host.name }) : undefined}

@@ -127,6 +127,7 @@ export function ConfirmDialog({
                 verb={confirmAsk.verb}
                 question={confirmAsk.question}
                 text={confirmAsk.text}
+                onArm={confirmAsk.onArm}
                 busy={busy}
                 onConfirm={onConfirm}
               />

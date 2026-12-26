@@ -1,4 +1,4 @@
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useTheme as useNavTheme } from "@react-navigation/native";
 import type { ReactNode } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -22,6 +22,20 @@ export function TitleMark() {
 }
 
 /**
+ * The title in the navigator's own row, over as many lines as it needs. The
+ * navigator's own text is cut after one, and its row grows with this one.
+ */
+export function RowTitle({ size, children }: { size: number; children: string }) {
+  const { fonts } = useNavTheme();
+  const { p } = useTheme();
+  return (
+    <Text style={[fonts.medium, styles.rowTitle, { color: p.text, fontSize: size }]} accessibilityRole="header">
+      {children}
+    </Text>
+  );
+}
+
+/**
  * A tab's first title row drawn by its page, for a page whose buttons belong
  * beside the title: it matches the navigator's own row, and the buttons go
  * under the title when a long translation leaves them no room.
@@ -35,7 +49,7 @@ export function TitleBar({ title, children }: { title: string; children?: ReactN
       <View style={styles.row}>
         <View style={styles.name}>
           <TitleMark />
-          <Text style={[styles.title, { color: p.text }]} numberOfLines={1} accessibilityRole="header">
+          <Text style={[styles.title, { color: p.text }]} accessibilityRole="header">
             {title}
           </Text>
         </View>
@@ -56,5 +70,6 @@ const styles = StyleSheet.create({
   name: { minHeight: 56, flexDirection: "row", alignItems: "center", flexShrink: 1 },
   mark: { width: FIRST_TITLE.mark, height: FIRST_TITLE.mark, borderRadius: FIRST_TITLE.mark / 4, marginRight: space.sm },
   title: { fontSize: FIRST_TITLE.size, fontWeight: "600", flexShrink: 1 },
+  rowTitle: { fontWeight: "600", paddingVertical: space.xs },
   end: { marginStart: "auto", flexDirection: "row", alignItems: "center" },
 });

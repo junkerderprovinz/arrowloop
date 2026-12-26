@@ -48,6 +48,7 @@ import {
   contrastOn,
   DEFAULT_ACCENT,
   glyphFor,
+  glyphLitFor,
   inkFor,
   layOn,
   mixHex,
@@ -74,6 +75,7 @@ import { useSystemAccent } from "./systemAccent";
 import { useWalkedPalette } from "./disco";
 import { chosenHue } from "./listGroups";
 import { animateNext, springOf, useConfirm, useMotion, useSystemReduced, type MotionIntensity } from "./motion";
+import { useShake } from "./useShake";
 import { arrivalDelay, arrivalSide, edgeReach } from "./motionNative";
 import { COLUMN, floatingInset, GUTTER, pageRoom, pageTop, panelWidth, titleRow } from "./layout";
 import { revealScroll } from "./reveal";
@@ -118,6 +120,8 @@ export interface Theme {
   accentInk: string;
   /** The accent as a glyph on this scheme, clean on light unless it is too pale to see. */
   accentGlyph: string;
+  /** The accent as a glyph under a finger or on a tint of its own, dark enough there on light. */
+  accentGlyphLit: string;
   /** The colour for one position in a set, or undefined with the mode off. */
   hueAt: (index: number) => string | undefined;
   /** The colour a job or a group chose for itself, which shows with the rainbow off too, or undefined. */
@@ -177,6 +181,7 @@ export function useTheme(): Theme {
     accentContrast: contrastOn(accent),
     accentInk: inkFor(accent, scheme),
     accentGlyph: glyphFor(accent, scheme),
+    accentGlyphLit: glyphLitFor(accent, scheme),
     hueAt,
     chosen: (color: string | undefined) => chosenHue(color, a.palette.length ? a.palette : RAINBOW),
     selection: (index?: number) => selectionOf((index === undefined ? undefined : hueAt(index)) ?? accent, a.light, base.text),
@@ -292,6 +297,33 @@ export function usePress(off = false) {
  */
 export function Press({ style, ...props }: Omit<PressableProps, "style"> & { style?: StyleProp<ViewStyle> }) {
   return <Pressable {...props} style={({ pressed }) => [style, pressed && !props.disabled ? styles.held : null]} />;
+}
+
+/**
+ * A Press that can be `grey`. Then it does nothing, shakes when it is pressed
+ * and tells a screen reader that it is unavailable.
+ */
+export function GreyPress({
+  grey = false,
+  style,
+  onPress,
+  android_ripple,
+  accessibilityState,
+  ...props
+}: Omit<PressableProps, "style" | "disabled"> & { grey?: boolean; style?: StyleProp<ViewStyle> }) {
+  const shaking = useShake();
+  const [held, setHeld] = useState(false);
+  return (
+    <AnimatedPressable
+      {...props}
+      onPress={grey ? shaking.shake : onPress}
+      onPressIn={() => setHeld(true)}
+      onPressOut={() => setHeld(false)}
+      android_ripple={grey ? undefined : android_ripple}
+      accessibilityState={{ ...accessibilityState, disabled: grey }}
+      style={[style, held && !grey ? styles.held : null, { transform: [{ translateX: shaking.shift }] }]}
+    />
+  );
 }
 
 /**
@@ -465,9 +497,6 @@ export function Card({
   );
 }
 
-/** The notch colour of the card a group lies on, which a filled sub-card's badge takes. */
-const CardFill = createContext<string | null>(null);
-
 /**
  * Whether a control stands in a filled sub-card or row, whose surface2 a quiet
  * button and a track would vanish into, so they step up to surface3.
@@ -520,9 +549,7 @@ export function Section({
     <Animated.View style={[styles.notchWrap, arrival]}>
       <View style={[styles.notchCard, corners.card, flat ? null : [{ backgroundColor: p.surface }, edge]]}>
         <InCard.Provider value>
-          <CardFill.Provider value={fill}>
-            <FieldGroup>{children}</FieldGroup>
-          </CardFill.Provider>
+          <FieldGroup>{children}</FieldGroup>
         </InCard.Provider>
       </View>
       {step !== undefined ? (
@@ -823,6 +850,16 @@ export function AxisLabel({ children, hint }: { children: ReactNode; hint?: stri
   );
 }
 
+/** The name of a settings row whose control stands under it, at the size of every other row's name. */
+export function RowLabel({ children, hint }: { children: ReactNode; hint?: string }) {
+  const { p } = useTheme();
+  return (
+    <View style={styles.axisRow}>
+      <Text style={[styles.rowLabel, { color: p.text }]}>{children}</Text>
+      {hint ? <InfoBubble tip={hint} /> : null}
+    </View>
+  );
+}
 
 /** The nested corner, the card's less the 6 between them, so the two run alongside. */
 function nested(c: Corners): Corners {
@@ -837,63 +874,38 @@ function nested(c: Corners): Corners {
 }
 
 /**
- * GlimStone's sub-card, for each of several things a card lists, drawn as the
- * layout says. With cards it is a filled group in surface2 with its title as a
- * badge in the notch on its top edge, and whatever belongs to the whole group,
- * such as its badge, at the end of a line of its own under it. Without cards
- * it lies on its card under a plain title with that at the end of the title's
- * line. With `onPress` the whole group opens its object.
+ * GlimStone's sub-card, for each of several things a card lists. With cards it
+ * is a filled group in surface2, without them it lies on its card. Its title
+ * is a plain line either way, so the group reads as part of its card. With
+ * `onPress` the whole group opens its object.
  */
 export function SubCard({
   title,
   hint,
-  end,
   onPress,
   children,
 }: {
   /** Left out, the group is a plain box, for one that names itself inside. */
   title?: string;
   hint?: string;
-  end?: ReactNode;
   onPress?: () => void;
   children?: ReactNode;
 }) {
-  const { p, corners, accent } = useTheme();
-  const { layout } = useAppearance();
-  const fill = useContext(CardFill) ?? accent;
-  const filled = layout !== "flat";
-  const body = filled ? (
-    <OnWell.Provider value>
+  const { p, corners, flat } = useTheme();
+  const body = (
+    <OnWell.Provider value={!flat}>
       {title ? (
-        <View style={[styles.subNotch, { backgroundColor: fill, ...corners.pill }]}>
-          <Text style={[styles.notchText, { color: contrastOn(fill) }]} numberOfLines={2}>
+        <View style={styles.subHead}>
+          <Text style={[styles.subTitle, { color: p.text }]} accessibilityRole="header" numberOfLines={2}>
             {title}
           </Text>
-          {hint ? <InfoBubble tip={hint} on={contrastOn(fill)} /> : null}
+          {hint ? <InfoBubble tip={hint} /> : null}
         </View>
       ) : null}
-      {end ? <View style={styles.subEnd}>{end}</View> : null}
       {children}
     </OnWell.Provider>
-  ) : (
-    <>
-      {title || end ? (
-        <View style={styles.subHead}>
-          {title ? (
-            <Text style={[styles.subTitle, { color: p.text }]} numberOfLines={2}>
-              {title}
-            </Text>
-          ) : null}
-          {hint ? <InfoBubble tip={hint} /> : null}
-          {end}
-        </View>
-      ) : null}
-      {children}
-    </>
   );
-  const style = filled
-    ? [styles.sub, styles.subFilled, title ? null : styles.subPlain, { backgroundColor: p.surface2, ...nested(corners.card) }]
-    : styles.sub;
+  const style = flat ? styles.sub : [styles.sub, styles.subFilled, { backgroundColor: p.surface2, ...nested(corners.card) }];
   if (!onPress) return <View style={style}>{body}</View>;
   return (
     <Press onPress={onPress} accessibilityRole="button" android_ripple={{ color: p.hover }} style={style}>
@@ -904,9 +916,8 @@ export function SubCard({
 
 /**
  * GlimStone's instance card, drawn here since its React package does not run
- * on the phone. It lies as a group on the card that lists the instances. The
- * name heads it, so it has no notch, and its `hue` reaches the sub-cards it
- * holds.
+ * on the phone. It lies as a group on the card that lists the instances, and
+ * its `hue` colours the strip behind the logo.
  */
 export function InstanceCard({
   logo: Logo,
@@ -961,37 +972,35 @@ export function InstanceCard({
   return (
     <View style={[styles.instance, nested(corners.card), flat ? null : { backgroundColor: p.surface2 }]}>
       <OnWell.Provider value={!flat}>
-        <CardFill.Provider value={fill}>
-          {Logo ? (
-            <View style={[styles.instanceStrip, { backgroundColor: fill }]}>
-              <Logo color={contrastOn(fill)} />
-            </View>
-          ) : null}
-          <View style={styles.instanceBody}>
-            <View style={styles.instanceMain}>
-              <View style={styles.instanceName}>
-                <Text style={[styles.title, styles.instanceTitle, { color: p.text }]} accessibilityRole="header">
-                  {name}
-                </Text>
-                {badges ? <View style={styles.instanceBadges}>{badges}</View> : null}
-              </View>
-              {brow ? <Text style={[styles.eyebrow, { color: p.textMuted }]}>{brow}</Text> : null}
-              {shown.length > 0 ? <Text style={[styles.caption, { color: p.textMuted }]}>{shown.join(" · ")}</Text> : null}
-              {figures && figures.length > 0 ? (
-                <View style={styles.instanceFigures}>
-                  {figures.map((figure) => (
-                    <View key={figure.label}>
-                      <Text style={[styles.figureValue, { color: p.text }]}>{figure.value}</Text>
-                      <Text style={[styles.axis, { color: p.textMuted }]}>{figure.label}</Text>
-                    </View>
-                  ))}
-                </View>
-              ) : null}
-            </View>
-            {children}
-            {acts}
+        {Logo ? (
+          <View style={[styles.instanceStrip, { backgroundColor: fill }]}>
+            <Logo color={contrastOn(fill)} />
           </View>
-        </CardFill.Provider>
+        ) : null}
+        <View style={styles.instanceBody}>
+          <View style={styles.instanceMain}>
+            <View style={styles.instanceName}>
+              <Text style={[styles.title, styles.instanceTitle, { color: p.text }]} accessibilityRole="header">
+                {name}
+              </Text>
+              {badges ? <View style={styles.instanceBadges}>{badges}</View> : null}
+            </View>
+            {brow ? <Text style={[styles.eyebrow, { color: p.textMuted }]}>{brow}</Text> : null}
+            {shown.length > 0 ? <Text style={[styles.caption, { color: p.textMuted }]}>{shown.join(" · ")}</Text> : null}
+            {figures && figures.length > 0 ? (
+              <View style={styles.instanceFigures}>
+                {figures.map((figure) => (
+                  <View key={figure.label}>
+                    <Text style={[styles.figureValue, { color: p.text }]}>{figure.value}</Text>
+                    <Text style={[styles.axis, { color: p.textMuted }]}>{figure.label}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </View>
+          {children}
+          {acts}
+        </View>
       </OnWell.Provider>
     </View>
   );
@@ -1243,7 +1252,8 @@ export function GlyphTile({ glyph, color, spoken }: { glyph: string; color: stri
  * fail colour as ink; `ok` and `fail` fill with the status colour to show a
  * result. `danger`, `ok` and `fail` ignore `hue`.
  *
- * `shake` is a counter: every increment runs one wobble.
+ * `shake` is a counter: every increment runs one shake. A greyed button also
+ * shakes when it is pressed.
  */
 export function Button({
   label,
@@ -1277,9 +1287,9 @@ export function Button({
   glyphOnly?: boolean;
   /**
    * An explicit mark, such as a brand logo, drawn from the ink this button
-   * computes.
+   * computes. `held` says that a finger is on it and its ground is lit.
    */
-  mark?: (ink: string) => ReactNode;
+  mark?: (ink: string, held: boolean) => ReactNode;
   onPress: () => void;
   tone?: "accent" | "neutral" | "danger" | "ok" | "fail";
   /** This button's position among its siblings, for the rainbow. */
@@ -1290,7 +1300,7 @@ export function Button({
   wide?: boolean;
   /** Half the side padding, for a row that shares a narrow screen between several buttons. */
   snug?: boolean;
-  /** Increment to wobble once. */
+  /** Increment to shake once. */
   shake?: number;
   /** Increment to swell once, when what the button did has landed. */
   confirm?: number;
@@ -1319,7 +1329,7 @@ export function Button({
   // words keep their colour. A finger is the only thing that reaches for a
   // button here.
   const [held, setHeld] = useState(false);
-  const tint = glyphFor(fill, scheme);
+  const tint = glyphLitFor(fill, scheme);
   const tinted = held && tone === "neutral" && !disabled && !busy;
   const ground = paint
     ? paint.ground
@@ -1344,9 +1354,7 @@ export function Button({
           ? p.failInk
           : p.text;
 
-  // The wobble runs on the native driver, since it fires while the screen
-  // re-renders with the result. At `off` its durations are zero.
-  const wobble = useRef(new Animated.Value(0)).current;
+  const shaking = useShake();
   const off = Boolean(disabled || busy);
   const press = usePress(off);
   const swell = useConfirm();
@@ -1354,8 +1362,8 @@ export function Button({
     if (confirm) swell.confirm();
   }, [confirm, swell.confirm]);
   useEffect(() => {
-    if (shake) wobbleOnce(wobble, ms.fade);
-  }, [shake, ms.fade, wobble]);
+    if (shake) shaking.shake();
+  }, [shake, shaking.shake]);
 
   // A button that turns off under the finger, or whose screen is covered by
   // the next, lets go by itself: the release may never reach it, and it would
@@ -1372,7 +1380,7 @@ export function Button({
   useEffect(() => nav?.addListener("blur", () => letGo.current()), [nav]);
 
   const name = named ?? (labelKey ? glyphNameForKey(labelKey) : undefined);
-  const glyph = mark ? mark(ink) : name ? <Glyph name={name} color={tinted ? tint : ink} /> : null;
+  const glyph = mark ? mark(ink, tinted) : name ? <Glyph name={name} color={tinted ? tint : ink} /> : null;
   const showWord = asking || !glyph || (!glyphOnly && (labels === "text" || labels === "textGlyph"));
   const showGlyph = Boolean(glyph) && (glyphOnly || labels !== "text");
   const row = useContext(ButtonRowContext);
@@ -1393,8 +1401,9 @@ export function Button({
 
   const button = (
     <AnimatedPressable
-      onPress={onPress}
+      onPress={disabled ? shaking.shake : onPress}
       onPressIn={() => {
+        if (disabled) return;
         press.onPressIn();
         setHeld(true);
       }}
@@ -1402,11 +1411,12 @@ export function Button({
         press.onPressOut();
         setHeld(false);
       }}
-      disabled={disabled || busy}
+      // A given false would tell a screen reader that a greyed button is available.
+      disabled={busy || undefined}
       accessibilityRole="button"
       accessibilityLabel={spoken ?? label}
       accessibilityState={{ selected, disabled: off }}
-      android_ripple={{ color: p.hover }}
+      android_ripple={disabled ? undefined : { color: p.hover }}
       style={[
         styles.button,
         {
@@ -1423,7 +1433,7 @@ export function Button({
           ...(covers ? { position: "absolute", top: 0, end: 0, width: row?.over?.width, minHeight: row?.over?.height } : null),
           ...(covered && !hint ? { display: "none" } : null),
           transform: [
-            { translateX: wobbleShift(wobble) },
+            { translateX: shaking.shift },
             { scale: press.scale },
             { scale: swell.scale },
           ],
@@ -1616,7 +1626,7 @@ export const README_GAP = 13;
 
 /** A wordmark's height on a README button, 1.625rem, and on the name's line above a second line, scaled to 0.53. */
 export const WORDMARK = 26;
-export const WORDMARK_ON_SUB = 14;
+const WORDMARK_ON_SUB = 14;
 
 /** The longest a wordmark grows on a README button, 7rem, which keeps its letters near the size of a name. */
 export const WORDMARK_MOST = 112;
@@ -1689,6 +1699,7 @@ export function ReadmeButton({
   const { p, corners } = useTheme();
   const width = useContext(ReadmeWidth) ?? README_W;
   const press = usePress();
+  const shaking = useShake();
   const swell = useConfirm();
   useEffect(() => {
     if (confirm) swell.confirm();
@@ -1699,9 +1710,9 @@ export function ReadmeButton({
   const ink = lit ? tile.ink : shut ? p.textSub : p.text;
   const button = (
     <AnimatedPressable
-      onPress={onPress}
-      disabled={shut}
+      onPress={onPress ?? shaking.shake}
       onPressIn={() => {
+        if (shut) return;
         setPressed(true);
         press.onPressIn();
       }}
@@ -1720,7 +1731,7 @@ export function ReadmeButton({
           width,
           backgroundColor: lit ? tile.color : p.surface2,
           ...corners.pill,
-          transform: [{ scale: press.scale }, { scale: swell.scale }],
+          transform: [{ translateX: shaking.shift }, { scale: press.scale }, { scale: swell.scale }],
         },
       ]}
     >
@@ -1785,17 +1796,6 @@ export function ReadmeButton({
 // render and remount the button mid-animation.
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-function wobbleOnce(wobble: Animated.Value, fade: number) {
-  const leg = Math.max(1, Math.round(fade / 2));
-  Animated.sequence(
-    [1, -1, 0.6, -0.6, 0].map((to) => Animated.timing(wobble, { toValue: to, duration: leg, useNativeDriver: true })),
-  ).start();
-}
-
-function wobbleShift(wobble: Animated.Value) {
-  return wobble.interpolate({ inputRange: [-1, 1], outputRange: [-8, 8] });
-}
-
 /**
  * The web app's switch: a track filled when on, with a knob. Drawn by hand
  * rather than with the platform Switch, so it follows the shape setting.
@@ -1806,6 +1806,7 @@ export function Switcher({
   hue,
   disabled,
   refused,
+  onGreyed,
 }: {
   value: boolean;
   onChange: (next: boolean) => void;
@@ -1813,24 +1814,25 @@ export function Switcher({
   disabled?: boolean;
   /**
    * Why the switch cannot be flipped right now, as OLED while Light is chosen.
-   * It keeps its state, its track dims, and a press wobbles it instead.
+   * It keeps its state, its track dims, and a press shakes it instead.
    */
   refused?: string;
+  /** Answers a press while it is greyed in place of its own shake, for a row that shakes as a whole. */
+  onGreyed?: () => void;
 }) {
   const { p, corners, accent, accentContrast, hueAt } = useTheme();
-  const { ms } = useMotion();
-  const wobble = useRef(new Animated.Value(0)).current;
+  const shaking = useShake();
+  const grey = Boolean(disabled || refused);
   const on = (hue !== undefined ? hueAt(hue) : undefined) ?? accent;
   const fill = value ? on : p.surface3;
   return (
-    <Animated.View style={{ transform: [{ translateX: wobbleShift(wobble) }] }}>
+    <Animated.View style={{ transform: [{ translateX: shaking.shift }] }}>
       <TouchableOpacity
-        activeOpacity={HELD}
+        activeOpacity={grey ? 1 : HELD}
         accessibilityRole="switch"
-        accessibilityState={{ checked: value, disabled: !!disabled || !!refused }}
+        accessibilityState={{ checked: value, disabled: grey }}
         accessibilityHint={refused}
-        disabled={disabled}
-        onPress={() => (refused ? wobbleOnce(wobble, ms.fade) : onChange(!value))}
+        onPress={grey ? (onGreyed ?? shaking.shake) : () => onChange(!value)}
         style={[
           styles.track,
           {
@@ -1887,12 +1889,18 @@ export function Toggle({
   hue?: number;
 }) {
   const { p } = useTheme();
+  const shaking = useShake();
   const row = (
-    <Row
-      label={off !== undefined && !value ? off : label}
-      hint={hint}
-      control={<Switcher value={value} onChange={onChange} disabled={disabled} refused={refused} hue={hue} />}
-    />
+    <Animated.View style={{ transform: [{ translateX: shaking.shift }] }}>
+      {/* A switch is one control with its words, so a press on them is answered too. */}
+      <Pressable accessible={false} focusable={false} disabled={!disabled && !refused} onPress={shaking.shake}>
+        <Row
+          label={off !== undefined && !value ? off : label}
+          hint={hint}
+          control={<Switcher value={value} onChange={onChange} disabled={disabled} refused={refused} onGreyed={shaking.shake} hue={hue} />}
+        />
+      </Pressable>
+    </Animated.View>
   );
   if (!refused) return row;
   // A finger has no hover to find a bubble with, so the reason stands under
@@ -1939,7 +1947,7 @@ export function Choice<T extends string>({
   value: T;
   onChange: (next: T) => void;
   hue?: number;
-  /** Dimmed and inert, but still showing the value in force. */
+  /** Dimmed and shut, but still showing the value in force. */
   disabled?: boolean;
   /**
    * How many segments share a row, for more than one row holds: they wrap
@@ -1963,7 +1971,6 @@ export function Choice<T extends string>({
   const share: DimensionValue | undefined = perRow ? `${Math.floor(100 / perRow) - 4}%` : undefined;
   return (
     <View
-      pointerEvents={disabled ? "none" : "auto"}
       style={[
         styles.well,
         { backgroundColor: track, ...corners.pill },
@@ -1982,6 +1989,7 @@ export function Choice<T extends string>({
             chosen={chosen}
             share={share}
             byContent={byContent}
+            shut={disabled || option.disabled}
             onPress={() => onChange(option.value)}
           />
         );
@@ -1997,6 +2005,7 @@ function Segment({
   chosen,
   share,
   byContent,
+  shut = false,
   onPress,
 }: {
   option: { label: string; hint?: string; mark?: (ink: string) => ReactNode; glyph?: string | ((ink: string) => ReactNode); disabled?: boolean };
@@ -2004,10 +2013,13 @@ function Segment({
   chosen: Selection;
   share?: DimensionValue;
   byContent?: boolean;
+  /** It cannot be chosen, by itself or because the whole selector is greyed. */
+  shut?: boolean;
   onPress: () => void;
 }) {
-  const { p, corners, labels, scheme } = useTheme();
+  const { p, corners, labels } = useTheme();
   const press = usePress(option.disabled);
+  const shaking = useShake();
   const ink = on ? chosen.ink : p.textSub;
   const face = segmentFace(option, labels);
   const glyphInk = on ? chosen.glyph : ink;
@@ -2015,19 +2027,18 @@ function Segment({
   const word = face.word;
   return (
     <AnimatedPressable
-      onPress={onPress}
-      onPressIn={press.onPressIn}
+      onPress={shut ? shaking.shake : onPress}
+      onPressIn={shut ? undefined : press.onPressIn}
       onPressOut={press.onPressOut}
-      disabled={option.disabled}
       accessibilityRole="button"
-      accessibilityState={{ selected: on, disabled: option.disabled }}
+      accessibilityState={{ selected: on, disabled: shut }}
       accessibilityLabel={word ? undefined : option.label}
       style={[
         styles.segment,
         option.hint || (glyph && word) ? styles.segmentRow : null,
         corners.pill,
         share ? [styles.segmentWrapped, { minWidth: share }] : byContent ? styles.segmentWrapped : styles.segmentShared,
-        { opacity: press.dim, transform: [{ scale: press.scale }] },
+        { opacity: press.dim, transform: [{ translateX: shaking.shift }, { scale: press.scale }] },
       ]}
     >
       {on ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, corners.pill, chosen.fill]} /> : null}
@@ -2123,11 +2134,11 @@ export function PickRow({
   const { p, corners, selection } = useTheme();
   const chosen = selection();
   return (
-    <Press
+    <GreyPress
       onPress={onPress}
-      disabled={disabled}
+      grey={disabled}
       accessibilityRole="checkbox"
-      accessibilityState={{ checked: on, disabled: !!disabled }}
+      accessibilityState={{ checked: on }}
       accessibilityLabel={label}
       android_ripple={{ color: p.hover }}
       style={[styles.pickRow, on ? chosen.fill : null, corners.control]}
@@ -2136,7 +2147,7 @@ export function PickRow({
         <SelectMark on={on} />
         <View style={styles.pickBody}>{children}</View>
       </OnFill.Provider>
-    </Press>
+    </GreyPress>
   );
 }
 
@@ -2540,33 +2551,13 @@ const styles = StyleSheet.create({
   pairLabel: { fontSize: text.body, flexShrink: 0 },
   pairValue: { fontSize: text.body, fontWeight: "600", flex: 1, textAlign: "right" },
   axis: { fontSize: text.meta, fontWeight: "500" },
+  rowLabel: { fontSize: text.body, fontWeight: "600", flexShrink: 1 },
   sub: { gap: space.sm },
   // A card's room above it, a finger's height.
   disclosure: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: TOUCH, marginTop: space.xxl - space.md, paddingHorizontal: space.xs },
   disclosureHead: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.xs },
   disclosureText: { flexShrink: 1, fontSize: text.section, fontWeight: "600" },
-  // The badge is 18 tall and stands half over the top edge, so the group keeps
-  // its lower half clear of the first row and a little more room above.
-  subFilled: { marginTop: space.md, padding: space.lg, paddingTop: 20 },
-  subNotch: {
-    position: "absolute",
-    top: -9,
-    left: space.lg,
-    maxWidth: "86%",
-    minHeight: 18,
-    paddingHorizontal: space.sm,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.xs,
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOpacity: 0.2,
-    shadowRadius: 2,
-    shadowOffset: { width: 0, height: 1 },
-  },
-  // Without a badge there is nothing to keep clear above the first row.
-  subPlain: { paddingTop: space.lg },
-  subEnd: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: space.sm },
+  subFilled: { padding: space.lg },
   subHead: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 24 },
   subTitle: { flexShrink: 1, fontSize: text.section, fontWeight: "600" },
   axisRow: { flexDirection: "row", alignItems: "center", gap: space.sm },

@@ -31,7 +31,7 @@ interface AutoBackup {
 /** The copies of the setup the engine keeps on its own, as on the web's General tile. */
 export function AutoBackupSection({ hue }: { hue: number }) {
   const { t, lang } = useT();
-  const { p, corners, accent, accentGlyph } = useTheme();
+  const { p, corners, accent, accentGlyphLit } = useTheme();
   const { wide } = useFrame();
   const { settings, update, error } = useEngineSettings(true);
   const [state, setState] = useState<AutoBackups | null>(null);
@@ -143,7 +143,7 @@ export function AutoBackupSection({ hue }: { hue: number }) {
       <View style={[styles.band, { backgroundColor: mixHex(p.surface, accent, 0.12), ...corners.control }]}>
         <OnWell.Provider value>
           <View style={styles.lockHead}>
-            <Glyph name={locked ? "IconLock" : "IconUnlock"} color={accentGlyph} size={22} />
+            <Glyph name={locked ? "IconLock" : "IconUnlock"} color={accentGlyphLit} size={22} />
             <Text style={[styles.lockTitle, { color: p.text }]}>{locked ? t("autoBackup.sealedTitle") : shared.encryptionCard.off}</Text>
           </View>
           <Body>{locked ? t("autoBackup.sealedLine") : withoutPassword}</Body>

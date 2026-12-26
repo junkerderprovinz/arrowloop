@@ -21,7 +21,7 @@ export function HeadIcon({
   last?: boolean;
   onPress: () => void;
 }) {
-  const { p, corners, accentGlyph } = useTheme();
+  const { p, corners, accentGlyphLit } = useTheme();
   return (
     <Press
       accessibilityRole="button"
@@ -31,7 +31,7 @@ export function HeadIcon({
       android_ripple={{ color: p.hover }}
       style={[styles.box, last ? styles.last : null, corners.control]}
     >
-      <Glyph name={glyph} color={active ? accentGlyph : p.text} size={24} />
+      <Glyph name={glyph} color={active ? accentGlyphLit : p.text} size={24} />
     </Press>
   );
 }

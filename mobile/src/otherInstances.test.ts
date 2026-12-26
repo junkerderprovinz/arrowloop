@@ -132,7 +132,7 @@ test("the phone's instance card has the anatomy of GlimStone's", () => {
   }
   assert.doesNotMatch(head, /^\s*kind\b/m);
   assert.doesNotMatch(ui, /kindGlyphSvg/);
-  assert.match(card, /<CardFill\.Provider value=\{fill\}>/);
+  assert.match(card, /styles\.instanceStrip, \{ backgroundColor: fill \}/);
   assert.match(card, /const brow = instanceEyebrow\(eyebrow, system\);/);
   assert.match(ui, /eyebrow: \{ fontSize: text\.meta, fontWeight: "500" \},/);
   // The foot: the note first, the card's own buttons, then Open last.

@@ -295,7 +295,7 @@ describe('the fortress on the Pairing tile', () => {
     expect(document.querySelector('[data-fortress="words"]')).toBeNull()
   })
 
-  it('keeps the phrase when the password window closes', async () => {
+  it('keeps the phrase without a word when the password window closes', async () => {
     render(<Page start={joined()} />)
     fireEvent.click(await waitFor(() => button('open-change')))
     await act(async () => fireEvent.click(button('change')))
@@ -303,7 +303,18 @@ describe('the fortress on the Pairing tile', () => {
     const window = screen.getByRole('dialog', { name: 'Your password, please' })
     await act(async () => fireEvent.click(within(window).getByRole('button', { name: 'Cancel' })))
     expect(calls).toEqual(['change'])
-    await waitFor(() => expect(document.body.textContent).toContain(en['fortress.changeKept']))
+    await waitFor(() => expect(button('change').disabled).toBe(false))
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('stays silent when the password window closes instead of showing the phrase', async () => {
+    render(<Page start={joined()} />)
+    await act(async () => fireEvent.click(await screen.findByRole('button', { name: 'Show phrase' })))
+    const window = await screen.findByRole('dialog', { name: 'Your password, please' })
+    await act(async () => fireEvent.click(within(window).getByRole('button', { name: 'Cancel' })))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(toasts).toEqual([])
   })
 
   it('changes the phrase without asking where ArrowLoop has no password', async () => {

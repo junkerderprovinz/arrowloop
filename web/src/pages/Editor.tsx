@@ -109,9 +109,9 @@ export function useJobConfig(onSaved: () => void) {
       const drives = v.status === 'fulfilled' ? v.value.volumes : []
       const targets = r.status === 'fulfilled' ? r.value.remotes : []
       setRemotes(targets)
-      setKnown(placeOffers(drives, targets, t))
+      setKnown(placeOffers(drives, targets))
     })
-  }, [t])
+  }, [])
 
   const patch = useCallback((at: number, next: Partial<RawJob>) => {
     setSaved(false)

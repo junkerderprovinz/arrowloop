@@ -484,7 +484,9 @@ export function takePageHue(el: HTMLElement): void {
   }
   const i = Array.prototype.indexOf.call(document.querySelectorAll(TINTED), el);
   const n = ((i % RAINBOW.length) + RAINBOW.length) % RAINBOW.length;
-  el.style.setProperty('--btn-tint', glyphCss(`var(--rb-${n})`));
+  // The tint lights the glyph on the hover, so it takes the ink's step, as
+  // --accent-glyph-lit does.
+  el.style.setProperty('--btn-tint', inkCss(`var(--rb-${n})`));
 }
 
 /**

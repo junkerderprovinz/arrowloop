@@ -4,7 +4,7 @@ import type { WindowAction } from '@glimstone/react/Window'
 
 import { newOnMark, pickMark } from './brandMarks'
 import { useT, type TranslationKey } from '../lib/i18n'
-import { nameAndKind, providerHint, providerName } from '../lib/optionHint'
+import { providerHint, providerName, shortName } from '../lib/optionHint'
 import type { Backend, Provider } from '../lib/api'
 
 /** The rows whose mark a What's new entry points at, by provider id. */
@@ -63,14 +63,12 @@ export function ProviderPicker({
   const { t } = useT()
   const items: PickerItem[] = [
     ...providers.map((p) => {
-      const { name, sub } = nameAndKind(providerName(p, t))
       // A cloud's name already says what it is, so only a protocol and a
       // target built on another one carry their hint in an (i).
       const bubble = p.group === 'protocol' || p.group === 'layered'
       return {
         id: p.id,
-        label: name,
-        sub,
+        label: shortName(providerName(p, t)),
         mark: newOnMark(pickMark(p.mark), NEW_MARKS[p.id]),
         group: p.group,
         hint: bubble ? providerHint(p.id, t) : undefined,

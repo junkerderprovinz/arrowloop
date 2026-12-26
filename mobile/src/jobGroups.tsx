@@ -9,7 +9,7 @@ import { Glyph } from "./glyphs";
 import { useT, type TranslationKey } from "./i18n";
 import { useKeptSet } from "./keptSet";
 import { glyphFor, softOn, space, text } from "./theme";
-import { AxisLabel, Button, Empty, Press, Sheet, useTheme } from "./ui";
+import { Button, Empty, Press, RowLabel, Sheet, useTheme } from "./ui";
 
 // The job list's groups on the phone, as GlimStone's ListGroupHead and
 // HueChoice draw them on the web: a group's heading, the window that names one
@@ -201,7 +201,7 @@ export function GroupWindow({
         hidePlaceholderOnFocus
         error={clash ? t("groups.nameTaken") : undefined}
       />
-      <AxisLabel hint={t("groups.colorHint")}>{t("edit.color")}</AxisLabel>
+      <RowLabel hint={t("groups.colorHint")}>{t("edit.color")}</RowLabel>
       <HueRow value={color} onChange={setColor} />
     </Sheet>
   );

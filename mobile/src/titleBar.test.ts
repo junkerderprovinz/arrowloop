@@ -14,6 +14,11 @@ test("the job list's first card stands where every other page's does", () => {
   assert.match(read("./screens/Jobs.tsx"), /styles\.list, \{ paddingTop: pageTop\(!wide\) \}/);
 });
 
+test("a long page title wraps instead of being cut, in the navigator's row and in the job list's", () => {
+  assert.doesNotMatch(read("./titleBar.tsx"), /numberOfLines/);
+  assert.match(read("../App.tsx"), /headerTitle: .*<RowTitle size=\{size\}>/);
+});
+
 test("Filter and Sort carry no (i), so they fit beside the job list's title", () => {
   const tools = read("./jobListTools.tsx");
   assert.match(tools, /label=\{t\("list\.filter"\)\}/);

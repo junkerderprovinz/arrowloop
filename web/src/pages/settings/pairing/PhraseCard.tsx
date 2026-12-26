@@ -13,7 +13,7 @@ import { Button } from '../../../lib/glimstone/Button'
 import { Card } from '../../../lib/glimstone/Card'
 import { useT } from '../../../lib/i18n'
 import { refusalText, type PairStage } from '../../../lib/pairing'
-import { wantsSignIn, withPassword } from '../../../lib/signIn'
+import { signInSettled, withPassword } from '../../../lib/signIn'
 import { navigate } from '../../../lib/router'
 import { useToast } from '../../../lib/toast'
 import { PhraseRow } from './FortressSection'
@@ -73,8 +73,7 @@ export function PhraseCard({
     try {
       await action()
     } catch (e) {
-      // The password question was closed, or the page went to the sign-in.
-      if (wantsSignIn(e)) return
+      if (signInSettled(e)) return
       push(refusalText(t, e), 'fail')
       setShake((n) => n + 1)
     } finally {

@@ -168,27 +168,17 @@ describe('the places in the folder picker', () => {
     [
       { name: 'nas', label: 'Home NAS', type: 'sftp', mark: 'IconServer' },
       { name: 'drive', label: 'Google Drive', type: 'drive', mark: 'IconGoogleDrive' },
-      { name: 'laptop', label: 'Laptop photos', type: 'arrowloop-peer', provider: 'peer', mark: 'IconLaptop' },
+      { name: 'laptop', label: 'Laptop photos', type: 'arrowloop-peer', mark: 'IconLaptop' },
     ],
-    t,
   )
 
-  it('stand as tiles with their logos at the top', async () => {
+  it('stand at the top as tiles of a logo and a name', async () => {
     const { host } = offHost()
     open(host, '', known)
     const tiles = await screen.findByRole('list', { name: 'Drives and roots' })
     const names = [...tiles.querySelectorAll('li')].map((li) => li.textContent)
-    expect(names).toEqual([
-      expect.stringContaining('USB stick'),
-      expect.stringContaining('Home NAS'),
-      expect.stringContaining('Google Drive'),
-      expect.stringContaining('Laptop photos'),
-    ])
+    expect(names).toEqual(['USB stick', 'Home NAS', 'Google Drive', 'Laptop photos'])
     expect(tiles.querySelectorAll('svg').length).toBeGreaterThanOrEqual(4)
-  })
-
-  it('name a paired device as the source of its shared folder', () => {
-    expect(known.find((k) => k.value === 'laptop:')?.sub).toBe('Paired device')
   })
 
   it('stay on offer inside a folder, so another place is one press away', async () => {
@@ -205,7 +195,7 @@ describe('the folder picker on a target that does not answer', () => {
   it('names the target and keeps the other places on offer', async () => {
     learnTargets([{ name: 'nas', label: 'Home NAS' }])
     const { host, asked } = offHost()
-    open(host, 'nas:photos', placeOffers([], [{ name: 'nas', label: 'Home NAS', type: 'sftp' }], t))
+    open(host, 'nas:photos', placeOffers([], [{ name: 'nas', label: 'Home NAS', type: 'sftp' }]))
     expect(await screen.findByText(/Home NAS didn't answer/)).toBeTruthy()
     expect(screen.queryByText('Listing the folders…')).toBeNull()
     expect(screen.getByRole('list', { name: 'Drives and roots' })).toBeTruthy()
@@ -242,7 +232,7 @@ describe('the folder picker on a target without a password or a key', () => {
       message: "cannot read deadnas: couldn't connect to ssh-agent: SSH agent requested but SSH_AUTH_SOCK not-specified",
       failure: { code: 'noCredentials' },
     })
-    open(host, '', placeOffers([], [{ name: 'eb7ff8a8837b', label: 'deadnas', type: 'sftp' }], t))
+    open(host, '', placeOffers([], [{ name: 'eb7ff8a8837b', label: 'deadnas', type: 'sftp' }]))
     fireEvent.click(await screen.findByRole('button', { name: /deadnas/ }))
     expect(await screen.findByText(t('pick.noCredentials', { target: 'deadnas' }))).toBeTruthy()
     expect(screen.queryByText(/ssh-agent/)).toBeNull()

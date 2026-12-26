@@ -15,7 +15,8 @@ import {
 
 import type { Translate, TranslationKey } from './i18n.data'
 
-type ErrorCode = SignInErrorCode | SignInClientError | 'pinned'
+// A cancelled password question needs no words, since the person chose it.
+type ErrorCode = SignInErrorCode | Exclude<SignInClientError, 'reauthCancelled'> | 'pinned'
 
 // Typed by the kit's own lists, so a code it adds later fails the build until it has words.
 const ERRORS: Record<ErrorCode, TranslationKey> = {
@@ -41,6 +42,7 @@ const ERRORS: Record<ErrorCode, TranslationKey> = {
   notWithToken: 'signin.error.notWithToken',
   offline: 'signin.error.offline',
   oneOwner: 'signin.error.oneOwner',
+  passkeyExists: 'signin.error.passkeyExists',
   passkeyRefused: 'signin.error.passkeyRefused',
   passkeysUnavailable: 'signin.error.passkeysUnavailable',
   passkeyUnknown: 'signin.error.passkeyUnknown',
@@ -146,6 +148,7 @@ export function reauthText(t: Translate): SignInReauthText {
     show: t('secret.show'),
     hide: t('secret.hide'),
     wrong: t('login.wrong'),
+    throttled: t('login.locked'),
     off: t('signin.error.confirmOff'),
     failed: t('login.failed'),
   }
@@ -219,10 +222,10 @@ export function tileText(t: Translate, lang: string): SignInTileText {
       newCodes: t('signin.tile.twoFactor.newCodes'),
       turnOff: t('signin.tile.twoFactor.turnOff'),
       setupTitle: t('signin.tile.twoFactor.setupTitle'),
-      scan: t('signin.tile.twoFactor.scan'),
       qr: t('signin.tile.twoFactor.qr'),
       key: t('signin.tile.twoFactor.key'),
       code: t('signin.tile.twoFactor.code'),
+      offCode: t('signin.tile.twoFactor.offCode'),
       confirm: t('signin.tile.twoFactor.turnOn'),
       sixDigits: t('signin.tile.twoFactor.sixDigits'),
       codesTitle: t('signin.tile.twoFactor.codes'),

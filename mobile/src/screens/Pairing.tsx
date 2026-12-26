@@ -59,6 +59,7 @@ import {
   Caption,
   ConfirmButton,
   Empty,
+  GreyPress,
   InfoBubble,
   Meter,
   Mono,
@@ -565,11 +566,10 @@ function Way({
 }) {
   const { p, corners, accent } = useTheme();
   return (
-    <Press
+    <GreyPress
       onPress={onPress}
-      disabled={disabled}
+      grey={disabled}
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
       android_ripple={{ color: p.hover }}
       style={[styles.way, { backgroundColor: p.surface2, ...corners.control }, disabled ? styles.dimmed : null]}
     >
@@ -580,7 +580,7 @@ function Way({
         <Text style={[styles.strong, { color: p.text }]}>{title}</Text>
         <Body>{sub}</Body>
       </View>
-    </Press>
+    </GreyPress>
   );
 }
 

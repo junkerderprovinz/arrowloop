@@ -29,7 +29,7 @@ import { fortressApps, fortressPermissions, fortressStanding, leftNames, permiss
 import { useT } from '../../../lib/i18n'
 import type { Translate } from '../../../lib/i18n.data'
 import { refusalText, seenAgo } from '../../../lib/pairing'
-import { wantsSignIn, withPassword } from '../../../lib/signIn'
+import { reauthCancelled, withPassword } from '../../../lib/signIn'
 import { useToast } from '../../../lib/toast'
 
 // The keys ArrowLoop's own buttons use for the same acts, so that they wear
@@ -54,6 +54,9 @@ type Shown = { app: FortressApp; instance: FortressInstance; got?: MemberStatus;
 /** A new phrase in GlimStone's words, with the text of its QR code beside them. */
 type NewPhrase = ChangeAnswer & { code?: string }
 
+/** Why the phrase did not show or change. GlimStone's flow words a missing reason itself, so a cancelled question gives an empty one. */
+const phraseRefusal = (t: Translate, e: unknown) => (reauthCancelled(e) ? '' : refusalText(t, e))
+
 /**
  * Asks the engine for a new phrase and words its answer for GlimStone's flow.
  * The password question comes first where the last sign-in is a while ago,
@@ -65,7 +68,7 @@ async function changePhrase(t: Translate, text: FortressText): Promise<NewPhrase
     const left = leftNames(r.left ?? [], (app, device) => fill(text.memberOn, { app, device }))
     return { words: r.phrase.split(' '), left, code: r.code }
   } catch (e) {
-    return { error: wantsSignIn(e) ? t('fortress.changeKept') : refusalText(t, e) }
+    return { error: phraseRefusal(t, e) }
   }
 }
 
@@ -115,7 +118,7 @@ function usePhraseHandlers(fortress: FortressInfo, onRefresh: () => void) {
       const r = await withPassword(() => api.showFortressPhrase())
       return keep({ words: r.phrase.split(' '), code: r.code })
     } catch (e) {
-      return { error: wantsSignIn(e) ? t('signin.error.signInAgain') : refusalText(t, e) }
+      return { error: phraseRefusal(t, e) }
     }
   }
   // The answer shows the new words, so they want a fresh sign-in as showing

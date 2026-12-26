@@ -40,3 +40,13 @@ export function glyphFor(hex: string, scheme: Scheme): string {
   if (scheme === "dark" || !HEX.test(hex)) return inkFor(hex, scheme);
   return darkenTo(hex, GLYPH_LIGHTNESS.light);
 }
+
+/**
+ * The accent as a glyph on the ground a finger lights or on a tint of the
+ * accent, `--accent-glyph-lit`. The clean accent would barely show there on
+ * light, so it comes down to the ink step.
+ */
+export function glyphLitFor(hex: string, scheme: Scheme): string {
+  if (scheme === "dark" || !HEX.test(hex)) return glyphFor(hex, scheme);
+  return darkenTo(hex, INK_LIGHTNESS.light);
+}

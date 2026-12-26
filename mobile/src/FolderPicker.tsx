@@ -42,7 +42,7 @@ export function FolderPicker({
   onClose: () => void;
 }) {
   const { t, rtl } = useT();
-  const { p, corners, accent, accentGlyph, accentInk } = useTheme();
+  const { p, corners, accent, accentGlyph, accentGlyphLit, accentInk } = useTheme();
   const [at, setAt] = useState("");
   const [parent, setParent] = useState("");
   const [entries, setEntries] = useState<{ name: string; path: string }[]>([]);
@@ -151,11 +151,15 @@ export function FolderPicker({
       android_ripple={{ color: p.hover }}
       style={[styles.row, corners.control]}
     >
-      <Glyph name={glyph} color={into ? accentGlyph : p.textSub} size={18} />
-      <Text style={[styles.rowText, { color: into ? p.text : p.textSub }, into ? styles.rowName : null]} numberOfLines={1}>
-        {label}
-      </Text>
-      {into ? <Text style={[styles.rowText, styles.arrow, { color: p.textSub }]}>{rtl ? "‹" : "›"}</Text> : null}
+      {({ pressed }) => (
+        <>
+          <Glyph name={glyph} color={!into ? p.textSub : pressed ? accentGlyphLit : accentGlyph} size={18} />
+          <Text style={[styles.rowText, { color: into ? p.text : p.textSub }, into ? styles.rowName : null]} numberOfLines={1}>
+            {label}
+          </Text>
+          {into ? <Text style={[styles.rowText, styles.arrow, { color: p.textSub }]}>{rtl ? "‹" : "›"}</Text> : null}
+        </>
+      )}
     </Press>
   );
 
@@ -174,7 +178,7 @@ export function FolderPicker({
         >
           <Body>{t("pick.title")}</Body>
           <View style={[styles.chosen, { backgroundColor: mixHex(p.surface2, accent, 0.12), ...corners.control }]}>
-            <Glyph name="IconFolder" color={accentGlyph} size={18} />
+            <Glyph name="IconFolder" color={accentGlyphLit} size={18} />
             <Caption>{t("pick.chosen")}</Caption>
             <View style={styles.crumbs}>
               {crumbs.length === 0 ? (

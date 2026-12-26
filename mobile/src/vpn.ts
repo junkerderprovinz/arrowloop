@@ -74,8 +74,6 @@ function replaceCalls(text: string, fn: string, by: (args: string[]) => string):
 export interface PickTile {
   id: string;
   name: string;
-  /** "Set up" under a provider that already has a VPN. */
-  sub?: string;
   hint?: string;
 }
 
@@ -87,7 +85,6 @@ export function pickGroups(vpn: VpnState, t: Translate): { title: string; tiles:
   const tile = (id: string, name: string): PickTile => ({
     id,
     name,
-    sub: vpn.tunnels.some((x) => x.provider === id) ? t("vpn.saved") : undefined,
     hint: id === CUSTOM ? t("vpn.customHint") : undefined,
   });
   const found = vpn.providers.map((p) => tile(p.id, p.name));

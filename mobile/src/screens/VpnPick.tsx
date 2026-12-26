@@ -6,7 +6,7 @@ import { VpnMark, vpnTile } from "../glyphs";
 import { useT } from "../i18n";
 import type { MoreStack, Nav } from "../nav";
 import { space } from "../theme";
-import { Caption, Empty, Page, ReadmeButton, ReadmeRow, Title, useTheme, WORDMARK, WORDMARK_MOST, WORDMARK_ON_SUB } from "../ui";
+import { Caption, Empty, Page, ReadmeButton, ReadmeRow, Title, useTheme, WORDMARK, WORDMARK_MOST } from "../ui";
 import { pickGroups, vpnMark, wordmarkWidth } from "../vpn";
 import { errorText } from "../../../web/src/lib/errorText";
 import type { VpnState } from "../../../web/src/lib/vpn";
@@ -41,16 +41,14 @@ export function VpnPick() {
             {g.tiles.map((x) => {
               const tile = vpnTile(x.id) ?? { color: accent, ink: accentContrast };
               const mark = vpnMark(x.id);
-              // A wordmark keeps its own aspect, shrunk onto the name's line above a second line.
-              const high = x.sub ? WORDMARK_ON_SUB : WORDMARK;
+              // A wordmark keeps its own aspect.
               const box = mark?.wordmark
-                ? { width: wordmarkWidth(mark, high, (WORDMARK_MOST * high) / WORDMARK), height: high }
+                ? { width: wordmarkWidth(mark, WORDMARK, WORDMARK_MOST), height: WORDMARK }
                 : { width: MARK_W, height: MARK_H };
               return (
                 <ReadmeButton
                   key={x.id}
                   label={x.name}
-                  sub={x.sub}
                   hint={x.hint}
                   tile={tile}
                   wordmark={mark?.wordmark}

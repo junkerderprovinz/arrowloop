@@ -241,7 +241,7 @@ function useInstanceJob(id: string, owner: string, name: string, onSaved: (name:
     }
   }, [id, name])
 
-  const known = useMemo(() => placeOffers(places?.drives ?? [], places?.targets ?? [], t), [places, t])
+  const known = useMemo(() => placeOffers(places?.drives ?? [], places?.targets ?? []), [places])
   const remotes = useMemo<Remote[]>(() => (places?.targets ?? []).map((target) => ({ ...target, settings: [] })), [places])
 
   const patch = useCallback((at: number, next: Partial<RawJob>) => {

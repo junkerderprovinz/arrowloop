@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AppKey } from '../lib/appKey'
@@ -23,6 +23,7 @@ vi.mock('../lib/api', async (actual) => ({
 vi.mock('../lib/download', () => ({ download: (name: string, body: string) => downloaded(name, body) }))
 
 import { ApiError } from '../lib/api'
+import { reauthClient } from '../lib/signIn'
 import { ToastProvider } from '../lib/toast'
 import { Security } from './Security'
 
@@ -150,6 +151,18 @@ describe('the encryption card', () => {
     await waitFor(() => expect(newKeyCodes).toHaveBeenCalledWith(undefined))
   })
 
+  it('makes no codes and stays silent when the password question is cancelled', async () => {
+    newKeyCodes.mockRejectedValue(Object.assign(new ApiError('signInAgain', 403, 'signInAgain'), { askPassword: true }))
+    const stop = reauthClient.reauth.subscribe(() => {})
+    const encryption = await show('encryption')
+    fireEvent.click(encryption.getByRole('button', { name: 'Create codes' }))
+    await waitFor(() => expect(reauthClient.reauth.state().asking).toBe(true))
+    await act(async () => reauthClient.reauth.cancel())
+    stop()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.querySelector('.glim-toast')).toBeNull()
+  })
+
   it('warns while the key can be read on this machine', async () => {
     key = { ...key, readable: true }
     const encryption = await show('encryption')
@@ -179,7 +192,7 @@ describe('the sign-in switch', () => {
   it('stays away until there is a password', async () => {
     answers.me = { role: 'admin', via: 'open', owner: true, password: false, twoFactor: false, recoveryLeft: 0, fresh: true }
     const box = await show('signIn')
-    expect(row('password')).not.toBeNull()
+    expect(box.getByRole('button', { name: 'Set a password' })).toBeTruthy()
     expect(box.queryByRole('switch', { name: 'Require sign-in' })).toBeNull()
   })
 })

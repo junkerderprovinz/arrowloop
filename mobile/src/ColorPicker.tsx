@@ -7,7 +7,7 @@ import { hexText } from "./hexField";
 import { useT } from "./i18n";
 import { contrastOn, space, startAlign, text } from "./theme";
 import { Glyph } from "./glyphs";
-import { Button, Press, useFieldFill, useKeyboardOverlap, useTheme } from "./ui";
+import { Button, GreyPress, Press, useFieldFill, useKeyboardOverlap, useTheme } from "./ui";
 
 // A colour picker with a saturation/value pad, a hue rail and a hex field. The
 // maths is web/src/lib/colorMath.ts, shared with the web picker. The pad is a
@@ -290,11 +290,10 @@ export function ResetMark({
 }) {
   const { p, corners } = useTheme();
   return (
-    <Press
+    <GreyPress
       accessibilityLabel={label}
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled }}
-      disabled={disabled}
+      grey={disabled}
       onPress={onPress}
       hitSlop={6}
       style={[
@@ -307,7 +306,7 @@ export function ResetMark({
       ]}
     >
       <Glyph name="IconRefresh" color={p.textSub} size={14} />
-    </Press>
+    </GreyPress>
   );
 }
 

@@ -53,7 +53,7 @@ describe('the provider picker', () => {
 
   it('shows one README button per provider, by name and in order', () => {
     pick()
-    expect(tiles().map((b) => b.getAttribute('aria-label'))).toEqual(['Dropbox', 'IONOS HiDrive', 'MEGA', 'SFTP', 'SMB Windows share'])
+    expect(tiles().map((b) => b.getAttribute('aria-label'))).toEqual(['Dropbox', 'IONOS HiDrive', 'MEGA', 'SFTP', 'SMB'])
     for (const button of tiles()) {
       expect(button.querySelector('.glim-readme-btn-mark svg')).not.toBeNull()
     }
@@ -117,12 +117,9 @@ describe('the provider picker', () => {
     await waitFor(() => expect(screen.getByRole('tooltip').textContent).toBe('The cloud storage from IONOS.'))
   })
 
-  it('puts what a protocol is on a second line under its short name', () => {
+  it('names a protocol by its short name alone', () => {
     pick()
-    const smb = tile('SMB Windows share')
-    expect(smb.textContent).toContain('SMB')
-    expect(smb.textContent).toContain('Windows share')
-    expect(smb.textContent).not.toContain('SMB / Windows share')
+    expect(tile('SMB').textContent).not.toContain('Windows share')
   })
 
   it('shows the form in place of the tiles, with Back before its actions', () => {

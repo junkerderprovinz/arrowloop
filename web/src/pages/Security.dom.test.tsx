@@ -17,6 +17,7 @@ vi.mock('../lib/api', async (actual) => ({
   },
 }))
 
+import { en } from '../lib/i18n.data'
 import { ToastProvider } from '../lib/toast'
 import { Security } from './Security'
 
@@ -66,6 +67,8 @@ function show() {
 
 const row = (name: string) => document.querySelector<HTMLElement>(`[data-signin-row="${name}"]`)
 const card = (name: string) => document.querySelector<HTMLElement>(`[data-signin-card="${name}"]`)
+/** The button that sets up a way in, at the end of the sign-in card. */
+const wayIn = (label: string) => within(card('signIn')!).getByRole<HTMLButtonElement>('button', { name: label })
 
 describe('the Security tile', () => {
   it('lets the password be changed and removed where the interface sets it', async () => {
@@ -74,7 +77,7 @@ describe('the Security tile', () => {
     const password = within(row('password')!)
     expect(await password.findByRole('button', { name: 'Change' })).toBeTruthy()
     expect(password.getByRole('button', { name: 'Remove password' })).toBeTruthy()
-    expect(row('twoFactor')).not.toBeNull()
+    expect(wayIn(en['signin.tile.twoFactor.setupTitle'])).toBeTruthy()
     expect(card('accounts')).toBeNull()
   })
 
@@ -84,23 +87,18 @@ describe('the Security tile', () => {
     expect(await screen.findByText(/^Set through ARROWLOOP_PASSWORD_HASH/)).toBeTruthy()
     expect(row('password')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Remove password' })).toBeNull()
-    expect(row('twoFactor')).not.toBeNull()
+    expect(wayIn(en['signin.tile.twoFactor.setupTitle'])).toBeTruthy()
   })
 
   it('keeps a greyed button on two-factor, passkeys and sessions until there is a password', async () => {
     ANSWERS.me = { role: 'admin', via: 'open', owner: true, password: false, twoFactor: false, recoveryLeft: 0, fresh: true }
     show()
     await waitFor(() => expect(card('sessions')).not.toBeNull())
-    const waiting = [
-      [row('twoFactor')!, 'Set up'],
-      [row('passkeys')!, 'Add a passkey'],
-      [card('sessions')!, 'Sign out all others'],
-    ] as const
-    for (const [place, label] of waiting) {
-      expect(within(place).getByRole('button', { name: label }).hasAttribute('disabled')).toBe(true)
-      expect(place.textContent).toContain("Ready once there's a password")
-    }
-    expect(within(row('password')!).getByRole('button', { name: 'Set a password' })).toBeTruthy()
+    expect(card('signIn')!.textContent).toContain('No password yet')
+    for (const label of [en['signin.tile.twoFactor.setupTitle'], 'Add a passkey']) expect(wayIn(label).disabled).toBe(true)
+    expect(within(card('sessions')!).getByRole<HTMLButtonElement>('button', { name: 'Sign out all others' }).disabled).toBe(true)
+    expect(card('sessions')!.textContent).toContain("Ready once there's a password")
+    expect(wayIn('Set a password').disabled).toBe(false)
     expect(within(card('tokens')!).getByRole('button', { name: 'Create a token' })).toBeTruthy()
   })
 

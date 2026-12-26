@@ -49,7 +49,7 @@ import { groupStage } from '../lib/controls'
 import { isLocalTarget } from '../lib/localTarget'
 import { useT } from '../lib/i18n'
 import { useToast } from '../lib/toast'
-import { nameAndKind, optionHint, providerName } from '../lib/optionHint'
+import { optionHint, providerName, shortName } from '../lib/optionHint'
 import { optionLabel } from '../lib/optionNames'
 import { oneTimeCode, questionHint, questionLabel, typedAnswer } from '../lib/setupQuestion'
 import { suggestTargetName, TARGET_LABEL_MAX } from '../lib/targetName'
@@ -764,7 +764,7 @@ function useRemoteForm({
     <div className="flex flex-col gap-4 py-2">
       <PickedBrand
         mark={pickMark(provider?.mark) ?? <IconTabStorage />}
-        name={provider ? nameAndKind(providerName(provider, t)).name : kind}
+        name={provider ? shortName(providerName(provider, t)) : kind}
       />
       {/* An OAuth token needs a browser at the provider's sign-in page on the
           engine's machine, which this interface cannot open, so the form

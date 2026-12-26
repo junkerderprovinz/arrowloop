@@ -57,13 +57,13 @@ function shareQuestion(kit: SignInReauth) {
 
   let pending: Promise<boolean> | null = null
   // Without a window listening there is nobody to answer, so the change keeps its refusal.
-  const ask = (): Promise<boolean> => {
-    if (listeners.size === 0) return Promise.resolve(false)
+  const ask = (): Promise<'confirmed' | 'cancelled' | 'unasked'> => {
+    if (listeners.size === 0) return Promise.resolve('unasked')
     pending ??= new Promise<boolean>((resolve) => {
       waiting = resolve
       update({ asking: true, password: '', error: null })
     }).finally(() => (pending = null))
-    return pending
+    return pending.then((confirmed) => (confirmed ? 'confirmed' : 'cancelled'))
   }
   return { reauth, ask }
 }
@@ -73,21 +73,29 @@ const question = shareQuestion(signIn.reauth)
 /** The client SignInReauthWindow listens to, which asks for the kit and for ArrowLoop alike. */
 export const reauthClient: SignInApi = { ...signIn, reauth: question.reauth }
 
-/** A refusal that wants a fresh sign-in, which the person answered or was sent away for. */
-export const wantsSignIn = (e: unknown): boolean => e instanceof ApiError && e.code === 'signInAgain'
+const refusedWith = (e: unknown, code: string): boolean => e instanceof ApiError && e.code === code
+
+/** The person cancelled the password question, so the change stays undone without a word. */
+export const reauthCancelled = (e: unknown): boolean => refusedWith(e, 'reauthCancelled')
+
+/** A refusal over the sign-in that needs no words: the question was cancelled, or the page is on its way to the sign-in. */
+export const signInSettled = (e: unknown): boolean => reauthCancelled(e) || refusedWith(e, 'signInAgain')
 
 /**
  * Runs a change, and once more after the password when it wants a fresh
- * sign-in. Where the kit may not ask, such as for somebody who came in
+ * sign-in. A cancelled question rejects with `reauthCancelled`, the kit's own
+ * code for it. Where the kit may not ask, such as for somebody who came in
  * through a sign-in service, the page goes to the sign-in instead.
  */
 export async function withPassword<T>(change: () => Promise<T>): Promise<T> {
   try {
     return await change()
   } catch (e) {
-    if (!wantsSignIn(e)) throw e
-    if ((e as ApiError).askPassword) {
-      if (await question.ask()) return change()
+    if (!(e instanceof ApiError) || e.code !== 'signInAgain') throw e
+    if (e.askPassword) {
+      const answer = await question.ask()
+      if (answer === 'confirmed') return change()
+      if (answer === 'cancelled') throw new ApiError('reauthCancelled', e.status, 'reauthCancelled')
     } else {
       void signIn.logout().finally(() => endSession('again'))
     }

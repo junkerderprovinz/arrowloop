@@ -12,7 +12,7 @@ import { useWaiting } from "../waiting";
 import { Field, LinesField, NumberField, Refusal } from "../fields";
 import { api } from "../api";
 import { space } from "../theme";
-import { AxisLabel, Body, Button, Caption, ConfirmButton, Empty, Mono, Page, Section, SubCard, Toggle } from "../ui";
+import { Body, Button, Caption, ConfirmButton, Empty, Mono, Page, RowLabel, Section, SubCard, Toggle } from "../ui";
 import { handOver, jobsUsing, LIST_EXAMPLE, stranded } from "../../../web/src/lib/sharedLists";
 
 /** What concerns every job: the anomaly notes, the power runs wait for, retries and the shared lists. */
@@ -303,7 +303,7 @@ function FileList({ name, patterns, folder = "lists" }: { name: string; patterns
     <View style={styles.list}>
       {draft === null ? (
         <>
-          <AxisLabel>{name}</AxisLabel>
+          <RowLabel>{name}</RowLabel>
           <Mono>{shown.join("\n")}</Mono>
         </>
       ) : (

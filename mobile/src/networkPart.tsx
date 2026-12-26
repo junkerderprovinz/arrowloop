@@ -5,7 +5,7 @@ import { api, type JobConfig } from "./api";
 import { ChoiceRow, Dropdown } from "./choiceRow";
 import { useT } from "./i18n";
 import { text } from "./theme";
-import { AxisLabel, SubCard, Toggle, useTheme } from "./ui";
+import { RowLabel, SubCard, Toggle, useTheme } from "./ui";
 import { JOB_WIFIS, vpnChoiceShown, vpnOptions } from "./vpn";
 import { useWifi, WifiNames, WifiNote } from "./wifiPicker";
 import { vpnChoiceNote, type VpnState } from "../../web/src/lib/vpn";
@@ -57,7 +57,7 @@ export function NetworkPart({ job, across, set }: { job: JobConfig; across: bool
       ) : null}
       {choosesVpn ? (
         <>
-          <AxisLabel hint={t("edit.vpnHint")}>{t("edit.vpn")}</AxisLabel>
+          <RowLabel hint={t("edit.vpnHint")}>{t("edit.vpn")}</RowLabel>
           <Dropdown
             label={t("edit.vpn")}
             value={through}

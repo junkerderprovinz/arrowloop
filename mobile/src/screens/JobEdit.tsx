@@ -29,7 +29,6 @@ import { NetworkPart } from "../networkPart";
 import { rootWritten } from "../rootTarget";
 import { nextJobOptions } from "../nextJob";
 import {
-  AxisLabel,
   Badge,
   Caption,
   Body,
@@ -43,6 +42,7 @@ import {
   Press,
   ReadmeButton,
   ReadmeRow,
+  RowLabel,
   Section,
   Sheet,
   SubCard,
@@ -87,7 +87,6 @@ import {
 } from "../../../web/src/lib/duration";
 import { RECONNECT_FOR } from "../../../web/src/lib/reconnect.data";
 import { targetLabel } from "../../../web/src/lib/targetLabels";
-import { nameAndKind, providerName } from "../../../web/src/lib/optionHint";
 import { sideClash } from "../../../web/src/lib/sideClash";
 
 // Creates and edits a job. It edits the configuration file's own fields and
@@ -428,7 +427,7 @@ export function JobEdit() {
           ]}
           onChange={(group) => (group === NEW_GROUP ? setMaking({ id: newGroupId(), name: "" }) : set({ group: group || undefined }, true))}
         />
-        <AxisLabel>{t("edit.color")}</AxisLabel>
+        <RowLabel>{t("edit.color")}</RowLabel>
         {/* Written after a pause, since the picker hands over every colour it passes. */}
         <HueRow value={job.color} onChange={(color) => set({ color })} />
         <View ref={scheduleRef} collapsable={false} style={styles.stack}>
@@ -448,7 +447,7 @@ export function JobEdit() {
       <Disclosure label={t("edit.whatToSync")} open={opened.what} onToggle={toggle("what")}>
         <Card>
           <SubCard title={t("edit.inclusions")}>
-            <AxisLabel hint={t("edit.includeSetsHint")}>{t("engine.sets")}</AxisLabel>
+            <RowLabel hint={t("edit.includeSetsHint")}>{t("engine.sets")}</RowLabel>
             <SharedListPicker job={job} lists={lists} jobs={jobs} way="include" set={set} onLists={reloadSettings} onManage={manageLists} />
             {takesNothing(job, emptySets) ? <TakesNothing /> : null}
             <LinesField
@@ -461,7 +460,7 @@ export function JobEdit() {
           </SubCard>
           {/* A shared list adds its patterns to the job's own. */}
           <SubCard title={t("edit.exclude")}>
-            <AxisLabel hint={t("edit.excludeSetsHint")}>{t("engine.sets")}</AxisLabel>
+            <RowLabel hint={t("edit.excludeSetsHint")}>{t("engine.sets")}</RowLabel>
             <SharedListPicker job={job} lists={lists} jobs={jobs} way="exclude" set={set} onLists={reloadSettings} onManage={manageLists} />
             <View ref={excludeRef} collapsable={false}>
               <LinesField
@@ -773,13 +772,10 @@ function SideCard({
     const remote = remotes.find((r) => r.name === place);
     const logo = remote?.mark;
     const tile = brandTile(logo) ?? phoneTile;
-    // What kind of place it is, so a paired device's shared folder reads as one.
-    const kind = remote?.provider ? nameAndKind(providerName({ id: remote.provider, name: remote.type }, t)).name : undefined;
     return (
       <ReadmeButton
         key={place}
         label={targetLabel(place)}
-        sub={kind}
         tile={tile}
         chosen={where === place}
         mark={(lit, ink) =>
@@ -813,9 +809,9 @@ function SideCard({
           {name}
         </Text>
       </View>
-      <AxisLabel hint={startOnPhone || remotes.some(offPhone) ? t("side.whereHint") : `${t("side.noTargets")} ${t("side.whereHint")}`}>
+      <RowLabel hint={startOnPhone || remotes.some(offPhone) ? t("side.whereHint") : `${t("side.noTargets")} ${t("side.whereHint")}`}>
         {t("side.where")}
-      </AxisLabel>
+      </RowLabel>
       <ReadmeRow>{[PHONE, ...places].map(option)}</ReadmeRow>
       {where === null ? (
         error ? <Refusal text={error} /> : null
@@ -1280,7 +1276,7 @@ export function Schedule({
           writing a daily expression. */}
       {state.mode === "weekly" ? (
         <>
-          <AxisLabel>{t("schedule.days")}</AxisLabel>
+          <RowLabel>{t("schedule.days")}</RowLabel>
           <View style={styles.days}>
             {WEEKDAYS.map(({ day, key }) => {
               const on = state.days.includes(day);

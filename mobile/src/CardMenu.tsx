@@ -7,7 +7,7 @@ import { useT } from "./i18n";
 import type { CardAction, CardEntry } from "./jobMenu";
 import { menuPlace, menuRoom } from "./layout";
 import { endEdge, softOn, space, text, TOUCH } from "./theme";
-import { Button, ConfirmButton, InfoBubble, Press, useAsking, useTheme } from "./ui";
+import { Button, ConfirmButton, GreyPress, InfoBubble, useAsking, useTheme } from "./ui";
 
 export type { CardAction, CardEntry } from "./jobMenu";
 
@@ -124,11 +124,10 @@ function MenuRow({ item, onAct }: { item: CardAction; onAct: () => void }) {
   const { p, corners } = useTheme();
   const { press, asked } = useAsking(onAct, { verb: item.ask });
   return (
-    <Press
+    <GreyPress
       android_ripple={{ color: p.hover }}
-      disabled={item.disabled}
+      grey={item.disabled}
       accessibilityLabel={asked?.spoken}
-      accessibilityState={{ disabled: !!item.disabled }}
       onPress={item.ask ? press : onAct}
       style={[
         styles.row,
@@ -143,7 +142,7 @@ function MenuRow({ item, onAct }: { item: CardAction; onAct: () => void }) {
         {asked?.label ?? item.label}
       </Text>
       {item.hint && !asked ? <InfoBubble tip={item.hint} /> : null}
-    </Press>
+    </GreyPress>
   );
 }
 

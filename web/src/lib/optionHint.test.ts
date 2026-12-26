@@ -4,19 +4,19 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { en, type TranslationKey } from './i18n.data'
-import { nameAndKind, optionHint, providerHint } from './optionHint'
+import { optionHint, providerHint, shortName } from './optionHint'
 
-describe('a provider name on two lines', () => {
-  it('puts what the provider is under its name', () => {
-    expect(nameAndKind('SMB / Windows-Freigabe')).toEqual({ name: 'SMB', sub: 'Windows-Freigabe' })
+describe('the short name of a provider', () => {
+  it('leaves out what kind of thing the provider is', () => {
+    expect(shortName('SMB / Windows-Freigabe')).toBe('SMB')
   })
 
-  it('leaves a name without a kind on one line', () => {
-    expect(nameAndKind('Dropbox')).toEqual({ name: 'Dropbox' })
+  it('is the whole name where no kind is given', () => {
+    expect(shortName('Dropbox')).toBe('Dropbox')
   })
 
   it('does not split a name that only contains a slash', () => {
-    expect(nameAndKind('Uložto/Files')).toEqual({ name: 'Uložto/Files' })
+    expect(shortName('Uložto/Files')).toBe('Uložto/Files')
   })
 })
 
