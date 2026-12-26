@@ -1,4 +1,4 @@
-import { Children, Fragment, isValidElement, useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
+import { Children, cloneElement, Fragment, isValidElement, useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { jobCopy, nameTaken, stateFor, uniqueName } from '../lib/jobCopy.data'
 import { mergeJobs } from '../lib/jobMerge'
 import { byJobOrder } from '../lib/jobOrder'
@@ -703,11 +703,18 @@ const NEW_GROUP = '+'
 function Fold({ label, shut, boxes = false, children }: { label: string; shut: boolean; boxes?: boolean; children: ReactNode }) {
   const rows = (
     <div className="flex flex-col gap-4">
-      {Children.toArray(children).map((child, i) => (
-        <div key={isValidElement(child) ? child.key : i} className="glim-stagger-row empty:hidden" style={{ '--row-i': i } as CSSProperties}>
-          {child}
-        </div>
-      ))}
+      {Children.toArray(children).map((child, i) => {
+        const style = { '--row-i': i } as CSSProperties
+        // Only field rows with the same parent share one field width.
+        if (isValidElement<ComponentProps<typeof FieldRow>>(child) && child.type === FieldRow) {
+          return cloneElement(child, { className: 'glim-stagger-row', style })
+        }
+        return (
+          <div key={isValidElement(child) ? child.key : i} className="glim-stagger-row empty:hidden" style={style}>
+            {child}
+          </div>
+        )
+      })}
     </div>
   )
   return (

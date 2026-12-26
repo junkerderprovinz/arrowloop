@@ -86,9 +86,8 @@ export function BrakesCard({
               key={setting}
               label={t(label)}
               hint={t(hint)}
-              rests={rests ? t('engine.brakeRests', { option: t('job.confirmDeletes') }) : undefined}
+              rests={rests ? t('engine.brakeRests', { option: t('job.confirmDeletes') }) : share && value === 0 ? t('engine.off') : undefined}
             >
-              {share && value === 0 && !rests && <span className="text-subline text-stone-textMuted">{t('engine.off')}</span>}
               <NumberField
                 value={value}
                 min={0}

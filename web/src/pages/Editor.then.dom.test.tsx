@@ -39,6 +39,12 @@ describe('the job a run hands on to', () => {
     await waitFor(() => expect(patch).toHaveBeenLastCalledWith({ then: 'hdd' }))
   })
 
+  it('stands beside the quiet period under one parent, so both fields share a width', () => {
+    form(ssd)
+    const row = (name: string) => document.querySelector(`[data-glim-label="${name}"]`)
+    expect(row('Then start')?.parentElement).toBe(row('Quiet period')?.parentElement)
+  })
+
   it('takes the chain out of the file when set to none', async () => {
     const patch = form({ ...ssd, then: 'hdd' })
     fireEvent.click(screen.getByRole('combobox', { name: 'Then start' }))
