@@ -660,13 +660,12 @@ describe("the link between a job's two sides", () => {
     expect(heads(dialog)).toEqual([true, true])
   })
 
-  it('stands the sides above the card that holds the rest, both in the one window', async () => {
+  it('stands under the name in the one card the window has', async () => {
     const dialog = await editor('both')
-    const hero = dialog.querySelector('.al-modal-hero')
-    const card = dialog.querySelector('.glim-modal-card')
-    expect(hero?.querySelector('[data-new="job-window"]')).not.toBeNull()
-    expect(card?.contains(within(dialog).getByRole('textbox', { name: en['edit.name'] }))).toBe(true)
-    expect(hero!.compareDocumentPosition(card!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const way = dialog.querySelector('[data-new="job-window"]')!
+    const name = within(dialog).getByRole('textbox', { name: en['edit.name'] })
+    expect(dialog.classList.contains('glim-modal-card')).toBe(true)
+    expect(name.compareDocumentPosition(way) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('keeps the name in a field of its own name', async () => {

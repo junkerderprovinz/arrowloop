@@ -10,8 +10,8 @@ import type { Direction, Remote } from '../lib/api'
 import { hueVars } from '../lib/appearance'
 import { placeOf } from '../lib/entryLabel'
 import { Button } from '../lib/glimstone/Button'
-import { Card } from '../lib/glimstone/Card'
 import { FieldError } from '../lib/glimstone/FieldError'
+import { SubCard } from '../lib/glimstone/SubCard'
 import { useHost } from '../lib/host'
 import { useT } from '../lib/i18n'
 import { isLocalTarget } from '../lib/localTarget'
@@ -55,9 +55,8 @@ export function arrivesAt(direction: Direction, side: Side): boolean {
 
 /**
  * Both sides of a job with the direction between them, which is how the job
- * reads: from here, that way, to there. In its window they stand above the
- * card as the window's hero, each side a card of its own. Narrow, the sides
- * stack and the arrow turns to point from the upper one to the lower one.
+ * reads: from here, that way, to there. Narrow, the sides stack and the arrow
+ * turns to point from the upper one to the lower one.
  *
  * The sides keep their places in a right-to-left language too: they are
  * called left and right, and the arrows say "to the right".
@@ -185,7 +184,7 @@ function placeFace(path: string, remotes: Remote[], drives: { id: string; label:
 }
 
 /**
- * One side as a card of its own: the logo and name of where it is with the
+ * One side as a box of its own: the logo and name of where it is with the
  * picker that walks this machine, the registered drives and every target, and
  * under them the folder there.
  */
@@ -221,10 +220,10 @@ function SideCard({
 
   return (
     <div className="flex min-w-0 flex-1 flex-col *:flex-1 rtl:[direction:rtl]">
-      <Card title={label}>
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="flex min-w-0 flex-[1_1_10rem] items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-stone-surface3 text-accentGlyph [&_svg]:h-5 [&_svg]:w-5">
+      <SubCard title={label}>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-3">
+          <span className="flex min-w-0 flex-[1_1_10rem] items-center gap-4">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-control bg-stone-surface3 text-accentGlyph [&_svg]:h-8 [&_svg]:w-8">
               {face.mark}
             </span>
             <span
@@ -255,7 +254,7 @@ function SideCard({
             setPicking(false)
           }}
         />
-      </Card>
+      </SubCard>
     </div>
   )
 }

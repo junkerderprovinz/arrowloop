@@ -10,8 +10,8 @@ afterEach(cleanup)
 
 const photos: RawJob = { id: 'photos', name: 'Photos', left: '/photos', right: '/backup/photos', state: 'photos.db', group: 'home' }
 
-function form() {
-  render(<JobForm job={photos} others={[]} groups={[{ id: 'home', name: 'Home' }]} remotes={[]} added={false} patch={vi.fn()} />)
+function form(job: RawJob = photos) {
+  render(<JobForm job={job} sides={<p>sides</p>} others={[]} groups={[{ id: 'home', name: 'Home' }]} remotes={[]} added={false} patch={vi.fn()} />)
 }
 
 /** Whether `a` stands before `b` in the page. */
@@ -34,21 +34,44 @@ const fold = (label: string) => {
 }
 
 describe('the job part of the window', () => {
-  it('holds the name, the group, the colour and the schedule in that order, ahead of the sections', () => {
-    form()
+  it('holds the name, the group, the colour, the sides, the mode and the schedule in that order, ahead of the sections', () => {
+    form({ ...photos, direction: 'leftToRight' })
     const name = screen.getByRole('textbox', { name: en['edit.name'] })
     const group = screen.getByRole('combobox', { name: en['edit.group'] })
     const colour = screen.getByRole('radiogroup', { name: en['edit.color'] })
+    const sides = screen.getByText('sides')
+    const mode = screen.getByRole('tablist', { name: en['mode.label'] })
     const when = screen.getByRole('tablist', { name: en['edit.schedule'] })
     const first = screen.getByRole('button', { name: en['edit.whatToSync'] })
     for (const [a, b] of [
       [name, group],
       [group, colour],
-      [colour, when],
+      [colour, sides],
+      [sides, mode],
+      [mode, when],
       [when, first],
     ]) {
       expect(before(a, b)).toBe(true)
     }
+  })
+
+  it('asks a job that runs both ways for no mode', () => {
+    form()
+    expect(screen.queryByRole('tablist', { name: en['mode.label'] })).toBeNull()
+  })
+
+  it('offers a colour once the job is in a group', () => {
+    const { rerender } = render(<JobForm job={{ ...photos, group: undefined }} remotes={[]} added={false} patch={vi.fn()} />)
+    expect(screen.queryByRole('radiogroup', { name: en['edit.color'] })).toBeNull()
+    rerender(<JobForm job={photos} remotes={[]} added={false} patch={vi.fn()} />)
+    expect(screen.getByRole('radiogroup', { name: en['edit.color'] })).toBeTruthy()
+  })
+
+  it('keeps the colour of a job without a group in reach until the window closes', () => {
+    const alone = { ...photos, group: undefined }
+    const { rerender } = render(<JobForm job={{ ...alone, color: 'teal' }} remotes={[]} added={false} patch={vi.fn()} />)
+    rerender(<JobForm job={alone} remotes={[]} added={false} patch={vi.fn()} />)
+    expect(screen.getByRole('radiogroup', { name: en['edit.color'] })).toBeTruthy()
   })
 
   it('draws no line between itself and the sections under it', () => {
@@ -113,10 +136,9 @@ describe('the sections under the job card', () => {
     for (let i = 1; i < at.length; i++) expect(before(at[i - 1]!, at[i]!), fields[i]).toBe(true)
   })
 
-  it('ask a job with a source for its mode and how old a file must be, under conflicts and deleting', () => {
+  it('ask a job with a source how old a file must be, under conflicts and deleting', () => {
     render(<JobForm job={{ ...photos, direction: 'leftToRight' }} remotes={[]} added={false} patch={vi.fn()} />)
     const part = fold(en['edit.foldConflicts'])
-    expect(within(part).getAllByText(en['mode.label']).length).toBeGreaterThan(0)
     expect(within(part).getAllByText(en['edit.minAge']).length).toBeGreaterThan(0)
   })
 

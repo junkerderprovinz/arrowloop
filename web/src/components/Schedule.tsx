@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { hueVars } from '../lib/appearance'
 
 import { Selector } from './Selector'
-import { Text } from './Field'
+import { FieldRow, Text } from './Field'
 import { QuietPeriod } from './QuietPeriod'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { TimePicker } from './TimePicker'
@@ -200,9 +200,9 @@ export function ScheduleDetails({ editor }: { editor: ScheduleEditor }) {
       )
     case 'cron':
       return (
-        <div className="w-full">
+        <FieldRow label={t('schedule.cron')}>
           <Text value={editor.cron} onChange={editor.type} placeholder="0 */6 * * *" label={t('schedule.cron')} mono />
-        </div>
+        </FieldRow>
       )
   }
 }

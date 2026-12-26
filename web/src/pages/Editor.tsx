@@ -7,6 +7,7 @@ import { Collapsible } from '@glimstone/react/Collapsible'
 
 import { Choice, Field, FieldRow, Lines, NumberField, Text } from '../components/Field'
 import { api, type Direction, type Mode, type RawJob, type Remote } from '../lib/api'
+import { IconAdd } from '../components/glyphs'
 import { JobNetwork } from '../components/JobNetwork'
 import { JobWay } from '../components/JobWay'
 import { MinAge } from '../components/MinAge'
@@ -357,8 +358,7 @@ export function useJobConfig(onSaved: () => void) {
 }
 
 /**
- * A job's two sides with the direction between them, which its window shows
- * above the card holding the rest.
+ * A job's two sides with the direction between them.
  */
 export function JobSides({
   job,
@@ -393,9 +393,9 @@ export function JobSides({
 }
 
 /**
- * One job's settings besides its sides: its name, where it stands in the list
- * and when it runs, which with the sides is all a new job needs, then every
- * other setting in parts of its own: what it syncs, how it does and over which
+ * One job's settings: its name and its group, its sides, what a run does to
+ * them and when it runs, which is all a new job needs, then every other
+ * setting in parts of its own: what it syncs, how it does and over which
  * network, what a conflict and a deletion do, and its timing. Those parts open
  * in place, the one exception to GlimStone's rule 26 the job window makes, so a
  * new job stays short. They are shut for a new job and open for one that is
@@ -403,6 +403,7 @@ export function JobSides({
  */
 export function JobForm({
   job,
+  sides,
   others = [],
   groups = [],
   onAddGroup,
@@ -411,6 +412,8 @@ export function JobForm({
   patch,
 }: {
   job: RawJob
+  /** The job's JobSides, which stand between its name and what a run does. */
+  sides?: ReactNode
   /** The configuration's other jobs, any of which this one can start next. */
   others?: RawJob[]
   /** The groups the job can be listed in. */
@@ -437,6 +440,8 @@ export function JobForm({
     : []
   const direction: Direction = job.direction ?? 'both'
   const [making, setMaking] = useState<JobGroup | null>(null)
+  // Cleared, the colour of a job without a group stays in reach until the window closes.
+  const [hadColor] = useState(!!job.color)
   // One set back to the engine's own stays in view until the window closes.
   const [hadTolerance] = useState(() => ownTolerance(job.modWindow))
   const tolerance = hadTolerance || ownTolerance(job.modWindow)
@@ -451,30 +456,51 @@ export function JobForm({
   return (
     <div className="flex flex-col gap-6 pb-2">
       <div className="flex flex-col gap-4">
-        {/* On a phone the field drops under its name and takes the line. */}
-        <FieldRow label={t('edit.name')}>
-          <Text value={job.name ?? ''} onChange={(v) => patch({ name: v })} label={t('edit.name')} />
-        </FieldRow>
+        <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+          <FieldRow label={t('edit.name')}>
+            <Text value={job.name ?? ''} onChange={(v) => patch({ name: v })} label={t('edit.name')} />
+          </FieldRow>
+          <FieldRow label={t('edit.group')}>
+            <Choice
+              value={job.group ?? ''}
+              onChange={(v) => (v === NEW_GROUP ? setMaking({ id: newGroupId(), name: '' }) : patch({ group: v || undefined }))}
+              label={t('edit.group')}
+              options={[
+                { value: '', label: t('edit.groupNone') },
+                ...groups.map((g) => ({ value: g.id, label: g.name })),
+                ...(onAddGroup ? [{ value: NEW_GROUP, label: t('groups.add'), glyph: <IconAdd /> }] : []),
+              ]}
+            />
+          </FieldRow>
+        </div>
         {nameTaken(job, others) && (
           <p role="alert" className="text-subline text-statusFail">
             {t('edit.nameTaken')}
           </p>
         )}
-        <FieldRow label={t('edit.group')}>
-          <Choice
-            value={job.group ?? ''}
-            onChange={(v) => (v === NEW_GROUP ? setMaking({ id: newGroupId(), name: '' }) : patch({ group: v || undefined }))}
-            label={t('edit.group')}
-            options={[
-              { value: '', label: t('edit.groupNone') },
-              ...groups.map((g) => ({ value: g.id, label: g.name })),
-              ...(onAddGroup ? [{ value: NEW_GROUP, label: t('groups.add') }] : []),
-            ]}
-          />
-        </FieldRow>
-        <FieldRow label={t('edit.color')}>
-          <HueChoice value={job.color} onChange={(color) => patch({ color })} label={t('edit.color')} text={hues} />
-        </FieldRow>
+        {(job.group || job.color || hadColor) && (
+          <FieldRow label={t('edit.color')}>
+            <HueChoice value={job.color} onChange={(color) => patch({ color })} label={t('edit.color')} text={hues} />
+          </FieldRow>
+        )}
+        {sides}
+        {/* The mode exists only once one side is the source. */}
+        {direction !== 'both' && (
+          <FieldRow label={t('mode.label')} data-new="copy-once">
+            <span data-new="mode-hs" className="flex max-w-full">
+              <Selector<Mode>
+                scale="small"
+                low
+                hug
+                label={t('mode.label')}
+                hueOffset={HUE_OFFSET.mode}
+                value={job.mode ?? 'sync'}
+                onChange={(v) => patch({ mode: v })}
+                options={MODES.map((m) => ({ value: m, label: t(`mode.${m}`), hint: t(`mode.${m}Hint`) }))}
+              />
+            </span>
+          </FieldRow>
+        )}
         <FieldRow label={t('edit.when')} data-new="schedule-hs">
           <ScheduleKinds editor={schedule} />
         </FieldRow>
@@ -576,24 +602,6 @@ export function JobForm({
         </Fold>
 
         <Fold label={t('edit.foldConflicts')} shut={added}>
-          {/* The mode exists only once one side is the source, and a newer
-              version can only win where both sides change. */}
-          {direction !== 'both' && (
-            <FieldRow label={t('mode.label')} data-new="copy-once">
-              <span data-new="mode-hs" className="flex max-w-full">
-                <Selector<Mode>
-                  scale="small"
-                  low
-                  hug
-                  label={t('mode.label')}
-                  hueOffset={HUE_OFFSET.mode}
-                  value={job.mode ?? 'sync'}
-                  onChange={(v) => patch({ mode: v })}
-                  options={MODES.map((m) => ({ value: m, label: t(`mode.${m}`), hint: t(`mode.${m}Hint`) }))}
-                />
-              </span>
-            </FieldRow>
-          )}
           {/* A file kept back on one side of a two-way job would look
               deleted there, so only a job with a source waits for a file
               to age. */}
@@ -602,6 +610,7 @@ export function JobForm({
               <MinAge value={job.minAgeDays} onChange={(days) => patch({ minAgeDays: days })} />
             </FieldRow>
           )}
+          {/* A newer version can only win where both sides change. */}
           {direction === 'both' && (
             <FieldRow label={t('edit.newerWins')} hint={t('edit.newerWinsHint')} data-new="newer-wins">
               <Toggle checked={!!job.newerWins} onChange={(v) => patch({ newerWins: v })} label={t('edit.newerWins')} hideLabel />

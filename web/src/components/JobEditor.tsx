@@ -30,9 +30,8 @@ export type EditedJobs = Pick<JobConfig, 'jobs' | 'known' | 'remotes' | 'busy' |
 }
 
 /**
- * A job's settings in a window, its two sides standing above the card that
- * holds the rest, with Save as its main button. Cancel puts the entry back as
- * it was, and drops a job that was only just added.
+ * A job's settings in a window, with Save as its main button. Cancel puts the
+ * entry back as it was, and drops a job that was only just added.
  *
  * A new job takes its name from the folder chosen for it, until somebody types
  * a name of their own.
@@ -101,7 +100,6 @@ export function JobEditor({
       onClose={cancel}
       closeOnBackdrop={false}
       width="widest"
-      hero={<JobSides job={job} known={config.known} remotes={config.remotes} patch={patch} problem={problem} />}
       footer={
         <>
           <Button label={t('confirm.cancel')} labelKey="confirm.cancel" glyph={<IconClose />} onClick={cancel} />
@@ -138,6 +136,7 @@ export function JobEditor({
         <PairedFilesNotice />
         <JobForm
           job={job}
+          sides={<JobSides job={job} known={config.known} remotes={config.remotes} patch={patch} problem={problem} />}
           others={others}
           groups={config.groups}
           onAddGroup={config.addGroup}

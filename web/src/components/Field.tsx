@@ -267,11 +267,11 @@ export function Choice<T extends string>({
   value: T
   onChange: (next: T) => void
   /** `flag` is an ISO 3166-1 alpha-2 code, and only the language list has one. */
-  options: { value: T; label: string; flag?: string }[]
+  options: { value: T; label: string; flag?: string; glyph?: ReactNode }[]
   label?: string
 }) {
   const choices = useMemo(
-    () => options.map((o) => ({ value: o.value, label: o.label, glyph: o.flag ? <Flag code={o.flag} /> : undefined })),
+    () => options.map((o) => ({ value: o.value, label: o.label, glyph: o.flag ? <Flag code={o.flag} /> : o.glyph })),
     [options],
   )
   return <Select label={label} hideLabel value={value} onChange={onChange} options={choices} />

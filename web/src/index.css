@@ -948,6 +948,12 @@ body {
   justify-content: flex-start;
 }
 
+/* Local addition, bound for GlimStone: a closed select whose choice has no
+   glyph starts its words at the field's edge, though another choice has one. */
+.glim-select-trigger .glim-select-glyph:empty {
+  display: none;
+}
+
 /* A job in a group lies on the group's card one step lower, the compact row
    as the card does, and the tile of its direction one step below that. */
 .glim-list-group-item > .glim-card {
