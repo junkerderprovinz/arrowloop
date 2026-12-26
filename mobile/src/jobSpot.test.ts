@@ -31,3 +31,8 @@ test("a refused wait for a lost connection is said at its field, in the part on 
 test("a name another job has is said at the name, whatever it reads", () => {
   assert.equal(spotOf('two jobs are both called "Left schedule"'), "name");
 });
+
+test("a refused mode is said at the mode, and a job called so is not taken for one", () => {
+  assert.equal(spotOf('job "Photos" says mode "copy"; it has to be sync, mirror, move or once'), "mode");
+  assert.equal(spotOf('job "Night mode": quietPeriod "x": time: invalid duration "x"'), "quiet");
+});

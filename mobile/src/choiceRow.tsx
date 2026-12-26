@@ -21,7 +21,7 @@ import { menuPlace, menuRoom } from "./layout";
 import { needOf, Ruler, widthOf } from "./ruler";
 import { segmentFace } from "./segmentFace";
 import { endEdge, space, text, TOUCH } from "./theme";
-import { Choice, GreyPress, InfoBubble, RowLabel, useTheme } from "./ui";
+import { Choice, GreyPress, InfoBubble, OnWell, RowLabel, useTheme } from "./ui";
 import { perRowFor } from "../../web/src/lib/segmentLayout";
 
 type Option<T extends string> = { value: T; label: string; hint?: string; glyph?: string; disabled?: boolean };
@@ -162,7 +162,7 @@ export function Dropdown<T extends string>({
   disabled?: boolean;
   inset?: boolean;
 }) {
-  const { p, corners, selection } = useTheme();
+  const { p, corners, labels, selection } = useTheme();
   const screen = useWindowDimensions();
   const safe = useSafeAreaInsets();
   const button = useRef<View>(null);
@@ -175,6 +175,7 @@ export function Dropdown<T extends string>({
   } | null>(null);
   const current = options.find((o) => o.value === value);
   const chosen = selection(hue);
+  const marked = labels !== "text" && options.some((o) => o.glyph);
 
   const open = () => {
     button.current?.measureInWindow((x, y, w, h) => {
@@ -240,6 +241,7 @@ export function Dropdown<T extends string>({
                     }}
                     style={[styles.option, on ? chosen.fill : null, corners.control, o.disabled ? styles.dimmed : null]}
                   >
+                    {marked ? <View style={styles.optionGlyph}>{o.glyph ? <Glyph name={o.glyph} color={on ? chosen.glyph : p.textSub} /> : null}</View> : null}
                     <Text style={[styles.optionText, { color: ink }, on ? styles.chosenText : null]} numberOfLines={2}>
                       {o.label}
                     </Text>
@@ -293,6 +295,7 @@ export function DropButton({
   children: ReactNode;
 }) {
   const { p, corners } = useTheme();
+  const ground = { backgroundColor: useContext(OnWell) ? p.surface3 : p.surface2 };
   return (
     <GreyPress
       onPress={onPress}
@@ -301,7 +304,7 @@ export function DropButton({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ expanded }}
       android_ripple={{ color: p.hover }}
-      style={[styles.button, { backgroundColor: p.surface2, ...corners.control }, disabled ? styles.dimmed : null, style]}
+      style={[styles.button, ground, corners.control, disabled ? styles.dimmed : null, style]}
     >
       {children}
       <Svg width={10} height={10} viewBox="0 0 10 10">
@@ -338,6 +341,7 @@ const styles = StyleSheet.create({
   ground: { flex: 1 },
   list: { position: "absolute", padding: space.sm, elevation: 8 },
   option: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: TOUCH, paddingHorizontal: space.md },
+  optionGlyph: { width: GLYPH },
   // Its own width as the basis, as in CardMenu, so the list grows to the label.
   optionText: { flexGrow: 1, flexShrink: 1, fontSize: text.body },
   chosenText: { fontWeight: "600" },

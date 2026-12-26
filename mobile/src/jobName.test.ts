@@ -58,20 +58,46 @@ const at = (marker: string, from = 0) => {
 };
 const ascending = (order: number[]) => assert.deepEqual(order, [...order].sort((a, b) => a - b));
 
-test("the short form shows the two sides and the direction first, then the job card, before the parts that open on their own", () => {
+test("one card holds the name, the group, the colour, the two sides with the direction between them, the mode and the schedule", () => {
+  const card = at('<Section title={t("phone.job")}');
   ascending([
-    at("onChange={(left) => setSide({ left })}"),
-    at("<WayButton"),
-    at("onChange={(right) => setSide({ right })}"),
-    at('<Section title={t("phone.job")}'),
+    card,
+    at('label={t("edit.name")}', card),
+    at('label={t("edit.group")}', card),
+    at("<HueRow", card),
+    at("onChange={(left) => setSide({ left })}", card),
+    at("<WayButton", card),
+    at("onChange={(right) => setSide({ right })}", card),
+    at('label={t("mode.label")}', card),
+    at('label={t("edit.when")}', card),
+    at("</Section>", card),
     at('<Disclosure label={t("edit.whatToSync")}'),
   ]);
 });
 
-test("the job card holds the name, the group, the colour and the schedule in that order", () => {
-  const card = at('<Section title={t("phone.job")}');
-  const end = at("</Section>", card);
-  ascending([card, at('label={t("edit.name")}', card), at('label={t("edit.group")}', card), at("<HueRow", card), at('label={t("edit.when")}', card), end]);
+test("each side is a group on the job card, not a card of its own", () => {
+  const side = form.slice(at("function SideGroup("), at("const PHONE ="));
+  assert.match(side, /<SubCard>/);
+  assert.doesNotMatch(side, /<Card>/);
+});
+
+test("only a job with one direction is asked for its mode", () => {
+  assert.match(form, /\{way === "both" \? null : \(\s*<View ref=\{modeRef\}/);
+  assert.equal(form.match(/label=\{t\("mode\.label"\)\}/g)?.length, 1);
+});
+
+test("the mode always stands under its name, so the fields above it stay put when it comes and goes", () => {
+  const mode = form.slice(at('label={t("mode.label")}'));
+  assert.match(mode.slice(0, mode.indexOf("options=")), /\bfull\b/);
+});
+
+test("the entry that makes a new group carries the plus", () => {
+  assert.match(form, /\{ value: NEW_GROUP, label: t\("groups\.add"\), glyph: "IconAdd" \}/);
+});
+
+test("the cron expression stands beside its name, as the other schedule fields do", () => {
+  const cron = form.slice(at('label={t("schedule.cron")}'));
+  assert.match(cron.slice(0, cron.indexOf("/>")), /\bshort\b/);
 });
 
 test("no single Advanced holds the rest", () => {
@@ -138,8 +164,8 @@ test("the timestamp tolerance shows only for a job that has one of its own", () 
   assert.match(form, /\{showsTolerance\.current \? \(\s*<View ref=\{modWindowRef\}/);
 });
 
-test("conflicts and deleting holds the conflict rule or the mode, and the trash", () => {
-  holds("edit.foldConflicts", ['label={t("edit.newerWins")}', 'label={t("mode.label")}', "<MinAgeField", 'label={t("edit.trash")}']);
+test("conflicts and deleting holds the conflict rule or the age a file needs, and the trash", () => {
+  holds("edit.foldConflicts", ['label={t("edit.newerWins")}', "<MinAgeField", 'label={t("edit.trash")}']);
 });
 
 test("timing holds the quiet period, the program start and the next job", () => {
@@ -163,7 +189,7 @@ test("a refusal opens the part that holds its field before pointing there", () =
   assert.equal(foldOf("compareBy"), "how");
   assert.equal(foldOf("quiet"), "timing");
   assert.equal(foldOf("reconnect"), "how");
-  for (const spot of ["name", "left", "right", "schedule"] as const) assert.equal(foldOf(spot), undefined);
+  for (const spot of ["name", "left", "right", "mode", "schedule"] as const) assert.equal(foldOf(spot), undefined);
 });
 
 test("a side's lists are picked and managed from one row", () => {

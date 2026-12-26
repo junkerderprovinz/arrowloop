@@ -140,7 +140,7 @@ export function Field({
           end={end}
           gauge={
             <View style={[styles.gauge, unitGauge ? styles.withPicker : null]}>
-              <Text style={styles.unit}>{"0".repeat(Math.max(3, value.length))}</Text>
+              <Text style={styles.unit}>{"0".repeat(Math.max(3, value.length, placeholder?.length ?? 0))}</Text>
               {unit ? <Text style={styles.unit}>{unit}</Text> : null}
               {unitGauge}
             </View>

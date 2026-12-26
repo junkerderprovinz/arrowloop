@@ -17,6 +17,7 @@ import {
   sceneBox,
   titleRow,
   pageTop,
+  readmeWidth,
   floatingInset,
   panelWidth,
   railWidth,
@@ -250,4 +251,12 @@ test("a name counts as fitting only on one line and with its gap to the box", ()
 
 test("a field in a closed part of the card, which has no width, moves none of the others", () => {
   assert.deepEqual(fieldPlace([{ room: 0, name: 0, box: 0 }, { room: 348, name: 60, box: 96 }]), { width: 96, below: false });
+});
+
+test("two README buttons fit side by side on a group inside a card, and still one on the narrowest phone", () => {
+  assert.equal(readmeWidth(348, false), 167);
+  assert.equal(readmeWidth(316, false), 316);
+  assert.equal(readmeWidth(316, true), 151);
+  assert.equal(readmeWidth(294, true), 140);
+  assert.equal(readmeWidth(264, true), 264);
 });

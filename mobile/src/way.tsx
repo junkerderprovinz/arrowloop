@@ -187,7 +187,7 @@ export function WaySwitch({
 }
 
 /**
- * The direction between a job's two side cards as one button on the rails that
+ * The direction between a job's two sides as one button on the rails that
  * join it to both, the web's JobWay link: a dot on the side files leave, an
  * arrow on the side they reach, and a tap moves on to the next of the three
  * answers. The button is grey with the arrow in the accent, since the screen's
@@ -315,8 +315,8 @@ function Land({ style, children }: { style: StyleProp<ViewStyle>; children: Reac
 
 const styles = StyleSheet.create({
   turned: { transform: [{ rotate: "90deg" }] },
-  // The rails reach across the page's gap to the cards above and below.
-  way: { alignItems: "center", marginVertical: -space.md },
+  // The rails reach across the card's gap to the sides above and below.
+  way: { alignItems: "center", marginVertical: -space.sm },
   rail: { width: 10, height: RAIL, alignItems: "center" },
   track: { position: "absolute", top: 0, bottom: 0, width: 2, borderRadius: 1, opacity: 0.45 },
   light: { position: "absolute", top: 0, width: 3, height: LIGHT, borderRadius: 2 },

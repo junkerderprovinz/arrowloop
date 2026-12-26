@@ -101,7 +101,6 @@ import {
   Page,
   InfoBubble,
   Pair,
-  README_GAP,
   ReadmeButton,
   ReadmeRow,
   Row,
@@ -111,6 +110,7 @@ import {
   useConfirmWindow,
   useTheme,
 } from "../ui";
+import { README_GAP } from "../layout";
 
 /**
  * The settings: on a phone the navigation, whose rows each open a page of

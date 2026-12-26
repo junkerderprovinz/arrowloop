@@ -77,7 +77,7 @@ import { chosenHue } from "./listGroups";
 import { animateNext, springOf, useConfirm, useMotion, useSystemReduced, type MotionIntensity } from "./motion";
 import { useShake } from "./useShake";
 import { arrivalDelay, arrivalSide, edgeReach } from "./motionNative";
-import { COLUMN, floatingInset, GUTTER, pageRoom, pageTop, panelWidth, titleRow } from "./layout";
+import { COLUMN, floatingInset, GUTTER, pageRoom, pageTop, panelWidth, README_GAP, README_W, readmeWidth, titleRow } from "./layout";
 import { revealScroll } from "./reveal";
 import { useFrame } from "./frame";
 import { accentLight, selectionOf, type Selection } from "./selection";
@@ -1619,11 +1619,6 @@ export function useConfirmWindow(): { ask: (ask: ConfirmAsk) => void; window: Re
   return { ask: setAsking, window: <ConfirmWindow ask={asking} onClose={() => setAsking(null)} /> };
 }
 
-/** The width of the README's own buttons. */
-export const README_W = 160;
-
-export const README_GAP = 13;
-
 /** A wordmark's height on a README button, 1.625rem, and on the name's line above a second line, scaled to 0.53. */
 export const WORDMARK = 26;
 const WORDMARK_ON_SUB = 14;
@@ -1639,8 +1634,8 @@ const ReadmeWidth = createContext<number | undefined>(undefined);
  */
 export function ReadmeRow({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const [room, setRoom] = useState(0);
-  const across = Math.max(1, Math.floor((room + README_GAP) / (README_W + README_GAP)));
-  const width = room ? Math.floor((room - README_GAP * (across - 1)) / across) : undefined;
+  const nested = useContext(OnWell);
+  const width = room ? readmeWidth(room, nested) : undefined;
   return (
     <View style={[styles.readmeRow, style]} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
       <ReadmeWidth.Provider value={width}>{children}</ReadmeWidth.Provider>
@@ -1698,6 +1693,8 @@ export function ReadmeButton({
 }) {
   const { p, corners } = useTheme();
   const width = useContext(ReadmeWidth) ?? README_W;
+  const tight = width < README_W && !wordmark && !roomy;
+  const well = useContext(OnWell);
   const press = usePress();
   const shaking = useShake();
   const swell = useConfirm();
@@ -1729,7 +1726,7 @@ export function ReadmeButton({
         art ? styles.readmeArt : null,
         {
           width,
-          backgroundColor: lit ? tile.color : p.surface2,
+          backgroundColor: lit ? tile.color : well ? p.surface3 : p.surface2,
           ...corners.pill,
           transform: [{ translateX: shaking.shift }, { scale: press.scale }, { scale: swell.scale }],
         },
@@ -1743,6 +1740,7 @@ export function ReadmeButton({
             style={[
               wordmark ? (shut || sub ? styles.readmeWordmarkOnSub : styles.readmeWordmark) : styles.readmeMark,
               roomy && !wordmark ? styles.readmeMarkRoomy : null,
+              tight ? styles.readmeMarkTight : null,
               wordmark && hint ? styles.readmeWordmarkHint : null,
               shut ? styles.readmeMarkShut : null,
             ]}
@@ -1753,6 +1751,7 @@ export function ReadmeButton({
             style={[
               styles.readmeName,
               roomy && !wordmark ? styles.readmeNameRoomy : null,
+              tight ? styles.readmeNameTight : null,
               wordmark ? styles.readmeNameAfterWordmark : null,
               hint ? styles.readmeNameHint : null,
             ]}
@@ -2656,6 +2655,8 @@ const styles = StyleSheet.create({
   readmeRoomy: { height: 70 },
   readmeMarkRoomy: { start: 16, top: 15, width: 48, height: 40 },
   readmeNameRoomy: { marginStart: 76 },
+  readmeMarkTight: { start: 10 },
+  readmeNameTight: { marginStart: 48, marginEnd: 8 },
   readmeNameTextRoomy: { fontSize: text.title },
   readmeMarkShut: { opacity: SHUT },
   // GlimStone's wordmark box: 0.875rem in, and centred on the button or, with

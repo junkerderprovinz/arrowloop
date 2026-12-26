@@ -250,6 +250,7 @@ export function JobEdit() {
   const nameRef = useRef<View>(null);
   const leftRef = useRef<View>(null);
   const rightRef = useRef<View>(null);
+  const modeRef = useRef<View>(null);
   const scheduleRef = useRef<View>(null);
   const quietRef = useRef<View>(null);
   const compareByRef = useRef<View>(null);
@@ -260,6 +261,7 @@ export function JobEdit() {
     name: nameRef,
     left: leftRef,
     right: rightRef,
+    mode: modeRef,
     schedule: scheduleRef,
     quiet: quietRef,
     compareBy: compareByRef,
@@ -372,39 +374,6 @@ export function JobEdit() {
       ) : null}
       <PairedFilesNotice />
 
-      {/* The way files go comes first, as in the web's window: the two sides
-          one above the other, and the direction between them pointing from
-          the one to the other. */}
-      <View ref={leftRef} collapsable={false}>
-        <SideCard
-          side={job.left}
-          name={sideName(job.left, t)}
-          remotes={remotes}
-          startOnPhone
-          error={reason("left")}
-          onChange={(left) => setSide({ left })}
-        />
-      </View>
-      <WayButton
-        value={way}
-        upper={upper}
-        lower={lower}
-        // A two-way job neither mirrors, moves nor waits for a file to age.
-        onChange={(direction) =>
-          set(direction === "both" ? { direction, mode: "sync", minAgeDays: undefined } : { direction, mode: job.mode ?? "sync" }, true)
-        }
-      />
-      <View ref={rightRef} collapsable={false}>
-        <SideCard
-          side={job.right}
-          name={sideName(job.right, t, "target")}
-          remotes={remotes}
-          startOnPhone={false}
-          error={reason("right")}
-          onChange={(right) => setSide({ right })}
-        />
-      </View>
-
       <Section title={t("phone.job")} hue={0}>
         <View ref={nameRef} collapsable={false}>
           <Field
@@ -423,13 +392,66 @@ export function JobEdit() {
           options={[
             { value: "", label: t("edit.groupNone") },
             ...groups.map((g) => ({ value: g.id, label: g.name })),
-            { value: NEW_GROUP, label: t("groups.add") },
+            { value: NEW_GROUP, label: t("groups.add"), glyph: "IconAdd" },
           ]}
           onChange={(group) => (group === NEW_GROUP ? setMaking({ id: newGroupId(), name: "" }) : set({ group: group || undefined }, true))}
         />
         <RowLabel>{t("edit.color")}</RowLabel>
         {/* Written after a pause, since the picker hands over every colour it passes. */}
         <HueRow value={job.color} onChange={(color) => set({ color })} />
+        {/* The sides stand one above the other, so the direction between them
+            points from the one to the other. */}
+        <View style={styles.sides}>
+          <View ref={leftRef} collapsable={false}>
+            <SideGroup
+              side={job.left}
+              name={sideName(job.left, t)}
+              remotes={remotes}
+              startOnPhone
+              error={reason("left")}
+              onChange={(left) => setSide({ left })}
+            />
+          </View>
+          <WayButton
+            value={way}
+            upper={upper}
+            lower={lower}
+            // A two-way job neither mirrors, moves nor waits for a file to age.
+            onChange={(direction) =>
+              set(direction === "both" ? { direction, mode: "sync", minAgeDays: undefined } : { direction, mode: job.mode ?? "sync" }, true)
+            }
+          />
+          <View ref={rightRef} collapsable={false}>
+            <SideGroup
+              side={job.right}
+              name={sideName(job.right, t, "target")}
+              remotes={remotes}
+              startOnPhone={false}
+              error={reason("right")}
+              onChange={(right) => setSide({ right })}
+            />
+          </View>
+        </View>
+        {way === "both" ? null : (
+          <View ref={modeRef} collapsable={false}>
+            {/* Each mode explains itself in its segment. Under its name in every
+                case, or the group above would move whenever the mode comes and goes. */}
+            <ChoiceRow
+              label={t("mode.label")}
+              full
+              hue={1}
+              value={job.mode ?? "sync"}
+              onChange={(mode) => set({ mode }, true)}
+              options={[
+                { value: "sync", label: t("mode.sync"), hint: t("mode.syncHint") },
+                { value: "once", label: t("mode.once"), hint: t("mode.onceHint") },
+                { value: "mirror", label: t("mode.mirror"), hint: t("mode.mirrorHint") },
+                { value: "move", label: t("mode.move"), hint: t("mode.moveHint") },
+              ]}
+            />
+            {reason("mode") ? <Refusal text={reason("mode") ?? ""} /> : null}
+          </View>
+        )}
         <View ref={scheduleRef} collapsable={false} style={styles.stack}>
           <Schedule
             label={t("edit.when")}
@@ -551,7 +573,7 @@ export function JobEdit() {
         </Card>
       </Disclosure>
 
-      {/* A two-way job has only one mode, so it shows the conflict rule instead. */}
+      {/* Only a two-way job can meet a conflict, and only a one-way job waits for a file to age. */}
       <Disclosure label={t("edit.foldConflicts")} open={opened.conflicts} onToggle={toggle("conflicts")}>
         <Card>
           {way === "both" ? (
@@ -562,23 +584,7 @@ export function JobEdit() {
               onChange={(newerWins) => set({ newerWins }, true)}
             />
           ) : (
-            <>
-              {/* Each mode explains itself in its segment. */}
-              <ChoiceRow
-                label={t("mode.label")}
-                bar
-                hue={1}
-                value={job.mode ?? "sync"}
-                onChange={(mode) => set({ mode }, true)}
-                options={[
-                  { value: "sync", label: t("mode.sync"), hint: t("mode.syncHint") },
-                  { value: "once", label: t("mode.once"), hint: t("mode.onceHint") },
-                  { value: "mirror", label: t("mode.mirror"), hint: t("mode.mirrorHint") },
-                  { value: "move", label: t("mode.move"), hint: t("mode.moveHint") },
-                ]}
-              />
-              <MinAgeField value={job.minAgeDays} onChange={(days, now) => set({ minAgeDays: days }, now)} />
-            </>
+            <MinAgeField value={job.minAgeDays} onChange={(days, now) => set({ minAgeDays: days }, now)} />
           )}
           <Toggle
             label={t("edit.trash")}
@@ -701,13 +707,13 @@ export function JobEdit() {
 }
 
 /**
- * One side of a job as a card: what it is, with the phone's glyph or the
- * target's logo as the target picker shows it, then where it lives, on this
- * phone or on a target, and the folder there. The folder stays typed, for a
- * target the picker cannot browse. The job keeps the side as the desktop
+ * One side of a job as a group on its card: what it is, with the phone's glyph
+ * or the target's logo as the target picker shows it, then where it lives, on
+ * this phone or on a target, and the folder there. The folder stays typed, for
+ * a target the picker cannot browse. The job keeps the side as the desktop
  * writes it, a path on the phone or `target:path`.
  */
-function SideCard({
+function SideGroup({
   side,
   name,
   remotes,
@@ -798,7 +804,7 @@ function SideCard({
   };
 
   return (
-    <Card>
+    <SubCard>
       <View style={styles.sideHead}>
         {mark === DEVICE ? (
           <Glyph name="IconPhone" color={p.textSub} size={22} />
@@ -856,7 +862,7 @@ function SideCard({
         }}
         onClose={() => setPicking(false)}
       />
-    </Card>
+    </SubCard>
   );
 }
 
@@ -1035,7 +1041,7 @@ function TakesNothing() {
 const MARK_W = 32;
 const MARK_H = 25;
 
-/** The logo's box in a side card's head. */
+/** The logo's box in a side's head. */
 const MARK = 28;
 
 /**
@@ -1318,6 +1324,7 @@ export function Schedule({
       {state.mode === "cron" ? (
         <Field
           label={t("schedule.cron")}
+          short
           value={cron}
           onChange={(text) => {
             setCron(text);
@@ -1354,6 +1361,7 @@ function DayChip({ label, on, onPress }: { label: string; on: boolean; onPress: 
 const styles = StyleSheet.create({
   sideHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
   sideName: { flex: 1, fontSize: text.title, fontWeight: "600" },
+  sides: { gap: space.sm, marginVertical: space.sm },
   stack: { gap: space.sm },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: space.xs },
   note: { fontSize: text.subline },

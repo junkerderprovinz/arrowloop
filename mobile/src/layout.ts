@@ -150,6 +150,21 @@ export function floatingInset(frame: { wide: boolean; width: number; fill?: bool
 /** The least room between a field's name and the box beside it. */
 export const FIELD_GAP = 12;
 
+/** The width of the README's own buttons. */
+export const README_W = 160;
+
+export const README_GAP = 13;
+
+/** The narrowest a README button gets on a group inside a card, where two at full width have no room. */
+const README_NESTED = 136;
+
+/** How wide each README button of a row is: as many across as fit, sharing the row between them. */
+export function readmeWidth(room: number, nested: boolean): number {
+  const least = nested ? README_NESTED : README_W;
+  const across = Math.max(1, Math.floor((room + README_GAP) / (least + README_GAP)));
+  return Math.floor((room - README_GAP * (across - 1)) / across);
+}
+
 /** What a short field needs on one line, and the room its row has. */
 export interface FieldSize {
   room: number;

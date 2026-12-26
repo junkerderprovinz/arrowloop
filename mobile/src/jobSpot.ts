@@ -1,5 +1,5 @@
 /** The parts of the job form a refusal can point at. */
-export type Spot = "name" | "left" | "right" | "schedule" | "quiet" | "compareBy" | "modWindow" | "reconnect" | "exclude";
+export type Spot = "name" | "left" | "right" | "mode" | "schedule" | "quiet" | "compareBy" | "modWindow" | "reconnect" | "exclude";
 
 /** The parts of the job screen under its job card, each opening on its own. */
 export type Fold = "what" | "how" | "conflicts" | "timing" | "brakes" | "usual";
@@ -24,6 +24,7 @@ export function foldOf(spot: Spot): Fold | undefined {
 export function spotOf(message: string): Spot {
   if (/no name|jobs are both called/i.test(message)) return "name";
   if (/schedule|watch/i.test(message)) return "schedule";
+  if (/\bsays mode\b/i.test(message)) return "mode";
   if (/quietPeriod/i.test(message)) return "quiet";
   if (/compareBy/i.test(message)) return "compareBy";
   if (/modWindow/i.test(message)) return "modWindow";
