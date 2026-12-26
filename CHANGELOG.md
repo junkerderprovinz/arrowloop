@@ -21,6 +21,7 @@ The full notes for each release are in
 - **The arrow decides the way.** Click it to send a file the other way. On the phone, tapping it once more leaves the file out of this run.
 - **The buttons stay at the bottom.** The ones for the whole list and Run are always in reach, however long the list is.
 - **The job window has four groups instead of up to seven.** Everything about what gets synced stands together, and so does everything about how. The VPN choice only shows once you have set up a VPN ([#408](https://github.com/junkerderprovinz/arrowloop/issues/408), [#409](https://github.com/junkerderprovinz/arrowloop/issues/409), [#410](https://github.com/junkerderprovinz/arrowloop/issues/410)).
+- **A job reads from top to bottom.** Name, group and color come first, then the two sides with the direction between them, then the mode and the schedule. The mode used to hide in one of the groups further down. It's the same in the browser and on the phone.
 - **Deleting asks on the button itself.** The first click turns it red, the second one deletes, and no extra window opens for a plain question.
 - **The phone's navigation bar follows the theme.** Its buttons stay readable when ArrowLoop and your phone don't use the same one.
 - **Settings stay readable on a wide screen.** They grow to 1100 px and leave the rest free, so a switch stands near its name. Lists still use the whole width. Thanks to @danpeig for the idea ([#405](https://github.com/junkerderprovinz/arrowloop/issues/405)).
