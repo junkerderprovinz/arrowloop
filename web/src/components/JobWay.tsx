@@ -219,7 +219,7 @@ function SideCard({
   const folder = target === undefined ? path : path.slice(target.length + 1)
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col *:flex-1 rtl:[direction:rtl]">
+    <div className="al-way-side flex min-w-0 flex-1 flex-col *:flex-1 rtl:[direction:rtl]">
       <SubCard title={label}>
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-3">
           <span className="flex min-w-0 flex-[1_1_10rem] items-center gap-4">

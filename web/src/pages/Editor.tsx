@@ -440,8 +440,6 @@ export function JobForm({
     : []
   const direction: Direction = job.direction ?? 'both'
   const [making, setMaking] = useState<JobGroup | null>(null)
-  // Cleared, the colour of a job without a group stays in reach until the window closes.
-  const [hadColor] = useState(!!job.color)
   // One set back to the engine's own stays in view until the window closes.
   const [hadTolerance] = useState(() => ownTolerance(job.modWindow))
   const tolerance = hadTolerance || ownTolerance(job.modWindow)
@@ -478,11 +476,9 @@ export function JobForm({
             {t('edit.nameTaken')}
           </p>
         )}
-        {(job.group || job.color || hadColor) && (
-          <FieldRow label={t('edit.color')}>
-            <HueChoice value={job.color} onChange={(color) => patch({ color })} label={t('edit.color')} text={hues} />
-          </FieldRow>
-        )}
+        <FieldRow label={t('edit.color')}>
+          <HueChoice value={job.color} onChange={(color) => patch({ color })} label={t('edit.color')} text={hues} />
+        </FieldRow>
         {sides}
         {/* The mode exists only once one side is the source. */}
         {direction !== 'both' && (

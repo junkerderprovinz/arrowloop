@@ -60,17 +60,8 @@ describe('the job part of the window', () => {
     expect(screen.queryByRole('tablist', { name: en['mode.label'] })).toBeNull()
   })
 
-  it('offers a colour once the job is in a group', () => {
-    const { rerender } = render(<JobForm job={{ ...photos, group: undefined }} remotes={[]} added={false} patch={vi.fn()} />)
-    expect(screen.queryByRole('radiogroup', { name: en['edit.color'] })).toBeNull()
-    rerender(<JobForm job={photos} remotes={[]} added={false} patch={vi.fn()} />)
-    expect(screen.getByRole('radiogroup', { name: en['edit.color'] })).toBeTruthy()
-  })
-
-  it('keeps the colour of a job without a group in reach until the window closes', () => {
-    const alone = { ...photos, group: undefined }
-    const { rerender } = render(<JobForm job={{ ...alone, color: 'teal' }} remotes={[]} added={false} patch={vi.fn()} />)
-    rerender(<JobForm job={alone} remotes={[]} added={false} patch={vi.fn()} />)
+  it('offers a colour to a job without a group too', () => {
+    render(<JobForm job={{ ...photos, group: undefined }} remotes={[]} added={false} patch={vi.fn()} />)
     expect(screen.getByRole('radiogroup', { name: en['edit.color'] })).toBeTruthy()
   })
 

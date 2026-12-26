@@ -151,6 +151,11 @@ body {
   transform-origin: center top;
 }
 
+/* A side is one narrow box, so its folder field fills the box. */
+.al-way-side .glim-field--wide {
+  width: 100%;
+}
+
 @keyframes al-way-grow {
   from { scale: var(--way-grow); rotate: 1deg; }
   to { scale: none; rotate: none; }
