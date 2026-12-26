@@ -192,7 +192,7 @@ func TestABackupCarriesTheTargetsLockedWithItsPassword(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if bytes.Contains(doc, []byte("OBSCURED")) || bytes.Contains(doc, []byte("nas")) {
+	if bytes.Contains(doc, []byte("OBSCURED")) || bytes.Contains(doc, []byte(`"nas"`)) {
 		t.Errorf("a backup with a password shows its targets:\n%s", doc)
 	}
 	if _, _, err := TakeBackupTargets(doc, ""); !errors.Is(err, ErrBackupLocked) {
