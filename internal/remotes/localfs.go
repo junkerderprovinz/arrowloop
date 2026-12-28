@@ -47,10 +47,14 @@ type localFs struct {
 	root     string
 	enc      encoder.MultiEncoder
 	features rclonefs.Features
+	notify   func(string)
 }
 
 func newLocalFs(inner rclonefs.Fs, root string, enc encoder.MultiEncoder) *localFs {
 	f := &localFs{Fs: inner, root: root, enc: enc, features: *inner.Features()}
+	if socket := os.Getenv("ARROWLOOP_MEDIA_SOCKET"); socket != "" {
+		f.notify = func(path string) { notifyMedia(socket, path) }
+	}
 	was := f.features
 	f.features.PutStream = f.Put
 	// Without it rclone moves a folder file by file, and each file is checked.
@@ -66,7 +70,12 @@ func newLocalFs(inner rclonefs.Fs, root string, enc encoder.MultiEncoder) *local
 		if err := f.check(remote); err != nil {
 			return nil, err
 		}
-		return f.object(was.Move(ctx, o.Object, remote))
+		result, err := was.Move(ctx, o.Object, remote)
+		if err == nil {
+			o.fs.mediaChanged(o.Remote())
+			f.mediaChanged(remote)
+		}
+		return f.object(result, err)
 	}
 	if was.Copy != nil {
 		f.features.Copy = func(ctx context.Context, src rclonefs.Object, remote string) (rclonefs.Object, error) {
@@ -77,7 +86,11 @@ func newLocalFs(inner rclonefs.Fs, root string, enc encoder.MultiEncoder) *local
 			if err := f.check(remote); err != nil {
 				return nil, err
 			}
-			return f.object(was.Copy(ctx, o.Object, remote))
+			result, err := was.Copy(ctx, o.Object, remote)
+			if err == nil {
+				f.mediaChanged(remote)
+			}
+			return f.object(result, err)
 		}
 	}
 	f.features.MkdirMetadata = func(ctx context.Context, dir string, metadata rclonefs.Metadata) (rclonefs.Directory, error) {
@@ -90,7 +103,11 @@ func newLocalFs(inner rclonefs.Fs, root string, enc encoder.MultiEncoder) *local
 		if err := f.check(remote); err != nil {
 			return nil, err
 		}
-		return was.OpenWriterAt(ctx, remote, size)
+		w, err := was.OpenWriterAt(ctx, remote, size)
+		if err != nil || f.notify == nil {
+			return w, err
+		}
+		return &mediaWriter{w, f, remote}, nil
 	}
 	return f
 }
@@ -145,7 +162,11 @@ func (f *localFs) Put(ctx context.Context, in io.Reader, src rclonefs.ObjectInfo
 	if err := f.check(src.Remote()); err != nil {
 		return nil, err
 	}
-	return f.object(f.Fs.Put(ctx, in, src, options...))
+	result, err := f.Fs.Put(ctx, in, src, options...)
+	if err == nil {
+		f.mediaChanged(src.Remote())
+	}
+	return f.object(result, err)
 }
 
 func (f *localFs) Mkdir(ctx context.Context, dir string) error {
@@ -177,14 +198,22 @@ func (o *localObject) Update(ctx context.Context, in io.Reader, src rclonefs.Obj
 	if err := o.check(); err != nil {
 		return err
 	}
-	return o.Object.Update(ctx, in, src, options...)
+	err := o.Object.Update(ctx, in, src, options...)
+	if err == nil {
+		o.fs.mediaChanged(o.Remote())
+	}
+	return err
 }
 
 func (o *localObject) Remove(ctx context.Context) error {
 	if err := o.check(); err != nil {
 		return err
 	}
-	return o.Object.Remove(ctx)
+	err := o.Object.Remove(ctx)
+	if err == nil {
+		o.fs.mediaChanged(o.Remote())
+	}
+	return err
 }
 
 func (o *localObject) SetModTime(ctx context.Context, t time.Time) error {

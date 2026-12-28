@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.database.Cursor
+import android.media.MediaScannerConnection
 import android.net.LocalServerSocket
 import android.net.LocalSocket
 import android.net.Uri
@@ -14,6 +15,7 @@ import android.os.Process
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import android.util.Log
+import android.webkit.MimeTypeMap
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedInputStream
@@ -22,6 +24,7 @@ import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
@@ -119,11 +122,13 @@ object Docs {
         Engine.restart(context)
     }
 
-    /** The variable that makes the engine offer the Apps target; empty without folders. */
+    // The local backend uses the same UID-checked socket even without SAF grants.
+    private val socketId = java.util.UUID.randomUUID()
+
+    /** Only offer the Apps target when we have shared folders. */
     @Synchronized
     fun environment(context: Context): Map<String, String> {
-        if (folders(context).isEmpty()) return emptyMap()
-        val name = "${context.packageName}.docs"
+        val name = "${context.packageName}.docs.$socketId"
         if (server == null) {
             server = try {
                 listen(context.applicationContext, name)
@@ -134,7 +139,10 @@ object Docs {
         }
         // Go reads a leading @ as Linux's abstract namespace, where Android's
         // local sockets live.
-        return mapOf("ARROWLOOP_DOCS_SOCKET" to "@$name")
+        return buildMap {
+            put("ARROWLOOP_MEDIA_SOCKET", "@$name")
+            if (folders(context).isNotEmpty()) put("ARROWLOOP_DOCS_SOCKET", "@$name")
+        }
     }
 
     private fun listen(context: Context, name: String): LocalServerSocket {
@@ -164,6 +172,31 @@ object Docs {
 
     private fun denied(what: String) = Refusal("denied", what)
 
+    private val pending = mutableSetOf<String>()
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+
+    private fun scanMedia(context: Context, path: String) {
+        val file = File(path)
+        val type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase())
+        if (type?.substringBefore('/') !in setOf("image", "video", "audio")) return
+        // Missing paths let MediaStore retire a deleted or renamed file.
+        val canonical = file.canonicalPath
+        if (!canonical.startsWith("/storage/") || file.isDirectory) return
+        handler.post {
+            if (pending.add(canonical) && pending.size == 1) {
+                handler.postDelayed({
+                    val paths = pending.toTypedArray()
+                    pending.clear()
+                    try {
+                        MediaScannerConnection.scanFile(context, paths, null, null)
+                    } catch (e: RuntimeException) {
+                        Log.w(TAG, "media scan unavailable", e)
+                    }
+                }, 500)
+            }
+        }
+    }
+
     private fun answer(context: Context, conn: LocalSocket) {
         // Every app on the phone can reach the abstract namespace.
         if (conn.peerCredentials.uid != Process.myUid()) return
@@ -171,6 +204,11 @@ object Docs {
         val output = BufferedOutputStream(conn.outputStream)
         val request = JSONObject(readLine(input))
         val op = request.getString("op")
+        // One-way notification. Never run the SAF or unlock logic for a local path.
+        if (op == "scan") {
+            scanMedia(context, request.getString("path"))
+            return
+        }
         val reply = JSONObject()
         var body: InputStream? = null
         try {
