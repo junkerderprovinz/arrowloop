@@ -16,7 +16,7 @@ const otherForm: Record<string, string> = {
   he: 'לכם שלכם אתכם אתם בחרו לחצו משלכם',
   hi: 'तुम तुम्हारा तुम्हारी तुम्हारे तुम्हें चुनो करो खोलो',
   hr: 'vas vam vaš vaša vaše vaši vašem možete želite odaberite unesite',
-  hu: 'ön önt önnek önök válasszon kattintson próbálja jelszavát',
+  hu: 'ön önt önnek önök válasszon kattintson próbálja',
   id: 'kamu kau ponselmu',
   it: 'vostro vostra vostri vostre scelga inserisca',
   lt: 'jūs jūsų jums galite norite pasirinkite įveskite',
@@ -26,12 +26,12 @@ const otherForm: Record<string, string> = {
   pl: 'państwo państwa możecie wybierzcie',
   pt: 'você vocês selecione introduza arraste compare recarregue',
   ro: 'dumneavoastră dvs puteți doriți alegeți introduceți',
-  ru: 'ты тебя тебе твой твоя твоё твои твоего твоей твоих можешь хочешь выбери введи',
+  ru: 'ты тебя тебе твой твоя твоё твою твои твоего твоей твоих можешь хочешь выбери введи',
   sk: 'vás vám váš vaša vaše vaši vašej vášho môžete chcete vyberte zadajte',
   sl: 'vas vam vaš vaša vaše želite izberite vnesite',
   sr: 'вас вам ваш ваша ваше ваши можете желите изаберите унесите',
   tr: 'sizin sizi istiyorsanız isterseniz seçin',
-  uk: 'ти тебе тобі твій твоя твоє твої твого твоєї твоїх можеш хочеш вибери введи',
+  uk: 'ти тебе тобі твій твоя твоє твою твої твого твоєї твоїх можеш хочеш вибери введи',
 }
 
 /** The words of the other form in a text, in the order they appear. */
