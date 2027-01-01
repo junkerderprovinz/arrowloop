@@ -5243,6 +5243,8 @@
     height: 100cqh;
     margin-bottom: -100cqh;
     overflow: hidden;
+    /* A drag moves the picture, so the browser may not take it for scrolling. */
+    touch-action: pinch-zoom;
   }
   .glim-signin-scene-canvas {
     display: block;
@@ -5285,7 +5287,10 @@
     background: none;
     border: 0;
     box-shadow: none;
+    /* On a narrow page the card's empty part lies over the picture. */
+    pointer-events: none;
   }
+  .glim-signin[data-scene]:not(.glim-signin-opening) .glim-signin-card > * { pointer-events: auto; }
   .glim-signin[data-scene] .glim-signin-head { align-items: flex-start; }
   .glim-signin[data-scene] .glim-signin-logo { display: none; }
   /* A long name runs on into the free edge of the page before it wraps. */

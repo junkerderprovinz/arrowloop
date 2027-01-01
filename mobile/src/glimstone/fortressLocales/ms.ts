@@ -28,7 +28,7 @@ export const ms: FortressText = {
     no_ui: "Apl ini tiada halaman untuk dibuka.",
     ui_no_login: "Apl ini perlu kemas kini sebelum boleh dibuka dari sini.",
     busy: "Apl sedang sibuk. Cuba lagi sebentar nanti.",
-    removed: "Apl ini sudah dikeluarkan dari kubu kamu.",
+    removed: "Apl ini sudah dikeluarkan dari kubu anda.",
     closed: "Halaman ini sudah ditutup. Buka semula dari kad apl.",
     too_large: "Ini terlalu besar untuk dibuka dari jauh. Buka di rumah saja.",
     failed: "Apl menghantar sesuatu yang tidak boleh dipaparkan di sini.",
