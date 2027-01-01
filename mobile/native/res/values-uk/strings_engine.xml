@@ -40,10 +40,10 @@
     <string name="failure_volume_left">Диск лівої сторони не під\'єднано.</string>
     <string name="failure_volume_right">Диск правої сторони не під\'єднано.</string>
     <string name="failure_unreachable">Не вдалося зв\'язатися з сервером.</string>
-    <string name="failure_sign_in">Не вдалося увійти. Перевір ім\'я користувача, пароль або ключ.</string>
-    <string name="failure_sign_in_not_renewed">Постачальник не поновив вхід. Відкрий призначення, увійди знову, потім перевір і збережи його. Якщо в призначення є власні ID клієнта й секрет клієнта, це має бути та пара, з якою створено токен.</string>
+    <string name="failure_sign_in">Не вдалося увійти. Перевірте ім\'я користувача, пароль або ключ.</string>
+    <string name="failure_sign_in_not_renewed">Постачальник не поновив вхід. Відкрийте призначення, увійдіть знову, потім перевірте і збережіть його. Якщо в призначення є власні ID клієнта й секрет клієнта, це має бути та пара, з якою створено токен.</string>
     <string name="failure_permission">Доступ заборонено: обліковий запис не може там читати чи записувати.</string>
-    <string name="failure_no_file_access">ArrowLoop не може читати папки на цьому телефоні. Увімкніть «Доступ до файлів» у розділі Налаштування.</string>
+    <string name="failure_no_file_access">ArrowLoop не може читати теки на цьому телефоні. Увімкніть «Доступ до файлів» у розділі Налаштування.</string>
     <string name="failure_not_found">Теки, потрібної завданню, не існує.</string>
     <string name="failure_not_found_path">Теки %1$s не існує.</string>
     <string name="failure_quota">Сховище заповнене: його квоту вичерпано.</string>
@@ -79,8 +79,8 @@
     <string name="notify_syncing">Синхронізація: %1$s</string>
     <string name="notify_queued">Чекає, доки завершиться інше завдання.</string>
     <string name="notify_speed">%1$s/s</string>
-    <string name="failure_folder_locked">Спільна тека %1$s заблокована в застосунку, який її надає, тож нічого не змінено. Розблокуй її, і завдання запуститься знову.</string>
+    <string name="failure_folder_locked">Спільна тека %1$s заблокована в застосунку, який її надає, тож нічого не змінено. Розблокуйте її, і завдання запуститься знову.</string>
     <string name="notify_locked">Теку %1$s заблоковано</string>
-    <string name="notify_locked_why">ArrowLoop не може дістатися до цієї спільної теки, доки вона заблокована. Торкнися, щоб розблокувати її, і завдання, яким вона потрібна, запустяться знову.</string>
+    <string name="notify_locked_why">ArrowLoop не може дістатися до цієї спільної теки, доки вона заблокована. Торкніться, щоб розблокувати її, і завдання, яким вона потрібна, запустяться знову.</string>
     <string name="notify_unlock">Розблокувати</string>
 </resources>

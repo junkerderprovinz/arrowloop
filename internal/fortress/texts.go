@@ -762,7 +762,7 @@ var texts = map[string]map[string]string{
 		"need.unusual":     "{job} melakukan sesuatu yang tidak biasa pada proses terakhirnya.",
 		"need.differs":     "{job}: kedua sisi masih berbeda setelah pemeriksaan ({count}).",
 		"need.damaged":     "{job}: pemeriksaan menemukan file yang rusak ({count}).",
-		"need.waiting":     "{job}: ada penghapusan yang menunggumu ({count}).",
+		"need.waiting":     "{job}: ada penghapusan yang menunggu Anda ({count}).",
 		"need.left":        "{job} menunda berkas untuk nanti ({count}).",
 		"need.failed":      "Proses terakhir {job} gagal.",
 		"log.done":         "{job} berjalan dan memindahkan perubahan.",

@@ -423,7 +423,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Keduanya',
     'phone.startRevoke': 'Cabut izin otomatisasi',
     'phone.startRevokeHint': 'Aplikasi seperti Tasker boleh memulai tugas yang Anda pilih untuknya. Ini mencabut izin dari semuanya. Pilih lagi di setiap aplikasi yang harus tetap berjalan.',
-    'phone.lockSceneHint': 'Yang kamu lihat selama aplikasi terkunci.',
+    'phone.lockSceneHint': 'Yang Anda lihat selama aplikasi terkunci.',
     'phone.autoCheckHint': 'Sebulan sekali ArrowLoop membaca semua berkas di setiap tugas dan membandingkan kedua salinannya. Anda mendapat pesan jika salah satunya rusak atau tidak dapat dibaca, dan tidak ada yang diubah. Tidak ada yang diunduh dari cloud untuk ini. Banyak cloud memberikan checksum untuk setiap berkas, semacam sidik jari dari isinya. Jika tidak ada, ArrowLoop hanya membandingkan ukuran dan waktu, dan melewatkan kerusakan yang tidak mengubah keduanya. Ponsel ini hanya memeriksa saat sedang mengisi daya dan terhubung ke wifi.',
   },
   is: {

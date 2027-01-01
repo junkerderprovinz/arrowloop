@@ -7,7 +7,7 @@
     <string name="channel_failed">Neuspjela izvođenja</string>
     <string name="channel_failed_why">Zakazano izvođenje koje nije završilo, i zašto. Sinkronizacija koja tiho ne uspije gora je od one koja ne uspije glasno.</string>
     <string name="channel_anomaly">Anomalije</string>
-    <string name="channel_anomaly_why">Zadatak koji sigurnosna kočnica zadržava dok ne odlučite te napomene o zadatku koji stalno ne uspijeva, kasni ili se izveo neuobičajeno.</string>
+    <string name="channel_anomaly_why">Zadatak koji sigurnosna kočnica zadržava dok ne odlučiš te napomene o zadatku koji stalno ne uspijeva, kasni ili se izveo neuobičajeno.</string>
     <string name="notify_running">ArrowLoop radi</string>
     <string name="notify_running_why">Spreman za sinkronizaciju i može nastaviti dok je zaslon isključen.</string>
     <string name="notify_stop">Zaustavi</string>
@@ -18,12 +18,12 @@
     <string name="notify_failed">Sinkronizacija nije uspjela</string>
     <string name="notify_failed_no_engine">Pogon se nije pokrenuo. Otvori ArrowLoop jednom i pogledaj karticu Pogon sinkronizacije.</string>
     <string name="notify_failed_conditions">Pogon nije na vrijeme dobio uvjete baterije i mreže. Sljedeće buđenje pokušat će ponovno.</string>
-    <string name="notify_failed_cut">Android je zaustavio izvođenje prije nego što je završilo. Isključite optimizaciju baterije za ArrowLoop kako bi izvođenja u pozadini dobila više vremena.</string>
+    <string name="notify_failed_cut">Android je zaustavio izvođenje prije nego što je završilo. Isključi optimizaciju baterije za ArrowLoop kako bi izvođenja u pozadini dobila više vremena.</string>
     <string name="notify_gone">Zadatak „%1$s“ ne dopire do svog poslužitelja</string>
-    <string name="notify_gone_why">Posljednja sinkronizacija bila je %1$s i od tada poslužitelj ne odgovara. Provjerite je li uključen i je li adresa u zadatku još uvijek ispravna. Ako je telefon samo izvan mreže poslužitelja, ne trebate ništa činiti: zadatak se ponovno sinkronizira čim poslužitelj odgovori.</string>
+    <string name="notify_gone_why">Posljednja sinkronizacija bila je %1$s i od tada poslužitelj ne odgovara. Provjeri je li uključen i je li adresa u zadatku još uvijek ispravna. Ako je telefon samo izvan mreže poslužitelja, ne trebaš ništa činiti: zadatak se ponovno sinkronizira čim poslužitelj odgovori.</string>
     <string name="notify_held">Zadatak „%1$s“ je zadržan</string>
     <string name="notify_note">Napomena o zadatku „%1$s“</string>
-    <string name="notify_held_why">%1$s. Otvorite ArrowLoop i odlučite pod Anomalije.</string>
+    <string name="notify_held_why">%1$s. Otvori ArrowLoop i odluči pod Anomalije.</string>
     <string name="anomaly_delete">Izvođenje bi izbrisalo većinu datoteka</string>
     <string name="anomaly_change">Izvođenje bi prebrisalo većinu datoteka</string>
     <string name="anomaly_empty">Jedna strana ne prikazuje nijednu datoteku</string>

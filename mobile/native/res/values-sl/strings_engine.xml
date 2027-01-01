@@ -7,7 +7,7 @@
     <string name="channel_failed">Neuspeli zagoni</string>
     <string name="channel_failed_why">Načrtovani zagon, ki se ni končal, in zakaj. Sinhronizacija, ki tiho spodleti, je slabša od tiste, ki spodleti glasno.</string>
     <string name="channel_anomaly">Anomalije</string>
-    <string name="channel_anomaly_why">Opravilo, ki ga varnostna zavora zadrži, dokler se ne odločite, in opombe o opravilu, ki vedno znova spodleti, zamuja ali se je izvedlo nenavadno.</string>
+    <string name="channel_anomaly_why">Opravilo, ki ga varnostna zavora zadrži, dokler se ne odločiš, in opombe o opravilu, ki vedno znova spodleti, zamuja ali se je izvedlo nenavadno.</string>
     <string name="notify_running">ArrowLoop teče</string>
     <string name="notify_running_why">Pripravljen na sinhronizacijo in lahko nadaljuje tudi z ugasnjenim zaslonom.</string>
     <string name="notify_stop">Ustavi</string>
@@ -18,12 +18,12 @@
     <string name="notify_failed">Usklajevanje ni uspelo</string>
     <string name="notify_failed_no_engine">Pogon se ni zagnal. Enkrat odpri ArrowLoop in poglej kartico Pogon za usklajevanje.</string>
     <string name="notify_failed_conditions">Pogon ni pravočasno dobil pogojev baterije in omrežja. Naslednje bujenje bo poskusilo znova.</string>
-    <string name="notify_failed_cut">Android je ustavil zagon, preden se je končal. Izklopite optimizacijo baterije za ArrowLoop, da bodo zagoni v ozadju imeli več časa.</string>
+    <string name="notify_failed_cut">Android je ustavil zagon, preden se je končal. Izklopi optimizacijo baterije za ArrowLoop, da bodo zagoni v ozadju imeli več časa.</string>
     <string name="notify_gone">Opravilo „%1$s“ ne doseže svojega strežnika</string>
-    <string name="notify_gone_why">Zadnja sinhronizacija je bila %1$s in od takrat strežnik ne odgovarja. Preverite, ali je vklopljen in ali je naslov v opravilu še pravilen. Če je telefon le zunaj strežnikovega omrežja, ni treba storiti ničesar: opravilo se bo znova sinhroniziralo, takoj ko strežnik odgovori.</string>
+    <string name="notify_gone_why">Zadnja sinhronizacija je bila %1$s in od takrat strežnik ne odgovarja. Preveri, ali je vklopljen in ali je naslov v opravilu še pravilen. Če je telefon le zunaj strežnikovega omrežja, ni treba storiti ničesar: opravilo se bo znova sinhroniziralo, takoj ko strežnik odgovori.</string>
     <string name="notify_held">Opravilo „%1$s“ je zadržano</string>
     <string name="notify_note">Opomba o opravilu „%1$s“</string>
-    <string name="notify_held_why">%1$s. Odprite ArrowLoop in se odločite pod Anomalije.</string>
+    <string name="notify_held_why">%1$s. Odpri ArrowLoop in se odloči pod Anomalije.</string>
     <string name="anomaly_delete">Zagon bi izbrisal večino datotek</string>
     <string name="anomaly_change">Zagon bi prepisal večino datotek</string>
     <string name="anomaly_empty">Ena stran ne prikazuje nobene datoteke</string>

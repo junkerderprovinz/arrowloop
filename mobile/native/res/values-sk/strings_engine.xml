@@ -7,7 +7,7 @@
     <string name="channel_failed">Neúspešné behy</string>
     <string name="channel_failed_why">Plánovaný beh, ktorý sa nedokončil, a prečo. Synchronizácia, ktorá zlyhá potichu, je horšia než tá, ktorá zlyhá nahlas.</string>
     <string name="channel_anomaly">Anomálie</string>
-    <string name="channel_anomaly_why">Úloha, ktorú bezpečnostná brzda drží, kým nerozhodnete, a poznámky k úlohe, ktorá opakovane zlyháva, je po termíne alebo prebehla nezvyčajne.</string>
+    <string name="channel_anomaly_why">Úloha, ktorú bezpečnostná brzda drží, kým nerozhodneš, a poznámky k úlohe, ktorá opakovane zlyháva, je po termíne alebo prebehla nezvyčajne.</string>
     <string name="notify_running">ArrowLoop beží</string>
     <string name="notify_running_why">Pripravený synchronizovať a môže pokračovať aj pri vypnutej obrazovke.</string>
     <string name="notify_stop">Zastaviť</string>
@@ -18,12 +18,12 @@
     <string name="notify_failed">Synchronizácia zlyhala</string>
     <string name="notify_failed_no_engine">Jadro sa nespustilo. Otvor raz ArrowLoop a pozri sa na kartu Synchronizačné jadro.</string>
     <string name="notify_failed_conditions">Jadro nedostalo včas podmienky batérie a siete. Ďalšie prebudenie to skúsi znova.</string>
-    <string name="notify_failed_cut">Android zastavil beh skôr, než sa dokončil. Vypnite optimalizáciu batérie pre ArrowLoop, aby behy na pozadí mali viac času.</string>
+    <string name="notify_failed_cut">Android zastavil beh skôr, než sa dokončil. Vypni optimalizáciu batérie pre ArrowLoop, aby behy na pozadí mali viac času.</string>
     <string name="notify_gone">„%1$s“ sa nedostane k svojmu serveru</string>
-    <string name="notify_gone_why">Posledná synchronizácia bola %1$s a odvtedy server neodpovedá. Skontrolujte, či je zapnutý a či je adresa v úlohe stále správna. Ak je telefón len mimo siete servera, netreba nič robiť: úloha sa znova zosynchronizuje, hneď ako server odpovie.</string>
+    <string name="notify_gone_why">Posledná synchronizácia bola %1$s a odvtedy server neodpovedá. Skontroluj, či je zapnutý a či je adresa v úlohe stále správna. Ak je telefón len mimo siete servera, netreba nič robiť: úloha sa znova zosynchronizuje, hneď ako server odpovie.</string>
     <string name="notify_held">„%1$s“ je pozdržaná</string>
     <string name="notify_note">Poznámka k úlohe „%1$s“</string>
-    <string name="notify_held_why">%1$s. Otvorte ArrowLoop a rozhodnite v časti Anomálie.</string>
+    <string name="notify_held_why">%1$s. Otvor ArrowLoop a rozhodni v časti Anomálie.</string>
     <string name="anomaly_delete">Beh by vymazal väčšinu súborov</string>
     <string name="anomaly_change">Beh by prepísal väčšinu súborov</string>
     <string name="anomaly_empty">Jedna strana nezobrazuje žiadny súbor</string>
@@ -43,7 +43,7 @@
     <string name="failure_sign_in">Prihlásenie zlyhalo. Skontroluj používateľské meno, heslo alebo kľúč.</string>
     <string name="failure_sign_in_not_renewed">Poskytovateľ neobnovil prihlásenie. Otvor cieľ, prihlás sa znova, potom ho otestuj a ulož. Ak má cieľ vlastné ID klienta a tajomstvo klienta, musí to byť dvojica, s ktorou bol token vytvorený.</string>
     <string name="failure_permission">Prístup bol zamietnutý: účet tam nesmie čítať ani zapisovať.</string>
-    <string name="failure_no_file_access">ArrowLoop nesmie čítať priečinky v tomto telefóne. Zapnite „Prístup k súborom“ v časti Nastavenia.</string>
+    <string name="failure_no_file_access">ArrowLoop nesmie čítať priečinky v tomto telefóne. Zapni „Prístup k súborom“ v časti Nastavenia.</string>
     <string name="failure_not_found">Priečinok, ktorý úloha potrebuje, neexistuje.</string>
     <string name="failure_not_found_path">Priečinok %1$s neexistuje.</string>
     <string name="failure_quota">Úložisko je plné: jeho kvóta je vyčerpaná.</string>

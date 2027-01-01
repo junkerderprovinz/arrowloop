@@ -40,8 +40,8 @@
     <string name="failure_volume_left">Диск левой стороны не подключён.</string>
     <string name="failure_volume_right">Диск правой стороны не подключён.</string>
     <string name="failure_unreachable">Не удалось связаться с сервером.</string>
-    <string name="failure_sign_in">Не удалось войти. Проверь имя пользователя, пароль или ключ.</string>
-    <string name="failure_sign_in_not_renewed">Провайдер не продлил вход. Открой назначение, войди заново, затем проверь и сохрани его. Если у назначения свои ID клиента и секрет клиента, это должна быть та пара, с которой был создан токен.</string>
+    <string name="failure_sign_in">Не удалось войти. Проверьте имя пользователя, пароль или ключ.</string>
+    <string name="failure_sign_in_not_renewed">Провайдер не продлил вход. Откройте назначение, войдите заново, затем проверьте и сохраните его. Если у назначения свои ID клиента и секрет клиента, это должна быть та пара, с которой был создан токен.</string>
     <string name="failure_permission">Доступ запрещён: у учётной записи нет права читать или записывать там.</string>
     <string name="failure_no_file_access">ArrowLoop не может читать папки на этом телефоне. Включите «Доступ к файлам» в разделе Настройки.</string>
     <string name="failure_not_found">Папки, которая нужна заданию, не существует.</string>
@@ -79,8 +79,8 @@
     <string name="notify_syncing">Синхронизация: %1$s</string>
     <string name="notify_queued">Ждёт, пока завершится другое задание.</string>
     <string name="notify_speed">%1$s/s</string>
-    <string name="failure_folder_locked">Общая папка %1$s заблокирована в приложении, которое её предоставляет, поэтому ничего не изменилось. Разблокируй её, и задание запустится снова.</string>
+    <string name="failure_folder_locked">Общая папка %1$s заблокирована в приложении, которое её предоставляет, поэтому ничего не изменилось. Разблокируйте её, и задание запустится снова.</string>
     <string name="notify_locked">Папка %1$s заблокирована</string>
-    <string name="notify_locked_why">ArrowLoop не может получить доступ к этой общей папке, пока она заблокирована. Нажми, чтобы разблокировать её, и задания, которым она нужна, запустятся снова.</string>
+    <string name="notify_locked_why">ArrowLoop не может получить доступ к этой общей папке, пока она заблокирована. Нажмите, чтобы разблокировать её, и задания, которым она нужна, запустятся снова.</string>
     <string name="notify_unlock">Разблокировать</string>
 </resources>

@@ -66,9 +66,9 @@
     <string name="notify_start_unreachable">O motor não respondeu quando a tua automatização pediu um início. Abre o ArrowLoop uma vez e vê o cartão Motor de sincronização.</string>
 
     <string name="notify_preview">Pré-visualização de %1$s</string>
-    <string name="notify_list_left">Lendo o lado esquerdo</string>
-    <string name="notify_list_right">Lendo o lado direito</string>
-    <string name="notify_compare">Comparando os dois lados</string>
+    <string name="notify_list_left">A ler o lado esquerdo</string>
+    <string name="notify_list_right">A ler o lado direito</string>
+    <string name="notify_compare">A comparar os dois lados</string>
     <string name="notify_of">%1$s de %2$s</string>
     <string name="notify_about">%1$s de cerca de %2$s</string>
     <string name="notify_found">%1$s encontrados</string>

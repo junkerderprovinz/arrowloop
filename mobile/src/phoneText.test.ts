@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { otherAddress } from "../../web/src/lib/addressFormsForTests.ts";
 import { en as shared, SUPPORTED } from "../../web/src/lib/i18n.data.ts";
 import { en, phoneLocales } from "./phoneText.ts";
 import { translator } from "./translate.ts";
@@ -31,4 +32,10 @@ test("a phone sentence is translated like a shared one", () => {
   const t = translator({}, phoneLocales.de);
   assert.equal(t("stats.runs", { count: 3 }), "Läufe: 3");
   assert.equal(t("nav.conflicts"), "Conflicts");
+});
+
+test("the phone sentences keep the form of address of the shared ones", () => {
+  for (const [lang, table] of Object.entries(phoneLocales)) {
+    for (const [key, said] of Object.entries(table)) assert.deepEqual(otherAddress(lang, said), [], `${lang} ${key}`);
+  }
 });

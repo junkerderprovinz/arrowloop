@@ -7,7 +7,7 @@
     <string name="channel_failed">اجراهای ناموفق</string>
     <string name="channel_failed_why">یک اجرای زمان‌بندی‌شده که تمام نشد، و دلیل آن. همگام‌سازی‌ای که بی‌صدا شکست بخورد بدتر از آن است که با سروصدا شکست بخورد.</string>
     <string name="channel_anomaly">ناهنجاری‌ها</string>
-    <string name="channel_anomaly_why">کاری که یک ترمز ایمنی تا تصمیم شما نگه می‌دارد، و یادداشت‌ها درباره‌ی کاری که پیاپی شکست می‌خورد، عقب افتاده یا اجرای غیرعادی داشته است.</string>
+    <string name="channel_anomaly_why">کاری که یک ترمز ایمنی تا تصمیم تو نگه می‌دارد، و یادداشت‌ها درباره‌ی کاری که پیاپی شکست می‌خورد، عقب افتاده یا اجرای غیرعادی داشته است.</string>
     <string name="notify_running">ArrowLoop در حال اجراست</string>
     <string name="notify_running_why">آماده‌ی همگام‌سازی است و با صفحه‌ی خاموش هم می‌تواند ادامه دهد.</string>
     <string name="notify_stop">توقف</string>
@@ -18,12 +18,12 @@
     <string name="notify_failed">همگام‌سازی ناموفق بود</string>
     <string name="notify_failed_no_engine">موتور شروع نشد. یک بار ArrowLoop را باز کن و کارت موتور همگام‌سازی را ببین.</string>
     <string name="notify_failed_conditions">موتور شرایط باتری و شبکه را به‌موقع دریافت نکرد. بیدارشدن بعدی دوباره تلاش می‌کند.</string>
-    <string name="notify_failed_cut">Android اجرا را پیش از پایانش متوقف کرد. بهینه‌سازی باتری را برای ArrowLoop خاموش کنید تا اجراهای پس‌زمینه زمان بیشتری داشته باشند.</string>
+    <string name="notify_failed_cut">Android اجرا را پیش از پایانش متوقف کرد. بهینه‌سازی باتری را برای ArrowLoop خاموش کن تا اجراهای پس‌زمینه زمان بیشتری داشته باشند.</string>
     <string name="notify_gone">«%1$s» به سرورش نمی‌رسد</string>
-    <string name="notify_gone_why">آخرین همگام‌سازی در %1$s بود و سرور از آن زمان پاسخی نداده است. بررسی کنید که روشن باشد و نشانی در کار هنوز درست باشد. اگر گوشی فقط از شبکه‌ی سرور دور است، کاری لازم نیست: کار به‌محض پاسخ سرور دوباره همگام‌سازی می‌کند.</string>
+    <string name="notify_gone_why">آخرین همگام‌سازی در %1$s بود و سرور از آن زمان پاسخی نداده است. بررسی کن که روشن باشد و نشانی در کار هنوز درست باشد. اگر گوشی فقط از شبکه‌ی سرور دور است، کاری لازم نیست: کار به‌محض پاسخ سرور دوباره همگام‌سازی می‌کند.</string>
     <string name="notify_held">«%1$s» نگه داشته شده است</string>
     <string name="notify_note">یک یادداشت درباره‌ی «%1$s»</string>
-    <string name="notify_held_why">%1$s. ArrowLoop را باز کنید و در بخش ناهنجاری‌ها تصمیم بگیرید.</string>
+    <string name="notify_held_why">%1$s. ArrowLoop را باز کن و در بخش ناهنجاری‌ها تصمیم بگیر.</string>
     <string name="anomaly_delete">یک اجرا بیشتر فایل‌ها را حذف می‌کرد</string>
     <string name="anomaly_change">یک اجرا بیشتر فایل‌ها را بازنویسی می‌کرد</string>
     <string name="anomaly_empty">یک طرف هیچ فایلی نشان نمی‌دهد</string>
@@ -43,7 +43,7 @@
     <string name="failure_sign_in">ورود ناموفق بود. نام کاربری، گذرواژه یا کلید را بررسی کن.</string>
     <string name="failure_sign_in_not_renewed">ارائه‌دهنده ورود را تمدید نکرد. مقصد را باز کن، دوباره وارد شو، سپس آزمایشش کن و ذخیره‌اش کن. اگر مقصد شناسه کلاینت و رمز کلاینت خودش را دارد، باید همان جفتی باشند که توکن با آن ساخته شده است.</string>
     <string name="failure_permission">دسترسی رد شد: این حساب اجازه ندارد آنجا بخواند یا بنویسد.</string>
-    <string name="failure_no_file_access">ArrowLoop اجازه ندارد پوشه‌های این گوشی را بخواند. «دسترسی به فایل‌ها» را در تنظیمات روشن کنید.</string>
+    <string name="failure_no_file_access">ArrowLoop اجازه ندارد پوشه‌های این گوشی را بخواند. «دسترسی به فایل‌ها» را در تنظیمات روشن کن.</string>
     <string name="failure_not_found">پوشه‌ای که کار به آن نیاز دارد وجود ندارد.</string>
     <string name="failure_not_found_path">پوشهٔ %1$s وجود ندارد.</string>
     <string name="failure_quota">فضای ذخیره‌سازی پر است: سهمیه‌اش تمام شده است.</string>
