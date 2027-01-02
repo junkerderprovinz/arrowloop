@@ -19,6 +19,7 @@ ArrowLoop speaks to you in one tone per language. More than 20 translations mixe
 ## 🐛 Fixed
 
 - **The picture on the sign-in screen follows your finger.** In the browser it stopped after a short way, because the browser took the drag for scrolling. On the phone's lock screen it lagged far behind. Two fingers still zoom the page.
+- **Real-time jobs on a Mac keep noticing changes.** Now and then ArrowLoop missed changes inside a folder you had just created, or stopped noticing changes for the whole job after you deleted that folder again. It stayed that way until you restarted ArrowLoop.
 
 ## 🌐 Translations
 
