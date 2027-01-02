@@ -8,6 +8,22 @@ The full notes for each release are in
 [`.github/release-notes/`](.github/release-notes/) and on the
 [releases page](https://github.com/junkerderprovinz/arrowloop/releases).
 
+## 3.5.3 - 2027-01-02
+
+ArrowLoop keeps to one tone in every language, where more than 20 translations mixed polite and familiar. The picture on the sign-in screen follows your finger for as long as you drag it. There is nothing you have to do.
+
+## ⚡ Improved
+
+- **GlimStone 5.5.3** in the web interface and the phone app. The fix for the sign-in picture comes with it, and so do the corrected texts of the shared parts.
+
+## 🐛 Fixed
+
+- **The picture on the sign-in screen follows your finger.** In the browser it stopped after a short way, because the browser took the drag for scrolling. On the phone's lock screen it stood still until your finger did. Two fingers still zoom the page.
+
+## 🌐 Translations
+
+- **One form of address in each language.** More than 20 translations mixed polite and familiar, or used the one that sounds wrong in an app. French, Basque, Russian, Ukrainian, Indonesian, Malay and Hindi are polite throughout. Every other European language that knows both is familiar. If a sentence still sounds wrong in yours, [tell me](https://github.com/junkerderprovinz/arrowloop/issues/new/choose).
+
 ## 3.5.2 - 2027-01-01
 
 The desktop window comes back where you left it, long previews scroll much more smoothly, and a wrong password or an unknown finger turns the sign-in screen red. Coffee and PayPal open inside the phone app. There is nothing you have to do.

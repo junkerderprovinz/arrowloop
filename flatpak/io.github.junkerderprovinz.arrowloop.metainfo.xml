@@ -79,6 +79,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.5.3" date="2027-01-02">
+      <description>
+        <p>More than 20 translations mixed a polite and a familiar tone and keep to one of them. The picture on the sign-in screen follows your finger for as long as you drag it.</p>
+      </description>
+      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.5.3</url>
+    </release>
     <release version="3.5.2" date="2027-01-01">
       <description>
         <p>The desktop window comes back at the size and place you left it. Previews with thousands of files scroll much more smoothly. A wrong password turns the sign-in screen red.</p>
