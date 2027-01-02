@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -60,5 +61,44 @@ func TestAReplacedFolderIsWatchedWhenItsCreateComesFirst(t *testing.T) {
 		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("the folder that replaced Report was never watched")
+	}
+}
+
+// On macOS fsnotify can narrow the watch on a new folder to its removal while
+// it is being added, so the folder is watched once more before the report.
+func TestANewFolderIsWatchedOnceMoreBeforeTheReport(t *testing.T) {
+	root := t.TempDir()
+	events := make(chan fsnotify.Event, 1)
+	var added []string
+	reported := make(chan []string, 1)
+	w := &Watcher{
+		opt: Options{Roots: []string{root}, Settle: 10 * time.Millisecond, Cooldown: time.Second, Log: t.Logf},
+		src: &source{
+			events: events,
+			errors: make(chan error),
+			add:    func(dir string) error { added = append(added, dir); return nil },
+			remove: func(string) error { return nil },
+			close:  func() error { return nil },
+		},
+		watched: map[string]bool{},
+	}
+	w.onEvent = func() { reported <- slices.Clone(added) }
+
+	folder := filepath.Join(root, "new")
+	if err := os.Mkdir(folder, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	events <- fsnotify.Event{Name: folder, Op: fsnotify.Create}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go w.Run(ctx)
+
+	select {
+	case got := <-reported:
+		if want := []string{folder, folder}; !slices.Equal(got, want) {
+			t.Errorf("watched %q before the report, want %q", got, want)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("the new folder was never reported")
 	}
 }

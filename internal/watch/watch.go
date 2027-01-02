@@ -56,6 +56,9 @@ type Watcher struct {
 	muted   time.Time
 	watched map[string]bool
 	lost    bool
+
+	// fresh are the directories to watch once more when things go quiet.
+	fresh []string
 }
 
 // Lost reports whether the watch on a root has ended, because reading it
@@ -217,6 +220,7 @@ func (w *Watcher) Run(ctx context.Context) error {
 			}
 
 		case <-fire:
+			w.watchAgain()
 			if wait := w.mutedFor(); wait > 0 {
 				timer.Reset(wait)
 				continue
@@ -253,7 +257,7 @@ func (w *Watcher) interesting(ev fsnotify.Event) bool {
 	}
 	for _, root := range w.opt.Roots {
 		rel, err := filepath.Rel(root, ev.Name)
-		if err != nil || strings.HasPrefix(rel, "..") {
+		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 			continue
 		}
 		// A change reported at the root itself stands for anything under it,
@@ -270,7 +274,9 @@ func (w *Watcher) interesting(ev fsnotify.Event) bool {
 		}
 		return true
 	}
-	return true
+	// On macOS fsnotify can report a removed folder a second time without its
+	// name, which would stand for every path there is.
+	return false
 }
 
 // mayBeFolder reports whether an event's path is a folder or is gone, and so
@@ -322,8 +328,25 @@ func (w *Watcher) addTree(root string) error {
 		w.mu.Lock()
 		w.watched[p] = true
 		w.mu.Unlock()
+		w.fresh = append(w.fresh, p)
 		return nil
 	})
+}
+
+// watchAgain repeats the watch on each directory added since the last call.
+// On macOS fsnotify itself watches a new directory for its removal alone, at
+// the same time as addTree watches it for everything, and the last one wins.
+func (w *Watcher) watchAgain() {
+	for _, p := range w.fresh {
+		w.mu.Lock()
+		still := w.watched[p]
+		w.mu.Unlock()
+		if still {
+			// It can only fail for a directory that is gone, and its Remove follows.
+			w.src.add(p)
+		}
+	}
+	w.fresh = nil
 }
 
 // forget drops a directory that went away and everything that was under it.
