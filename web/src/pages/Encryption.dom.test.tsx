@@ -113,6 +113,7 @@ describe('the encryption card', () => {
     answers['me/totp/confirm'] = { codes: CODES }
     const encryption = await show('encryption')
     expect(encryption.getByText('None yet')).toBeTruthy()
+    await waitFor(() => expect(card('signIn')).not.toBeNull())
     fireEvent.click(within(card('signIn')!).getByRole('button', { name: en['signin.tile.twoFactor.setupTitle'] }))
     const setup = await screen.findByRole('dialog')
     fireEvent.change(within(setup).getByLabelText(en['signin.tile.twoFactor.code']), { target: { value: '123456' } })
