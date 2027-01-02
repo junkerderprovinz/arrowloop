@@ -10,7 +10,7 @@ The full notes for each release are in
 
 ## 3.5.3 - 2027-01-02
 
-ArrowLoop keeps to one tone in every language, where more than 20 translations mixed polite and familiar. The picture on the sign-in screen follows your finger for as long as you drag it. There is nothing you have to do.
+ArrowLoop speaks to you in one tone per language. More than 20 translations mixed polite and familiar before. The picture on the sign-in screen follows your finger for as long as you drag it. There is nothing you have to do.
 
 ## ⚡ Improved
 
@@ -18,7 +18,7 @@ ArrowLoop keeps to one tone in every language, where more than 20 translations m
 
 ## 🐛 Fixed
 
-- **The picture on the sign-in screen follows your finger.** In the browser it stopped after a short way, because the browser took the drag for scrolling. On the phone's lock screen it stood still until your finger did. Two fingers still zoom the page.
+- **The picture on the sign-in screen follows your finger.** In the browser it stopped after a short way, because the browser took the drag for scrolling. On the phone's lock screen it lagged far behind. Two fingers still zoom the page.
 
 ## 🌐 Translations
 
